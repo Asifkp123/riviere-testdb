@@ -1298,6 +1298,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
         Color textColor = Colors.white;
 
         final bool isReassign = activity.otherCallStatus == "REASSIGN" ||
+            activity.customerStatus == "REASSIGN" ||
+            activity.calledStatus == "REASSIGN" ||
             activity.acknowledgmentStatus == "REJECTED";
         if (isReassign) {
           buttonColor = const Color(0xFFE65100);
@@ -1571,17 +1573,27 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
     // Navigate to ServiceRequestForCustomerCare screen\\
 
+    final String targetId = (activity.serviceRequestId.isNotEmpty)
+        ? activity.serviceRequestId
+        : activity.id;
+
+    final bool isReassign = activity.customerStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.calledStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.otherCallStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.acknowledgmentStatus.trim().toUpperCase() == "REJECTED";
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return ServiceRequestForCustomerCare(
           cusID: activity.customerId,
-          requestId: activity.id,
+          requestId: targetId,
+          isReassign: isReassign,
         );
       },
     );
 
-    print("Service request edit initiated for: ${activity.id}");
+    print("Service request edit initiated for: $targetId (isReassign: $isReassign)");
   }
 
   // New Customer edit flow - using CustomerFormScreen

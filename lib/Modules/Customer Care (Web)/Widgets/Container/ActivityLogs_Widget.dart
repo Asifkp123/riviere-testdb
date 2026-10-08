@@ -17,6 +17,7 @@ import '../../modalClass/activityModel.dart';
 import '../../utils/rescgeduleAlert.dart';
 import '../showDialogs/cancel_vacation_show_dialog.dart';
 import '../showDialogs/raise_a_ticket.dart';
+import '../serviceRequestForCustomerCare.dart';
 import '../../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 // Date format for output
@@ -2013,38 +2014,67 @@ class ActivityLogs_Widget extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  if (log.otherCallStatus.toUpperCase() == "REASSIGN") ...[
+                  if (log.otherCallStatus.toUpperCase() == "REASSIGN" ||
+                      log.customerStatus.toUpperCase() == "REASSIGN" ||
+                      log.calledStatus.toUpperCase() == "REASSIGN" ||
+                      log.acknowledgmentStatus.toUpperCase() == "REJECTED") ...[
                     Consumer<CustomerCareWebMainProvider>(
                       builder: (context, provider1, child) {
                         return InkWell(
-                          onTap: () {
-                            provider1.initializeTicketData(
-                              mainIssue: log.mainIssue,
-                              subIssue: log.subIssue,
-                              subDetailsIssue: log.subDetailIssue,
-                              briefComplaint: log.complaintBrief,
-                              customerMessage: log.customerMessage,
-                              assignedTo: log.assignedTo,
-                              photo: log.photo,
-                            );
+                          onTap: () async {
+                            final type = log.callType.trim().toUpperCase();
+                            if (type == 'SERVICE_REQUEST' || type == 'SERVICE REQUEST') {
+                              final String targetSrId = log.serviceRequestId.isNotEmpty
+                                  ? log.serviceRequestId
+                                  : log.id;
+                              showLoaderDialog(context);
+                              try {
+                                await provider1.fetchComplaintCategories();
+                                await provider1.fetchServiceRequestDataToEdit(targetSrId);
+                              } catch (e) {
+                                print("Error loading service request: $e");
+                              } finally {
+                                hideLoader(context);
+                              }
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return ServiceRequestForCustomerCare(
+                                    cusID: log.customerId,
+                                    requestId: targetSrId,
+                                    isReassign: true,
+                                  );
+                                },
+                              );
+                            } else {
+                              provider1.initializeTicketData(
+                                mainIssue: log.mainIssue,
+                                subIssue: log.subIssue,
+                                subDetailsIssue: log.subDetailIssue,
+                                briefComplaint: log.complaintBrief,
+                                customerMessage: log.customerMessage,
+                                assignedTo: log.assignedTo,
+                                photo: log.photo,
+                              );
 
-                            showDialog(
-                              context: context,
-                              builder: (context) {
-                                return raise_a_ticket(
-                                  id: log.ticketId.isNotEmpty
-                                      ? log.ticketId
-                                      : log.id,
-                                  customerMessage: log.customerMessage,
-                                  mainIssue: log.mainIssue,
-                                  subIssue: log.subIssue,
-                                  subDetailsIssue: log.subDetailIssue,
-                                  briefComplaint: log.complaintBrief,
-                                  assignedTo: log.assignedTo,
-                                  isReassign: true,
-                                );
-                              },
-                            );
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return raise_a_ticket(
+                                    id: log.ticketId.isNotEmpty
+                                        ? log.ticketId
+                                        : log.id,
+                                    customerMessage: log.customerMessage,
+                                    mainIssue: log.mainIssue,
+                                    subIssue: log.subIssue,
+                                    subDetailsIssue: log.subDetailIssue,
+                                    briefComplaint: log.complaintBrief,
+                                    assignedTo: log.assignedTo,
+                                    isReassign: true,
+                                  );
+                                },
+                              );
+                            }
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(

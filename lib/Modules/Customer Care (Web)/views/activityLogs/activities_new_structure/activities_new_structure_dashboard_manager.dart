@@ -2613,46 +2613,90 @@ class TaskListItemManager extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            if (task.acknowledgedAt != '-' && task.acknowledgedAt.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.check_circle_outline,
-                        size: 13, color: Colors.green[600]),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Accepted Date: ${task.acknowledgedAt}',
-                      style: GoogleFonts.poppins(
-                        color: Colors.green[700],
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+            if (task.acknowledgedAt != '-' && task.acknowledgedAt.isNotEmpty) ...[
+              if (task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.cancel_outlined,
+                          size: 13, color: Colors.red[600]),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Rejected Date: ${task.acknowledgedAt}',
+                        style: GoogleFonts.poppins(
+                          color: Colors.red[700],
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            if (task.acknowledgedBy != '-' && task.acknowledgedBy.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.person_outline,
-                        size: 13, color: Colors.blue[600]),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Accepted Staff: ${task.acknowledgedBy}',
-                      style: GoogleFonts.poppins(
-                        color: Colors.blue[700],
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+                    ],
+                  ),
+                )
+              else if (task.acknowledgmentStatus.trim().toUpperCase() == 'ACCEPTED')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.check_circle_outline,
+                          size: 13, color: Colors.green[600]),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Accepted Date: ${task.acknowledgedAt}',
+                        style: GoogleFonts.poppins(
+                          color: Colors.green[700],
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+            ],
+            if (task.acknowledgedBy != '-' && task.acknowledgedBy.isNotEmpty) ...[
+              if (task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.person_off_outlined,
+                          size: 13, color: Colors.red[600]),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Rejected Staff: ${task.acknowledgedBy}',
+                        style: GoogleFonts.poppins(
+                          color: Colors.red[700],
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else if (task.acknowledgmentStatus.trim().toUpperCase() == 'ACCEPTED')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.person_outline,
+                          size: 13, color: Colors.blue[600]),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Accepted Staff: ${task.acknowledgedBy}',
+                        style: GoogleFonts.poppins(
+                          color: Colors.blue[700],
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -2855,6 +2899,14 @@ Widget _buildStatusDisplay(ActivityModel task) {
       status = task.customerStatus;
   }
 
+  if (task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'REASSIGN' ||
+      task.otherCallStatus.trim().toUpperCase() == 'REASSIGN' ||
+      task.customerStatus.trim().toUpperCase() == 'REASSIGN' ||
+      task.calledStatus.trim().toUpperCase() == 'REASSIGN' ||
+      task.correspondedStatus.trim().toUpperCase() == 'REASSIGN') {
+    status = 'REASSIGN';
+  }
+
   switch (status.trim().toUpperCase()) {
     case 'PENDING':
       backgroundColor = const Color(0xFFFFCC80);
@@ -2864,6 +2916,12 @@ Widget _buildStatusDisplay(ActivityModel task) {
         height: 15,
         width: 15,
       );
+      break;
+
+    case 'REASSIGN':
+      backgroundColor = const Color(0xFFE65100);
+      textColor = Colors.white;
+      icon = Icons.replay;
       break;
 
     case 'ATTENDING':
@@ -3209,53 +3267,103 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                             ),
                             const SizedBox(height: 10),
                             if (task.acknowledgedAt != '-' &&
-                                task.acknowledgedAt.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.check_circle_outline,
-                                        size: 13, color: Colors.green[600]),
-                                    const SizedBox(width: 4),
-                                    Flexible(
-                                      child: Text(
-                                        'Accepted Date & Time: ${task.acknowledgedAt}',
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.green[700],
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w500,
+                                task.acknowledgedAt.isNotEmpty) ...[
+                              if (task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED')
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.cancel_outlined,
+                                          size: 13, color: Colors.red[600]),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          'Rejected Date & Time: ${task.acknowledgedAt}',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.red[700],
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
+                                )
+                              else if (task.acknowledgmentStatus.trim().toUpperCase() == 'ACCEPTED')
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.check_circle_outline,
+                                          size: 13, color: Colors.green[600]),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          'Accepted Date & Time: ${task.acknowledgedAt}',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.green[700],
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
+                            ],
                             if (task.acknowledgedBy != '-' &&
-                                task.acknowledgedBy.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.person_outline,
-                                        size: 13, color: Colors.blue[600]),
-                                    const SizedBox(width: 4),
-                                    Flexible(
-                                      child: Text(
-                                        'Accepted Staff: ${task.acknowledgedBy}',
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.blue[700],
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w500,
+                                task.acknowledgedBy.isNotEmpty) ...[
+                              if (task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED')
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.person_off_outlined,
+                                          size: 13, color: Colors.red[600]),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          'Rejected Staff: ${task.acknowledgedBy}',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.red[700],
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
+                                )
+                              else if (task.acknowledgmentStatus.trim().toUpperCase() == 'ACCEPTED')
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.person_outline,
+                                          size: 13, color: Colors.blue[600]),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          'Accepted Staff: ${task.acknowledgedBy}',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.blue[700],
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
+                            ],
                             _buildStatusDisplay(task),
                           ],
                         ),

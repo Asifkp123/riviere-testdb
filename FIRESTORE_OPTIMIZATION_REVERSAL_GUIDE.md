@@ -850,6 +850,35 @@
 
 ---
 
+### 26. Service Request Reassignment & Audit Log Forking Flow
+* **Files**:
+  - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`
+  - `lib/Modules/Customer Care (Web)/Controllers/pendingTaskProviderNew.dart`
+  - `lib/Modules/Customer Care (Web)/Widgets/serviceRequestForCustomerCare.dart`
+  - `lib/Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pending_service_request.dart`
+  - `lib/Modules/Customer Care (Web)/Widgets/Container/ActivityLogs_Widget.dart`
+  - `lib/Modules/Customer Care (Web)/modalClass/activityModel.dart`
+  - `lib/Modules/Salesman/controllers/ServiceRequestControllers.dart`
+  - `lib/Modules/Salesman/views/serviceRequestScreen/PendingServiceRequestList.dart`
+* **What was changed**:
+  1. **Salesman Rejection with Reason**:
+     - Salesman reject dialog prompts for a rejection reason.
+     - `updateAcknowledgmentStatus` sets `ACKNOWLEDGMENT_STATUS: 'REJECTED'`, `REJECTION_REMARK: remarks`, `CALL_TYPE_STATUS: 'REASSIGN'`, `STATUS: 'REASSIGN'`, and adds the task to `CUSTOMER_CARE_PENDING_TASKS`.
+     - Updates `SERVICE_REQUEST`, `CUSTOMER_CARE_LOGS`, and `CUSTOMER_LOGS`.
+  2. **Customer Care Reassignment Flow**:
+     - `pending_service_request.dart`, `pendingTaskProviderNew.dart`, and `ActivityLogs_Widget.dart` recognize `REASSIGN` / `REJECTED` and display the **Reassign** button in orange (`Color(0xFFE65100)`).
+     - Opens `ServiceRequestForCustomerCare` in reassign mode (`isReassign: true`).
+     - Submitting the reassignment calls `updateServiceRequest(isReassign: true)`:
+       - Forks a new document ID in `CUSTOMER_LOGS` and `CUSTOMER_CARE_LOGS` (`${requestId}_${timestamp}`) to preserve the rejected record as an audit trail.
+       - Re-assigns the `SERVICE_REQUEST` document to the new staff/route and resets status to `'PENDING'`.
+       - Deletes the item from `CUSTOMER_CARE_PENDING_TASKS` and removes it from in-memory lists.
+* **Impact**:
+  - Enables end-to-end service request reassignment with complete audit history preservation.
+* **How to Revert**:
+  - Revert the files listed above using git.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

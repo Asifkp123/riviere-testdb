@@ -158,6 +158,7 @@ class ActivityModel {
   String customerCode = "";
   String ticketId = "";
   String phoneOrderId = "";
+  String serviceRequestId = "";
   ActivityModel(
       this.sl,
       this.id,
@@ -1303,6 +1304,7 @@ class ActivityModel {
     activity.phoneOrderDeliveryTime = finalDeliveryTime;
     activity.ticketId = (map["TICKET_ID"] ?? "").toString().trim();
     activity.phoneOrderId = (map["PHONE_ORDER_ID"] ?? map["ORDER_ID"] ?? docId ?? "").toString().trim();
+    activity.serviceRequestId = (map["SERVICE_REQUEST_ID"] ?? "").toString().trim();
     return activity;
   }
 

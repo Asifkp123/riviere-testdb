@@ -862,16 +862,79 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> updateAcknowledgmentStatus(
-      String requestId, String status, BuildContext context) async {
-         final session = FirestoreLogger.I.startSession(
+      String requestId, String status, BuildContext context,
+      {String? remarks}) async {
+    final session = FirestoreLogger.I.startSession(
         functionName: "updateAcknowledgmentStatus");
     try {
-      await db.collection("SERVICE_REQUEST").doc(requestId).update({
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getString('userId') ?? "";
+      final userName = prefs.getString('userName') ?? "";
+
+      final srDoc = await db.collection("SERVICE_REQUEST").doc(requestId).get();
+      final Map<String, dynamic> existingSrData =
+          (srDoc.data() as Map<String, dynamic>?) ?? {};
+      final String activeLogId = (existingSrData['ACTIVE_LOG_ID'] != null &&
+              existingSrData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+          ? existingSrData['ACTIVE_LOG_ID'].toString()
+          : requestId;
+
+      final careDoc =
+          await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).get();
+      final Map<String, dynamic> existingCareData =
+          (careDoc.data() as Map<String, dynamic>?) ?? {};
+
+      final Map<String, dynamic> updateData = {
         "ACKNOWLEDGMENT_STATUS": status,
         "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userName,
+        "ACKNOWLEDGED_BY_ID": userId,
         "REQUEST_STATUS": status,
-      });
+        if (remarks != null && remarks.isNotEmpty) "REJECTION_REMARK": remarks,
+      };
+
+      if (status == "REJECTED") {
+        updateData["CALL_TYPE_STATUS"] = "REASSIGN";
+        updateData["STATUS"] = "REASSIGN";
+        updateData["CALLED_STATUS"] = "Pending";
+      }
+
+      await db
+          .collection("SERVICE_REQUEST")
+          .doc(requestId)
+          .set(updateData, SetOptions(merge: true));
       session.trackUpdate('SERVICE_REQUEST', 'doc', 1);
+
+      await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(requestId)
+          .set(updateData, SetOptions(merge: true));
+      session.trackUpdate('CUSTOMER_CARE_LOGS', 'doc');
+
+      await db
+          .collection("CUSTOMER_LOGS")
+          .doc(activeLogId)
+          .set(updateData, SetOptions(merge: true));
+
+      if (status == "REJECTED") {
+        final Map<String, dynamic> pendingTaskData = {
+          ...existingSrData,
+          ...existingCareData,
+          ...updateData,
+          "DOC_ID": requestId,
+          "SERVICE_REQUEST_ID": requestId,
+          "ID": requestId,
+          "ACTIVE_LOG_ID": activeLogId,
+          "CALL_TYPE": "SERVICE_REQUEST",
+          "CALLED_STATUS": "Pending",
+          "CALL_TYPE_STATUS": "REASSIGN",
+          "STATUS": "REASSIGN",
+        };
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(requestId)
+            .set(pendingTaskData, SetOptions(merge: true));
+      }
 
       // Update local list
       int index = _pendingserviceRequests

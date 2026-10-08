@@ -17992,8 +17992,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<TicketResult> updateServiceRequest(
-      BuildContext context, String requestId, String customerId) async {
-    print("Updating service request: $requestId");
+      BuildContext context, String requestId, String customerId,
+      {bool isReassign = false}) async {
+    print("Updating service request: $requestId (isReassign: $isReassign)");
     submitServiceRequestloader = true;
     notifyListeners();
 
@@ -18112,6 +18113,60 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (compressedImage != null) {
         ticketData['image'] = Blob(compressedImage!);
         print('Image included in service request update');
+      }
+
+      if (isReassign) {
+        // Fork a new activity document ID in CUSTOMER_LOGS to keep the old REASSIGN card as an audit log
+        final String newLogId = "${requestId}_${DateTime.now().millisecondsSinceEpoch}";
+
+        ticketData['ACTIVE_LOG_ID'] = newLogId;
+        ticketData['SERVICE_REQUEST_ID'] = requestId;
+        ticketData['DOC_ID'] = newLogId;
+        ticketData['ID'] = newLogId;
+        ticketData['CALL_TYPE'] = 'SERVICE_REQUEST';
+        ticketData['CALL_TYPE_STATUS'] = 'PENDING';
+        ticketData['STATUS'] = 'PENDING';
+        ticketData['REQUEST_STATUS'] = 'PENDING';
+        ticketData['CALLED_STATUS'] = 'Pending';
+        ticketData['ACKNOWLEDGMENT_STATUS'] = 'PENDING';
+        ticketData['CREATED_AT'] = getUAETimestamp();
+        ticketData['DATE'] = getUAEDateTime().toString().split(' ')[0];
+        ticketData['TIME'] = getUAEDateTime().toString().split(' ')[1];
+        ticketData.remove('REJECTION_REMARK');
+
+        final fullNewLogData = {
+          ...?oldDocData,
+          ...ticketData,
+        };
+
+        await db
+            .collection('CUSTOMER_LOGS')
+            .doc(newLogId)
+            .set(fullNewLogData, SetOptions(merge: true));
+
+        await db
+            .collection('SERVICE_REQUEST')
+            .doc(requestId)
+            .set(ticketData, SetOptions(merge: true));
+
+        await db
+            .collection('CUSTOMER_CARE_LOGS')
+            .doc(newLogId)
+            .set(fullNewLogData, SetOptions(merge: true));
+
+        // Delete from CUSTOMER_CARE_PENDING_TASKS so it leaves the list
+        await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(requestId).delete();
+
+        // Update in-memory state of pending tasks so it disappears immediately
+        pendingTasksProvider.pendingTaskList.removeWhere((item) => item.id == requestId || item.serviceRequestId == requestId);
+        pendingTasksProvider.filterpendingTaskList.removeWhere((item) => item.id == requestId || item.serviceRequestId == requestId);
+        pendingTasksProvider.clearPendingTasksCache();
+        pendingTasksProvider.notifyListeners();
+
+        clearCustomerMessage();
+        notifyListeners();
+        return TicketResult(
+            success: true, message: 'Service request reassigned successfully');
       }
 
       // Perform Firestore writes in a batch for efficiency
