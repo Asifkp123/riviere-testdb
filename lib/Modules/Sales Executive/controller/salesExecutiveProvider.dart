@@ -1904,11 +1904,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       final selectedId = await PrefsHelper.getSelectedId();
 
-      if (selectedId == null) {
-        log("No selectedId found");
-        return true;
-      }
-
       // Get STOCKS doc where TYPE_ID == selectedId
       final stocksQuery = await FirebaseFirestore.instance
           .collection('STOCKS')
@@ -2126,7 +2121,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
+            child: const Text(
               'OK',
               style: TextStyle(fontWeight: FontWeight.bold, color: cl000000),
             ),
@@ -3201,7 +3196,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         "mainIssue": notificationTitle,
       };
 
-      final String endpoint =
+      const String endpoint =
           "$backendUrl/api/notifications/send-phone-order";
       print(
           "🚀 [sendEnquiryNotificationToSalesManager] Posting to backend: $payload");
@@ -3625,8 +3620,8 @@ class SalesExecutiveProvider with ChangeNotifier {
                   data["ADDED_BY_DATE_MILLIS"] ??
                       DateTime.now().millisecondsSinceEpoch;
               enquiryMap["ADDED_BY_DSR"] = data["ADDED_BY_DSR"] ?? 0;
-              if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
-                  loginJobRole?.trim().toLowerCase() != "sales manager") {
+              if (loginJobRole.trim().toLowerCase() != "salesmanager" &&
+                  loginJobRole.trim().toLowerCase() != "sales manager") {
                 enquiryMap["ADDED_BY_ID"] = data["ADDED_BY_ID"] ?? "";
                 enquiryMap["ADDED_BY_NAME"] = data["ADDED_BY_NAME"] ?? "";
                 enquiryMap["ADDED_BY_PHONE"] = data["ADDED_BY_PHONE"] ?? "";
@@ -3662,8 +3657,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         double currentPrice =
             double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
         if (addedType != "Continue") {
-          if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
-              loginJobRole?.trim().toLowerCase() != "sales manager") {
+          if (loginJobRole.trim().toLowerCase() != "salesmanager" &&
+              loginJobRole.trim().toLowerCase() != "sales manager") {
             if (existingEnquiryData == null ||
                 existingEnquiryData["ADDED_BY_ID"] == null ||
                 existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
@@ -3723,8 +3718,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           } else {
             enquiryMap["ADDED_DATE"] = existingEnquiryData["ADDED_DATE"];
           }
-          if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
-              loginJobRole?.trim().toLowerCase() != "sales manager") {
+          if (loginJobRole.trim().toLowerCase() != "salesmanager" &&
+              loginJobRole.trim().toLowerCase() != "sales manager") {
             if (existingEnquiryData == null ||
                 existingEnquiryData["ADDED_BY_ID"] == null ||
                 existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
@@ -3937,8 +3932,8 @@ class SalesExecutiveProvider with ChangeNotifier {
                 .set({
               ...enquiryMap,
               "ADDED_DATE": now,
-              if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
-                  loginJobRole?.trim().toLowerCase() != "sales manager") ...{
+              if (loginJobRole.trim().toLowerCase() != "salesmanager" &&
+                  loginJobRole.trim().toLowerCase() != "sales manager") ...{
                 "ADDED_BY_ID": loginUserId,
                 "ADDED_BY_NAME": loginUserName,
                 "ADDED_BY_PHONE": loginPhoneNumber,
@@ -4032,8 +4027,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["CUSTOMER_ID"] = customerId;
         log("🟢 [6] CUSTOMER_ID set => '$customerId'");
 
-        if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
-            loginJobRole?.trim().toLowerCase() != "sales manager") {
+        if (loginJobRole.trim().toLowerCase() != "salesmanager" &&
+            loginJobRole.trim().toLowerCase() != "sales manager") {
           customerMap["ADDED_DATE"] = DateTime.now();
           print("🟢 [7] ADDED_DATE set");
           print("ffffffffffffffffffffffffffffff5");
@@ -4780,7 +4775,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap["PRODUCTS"] = productsMap;
       discountRequestMap["DOC_ID"] = docId;
       discountRequestMap["ENQUIRY_ID"] = docId;
-      discountRequestMap["CUSTOMER_ID"] = customerId!;
+      discountRequestMap["CUSTOMER_ID"] = customerId;
       String customerCodeVal = "";
       if (customerId.isNotEmpty) {
         final custDoc = await db.collection("CUSTOMERS").doc(customerId).get();
@@ -4833,7 +4828,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap['SEARCHABLE_FIELD'] = generateSearchKeywords(
         enquiryCustomerNameCt.text.toLowerCase(),
         phoneNumbers.first,
-        customerId!.toLowerCase(),
+        customerId.toLowerCase(),
       );
 
       if (isSameAsMobile) {
@@ -5128,7 +5123,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap['SEARCHABLE_FIELD'] = generateSearchKeywords(
           enquiryCustomerNameCt.text.toLowerCase(),
           phoneNumbers.first,
-          customerId!.toLowerCase(),
+          customerId.toLowerCase(),
         );
         customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
         customerMap["BACHELOR"] = isBachelor ? "YES" : "NO";
@@ -6165,7 +6160,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             petBottleList[petIndex].salesCount = 0;
             petBottleList[petIndex].focCount = value.focCount;
             petBottleList[petIndex].focController.text =
-                value.focCount?.toString() ?? "";
+                value.focCount.toString() ?? "";
 
             petBottleList[petIndex].plans = value.plans;
             petBottleList[petIndex].price = value.price;
@@ -6186,7 +6181,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 value.focCount.toString();
             accessoriesList[accIndex].focCount = value.focCount;
             accessoriesList[accIndex].focController.text =
-                value.focCount?.toString() ?? "";
+                value.focCount.toString() ?? "";
             accessoriesList[accIndex].plans = value.plans;
             accessoriesList[accIndex].price = value.price;
             accessoriesList[accIndex].priceController.text =
@@ -6218,7 +6213,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           petBottleList[petIndex].focCount = value.focCount;
           print("🟠 set focCount: ${value.focCount} to petIndex: $petIndex");
           petBottleList[petIndex].focController.text =
-              value.focCount?.toString() ?? "";
+              value.focCount.toString() ?? "";
           petBottleList[petIndex].approvalStatus = value.approvalStatus;
           petBottleList[petIndex].focApprovalStatus = value.focApprovalStatus;
           petBottleList[petIndex].plans = value.plans;
@@ -6244,7 +6239,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           accessoriesList[accIndex].salesCount = 0;
           accessoriesList[petIndex].focCount = value.focCount;
           accessoriesList[petIndex].focController.text =
-              value.focCount?.toString() ?? "";
+              value.focCount.toString() ?? "";
           accessoriesList[accIndex].plans = value.plans;
           accessoriesList[accIndex].productSaleQuantity.text = "0";
         }
@@ -6976,7 +6971,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           session.trackWrite(
               "CUSTOMERS/$finalCustomerDocId/COUPONS", entry.key);
         }
-        log("Adding coupons to CUSTOMERS/${finalCustomerDocId}/COUPONS subcollection ${couponMap}");
+        log("Adding coupons to CUSTOMERS/$finalCustomerDocId/COUPONS subcollection $couponMap");
         for (final c in selectedCoupons.where((c) => c.isCustomerCoupon)) {
           log("Adding coupon if ${c.couponId} to customer $finalCustomerDocId with stock ${c.currentStock - c.redeemedCount} and redeemed count ${c.redeemedCount}");
           db
@@ -7011,7 +7006,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         session.trackWrite("CUSTOMER_LOGS", key);
 
         // Add coupons to COUPONS subcollection
-        log("Adding coupons to CUSTOMERS/${finalCustomerDocId}/COUPONS subcollection ${couponMap}");
+        log("Adding coupons to CUSTOMERS/$finalCustomerDocId/COUPONS subcollection $couponMap");
         for (var entry in couponMap.entries) {
           await db
               .collection("CUSTOMERS")
@@ -7697,7 +7692,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       // "ADDED_BY_DESIGNATION_NEW": (customerData.addedByType != null && customerData.addedByType!.isNotEmpty)
       //     ? customerData.addedByType!.toUpperCase()
       //     : (loginJobRole ?? "n").toUpperCase(),
-      if (loginJobRole!.toUpperCase() == "SALES EXECUTIVE" &&
+      if (loginJobRole.toUpperCase() == "SALES EXECUTIVE" &&
           customerData.addedByType != null &&
           customerData.addedByType!.toUpperCase() == "CUSTOMER CARE")
         "EXECUTIVE_CUSTOMER_CARE_SALE": "YES",
@@ -7774,8 +7769,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     serviceAgreementMap.remove("STATUS");
 
     // Add only if value exists and is valid
-    if (approvedMarketingFocBottles != null &&
-        approvedMarketingFocBottles > 0) {
+    if (approvedMarketingFocBottles > 0) {
       serviceAgreementMap["EXTRA_APPROVED_MFOC_COUNT"] =
           approvedMarketingFocBottles;
     }
@@ -7933,9 +7927,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         return raw?.toString() ?? '';
       }
 
-      final String? userId = readSafePref('userId');
-      final String? userName = readSafePref('userName');
-      final String? phoneNumber = readSafePref('phoneNumber');
+      final String userId = readSafePref('userId');
+      final String userName = readSafePref('userName');
+      final String phoneNumber = readSafePref('phoneNumber');
 
       print("🔍 [DEBUG] Fetching doc from CUSTOMER_LOGS for taskId: $taskId");
       final docSnapshot =
@@ -8581,10 +8575,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   }) async {
     try {
       log("--- DEBUG(API): Role: $loginJobRole | Route: $route | User: $loginUserId ---");
-
-      if (loginJobRole == null || regionId == null) {
-        throw Exception("Missing required user data");
-      }
 
       final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
 
@@ -9282,7 +9272,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<BuildingModel> buildingsList = [];
   List<BuildingModel> filteredBuildingsList = [];
   bool isBuildingLoading = false;
-  Map<String, List<BuildingModel>> _cachedBuildingsMap = {};
+  final Map<String, List<BuildingModel>> _cachedBuildingsMap = {};
 
   Future<void> fetchBuildings(
     String region,
@@ -9948,7 +9938,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         .fold(
             0.0,
             (sum, c) =>
-                sum + ((c.couponPrice as num).toDouble() * c.selectedQuantity));
+                sum + ((c.couponPrice).toDouble() * c.selectedQuantity));
 
     saleGrandTotalAmount = fiveGallonTotal +
         petBottleTotal +
@@ -10259,8 +10249,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       print(location.locationName);
     }
     print("locationList");
-    print(enquiryCustomerLocationCt.text.trim().toLowerCase() +
-        "frim the controller");
+    print("${enquiryCustomerLocationCt.text.trim().toLowerCase()}frim the controller");
     print("enquiryCustomerLocationCt.text.trim().toLowerCase()");
     final location = enquiryCustomerLocationCt.text.trim().toLowerCase();
     return locationList.any((e) =>
@@ -11795,8 +11784,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       functionName: 'fetchPriceApprovalStatus',
       customTag: customerId,
     );
-    print("customer id " + customerId);
-    print("customeaaaaaaaaaaaaaaaaaaaaaaaaaar id " + customerId);
+    print("customer id $customerId");
+    print("customeaaaaaaaaaaaaaaaaaaaaaaaaaar id $customerId");
     // Cancel previous subscription if exists
     priceApprovalSubscription?.cancel();
 
@@ -24489,8 +24478,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else {
         print("DEBUG: fetchDeliveriesCount context is null!");
       }
-      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0, 0);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      final startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       Query<Map<String, dynamic>> query = db
           .collection("BILLS")
@@ -24572,10 +24563,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       date.year,
       date.month,
       date.day,
-      00,
-      00,
-      00,
-      001,
     );
     cancelledDeliveryFromDate = DateFormat('dd-MM-yyyy').format(date);
     if (cancelledFromDate != null && cancelledToDate != null) {
@@ -24602,10 +24589,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       date.year,
       date.month,
       date.day,
-      23,
-      59,
-      59,
-      999,
     );
     cancelledDeliveryToDate = DateFormat('dd-MM-yyyy').format(date);
     if (cancelledFromDate != null && cancelledToDate != null) {
@@ -24638,13 +24621,20 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
 
     try {
+      DateTime from = cancelledFromDate ?? DateTime.now();
+      DateTime to = cancelledToDate ?? DateTime.now();
+      final fromDateStr =
+          "${from.year}-${from.month.toString().padLeft(2, '0')}-${from.day.toString().padLeft(2, '0')} 00:00:00";
+      final toDateStr =
+          "${to.year}-${to.month.toString().padLeft(2, '0')}-${to.day.toString().padLeft(2, '0')} 23:59:59";
+
       Query<Map<String, dynamic>> query = db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("RESPONSE_STATUS", isEqualTo: status)
           .where("CANCELLATION_TYPE", isEqualTo: 'Unavailable')
-          .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledFromDate)
-          .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledToDate);
+          .where('CANCELLED_DATE', isGreaterThanOrEqualTo: fromDateStr)
+          .where('CANCELLED_DATE', isLessThanOrEqualTo: toDateStr);
 
       if (selectedRouteForCancelledFilter != null &&
           selectedRouteForCancelledFilter!.isNotEmpty &&
@@ -24673,12 +24663,12 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (cancelQuery.docs.isNotEmpty) {
         cancelledDeliveriesList.clear();
         for (var element in cancelQuery.docs) {
-          final data = element.data() as Map<String, dynamic>;
+          final data = element.data();
           print("DOC: ${data['BILL_ID']} | TYPE=${data['CANCELLATION_TYPE']} | DATE=${data['CANCELLED_DATE']} | CUSTOMER=${data['CUSTOMER_NAME']}");
           try {
             cancelledDeliveriesList.add(
               CancelDeliveryModel.fromMap(
-                  element.data() as Map<String, dynamic>),
+                  element.data()),
             );
           } catch (e) {
             debugPrint("$e  wwwwwwwwwwwwwwwwwwwww");
@@ -24744,10 +24734,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       } catch (_) {}
     }
-    cancelledFromDate = DateTime(now.year, now.month, now.day, 0, 0, 0, 1);
+    cancelledFromDate = DateTime(now.year, now.month, now.day);
     cancelledDeliveryFromDate = DateFormat('dd-MM-yyyy').format(now);
 
-    cancelledToDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+    cancelledToDate = DateTime(now.year, now.month, now.day);
     cancelledDeliveryToDate = DateFormat('dd-MM-yyyy').format(now);
 
     final prefs = await SharedPreferences.getInstance();
@@ -24814,7 +24804,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       }, SetOptions(merge: true));
       session.trackWrite("CUSTOMERS/$customerId/DSR_REMARKS", dsrDocId);
 
-      log("Customer remarks added successfully ${customerId}");
+      log("Customer remarks added successfully $customerId");
       cancelledDeliveriesList.removeWhere((e) => e.billId == billId);
       cancelledDeliveriesCount--;
       notifyListeners();
@@ -27428,7 +27418,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customTag: 'product-$productId-staff-$selectedId',
     );
     try {
-      print("checkPetBottleStock........." + selectedId);
+      print("checkPetBottleStock.........$selectedId");
 
       final stockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
@@ -27768,7 +27758,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          Map<String, dynamic> map = element.data();
           salesByOnlineList.add(SalesReportModelForSe.fromMap(map));
         }
         filterSalesByOnlineList = List.from(salesByOnlineList);
