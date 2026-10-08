@@ -83,7 +83,42 @@ function createBigQuerySyncTrigger({
         database: "(default)",
       },
       async (event) => {
-        return handleDocumentWrite(event, getContext());
+        const startTime = Date.now();
+        const docId = event.params ?
+          Object.values(event.params).join("/") :
+          "unknown";
+        const hasBefore = Boolean(
+            event.data && event.data.before && event.data.before.exists,
+        );
+        const hasAfter = Boolean(
+            event.data && event.data.after && event.data.after.exists,
+        );
+        const opType = !hasBefore ?
+          "CREATE" :
+          (!hasAfter ? "DELETE" : "UPDATE");
+
+        console.log(
+            `🚀 [BigQuerySync:${tableId}] START: ` +
+            `eventId=${event.id} op=${opType} doc=${docId}`,
+        );
+
+        try {
+          const result = await handleDocumentWrite(event, getContext());
+          const durationMs = Date.now() - startTime;
+          console.log(
+              `✅ [BigQuerySync:${tableId}] END SUCCESS: ` +
+              `eventId=${event.id} doc=${docId} (${durationMs}ms)`,
+          );
+          return result;
+        } catch (error) {
+          const durationMs = Date.now() - startTime;
+          console.error(
+              `❌ [BigQuerySync:${tableId}] END ERROR: ` +
+              `eventId=${event.id} doc=${docId} (${durationMs}ms) -`,
+              error,
+          );
+          throw error;
+        }
       },
   );
 }
@@ -104,7 +139,19 @@ exports.customer_fsexportbigquery = createBigQuerySyncTrigger({
   region: "us-west1",
 });
 
+/**
+ * 2. STAFF DETAILS SYNC
+ * Target Table: riviere-a1ff4.STAFF_DETAILS.staff_optimized_raw_changelog
+ */
+exports.staff_fsexportbigquery = createBigQuerySyncTrigger({
+  collectionPath: process.env.STAFF_COLLECTION_PATH || "STAFF_DETAILS",
+  datasetId: process.env.STAFF_DATASET_ID || "STAFF_DETAILS",
+  tableId: process.env.STAFF_TABLE_ID || "staff_optimized",
+  region: "us-west1",
+});
+
 module.exports = {
   createBigQuerySyncTrigger,
   customer_fsexportbigquery: exports.customer_fsexportbigquery,
+  staff_fsexportbigquery: exports.staff_fsexportbigquery,
 };

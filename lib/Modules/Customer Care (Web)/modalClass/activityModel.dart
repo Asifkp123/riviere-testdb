@@ -1351,6 +1351,26 @@ class ActivityModel {
     return '-';
   }
 
+  /// Returns Customer Code if available, otherwise falls back to Customer ID or addedCustomerID
+  String get displayCustomerCodeOrId {
+    final code = customerCode.trim();
+    if (code.isNotEmpty && code != '-' && code.toLowerCase() != 'null') {
+      return code;
+    }
+    final id = customerId.trim();
+    if (id.isNotEmpty && id != '-' && id.toLowerCase() != 'null') {
+      return id;
+    }
+    final addedId = addedCustomerID.trim();
+    if (addedId.isNotEmpty && addedId != '-' && addedId.toLowerCase() != 'null') {
+      return addedId;
+    }
+    return '-';
+  }
+
+  /// Label for the displayed code/ID
+  String get customerCodeOrIdLabel => 'Customer ID';
+
   @override
   String toString() {
     return 'ActivityModel(s'
