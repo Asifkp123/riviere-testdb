@@ -1161,15 +1161,7 @@ class NewCustomerDetailsPageView extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Text(
-                  'New Customer #$customerCode',
-                  style: GoogleFonts.poppins(
-                    fontSize: 18,
-                    fontWeight: wt600,
-                    color: black1111,
-                  ),
-                ),
+                
               ],
             ),
           ),
@@ -1269,29 +1261,15 @@ class NewCustomerDetailsPageView extends StatelessWidget {
         ? activity.acknowledgmentStatus
         : '-';
 
-    final ackStaff = activity.acknowledgedBy.isNotEmpty && activity.acknowledgedBy != '-'
-        ? activity.acknowledgedBy
-        : '-';
-
     final acceptedDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
         ? activity.acknowledgedAt
         : (activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
             ? activity.statusActionDateTime
             : '-');
 
-    final completedBy = activity.completedBy.isNotEmpty && activity.completedBy != '-'
-        ? activity.completedBy
-        : (activity.completedById.isNotEmpty && activity.completedById != '-' ? activity.completedById : '-');
-
     final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
         ? activity.statusActionDateTime
         : '-';
-
-    final remarks = activity.remarks.isNotEmpty && activity.remarks != '-'
-        ? activity.remarks
-        : (activity.complaintBrief.isNotEmpty && activity.complaintBrief != '-'
-            ? activity.complaintBrief
-            : '-');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1330,14 +1308,14 @@ class NewCustomerDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Accepted Staff, Accepted Date, Completed By, Completed Date, Remarks
+        // Row 3: Accepted Date, Completed Date, empty x 3
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Accepted Staff', ackStaff)),
             Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
-            Expanded(child: _buildDetailItem('Completed By', completedBy)),
             Expanded(child: _buildDetailItem('Completed Date', completedDate)),
-            Expanded(child: _buildDetailItem('Remarks', remarks)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],

@@ -1248,19 +1248,11 @@ class OtherTaskDetailsPageView extends StatelessWidget {
         ? activity.acknowledgmentStatus
         : '-';
 
-    final ackStaff = activity.acknowledgedBy.isNotEmpty && activity.acknowledgedBy != '-'
-        ? activity.acknowledgedBy
-        : '-';
-
     final acceptedDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
         ? activity.acknowledgedAt
         : (activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
             ? activity.statusActionDateTime
             : '-');
-
-    final completedBy = activity.completedBy.isNotEmpty && activity.completedBy != '-'
-        ? activity.completedBy
-        : (activity.completedById.isNotEmpty && activity.completedById != '-' ? activity.completedById : '-');
 
     final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
         ? activity.statusActionDateTime
@@ -1311,14 +1303,14 @@ class OtherTaskDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Accepted Staff, Accepted Date, Completed By, Completed Date, Remarks
+        // Row 3: Accepted Date, Completed Date, Remarks, empty x 2
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Accepted Staff', ackStaff)),
             Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
-            Expanded(child: _buildDetailItem('Completed By', completedBy)),
             Expanded(child: _buildDetailItem('Completed Date', completedDate)),
             Expanded(child: _buildDetailItem('Remarks', remarks)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],
@@ -1376,12 +1368,6 @@ class OtherTaskDetailsPageView extends StatelessWidget {
         : (activity.phoneOrderRescheduledDate.isNotEmpty && activity.phoneOrderRescheduledDate != '-'
             ? activity.phoneOrderRescheduledDate
             : '-');
-    final rescheduledBy = activity.rescheduledByName.isNotEmpty && activity.rescheduledByName != '-'
-        ? activity.rescheduledByName
-        : '-';
-    final rescheduledStaffId = activity.rescheduledById.isNotEmpty && activity.rescheduledById != '-'
-        ? activity.rescheduledById
-        : '-';
     final rescheduleActionDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
         ? activity.statusActionDateTime
         : '-';
@@ -1401,9 +1387,9 @@ class OtherTaskDetailsPageView extends StatelessWidget {
         Row(
           children: [
             Expanded(child: _buildDetailItem('New Rescheduled Date', rescheduledDate)),
-            Expanded(child: _buildDetailItem('Rescheduled By', rescheduledBy)),
-            Expanded(child: _buildDetailItem('Rescheduled Staff ID', rescheduledStaffId)),
             Expanded(child: _buildDetailItem('Action Date', rescheduleActionDate)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
         ),

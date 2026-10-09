@@ -1281,12 +1281,6 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
         : (activity.phoneOrderRescheduledDate.isNotEmpty && activity.phoneOrderRescheduledDate != '-'
             ? activity.phoneOrderRescheduledDate
             : '-');
-    final rescheduledBy = activity.rescheduledByName.isNotEmpty && activity.rescheduledByName != '-'
-        ? activity.rescheduledByName
-        : '-';
-    final rescheduledStaffId = activity.rescheduledById.isNotEmpty && activity.rescheduledById != '-'
-        ? activity.rescheduledById
-        : '-';
     final rescheduleActionDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
         ? activity.statusActionDateTime
         : '-';
@@ -1306,9 +1300,9 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
         Row(
           children: [
             Expanded(child: _buildDetailItem('New Rescheduled Date', rescheduledDate)),
-            Expanded(child: _buildDetailItem('Rescheduled By', rescheduledBy)),
-            Expanded(child: _buildDetailItem('Rescheduled Staff ID', rescheduledStaffId)),
             Expanded(child: _buildDetailItem('Action Date', rescheduleActionDate)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
         ),
@@ -1418,10 +1412,6 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
             ? activity.addedCustomerBuildingLocation
             : location);
 
-    final streetName = activity.streetName.isNotEmpty
-        ? activity.streetName
-        : (activity.landMark.isNotEmpty ? activity.landMark : '-');
-
     final email = activity.email.isNotEmpty ? activity.email : '-';
     final dndStatus = activity.dndStatus.isNotEmpty ? activity.dndStatus : 'No';
 
@@ -1462,14 +1452,14 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Building Number, Floor Number, Room Number, Building Location, Street Name
+        // Row 3: Building Number, Floor Number, Room Number, Building Location, empty x 1
         Row(
           children: [
             Expanded(child: _buildDetailItem('Building Number', buildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', floorNumber)),
             Expanded(child: _buildDetailItem('Room Number', roomNumber)),
             Expanded(child: _buildDetailItem('Building Location', buildingLocation)),
-            Expanded(child: _buildDetailItem('Street Name', streetName)),
+            const Expanded(child: SizedBox()),
           ],
         ),
         const SizedBox(height: 16),

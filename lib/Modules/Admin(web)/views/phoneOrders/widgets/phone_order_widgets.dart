@@ -1942,12 +1942,6 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
         ? DateFormat('dd/MM/yyyy hh:mm a').format(order.completedByDate!)
         : '-';
     final refCode = order.referenceCode.isNotEmpty ? order.referenceCode : '-';
-    final bankTransfer = order.bankTransferAmount > 0
-        ? 'AED ${order.bankTransferAmount} (${order.bankTransferStatus})'
-        : '-';
-    final paymentLink = order.paymentLinkAmount > 0
-        ? 'AED ${order.paymentLinkAmount} (${order.paymentLinkStatus})'
-        : '-';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1996,8 +1990,8 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
             Expanded(child: _buildDetailItem('Completed By', completedBy)),
             Expanded(child: _buildDetailItem('Completed Date', completedDate)),
             Expanded(child: _buildDetailItem('Reference Code', refCode)),
-            Expanded(child: _buildDetailItem('Bank Transfer', bankTransfer)),
-            Expanded(child: _buildDetailItem('Payment Link', paymentLink)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],
@@ -2260,25 +2254,6 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                   );
                 }),
             ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Align(
-          alignment: Alignment.centerRight,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: blueF3FF,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              'Grand Total: AED ${order.grandTotal > 0 ? order.grandTotal.toStringAsFixed(2) : (order.fiveGallonBottle * order.customerPrice).toStringAsFixed(2)}',
-              style: GoogleFonts.poppins(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: blue3F9D,
-              ),
-            ),
           ),
         ),
       ],

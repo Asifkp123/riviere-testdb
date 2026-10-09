@@ -1485,7 +1485,6 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
     final subDetailIssue = ticket.subDetailIssue.isNotEmpty ? ticket.subDetailIssue : '-';
     final repBottles = ticket.replacementBottleCount > 0 ? '${ticket.replacementBottleCount} Bottles' : '-';
 
-    final complaintBrief = ticket.complaintBrief.isNotEmpty ? ticket.complaintBrief : '-';
     final urgentOrder = ticket.urgentOrder ? 'Yes (Urgent)' : 'No';
     final ticketSource = ticket.creatorSource.isNotEmpty ? ticket.creatorSource : '-';
     final addedBy = ticket.orderByName.isNotEmpty ? ticket.orderByName : (ticket.addedBy.isNotEmpty ? ticket.addedBy : '-');
@@ -1499,19 +1498,6 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
         : (ticket.route.isNotEmpty ? ticket.route : '-');
     final ticketStatus = ticket.ticketStatus.isNotEmpty ? ticket.ticketStatus : 'PENDING';
     final deliveryDate = ticket.deliveryDate != null ? DateFormat('dd/MM/yyyy').format(ticket.deliveryDate!) : '-';
-    final deliveryTime = ticket.deliveryTime.isNotEmpty && ticket.deliveryTime != '-' ? ticket.deliveryTime : '-';
-
-    final ackBy = ticket.acknowledgedStaffName.isNotEmpty
-        ? ticket.acknowledgedStaffName
-        : (ticket.acknowledgedBy.isNotEmpty ? ticket.acknowledgedBy : '-');
-    final ackDate = ticket.acknowledgedAt.isNotEmpty ? ticket.acknowledgedAt : '-';
-    final completedBy = ticket.completedByName.isNotEmpty
-        ? ticket.completedByName
-        : (ticket.completedBy.isNotEmpty ? ticket.completedBy : '-');
-    final completedDate = ticket.completedByDate != null
-        ? DateFormat('dd/MM/yyyy hh:mm a').format(ticket.completedByDate!)
-        : '-';
-    final completionRemark = ticket.completionRemark.isNotEmpty ? ticket.completionRemark : '-';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1537,31 +1523,21 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Complaint Brief', complaintBrief)),
             Expanded(child: _buildDetailItem('Urgent Ticket', urgentOrder, valueColor: ticket.urgentOrder ? Colors.red : null)),
             Expanded(child: _buildDetailItem('Ticket Source', ticketSource)),
             Expanded(child: _buildDetailItem('Added By', addedBy)),
             Expanded(child: _buildDetailItem('Created Date', createdDate)),
+            Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
           ],
         ),
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
             Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
             Expanded(child: _buildDetailItem('Ticket Status', ticketStatus)),
             Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
-            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Acknowledged By', ackBy)),
-            Expanded(child: _buildDetailItem('Acknowledged Date', ackDate)),
-            Expanded(child: _buildDetailItem('Completed By', completedBy)),
-            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
-            Expanded(child: _buildDetailItem('Completion Remark', completionRemark)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],
