@@ -230,10 +230,17 @@ class ServiceRequestFilterButton extends StatelessWidget {
       }
     }
 
+    final now = DateTime.now();
+    final defaultStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+    final defaultEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
     final initialFilter = AdminFilterModel(
-      dateRange: (prov.fromDate != null && prov.toDate != null)
-          ? DateTimeRange(start: prov.fromDate!, end: prov.toDate!)
-          : null,
+      dateRange: (prov.fromDate != null || prov.toDate != null)
+          ? DateTimeRange(
+              start: prov.fromDate ?? defaultStart,
+              end: prov.toDate ?? defaultEnd,
+            )
+          : DateTimeRange(start: defaultStart, end: defaultEnd),
       region: (prov.selectedRegionForDSR.isNotEmpty &&
               prov.selectedRegionForDSR != 'All')
           ? prov.selectedRegionForDSR
@@ -342,6 +349,7 @@ class ServiceRequestFilterButton extends StatelessWidget {
                 }
               },
               onReset: () {
+                final rNow = DateTime.now();
                 currentProv.setSelectedRegionForDSR('All');
                 currentProv.setSelectedRegionNameForDSR('All');
                 currentProv.setSelectedStaffForPhoneOrder(null);
@@ -350,8 +358,8 @@ class ServiceRequestFilterButton extends StatelessWidget {
                 currentProv.routeNumberController.clear();
                 currentProv.setServiceRequestTaskStatus('');
                 currentProv.setSelectedServiceRequestStatusIndex(0, 'All');
-                currentProv.fromDate = null;
-                currentProv.toDate = null;
+                currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+                currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
               },
             );
           },
@@ -361,13 +369,8 @@ class ServiceRequestFilterButton extends StatelessWidget {
 
     if (result == null) return;
 
-    if (result.dateRange != null) {
-      prov.fromDate = result.dateRange!.start;
-      prov.toDate = result.dateRange!.end;
-    } else {
-      prov.fromDate = null;
-      prov.toDate = null;
-    }
+    prov.fromDate = result.dateRange?.start ?? defaultStart;
+    prov.toDate = result.dateRange?.end ?? defaultEnd;
 
     if (result.region != null &&
         result.region!.isNotEmpty &&
@@ -466,7 +469,97 @@ class ServiceRequestFilterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ReportFilterButton(onTap: () => _openFilterDialog(context));
+    final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
+            adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
+        (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
+            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
+            adminCtrl.selectedLocationForPhoneOrder != 'All') ||
+        adminCtrl.routeNumberController.text.isNotEmpty ||
+        adminCtrl.fromDate != null ||
+        adminCtrl.toDate != null ||
+        adminCtrl.selectedStaffForPhoneOrder != null ||
+        (adminCtrl.selectedServiceRequestTaskStatus.isNotEmpty &&
+            adminCtrl.selectedServiceRequestTaskStatus != 'All' &&
+            adminCtrl.selectedServiceRequestTaskStatus != 'ALL');
+
+    return ReportFilterButton(
+      onTap: () => _openFilterDialog(context),
+      hasActiveFilters: hasActiveFilters,
+    );
+  }
+}
+
+// =============================================================================
+// APPLIED FILTERS CHIPS FOR SERVICE REQUEST
+// =============================================================================
+class ServiceRequestAppliedFiltersWidget extends StatelessWidget {
+  final AdminProvider adminCtrl;
+
+  const ServiceRequestAppliedFiltersWidget({required this.adminCtrl, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String> activeFilters = [];
+
+    if (adminCtrl.selectedRegionNameForDSR != "All" && adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
+      activeFilters.add('Region: ${adminCtrl.selectedRegionNameForDSR}');
+    }
+
+    if (adminCtrl.routeNumberController.text.isNotEmpty) {
+      activeFilters.add('Route: ${adminCtrl.routeNumberController.text}');
+    } else if (adminCtrl.selectedRouteNoForReport != 'Route' && adminCtrl.selectedRouteNoForReport.isNotEmpty) {
+      activeFilters.add('Route: ${adminCtrl.selectedRouteNoForReport}');
+    }
+
+    if (adminCtrl.selectedServiceRequestTaskStatus.isNotEmpty &&
+        adminCtrl.selectedServiceRequestTaskStatus != 'All' &&
+        adminCtrl.selectedServiceRequestTaskStatus != 'ALL') {
+      activeFilters.add('Status: ${adminCtrl.selectedServiceRequestTaskStatus}');
+    }
+
+    if (adminCtrl.fromDate != null && adminCtrl.toDate != null) {
+      final start = adminCtrl.fromDate!;
+      final end = adminCtrl.toDate!;
+      final startDay = start.day.toString().padLeft(2, '0');
+      final startMonth = start.month.toString().padLeft(2, '0');
+      final startYear = start.year.toString();
+      final endDay = end.day.toString().padLeft(2, '0');
+      final endMonth = end.month.toString().padLeft(2, '0');
+      final endYear = end.year.toString();
+      activeFilters.add('Date: $startDay/$startMonth/$startYear - $endDay/$endMonth/$endYear');
+    }
+
+    if (activeFilters.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            ...activeFilters.map((filter) {
+              return Container(
+                margin: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: blue3F9D.withOpacity(0.4)),
+                ),
+                child: Text(
+                  filter,
+                  style: GoogleFonts.poppins(
+                    fontSize: 10.5,
+                    fontWeight: wt500,
+                    color: blue3F9D,
+                  ),
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
   }
 }
 

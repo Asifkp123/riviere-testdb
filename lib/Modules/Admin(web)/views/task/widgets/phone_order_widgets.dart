@@ -787,6 +787,12 @@ class PhoneOrderAppliedFiltersWidget extends StatelessWidget {
       }
     }
 
+    if (adminCtrl.selectedStatus.isNotEmpty &&
+        adminCtrl.selectedStatus != 'All' &&
+        adminCtrl.selectedStatus != 'ALL') {
+      activeFilters.add('Status: ${adminCtrl.selectedStatus}');
+    }
+
     if (adminCtrl.fromDate != null && adminCtrl.toDate != null) {
       final start = adminCtrl.fromDate!;
       final end = adminCtrl.toDate!;
@@ -802,24 +808,24 @@ class PhoneOrderAppliedFiltersWidget extends StatelessWidget {
     if (activeFilters.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: 4),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
             ...activeFilters.map((filter) {
               return Container(
-                margin: const EdgeInsets.only(right: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                margin: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: blueF3FF,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: blue3F9D.withOpacity(0.4)),
                 ),
                 child: Text(
                   filter,
                   style: GoogleFonts.poppins(
-                    fontSize: 12,
+                    fontSize: 10.5,
                     fontWeight: wt500,
                     color: blue3F9D,
                   ),
@@ -831,57 +837,6 @@ class PhoneOrderAppliedFiltersWidget extends StatelessWidget {
       ),
     );
   }
-}
-
-Widget buildTableHeader() {
-  final headers = [
-    {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Customer'},
-    {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
-    {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-    {'icon': 'assets/web/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
-    {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
-    {'icon': 'assets/images/bed.png', 'text': 'Room'},
-    {'icon': 'assets/images/location.png', 'text': 'Region'},
-    {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-    {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Building No'},
-    {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
-    {'icon': 'assets/web/icons/price.png', 'text': 'Price'},
-  ];
-
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-    decoration: BoxDecoration(
-      color: clFFFFFF,
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: whiteEBEB),
-    ),
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: headers
-            .map((header) => Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: Row(
-                    children: [
-                      Image.asset(header['icon']!, width: 24),
-                      const SizedBox(width: 5),
-                      Text(
-                        header['text']!,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: cl000000,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                  ),
-                ))
-            .toList(),
-      ),
-    ),
-  );
 }
 
 // =============================================================================

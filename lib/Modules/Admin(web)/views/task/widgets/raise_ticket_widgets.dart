@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/models/raiseTicketModel.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
@@ -475,6 +475,12 @@ class TicketAppliedFiltersWidget extends StatelessWidget {
       }
     }
 
+    if (adminCtrl.selectedTicketStatus.isNotEmpty &&
+        adminCtrl.selectedTicketStatus != 'All' &&
+        adminCtrl.selectedTicketStatus != 'ALL') {
+      activeFilters.add('Status: ${adminCtrl.selectedTicketStatus}');
+    }
+
     if (adminCtrl.fromDate != null && adminCtrl.toDate != null) {
       final start = adminCtrl.fromDate!;
       final end = adminCtrl.toDate!;
@@ -490,24 +496,24 @@ class TicketAppliedFiltersWidget extends StatelessWidget {
     if (activeFilters.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: 4),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
             ...activeFilters.map((filter) {
               return Container(
-                margin: const EdgeInsets.only(right: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                margin: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: blueF3FF,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: blue3F9D.withOpacity(0.4)),
                 ),
                 child: Text(
                   filter,
                   style: GoogleFonts.poppins(
-                    fontSize: 12,
+                    fontSize: 10.5,
                     fontWeight: wt500,
                     color: blue3F9D,
                   ),

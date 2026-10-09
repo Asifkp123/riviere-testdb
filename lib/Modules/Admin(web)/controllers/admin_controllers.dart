@@ -17914,8 +17914,9 @@ class AdminProvider with ChangeNotifier {
     _selectedLocationForPhoneOrder = 'All';
     setSelectedPhoneOrderStatusIndex(0, 'PENDING');
     _selectedStaffForPhoneOrder = null;
-    _fromDate = null;
-    _toDate = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchPhoneOrderController.clear();
     regionController.clear();
     fetchAdminRoutes();
@@ -19297,22 +19298,23 @@ class AdminProvider with ChangeNotifier {
     _selectedLocationForPhoneOrder = 'All';
     setSelectedTicketStatusIndex(0, 'All');
     _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchTicketController.clear();
     regionController.clear();
     fetchAdminRoutes();
 
-    if (fromDate != null && toDate != null) {
-      fetchInitialTickets(
-        toDate: toDate,
-        fromDate: fromDate,
-        regionQuery: 'All',
-        routeQuery: 'Route',
-        locationQuery: 'All',
-        staffQuery: null,
-        queryText: '',
-        statusQuery: 'ALL',
-      );
-    }
+    fetchInitialTickets(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
     notifyListeners();
   }
 
@@ -19800,22 +19802,23 @@ class AdminProvider with ChangeNotifier {
     _selectedLocationForPhoneOrder = 'All';
     setSelectedNewCustomerStatusIndex(0, 'All');
     _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchNewCustomerController.clear();
     regionController.clear();
     fetchAdminRoutes();
 
-    if (fromDate != null && toDate != null) {
-      fetchInitialNewCustomers(
-        toDate: toDate,
-        fromDate: fromDate,
-        regionQuery: 'All',
-        routeQuery: 'Route',
-        locationQuery: 'All',
-        staffQuery: null,
-        queryText: '',
-        statusQuery: 'ALL',
-      );
-    }
+    fetchInitialNewCustomers(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
     notifyListeners();
   }
 
@@ -20338,22 +20341,24 @@ class AdminProvider with ChangeNotifier {
     _selectedLocationForPhoneOrder = 'All';
     setSelectedExistingCustomerStatusIndex(0, 'All');
     _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchExistingCustomerController.clear();
     regionController.clear();
     fetchAdminRoutes();
 
-    if (fromDate != null && toDate != null) {
-      fetchInitialExistingCustomers(
-        toDate: toDate,
-        fromDate: fromDate,
-        regionQuery: 'All',
-        routeQuery: 'Route',
-        locationQuery: 'All',
-        staffQuery: null,
-        queryText: null,
-        statusQuery: null,
-      );
-    }
+    fetchInitialExistingCustomers(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: null,
+      statusQuery: null,
+    );
+    notifyListeners();
   }
 
   Future<void> downloadFilteredExistingCustomersAsExcelApi({
@@ -20875,22 +20880,23 @@ class AdminProvider with ChangeNotifier {
     _selectedLocationForPhoneOrder = 'All';
     setSelectedLocationShiftedStatusIndex(0, 'All');
     _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchLocationShiftedController.clear();
     regionController.clear();
     fetchAdminRoutes();
 
-    if (fromDate != null && toDate != null) {
-      fetchInitialLocationShifted(
-        toDate: toDate,
-        fromDate: fromDate,
-        regionQuery: 'All',
-        routeQuery: 'Route',
-        locationQuery: 'All',
-        staffQuery: null,
-        queryText: '',
-        statusQuery: 'ALL',
-      );
-    }
+    fetchInitialLocationShifted(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
     notifyListeners();
   }
 
@@ -21409,22 +21415,23 @@ class AdminProvider with ChangeNotifier {
     setSelectedLocationForPhoneOrder('All');
     setSelectedReturnProductStatusIndex(0, 'All');
     _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchReturnProductController.clear();
     regionController.clear();
     fetchAdminRoutes();
 
-    if (fromDate != null && toDate != null) {
-      fetchInitialReturnProduct(
-        toDate: toDate,
-        fromDate: fromDate,
-        regionQuery: 'All',
-        routeQuery: 'Route',
-        locationQuery: 'All',
-        staffQuery: null,
-        queryText: '',
-        statusQuery: 'ALL',
-      );
-    }
+    fetchInitialReturnProduct(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
     notifyListeners();
   }
 
@@ -21998,22 +22005,23 @@ class AdminProvider with ChangeNotifier {
     setSelectedLocationForPhoneOrder('All');
     setSelectedNewConnectionStatusIndex(0, 'All');
     _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchNewConnectionController.clear();
     regionController.clear();
     fetchAdminRoutes();
 
-    if (fromDate != null && toDate != null) {
-      fetchInitialNewConnection(
-        toDate: toDate,
-        fromDate: fromDate,
-        regionQuery: 'All',
-        routeQuery: 'Route',
-        locationQuery: 'All',
-        staffQuery: null,
-        queryText: '',
-        statusQuery: 'ALL',
-      );
-    }
+    fetchInitialNewConnection(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
     notifyListeners();
   }
 
@@ -22576,22 +22584,23 @@ class AdminProvider with ChangeNotifier {
     setSelectedLocationForPhoneOrder('All');
     setSelectedOtherTaskStatusIndex(0, 'All');
     _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchOtherTaskController.clear();
     regionController.clear();
     fetchAdminRoutes();
 
-    if (fromDate != null && toDate != null) {
-      fetchInitialOtherTask(
-        toDate: toDate,
-        fromDate: fromDate,
-        regionQuery: 'All',
-        routeQuery: 'Route',
-        locationQuery: 'All',
-        staffQuery: null,
-        queryText: '',
-        statusQuery: 'ALL',
-      );
-    }
+    fetchInitialOtherTask(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
     notifyListeners();
   }
 
@@ -23155,22 +23164,23 @@ class AdminProvider with ChangeNotifier {
     setSelectedLocationForPhoneOrder('All');
     setSelectedServiceRequestStatusIndex(0, 'All');
     _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchServiceRequestController.clear();
     regionController.clear();
     fetchAdminRoutes();
 
-    if (fromDate != null && toDate != null) {
-      fetchInitialServiceRequest(
-        toDate: toDate,
-        fromDate: fromDate,
-        regionQuery: 'All',
-        routeQuery: 'Route',
-        locationQuery: 'All',
-        staffQuery: null,
-        queryText: '',
-        statusQuery: 'ALL',
-      );
-    }
+    fetchInitialServiceRequest(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
     notifyListeners();
   }
 

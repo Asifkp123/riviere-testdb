@@ -810,16 +810,6 @@ class _AdminTaskState extends State<AdminTask> {
                         ),
                         PhoneOrderAppliedFiltersWidget(adminCtrl: adminCtrl),
                         sizedBoxHT10,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: StatusFilterBar(
-                                  adminCtrl: adminCtrl, width: width),
-                            ),
-                            const SizedBox(width: 10),
-                          ],
-                        ),
-                        sizedBoxHT10,
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.all(8),
@@ -834,8 +824,7 @@ class _AdminTaskState extends State<AdminTask> {
                                 ]),
                             child: Column(
                               children: [
-                                buildTableHeader(),
-                                sizedBoxHT10,
+                               
                                 Expanded(
                                   child: OrdersListView(
                                     adminCtrl: adminCtrl,
@@ -931,16 +920,6 @@ class _AdminTaskState extends State<AdminTask> {
                         ),
                         TicketAppliedFiltersWidget(adminCtrl: adminCtrl),
                         sizedBoxHT10,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TicketStatusFilterBar(
-                                  adminCtrl: adminCtrl, width: width),
-                            ),
-                            const SizedBox(width: 10),
-                          ],
-                        ),
-                        sizedBoxHT10,
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.all(8),
@@ -953,22 +932,14 @@ class _AdminTaskState extends State<AdminTask> {
                                       blurRadius: 15,
                                       offset: const Offset(1, 4))
                                 ]),
-                            child: Column(
-                              children: [
-                                buildTicketTableHeader(),
-                                sizedBoxHT10,
-                                Expanded(
-                                  child: TicketsListView(
-                                    adminCtrl: adminCtrl,
-                                    width: width,
-                                    onSelectTicket: (ticket) {
-                                      setState(() {
-                                        _selectedTicket = ticket;
-                                      });
-                                    },
-                                  ),
-                                ),
-                              ],
+                            child: TicketsListView(
+                              adminCtrl: adminCtrl,
+                              width: width,
+                              onSelectTicket: (ticket) {
+                                setState(() {
+                                  _selectedTicket = ticket;
+                                });
+                              },
                             ),
                           ),
                         ),
@@ -1050,16 +1021,7 @@ class _AdminTaskState extends State<AdminTask> {
                             ),
                           ],
                         ),
-                        sizedBoxHT10,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ServiceRequestStatusFilterBar(
-                                  adminCtrl: adminCtrl, width: width),
-                            ),
-                            const SizedBox(width: 10),
-                          ],
-                        ),
+                        ServiceRequestAppliedFiltersWidget(adminCtrl: adminCtrl),
                         sizedBoxHT10,
                         Expanded(
                           child: adminCtrl.isLoadingServiceRequestTask
@@ -1161,16 +1123,7 @@ class _AdminTaskState extends State<AdminTask> {
                             ),
                           ],
                         ),
-                        sizedBoxHT10,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: NewCustomerStatusFilterBar(
-                                  adminCtrl: adminCtrl, width: width),
-                            ),
-                            const SizedBox(width: 10),
-                          ],
-                        ),
+                        NewCustomerAppliedFiltersWidget(adminCtrl: adminCtrl),
                         sizedBoxHT10,
                         Expanded(
                           child: adminCtrl.isLoadingNewCustomers
@@ -1271,19 +1224,7 @@ class _AdminTaskState extends State<AdminTask> {
                             ),
                           ],
                         ),
-                        sizedBoxHT10,
-
-                        // STATUS FILTER BAR
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ExistingCustomerStatusFilterBar(
-                                adminCtrl: adminCtrl,
-                                width: width,
-                              ),
-                            ),
-                          ],
-                        ),
+                        ExistingCustomerAppliedFiltersWidget(adminCtrl: adminCtrl),
                         sizedBoxHT10,
 
                         // CONTENT / LIST
@@ -1385,16 +1326,7 @@ class _AdminTaskState extends State<AdminTask> {
                             ),
                           ],
                         ),
-                        sizedBoxHT10,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: LocationShiftedStatusFilterBar(
-                                  adminCtrl: adminCtrl, width: width),
-                            ),
-                            const SizedBox(width: 10),
-                          ],
-                        ),
+                        LocationShiftedAppliedFiltersWidget(adminCtrl: adminCtrl),
                         sizedBoxHT10,
                         Expanded(
                           child: adminCtrl.isLoadingLocationShifted
@@ -1495,17 +1427,9 @@ class _AdminTaskState extends State<AdminTask> {
                             ),
                           ],
                         ),
+                        ReturnProductAppliedFiltersWidget(adminCtrl: adminCtrl),
                         sizedBoxHT10,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ReturnProductStatusFilterBar(
-                                  adminCtrl: adminCtrl, width: width),
-                            ),
-                            const SizedBox(width: 10),
-                          ],
-                        ),
-                        sizedBoxHT10,
+
                         Expanded(
                           child: adminCtrl.isLoadingReturnProduct
                               ? const Center(
@@ -1605,16 +1529,7 @@ class _AdminTaskState extends State<AdminTask> {
                             ),
                           ],
                         ),
-                        sizedBoxHT10,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: NewConnectionStatusFilterBar(
-                                  adminCtrl: adminCtrl, width: width),
-                            ),
-                            const SizedBox(width: 10),
-                          ],
-                        ),
+                        NewConnectionAppliedFiltersWidget(adminCtrl: adminCtrl),
                         sizedBoxHT10,
                         Expanded(
                           child: adminCtrl.isLoadingNewConnection
@@ -1715,16 +1630,7 @@ class _AdminTaskState extends State<AdminTask> {
                             ),
                           ],
                         ),
-                        sizedBoxHT10,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OtherTaskStatusFilterBar(
-                                  adminCtrl: adminCtrl, width: width),
-                            ),
-                            const SizedBox(width: 10),
-                          ],
-                        ),
+                        OtherTaskAppliedFiltersWidget(adminCtrl: adminCtrl),
                         sizedBoxHT10,
                         Expanded(
                           child: adminCtrl.isLoadingOtherTask
