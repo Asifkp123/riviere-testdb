@@ -1715,6 +1715,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
           customerId: activity.customerId,
           docId: activity.id,
           routeNo: activity.customerRoute,
+          region: activity.customerRegion,
         );
 
       },

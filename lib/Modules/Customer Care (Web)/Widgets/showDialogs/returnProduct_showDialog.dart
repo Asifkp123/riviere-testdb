@@ -444,7 +444,23 @@ class ReturnProductShowDialog extends StatelessWidget {
                                 ],
                               ),
                               sizedBoxHT20,
-                               AssigncheckboxforcustomerPhoneOrder(routeId: routeID, routeNo: routeNo, custId: customerId, region: region!,),
+                              Builder(
+                                builder: (context) {
+                                  final effectiveRegion = (region != null && region!.isNotEmpty)
+                                      ? region!
+                                      : (activityPro.selectedCustomerRegion.isNotEmpty
+                                          ? activityPro.selectedCustomerRegion
+                                          : (provider.selectedCustomerRegion.isNotEmpty
+                                              ? provider.selectedCustomerRegion
+                                              : (provider.regionName.isNotEmpty ? provider.regionName : "")));
+                                  return AssigncheckboxforcustomerPhoneOrder(
+                                    routeId: routeID,
+                                    routeNo: routeNo,
+                                    custId: customerId,
+                                    region: effectiveRegion,
+                                  );
+                                },
+                              ),
                               sizedBoxHT20,
                               Align(
                                 alignment: Alignment.bottomCenter,
@@ -638,8 +654,8 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
   final String routeId;
   final String routeNo;
   final String custId;
-  final String region;
-   AssigncheckboxforcustomerPhoneOrder({super.key, required this.routeId, required this.routeNo, required this.custId, required this.region});
+  final String? region;
+   AssigncheckboxforcustomerPhoneOrder({super.key, required this.routeId, required this.routeNo, required this.custId, this.region});
 
   @override
   Widget build(BuildContext context) {
@@ -698,7 +714,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
     );
   }
 
-  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index, String routeId, String routeNo, String custId, String region) {
+  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index, String routeId, String routeNo, String custId, String? region) {
     return Row(
       children: [
         Transform.scale(
@@ -737,8 +753,9 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                   //   }
                   // }
 
+                  final activeRegion = (region != null && region.isNotEmpty) ? region : provider.regionName;
                   await provider.fetchSalesExecitiveDataByRegion(
-                      '', context, region, regionName: region.isNotEmpty ? region : provider.regionName);
+                      '', context, activeRegion, regionName: activeRegion);
                   hideLoader(context);
                   selectStaffListPhoneOrderSalesExecutive(context, '');
                 } else {

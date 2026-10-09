@@ -665,6 +665,7 @@ class ActivitiesReturnProductTabScreenForCare extends StatelessWidget {
                      customerId: activity.customerId,
                      docId: activity.id,
                      routeNo: activity.customerRoute,
+                     region: activity.customerRegion,
                    );
                  },
                );
