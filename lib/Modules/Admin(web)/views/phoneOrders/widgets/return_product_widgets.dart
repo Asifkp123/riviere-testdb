@@ -1329,6 +1329,25 @@ class ReturnProductDetailsPageView extends StatelessWidget {
                     // RETURN PRODUCT DETAILS (4-COLUMN GRID)
                     _buildReturnProductDetailsCard(context),
 
+                    // CANCELLED DETAILS (IF APPLICABLE)
+                    if (activity.returnStatus.toLowerCase() == 'cancelled' ||
+                        activity.calledStatus.toLowerCase() == 'cancelled' ||
+                        (activity.cancelledByName.isNotEmpty && activity.cancelledByName != '-') ||
+                        (activity.cancellationReason.isNotEmpty && activity.cancellationReason != '-')) ...[
+                      const Divider(color: Color(0xFFEBEBEB), height: 32),
+                      _buildCancelledDetailsSection(context),
+                    ],
+
+                    // RESCHEDULED DETAILS (IF APPLICABLE)
+                    if (activity.returnStatus.toLowerCase() == 'rescheduled' ||
+                        activity.calledStatus.toLowerCase() == 'rescheduled' ||
+                        (activity.rescheduledByName.isNotEmpty && activity.rescheduledByName != '-') ||
+                        (activity.rescheduledDate.isNotEmpty && activity.rescheduledDate != '-') ||
+                        (activity.phoneOrderRescheduledDate.isNotEmpty && activity.phoneOrderRescheduledDate != '-')) ...[
+                      const Divider(color: Color(0xFFEBEBEB), height: 32),
+                      _buildRescheduledDetailsSection(context),
+                    ],
+
                     // ORDERED PRODUCTS (IF PRESENT)
                     _buildOrderedProductsSection(context),
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
@@ -1448,35 +1467,7 @@ class ReturnProductDetailsPageView extends StatelessWidget {
 
     // Row 4
     final email = activity.email.isNotEmpty ? activity.email : '-';
-
-    final assignedTo = activity.assignedStaffName.isNotEmpty
-        ? activity.assignedStaffName.join(', ')
-        : (activity.assignedTo.isNotEmpty
-            ? activity.assignedTo
-            : (activity.assignedRoute.isNotEmpty
-                ? activity.assignedRoute
-                : '-'));
-
-    final bookingAgent = activity.agentName.isNotEmpty
-        ? activity.agentName
-        : (activity.addedAdminType.isNotEmpty
-            ? activity.addedAdminType
-            : (activity.role.isNotEmpty ? activity.role : '-'));
-
-    final bookingDate = _getBookingDateTime(activity);
-
-    final acceptedDate = activity.acknowledgedAt.isNotEmpty &&
-            activity.acknowledgedAt != '-'
-        ? activity.acknowledgedAt
-        : (activity.statusActionDateTime.isNotEmpty &&
-                activity.statusActionDateTime != '-'
-            ? activity.statusActionDateTime
-            : '-');
-
-    final remarks = activity.remarks.isNotEmpty
-        ? activity.remarks
-        : (activity.complaintBrief.isNotEmpty ? activity.complaintBrief : '-');
-
+    final dndStatus = activity.dndStatus.isNotEmpty ? activity.dndStatus : 'No';
     final customerId = activity.displayCustomerCodeOrId;
 
     return Column(
@@ -1532,24 +1523,12 @@ class ReturnProductDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 4: Email, Assigned to, Booking Agent, Booking Date, Accepted Date
+        // Row 4: Email, DND Status, Customer ID, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
-            Expanded(child: _buildDetailItem('Assigned to', assignedTo)),
-            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
-            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
-            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 5: Remarks, Customer ID, empty x 3
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Remarks', remarks)),
+            Expanded(child: _buildDetailItem('DND Status', dndStatus)),
             Expanded(child: _buildDetailItem('Customer ID', customerId)),
-            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -2099,8 +2078,114 @@ class ReturnProductDetailsPageView extends StatelessWidget {
     );
   }
 
+  // ───────────────────────────────────────────────────────────────────────────
+  // CANCELLED DETAILS SECTION (5-COLUMN GRID)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildCancelledDetailsSection(BuildContext context) {
+    final cancelReason = activity.cancellationReason.isNotEmpty && activity.cancellationReason != '-'
+        ? activity.cancellationReason
+        : '-';
+    final cancelledBy = activity.cancelledByName.isNotEmpty && activity.cancelledByName != '-'
+        ? activity.cancelledByName
+        : '-';
+    final cancelledStaffId = activity.cancelledById.isNotEmpty && activity.cancelledById != '-'
+        ? activity.cancelledById
+        : '-';
+    final cancelledDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+        ? activity.statusActionDateTime
+        : '-';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Cancellation Details',
+          style: GoogleFonts.poppins(
+            color: const Color(0xffFF3B30),
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Cancel Reason', cancelReason, isRed: true)),
+            Expanded(child: _buildDetailItem('Cancelled By', cancelledBy)),
+            Expanded(child: _buildDetailItem('Cancelled Staff ID', cancelledStaffId)),
+            Expanded(child: _buildDetailItem('Cancelled Date', cancelledDate)),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // RESCHEDULED DETAILS SECTION (5-COLUMN GRID)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildRescheduledDetailsSection(BuildContext context) {
+    final rescheduledDate = activity.rescheduledDate.isNotEmpty && activity.rescheduledDate != '-'
+        ? activity.rescheduledDate
+        : (activity.phoneOrderRescheduledDate.isNotEmpty && activity.phoneOrderRescheduledDate != '-'
+            ? activity.phoneOrderRescheduledDate
+            : '-');
+    final rescheduledBy = activity.rescheduledByName.isNotEmpty && activity.rescheduledByName != '-'
+        ? activity.rescheduledByName
+        : '-';
+    final rescheduledStaffId = activity.rescheduledById.isNotEmpty && activity.rescheduledById != '-'
+        ? activity.rescheduledById
+        : '-';
+    final rescheduleActionDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+        ? activity.statusActionDateTime
+        : '-';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Rescheduled Details',
+          style: GoogleFonts.poppins(
+            color: const Color(0xff1B53B0),
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('New Rescheduled Date', rescheduledDate, valueColor: const Color(0xff1B53B0))),
+            Expanded(child: _buildDetailItem('Rescheduled By', rescheduledBy)),
+            Expanded(child: _buildDetailItem('Rescheduled Staff ID', rescheduledStaffId)),
+            Expanded(child: _buildDetailItem('Action Date', rescheduleActionDate)),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ],
+    );
+  }
+
   // Helper method for standard detail grid item
-  Widget _buildDetailItem(String title, String value) {
+  Widget _buildDetailItem(String title, dynamic value, {bool isRed = false, Color? valueColor}) {
+    String displayValue = '-';
+    if (value != null) {
+      if (value is List) {
+        displayValue = value.where((e) => e != null && e.toString().trim().isNotEmpty).join(', ');
+        if (displayValue.isEmpty) displayValue = '-';
+      } else {
+        final str = value.toString().trim();
+        if (str.isNotEmpty && str != 'null') {
+          displayValue = str;
+        }
+      }
+    }
+
+    Color textColor = black1111;
+    if (isRed) {
+      textColor = const Color(0xffFF3B30);
+    } else if (valueColor != null) {
+      textColor = valueColor;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2114,9 +2199,9 @@ class ReturnProductDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          value.isNotEmpty && value != 'null' ? value : '-',
+          displayValue,
           style: GoogleFonts.poppins(
-            color: black1111,
+            color: textColor,
             fontWeight: FontWeight.w500,
             fontSize: 14,
           ),

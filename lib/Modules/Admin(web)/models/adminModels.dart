@@ -1423,6 +1423,7 @@ class CustomerReportModel {
   }
 
   factory CustomerReportModel.fromMap(Map<String, dynamic> map) {
+    debugPrint('JOINnnnnnnnnnnnnnn -> ${map["CUSTOMER_CODE"]} | ADDED_BY_DATE=${map["ADDED_BY_DATE"]} | MILLIS=${map["ADDED_BY_DATE_MILLIS"]}');
     try {
       return CustomerReportModel(
         _parseFirstNonEmptyString([map["ENQUIRY_ID"], map["enquiryId"]]),
@@ -1494,15 +1495,17 @@ class CustomerReportModel {
             : (map["ACTIVE_DATE"] != null
                 ? _parseNullableDate(map["ACTIVE_DATE"])
                 : _parseNullableDate(map["activeDate"] ?? map["reActiveDate"])),
-        joinedDate: _parseNullableDate(map["CUSTOMER_JOINED_DATE"] ??
-            map["customerJoinedDate"] ??
-            map["JOINED_DATE"] ??
-            map["joinedDate"] ??
-            map["ADDED_BY_DATE"] ??
-            map["ADDED_BY"] ??
-            map["ADDED_DATE"] ??
-            map["addedDate"] ??
-            map["ADDED_DATE_MILLIS"]),
+        joinedDate: _parseFirstValidDate([
+          map["ADDED_BY_DATE"],
+          map["ADDED_BY_DATE_MILLIS"],
+          map["CUSTOMER_JOINED_DATE"],
+          map["customerJoinedDate"],
+          map["JOINED_DATE"],
+          map["joinedDate"],
+          map["ADDED_DATE"],
+          map["addedDate"],
+          map["ADDED_DATE_MILLIS"],
+        ]),
         buildingLocation: _parseFirstNonEmptyString([map["BUILDING_LOCATION"], map["buildingLocation"]]),
         authorityName: _parseFirstNonEmptyString([map["AUTHORITY_NAME"], map["authorityName"]]),
         designation: _parseFirstNonEmptyString([map["DESIGNATION"], map["designation"]]),
@@ -1638,7 +1641,13 @@ class CustomerReportModel {
   static DateTime _parseDate(dynamic value) {
     return _parseNullableDate(value) ?? DateTime.now();
   }
-
+  static DateTime? _parseFirstValidDate(List<dynamic> values) {
+    for (final v in values) {
+      final d = _parseNullableDate(v);
+      if (d != null) return d;
+    }
+    return null;
+  }
   static DateTime? _parseNullableDate(dynamic value) {
     if (value == null) return null;
     if (value is Timestamp) return value.toDate();

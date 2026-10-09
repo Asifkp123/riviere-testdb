@@ -498,26 +498,37 @@ class ActivityModel {
     }
     // Handle SCHEDULED DATE
     String phoneScheduledDate = "";
-    if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null &&
-        map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
+    if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
       if (map["PHONE_ORDER_RESCHEDULED_DATE"] is Timestamp) {
         phoneScheduledDate = DateFormat('dd-MM-yyyy').format(
             (map["PHONE_ORDER_RESCHEDULED_DATE"] as Timestamp).toDate());
       } else if (map["PHONE_ORDER_RESCHEDULED_DATE"] is String) {
-        try {
-          DateTime parsedDate =
-          DateTime.parse(map["PHONE_ORDER_RESCHEDULED_DATE"]);
-          phoneScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-        } catch (e) {
-          phoneScheduledDate = map["PHONE_ORDER_RESCHEDULED_DATE"];
+        String str = (map["PHONE_ORDER_RESCHEDULED_DATE"] as String).trim();
+        if (str.isNotEmpty && str != "-" && str != "null") {
+          DateTime? parsed = DateTime.tryParse(str);
+          if (parsed != null) {
+            phoneScheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
+          } else {
+            try {
+              DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
+              phoneScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
+            } catch (_) {
+              try {
+                DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
+                phoneScheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+              } catch (_) {
+                phoneScheduledDate = str;
+              }
+            }
+          }
         }
       }
     }
 
     String reScheduledDate = "";
-    dynamic rawRescheduledVal = map["RESCHEDULED_BY_DATE"] ??
+    dynamic rawRescheduledVal = map["PHONE_ORDER_RESCHEDULED_DATE"] ??
+        map["RESCHEDULED_BY_DATE"] ??
         map["RESCHEDULED_DATE"] ??
-        map["PHONE_ORDER_RESCHEDULED_DATE"] ??
         map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] ??
         map["RescheduledByDate"] ??
         map["PHONE_ORDER_SCHEDULED_DATE"];
@@ -1272,9 +1283,14 @@ class ActivityModel {
           map["ASSIGNED_EXECUTIVE_NAME"] ??
           map["ASSIGNED_EXECUTIVE_STAFF"]);
     }
-    activity.assignedExecutiveStaffName = executiveStaffNames;
-    activity.customerCode =
-        (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
+    activity.customerCode = (map["CUSTOMER_CODE"] ??
+        map["customer_code"] ??
+        map["customerCode"] ??
+        map["CUST_CODE"] ??
+        map["CODE"])
+        ?.toString()
+        .trim() ??
+        "";
     activity.bankTransferStatus = map["BANK_TRANSFER_STATUS"]?.toString() ?? "";
     activity.paymentLinkStatus = map["PAYMENT_LINK_STATUS"]?.toString() ?? "";
     activity.referenceCode = (map["REFERENCE_CODE"] ??
@@ -1340,11 +1356,15 @@ class ActivityModel {
     return '-';
   }
 
+  bool get hasCustomerCode {
+    final code = customerCode.trim();
+    return code.isNotEmpty && code != '-' && code.toLowerCase() != 'null';
+  }
+
   /// Returns Customer Code if available, otherwise falls back to Customer ID or addedCustomerID
   String get displayCustomerCodeOrId {
-    final code = customerCode.trim();
-    if (code.isNotEmpty && code != '-' && code.toLowerCase() != 'null') {
-      return code;
+    if (hasCustomerCode) {
+      return customerCode.trim();
     }
     final id = customerId.trim();
     if (id.isNotEmpty && id != '-' && id.toLowerCase() != 'null') {
@@ -1354,11 +1374,16 @@ class ActivityModel {
     if (addedId.isNotEmpty && addedId != '-' && addedId.toLowerCase() != 'null') {
       return addedId;
     }
+    if (this.id.isNotEmpty && this.id != '-' && this.id.toLowerCase() != 'null') {
+      return this.id;
+    }
     return '-';
   }
 
-  /// Label for the displayed code/ID
-  String get customerCodeOrIdLabel => 'Customer ID';
+  /// Label for the displayed code/ID:
+  /// - If customerCode exists -> 'Customer Code'
+  /// - If customerCode is null/empty -> 'Customer ID'
+  String get customerCodeOrIdLabel => hasCustomerCode ? 'Customer Code' : 'Customer ID';
 
   @override
   String toString() {
