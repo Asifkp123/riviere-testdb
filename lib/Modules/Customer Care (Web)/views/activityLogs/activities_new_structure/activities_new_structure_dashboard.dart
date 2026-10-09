@@ -3877,12 +3877,18 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        // Row 6: Remarks, Added Agent, View Image Button
+        // Row 6: Rescheduled Date, Rescheduled reason
         Row(
           children: [
             Expanded(
                 child:
                     _buildDetailItem('Rescheduled Date', task.rescheduledDate)),
+            Expanded(
+                child:
+                    _buildDetailItem('Rescheduled reason', _getSafeString(task.rescheduledReason))),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         )
       ],
@@ -4172,6 +4178,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                         activity.phoneOrderRescheduledDate != "-"
                                     ? activity.phoneOrderRescheduledDate
                                     : activity.rescheduledDate),
+                            const SizedBox(height: 16),
+                            _buildDetailItem(
+                                'Rescheduled reason',
+                                _getSafeString(activity.rescheduledReason)),
                           ],
                         ),
                       ),
@@ -4788,7 +4798,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                 'Rescheduled Date',
                 activity.rescheduledDate,
               )),
-              const Expanded(child: SizedBox()),
+              Expanded(
+                  child: _buildDetailItem(
+                'Rescheduled reason',
+                _getSafeString(activity.rescheduledReason),
+              )),
               const Expanded(child: SizedBox()),
             ],
           ),
@@ -4971,7 +4985,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                 'Rescheduled Date',
                 activity.rescheduledDate,
               )),
-              const Expanded(child: SizedBox()),
+              Expanded(
+                  child: _buildDetailItem(
+                'Rescheduled reason',
+                _getSafeString(activity.rescheduledReason),
+              )),
               const Expanded(child: SizedBox()),
               const Expanded(child: SizedBox()),
               const Expanded(child: SizedBox()),
@@ -5124,6 +5142,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       _buildDetailItem(
                         'Rescheduled Date',
                         activity.rescheduledDate,
+                      ),
+                      const SizedBox(height: 16),
+                      _buildDetailItem(
+                        'Rescheduled reason',
+                        _getSafeString(activity.rescheduledReason),
                       ),
                     ],
                   ),
@@ -5369,6 +5392,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     const SizedBox(height: 8),
                     _buildDetailItem(
                         'Rescheduled Date', activity.rescheduledDate),
+                    const SizedBox(height: 8),
+                    _buildDetailItem(
+                        'Rescheduled reason',
+                        _getSafeString(activity.rescheduledReason)),
                   ],
                 ),
               ),
@@ -5549,9 +5576,20 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               else
                 Expanded(child: _buildDetailItem('Image', 'No image')),
 
-              // Empty spaces to maintain layout consistency
-              _buildDetailItem('Rescheduled Date', activity.rescheduledDate),
-              const Expanded(child: SizedBox()),
+              // Rescheduled Date & Reason
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildDetailItem(
+                        'Rescheduled Date', activity.rescheduledDate),
+                    const SizedBox(height: 8),
+                    _buildDetailItem(
+                        'Rescheduled reason',
+                        _getSafeString(activity.rescheduledReason)),
+                  ],
+                ),
+              ),
               const Expanded(child: SizedBox()),
             ],
           ),
