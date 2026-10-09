@@ -13708,6 +13708,61 @@ class SalesManProvider extends ChangeNotifier {
   List<String> cancelRemarkOptions = [];
   bool isRemarksLoading = false;
 
+  List<String> rescheduleRemarkOptions = [];
+  bool isRescheduleRemarksLoading = false;
+
+  void clearRescheduleRemarksCache() {
+    rescheduleRemarkOptions = [];
+  }
+
+  Future<void> fetchRescheduleRemarks({bool forceRefresh = false}) async {
+    if (!forceRefresh && rescheduleRemarkOptions.isNotEmpty) return;
+
+    try {
+      isRescheduleRemarksLoading = true;
+      notifyListeners();
+
+      final snapshot = await db.collection('REMARKS').get();
+      final List<Map<String, dynamic>> items = [];
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+          final status = (data['STATUS'] ?? data['status'] ?? 'ACTIVE').toString().toUpperCase();
+          final type = (data['TYPE'] ?? data['type'] ?? '').toString().toLowerCase().trim();
+
+          if (status == 'ACTIVE' && type == 'reschedule task') {
+            final text = (data['REMARK'] ?? data['remark'] ?? data['NAME'] ?? data['name'] ?? data['TITLE'] ?? data['title'] ?? '').toString().trim();
+            final order = data['ORDER'] ?? data['order'] ?? 999;
+            if (text.isNotEmpty) {
+              items.add({
+                'text': text,
+                'order': order is int ? order : int.tryParse(order.toString()) ?? 999,
+              });
+            }
+          }
+        }
+      }
+
+      items.sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
+      List<String> options = items.map((e) => e['text'] as String).toList();
+
+      // Ensure 'other' / 'Other' is at the bottom
+      final hasOther = options.any((item) => item.toLowerCase() == 'other');
+      options.removeWhere((item) => item.toLowerCase() == 'other');
+      if (hasOther) {
+        options.add('Other');
+      }
+
+      rescheduleRemarkOptions = options;
+    } catch (e) {
+      print("Error fetching Reschedule REMARKS: $e");
+    } finally {
+      isRescheduleRemarksLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> fetchRemarks() async {
     try {
       isRemarksLoading = true;
@@ -13717,6 +13772,8 @@ class SalesManProvider extends ChangeNotifier {
         for (var doc in snapshot.docs) {
           final data = doc.data();
           final status = (data['STATUS'] ?? data['status'] ?? 'ACTIVE').toString().toUpperCase();
+          final type = (data['TYPE'] ?? data['type'] ?? '').toString().toLowerCase().trim();
+          if (type == 'reschedule task') continue;
           if (status == 'ACTIVE') {
             final text = (data['REMARK'] ?? data['remark'] ?? data['NAME'] ?? data['name'] ?? data['TITLE'] ?? data['title'] ?? doc.id).toString().trim();
             final order = data['ORDER'] ?? data['order'] ?? 999;
