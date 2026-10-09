@@ -12366,16 +12366,17 @@ class DriverProvider with ChangeNotifier {
       BuildContext context,
       TransferModel transfer,
       String currentDriverId,
-      ) async {
-    print(
-        "[approveDriverCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentDriverId=$currentDriverId");
+      )
+  async {
+    print("[approveDriverCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentDriverId=$currentDriverId");
 
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           title: Text('Confirm Approval'),
-          content: Text('Are you sure you want to approve this coupon transfer?'),
+          content:
+          Text('Are you sure you want to approve this coupon transfer?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
@@ -12390,12 +12391,10 @@ class DriverProvider with ChangeNotifier {
       },
     );
 
-    print(
-        "[approveDriverCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
+    print("[approveDriverCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
 
     if (confirm != true) {
-      print(
-          "[approveDriverCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
+      print("[approveDriverCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
       return;
     }
 
@@ -12410,107 +12409,53 @@ class DriverProvider with ChangeNotifier {
         },
       );
 
-      // =====================================================================
-      // OLD BACKEND CALL - commented, logic moved into Flutter below
-      // =====================================================================
-      // final response = await http.post(
-      //   Uri.parse('$backendUrl/api/approve-driver-coupon-transfer'),
-      //   headers: {'Content-Type': 'application/json'},
-      //   body: jsonEncode({
-      //     'transferId': transfer.id,
-      //     'currentDriverId': currentDriverId,
-      //   }),
-      // );
-      // final responseData = jsonDecode(response.body);
-      // if (response.statusCode == 200 && responseData['success'] == true) { ... }
+      print("[approveDriverCouponTransfer] STEP 3 - calling backend API transferId=${transfer.id} currentDriverId=$currentDriverId url=$backendUrl/api/approve-driver-coupon-transfer");
 
-      final firestore = FirebaseFirestore.instance;
-
-      // ---- STEP 3: read transfer doc (need cashier + ADDED_DATE for doc id) ----
-      final transferSnap =
-      await firestore.collection('STOCK_TRANSFER').doc(transfer.id).get();
-      if (!transferSnap.exists) {
-        throw Exception('Transfer not found');
-      }
-      final Map<String, dynamic> tData = transferSnap.data()!;
-      final String cashierId = (tData['ADDED_BY'] ?? '').toString();
-      final String addedDate = (tData['ADDED_DATE'] ?? '').toString();
-      // "yyyy-MM-dd HH:mm:ss" -> first 10 chars = date, else substring crashes
-      if (addedDate.length < 10) {
-        throw Exception('ADDED_DATE missing on transfer');
-      }
-      // same doc id cashier created: {staffId}_{yyyy-MM-dd}
-      final String stockDocId = '${currentDriverId}_${addedDate.substring(0, 10)}';
-      print(
-          "[approveDriverCouponTransfer] STEP 3 - cashierId=$cashierId stockDocId=$stockDocId");
-
-      // ---- STEP 4: one batch, all Approved (all succeed or none) ----
-      final Map<String, dynamic> approvedData = {
-        'TRANSFER_STATUS': 'Approved',
-        'APPROVED_BY': currentDriverId,
-        'APPROVED_DATE': FieldValue.serverTimestamp(),
-      };
-      final batch = firestore.batch();
-
-      // STOCK_TRANSFER/{transferId}
-      batch.set(firestore.collection('STOCK_TRANSFER').doc(transfer.id),
-          approvedData, SetOptions(merge: true));
-
-      // STOCKS/{cashierId}/STOCK_TRANSFER/{transferId}
-      batch.set(
-          firestore
-              .collection('STOCKS')
-              .doc(cashierId)
-              .collection('STOCK_TRANSFER')
-              .doc(transfer.id),
-          approvedData,
-          SetOptions(merge: true));
-
-      // STOCKS/{driverId}/STOCK_TRANSFER/{transferId}
-      batch.set(
-          firestore
-              .collection('STOCKS')
-              .doc(currentDriverId)
-              .collection('STOCK_TRANSFER')
-              .doc(transfer.id),
-          approvedData,
-          SetOptions(merge: true));
-
-      // COUPON_STOCKS/{driverId}_{date}: Pending -> Approved
-      // update() = doc must exist, else whole batch fails, nothing changes
-      batch.update(
-          firestore.collection('COUPON_STOCKS').doc(stockDocId), approvedData);
-
-      await batch.commit();
-      print(
-          "[approveDriverCouponTransfer] STEP 4 - committed transferId=${transfer.id} COUPON_STOCKS=$stockDocId Approved");
-
-      // ---- success: same UI update as before ----
-      print(
-          "[approveDriverCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentDriverId=$currentDriverId");
-
-      Navigator.of(context).pop();
-
-      // Update local lists
-      driverCouponPendingList.removeWhere((t) => t.id == transfer.id);
-      transfer.transferStatus = 'Approved';
-      transfer.approvedBy = currentDriverId;
-      driverCouponApprovedList.insert(0, transfer);
-
-      notifyListeners();
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Coupon transfer approved successfully'),
-          backgroundColor: Colors.green,
-        ),
+      final response = await http.post(
+        Uri.parse('$backendUrl/api/approve-driver-coupon-transfer'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'transferId': transfer.id,
+          'currentDriverId': currentDriverId,
+        }),
       );
+
+      print("[approveDriverCouponTransfer] STEP 4 - API response statusCode=${response.statusCode} body=${response.body}");
+
+      final responseData = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && responseData['success'] == true) {
+        print("[approveDriverCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentDriverId=$currentDriverId");
+
+        Navigator.of(context).pop();
+
+        // Update local lists
+        driverCouponPendingList.removeWhere((t) => t.id == transfer.id);
+        transfer.transferStatus = 'Approved';
+        transfer.approvedBy = currentDriverId;
+        driverCouponApprovedList.insert(0, transfer);
+
+        notifyListeners();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Coupon transfer approved successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        print("[approveDriverCouponTransfer] STEP 5 - BACKEND RETURNED FAILURE transferId=${transfer.id} message=${responseData['message']} error=${responseData['error']}");
+
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: ${responseData['message'] ?? 'Approval failed'}')),
+        );
+      }
     } catch (e) {
-      // batch not committed on error -> transfer stays Pending
-      print(
-          "[approveDriverCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentDriverId=$currentDriverId error=$e");
+      print("[approveDriverCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentDriverId=$currentDriverId error=$e");
 
       Navigator.of(context).pop();
+      print("Error approving transfer: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: ${e.toString()}')),
       );
