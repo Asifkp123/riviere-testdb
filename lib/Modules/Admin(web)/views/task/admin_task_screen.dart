@@ -799,113 +799,13 @@ class _AdminTaskState extends State<AdminTask> {
                                 );
                               },
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 10),
                             ReportActionButton(
                               icon: Icons.refresh,
                               onTap: () {
                                 adminCtrl.refresh(context);
                               },
                             ),
-                            const SizedBox(width: 10),
-                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
-                              return InkWell(
-                                onTap: ctrl.isDownloading
-                                    ? null
-                                    : () async {
-                                        try {
-                                          await ctrl
-                                              .downloadFilteredPhoneordersAsExcelApi(
-                                            toDate: ctrl.toDate,
-                                            fromDate: ctrl.fromDate,
-                                            regionQuery: ctrl.selectedRegionForDSR,
-                                            routeQuery:
-                                                ctrl.selectedRouteNoForReport,
-                                            locationQuery: ctrl
-                                                .selectedLocationForPhoneOrder,
-                                            staffQuery:
-                                                ctrl.selectedStaffForPhoneOrder,
-                                            queryText: ctrl
-                                                .searchPhoneOrderController.text,
-                                            statusQuery: ctrl.selectedStatus,
-                                          );
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Excel file downloaded successfully!'),
-                                              backgroundColor: Colors.green,
-                                              duration: Duration(seconds: 2),
-                                            ),
-                                          );
-                                        } catch (e) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Error downloading file: $e'),
-                                              backgroundColor: Colors.red,
-                                              duration:
-                                                  const Duration(seconds: 3),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: ctrl.isDownloading
-                                        ? Colors.grey
-                                        : blue3F9D,
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: ctrl.isDownloading
-                                        ? []
-                                        : [
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.05),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.10),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                          ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      if (ctrl.isDownloading)
-                                        SizedBox(
-                                          width: width / 53.33,
-                                          height: width / 53.33,
-                                          child: const CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                    whiteFFFF),
-                                          ),
-                                        )
-                                      else
-                                        Image.asset(
-                                            "assets/web/images/excel icon.png",
-                                            width: 24,
-                                            height: 24),
-                                      const SizedBox(width: 10),
-                                      Text_Widget(
-                                        text: ctrl.isDownloading
-                                            ? "Downloading..."
-                                            : "Download",
-                                        fontSize: 16,
-                                        fontweight: wt500,
-                                        color: greyF4F4,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
                           ],
                         ),
                         PhoneOrderAppliedFiltersWidget(adminCtrl: adminCtrl),
@@ -1020,120 +920,13 @@ class _AdminTaskState extends State<AdminTask> {
                                 );
                               },
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 10),
                             ReportActionButton(
                               icon: Icons.refresh,
                               onTap: () {
                                 adminCtrl.refreshTickets(context);
                               },
                             ),
-                            const SizedBox(width: 10),
-                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
-                              return InkWell(
-                                onTap: ctrl.isDownloading
-                                    ? null
-                                    : () async {
-                                        try {
-                                          await ctrl
-                                              .downloadFilteredTicketsAsExcelApi(
-                                            toDate: ctrl.toDate,
-                                            fromDate: ctrl.fromDate,
-                                            regionQuery: ctrl.selectedRegionForDSR,
-                                            routeQuery: ctrl.selectedRouteNoForReport.isNotEmpty &&
-                                                    ctrl.selectedRouteNoForReport != 'Route' &&
-                                                    ctrl.selectedRouteNoForReport != 'All'
-                                                ? ctrl.selectedRouteNoForReport
-                                                : ctrl.routeNumberController.text,
-                                            locationQuery: ctrl
-                                                .selectedLocationForPhoneOrder,
-                                            staffQuery: ctrl
-                                                .selectedStaffForPhoneOrder,
-                                            queryText: ctrl
-                                                .searchTicketController.text,
-                                            statusQuery: ctrl.selectedTicketStatusIndex == 0
-                                                ? (ctrl.selectedTicketStatus == "ALL"
-                                                    ? null
-                                                    : ctrl.selectedTicketStatus)
-                                                : ctrl.selectedTicketStatus,
-                                          );
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Excel file downloaded successfully!'),
-                                              backgroundColor: Colors.green,
-                                              duration: Duration(seconds: 2),
-                                            ),
-                                          );
-                                        } catch (e) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Error downloading file: $e'),
-                                              backgroundColor: Colors.red,
-                                              duration:
-                                                  const Duration(seconds: 3),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: ctrl.isDownloading
-                                        ? Colors.grey
-                                        : blue3F9D,
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: ctrl.isDownloading
-                                        ? []
-                                        : [
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.05),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.10),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                          ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      if (ctrl.isDownloading)
-                                        SizedBox(
-                                          width: width / 53.33,
-                                          height: width / 53.33,
-                                          child: const CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                    whiteFFFF),
-                                          ),
-                                        )
-                                      else
-                                        Image.asset(
-                                            "assets/web/images/excel icon.png",
-                                            width: 24,
-                                            height: 24),
-                                      const SizedBox(width: 10),
-                                      Text_Widget(
-                                        text: ctrl.isDownloading
-                                            ? "Downloading..."
-                                            : "Download",
-                                        fontSize: 16,
-                                        fontweight: wt500,
-                                        color: greyF4F4,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
                           ],
                         ),
                         TicketAppliedFiltersWidget(adminCtrl: adminCtrl),
@@ -1248,120 +1041,13 @@ class _AdminTaskState extends State<AdminTask> {
                                 );
                               },
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 10),
                             ReportActionButton(
                               icon: Icons.refresh,
                               onTap: () {
                                 adminCtrl.refreshServiceRequest(context);
                               },
                             ),
-                            const SizedBox(width: 10),
-                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
-                              return InkWell(
-                                onTap: ctrl.isDownloading
-                                    ? null
-                                    : () async {
-                                        try {
-                                          await ctrl
-                                              .downloadFilteredServiceRequestAsExcelApi(
-                                            toDate: ctrl.toDate,
-                                            fromDate: ctrl.fromDate,
-                                            regionQuery: ctrl.selectedRegionForDSR,
-                                            routeQuery: ctrl.selectedRouteNoForReport.isNotEmpty &&
-                                                    ctrl.selectedRouteNoForReport != 'Route' &&
-                                                    ctrl.selectedRouteNoForReport != 'All'
-                                                ? ctrl.selectedRouteNoForReport
-                                                : ctrl.routeNumberController.text,
-                                            locationQuery: ctrl
-                                                .selectedLocationForPhoneOrder,
-                                            staffQuery: ctrl
-                                                .selectedStaffForPhoneOrder,
-                                            queryText: ctrl
-                                                .searchServiceRequestController.text,
-                                            statusQuery: ctrl.selectedServiceRequestStatusIndex == 0
-                                                ? (ctrl.selectedServiceRequestTaskStatus == "ALL"
-                                                    ? null
-                                                    : ctrl.selectedServiceRequestTaskStatus)
-                                                : ctrl.selectedServiceRequestTaskStatus,
-                                          );
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Excel file downloaded successfully!'),
-                                              backgroundColor: Colors.green,
-                                              duration: Duration(seconds: 2),
-                                            ),
-                                          );
-                                        } catch (e) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Error downloading file: $e'),
-                                              backgroundColor: Colors.red,
-                                              duration:
-                                                  const Duration(seconds: 3),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: ctrl.isDownloading
-                                        ? Colors.grey
-                                        : blue3F9D,
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: ctrl.isDownloading
-                                        ? []
-                                        : [
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.05),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.10),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                          ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      if (ctrl.isDownloading)
-                                        SizedBox(
-                                          width: width / 53.33,
-                                          height: width / 53.33,
-                                          child: const CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                    whiteFFFF),
-                                          ),
-                                        )
-                                      else
-                                        Image.asset(
-                                            "assets/web/images/excel icon.png",
-                                            width: 24,
-                                            height: 24),
-                                      const SizedBox(width: 10),
-                                      Text_Widget(
-                                        text: ctrl.isDownloading
-                                            ? "Downloading..."
-                                            : "Download",
-                                        fontSize: 16,
-                                        fontweight: wt500,
-                                        color: greyF4F4,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
                           ],
                         ),
                         sizedBoxHT10,
@@ -1466,120 +1152,13 @@ class _AdminTaskState extends State<AdminTask> {
                                 );
                               },
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 10),
                             ReportActionButton(
                               icon: Icons.refresh,
                               onTap: () {
                                 adminCtrl.refreshNewCustomers(context);
                               },
                             ),
-                            const SizedBox(width: 10),
-                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
-                              return InkWell(
-                                onTap: ctrl.isDownloading
-                                    ? null
-                                    : () async {
-                                        try {
-                                          await ctrl
-                                              .downloadFilteredNewCustomersAsExcelApi(
-                                            toDate: ctrl.toDate,
-                                            fromDate: ctrl.fromDate,
-                                            regionQuery: ctrl.selectedRegionForDSR,
-                                            routeQuery: ctrl.selectedRouteNoForReport.isNotEmpty &&
-                                                    ctrl.selectedRouteNoForReport != 'Route' &&
-                                                    ctrl.selectedRouteNoForReport != 'All'
-                                                ? ctrl.selectedRouteNoForReport
-                                                : ctrl.routeNumberController.text,
-                                            locationQuery: ctrl
-                                                .selectedLocationForPhoneOrder,
-                                            staffQuery: ctrl
-                                                .selectedStaffForPhoneOrder,
-                                            queryText: ctrl
-                                                .searchNewCustomerController.text,
-                                            statusQuery: ctrl.selectedNewCustomerStatusIndex == 0
-                                                ? (ctrl.selectedNewCustomerStatus == "ALL"
-                                                    ? null
-                                                    : ctrl.selectedNewCustomerStatus)
-                                                : ctrl.selectedNewCustomerStatus,
-                                          );
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Excel file downloaded successfully!'),
-                                              backgroundColor: Colors.green,
-                                              duration: Duration(seconds: 2),
-                                            ),
-                                          );
-                                        } catch (e) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Error downloading file: $e'),
-                                              backgroundColor: Colors.red,
-                                              duration:
-                                                  const Duration(seconds: 3),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: ctrl.isDownloading
-                                        ? Colors.grey
-                                        : blue3F9D,
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: ctrl.isDownloading
-                                        ? []
-                                        : [
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.05),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.10),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                          ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      if (ctrl.isDownloading)
-                                        SizedBox(
-                                          width: width / 53.33,
-                                          height: width / 53.33,
-                                          child: const CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                    whiteFFFF),
-                                          ),
-                                        )
-                                      else
-                                        Image.asset(
-                                            "assets/web/images/excel icon.png",
-                                            width: 24,
-                                            height: 24),
-                                      const SizedBox(width: 10),
-                                      Text_Widget(
-                                        text: ctrl.isDownloading
-                                            ? "Downloading..."
-                                            : "Download",
-                                        fontSize: 16,
-                                        fontweight: wt500,
-                                        color: greyF4F4,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
                           ],
                         ),
                         sizedBoxHT10,
@@ -1683,106 +1262,13 @@ class _AdminTaskState extends State<AdminTask> {
                                 );
                               },
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 10),
                             ReportActionButton(
                               icon: Icons.refresh,
                               onTap: () {
                                 adminCtrl.refreshExistingCustomers(context);
                               },
                             ),
-                            const SizedBox(width: 10),
-                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
-                              return InkWell(
-                                onTap: ctrl.isDownloading
-                                    ? null
-                                    : () async {
-                                        try {
-                                          await ctrl
-                                              .downloadFilteredExistingCustomersAsExcelApi(
-                                            toDate: ctrl.toDate,
-                                            fromDate: ctrl.fromDate,
-                                            regionQuery: ctrl.selectedRegionForDSR,
-                                            routeQuery:
-                                                ctrl.selectedRouteNoForReport,
-                                            locationQuery: ctrl
-                                                .selectedLocationForPhoneOrder,
-                                            staffQuery:
-                                                ctrl.selectedStaffForPhoneOrder,
-                                            queryText: ctrl
-                                                .searchExistingCustomerController.text,
-                                            statusQuery: ctrl.selectedExistingCustomerStatusIndex == 0
-                                                ? (ctrl.selectedExistingCustomerStatus == "ALL"
-                                                    ? null
-                                                    : ctrl.selectedExistingCustomerStatus)
-                                                : ctrl.selectedExistingCustomerStatus,
-                                          );
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Existing Customers report downloaded successfully'),
-                                              backgroundColor:
-                                                  Colors.green,
-                                            ),
-                                          );
-                                        } catch (e) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Failed to download report: $e'),
-                                              backgroundColor: Colors.red,
-                                            ),
-                                          );
-                                        }
-                                      },
-                                child: Container(
-                                  height: 38,
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 14),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF107C41),
-                                    borderRadius:
-                                        BorderRadius.circular(8),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      if (ctrl.isDownloading)
-                                        const SizedBox(
-                                          width: 14,
-                                          height: 14,
-                                          child:
-                                              CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<
-                                                    Color>(
-                                                    Colors.white),
-                                          ),
-                                        )
-                                      else
-                                        const Icon(
-                                          Icons.file_download_outlined,
-                                          color: Colors.white,
-                                          size: 16,
-                                        ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        ctrl.isDownloading
-                                            ? 'Downloading...'
-                                            : 'Export Excel',
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
                           ],
                         ),
                         sizedBoxHT10,
@@ -1890,120 +1376,13 @@ class _AdminTaskState extends State<AdminTask> {
                                 );
                               },
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 10),
                             ReportActionButton(
                               icon: Icons.refresh,
                               onTap: () {
                                 adminCtrl.refreshLocationShifted(context);
                               },
                             ),
-                            const SizedBox(width: 10),
-                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
-                              return InkWell(
-                                onTap: ctrl.isDownloading
-                                    ? null
-                                    : () async {
-                                        try {
-                                          await ctrl
-                                              .downloadFilteredLocationShiftedAsExcelApi(
-                                            toDate: ctrl.toDate,
-                                            fromDate: ctrl.fromDate,
-                                            regionQuery: ctrl.selectedRegionForDSR,
-                                            routeQuery: ctrl.selectedRouteNoForReport.isNotEmpty &&
-                                                    ctrl.selectedRouteNoForReport != 'Route' &&
-                                                    ctrl.selectedRouteNoForReport != 'All'
-                                                ? ctrl.selectedRouteNoForReport
-                                                : ctrl.routeNumberController.text,
-                                            locationQuery: ctrl
-                                                .selectedLocationForPhoneOrder,
-                                            staffQuery: ctrl
-                                                .selectedStaffForPhoneOrder,
-                                            queryText: ctrl
-                                                .searchLocationShiftedController.text,
-                                            statusQuery: ctrl.selectedLocationShiftedStatusIndex == 0
-                                                ? (ctrl.selectedLocationShiftedStatus == "ALL"
-                                                    ? null
-                                                    : ctrl.selectedLocationShiftedStatus)
-                                                : ctrl.selectedLocationShiftedStatus,
-                                          );
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Excel file downloaded successfully!'),
-                                              backgroundColor: Colors.green,
-                                              duration: Duration(seconds: 2),
-                                            ),
-                                          );
-                                        } catch (e) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Error downloading file: $e'),
-                                              backgroundColor: Colors.red,
-                                              duration:
-                                                  const Duration(seconds: 3),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: ctrl.isDownloading
-                                        ? Colors.grey
-                                        : blue3F9D,
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: ctrl.isDownloading
-                                        ? []
-                                        : [
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.05),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.10),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                          ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      if (ctrl.isDownloading)
-                                        SizedBox(
-                                          width: width / 53.33,
-                                          height: width / 53.33,
-                                          child: const CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                    whiteFFFF),
-                                          ),
-                                        )
-                                      else
-                                        Image.asset(
-                                            "assets/web/images/excel icon.png",
-                                            width: 24,
-                                            height: 24),
-                                      const SizedBox(width: 10),
-                                      Text_Widget(
-                                        text: ctrl.isDownloading
-                                            ? "Downloading..."
-                                            : "Download",
-                                        fontSize: 16,
-                                        fontweight: wt500,
-                                        color: greyF4F4,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
                           ],
                         ),
                         sizedBoxHT10,
@@ -2107,120 +1486,13 @@ class _AdminTaskState extends State<AdminTask> {
                                 );
                               },
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 10),
                             ReportActionButton(
                               icon: Icons.refresh,
                               onTap: () {
                                 adminCtrl.refreshReturnProduct(context);
                               },
                             ),
-                            const SizedBox(width: 10),
-                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
-                              return InkWell(
-                                onTap: ctrl.isDownloading
-                                    ? null
-                                    : () async {
-                                        try {
-                                          await ctrl
-                                              .downloadFilteredReturnProductAsExcelApi(
-                                            toDate: ctrl.toDate,
-                                            fromDate: ctrl.fromDate,
-                                            regionQuery: ctrl.selectedRegionForDSR,
-                                            routeQuery: ctrl.selectedRouteNoForReport.isNotEmpty &&
-                                                    ctrl.selectedRouteNoForReport != 'Route' &&
-                                                    ctrl.selectedRouteNoForReport != 'All'
-                                                ? ctrl.selectedRouteNoForReport
-                                                : ctrl.routeNumberController.text,
-                                            locationQuery: ctrl
-                                                .selectedLocationForPhoneOrder,
-                                            staffQuery: ctrl
-                                                .selectedStaffForPhoneOrder,
-                                            queryText: ctrl
-                                                .searchReturnProductController.text,
-                                            statusQuery: ctrl.selectedReturnProductStatusIndex == 0
-                                                ? (ctrl.selectedReturnProductStatus == "ALL"
-                                                    ? null
-                                                    : ctrl.selectedReturnProductStatus)
-                                                : ctrl.selectedReturnProductStatus,
-                                          );
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Excel file downloaded successfully!'),
-                                              backgroundColor: Colors.green,
-                                              duration: Duration(seconds: 2),
-                                            ),
-                                          );
-                                        } catch (e) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Error downloading file: $e'),
-                                              backgroundColor: Colors.red,
-                                              duration:
-                                                  const Duration(seconds: 3),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: ctrl.isDownloading
-                                        ? Colors.grey
-                                        : blue3F9D,
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: ctrl.isDownloading
-                                        ? []
-                                        : [
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.05),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.10),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                          ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      if (ctrl.isDownloading)
-                                        SizedBox(
-                                          width: width / 53.33,
-                                          height: width / 53.33,
-                                          child: const CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                    whiteFFFF),
-                                          ),
-                                        )
-                                      else
-                                        Image.asset(
-                                            "assets/web/images/excel icon.png",
-                                            width: 24,
-                                            height: 24),
-                                      const SizedBox(width: 10),
-                                      Text_Widget(
-                                        text: ctrl.isDownloading
-                                            ? "Downloading..."
-                                            : "Download",
-                                        fontSize: 16,
-                                        fontweight: wt500,
-                                        color: greyF4F4,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
                           ],
                         ),
                         sizedBoxHT10,
@@ -2324,120 +1596,13 @@ class _AdminTaskState extends State<AdminTask> {
                                 );
                               },
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 10),
                             ReportActionButton(
                               icon: Icons.refresh,
                               onTap: () {
                                 adminCtrl.refreshNewConnection(context);
                               },
                             ),
-                            const SizedBox(width: 10),
-                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
-                              return InkWell(
-                                onTap: ctrl.isDownloading
-                                    ? null
-                                    : () async {
-                                        try {
-                                          await ctrl
-                                              .downloadFilteredNewConnectionAsExcelApi(
-                                            toDate: ctrl.toDate,
-                                            fromDate: ctrl.fromDate,
-                                            regionQuery: ctrl.selectedRegionForDSR,
-                                            routeQuery: ctrl.selectedRouteNoForReport.isNotEmpty &&
-                                                    ctrl.selectedRouteNoForReport != 'Route' &&
-                                                    ctrl.selectedRouteNoForReport != 'All'
-                                                ? ctrl.selectedRouteNoForReport
-                                                : ctrl.routeNumberController.text,
-                                            locationQuery: ctrl
-                                                .selectedLocationForPhoneOrder,
-                                            staffQuery: ctrl
-                                                .selectedStaffForPhoneOrder,
-                                            queryText: ctrl
-                                                .searchNewConnectionController.text,
-                                            statusQuery: ctrl.selectedNewConnectionStatusIndex == 0
-                                                ? (ctrl.selectedNewConnectionStatus == "ALL"
-                                                    ? null
-                                                    : ctrl.selectedNewConnectionStatus)
-                                                : ctrl.selectedNewConnectionStatus,
-                                          );
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Excel file downloaded successfully!'),
-                                              backgroundColor: Colors.green,
-                                              duration: Duration(seconds: 2),
-                                            ),
-                                          );
-                                        } catch (e) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Error downloading file: $e'),
-                                              backgroundColor: Colors.red,
-                                              duration:
-                                                  const Duration(seconds: 3),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: ctrl.isDownloading
-                                        ? Colors.grey
-                                        : blue3F9D,
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: ctrl.isDownloading
-                                        ? []
-                                        : [
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.05),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.10),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                          ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      if (ctrl.isDownloading)
-                                        SizedBox(
-                                          width: width / 53.33,
-                                          height: width / 53.33,
-                                          child: const CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                    whiteFFFF),
-                                          ),
-                                        )
-                                      else
-                                        Image.asset(
-                                            "assets/web/images/excel icon.png",
-                                            width: 24,
-                                            height: 24),
-                                      const SizedBox(width: 10),
-                                      Text_Widget(
-                                        text: ctrl.isDownloading
-                                            ? "Downloading..."
-                                            : "Download",
-                                        fontSize: 16,
-                                        fontweight: wt500,
-                                        color: greyF4F4,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
                           ],
                         ),
                         sizedBoxHT10,
@@ -2541,120 +1706,13 @@ class _AdminTaskState extends State<AdminTask> {
                                 );
                               },
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 10),
                             ReportActionButton(
                               icon: Icons.refresh,
                               onTap: () {
                                 adminCtrl.refreshOtherTask(context);
                               },
                             ),
-                            const SizedBox(width: 10),
-                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
-                              return InkWell(
-                                onTap: ctrl.isDownloading
-                                    ? null
-                                    : () async {
-                                        try {
-                                          await ctrl
-                                              .downloadFilteredOtherTaskAsExcelApi(
-                                            toDate: ctrl.toDate,
-                                            fromDate: ctrl.fromDate,
-                                            regionQuery: ctrl.selectedRegionForDSR,
-                                            routeQuery: ctrl.selectedRouteNoForReport.isNotEmpty &&
-                                                    ctrl.selectedRouteNoForReport != 'Route' &&
-                                                    ctrl.selectedRouteNoForReport != 'All'
-                                                ? ctrl.selectedRouteNoForReport
-                                                : ctrl.routeNumberController.text,
-                                            locationQuery: ctrl
-                                                .selectedLocationForPhoneOrder,
-                                            staffQuery: ctrl
-                                                .selectedStaffForPhoneOrder,
-                                            queryText: ctrl
-                                                .searchOtherTaskController.text,
-                                            statusQuery: ctrl.selectedOtherTaskStatusIndex == 0
-                                                ? (ctrl.selectedOtherTaskStatus == "ALL"
-                                                    ? null
-                                                    : ctrl.selectedOtherTaskStatus)
-                                                : ctrl.selectedOtherTaskStatus,
-                                          );
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Excel file downloaded successfully!'),
-                                              backgroundColor: Colors.green,
-                                              duration: Duration(seconds: 2),
-                                            ),
-                                          );
-                                        } catch (e) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Error downloading file: $e'),
-                                              backgroundColor: Colors.red,
-                                              duration:
-                                                  const Duration(seconds: 3),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: ctrl.isDownloading
-                                        ? Colors.grey
-                                        : blue3F9D,
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: ctrl.isDownloading
-                                        ? []
-                                        : [
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.05),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                            BoxShadow(
-                                                color: cl000000.withOpacity(0.10),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1),
-                                          ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      if (ctrl.isDownloading)
-                                        SizedBox(
-                                          width: width / 53.33,
-                                          height: width / 53.33,
-                                          child: const CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                    whiteFFFF),
-                                          ),
-                                        )
-                                      else
-                                        Image.asset(
-                                            "assets/web/images/excel icon.png",
-                                            width: 24,
-                                            height: 24),
-                                      const SizedBox(width: 10),
-                                      Text_Widget(
-                                        text: ctrl.isDownloading
-                                            ? "Downloading..."
-                                            : "Download",
-                                        fontSize: 16,
-                                        fontweight: wt500,
-                                        color: greyF4F4,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
                           ],
                         ),
                         sizedBoxHT10,

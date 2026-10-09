@@ -486,89 +486,6 @@ class ActionButtonsRow extends StatelessWidget {
         }),
         const SizedBox(width: 15),
         RefreshButton(onTap: onRefresh),
-        const SizedBox(width: 15),
-        Consumer<AdminProvider>(builder: (_, ctrl, __) {
-          return InkWell(
-            onTap: ctrl.isDownloading
-                ? null
-                : () async {
-                    try {
-                      await ctrl.downloadFilteredPhoneordersAsExcelApi(
-                        toDate: ctrl.toDate,
-                        fromDate: ctrl.fromDate,
-                        regionQuery: ctrl.selectedRegionForDSR,
-                        routeQuery: ctrl.selectedRouteNoForReport,
-                        locationQuery: ctrl.selectedLocationForPhoneOrder,
-                        staffQuery: ctrl.selectedStaffForPhoneOrder,
-                        queryText: ctrl.searchPhoneOrderController.text,
-                        statusQuery: ctrl.selectedStatus,
-                      );
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Excel file downloaded successfully!'),
-                          backgroundColor: Colors.green,
-                          duration: Duration(seconds: 2),
-                        ),
-                      );
-                    } catch (e) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Error downloading file: $e'),
-                          backgroundColor: Colors.red,
-                          duration: const Duration(seconds: 3),
-                        ),
-                      );
-                    }
-                  },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: ctrl.isDownloading ? Colors.grey : blue3F9D,
-                borderRadius: BorderRadius.circular(30),
-                boxShadow: ctrl.isDownloading
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: cl000000.withOpacity(0.05),
-                          offset: const Offset(0, 4),
-                          blurRadius: 4,
-                          spreadRadius: -1,
-                        ),
-                        BoxShadow(
-                          color: cl000000.withOpacity(0.10),
-                          offset: const Offset(0, 4),
-                          blurRadius: 4,
-                          spreadRadius: -1,
-                        ),
-                      ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (ctrl.isDownloading)
-                    SizedBox(
-                      width: width / 53.33,
-                      height: width / 53.33,
-                      child: const CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(whiteFFFF),
-                      ),
-                    )
-                  else
-                    Image.asset("assets/web/images/excel icon.png",
-                        width: 24, height: 24),
-                  const SizedBox(width: 10),
-                  Text_Widget(
-                    text: ctrl.isDownloading ? "Downloading..." : "Download",
-                    fontSize: 16,
-                    fontweight: wt500,
-                    color: greyF4F4,
-                  ),
-                ],
-              ),
-            ),
-          );
-        }),
       ],
     );
   }
@@ -660,9 +577,9 @@ class PhoneOrderFilterButton extends StatelessWidget {
               initialFilter: initialFilter,
               showDate: true,
               showRegion: true,
-              showLocation: true,
+              showLocation: false,
               showRoute: true,
-              showStaff: true,
+              showStaff: false,
               showStaffType: false,
               showBuildingDetails: false,
               showCustomerType: false,
