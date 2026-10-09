@@ -1,22 +1,20 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Admin(web)/models/phoneOrderModel.dart';
 import 'package:riviere/Modules/Admin(web)/models/raiseTicketModel.dart';
-import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/phone_order_widgets.dart';
-import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/raise_ticket_widgets.dart';
-import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/service_request_task_widgets.dart';
-import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/new_customer_widgets.dart';
-import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/existing_customer_task_widgets.dart';
-import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/location_shifted_widgets.dart';
-import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/return_product_widgets.dart';
-import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/new_connection_widgets.dart';
-import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/other_task_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/phone_order_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/raise_ticket_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/service_request_task_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/new_customer_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/existing_customer_task_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/location_shifted_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/return_product_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/new_connection_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/other_task_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
@@ -24,14 +22,14 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_s
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 
-class PhoneOrdersHomeForAdmin extends StatefulWidget {
-  const PhoneOrdersHomeForAdmin({super.key});
+class AdminTask extends StatefulWidget {
+  const AdminTask({super.key});
 
   @override
-  State<PhoneOrdersHomeForAdmin> createState() => _PhoneOrdersHomeForAdminState();
+  State<AdminTask> createState() => _AdminTaskState();
 }
 
-class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
+class _AdminTaskState extends State<AdminTask> {
   int _selectedTaskTabIndex = 0; // 0: Phone Order, 1: Ticket Raised, 2: Shift Location, 3: Return Product, 4: Service Request, 5: New Customer, 6: New Connection, 7: Existing Customer, 8: Other
   PhoneOrderModelAdmin? _selectedOrder;
   RaiseTicketModelAdmin? _selectedTicket;
