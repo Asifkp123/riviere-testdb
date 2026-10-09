@@ -930,25 +930,6 @@ class ServiceRequestCardItem extends StatelessWidget {
                 ],
               ),
             ],
-            if (task.acknowledgedBy.isNotEmpty && task.acknowledgedBy != '-') ...[
-              const SizedBox(height: 2),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.person_outline,
-                      size: 13, color: Color(0xFF1976D2)),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Accepted Staff: ${task.acknowledgedBy}',
-                    style: GoogleFonts.poppins(
-                      color: const Color(0xFF1976D2),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ],
             const SizedBox(height: 8),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -1289,21 +1270,9 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
             ? activity.assignedTo
             : '-');
 
-    final ackStatus = activity.acknowledgmentStatus.isNotEmpty && activity.acknowledgmentStatus != '-'
-        ? activity.acknowledgmentStatus
-        : '-';
-
-    final ackStaff = activity.acknowledgedBy.isNotEmpty && activity.acknowledgedBy != '-'
-        ? activity.acknowledgedBy
-        : '-';
-
     final acceptedDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
         ? activity.acknowledgedAt
         : '-';
-
-    final completedBy = activity.completedBy.isNotEmpty && activity.completedBy != '-'
-        ? activity.completedBy
-        : (activity.completedById.isNotEmpty && activity.completedById != '-' ? activity.completedById : '-');
 
     final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
         ? activity.statusActionDateTime
@@ -1338,26 +1307,26 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 2: Booking Date, Delivery Date, Delivery Time, Status, Acknowledgment Status
+        // Row 2: Booking Date, Delivery Date, Delivery Time, Status, empty x 1
         Row(
           children: [
             Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
             Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
             Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
             Expanded(child: _buildDetailItem('Status', serviceStatus)),
-            Expanded(child: _buildDetailItem('Acknowledgment Status', ackStatus)),
+            const Expanded(child: SizedBox()),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Accepted Staff, Accepted Date, Completed By, Completed Date, Remarks
+        // Row 3: Accepted Date, Completed Date, Remarks, empty x 2
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Accepted Staff', ackStaff)),
             Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
-            Expanded(child: _buildDetailItem('Completed By', completedBy)),
             Expanded(child: _buildDetailItem('Completed Date', completedDate)),
             Expanded(child: _buildDetailItem('Remarks', remarks)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],

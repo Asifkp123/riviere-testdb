@@ -1,6 +1,4 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -954,26 +952,6 @@ class NewConnectionCardItem extends StatelessWidget {
                 ],
               ),
             ],
-            if (task.acknowledgedBy.isNotEmpty &&
-                task.acknowledgedBy != '-') ...[
-              const SizedBox(height: 2),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.person_outline,
-                      size: 13, color: Color(0xFF1976D2)),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Accepted Staff: ${task.acknowledgedBy}',
-                    style: GoogleFonts.poppins(
-                      color: const Color(0xFF1976D2),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ],
             const SizedBox(height: 8),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -1204,109 +1182,6 @@ class NewConnectionDetailsPageView extends StatelessWidget {
     return 'Customer Care';
   }
 
-  void _showImageViewer(
-      BuildContext context, dynamic photo, String ticketId) {
-    final double dialogWidth = MediaQuery.of(context).size.width * 0.75;
-    final double dialogHeight = MediaQuery.of(context).size.height * 0.8;
-
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (BuildContext ctx) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.all(20),
-          child: Container(
-            width: dialogWidth < 500 ? 500 : dialogWidth,
-            height: dialogHeight < 500 ? 500 : dialogHeight,
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.9,
-              maxHeight: MediaQuery.of(context).size.height * 0.9,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.black,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.5),
-                  blurRadius: 15,
-                  spreadRadius: 3,
-                ),
-              ],
-            ),
-            child: Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Center(
-                    child: InteractiveViewer(
-                      panEnabled: true,
-                      boundaryMargin: const EdgeInsets.all(20),
-                      minScale: 0.8,
-                      maxScale: 4.0,
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: double.infinity,
-                        child: photo is Uint8List
-                            ? Image.memory(
-                                photo,
-                                fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Center(
-                                  child: Text(
-                                    'Failed to load image',
-                                    style: GoogleFonts.poppins(
-                                        color: Colors.white, fontSize: 16),
-                                  ),
-                                ),
-                              )
-                            : (photo is String && photo.startsWith('http')
-                                ? Image.network(
-                                    photo,
-                                    fit: BoxFit.contain,
-                                    errorBuilder:
-                                        (context, error, stackTrace) => Center(
-                                      child: Text(
-                                        'Failed to load image',
-                                        style: GoogleFonts.poppins(
-                                            color: Colors.white, fontSize: 16),
-                                      ),
-                                    ),
-                                  )
-                                : Center(
-                                    child: Text(
-                                      'No image data available',
-                                      style: GoogleFonts.poppins(
-                                          color: Colors.white, fontSize: 16),
-                                    ),
-                                  )),
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 15,
-                  right: 15,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.6),
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.close,
-                          color: Colors.white, size: 24),
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      tooltip: 'Close',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1543,27 +1418,12 @@ class NewConnectionDetailsPageView extends StatelessWidget {
                 ? activity.addedCustomerDsr.toString()
                 : '-'));
 
-    final currentAmount = activity.customerPrice != 0
-        ? '${activity.customerPrice} AED'
-        : 'N/A';
-
     final dndStatus = activity.dndStatus.isNotEmpty
         ? activity.dndStatus
         : 'No';
 
-    final currentSupplier = activity.currentSupplier.isNotEmpty &&
-            activity.currentSupplier != '-'
-        ? activity.currentSupplier
-        : 'N/A';
-
     final bookingAgent = _getAgentName(activity);
     final bookingDate = _getBookingDateTime(activity);
-
-    final remarks = activity.remarks.isNotEmpty && activity.remarks != '-'
-        ? activity.remarks
-        : (activity.complaintBrief.isNotEmpty && activity.complaintBrief != '-'
-            ? activity.complaintBrief
-            : '-');
 
     final rescheduledDate = activity.rescheduledDate.isNotEmpty &&
             activity.rescheduledDate != '-'
@@ -1646,7 +1506,7 @@ class NewConnectionDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 4: Email, Current Consumption, Current Amount, DND Status, Current Supplier
+        // Row 4: Email, Current Consumption, DND Status, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
@@ -1654,67 +1514,21 @@ class NewConnectionDetailsPageView extends StatelessWidget {
                 child: _buildDetailItem(
                     'Current Consumption', currentConsumption)),
             Expanded(
-                child: _buildDetailItem('Current Amount', currentAmount)),
-            Expanded(
                 child: _buildDetailItem('DND Status', _getSafeString(dndStatus))),
-            Expanded(
-                child: _buildDetailItem(
-                    'Current Supplier', _getSafeString(currentSupplier))),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 5: View Image, Booking Agent, Booking Date, Assigned To, Remarks
+        // Row 5: Booking Agent, Booking Date, Assigned To, empty x 2
         Row(
           children: [
-            Expanded(
-              child: activity.photo != null
-                  ? InkWell(
-                      onTap: () {
-                        try {
-                          _showImageViewer(
-                              context, activity.photo!, activity.id);
-                        } catch (e) {
-                          // Ignore error
-                        }
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 30.0),
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            borderRadius: BorderRadius.all(Radius.circular(8)),
-                            color: Color(0xffDBF3FF),
-                          ),
-                          width: 130,
-                          height: 41,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SvgPicture.asset(
-                                'assets/web/icons/blueImageIcon.svg',
-                                width: 18,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                'View Image',
-                                style: GoogleFonts.poppins(
-                                  color: const Color(0xff2C3F9D),
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    )
-                  : _buildDetailItem('Image', 'No image'),
-            ),
             Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
             Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
             Expanded(child: _buildAssignedToSection(activity)),
-            Expanded(
-                child: _buildDetailItem('Remarks', _getSafeString(remarks))),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
 
@@ -1882,11 +1696,6 @@ class NewConnectionDetailsPageView extends StatelessWidget {
             ? activity.statusActionDateTime
             : '-');
 
-    final acknowledgedBy = activity.acknowledgedBy.isNotEmpty &&
-            activity.acknowledgedBy != '-'
-        ? activity.acknowledgedBy
-        : '-';
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1900,21 +1709,14 @@ class NewConnectionDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 1: Delivery Status, Acknowledgment Status, Accepted Date, Accepted Staff, Effective Date
+        // Row 1: Current Status, Accepted Date, Effective Date, empty x 2
         Row(
           children: [
             Expanded(
                 child: _buildDetailItem('Current Status', _getSafeString(status))),
             Expanded(
-                child: _buildDetailItem(
-                    'Acknowledgment Status',
-                    _getSafeString(activity.acknowledgmentStatus))),
-            Expanded(
                 child:
                     _buildDetailItem('Accepted Date', _getSafeString(acknowledgedAt))),
-            Expanded(
-                child:
-                    _buildDetailItem('Accepted Staff', _getSafeString(acknowledgedBy))),
             Expanded(
               child: _buildDetailItem(
                 'Effective Date',
@@ -1923,6 +1725,8 @@ class NewConnectionDetailsPageView extends StatelessWidget {
                     : '-',
               ),
             ),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
 

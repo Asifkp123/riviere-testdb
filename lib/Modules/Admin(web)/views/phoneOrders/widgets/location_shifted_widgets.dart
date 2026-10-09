@@ -1606,14 +1606,14 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Acknowledgment Status, Accepted Staff, Accepted Date, Completed By, Completed Date
+        // Row 3: Accepted Date, Completed Date, empty x 3
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Acknowledgment Status', ackStatus)),
-            Expanded(child: _buildDetailItem('Accepted Staff', ackStaff)),
             Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
-            Expanded(child: _buildDetailItem('Completed By', completedBy)),
             Expanded(child: _buildDetailItem('Completed Date', completedDate)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],
