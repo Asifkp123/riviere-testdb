@@ -514,48 +514,7 @@ class TicketAppliedFiltersWidget extends StatelessWidget {
                 ),
               );
             }),
-            InkWell(
-              onTap: () {
-                final rNow = DateTime.now();
-                adminCtrl.setSelectedRegionForDSR('All');
-                adminCtrl.setSelectedRegionNameForDSR('All');
-                adminCtrl.setSelectedStaffForPhoneOrder(null);
-                adminCtrl.setSelectedLocationForPhoneOrder('');
-                adminCtrl.setSelectedRouteForCustomerReport('');
-                adminCtrl.routeNumberController.clear();
-                adminCtrl.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
-                adminCtrl.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
-                adminCtrl.fetchInitialTickets(
-                  toDate: adminCtrl.toDate,
-                  fromDate: adminCtrl.fromDate,
-                  regionQuery: adminCtrl.selectedRegionForDSR,
-                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                          adminCtrl.selectedRouteNoForReport != 'Route' &&
-                          adminCtrl.selectedRouteNoForReport != 'All'
-                      ? adminCtrl.selectedRouteNoForReport
-                      : adminCtrl.routeNumberController.text,
-                  locationQuery: adminCtrl.selectedLocationForPhoneOrder,
-                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                  queryText: adminCtrl.searchTicketController.text,
-                  statusQuery: adminCtrl.selectedTicketStatusIndex == 0
-                      ? (adminCtrl.selectedTicketStatus == "ALL"
-                          ? null
-                          : adminCtrl.selectedTicketStatus)
-                      : adminCtrl.selectedTicketStatus,
-                );
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Text(
-                  'Clear All',
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    fontWeight: wt600,
-                    color: Colors.redAccent,
-                  ),
-                ),
-              ),
-            ),
+           
           ],
         ),
       ),
@@ -889,8 +848,8 @@ class TicketCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 _buildTicketStatusBadge(ticket.ticketStatus),
-                const SizedBox(height: 12),
-                if (ticket.customerPhone.isNotEmpty)
+                if (ticket.customerPhone.isNotEmpty) ...[
+                  const SizedBox(height: 12),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -906,30 +865,7 @@ class TicketCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: blue3F9D.withOpacity(0.3)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'View Details',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: blue3F9D,
-                          fontWeight: wt500,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.arrow_forward, size: 13, color: blue3F9D),
-                    ],
-                  ),
-                ),
+                ],
               ],
             ),
           ],
@@ -1391,19 +1327,8 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Text(
-                  'Ticket #$ticketNum',
-                  style: GoogleFonts.poppins(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: black1111,
-                  ),
-                ),
-                const Spacer(),
-                _creatorSourceBadge(ticket.creatorSource),
-                const SizedBox(width: 10),
-                _buildTicketStatusBadge(ticket.ticketStatus),
+               
+              
               ],
             ),
           ),
@@ -1422,23 +1347,17 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
-                    _buildCustomerDetailsSection(context),
-
-                    const Divider(color: Color(0xFFEBEBEB), height: 32),
-
-                    // 2. TICKET & COMPLAINT DETAILS (5-COLUMN GRID)
+                    //TICKET & COMPLAINT DETAILS (5-COLUMN GRID)
                     _buildTicketDetailsSection(context),
 
-                    // 3. CANCELLED DETAILS (IF APPLICABLE)
+                    //CANCELLED DETAILS (IF APPLICABLE)
                     if (ticket.ticketStatus.toLowerCase() == 'cancelled' ||
                         ticket.cancelReason.isNotEmpty ||
                         ticket.cancelledByName.isNotEmpty) ...[
                       const Divider(color: Color(0xFFEBEBEB), height: 32),
                       _buildCancelledDetailsSection(context),
                     ],
-
-                    // 4. RESCHEDULED DETAILS (IF APPLICABLE)
+                    //RESCHEDULED DETAILS (IF APPLICABLE)
                     if (ticket.ticketStatus.toLowerCase() == 'rescheduled' ||
                         ticket.rescheduledRemark.isNotEmpty ||
                         ticket.rescheduledByName.isNotEmpty ||
@@ -1447,12 +1366,16 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                       _buildRescheduledDetailsSection(context),
                     ],
 
-                    // 5. COMPLAINT IMAGE PROOF SECTION (IF PRESENT)
+                    //COMPLAINT IMAGE PROOF SECTION (IF PRESENT)
                     if (ticket.complaintImageBytes != null ||
                         (ticket.complaintImageUrl.isNotEmpty && ticket.complaintImageUrl != '-')) ...[
                       const Divider(color: Color(0xFFEBEBEB), height: 32),
                       _buildComplaintImageSection(context),
+                      
                     ],
+                    const Divider(color: Color(0xFFEBEBEB), height: 32),
+                    //CUSTOMER DETAILS 
+                    _buildCustomerDetailsSection(context),
                   ],
                 ),
               ),
@@ -1491,6 +1414,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
 
     final email = ticket.customerEmail.isNotEmpty ? ticket.customerEmail : '-';
     final dndStatus = ticket.dndStatus.isNotEmpty ? ticket.dndStatus : 'No';
+    final customerId = ticket.displayCustomerCodeOrId;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1537,12 +1461,12 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        // Row 4: Email, DND Status, empty x 3
+        // Row 4: Email, DND Status, Customer ID, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
             Expanded(child: _buildDetailItem('DND Status', dndStatus)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Customer ID', customerId)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -1561,11 +1485,9 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
     final subDetailIssue = ticket.subDetailIssue.isNotEmpty ? ticket.subDetailIssue : '-';
     final repBottles = ticket.replacementBottleCount > 0 ? '${ticket.replacementBottleCount} Bottles' : '-';
 
-    final complaintBrief = ticket.complaintBrief.isNotEmpty ? ticket.complaintBrief : '-';
     final urgentOrder = ticket.urgentOrder ? 'Yes (Urgent)' : 'No';
     final ticketSource = ticket.creatorSource.isNotEmpty ? ticket.creatorSource : '-';
     final addedBy = ticket.orderByName.isNotEmpty ? ticket.orderByName : (ticket.addedBy.isNotEmpty ? ticket.addedBy : '-');
-    final creatorPhone = ticket.orderByPhone.isNotEmpty ? ticket.orderByPhone : '-';
 
     final createdDate = DateFormat('dd/MM/yyyy hh:mm a').format(ticket.dateTime);
     final assignedStaff = ticket.assignedStaffName.isNotEmpty
@@ -1574,18 +1496,8 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
     final assignedRoute = ticket.assignedRoute.isNotEmpty
         ? ticket.assignedRoute
         : (ticket.route.isNotEmpty ? ticket.route : '-');
-    final ackBy = ticket.acknowledgedStaffName.isNotEmpty
-        ? ticket.acknowledgedStaffName
-        : (ticket.acknowledgedBy.isNotEmpty ? ticket.acknowledgedBy : '-');
-    final ackDate = ticket.acknowledgedAt.isNotEmpty ? ticket.acknowledgedAt : '-';
-
-    final completedBy = ticket.completedByName.isNotEmpty
-        ? ticket.completedByName
-        : (ticket.completedBy.isNotEmpty ? ticket.completedBy : '-');
-    final completedDate = ticket.completedByDate != null
-        ? DateFormat('dd/MM/yyyy hh:mm a').format(ticket.completedByDate!)
-        : '-';
-    final completionRemark = ticket.completionRemark.isNotEmpty ? ticket.completionRemark : '-';
+    final ticketStatus = ticket.ticketStatus.isNotEmpty ? ticket.ticketStatus : 'PENDING';
+    final deliveryDate = ticket.deliveryDate != null ? DateFormat('dd/MM/yyyy').format(ticket.deliveryDate!) : '-';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1611,29 +1523,19 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Complaint Brief', complaintBrief)),
             Expanded(child: _buildDetailItem('Urgent Ticket', urgentOrder, valueColor: ticket.urgentOrder ? Colors.red : null)),
             Expanded(child: _buildDetailItem('Ticket Source', ticketSource)),
             Expanded(child: _buildDetailItem('Added By', addedBy)),
-            Expanded(child: _buildDetailItem('Creator Phone', creatorPhone)),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
             Expanded(child: _buildDetailItem('Created Date', createdDate)),
             Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
-            Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
-            Expanded(child: _buildDetailItem('Acknowledged By', ackBy)),
-            Expanded(child: _buildDetailItem('Acknowledged Date', ackDate)),
           ],
         ),
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Completed By', completedBy)),
-            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
-            Expanded(child: _buildDetailItem('Completion Remark', completionRemark)),
+            Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
+            Expanded(child: _buildDetailItem('Ticket Status', ticketStatus)),
+            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],

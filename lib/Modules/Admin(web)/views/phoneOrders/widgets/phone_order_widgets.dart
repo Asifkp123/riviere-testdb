@@ -909,42 +909,6 @@ class PhoneOrderAppliedFiltersWidget extends StatelessWidget {
                 ),
               );
             }),
-            InkWell(
-              onTap: () {
-                final rNow = DateTime.now();
-                adminCtrl.setSelectedRegionForDSR('All');
-                adminCtrl.setSelectedRegionNameForDSR('All');
-                adminCtrl.setSelectedStaffForPhoneOrder(null);
-                adminCtrl.setSelectedLocationForPhoneOrder('');
-                adminCtrl.setSelectedRouteForCustomerReport('');
-                adminCtrl.routeNumberController.clear();
-                adminCtrl.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
-                adminCtrl.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
-                adminCtrl.fetchInitialPhoneOrders(
-                  toDate: adminCtrl.toDate,
-                  fromDate: adminCtrl.fromDate,
-                  regionQuery: adminCtrl.selectedRegionForDSR,
-                  routeQuery: adminCtrl.routeNumberController.text,
-                  locationQuery: adminCtrl.selectedLocationForPhoneOrder,
-                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                  queryText: adminCtrl.searchPhoneOrderController.text,
-                  statusQuery: adminCtrl.selectedPhoneOrderStatusIndex == 0
-                      ? (adminCtrl.selectedStatus.isEmpty ? null : adminCtrl.selectedStatus)
-                      : null,
-                );
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Text(
-                  'Clear All',
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    fontWeight: wt600,
-                    color: Colors.redAccent,
-                  ),
-                ),
-              ),
-            ),
           ],
         ),
       ),
@@ -1379,30 +1343,6 @@ class OrderCard extends StatelessWidget {
                     ),
                   ),
                 ],
-                sizedBoxHT12,
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: blue3F9D.withOpacity(0.3)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'View Details',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: blue3F9D,
-                          fontWeight: wt500,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.arrow_forward, size: 13, color: blue3F9D),
-                    ],
-                  ),
-                ),
               ],
             ),
           ],
@@ -1784,40 +1724,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
     );
   }
 
-  Widget _creatorSourceBadge(String source) {
-    Color bg = const Color(0xffEBF0FA);
-    Color text = const Color(0xff1B53B0);
-
-    if (source.toLowerCase().contains('customer app')) {
-      bg = const Color(0xffE0FFE5);
-      text = const Color(0xff0D841F);
-    } else if (source.toLowerCase().contains('salesman')) {
-      bg = const Color(0xffFFF5CC);
-      text = const Color(0xffB8860B);
-    } else if (source.toLowerCase().contains('driver')) {
-      bg = const Color(0xffF3E8FF);
-      text = const Color(0xff7E22CE);
-    } else if (source.toLowerCase().contains('sales executive')) {
-      bg = const Color(0xffFFE4E6);
-      text = const Color(0xffE11D48);
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text(
-        source.isNotEmpty ? source : 'Phone Order',
-        style: GoogleFonts.poppins(
-          fontSize: 12,
-          color: text,
-          fontWeight: wt600,
-        ),
-      ),
-    );
-  }
+ 
 
   @override
   Widget build(BuildContext context) {
@@ -1861,21 +1768,6 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Text(
-                  order.orderNumber.isNotEmpty
-                      ? 'Order #${order.orderNumber}'
-                      : 'Order Details',
-                  style: GoogleFonts.poppins(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: black1111,
-                  ),
-                ),
-                const Spacer(),
-                _creatorSourceBadge(order.creatorSource),
-                const SizedBox(width: 10),
-                _buildStatusBadge(order.phoneOrderStatus),
               ],
             ),
           ),
@@ -1894,23 +1786,16 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
-                    _buildCustomerDetailsSection(context),
-
-                    const Divider(color: Color(0xFFEBEBEB), height: 32),
-
-                    // 2. ORDER DETAILS (5-COLUMN GRID)
+                    //ORDER DETAILS (5-COLUMN GRID)
                     _buildOrderDetailsSection(context),
-
-                    // 3. CANCELLED DETAILS (IF APPLICABLE)
+                    //CANCELLED DETAILS (IF APPLICABLE)
                     if (order.phoneOrderStatus.toLowerCase() == 'cancelled' ||
                         order.cancelReason.isNotEmpty ||
                         order.cancelledByName.isNotEmpty) ...[
                       const Divider(color: Color(0xFFEBEBEB), height: 32),
                       _buildCancelledDetailsSection(context),
                     ],
-
-                    // 4. RESCHEDULED DETAILS (IF APPLICABLE)
+                    //RESCHEDULED DETAILS (IF APPLICABLE)
                     if (order.phoneOrderStatus.toLowerCase() == 'rescheduled' ||
                         order.phoneOrderRescheduledRemark.isNotEmpty ||
                         order.rescheduledByName.isNotEmpty ||
@@ -1918,9 +1803,11 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                       const Divider(color: Color(0xFFEBEBEB), height: 32),
                       _buildRescheduledDetailsSection(context),
                     ],
-
-                    // 5. ORDERED PRODUCTS & PAYMENT SLIP SECTION
+                    //ORDERED PRODUCTS & PAYMENT SLIP SECTION
                     _buildOrderedProductsSection(context),
+                    const Divider(color: Color(0xFFEBEBEB), height: 32),
+                   //CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
+                    _buildCustomerDetailsSection(context),
                   ],
                 ),
               ),
@@ -1959,6 +1846,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
 
     final email = order.customerEmail.isNotEmpty ? order.customerEmail : '-';
     final dndStatus = order.dndStatus.isNotEmpty ? order.dndStatus : 'No';
+    final customerId = order.displayCustomerCodeOrId;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2005,12 +1893,12 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        // Row 4: Email, DND Status, empty x 3
+        // Row 4: Email, DND Status, Customer ID, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
             Expanded(child: _buildDetailItem('DND Status', dndStatus)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Customer ID', customerId)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -2054,12 +1942,6 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
         ? DateFormat('dd/MM/yyyy hh:mm a').format(order.completedByDate!)
         : '-';
     final refCode = order.referenceCode.isNotEmpty ? order.referenceCode : '-';
-    final bankTransfer = order.bankTransferAmount > 0
-        ? 'AED ${order.bankTransferAmount} (${order.bankTransferStatus})'
-        : '-';
-    final paymentLink = order.paymentLinkAmount > 0
-        ? 'AED ${order.paymentLinkAmount} (${order.paymentLinkStatus})'
-        : '-';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2108,8 +1990,8 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
             Expanded(child: _buildDetailItem('Completed By', completedBy)),
             Expanded(child: _buildDetailItem('Completed Date', completedDate)),
             Expanded(child: _buildDetailItem('Reference Code', refCode)),
-            Expanded(child: _buildDetailItem('Bank Transfer', bankTransfer)),
-            Expanded(child: _buildDetailItem('Payment Link', paymentLink)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],
@@ -2372,25 +2254,6 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                   );
                 }),
             ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Align(
-          alignment: Alignment.centerRight,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: blueF3FF,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              'Grand Total: AED ${order.grandTotal > 0 ? order.grandTotal.toStringAsFixed(2) : (order.fiveGallonBottle * order.customerPrice).toStringAsFixed(2)}',
-              style: GoogleFonts.poppins(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: blue3F9D,
-              ),
-            ),
           ),
         ),
       ],

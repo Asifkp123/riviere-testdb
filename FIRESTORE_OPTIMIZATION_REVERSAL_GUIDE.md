@@ -52,6 +52,13 @@
 * **How to Revert**:
   - Delete `clearAllSalesmanCaches()` method.
 
+#### D. `updatePhoneOrderAcknowledgmentStatus`
+* **File Line**: [Line ~1065](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L1065)
+* **What was added**:
+  - Updated `ACKNOWLEDGED_AT` field to use `getUAETimestamp()` returning UAE `Timestamp` object when acknowledging/accepting phone orders.
+* **How to Revert**:
+  - Revert `"ACKNOWLEDGED_AT": ts` back to `"ACKNOWLEDGED_AT": FieldValue.serverTimestamp()`.
+
 ---
 
 ### 2. [`customersAdvancedSearchController.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Salesman/controllers/customersAdvancedSearchController.dart)
@@ -216,9 +223,20 @@
   - Re-uses cached report count when `_cachedCustomerReportCounts.containsKey(signature)` is true.
   - Added `🚀 [CUSTOMER COUNT CACHE HIT]` and `🔥 [CUSTOMER COUNT FIRESTORE READ]` debug print statements to verify count caching in console.
 * **Impact**: Eliminates redundant aggregate count scans when switching pages or applying filters.
+#### H. `fetchStaffDetails` & `fetchNextStaffPage` (Staff Details & Count Caching)
+* **File Line**: [Line ~7260](file:///d:/projects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart#L7260)
+* **What was added**:
+  - Added cache maps: `_cachedStaffCounts`, `_cachedStaffPagesMap`, `_cachedStaffLastDocMap`.
+  - Added cache invalidator: `clearStaffDetailsCache()`.
+  - Added optional `{bool forceRefresh = false}` to `fetchStaffDetails`.
+  - In `fetchStaffDetails`: Checks cache key `"$selectedRegionId:$selectedStaffRole:$_selectedRouteNoForReport:$selectedStatuss:${searchStaffController.text.trim()}"`. If present and `!forceRefresh`, serves pages and count directly from memory with 0 Firestore reads.
+  - In `fetchNextStaffPage`: Syncs appended pages and last document into `_cachedStaffPagesMap` and `_cachedStaffLastDocMap`.
+  - In `_fetchAllFilterCounts`: Added cache duration guard to prevent repetitive loop over ~20 aggregate count queries.
+  - In `addStaffDetails`, `markStaffVacation`, `removeStaffVacation`, and `clearStaff`: Added `clearStaffDetailsCache()` to ensure fresh data on mutations.
+* **Impact**: Eliminates **100+ document reads and server count scans** on every repeated tab switch, filter toggle, or pagination navigation.
 * **How to Revert**:
-  - Remove `_cachedCustomerReportCounts` map declaration.
-  - Delete `if (_cachedCustomerReportCounts.containsKey(...))` check block in `_searchAllCustomersFirestoreCursorPaginated`.
+  - Remove `_cachedStaffCounts`, `_cachedStaffPagesMap`, `_cachedStaffLastDocMap`, and `clearStaffDetailsCache()`.
+  - Revert `fetchStaffDetails` and `fetchNextStaffPage` to fetch directly without checking `_cachedStaffPagesMap` or `_cachedStaffCounts`.
 
 ---
 
@@ -250,6 +268,18 @@
 * **How to Revert**:
   - Delete `_cachedCustomerPhoneMap` and `_cachedCustomerIdMap` map declarations.
   - Remove `{bool forceRefresh = false}` optional parameters and early return cache hit checks.
+
+#### B. `fetchSalesExecutiveName` & `fetchSalesManName`
+* **File Line**: [Line ~24785](file:///d:/projects/riviere/lib/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart#L24785)
+* **What was added**:
+  - Added cache maps: `_cachedSalesExecutiveNameMap` and `_cachedSalesManInfoMap`.
+  - Added invalidator: `clearStaffRouteNameCaches()`.
+  - Added optional `{bool forceRefresh = false}` parameter to both functions.
+  - Checks cache by key `"$region:$routeNumber"` and `"$region:$routeNumber:$section"`. If found and `!forceRefresh`, returns cached names immediately without Firestore query.
+* **Impact**: Eliminates **2 reads on every customer view details / card click** across the entire Customer Care module.
+* **How to Revert**:
+  - Remove `_cachedSalesExecutiveNameMap`, `_cachedSalesManInfoMap`, and `clearStaffRouteNameCaches()`.
+  - Remove `{bool forceRefresh = false}` from function signatures and remove early return cache blocks.
 
 ---
 

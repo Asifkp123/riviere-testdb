@@ -4280,9 +4280,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             const SizedBox(height: 16),
                             _buildDetailItem(
                                 'Rescheduled Date',
-                                activity.rescheduledDate.isNotEmpty && activity.rescheduledDate != "-"
-                                    ? activity.rescheduledDate
-                                    : activity.phoneOrderRescheduledDate),
+                                activity.phoneOrderRescheduledDate.isNotEmpty &&
+                                        activity.phoneOrderRescheduledDate != "-"
+                                    ? activity.phoneOrderRescheduledDate
+                                    : activity.rescheduledDate),
                           ],
                         ),
                       ),

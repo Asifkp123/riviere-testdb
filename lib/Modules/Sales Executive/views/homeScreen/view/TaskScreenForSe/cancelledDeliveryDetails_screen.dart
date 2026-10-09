@@ -19,7 +19,7 @@ import 'consumption_history_for_se.dart';
 
 class CancelledDeliveryDetailsScreen extends StatelessWidget {
   final CancelDeliveryModel customerData;
-  CancelledDeliveryDetailsScreen({super.key, required this.customerData});
+  const CancelledDeliveryDetailsScreen({super.key, required this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +139,9 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                                         fontSize: font10),
                                     sizedBoxHT3,
                                     Text_Widget(
-                                      text: customerData.customerStatus,
+                                      text: customerData.customerStatus.isNotEmpty
+                                          ? customerData.customerStatus
+                                          : 'Nil',
                                       fontSize: font16,
                                       fontweight: wt700,
                                       color: greenCB00,
@@ -264,7 +266,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                           sizedBoxHT5,
 
                           Text_Widget(
-                              text:customerData.buildingName, fontSize: font14),
+                              text:customerData.buildingName.isNotEmpty ? customerData.buildingName : 'Nil', fontSize: font14),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -278,7 +280,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-                                    Text_Widget(text: customerData.region, fontSize: font14),
+                                    Text_Widget(text: customerData.region.isNotEmpty ? customerData.region : 'Nil', fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -292,7 +294,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-                                    Text_Widget(text: customerData.route, fontSize: font14),
+                                    Text_Widget(text: customerData.route.isNotEmpty ? customerData.route : 'Nil', fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -306,7 +308,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-                                    Text_Widget(text: customerData.floor, fontSize: font14),
+                                    Text_Widget(text: customerData.floor.isNotEmpty ? customerData.floor : 'Nil', fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -368,7 +370,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                                                 fontSize: font12),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                                text: customerData.customerId, fontSize: font14),
+                                                text: customerData.customerId.isNotEmpty ? customerData.customerId : 'Nil', fontSize: font14),
                                           ],
                                         ),
                                       ),
@@ -391,7 +393,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: customerData.serviceDay.join(', '), fontSize: font14),
+                                              text: customerData.serviceDay.isNotEmpty ? customerData.serviceDay.join(', ') : 'Nil', fontSize: font14),
                                         ],
                                       ),
                                     ),
@@ -403,7 +405,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: customerData.whatsappNumber, fontSize: font14),
+                                Text_Widget(text: customerData.whatsappNumber.isNotEmpty ? customerData.whatsappNumber : 'Nil', fontSize: font14),
                                 sizedBoxHT10,
                                 Text_Widget(
                                     text: "Email ID",
@@ -419,7 +421,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: customerData.location, fontSize: font14),
+                                    text: customerData.location.isNotEmpty ? customerData.location : 'Nil', fontSize: font14),
                                 sizedBoxHT10,
                                 Text_Widget(
                                     text: "Street Name",
@@ -427,7 +429,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: customerData.streetName, fontSize: font14),
+                                    text: customerData.streetName.isNotEmpty ? customerData.streetName : 'Nil', fontSize: font14),
                                 sizedBoxHT10,
                                 Text_Widget(
                                     text: "Main Road",
@@ -435,7 +437,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: customerData.mainRoad, fontSize: font14),
+                                    text: customerData.mainRoad.isNotEmpty ? customerData.mainRoad : 'Nil', fontSize: font14),
                                 sizedBoxHT10,
                               ],
                             ),
@@ -605,105 +607,343 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
     );
   }
 
-  void showUpdateCustomerResponseDialog(BuildContext context,String billId,String customerId) {
+  void showUpdateCustomerResponseDialog(
+      BuildContext context, String billId, String customerId) {
+    String? selectedResponse;
+    final TextEditingController otherReasonCt = TextEditingController();
+
+    final List<String> responseOptions = [
+      'Financial Constraints',
+      'Dissatisfied with the delivery time',
+      'Customer on vacation',
+      'No need',
+      'Already delivered',
+      'Next week',
+      'Call is not answered',
+      'Switch off',
+      'Gated Community/Building with no access',
+      'Shift location',
+      'Not available',
+      'Wrong number',
+      'Bottle loss',
+      'Remainder',
+      'Other reason',
+    ];
+
     showDialog(
       context: context,
       builder: (context) {
-        return Dialog(
-          backgroundColor: whiteFFFF,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(14.0),
-            child: Consumer<SalesExecutiveProvider>(
-              builder: (context32,salesExPro,child) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                     Text(
-                      'Update Customer Response',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: salesExPro.cancelledResponseCt,
-                      maxLines: 3,
-                      decoration: InputDecoration(
-                        hintText: 'Enter customer response',
-                        hintStyle:GoogleFonts.poppins(color: Colors.grey,fontSize: 14,fontWeight: FontWeight.w400),
-                        enabledBorder:  OutlineInputBorder(
-                          borderSide: const BorderSide(color: cl9B9B9B),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        border:  OutlineInputBorder(
-                          borderSide: const BorderSide(color: cl9B9B9B),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        contentPadding: const EdgeInsets.all(12),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Colors.black12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return Dialog(
+              backgroundColor: whiteFFFF,
+              insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Consumer<SalesExecutiveProvider>(
+                  builder: (context32, salesExPro, child) {
+                    return SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                        
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Update Customer Response',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                        color: black0000,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Select the customer follow-up response',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w400,
+                                        color: grey5454,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ],
+                          ),
+                          const SizedBox(height: 18),
+              
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: const Color(0xFFF8FAFC),
+                              border: Border.all(
+                                color: selectedResponse != null
+                                    ? blue3F9D.withOpacity(0.5)
+                                    : const Color(0xFFE2E8F0),
+                                width: 1.2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.02),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
                             ),
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text(
-                              'Cancel',
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontWeight: FontWeight.bold,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 2),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                isExpanded: true,
+                                value: selectedResponse,
+                                menuMaxHeight: 250,
+                                dropdownColor: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                elevation: 8,
+                                hint: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.list_alt_rounded,
+                                      size: 18,
+                                      color: grey9B9B,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Select response',
+                                      style: GoogleFonts.poppins(
+                                        color: grey9B9B,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                icon: Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    color: selectedResponse != null
+                                        ? blue3F9D.withOpacity(0.1)
+                                        : Colors.grey.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    color: selectedResponse != null
+                                        ? blue3F9D
+                                        : Colors.grey.shade600,
+                                    size: 18,
+                                  ),
+                                ),
+                                items: responseOptions.map((String option) {
+                                  final bool isSelected =
+                                      selectedResponse == option;
+                                  return DropdownMenuItem<String>(
+                                    value: option,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 8, horizontal: 8),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? blue3F9D.withOpacity(0.08)
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            isSelected
+                                                ? Icons.check_circle_rounded
+                                                : Icons.radio_button_unchecked_rounded,
+                                            size: 16,
+                                            color: isSelected
+                                                ? blue3F9D
+                                                : Colors.grey.shade400,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              option,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 13,
+                                                fontWeight: isSelected
+                                                    ? FontWeight.w600
+                                                    : FontWeight.w400,
+                                                color: isSelected
+                                                    ? blue3F9D
+                                                    : black0000,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                                selectedItemBuilder: (BuildContext context) {
+                                  return responseOptions.map((String option) {
+                                    return Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.check_circle_outline_rounded,
+                                          size: 18,
+                                          color: blue3F9D,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            option,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w500,
+                                              color: black0000,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  }).toList();
+                                },
+                                onChanged: (String? newValue) {
+                                  setState(() {
+                                    selectedResponse = newValue;
+                                    if (newValue != 'Other reason') {
+                                      otherReasonCt.clear();
+                                    }
+                                  });
+                                },
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: blue3F9D,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
+                          if (selectedResponse == 'Other reason') ...[
+                            const SizedBox(height: 14),
+                            Text(
+                              'Specify Reason',
+                              style: GoogleFonts.poppins(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                                color: black0000,
                               ),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
                             ),
-                            onPressed: () {
-                              String response = salesExPro.cancelledResponseCt.text.trim();
-                              if (response.isNotEmpty) {
-                                Navigator.pop(context);
-                                salesExPro.updateCancelledResponse(billId,customerId);
-                                Navigator.pop(context);
+                            const SizedBox(height: 6),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF8FAFC),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                    color: const Color(0xFFE2E8F0), width: 1.2),
+                              ),
+                              child: TextField(
+                                controller: otherReasonCt,
+                                maxLines: 3,
+                                style: GoogleFonts.poppins(
+                                    fontSize: 13, color: black0000),
+                                decoration: InputDecoration(
+                                  hintText: 'Type your reason here...',
+                                  hintStyle: GoogleFonts.poppins(
+                                    color: grey9B9B,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                  border: InputBorder.none,
+                                  contentPadding: const EdgeInsets.all(12),
+                                ),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 22),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(
+                                        color: Color(0xFFE2E8F0)),
+                                    backgroundColor: const Color(0xFFF8FAFC),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 13),
+                                  ),
+                                  onPressed: () => Navigator.pop(context),
+                                  child: Text(
+                                    'Cancel',
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.black87,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: blue3F9D,
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 13),
+                                  ),
+                                  onPressed: () {
+                                    if (selectedResponse == null ||
+                                        selectedResponse!.isEmpty) {
+                                      showSnackbar(context,
+                                          'Please select a customer response');
+                                      return;
+                                    }
 
-                              }else{
-                                showSnackbar(context, 'Please enter the customer response');
-                              }
-                            },
-                            child:  Text_Widget(
-                              text: 'Submit',
-                              fontSize: 14,color: Colors.white,
-                              fontweight: wt600,
-                            ),
+                                    String finalResponse = selectedResponse!;
+                                    if (selectedResponse == 'Other reason') {
+                                      final customReason =
+                                          otherReasonCt.text.trim();
+                                      if (customReason.isEmpty) {
+                                        showSnackbar(context,
+                                            'Please enter the reason');
+                                        return;
+                                      }
+                                      finalResponse = customReason;
+                                    }
+
+                                    salesExPro.cancelledResponseCt.text =
+                                        finalResponse;
+                                    Navigator.pop(context);
+                                    salesExPro.updateCancelledResponse(
+                                        billId, customerId);
+                                    Navigator.pop(context);
+                                  },
+                                  child: Text(
+                                    'Submit',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 13,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
-                );
-              }
-            ),
-          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            );
+          },
         );
       },
     );
