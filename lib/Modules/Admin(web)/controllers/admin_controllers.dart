@@ -19653,121 +19653,141 @@ class AdminProvider with ChangeNotifier {
     session.end();
   }
 
-  Future<void> fetchNewCustomersAtPage(int targetPageIndex) async {
-    if (targetPageIndex < 0) return;
-
-    if (newCustomerPages.length > targetPageIndex &&
-        newCustomerPages[targetPageIndex].isNotEmpty) {
-      newCustomerCurrentPageIndex = targetPageIndex;
-      final startSl = targetPageIndex * newCustomerPageSize + 1;
-      _processFetchedNewCustomers(newCustomerPages[targetPageIndex],
-          startSerial: startSl);
-      notifyListeners();
+  Future<void> fetchNewCustomersAtPage(int pageIndex) async {
+    if (pageIndex < 0 ||
+        (newCustomerDocCount > 0 &&
+            pageIndex >= (newCustomerDocCount / newCustomerPageSize).ceil())) {
       return;
     }
 
-    if (newCustomerLastDocument == null && targetPageIndex > 0) return;
-
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchNewCustomersAtPage',
-    );
     isLoadingNewCustomers = true;
     notifyListeners();
 
     try {
-      dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER")
-          .orderBy("CREATED_AT", descending: true)
-          .startAfterDocument(newCustomerLastDocument!)
-          .limit(newCustomerPageSize);
-
-      final effectiveStatus = _selectedNewCustomerStatus.trim().toUpperCase();
-      if (effectiveStatus.isNotEmpty &&
-          effectiveStatus != "ALL" &&
-          effectiveStatus != "SELECT STATUS") {
-        List<String> statusVariants = [];
-        if (effectiveStatus == "PENDING") {
-          statusVariants = ["PENDING", "Pending", "pending"];
-        } else if (effectiveStatus == "ACTIVE") {
-          statusVariants = ["ACTIVE", "Active", "active"];
-        } else if (effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") {
-          statusVariants = [
-            "CANCELLED",
-            "Cancelled",
-            "cancelled",
-            "CANCELED",
-            "Canceled",
-            "canceled"
-          ];
-        } else if (effectiveStatus == "RESCHEDULED") {
-          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
-        } else {
-          statusVariants = [effectiveStatus];
-        }
-
-        query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+      if (pageIndex < newCustomerPages.length &&
+          newCustomerPages[pageIndex].isNotEmpty) {
+        newCustomerCurrentPageIndex = pageIndex;
+        _processFetchedNewCustomers(
+          newCustomerPages[pageIndex],
+          startSerial: pageIndex * newCustomerPageSize + 1,
+        );
+        return;
       }
 
-      if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
-        query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      for (int i = newCustomerPages.length; i <= pageIndex; i++) {
+        await fetchNextNewCustomersPage();
       }
 
-      final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
-              selectedRouteNoForReport != 'Route' &&
-              selectedRouteNoForReport != 'All'
-          ? selectedRouteNoForReport
-          : routeNumberController.text;
-      if (effectiveRoute.isNotEmpty &&
-          effectiveRoute != "Route" &&
-          effectiveRoute != "All") {
-        query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
-      }
-
-      if (_selectedLocationForPhoneOrder.isNotEmpty &&
-          _selectedLocationForPhoneOrder != "All" &&
-          _selectedLocationForPhoneOrder != "Select Location") {
-        query = query.where("LOCATION", isEqualTo: _selectedLocationForPhoneOrder);
-      }
-
-      if (_selectedStaffForPhoneOrder != null &&
-          _selectedStaffForPhoneOrder!.isNotEmpty &&
-          _selectedStaffForPhoneOrder != "All" &&
-          _selectedStaffForPhoneOrder != "No staff found") {
-        query = query.where("ASSIGNED_STAFF_ID",
-            arrayContains: _selectedStaffForPhoneOrder);
-      }
-
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
-
-      final value = await query.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
-
-      if (value.docs.isNotEmpty) {
-        while (newCustomerPages.length <= targetPageIndex) {
-          newCustomerPages.add([]);
-        }
-        newCustomerPages[targetPageIndex] = value.docs;
-        newCustomerCurrentPageIndex = targetPageIndex;
-        newCustomerLastDocument = value.docs.last;
-        final startSl = targetPageIndex * newCustomerPageSize + 1;
-        _processFetchedNewCustomers(value.docs, startSerial: startSl);
+      if (pageIndex < newCustomerPages.length) {
+        newCustomerCurrentPageIndex = pageIndex;
+        _processFetchedNewCustomers(
+          newCustomerPages[pageIndex],
+          startSerial: pageIndex * newCustomerPageSize + 1,
+        );
       }
     } catch (e) {
-      print("❌ Error fetching new customers at page $targetPageIndex: $e");
+      print("❌ Error fetching new customers page $pageIndex: $e");
     } finally {
       isLoadingNewCustomers = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextNewCustomersPage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextNewCustomersPage',
+    );
+    if (newCustomerLastDocument == null && newCustomerPages.isNotEmpty) return;
+
+    dynamic query = db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER")
+        .orderBy("CREATED_AT", descending: true)
+        .limit(newCustomerPageSize);
+
+    final effectiveStatus = _selectedNewCustomerStatus.trim().toUpperCase();
+    if (effectiveStatus.isNotEmpty &&
+        effectiveStatus != "ALL" &&
+        effectiveStatus != "SELECT STATUS") {
+      List<String> statusVariants = [];
+      if (effectiveStatus == "PENDING") {
+        statusVariants = ["PENDING", "Pending", "pending"];
+      } else if (effectiveStatus == "ACTIVE") {
+        statusVariants = ["ACTIVE", "Active", "active"];
+      } else if (effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") {
+        statusVariants = [
+          "CANCELLED",
+          "Cancelled",
+          "cancelled",
+          "CANCELED",
+          "Canceled",
+          "canceled"
+        ];
+      } else if (effectiveStatus == "RESCHEDULED") {
+        statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+      } else {
+        statusVariants = [effectiveStatus];
+      }
+      query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+    }
+
+    if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+      query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+    }
+
+    final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
+            selectedRouteNoForReport != 'Route' &&
+            selectedRouteNoForReport != 'All'
+        ? selectedRouteNoForReport
+        : (routeNumberController.text.isNotEmpty &&
+                routeNumberController.text != 'Route' &&
+                routeNumberController.text != 'All'
+            ? routeNumberController.text
+            : '');
+    if (effectiveRoute.isNotEmpty) {
+      query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
+    }
+
+    if (_selectedLocationForPhoneOrder.isNotEmpty &&
+        _selectedLocationForPhoneOrder != "All" &&
+        _selectedLocationForPhoneOrder != "Select Location") {
+      query = query.where("LOCATION", isEqualTo: _selectedLocationForPhoneOrder);
+    }
+
+    if (_selectedStaffForPhoneOrder != null &&
+        _selectedStaffForPhoneOrder!.isNotEmpty &&
+        _selectedStaffForPhoneOrder != "All" &&
+        _selectedStaffForPhoneOrder != "No staff found") {
+      query = query.where("ASSIGNED_STAFF_ID",
+          arrayContains: _selectedStaffForPhoneOrder);
+    }
+
+    if (fromDate != null && toDate != null) {
+      final startDateTime =
+          DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+      final endDateTime =
+          DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+      query = query
+          .where("CREATED_AT",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+          .where("CREATED_AT",
+              isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+    }
+
+    if (newCustomerLastDocument != null) {
+      query = query.startAfterDocument(newCustomerLastDocument!);
+    }
+
+    try {
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+      if (value.docs.isNotEmpty) {
+        newCustomerPages.add(value.docs);
+        newCustomerLastDocument = value.docs.last;
+      }
+    } catch (e) {
+      print("❌ Error fetching next new customers page: $e");
+    } finally {
       session.end();
     }
   }
@@ -20192,121 +20212,141 @@ class AdminProvider with ChangeNotifier {
     session.end();
   }
 
-  Future<void> fetchExistingCustomersAtPage(int targetPageIndex) async {
-    if (targetPageIndex < 0) return;
-
-    if (existingCustomerPages.length > targetPageIndex &&
-        existingCustomerPages[targetPageIndex].isNotEmpty) {
-      existingCustomerCurrentPageIndex = targetPageIndex;
-      final startSl = targetPageIndex * existingCustomerPageSize + 1;
-      _processFetchedExistingCustomers(existingCustomerPages[targetPageIndex],
-          startSerial: startSl);
-      notifyListeners();
+  Future<void> fetchExistingCustomersAtPage(int pageIndex) async {
+    if (pageIndex < 0 ||
+        (existingCustomerDocCount > 0 &&
+            pageIndex >= (existingCustomerDocCount / existingCustomerPageSize).ceil())) {
       return;
     }
 
-    if (existingCustomerLastDocument == null && targetPageIndex > 0) return;
-
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchExistingCustomersAtPage',
-    );
     isLoadingExistingCustomers = true;
     notifyListeners();
 
     try {
-      dynamic query = db
-          .collection("CUSTOMER_LOGS")
-          .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER")
-          .orderBy("CREATED_AT", descending: true)
-          .startAfterDocument(existingCustomerLastDocument!)
-          .limit(existingCustomerPageSize);
-
-      final effectiveStatus = _selectedExistingCustomerStatus.trim().toUpperCase();
-      if (effectiveStatus.isNotEmpty &&
-          effectiveStatus != "ALL" &&
-          effectiveStatus != "SELECT STATUS") {
-        List<String> statusVariants = [];
-        if (effectiveStatus == "PENDING") {
-          statusVariants = ["PENDING", "Pending", "pending"];
-        } else if (effectiveStatus == "ACTIVE") {
-          statusVariants = ["ACTIVE", "Active", "active"];
-        } else if (effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") {
-          statusVariants = [
-            "CANCELLED",
-            "Cancelled",
-            "cancelled",
-            "CANCELED",
-            "Canceled",
-            "canceled"
-          ];
-        } else if (effectiveStatus == "RESCHEDULED") {
-          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
-        } else {
-          statusVariants = [effectiveStatus];
-        }
-
-        query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+      if (pageIndex < existingCustomerPages.length &&
+          existingCustomerPages[pageIndex].isNotEmpty) {
+        existingCustomerCurrentPageIndex = pageIndex;
+        _processFetchedExistingCustomers(
+          existingCustomerPages[pageIndex],
+          startSerial: pageIndex * existingCustomerPageSize + 1,
+        );
+        return;
       }
 
-      if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
-        query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      for (int i = existingCustomerPages.length; i <= pageIndex; i++) {
+        await fetchNextExistingCustomersPage();
       }
 
-      final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
-              selectedRouteNoForReport != 'Route' &&
-              selectedRouteNoForReport != 'All'
-          ? selectedRouteNoForReport
-          : routeNumberController.text;
-      if (effectiveRoute.isNotEmpty &&
-          effectiveRoute != "Route" &&
-          effectiveRoute != "All") {
-        query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
-      }
-
-      if (_selectedLocationForPhoneOrder.isNotEmpty &&
-          _selectedLocationForPhoneOrder != "All" &&
-          _selectedLocationForPhoneOrder != "Select Location") {
-        query = query.where("LOCATION", isEqualTo: _selectedLocationForPhoneOrder);
-      }
-
-      if (_selectedStaffForPhoneOrder != null &&
-          _selectedStaffForPhoneOrder!.isNotEmpty &&
-          _selectedStaffForPhoneOrder != "All" &&
-          _selectedStaffForPhoneOrder != "No staff found") {
-        query = query.where("ASSIGNED_STAFF_ID",
-            arrayContains: _selectedStaffForPhoneOrder);
-      }
-
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
-
-      final value = await query.get();
-      session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
-
-      if (value.docs.isNotEmpty) {
-        while (existingCustomerPages.length <= targetPageIndex) {
-          existingCustomerPages.add([]);
-        }
-        existingCustomerPages[targetPageIndex] = value.docs;
-        existingCustomerCurrentPageIndex = targetPageIndex;
-        existingCustomerLastDocument = value.docs.last;
-        final startSl = targetPageIndex * existingCustomerPageSize + 1;
-        _processFetchedExistingCustomers(value.docs, startSerial: startSl);
+      if (pageIndex < existingCustomerPages.length) {
+        existingCustomerCurrentPageIndex = pageIndex;
+        _processFetchedExistingCustomers(
+          existingCustomerPages[pageIndex],
+          startSerial: pageIndex * existingCustomerPageSize + 1,
+        );
       }
     } catch (e) {
-      print("❌ Error fetching existing customers at page $targetPageIndex: $e");
+      print("❌ Error fetching existing customers page $pageIndex: $e");
     } finally {
       isLoadingExistingCustomers = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextExistingCustomersPage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextExistingCustomersPage',
+    );
+    if (existingCustomerLastDocument == null && existingCustomerPages.isNotEmpty) return;
+
+    dynamic query = db
+        .collection("CUSTOMER_LOGS")
+        .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER")
+        .orderBy("CREATED_AT", descending: true)
+        .limit(existingCustomerPageSize);
+
+    final effectiveStatus = _selectedExistingCustomerStatus.trim().toUpperCase();
+    if (effectiveStatus.isNotEmpty &&
+        effectiveStatus != "ALL" &&
+        effectiveStatus != "SELECT STATUS") {
+      List<String> statusVariants = [];
+      if (effectiveStatus == "PENDING") {
+        statusVariants = ["PENDING", "Pending", "pending"];
+      } else if (effectiveStatus == "ACTIVE") {
+        statusVariants = ["ACTIVE", "Active", "active"];
+      } else if (effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") {
+        statusVariants = [
+          "CANCELLED",
+          "Cancelled",
+          "cancelled",
+          "CANCELED",
+          "Canceled",
+          "canceled"
+        ];
+      } else if (effectiveStatus == "RESCHEDULED") {
+        statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+      } else {
+        statusVariants = [effectiveStatus];
+      }
+      query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+    }
+
+    if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+      query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+    }
+
+    final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
+            selectedRouteNoForReport != 'Route' &&
+            selectedRouteNoForReport != 'All'
+        ? selectedRouteNoForReport
+        : (routeNumberController.text.isNotEmpty &&
+                routeNumberController.text != 'Route' &&
+                routeNumberController.text != 'All'
+            ? routeNumberController.text
+            : '');
+    if (effectiveRoute.isNotEmpty) {
+      query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
+    }
+
+    if (_selectedLocationForPhoneOrder.isNotEmpty &&
+        _selectedLocationForPhoneOrder != "All" &&
+        _selectedLocationForPhoneOrder != "Select Location") {
+      query = query.where("LOCATION", isEqualTo: _selectedLocationForPhoneOrder);
+    }
+
+    if (_selectedStaffForPhoneOrder != null &&
+        _selectedStaffForPhoneOrder!.isNotEmpty &&
+        _selectedStaffForPhoneOrder != "All" &&
+        _selectedStaffForPhoneOrder != "No staff found") {
+      query = query.where("ASSIGNED_STAFF_ID",
+          arrayContains: _selectedStaffForPhoneOrder);
+    }
+
+    if (fromDate != null && toDate != null) {
+      final startDateTime =
+          DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+      final endDateTime =
+          DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+      query = query
+          .where("CREATED_AT",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+          .where("CREATED_AT",
+              isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+    }
+
+    if (existingCustomerLastDocument != null) {
+      query = query.startAfterDocument(existingCustomerLastDocument!);
+    }
+
+    try {
+      final value = await query.get();
+      session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
+      if (value.docs.isNotEmpty) {
+        existingCustomerPages.add(value.docs);
+        existingCustomerLastDocument = value.docs.last;
+      }
+    } catch (e) {
+      print("❌ Error fetching next existing customers page: $e");
+    } finally {
       session.end();
     }
   }
@@ -20715,136 +20755,156 @@ class AdminProvider with ChangeNotifier {
     session.end();
   }
 
-  Future<void> fetchLocationShiftedAtPage(int targetPageIndex) async {
-    if (targetPageIndex < 0) return;
-
-    if (locationShiftedPages.length > targetPageIndex &&
-        locationShiftedPages[targetPageIndex].isNotEmpty) {
-      locationShiftedCurrentPageIndex = targetPageIndex;
-      final startSl = targetPageIndex * locationShiftedPageSize + 1;
-      _processFetchedLocationShifted(locationShiftedPages[targetPageIndex],
-          startSerial: startSl);
-      notifyListeners();
+  Future<void> fetchLocationShiftedAtPage(int pageIndex) async {
+    if (pageIndex < 0 ||
+        (locationShiftedDocCount > 0 &&
+            pageIndex >= (locationShiftedDocCount / locationShiftedPageSize).ceil())) {
       return;
     }
 
-    if (locationShiftedLastDocument == null && targetPageIndex > 0) return;
-
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchLocationShiftedAtPage',
-    );
     isLoadingLocationShifted = true;
     notifyListeners();
 
     try {
-      dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-          .orderBy("CREATED_AT", descending: true)
-          .startAfterDocument(locationShiftedLastDocument!)
-          .limit(locationShiftedPageSize);
-
-      final effectiveStatus =
-          _selectedLocationShiftedStatus.trim().toUpperCase();
-      if (effectiveStatus.isNotEmpty &&
-          effectiveStatus != "ALL" &&
-          effectiveStatus != "SELECT STATUS") {
-        List<String> statusVariants = [];
-        if (effectiveStatus == "PENDING") {
-          statusVariants = ["PENDING", "Pending", "pending"];
-        } else if (effectiveStatus == "COMPLETED" ||
-            effectiveStatus == "VERIFIED" ||
-            effectiveStatus == "RESOLVED") {
-          statusVariants = [
-            "COMPLETED",
-            "Completed",
-            "completed",
-            "VERIFIED",
-            "Verified",
-            "verified",
-            "Resolved",
-            "RESOLVED",
-            "resolved"
-          ];
-        } else if (effectiveStatus == "CANCELLED" ||
-            effectiveStatus == "CANCELED") {
-          statusVariants = [
-            "CANCELLED",
-            "Cancelled",
-            "cancelled",
-            "CANCELED",
-            "Canceled",
-            "canceled"
-          ];
-        } else if (effectiveStatus == "RESCHEDULED") {
-          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
-        } else {
-          statusVariants = [effectiveStatus];
-        }
-
-        query = query.where("SHIFTED_STATUS", whereIn: statusVariants);
+      if (pageIndex < locationShiftedPages.length &&
+          locationShiftedPages[pageIndex].isNotEmpty) {
+        locationShiftedCurrentPageIndex = pageIndex;
+        _processFetchedLocationShifted(
+          locationShiftedPages[pageIndex],
+          startSerial: pageIndex * locationShiftedPageSize + 1,
+        );
+        return;
       }
 
-      if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
-        query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      for (int i = locationShiftedPages.length; i <= pageIndex; i++) {
+        await fetchNextLocationShiftedPage();
       }
 
-      final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
-              selectedRouteNoForReport != 'Route' &&
-              selectedRouteNoForReport != 'All'
-          ? selectedRouteNoForReport
-          : routeNumberController.text;
-      if (effectiveRoute.isNotEmpty &&
-          effectiveRoute != "Route" &&
-          effectiveRoute != "All") {
-        query = query.where("SHIFTED_ROUTE", isEqualTo: effectiveRoute);
-      }
-
-      if (_selectedLocationForPhoneOrder.isNotEmpty &&
-          _selectedLocationForPhoneOrder != "All" &&
-          _selectedLocationForPhoneOrder != "Select Location") {
-        query = query.where("SHIFTED_LOCATION",
-            isEqualTo: _selectedLocationForPhoneOrder);
-      }
-
-      if (_selectedStaffForPhoneOrder != null &&
-          _selectedStaffForPhoneOrder!.isNotEmpty &&
-          _selectedStaffForPhoneOrder != "All" &&
-          _selectedStaffForPhoneOrder != "No staff found") {
-        query = query.where("ASSIGNED_STAFF_ID",
-            arrayContains: _selectedStaffForPhoneOrder);
-      }
-
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
-
-      final value = await query.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
-
-      if (value.docs.isNotEmpty) {
-        while (locationShiftedPages.length <= targetPageIndex) {
-          locationShiftedPages.add([]);
-        }
-        locationShiftedPages[targetPageIndex] = value.docs;
-        locationShiftedCurrentPageIndex = targetPageIndex;
-        locationShiftedLastDocument = value.docs.last;
-        final startSl = targetPageIndex * locationShiftedPageSize + 1;
-        _processFetchedLocationShifted(value.docs, startSerial: startSl);
+      if (pageIndex < locationShiftedPages.length) {
+        locationShiftedCurrentPageIndex = pageIndex;
+        _processFetchedLocationShifted(
+          locationShiftedPages[pageIndex],
+          startSerial: pageIndex * locationShiftedPageSize + 1,
+        );
       }
     } catch (e) {
-      print("❌ Error fetching location shifted at page $targetPageIndex: $e");
+      print("❌ Error fetching location shifted page $pageIndex: $e");
     } finally {
       isLoadingLocationShifted = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextLocationShiftedPage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextLocationShiftedPage',
+    );
+    if (locationShiftedLastDocument == null && locationShiftedPages.isNotEmpty) return;
+
+    dynamic query = db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+        .orderBy("CREATED_AT", descending: true)
+        .limit(locationShiftedPageSize);
+
+    final effectiveStatus =
+        _selectedLocationShiftedStatus.trim().toUpperCase();
+    if (effectiveStatus.isNotEmpty &&
+        effectiveStatus != "ALL" &&
+        effectiveStatus != "SELECT STATUS") {
+      List<String> statusVariants = [];
+      if (effectiveStatus == "PENDING") {
+        statusVariants = ["PENDING", "Pending", "pending"];
+      } else if (effectiveStatus == "COMPLETED" ||
+          effectiveStatus == "VERIFIED" ||
+          effectiveStatus == "RESOLVED") {
+        statusVariants = [
+          "COMPLETED",
+          "Completed",
+          "completed",
+          "VERIFIED",
+          "Verified",
+          "verified",
+          "Resolved",
+          "RESOLVED",
+          "resolved"
+        ];
+      } else if (effectiveStatus == "CANCELLED" ||
+          effectiveStatus == "CANCELED") {
+        statusVariants = [
+          "CANCELLED",
+          "Cancelled",
+          "cancelled",
+          "CANCELED",
+          "Canceled",
+          "canceled"
+        ];
+      } else if (effectiveStatus == "RESCHEDULED") {
+        statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+      } else {
+        statusVariants = [effectiveStatus];
+      }
+      query = query.where("SHIFTED_STATUS", whereIn: statusVariants);
+    }
+
+    if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+      query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+    }
+
+    final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
+            selectedRouteNoForReport != 'Route' &&
+            selectedRouteNoForReport != 'All'
+        ? selectedRouteNoForReport
+        : (routeNumberController.text.isNotEmpty &&
+                routeNumberController.text != 'Route' &&
+                routeNumberController.text != 'All'
+            ? routeNumberController.text
+            : '');
+    if (effectiveRoute.isNotEmpty) {
+      query = query.where("SHIFTED_ROUTE", isEqualTo: effectiveRoute);
+    }
+
+    if (_selectedLocationForPhoneOrder.isNotEmpty &&
+        _selectedLocationForPhoneOrder != "All" &&
+        _selectedLocationForPhoneOrder != "Select Location") {
+      query = query.where("SHIFTED_LOCATION",
+          isEqualTo: _selectedLocationForPhoneOrder);
+    }
+
+    if (_selectedStaffForPhoneOrder != null &&
+        _selectedStaffForPhoneOrder!.isNotEmpty &&
+        _selectedStaffForPhoneOrder != "All" &&
+        _selectedStaffForPhoneOrder != "No staff found") {
+      query = query.where("ASSIGNED_STAFF_ID",
+          arrayContains: _selectedStaffForPhoneOrder);
+    }
+
+    if (fromDate != null && toDate != null) {
+      final startDateTime =
+          DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+      final endDateTime =
+          DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+      query = query
+          .where("CREATED_AT",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+          .where("CREATED_AT",
+              isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+    }
+
+    if (locationShiftedLastDocument != null) {
+      query = query.startAfterDocument(locationShiftedLastDocument!);
+    }
+
+    try {
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+      if (value.docs.isNotEmpty) {
+        locationShiftedPages.add(value.docs);
+        locationShiftedLastDocument = value.docs.last;
+      }
+    } catch (e) {
+      print("❌ Error fetching next location shifted page: $e");
+    } finally {
       session.end();
     }
   }
@@ -21252,135 +21312,156 @@ class AdminProvider with ChangeNotifier {
     session.end();
   }
 
-  Future<void> fetchReturnProductAtPage(int targetPageIndex) async {
-    if (targetPageIndex < 0) return;
-
-    if (returnProductPages.length > targetPageIndex &&
-        returnProductPages[targetPageIndex].isNotEmpty) {
-      returnProductCurrentPageIndex = targetPageIndex;
-      final startSl = targetPageIndex * returnProductPageSize + 1;
-      _processFetchedReturnProduct(returnProductPages[targetPageIndex],
-          startSerial: startSl);
-      notifyListeners();
+  Future<void> fetchReturnProductAtPage(int pageIndex) async {
+    if (pageIndex < 0 ||
+        (returnProductDocCount > 0 &&
+            pageIndex >= (returnProductDocCount / returnProductPageSize).ceil())) {
       return;
     }
 
-    if (returnProductLastDocument == null && targetPageIndex > 0) return;
-
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchReturnProductAtPage',
-    );
     isLoadingReturnProduct = true;
     notifyListeners();
 
     try {
-      dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
-          .orderBy("CREATED_AT", descending: true)
-          .limit(returnProductPageSize);
-
-      final effectiveStatus =
-          _selectedReturnProductStatus.trim().toUpperCase();
-      if (effectiveStatus.isNotEmpty &&
-          effectiveStatus != "ALL" &&
-          effectiveStatus != "SELECT STATUS") {
-        List<String> statusVariants = [];
-        if (effectiveStatus == "PENDING") {
-          statusVariants = ["PENDING", "Pending", "pending"];
-        } else if (effectiveStatus == "COMPLETED" ||
-            effectiveStatus == "VERIFIED" ||
-            effectiveStatus == "RESOLVED") {
-          statusVariants = [
-            "COMPLETED",
-            "Completed",
-            "completed",
-            "VERIFIED",
-            "Verified",
-            "verified",
-            "Resolved",
-            "RESOLVED",
-            "resolved"
-          ];
-        } else if (effectiveStatus == "CANCELLED" ||
-            effectiveStatus == "CANCELED") {
-          statusVariants = [
-            "CANCELLED",
-            "Cancelled",
-            "cancelled",
-            "CANCELED",
-            "Canceled",
-            "canceled"
-          ];
-        } else if (effectiveStatus == "RESCHEDULED") {
-          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
-        } else {
-          statusVariants = [effectiveStatus];
-        }
-
-        query = query.where("RETURN_STATUS", whereIn: statusVariants);
+      if (pageIndex < returnProductPages.length &&
+          returnProductPages[pageIndex].isNotEmpty) {
+        returnProductCurrentPageIndex = pageIndex;
+        _processFetchedReturnProduct(
+          returnProductPages[pageIndex],
+          startSerial: pageIndex * returnProductPageSize + 1,
+        );
+        return;
       }
 
-      if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
-        query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      for (int i = returnProductPages.length; i <= pageIndex; i++) {
+        await fetchNextReturnProductPage();
       }
 
-      final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
-              selectedRouteNoForReport != 'Route' &&
-              selectedRouteNoForReport != 'All'
-          ? selectedRouteNoForReport
-          : routeNumberController.text;
-      if (effectiveRoute.isNotEmpty &&
-          effectiveRoute != "Route" &&
-          effectiveRoute != "All") {
-        query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
-      }
-
-      if (_selectedLocationForPhoneOrder.isNotEmpty &&
-          _selectedLocationForPhoneOrder != "All" &&
-          _selectedLocationForPhoneOrder != "Select Location") {
-        query = query.where("LOCATION",
-            isEqualTo: _selectedLocationForPhoneOrder);
-      }
-
-      if (_selectedStaffForPhoneOrder != null &&
-          _selectedStaffForPhoneOrder!.isNotEmpty &&
-          _selectedStaffForPhoneOrder != "All" &&
-          _selectedStaffForPhoneOrder != "No staff found") {
-        query = query.where("ASSIGNED_STAFF_ID",
-            arrayContains: _selectedStaffForPhoneOrder);
-      }
-
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
-
-      final value = await query.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
-
-      if (value.docs.isNotEmpty) {
-        while (returnProductPages.length <= targetPageIndex) {
-          returnProductPages.add([]);
-        }
-        returnProductPages[targetPageIndex] = value.docs;
-        returnProductCurrentPageIndex = targetPageIndex;
-        returnProductLastDocument = value.docs.last;
-        final startSl = targetPageIndex * returnProductPageSize + 1;
-        _processFetchedReturnProduct(value.docs, startSerial: startSl);
+      if (pageIndex < returnProductPages.length) {
+        returnProductCurrentPageIndex = pageIndex;
+        _processFetchedReturnProduct(
+          returnProductPages[pageIndex],
+          startSerial: pageIndex * returnProductPageSize + 1,
+        );
       }
     } catch (e) {
-      print("❌ Error fetching return products at page $targetPageIndex: $e");
+      print("❌ Error fetching return products page $pageIndex: $e");
     } finally {
       isLoadingReturnProduct = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextReturnProductPage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextReturnProductPage',
+    );
+    if (returnProductLastDocument == null && returnProductPages.isNotEmpty) return;
+
+    dynamic query = db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
+        .orderBy("CREATED_AT", descending: true)
+        .limit(returnProductPageSize);
+
+    final effectiveStatus =
+        _selectedReturnProductStatus.trim().toUpperCase();
+    if (effectiveStatus.isNotEmpty &&
+        effectiveStatus != "ALL" &&
+        effectiveStatus != "SELECT STATUS") {
+      List<String> statusVariants = [];
+      if (effectiveStatus == "PENDING") {
+        statusVariants = ["PENDING", "Pending", "pending"];
+      } else if (effectiveStatus == "COMPLETED" ||
+          effectiveStatus == "VERIFIED" ||
+          effectiveStatus == "RESOLVED") {
+        statusVariants = [
+          "COMPLETED",
+          "Completed",
+          "completed",
+          "VERIFIED",
+          "Verified",
+          "verified",
+          "Resolved",
+          "RESOLVED",
+          "resolved"
+        ];
+      } else if (effectiveStatus == "CANCELLED" ||
+          effectiveStatus == "CANCELED") {
+        statusVariants = [
+          "CANCELLED",
+          "Cancelled",
+          "cancelled",
+          "CANCELED",
+          "Canceled",
+          "canceled"
+        ];
+      } else if (effectiveStatus == "RESCHEDULED") {
+        statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+      } else {
+        statusVariants = [effectiveStatus];
+      }
+      query = query.where("RETURN_STATUS", whereIn: statusVariants);
+    }
+
+    if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+      query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+    }
+
+    final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
+            selectedRouteNoForReport != 'Route' &&
+            selectedRouteNoForReport != 'All'
+        ? selectedRouteNoForReport
+        : (routeNumberController.text.isNotEmpty &&
+                routeNumberController.text != 'Route' &&
+                routeNumberController.text != 'All'
+            ? routeNumberController.text
+            : '');
+    if (effectiveRoute.isNotEmpty) {
+      query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
+    }
+
+    if (_selectedLocationForPhoneOrder.isNotEmpty &&
+        _selectedLocationForPhoneOrder != "All" &&
+        _selectedLocationForPhoneOrder != "Select Location") {
+      query = query.where("LOCATION",
+          isEqualTo: _selectedLocationForPhoneOrder);
+    }
+
+    if (_selectedStaffForPhoneOrder != null &&
+        _selectedStaffForPhoneOrder!.isNotEmpty &&
+        _selectedStaffForPhoneOrder != "All" &&
+        _selectedStaffForPhoneOrder != "No staff found") {
+      query = query.where("ASSIGNED_STAFF_ID",
+          arrayContains: _selectedStaffForPhoneOrder);
+    }
+
+    if (fromDate != null && toDate != null) {
+      final startDateTime =
+          DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+      final endDateTime =
+          DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+      query = query
+          .where("CREATED_AT",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+          .where("CREATED_AT",
+              isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+    }
+
+    if (returnProductLastDocument != null) {
+      query = query.startAfterDocument(returnProductLastDocument!);
+    }
+
+    try {
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+      if (value.docs.isNotEmpty) {
+        returnProductPages.add(value.docs);
+        returnProductLastDocument = value.docs.last;
+      }
+    } catch (e) {
+      print("❌ Error fetching next return products page: $e");
+    } finally {
       session.end();
     }
   }
@@ -21834,143 +21915,164 @@ class AdminProvider with ChangeNotifier {
     session.end();
   }
 
-  Future<void> fetchNewConnectionAtPage(int targetPageIndex) async {
-    if (targetPageIndex < 0) return;
-
-    if (newConnectionPages.length > targetPageIndex &&
-        newConnectionPages[targetPageIndex].isNotEmpty) {
-      newConnectionCurrentPageIndex = targetPageIndex;
-      final startSl = targetPageIndex * newConnectionPageSize + 1;
-      _processFetchedNewConnections(newConnectionPages[targetPageIndex],
-          startSerial: startSl);
-      notifyListeners();
+  Future<void> fetchNewConnectionAtPage(int pageIndex) async {
+    if (pageIndex < 0 ||
+        (newConnectionDocCount > 0 &&
+            pageIndex >= (newConnectionDocCount / newConnectionPageSize).ceil())) {
       return;
     }
 
-    if (newConnectionLastDocument == null && targetPageIndex > 0) return;
-
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchNewConnectionAtPage',
-    );
     isLoadingNewConnection = true;
     notifyListeners();
 
     try {
-      dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION")
-          .orderBy("CREATED_AT", descending: true)
-          .limit(newConnectionPageSize);
-
-      final effectiveStatus =
-          _selectedNewConnectionStatus.trim().toUpperCase();
-      if (effectiveStatus.isNotEmpty &&
-          effectiveStatus != "ALL" &&
-          effectiveStatus != "SELECT STATUS") {
-        List<String> statusVariants = [];
-        if (effectiveStatus == "PENDING") {
-          statusVariants = ["PENDING", "Pending", "pending"];
-        } else if (effectiveStatus == "COMPLETED" ||
-            effectiveStatus == "ACTIVE" ||
-            effectiveStatus == "DELIVERED" ||
-            effectiveStatus == "VERIFIED" ||
-            effectiveStatus == "RESOLVED") {
-          statusVariants = [
-            "COMPLETED",
-            "Completed",
-            "completed",
-            "ACTIVE",
-            "Active",
-            "active",
-            "DELIVERED",
-            "Delivered",
-            "delivered",
-            "VERIFIED",
-            "Verified",
-            "verified",
-            "Resolved",
-            "RESOLVED",
-            "resolved"
-          ];
-        } else if (effectiveStatus == "CANCELLED" ||
-            effectiveStatus == "CANCELED") {
-          statusVariants = [
-            "CANCELLED",
-            "Cancelled",
-            "cancelled",
-            "CANCELED",
-            "Canceled",
-            "canceled"
-          ];
-        } else if (effectiveStatus == "RESCHEDULED") {
-          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
-        } else {
-          statusVariants = [effectiveStatus];
-        }
-
-        query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+      if (pageIndex < newConnectionPages.length &&
+          newConnectionPages[pageIndex].isNotEmpty) {
+        newConnectionCurrentPageIndex = pageIndex;
+        _processFetchedNewConnections(
+          newConnectionPages[pageIndex],
+          startSerial: pageIndex * newConnectionPageSize + 1,
+        );
+        return;
       }
 
-      if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
-        query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      for (int i = newConnectionPages.length; i <= pageIndex; i++) {
+        await fetchNextNewConnectionPage();
       }
 
-      final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
-              selectedRouteNoForReport != 'Route' &&
-              selectedRouteNoForReport != 'All'
-          ? selectedRouteNoForReport
-          : routeNumberController.text;
-      if (effectiveRoute.isNotEmpty &&
-          effectiveRoute != "Route" &&
-          effectiveRoute != "All") {
-        query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
-      }
-
-      if (_selectedLocationForPhoneOrder.isNotEmpty &&
-          _selectedLocationForPhoneOrder != "All" &&
-          _selectedLocationForPhoneOrder != "Select Location") {
-        query = query.where("LOCATION",
-            isEqualTo: _selectedLocationForPhoneOrder);
-      }
-
-      if (_selectedStaffForPhoneOrder != null &&
-          _selectedStaffForPhoneOrder!.isNotEmpty &&
-          _selectedStaffForPhoneOrder != "All" &&
-          _selectedStaffForPhoneOrder != "No staff found") {
-        query = query.where("ASSIGNED_STAFF_ID",
-            arrayContains: _selectedStaffForPhoneOrder);
-      }
-
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
-
-      final value = await query.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
-
-      if (value.docs.isNotEmpty) {
-        while (newConnectionPages.length <= targetPageIndex) {
-          newConnectionPages.add([]);
-        }
-        newConnectionPages[targetPageIndex] = value.docs;
-        newConnectionCurrentPageIndex = targetPageIndex;
-        newConnectionLastDocument = value.docs.last;
-        final startSl = targetPageIndex * newConnectionPageSize + 1;
-        _processFetchedNewConnections(value.docs, startSerial: startSl);
+      if (pageIndex < newConnectionPages.length) {
+        newConnectionCurrentPageIndex = pageIndex;
+        _processFetchedNewConnections(
+          newConnectionPages[pageIndex],
+          startSerial: pageIndex * newConnectionPageSize + 1,
+        );
       }
     } catch (e) {
-      print("❌ Error fetching new connections at page $targetPageIndex: $e");
+      print("❌ Error fetching new connections page $pageIndex: $e");
     } finally {
       isLoadingNewConnection = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextNewConnectionPage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextNewConnectionPage',
+    );
+    if (newConnectionLastDocument == null && newConnectionPages.isNotEmpty) return;
+
+    dynamic query = db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION")
+        .orderBy("CREATED_AT", descending: true)
+        .limit(newConnectionPageSize);
+
+    final effectiveStatus =
+        _selectedNewConnectionStatus.trim().toUpperCase();
+    if (effectiveStatus.isNotEmpty &&
+        effectiveStatus != "ALL" &&
+        effectiveStatus != "SELECT STATUS") {
+      List<String> statusVariants = [];
+      if (effectiveStatus == "PENDING") {
+        statusVariants = ["PENDING", "Pending", "pending"];
+      } else if (effectiveStatus == "COMPLETED" ||
+          effectiveStatus == "ACTIVE" ||
+          effectiveStatus == "DELIVERED" ||
+          effectiveStatus == "VERIFIED" ||
+          effectiveStatus == "RESOLVED") {
+        statusVariants = [
+          "COMPLETED",
+          "Completed",
+          "completed",
+          "ACTIVE",
+          "Active",
+          "active",
+          "DELIVERED",
+          "Delivered",
+          "delivered",
+          "VERIFIED",
+          "Verified",
+          "verified",
+          "Resolved",
+          "RESOLVED",
+          "resolved"
+        ];
+      } else if (effectiveStatus == "CANCELLED" ||
+          effectiveStatus == "CANCELED") {
+        statusVariants = [
+          "CANCELLED",
+          "Cancelled",
+          "cancelled",
+          "CANCELED",
+          "Canceled",
+          "canceled"
+        ];
+      } else if (effectiveStatus == "RESCHEDULED") {
+        statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+      } else {
+        statusVariants = [effectiveStatus];
+      }
+      query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+    }
+
+    if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+      query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+    }
+
+    final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
+            selectedRouteNoForReport != 'Route' &&
+            selectedRouteNoForReport != 'All'
+        ? selectedRouteNoForReport
+        : (routeNumberController.text.isNotEmpty &&
+                routeNumberController.text != 'Route' &&
+                routeNumberController.text != 'All'
+            ? routeNumberController.text
+            : '');
+    if (effectiveRoute.isNotEmpty) {
+      query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
+    }
+
+    if (_selectedLocationForPhoneOrder.isNotEmpty &&
+        _selectedLocationForPhoneOrder != "All" &&
+        _selectedLocationForPhoneOrder != "Select Location") {
+      query = query.where("LOCATION",
+          isEqualTo: _selectedLocationForPhoneOrder);
+    }
+
+    if (_selectedStaffForPhoneOrder != null &&
+        _selectedStaffForPhoneOrder!.isNotEmpty &&
+        _selectedStaffForPhoneOrder != "All" &&
+        _selectedStaffForPhoneOrder != "No staff found") {
+      query = query.where("ASSIGNED_STAFF_ID",
+          arrayContains: _selectedStaffForPhoneOrder);
+    }
+
+    if (fromDate != null && toDate != null) {
+      final startDateTime =
+          DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+      final endDateTime =
+          DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+      query = query
+          .where("CREATED_AT",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+          .where("CREATED_AT",
+              isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+    }
+
+    if (newConnectionLastDocument != null) {
+      query = query.startAfterDocument(newConnectionLastDocument!);
+    }
+
+    try {
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+      if (value.docs.isNotEmpty) {
+        newConnectionPages.add(value.docs);
+        newConnectionLastDocument = value.docs.last;
+      }
+    } catch (e) {
+      print("❌ Error fetching next new connection page: $e");
+    } finally {
       session.end();
     }
   }
@@ -22413,143 +22515,164 @@ class AdminProvider with ChangeNotifier {
     session.end();
   }
 
-  Future<void> fetchOtherTaskAtPage(int targetPageIndex) async {
-    if (targetPageIndex < 0) return;
-
-    if (otherTaskPages.length > targetPageIndex &&
-        otherTaskPages[targetPageIndex].isNotEmpty) {
-      otherTaskCurrentPageIndex = targetPageIndex;
-      final startSl = targetPageIndex * otherTaskPageSize + 1;
-      _processFetchedOtherTasks(otherTaskPages[targetPageIndex],
-          startSerial: startSl);
-      notifyListeners();
+  Future<void> fetchOtherTaskAtPage(int pageIndex) async {
+    if (pageIndex < 0 ||
+        (otherTaskDocCount > 0 &&
+            pageIndex >= (otherTaskDocCount / otherTaskPageSize).ceil())) {
       return;
     }
 
-    if (otherTaskLastDocument == null && targetPageIndex > 0) return;
-
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchOtherTaskAtPage',
-    );
     isLoadingOtherTask = true;
     notifyListeners();
 
     try {
-      dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "OTHERCALL")
-          .orderBy("CREATED_AT", descending: true)
-          .limit(otherTaskPageSize);
-
-      final effectiveStatus =
-          _selectedOtherTaskStatus.trim().toUpperCase();
-      if (effectiveStatus.isNotEmpty &&
-          effectiveStatus != "ALL" &&
-          effectiveStatus != "SELECT STATUS") {
-        List<String> statusVariants = [];
-        if (effectiveStatus == "PENDING") {
-          statusVariants = ["PENDING", "Pending", "pending"];
-        } else if (effectiveStatus == "COMPLETED" ||
-            effectiveStatus == "ACTIVE" ||
-            effectiveStatus == "DELIVERED" ||
-            effectiveStatus == "VERIFIED" ||
-            effectiveStatus == "RESOLVED") {
-          statusVariants = [
-            "COMPLETED",
-            "Completed",
-            "completed",
-            "ACTIVE",
-            "Active",
-            "active",
-            "DELIVERED",
-            "Delivered",
-            "delivered",
-            "VERIFIED",
-            "Verified",
-            "verified",
-            "Resolved",
-            "RESOLVED",
-            "resolved"
-          ];
-        } else if (effectiveStatus == "CANCELLED" ||
-            effectiveStatus == "CANCELED") {
-          statusVariants = [
-            "CANCELLED",
-            "Cancelled",
-            "cancelled",
-            "CANCELED",
-            "Canceled",
-            "canceled"
-          ];
-        } else if (effectiveStatus == "RESCHEDULED") {
-          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
-        } else {
-          statusVariants = [effectiveStatus];
-        }
-
-        query = query.where("CALL_TYPE_STATUS", whereIn: statusVariants);
+      if (pageIndex < otherTaskPages.length &&
+          otherTaskPages[pageIndex].isNotEmpty) {
+        otherTaskCurrentPageIndex = pageIndex;
+        _processFetchedOtherTasks(
+          otherTaskPages[pageIndex],
+          startSerial: pageIndex * otherTaskPageSize + 1,
+        );
+        return;
       }
 
-      if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
-        query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      for (int i = otherTaskPages.length; i <= pageIndex; i++) {
+        await fetchNextOtherTaskPage();
       }
 
-      final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
-              selectedRouteNoForReport != 'Route' &&
-              selectedRouteNoForReport != 'All'
-          ? selectedRouteNoForReport
-          : routeNumberController.text;
-      if (effectiveRoute.isNotEmpty &&
-          effectiveRoute != "Route" &&
-          effectiveRoute != "All") {
-        query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
-      }
-
-      if (_selectedLocationForPhoneOrder.isNotEmpty &&
-          _selectedLocationForPhoneOrder != "All" &&
-          _selectedLocationForPhoneOrder != "Select Location") {
-        query = query.where("LOCATION",
-            isEqualTo: _selectedLocationForPhoneOrder);
-      }
-
-      if (_selectedStaffForPhoneOrder != null &&
-          _selectedStaffForPhoneOrder!.isNotEmpty &&
-          _selectedStaffForPhoneOrder != "All" &&
-          _selectedStaffForPhoneOrder != "No staff found") {
-        query = query.where("ASSIGNED_STAFF_ID",
-            arrayContains: _selectedStaffForPhoneOrder);
-      }
-
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
-
-      final value = await query.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
-
-      if (value.docs.isNotEmpty) {
-        while (otherTaskPages.length <= targetPageIndex) {
-          otherTaskPages.add([]);
-        }
-        otherTaskPages[targetPageIndex] = value.docs;
-        otherTaskCurrentPageIndex = targetPageIndex;
-        otherTaskLastDocument = value.docs.last;
-        final startSl = targetPageIndex * otherTaskPageSize + 1;
-        _processFetchedOtherTasks(value.docs, startSerial: startSl);
+      if (pageIndex < otherTaskPages.length) {
+        otherTaskCurrentPageIndex = pageIndex;
+        _processFetchedOtherTasks(
+          otherTaskPages[pageIndex],
+          startSerial: pageIndex * otherTaskPageSize + 1,
+        );
       }
     } catch (e) {
-      print("❌ Error fetching other tasks at page $targetPageIndex: $e");
+      print("❌ Error fetching other tasks page $pageIndex: $e");
     } finally {
       isLoadingOtherTask = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextOtherTaskPage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextOtherTaskPage',
+    );
+    if (otherTaskLastDocument == null && otherTaskPages.isNotEmpty) return;
+
+    dynamic query = db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "OTHERCALL")
+        .orderBy("CREATED_AT", descending: true)
+        .limit(otherTaskPageSize);
+
+    final effectiveStatus =
+        _selectedOtherTaskStatus.trim().toUpperCase();
+    if (effectiveStatus.isNotEmpty &&
+        effectiveStatus != "ALL" &&
+        effectiveStatus != "SELECT STATUS") {
+      List<String> statusVariants = [];
+      if (effectiveStatus == "PENDING") {
+        statusVariants = ["PENDING", "Pending", "pending"];
+      } else if (effectiveStatus == "COMPLETED" ||
+          effectiveStatus == "ACTIVE" ||
+          effectiveStatus == "DELIVERED" ||
+          effectiveStatus == "VERIFIED" ||
+          effectiveStatus == "RESOLVED") {
+        statusVariants = [
+          "COMPLETED",
+          "Completed",
+          "completed",
+          "ACTIVE",
+          "Active",
+          "active",
+          "DELIVERED",
+          "Delivered",
+          "delivered",
+          "VERIFIED",
+          "Verified",
+          "verified",
+          "Resolved",
+          "RESOLVED",
+          "resolved"
+        ];
+      } else if (effectiveStatus == "CANCELLED" ||
+          effectiveStatus == "CANCELED") {
+        statusVariants = [
+          "CANCELLED",
+          "Cancelled",
+          "cancelled",
+          "CANCELED",
+          "Canceled",
+          "canceled"
+        ];
+      } else if (effectiveStatus == "RESCHEDULED") {
+        statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+      } else {
+        statusVariants = [effectiveStatus];
+      }
+      query = query.where("CALL_TYPE_STATUS", whereIn: statusVariants);
+    }
+
+    if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+      query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+    }
+
+    final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
+            selectedRouteNoForReport != 'Route' &&
+            selectedRouteNoForReport != 'All'
+        ? selectedRouteNoForReport
+        : (routeNumberController.text.isNotEmpty &&
+                routeNumberController.text != 'Route' &&
+                routeNumberController.text != 'All'
+            ? routeNumberController.text
+            : '');
+    if (effectiveRoute.isNotEmpty) {
+      query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
+    }
+
+    if (_selectedLocationForPhoneOrder.isNotEmpty &&
+        _selectedLocationForPhoneOrder != "All" &&
+        _selectedLocationForPhoneOrder != "Select Location") {
+      query = query.where("LOCATION",
+          isEqualTo: _selectedLocationForPhoneOrder);
+    }
+
+    if (_selectedStaffForPhoneOrder != null &&
+        _selectedStaffForPhoneOrder!.isNotEmpty &&
+        _selectedStaffForPhoneOrder != "All" &&
+        _selectedStaffForPhoneOrder != "No staff found") {
+      query = query.where("ASSIGNED_STAFF_ID",
+          arrayContains: _selectedStaffForPhoneOrder);
+    }
+
+    if (fromDate != null && toDate != null) {
+      final startDateTime =
+          DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+      final endDateTime =
+          DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+      query = query
+          .where("CREATED_AT",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+          .where("CREATED_AT",
+              isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+    }
+
+    if (otherTaskLastDocument != null) {
+      query = query.startAfterDocument(otherTaskLastDocument!);
+    }
+
+    try {
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+      if (value.docs.isNotEmpty) {
+        otherTaskPages.add(value.docs);
+        otherTaskLastDocument = value.docs.last;
+      }
+    } catch (e) {
+      print("❌ Error fetching next other task page: $e");
+    } finally {
       session.end();
     }
   }
@@ -22992,144 +23115,164 @@ class AdminProvider with ChangeNotifier {
     session.end();
   }
 
-  Future<void> fetchServiceRequestAtPage(int targetPageIndex) async {
-    if (targetPageIndex < 0) return;
-
-    if (serviceRequestTaskPages.length > targetPageIndex &&
-        serviceRequestTaskPages[targetPageIndex].isNotEmpty) {
-      serviceRequestTaskCurrentPageIndex = targetPageIndex;
-      final startSl = targetPageIndex * serviceRequestTaskPageSize + 1;
-      _processFetchedServiceRequests(serviceRequestTaskPages[targetPageIndex],
-          startSerial: startSl);
-      notifyListeners();
+  Future<void> fetchServiceRequestAtPage(int pageIndex) async {
+    if (pageIndex < 0 ||
+        (serviceRequestTaskDocCount > 0 &&
+            pageIndex >= (serviceRequestTaskDocCount / serviceRequestTaskPageSize).ceil())) {
       return;
     }
 
-    if (serviceRequestTaskLastDocument == null && targetPageIndex > 0) return;
-
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchServiceRequestAtPage',
-    );
     isLoadingServiceRequestTask = true;
     notifyListeners();
 
     try {
-      dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
-          .orderBy("CREATED_AT", descending: true)
-          .limit(serviceRequestTaskPageSize);
-
-      final effectiveStatus =
-          _selectedServiceRequestTaskStatus.trim().toUpperCase();
-      if (effectiveStatus.isNotEmpty &&
-          effectiveStatus != "ALL" &&
-          effectiveStatus != "SELECT STATUS") {
-        List<String> statusVariants = [];
-        if (effectiveStatus == "PENDING") {
-          statusVariants = ["PENDING", "Pending", "pending"];
-        } else if (effectiveStatus == "COMPLETED" ||
-            effectiveStatus == "ACTIVE" ||
-            effectiveStatus == "DELIVERED" ||
-            effectiveStatus == "VERIFIED" ||
-            effectiveStatus == "RESOLVED") {
-          statusVariants = [
-            "COMPLETED",
-            "Completed",
-            "completed",
-            "ACTIVE",
-            "Active",
-            "active",
-            "DELIVERED",
-            "Delivered",
-            "delivered",
-            "VERIFIED",
-            "Verified",
-            "verified",
-            "Resolved",
-            "RESOLVED",
-            "resolved"
-          ];
-        } else if (effectiveStatus == "CANCELLED" ||
-            effectiveStatus == "CANCELED") {
-          statusVariants = [
-            "CANCELLED",
-            "Cancelled",
-            "cancelled",
-            "CANCELED",
-            "Canceled",
-            "canceled"
-          ];
-        } else if (effectiveStatus == "RESCHEDULED") {
-          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
-        } else {
-          statusVariants = [effectiveStatus];
-        }
-
-        query = query.where("CALL_TYPE_STATUS", whereIn: statusVariants);
+      if (pageIndex < serviceRequestTaskPages.length &&
+          serviceRequestTaskPages[pageIndex].isNotEmpty) {
+        serviceRequestTaskCurrentPageIndex = pageIndex;
+        _processFetchedServiceRequests(
+          serviceRequestTaskPages[pageIndex],
+          startSerial: pageIndex * serviceRequestTaskPageSize + 1,
+        );
+        return;
       }
 
-      if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
-        query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      for (int i = serviceRequestTaskPages.length; i <= pageIndex; i++) {
+        await fetchNextServiceRequestTaskPage();
       }
 
-      if (_selectedRouteNoForReport.isNotEmpty &&
-          _selectedRouteNoForReport != "Route" &&
-          _selectedRouteNoForReport != "All") {
-        query = query.where("ROUTE_NUMBER", isEqualTo: _selectedRouteNoForReport);
-      } else if (routeNumberController.text.isNotEmpty) {
-        query = query.where("ROUTE_NUMBER", isEqualTo: routeNumberController.text);
-      }
-
-      if (_selectedLocationForPhoneOrder.isNotEmpty &&
-          _selectedLocationForPhoneOrder != "All" &&
-          _selectedLocationForPhoneOrder != "Select Location") {
-        query = query.where("LOCATION", isEqualTo: _selectedLocationForPhoneOrder);
-      }
-
-      if (_selectedStaffForPhoneOrder != null &&
-          _selectedStaffForPhoneOrder!.isNotEmpty &&
-          _selectedStaffForPhoneOrder != "All" &&
-          _selectedStaffForPhoneOrder != "No staff found") {
-        query = query.where("ASSIGNED_STAFF_ID",
-            arrayContains: _selectedStaffForPhoneOrder);
-      }
-
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
-        final endDateTime = DateTime(
-            toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
-
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
-
-      if (serviceRequestTaskLastDocument != null) {
-        query = query.startAfterDocument(serviceRequestTaskLastDocument!);
-      }
-
-      final value = await query.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
-
-      if (value.docs.isNotEmpty) {
-        while (serviceRequestTaskPages.length <= targetPageIndex) {
-          serviceRequestTaskPages.add([]);
-        }
-        serviceRequestTaskPages[targetPageIndex] = value.docs;
-        serviceRequestTaskCurrentPageIndex = targetPageIndex;
-        serviceRequestTaskLastDocument = value.docs.last;
-        final startSl = targetPageIndex * serviceRequestTaskPageSize + 1;
-        _processFetchedServiceRequests(value.docs, startSerial: startSl);
+      if (pageIndex < serviceRequestTaskPages.length) {
+        serviceRequestTaskCurrentPageIndex = pageIndex;
+        _processFetchedServiceRequests(
+          serviceRequestTaskPages[pageIndex],
+          startSerial: pageIndex * serviceRequestTaskPageSize + 1,
+        );
       }
     } catch (e) {
-      print("❌ Error fetching service requests at page $targetPageIndex: $e");
+      print("❌ Error fetching service requests page $pageIndex: $e");
     } finally {
       isLoadingServiceRequestTask = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextServiceRequestTaskPage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextServiceRequestTaskPage',
+    );
+    if (serviceRequestTaskLastDocument == null && serviceRequestTaskPages.isNotEmpty) return;
+
+    dynamic query = db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
+        .orderBy("CREATED_AT", descending: true)
+        .limit(serviceRequestTaskPageSize);
+
+    final effectiveStatus =
+        _selectedServiceRequestTaskStatus.trim().toUpperCase();
+    if (effectiveStatus.isNotEmpty &&
+        effectiveStatus != "ALL" &&
+        effectiveStatus != "SELECT STATUS") {
+      List<String> statusVariants = [];
+      if (effectiveStatus == "PENDING") {
+        statusVariants = ["PENDING", "Pending", "pending"];
+      } else if (effectiveStatus == "COMPLETED" ||
+          effectiveStatus == "ACTIVE" ||
+          effectiveStatus == "DELIVERED" ||
+          effectiveStatus == "VERIFIED" ||
+          effectiveStatus == "RESOLVED") {
+        statusVariants = [
+          "COMPLETED",
+          "Completed",
+          "completed",
+          "ACTIVE",
+          "Active",
+          "active",
+          "DELIVERED",
+          "Delivered",
+          "delivered",
+          "VERIFIED",
+          "Verified",
+          "verified",
+          "Resolved",
+          "RESOLVED",
+          "resolved"
+        ];
+      } else if (effectiveStatus == "CANCELLED" ||
+          effectiveStatus == "CANCELED") {
+        statusVariants = [
+          "CANCELLED",
+          "Cancelled",
+          "cancelled",
+          "CANCELED",
+          "Canceled",
+          "canceled"
+        ];
+      } else if (effectiveStatus == "RESCHEDULED") {
+        statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+      } else {
+        statusVariants = [effectiveStatus];
+      }
+      query = query.where("CALL_TYPE_STATUS", whereIn: statusVariants);
+    }
+
+    if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+      query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+    }
+
+    final effectiveRoute = _selectedRouteNoForReport.isNotEmpty &&
+            _selectedRouteNoForReport != "Route" &&
+            _selectedRouteNoForReport != "All"
+        ? _selectedRouteNoForReport
+        : (routeNumberController.text.isNotEmpty &&
+                routeNumberController.text != "Route" &&
+                routeNumberController.text != "All"
+            ? routeNumberController.text
+            : "");
+    if (effectiveRoute.isNotEmpty) {
+      query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
+    }
+
+    if (_selectedLocationForPhoneOrder.isNotEmpty &&
+        _selectedLocationForPhoneOrder != "All" &&
+        _selectedLocationForPhoneOrder != "Select Location") {
+      query = query.where("LOCATION", isEqualTo: _selectedLocationForPhoneOrder);
+    }
+
+    if (_selectedStaffForPhoneOrder != null &&
+        _selectedStaffForPhoneOrder!.isNotEmpty &&
+        _selectedStaffForPhoneOrder != "All" &&
+        _selectedStaffForPhoneOrder != "No staff found") {
+      query = query.where("ASSIGNED_STAFF_ID",
+          arrayContains: _selectedStaffForPhoneOrder);
+    }
+
+    if (fromDate != null && toDate != null) {
+      final startDateTime =
+          DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+      final endDateTime = DateTime(
+          toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+
+      query = query
+          .where("CREATED_AT",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+          .where("CREATED_AT",
+              isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+    }
+
+    if (serviceRequestTaskLastDocument != null) {
+      query = query.startAfterDocument(serviceRequestTaskLastDocument!);
+    }
+
+    try {
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+      if (value.docs.isNotEmpty) {
+        serviceRequestTaskPages.add(value.docs);
+        serviceRequestTaskLastDocument = value.docs.last;
+      }
+    } catch (e) {
+      print("❌ Error fetching next service request page: $e");
+    } finally {
       session.end();
     }
   }

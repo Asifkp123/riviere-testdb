@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
 // 1. EXISTING CUSTOMER STATUS FILTER BAR
@@ -973,82 +974,100 @@ class ExistingCustomerCardItem extends StatelessWidget {
 // 5. EXISTING CUSTOMER PAGINATION BAR
 // =============================================================================
 class ExistingCustomerPaginationBar extends StatelessWidget {
-  final AdminProvider adminCtrl;
+  final AdminProvider? adminCtrl;
   final double? width;
 
   const ExistingCustomerPaginationBar({
-    required this.adminCtrl,
+    this.adminCtrl,
     this.width,
     super.key,
   });
 
+  void _showRowsPerPageMenu(
+      BuildContext context, TapDownDetails details, AdminProvider provider) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = provider.existingCustomerPageSize == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != provider.existingCustomerPageSize) {
+        provider.existingCustomerPageSize = newValue;
+        provider.fetchInitialExistingCustomers(
+          toDate: provider.toDate,
+          fromDate: provider.fromDate,
+          regionQuery: provider.selectedRegionForDSR,
+          routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
+                  provider.selectedRouteNoForReport != 'Route' &&
+                  provider.selectedRouteNoForReport != 'All'
+              ? provider.selectedRouteNoForReport
+              : provider.routeNumberController.text,
+          locationQuery: provider.selectedLocationForPhoneOrder,
+          staffQuery: provider.selectedStaffForPhoneOrder,
+          queryText: provider.searchExistingCustomerController.text,
+          statusQuery: provider.selectedExistingCustomerStatusIndex == 0
+              ? (provider.selectedExistingCustomerStatus == "ALL"
+                  ? null
+                  : provider.selectedExistingCustomerStatus)
+              : provider.selectedExistingCustomerStatus,
+        );
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Consumer<AdminProvider>(
-      builder: (_, prov, __) {
-        final totalCount = prov.existingCustomerDocCount;
-        final pageSize = prov.existingCustomerPageSize;
-        final totalPages = (totalCount / pageSize).ceil().clamp(1, 9999);
-        final currentPage = prov.existingCustomerCurrentPageIndex + 1;
+      builder: (context, provider, child) {
+        final totalItems = provider.existingCustomerDocCount;
+        final rowsPerPage = provider.existingCustomerPageSize;
+        final totalPages =
+            totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
+        final currentPg =
+            (provider.existingCustomerCurrentPageIndex + 1).clamp(1, totalPages);
 
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.chevron_left, size: 20),
-              onPressed: prov.existingCustomerCurrentPageIndex > 0 &&
-                      !prov.isLoadingExistingCustomers
-                  ? () => prov.fetchExistingCustomersAtPage(
-                      prov.existingCustomerCurrentPageIndex - 1)
-                  : null,
-            ),
-            ...List.generate(totalPages > 5 ? 5 : totalPages, (i) {
-              int pageNumber;
-              if (totalPages <= 5) {
-                pageNumber = i + 1;
-              } else if (currentPage <= 3) {
-                pageNumber = i + 1;
-              } else if (currentPage >= totalPages - 2) {
-                pageNumber = totalPages - 4 + i;
-              } else {
-                pageNumber = currentPage - 2 + i;
-              }
-
-              final isSelected = pageNumber == currentPage;
-              return InkWell(
-                onTap: () {
-                  if (!isSelected && !prov.isLoadingExistingCustomers) {
-                    prov.fetchExistingCustomersAtPage(pageNumber - 1);
-                  }
-                },
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: isSelected ? blue3F9D : Colors.transparent,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    '$pageNumber',
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                      color: isSelected ? Colors.white : grey5454,
-                    ),
-                  ),
-                ),
-              );
-            }),
-            IconButton(
-              icon: const Icon(Icons.chevron_right, size: 20),
-              onPressed: prov.existingCustomerCurrentPageIndex < totalPages - 1 &&
-                      !prov.isLoadingExistingCustomers
-                  ? () => prov.fetchExistingCustomersAtPage(
-                      prov.existingCustomerCurrentPageIndex + 1)
-                  : null,
-            ),
-          ],
+        return ReportPaginationWidget(
+          currentPage: currentPg,
+          totalPages: totalPages,
+          rowsPerPage: rowsPerPage,
+          onPageChanged: (page) {
+            provider.fetchExistingCustomersAtPage(page - 1);
+          },
+          onRowsPerPageTap: (details) {
+            _showRowsPerPageMenu(context, details, provider);
+          },
         );
       },
     );

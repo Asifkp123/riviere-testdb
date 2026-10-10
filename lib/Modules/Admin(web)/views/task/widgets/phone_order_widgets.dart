@@ -15,6 +15,7 @@ import 'package:riviere/Modules/Admin(web)/models/phoneOrderModel.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
 // 1. REGION FILTER BAR
@@ -1380,90 +1381,93 @@ Widget _buildStatusBadge(String status) {
 // 11. PAGINATION BAR
 // =============================================================================
 class PaginationBar extends StatelessWidget {
-  final AdminProvider adminCtrl;
-  final double width;
+  final AdminProvider? adminCtrl;
+  final double? width;
 
   const PaginationBar({
-    required this.adminCtrl,
-    required this.width,
+    this.adminCtrl,
+    this.width,
     super.key,
   });
 
+  void _showRowsPerPageMenu(
+      BuildContext context, TapDownDetails details, AdminProvider provider) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = provider.phoneOrderPageSize == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != provider.phoneOrderPageSize) {
+        provider.phoneOrderPageSize = newValue;
+        provider.fetchInitialPhoneOrders(
+          toDate: provider.toDate,
+          fromDate: provider.fromDate,
+          regionQuery: provider.selectedRegionForDSR,
+          routeQuery: provider.routeNumberController.text,
+          locationQuery: provider.selectedLocationForPhoneOrder,
+          staffQuery: provider.selectedStaffForPhoneOrder,
+          queryText: provider.searchPhoneOrderController.text,
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final totalItems = adminCtrl.phoneOrderDocCount;
-    final itemsPerPage = adminCtrl.phoneOrderPageSize;
-    final totalPages = totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
-    final currentIdx = adminCtrl.phoneOrderCurrentPageIndex;
-    final currentPage = currentIdx + 1;
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        final totalItems = provider.phoneOrderDocCount;
+        final rowsPerPage = provider.phoneOrderPageSize;
+        final totalPages =
+            totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
+        final currentPg =
+            (provider.phoneOrderCurrentPageIndex + 1).clamp(1, totalPages);
 
-    return Container(
-      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width - 32),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _pageBtn(
-            icon: Icons.chevron_left,
-            enabled: currentIdx > 0,
-            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(currentIdx - 1),
-          ),
-          ..._visiblePages(currentPage, totalPages).map((p) => _pageBtn(
-                text: p.toString(),
-                selected: p == currentPage,
-                onTap: () => adminCtrl.fetchPhoneOrdersAtPage(p - 1),
-              )),
-          _pageBtn(
-            icon: Icons.chevron_right,
-            enabled: currentIdx < totalPages - 1,
-            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(currentIdx + 1),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<int> _visiblePages(int current, int total) {
-    const max = 5;
-    int start = current > 3 ? current - 2 : 1;
-    if (start + max - 1 > total) start = (total - max + 1).clamp(1, total);
-    return List.generate(total < max ? total : max, (i) => start + i);
-  }
-
-  Widget _pageBtn({
-    IconData? icon,
-    String? text,
-    bool selected = false,
-    bool enabled = true,
-    VoidCallback? onTap,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: GestureDetector(
-        onTap: enabled ? onTap : null,
-        child: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: selected ? blue3F9D : Colors.white,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: selected ? blue3F9D : grey9B9B),
-          ),
-          child: Center(
-            child: text != null
-                ? Text(
-                    text,
-                    style: TextStyle(
-                      color: selected ? Colors.white : black1111,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 14,
-                    ),
-                  )
-                : Icon(icon,
-                    size: 20,
-                    color: enabled ? (selected ? Colors.white : black1111) : Colors.grey),
-          ),
-        ),
-      ),
+        return ReportPaginationWidget(
+          currentPage: currentPg,
+          totalPages: totalPages,
+          rowsPerPage: rowsPerPage,
+          onPageChanged: (page) {
+            provider.fetchPhoneOrdersAtPage(page - 1);
+          },
+          onRowsPerPageTap: (details) {
+            _showRowsPerPageMenu(context, details, provider);
+          },
+        );
+      },
     );
   }
 }

@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
 // 1. RETURN PRODUCT STATUS FILTER BAR
@@ -1064,130 +1065,102 @@ class ReturnProductCardItem extends StatelessWidget {
 // 5. RETURN PRODUCT PAGINATION BAR
 // =============================================================================
 class ReturnProductPaginationBar extends StatelessWidget {
-  final AdminProvider adminCtrl;
-  final double width;
+  final AdminProvider? adminCtrl;
+  final double? width;
 
   const ReturnProductPaginationBar({
-    required this.adminCtrl,
-    required this.width,
+    this.adminCtrl,
+    this.width,
     super.key,
   });
 
+  void _showRowsPerPageMenu(
+      BuildContext context, TapDownDetails details, AdminProvider provider) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = provider.returnProductPageSize == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != provider.returnProductPageSize) {
+        provider.returnProductPageSize = newValue;
+        provider.fetchInitialReturnProduct(
+          toDate: provider.toDate,
+          fromDate: provider.fromDate,
+          regionQuery: provider.selectedRegionForDSR,
+          routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
+                  provider.selectedRouteNoForReport != 'Route' &&
+                  provider.selectedRouteNoForReport != 'All'
+              ? provider.selectedRouteNoForReport
+              : provider.routeNumberController.text,
+          locationQuery: provider.selectedLocationForPhoneOrder,
+          staffQuery: provider.selectedStaffForPhoneOrder,
+          queryText: provider.searchReturnProductController.text,
+          statusQuery: provider.selectedReturnProductStatusIndex == 0
+              ? (provider.selectedReturnProductStatus == "ALL"
+                  ? null
+                  : provider.selectedReturnProductStatus)
+              : provider.selectedReturnProductStatus,
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final currentPage = adminCtrl.returnProductCurrentPageIndex + 1;
-    final totalPages =
-        (adminCtrl.returnProductDocCount / adminCtrl.returnProductPageSize)
-            .ceil();
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        final totalItems = provider.returnProductDocCount;
+        final rowsPerPage = provider.returnProductPageSize;
+        final totalPages =
+            totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
+        final currentPg =
+            (provider.returnProductCurrentPageIndex + 1).clamp(1, totalPages);
 
-    if (totalPages <= 1) return const SizedBox.shrink();
-
-    List<Widget> pageNumbers = [];
-
-    if (totalPages <= 7) {
-      for (int i = 1; i <= totalPages; i++) {
-        pageNumbers.add(_buildPageNumber(i, currentPage));
-      }
-    } else {
-      pageNumbers.add(_buildPageNumber(1, currentPage));
-
-      if (currentPage > 3) {
-        pageNumbers.add(_buildEllipsis());
-      }
-
-      int start = (currentPage - 1).clamp(2, totalPages - 2);
-      int end = (currentPage + 1).clamp(3, totalPages - 1);
-
-      for (int i = start; i <= end; i++) {
-        pageNumbers.add(_buildPageNumber(i, currentPage));
-      }
-
-      if (currentPage < totalPages - 2) {
-        pageNumbers.add(_buildEllipsis());
-      }
-
-      pageNumbers.add(_buildPageNumber(totalPages, currentPage));
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      alignment: Alignment.center,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Back arrow
-          InkWell(
-            onTap: currentPage > 1
-                ? () {
-                    adminCtrl.fetchReturnProductAtPage(currentPage - 2);
-                  }
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: Icon(
-                Icons.arrow_back_ios_rounded,
-                size: 13,
-                color: currentPage > 1 ? black1111 : Colors.grey[400],
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: pageNumbers,
-          ),
-          const SizedBox(width: 14),
-          // Forward arrow
-          InkWell(
-            onTap: currentPage < totalPages
-                ? () {
-                    adminCtrl.fetchReturnProductAtPage(currentPage);
-                  }
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 13,
-                color: currentPage < totalPages ? black1111 : Colors.grey[400],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPageNumber(int pageNum, int currentPage) {
-    final isSelected = pageNum == currentPage;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6.0),
-      child: InkWell(
-        onTap: () {
-          if (pageNum != currentPage) {
-            adminCtrl.fetchReturnProductAtPage(pageNum - 1);
-          }
-        },
-        child: Text(
-          pageNum.toString(),
-          style: GoogleFonts.poppins(
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            fontSize: 14,
-            color: isSelected ? const Color(0xFFEE2724) : black1111,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEllipsis() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: Text(
-        "...",
-        style: GoogleFonts.poppins(color: grey5454, fontSize: 13),
-      ),
+        return ReportPaginationWidget(
+          currentPage: currentPg,
+          totalPages: totalPages,
+          rowsPerPage: rowsPerPage,
+          onPageChanged: (page) {
+            provider.fetchReturnProductAtPage(page - 1);
+          },
+          onRowsPerPageTap: (details) {
+            _showRowsPerPageMenu(context, details, provider);
+          },
+        );
+      },
     );
   }
 }
