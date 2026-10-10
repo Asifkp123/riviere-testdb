@@ -621,13 +621,16 @@ class TicketsListView extends StatelessWidget {
           );
         }
         if (value.filterAdminTicketsList.isEmpty) {
-          return const Center(
-            child: Text(
-              "No raise tickets found",
-              style: TextStyle(
-                fontSize: 16,
-                color: grey5454,
-                fontWeight: FontWeight.w500,
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Text(
+                'No Ticket Raised tasks found',
+                style: GoogleFonts.poppins(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: grey5454,
+                ),
               ),
             ),
           );

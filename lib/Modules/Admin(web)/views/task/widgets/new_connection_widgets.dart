@@ -559,28 +559,15 @@ class NewConnectionCardListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (connectionTasks.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(40),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFEBEBEB)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.cable_outlined, size: 48, color: grey9B9B),
-            const SizedBox(height: 12),
-            Text(
-              'No New Connection requests found',
-              style: GoogleFonts.poppins(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: grey5454,
-              ),
-            ),
-          ],
+      return Center(
+        child: Text(
+          'No New Connection tasks found',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: grey5454,
+          ),
         ),
       );
     }

@@ -562,15 +562,13 @@ class ExistingCustomerCardListView extends StatelessWidget {
   Widget build(BuildContext context) {
     if (customers.isEmpty) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 40),
-          child: Text(
-            'No existing customer records found',
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: grey5454,
-              fontWeight: FontWeight.w500,
-            ),
+        child: Text(
+          'No Existing Customer tasks found',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            color: grey5454,
+            fontWeight: FontWeight.w500,
           ),
         ),
       );

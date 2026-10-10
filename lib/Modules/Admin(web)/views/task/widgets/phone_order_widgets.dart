@@ -881,13 +881,16 @@ class OrdersListView extends StatelessWidget {
           );
         }
         if (value.filterAdminPhoneOrdersList.isEmpty) {
-          return const Center(
-            child: Text(
-              "No phone orders found",
-              style: TextStyle(
-                fontSize: 16,
-                color: grey5454,
-                fontWeight: FontWeight.w500,
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Text(
+                'No Phone Order tasks found',
+                style: GoogleFonts.poppins(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: grey5454,
+                ),
               ),
             ),
           );
