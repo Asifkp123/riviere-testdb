@@ -63,11 +63,7 @@ class TicketStatusFilterBar extends StatelessWidget {
                     locationQuery: provider.selectedLocationForPhoneOrder,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchTicketController.text,
-                    statusQuery: i == 0
-                        ? (provider.selectedTicketStatus == "ALL"
-                            ? null
-                            : provider.selectedTicketStatus)
-                        : status,
+                    statusQuery: i == 0 ? null : status.toUpperCase(),
                   );
                 },
                 child: Padding(
@@ -133,9 +129,9 @@ class TicketStatusDropdownFilter extends StatelessWidget {
             color: whiteFFFF,
           ),
           child: DropdownButton<String>(
-            value: provider.selectedTicketStatus.isEmpty
-                ? 'ALL'
-                : provider.selectedTicketStatus,
+            value: _statusOptions.contains(provider.selectedTicketStatus)
+                ? provider.selectedTicketStatus
+                : 'ALL',
             underline: const SizedBox(),
             hint: const Text('Select Status'),
             items: _statusOptions.map((status) {
@@ -148,10 +144,8 @@ class TicketStatusDropdownFilter extends StatelessWidget {
               if (value != null) {
                 provider.setTicketStatus(value == 'ALL' ? 'ALL' : value);
 
-                String currentStatus = '';
-                if (provider.selectedTicketStatusIndex == 0) {
-                  currentStatus = value == 'ALL' ? '' : value;
-                }
+                final String? currentStatus =
+                    (value == 'ALL' || value.isEmpty) ? null : value;
 
                 provider.fetchInitialTickets(
                   toDate: provider.toDate,
@@ -165,7 +159,7 @@ class TicketStatusDropdownFilter extends StatelessWidget {
                   locationQuery: provider.selectedLocationForPhoneOrder,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchTicketController.text,
-                  statusQuery: currentStatus.isEmpty ? null : currentStatus,
+                  statusQuery: currentStatus,
                 );
               }
             },
@@ -190,16 +184,16 @@ class RaiseTicketFilterButton extends StatelessWidget {
     if (prov.allRegionsList.isEmpty &&
         prov.regionModelList.isEmpty &&
         prov.regionsList.isEmpty) {
-      prov.fetchAllRegions();
+      await prov.fetchAllRegions();
     }
     if (prov.routeDetailsList.isEmpty) {
-      prov.getRouteDetails();
+      await prov.getRouteDetails();
     }
     if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      prov.getLocations();
+      await prov.getLocations();
     }
     if (prov.phoneOrderStaffList.isEmpty) {
-      prov.fetchStaffForPhoneOrderFilter(regionId: null);
+      await prov.fetchStaffForPhoneOrderFilter(regionId: null);
     }
 
     String? currentStaffName;
@@ -233,14 +227,25 @@ class RaiseTicketFilterButton extends StatelessWidget {
               prov.selectedLocationForPhoneOrder != 'All')
           ? prov.selectedLocationForPhoneOrder
           : null,
-      route: prov.routeNumberController.text.isNotEmpty
-          ? prov.routeNumberController.text
-          : (prov.selectedRouteNoForReport != 'Route' &&
-                  prov.selectedRouteNoForReport.isNotEmpty
-              ? prov.selectedRouteNoForReport
+      route: (prov.selectedRouteNoForReport.isNotEmpty &&
+              prov.selectedRouteNoForReport != 'Route' &&
+              prov.selectedRouteNoForReport != 'All')
+          ? prov.selectedRouteNoForReport
+          : (prov.routeNumberController.text.isNotEmpty &&
+                  prov.routeNumberController.text != 'Route' &&
+                  prov.routeNumberController.text != 'All'
+              ? prov.routeNumberController.text
               : null),
       staff: currentStaffName,
+      status: (prov.selectedTicketStatus.isNotEmpty &&
+              prov.selectedTicketStatus != 'ALL' &&
+              prov.selectedTicketStatus != 'All' &&
+              prov.selectedTicketStatus != 'Select Status')
+          ? prov.selectedTicketStatus
+          : null,
     );
+
+    if (!context.mounted) return;
 
     final result = await showDialog<AdminFilterModel>(
       context: context,
@@ -268,9 +273,10 @@ class RaiseTicketFilterButton extends StatelessWidget {
               showStaffType: false,
               showBuildingDetails: false,
               showCustomerType: false,
-              showStatus: false,
+              showStatus: true,
               showProduct: false,
               showResetButton: true,
+              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -335,6 +341,7 @@ class RaiseTicketFilterButton extends StatelessWidget {
                 currentProv.setSelectedLocationForPhoneOrder('');
                 currentProv.setSelectedRouteForCustomerReport('');
                 currentProv.routeNumberController.clear();
+                currentProv.setTicketStatus('ALL');
                 currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
                 currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
               },
@@ -345,44 +352,77 @@ class RaiseTicketFilterButton extends StatelessWidget {
     );
 
     if (result != null) {
-      String? regionId;
-      try {
-        final regObj = prov.allRegionsList.firstWhere(
-          (e) => e.regionName == result.region,
-        );
-        regionId = regObj.regionID;
-      } catch (_) {
+      if (result.region != null &&
+          result.region!.isNotEmpty &&
+          result.region != 'All') {
+        String? regionId;
         try {
-          final regObj = prov.regionModelList.firstWhere(
+          final regObj = prov.allRegionsList.firstWhere(
             (e) => e.regionName == result.region,
           );
-          regionId = regObj.regionId;
+          regionId = regObj.regionID;
         } catch (_) {
           try {
-            final regObj = prov.regionsList.firstWhere(
+            final regObj = prov.regionModelList.firstWhere(
               (e) => e.regionName == result.region,
             );
             regionId = regObj.regionId;
           } catch (_) {
-            regionId = null;
+            try {
+              final regObj = prov.regionsList.firstWhere(
+                (e) => e.regionName == result.region,
+              );
+              regionId = regObj.regionId;
+            } catch (_) {
+              regionId = null;
+            }
           }
         }
-      }
 
-      if (regionId != null && result.region != null && result.region != 'All') {
-        prov.setSelectedRegionForDSR(regionId);
-        prov.setSelectedRegionNameForDSR(result.region!);
+        if (regionId != null && regionId.isNotEmpty) {
+          prov.setSelectedRegionForDSR(regionId);
+          prov.setSelectedRegionNameForDSR(result.region!);
+        } else {
+          prov.setSelectedRegionForDSR(result.region!);
+          prov.setSelectedRegionNameForDSR(result.region!);
+        }
       } else {
         prov.setSelectedRegionForDSR('All');
         prov.setSelectedRegionNameForDSR('All');
       }
 
-      prov.setSelectedLocationForPhoneOrder(result.location ?? '');
-      prov.setSelectedRouteForCustomerReport(result.route ?? '');
-      prov.routeNumberController.text = result.route ?? '';
+      prov.setSelectedLocationForPhoneOrder(
+          (result.location != null &&
+                  result.location != 'All' &&
+                  result.location != 'Select Location')
+              ? result.location!
+              : '');
+
+      if (result.route != null &&
+          result.route!.isNotEmpty &&
+          result.route != 'All' &&
+          result.route != 'Route') {
+        prov.setSelectedRouteForCustomerReport(result.route!);
+        prov.routeNumberController.text = result.route!;
+      } else {
+        prov.setSelectedRouteForCustomerReport('');
+        prov.routeNumberController.clear();
+      }
+
+      if (result.status != null &&
+          result.status!.isNotEmpty &&
+          result.status != 'All' &&
+          result.status != 'ALL') {
+        prov.setTicketStatus(result.status!);
+      } else {
+        prov.setTicketStatus('ALL');
+      }
 
       String? selectedStaffId;
-      if (result.staff != null && result.staff!.isNotEmpty) {
+      if (result.staff != null &&
+          result.staff!.isNotEmpty &&
+          result.staff != 'All' &&
+          result.staff != 'No staff found') {
         try {
           selectedStaffId = prov.phoneOrderStaffList
               .firstWhere((s) => s.staffName == result.staff)
@@ -390,6 +430,8 @@ class RaiseTicketFilterButton extends StatelessWidget {
         } catch (_) {
           selectedStaffId = null;
         }
+      } else {
+        selectedStaffId = null;
       }
       prov.setSelectedStaffForPhoneOrder(selectedStaffId);
 
@@ -408,9 +450,7 @@ class RaiseTicketFilterButton extends StatelessWidget {
         locationQuery: prov.selectedLocationForPhoneOrder,
         staffQuery: prov.selectedStaffForPhoneOrder,
         queryText: prov.searchTicketController.text,
-        statusQuery: prov.selectedTicketStatusIndex == 0
-            ? (prov.selectedTicketStatus == "ALL" ? null : prov.selectedTicketStatus)
-            : prov.selectedTicketStatus,
+        statusQuery: prov.selectedTicketStatus == "ALL" ? null : prov.selectedTicketStatus,
       );
     }
   }
@@ -422,7 +462,15 @@ class RaiseTicketFilterButton extends StatelessWidget {
         (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
             adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
             adminCtrl.selectedLocationForPhoneOrder != 'All') ||
-        adminCtrl.routeNumberController.text.isNotEmpty ||
+        (adminCtrl.selectedTicketStatus.isNotEmpty &&
+            adminCtrl.selectedTicketStatus != 'ALL' &&
+            adminCtrl.selectedTicketStatus != 'All') ||
+        (adminCtrl.routeNumberController.text.isNotEmpty &&
+            adminCtrl.routeNumberController.text != 'Route' &&
+            adminCtrl.routeNumberController.text != 'All') ||
+        (adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+            adminCtrl.selectedRouteNoForReport != 'Route' &&
+            adminCtrl.selectedRouteNoForReport != 'All') ||
         adminCtrl.fromDate != null ||
         adminCtrl.toDate != null ||
         adminCtrl.selectedStaffForPhoneOrder != null;
@@ -456,9 +504,13 @@ class TicketAppliedFiltersWidget extends StatelessWidget {
       activeFilters.add('Location: ${adminCtrl.selectedLocationForPhoneOrder}');
     }
 
-    if (adminCtrl.routeNumberController.text.isNotEmpty) {
+    if (adminCtrl.routeNumberController.text.isNotEmpty &&
+        adminCtrl.routeNumberController.text != 'Route' &&
+        adminCtrl.routeNumberController.text != 'All') {
       activeFilters.add('Route: ${adminCtrl.routeNumberController.text}');
-    } else if (adminCtrl.selectedRouteNoForReport != 'Route' && adminCtrl.selectedRouteNoForReport.isNotEmpty) {
+    } else if (adminCtrl.selectedRouteNoForReport != 'Route' &&
+        adminCtrl.selectedRouteNoForReport != 'All' &&
+        adminCtrl.selectedRouteNoForReport.isNotEmpty) {
       activeFilters.add('Route: ${adminCtrl.selectedRouteNoForReport}');
     }
 
@@ -625,7 +677,7 @@ class TicketsListView extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Text(
-                'No Ticket Raised tasks found',
+                'No data found for the selected filters.',
                 style: GoogleFonts.poppins(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
@@ -1097,10 +1149,17 @@ class TicketPaginationBar extends StatelessWidget {
           toDate: provider.toDate,
           fromDate: provider.fromDate,
           regionQuery: provider.selectedRegionForDSR,
-          routeQuery: provider.routeNumberController.text,
+          routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
+                  provider.selectedRouteNoForReport != 'Route' &&
+                  provider.selectedRouteNoForReport != 'All'
+              ? provider.selectedRouteNoForReport
+              : provider.routeNumberController.text,
           locationQuery: provider.selectedLocationForPhoneOrder,
           staffQuery: provider.selectedStaffForPhoneOrder,
           queryText: provider.searchTicketController.text,
+          statusQuery: provider.selectedTicketStatus == "ALL" || provider.selectedTicketStatus.isEmpty
+              ? null
+              : provider.selectedTicketStatus,
         );
       }
     });

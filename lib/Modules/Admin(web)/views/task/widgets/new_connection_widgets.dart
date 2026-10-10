@@ -561,7 +561,7 @@ class NewConnectionCardListView extends StatelessWidget {
     if (connectionTasks.isEmpty) {
       return Center(
         child: Text(
-          'No New Connection tasks found',
+          'No data found for the selected filters.',
           textAlign: TextAlign.center,
           style: GoogleFonts.poppins(
             fontSize: 15,

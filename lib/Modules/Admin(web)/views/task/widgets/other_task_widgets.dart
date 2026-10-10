@@ -546,7 +546,7 @@ class OtherTaskCardListView extends StatelessWidget {
     if (otherTasks.isEmpty) {
       return Center(
         child: Text(
-          'No Other tasks found',
+          'No data found for the selected filters.',
           textAlign: TextAlign.center,
           style: GoogleFonts.poppins(
             fontSize: 15,

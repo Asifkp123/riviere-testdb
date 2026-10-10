@@ -582,7 +582,7 @@ class ServiceRequestCardListView extends StatelessWidget {
     if (serviceRequests.isEmpty) {
       return Center(
         child: Text(
-          'No Service Request tasks found',
+          'No data found for the selected filters.',
           textAlign: TextAlign.center,
           style: GoogleFonts.poppins(
             fontSize: 15,

@@ -108,6 +108,7 @@ class NewCustomerStatusDropdownFilter extends StatelessWidget {
   static const _statusOptions = [
     'ALL',
     'PENDING',
+    'COMPLETED',
     'ACTIVE',
     'CANCELLED',
     'RESCHEDULED'
@@ -268,7 +269,7 @@ class NewCustomerFilterButton extends StatelessWidget {
               showStatus: true,
               showProduct: false,
               showResetButton: true,
-              statusList: const ['PENDING', 'ACTIVE', 'CANCELLED', 'RESCHEDULED'],
+              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -558,7 +559,7 @@ class NewCustomerCardListView extends StatelessWidget {
     if (customers.isEmpty) {
       return Center(
         child: Text(
-          'No New Customer tasks found',
+          'No data found for the selected filters.',
           textAlign: TextAlign.center,
           style: GoogleFonts.poppins(
             fontSize: 15,

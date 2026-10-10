@@ -17501,7 +17501,23 @@ class AdminProvider with ChangeNotifier {
   String get selectedStatus => _selectedStatus;
 
   void setPhoneOrderStatus(String status) {
-    _selectedStatus = status;
+    if (status.isEmpty || status.toUpperCase() == 'ALL' || status == 'All') {
+      _selectedStatus = "";
+      selectedPhoneOrderStatusIndex = 0;
+    } else {
+      _selectedStatus = status.toUpperCase().trim();
+      const statuses = [
+        'ALL',
+        'PENDING',
+        'COMPLETED',
+        'CANCELLED',
+        'RESCHEDULED'
+      ];
+      final idx = statuses.indexOf(_selectedStatus);
+      if (idx != -1) {
+        selectedPhoneOrderStatusIndex = idx;
+      }
+    }
     notifyListeners();
   }
 
@@ -17582,10 +17598,14 @@ class AdminProvider with ChangeNotifier {
       _selectedNewCustomerStatusIndex = 0;
     } else {
       _selectedNewCustomerStatus = status.toUpperCase().trim();
-      const statuses = ['ALL', 'PENDING', 'ACTIVE', 'CANCELLED', 'RESCHEDULED'];
-      final idx = statuses.indexOf(_selectedNewCustomerStatus);
-      if (idx != -1) {
-        _selectedNewCustomerStatusIndex = idx;
+      if (_selectedNewCustomerStatus == 'COMPLETED') {
+        _selectedNewCustomerStatusIndex = 2;
+      } else {
+        const statuses = ['ALL', 'PENDING', 'ACTIVE', 'CANCELLED', 'RESCHEDULED'];
+        final idx = statuses.indexOf(_selectedNewCustomerStatus);
+        if (idx != -1) {
+          _selectedNewCustomerStatusIndex = idx;
+        }
       }
     }
     notifyListeners();
@@ -17625,10 +17645,14 @@ class AdminProvider with ChangeNotifier {
       _selectedExistingCustomerStatusIndex = 0;
     } else {
       _selectedExistingCustomerStatus = status.toUpperCase().trim();
-      const statuses = ['ALL', 'PENDING', 'ACTIVE', 'CANCELLED', 'RESCHEDULED'];
-      final idx = statuses.indexOf(_selectedExistingCustomerStatus);
-      if (idx != -1) {
-        _selectedExistingCustomerStatusIndex = idx;
+      if (_selectedExistingCustomerStatus == 'COMPLETED') {
+        _selectedExistingCustomerStatusIndex = 2;
+      } else {
+        const statuses = ['ALL', 'PENDING', 'ACTIVE', 'CANCELLED', 'RESCHEDULED'];
+        final idx = statuses.indexOf(_selectedExistingCustomerStatus);
+        if (idx != -1) {
+          _selectedExistingCustomerStatusIndex = idx;
+        }
       }
     }
     notifyListeners();
@@ -17671,7 +17695,13 @@ class AdminProvider with ChangeNotifier {
       _selectedLocationShiftedStatusIndex = 0;
     } else {
       _selectedLocationShiftedStatus = status.toUpperCase().trim();
-      const statuses = ['ALL', 'PENDING', 'COMPLETED'];
+      const statuses = [
+        'ALL',
+        'PENDING',
+        'COMPLETED',
+        'CANCELLED',
+        'RESCHEDULED'
+      ];
       final idx = statuses.indexOf(_selectedLocationShiftedStatus);
       if (idx != -1) {
         _selectedLocationShiftedStatusIndex = idx;
@@ -18629,18 +18659,6 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    if (fromDate == null || toDate == null) {
-      isLoadingPhoneOrders = false;
-      phoneOrderPages = [];
-      phoneOrderCurrentPageIndex = 0;
-      phoneOrderLastDocument = null;
-      phoneOrderDocCount = 0;
-      adminPhoneOrdersList.clear();
-      filterAdminPhoneOrdersList.clear();
-      notifyListeners();
-      return;
-    }
-
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchInitialPhoneOrders',
     );
@@ -18661,21 +18679,44 @@ class AdminProvider with ChangeNotifier {
           .orderBy("ADDED_DATE", descending: true)
           .limit(phoneOrderPageSize);
 
-      // Apply filters
-      if (statusQuery != null &&
-          statusQuery.isNotEmpty &&
-          statusQuery != "All" &&
-          statusQuery != "") {
-        if (statusQuery == "RESCHEDULED") {
-          statusQuery = "Rescheduled";
+      // Status filter
+      final effectiveStatus =
+          (statusQuery ?? _selectedStatus).trim().toUpperCase();
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        List<String> statusVariants = [];
+        if (effectiveStatus == "PENDING") {
+          statusVariants = ["PENDING", "Pending", "pending"];
+        } else if (effectiveStatus == "COMPLETED" ||
+            effectiveStatus == "DELIVERED") {
+          statusVariants = [
+            "COMPLETED",
+            "Completed",
+            "completed",
+            "DELIVERED",
+            "Delivered",
+            "delivered"
+          ];
+        } else if (effectiveStatus == "CANCELLED" ||
+            effectiveStatus == "CANCELED") {
+          statusVariants = [
+            "CANCELLED",
+            "Cancelled",
+            "cancelled",
+            "CANCELED",
+            "Canceled",
+            "canceled"
+          ];
+        } else if (effectiveStatus == "RESCHEDULED") {
+          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+        } else {
+          statusVariants = [effectiveStatus];
         }
-        final normalizedStatus = statusQuery != "Rescheduled"
-            ? statusQuery.toUpperCase()
-            : statusQuery;
 
         countQuery =
-            countQuery.where("PHONE_ORDER_STATUS", isEqualTo: normalizedStatus);
-        query = query.where("PHONE_ORDER_STATUS", isEqualTo: normalizedStatus);
+            countQuery.where("PHONE_ORDER_STATUS", whereIn: statusVariants);
+        query = query.where("PHONE_ORDER_STATUS", whereIn: statusVariants);
       }
 
       if (regionQuery != null &&
@@ -18688,6 +18729,7 @@ class AdminProvider with ChangeNotifier {
       if (routeQuery != null &&
           routeQuery.isNotEmpty &&
           routeQuery != "Route" &&
+          routeQuery != "All" &&
           routeQuery != "") {
         countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
         query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
@@ -18706,15 +18748,24 @@ class AdminProvider with ChangeNotifier {
         query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
       }
 
-      countQuery = countQuery
-          .where("ADDED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
-          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
 
-      query = query
-          .where("ADDED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
-          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+        countQuery = countQuery
+            .where("ADDED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("ADDED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+
+        query = query
+            .where("ADDED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("ADDED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+      }
 
       if (queryText != null && queryText.trim().isNotEmpty) {
         // Use both keyword search and multi-field search together
@@ -18796,29 +18847,70 @@ class AdminProvider with ChangeNotifier {
         .limit(phoneOrderPageSize);
 
     // Apply filters
-    if (selectedStatus.isNotEmpty &&
-        selectedStatus != "All" &&
-        selectedStatus != "") {
-      query = query.where("PHONE_ORDER_STATUS", isEqualTo: selectedStatus);
+    final effectiveStatus = selectedStatus.trim().toUpperCase();
+    if (effectiveStatus.isNotEmpty &&
+        effectiveStatus != "ALL" &&
+        effectiveStatus != "SELECT STATUS") {
+      List<String> statusVariants = [];
+      if (effectiveStatus == "PENDING") {
+        statusVariants = ["PENDING", "Pending", "pending"];
+      } else if (effectiveStatus == "COMPLETED" ||
+          effectiveStatus == "DELIVERED") {
+        statusVariants = [
+          "COMPLETED",
+          "Completed",
+          "completed",
+          "DELIVERED",
+          "Delivered",
+          "delivered"
+        ];
+      } else if (effectiveStatus == "CANCELLED" ||
+          effectiveStatus == "CANCELED") {
+        statusVariants = [
+          "CANCELLED",
+          "Cancelled",
+          "cancelled",
+          "CANCELED",
+          "Canceled",
+          "canceled"
+        ];
+      } else if (effectiveStatus == "RESCHEDULED") {
+        statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+      } else {
+        statusVariants = [effectiveStatus];
+      }
+      query = query.where("PHONE_ORDER_STATUS", whereIn: statusVariants);
     }
     if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
       query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
     }
-    if (selectedRouteNoForReport.isNotEmpty &&
-        selectedRouteNoForReport != "Route" &&
-        selectedRouteNoForReport != "") {
-      query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
+    final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
+            selectedRouteNoForReport != "Route" &&
+            selectedRouteNoForReport != "All" &&
+            selectedRouteNoForReport != ""
+        ? selectedRouteNoForReport
+        : (routeNumberController.text.isNotEmpty &&
+                routeNumberController.text != "Route" &&
+                routeNumberController.text != "All"
+            ? routeNumberController.text
+            : "");
+    if (effectiveRoute.isNotEmpty) {
+      query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
     }
     if (selectedLocationForPhoneOrder.isNotEmpty &&
         selectedLocationForPhoneOrder != "All") {
       query = query.where("LOCATION", isEqualTo: selectedLocationForPhoneOrder);
     }
     if (fromDate != null && toDate != null) {
+      final startDateTime =
+          DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+      final endDateTime =
+          DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
       query = query
           .where("ADDED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!))
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
           .where("ADDED_DATE",
-              isLessThanOrEqualTo: Timestamp.fromDate(toDate!));
+              isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
     }
     if (searchPhoneOrderController.text.trim().isNotEmpty) {
       query = query.where("SEARCHABLE_FIELD",
@@ -18881,18 +18973,6 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    if (fromDate == null || toDate == null) {
-      isLoadingTickets = false;
-      ticketPages = [];
-      ticketCurrentPageIndex = 0;
-      ticketLastDocument = null;
-      ticketDocCount = 0;
-      adminTicketsList.clear();
-      filterAdminTicketsList.clear();
-      notifyListeners();
-      return;
-    }
-
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchInitialTickets',
     );
@@ -18916,10 +18996,10 @@ class AdminProvider with ChangeNotifier {
 
       // Status filter
       final effectiveStatus = (statusQuery ?? _selectedTicketStatus).trim().toUpperCase();
+      List<String> statusVariants = [];
       if (effectiveStatus.isNotEmpty &&
           effectiveStatus != "ALL" &&
           effectiveStatus != "SELECT STATUS") {
-        List<String> statusVariants = [];
         if (effectiveStatus == "PENDING") {
           statusVariants = ["PENDING", "Pending", "pending"];
         } else if (effectiveStatus == "COMPLETED" || effectiveStatus == "RESOLVED") {
@@ -18954,8 +19034,35 @@ class AdminProvider with ChangeNotifier {
       if (regionQuery != null &&
           regionQuery.isNotEmpty &&
           regionQuery != "All") {
-        countQuery = countQuery.where("REGION_ID", isEqualTo: regionQuery);
-        query = query.where("REGION_ID", isEqualTo: regionQuery);
+        String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
+            ? selectedRegionNameForDSR
+            : "";
+        if (regionName.isEmpty) {
+          try {
+            regionName = allRegionsList.firstWhere((e) => e.regionID == regionQuery).regionName;
+          } catch (_) {}
+        }
+        if (regionName.isNotEmpty && regionName != regionQuery) {
+          countQuery = countQuery.where(Filter.or(
+            Filter("REGION_ID", isEqualTo: regionQuery),
+            Filter("REGION", isEqualTo: regionName),
+            Filter("REGION_ID", isEqualTo: regionName),
+          ));
+          query = query.where(Filter.or(
+            Filter("REGION_ID", isEqualTo: regionQuery),
+            Filter("REGION", isEqualTo: regionName),
+            Filter("REGION_ID", isEqualTo: regionName),
+          ));
+        } else {
+          countQuery = countQuery.where(Filter.or(
+            Filter("REGION_ID", isEqualTo: regionQuery),
+            Filter("REGION", isEqualTo: regionQuery),
+          ));
+          query = query.where(Filter.or(
+            Filter("REGION_ID", isEqualTo: regionQuery),
+            Filter("REGION", isEqualTo: regionQuery),
+          ));
+        }
       }
 
       // Route filter
@@ -18964,8 +19071,16 @@ class AdminProvider with ChangeNotifier {
           routeQuery != "Route" &&
           routeQuery != "All" &&
           routeQuery != "") {
-        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-        query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+        countQuery = countQuery.where(Filter.or(
+          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
+          Filter("ROUTE", isEqualTo: routeQuery),
+          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+        ));
+        query = query.where(Filter.or(
+          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
+          Filter("ROUTE", isEqualTo: routeQuery),
+          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+        ));
       }
 
       // Location filter
@@ -18987,16 +19102,24 @@ class AdminProvider with ChangeNotifier {
       }
 
       // Date range filter
-      final startDateTime = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-      final endDateTime = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
 
-      countQuery = countQuery
-          .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-          .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+        countQuery = countQuery
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
 
-      query = query
-          .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-          .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+        query = query
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+      }
 
       // Combined Search handling
       if (queryText != null && queryText.trim().isNotEmpty) {
@@ -19005,21 +19128,128 @@ class AdminProvider with ChangeNotifier {
       }
 
       // Total count
-      final snapshotCount = await countQuery.count().get(source: AggregateSource.server);
-      ticketDocCount = snapshotCount.count ?? 0;
+      try {
+        final snapshotCount = await countQuery.count().get(source: AggregateSource.server);
+        ticketDocCount = snapshotCount.count ?? 0;
+      } catch (countErr) {
+        debugPrint("⚠️ Aggregate count query failed: $countErr");
+      }
 
       // Fetch first page
-      final value = await query.get();
-      session.trackRead('TICKETS', 'get', value.docs.length);
+      try {
+        final value = await query.get();
+        session.trackRead('TICKETS', 'get', value.docs.length);
 
-      if (value.docs.isNotEmpty) {
-        ticketPages = [value.docs];
-        ticketCurrentPageIndex = 0;
-        ticketLastDocument = value.docs.last;
-        _processFetchedTickets(value.docs, startSerial: 1);
-      } else {
-        adminTicketsList.clear();
-        filterAdminTicketsList.clear();
+        if (value.docs.isNotEmpty) {
+          ticketPages = [value.docs];
+          ticketCurrentPageIndex = 0;
+          ticketLastDocument = value.docs.last;
+          _processFetchedTickets(value.docs, startSerial: 1);
+        } else {
+          adminTicketsList.clear();
+          filterAdminTicketsList.clear();
+        }
+      } catch (queryErr) {
+        debugPrint("⚠️ Tickets query failed ($queryErr), using resilient fallback query...");
+        // Resilient Fallback: If compound indexes or constraints fail, fetch by date range or base order and filter in-memory
+        Query fallbackQ = db.collection("TICKETS");
+        if (fromDate != null && toDate != null) {
+          final startDateTime = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+          final endDateTime = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+          fallbackQ = fallbackQ
+              .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+              .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+              .orderBy("CREATED_AT", descending: true);
+        } else {
+          fallbackQ = fallbackQ.orderBy("CREATED_AT", descending: true).limit(ticketPageSize * 4);
+        }
+
+        final rawSnapshot = await fallbackQ.get();
+        session.trackRead('TICKETS', 'fallback_get', rawSnapshot.docs.length);
+
+        final filteredDocs = rawSnapshot.docs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>?;
+          if (data == null) return false;
+
+          // Status filter
+          if (effectiveStatus.isNotEmpty &&
+              effectiveStatus != "ALL" &&
+              effectiveStatus != "SELECT STATUS") {
+            final st = (data["COMPLAINT_STATUS"] ??
+                    data["CALL_TYPE_STATUS"] ??
+                    data["STATUS"] ??
+                    data["CALLED_STATUS"] ??
+                    "")
+                .toString()
+                .trim()
+                .toUpperCase();
+            if (effectiveStatus == "PENDING" && st != "PENDING") return false;
+            if ((effectiveStatus == "COMPLETED" || effectiveStatus == "RESOLVED") &&
+                (st != "COMPLETED" && st != "RESOLVED")) return false;
+            if ((effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") &&
+                (st != "CANCELLED" && st != "CANCELED")) return false;
+            if (effectiveStatus == "RESCHEDULED" && st != "RESCHEDULED") return false;
+          }
+
+          // Region filter
+          if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "All") {
+            final rId = (data["REGION_ID"] ?? "").toString().trim();
+            final rName = (data["REGION"] ?? data["CUSTOMER_REGION"] ?? "").toString().trim().toLowerCase();
+            final q = regionQuery.trim().toLowerCase();
+            final resolvedName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
+                ? selectedRegionNameForDSR.trim().toLowerCase()
+                : "";
+            final match = rId == regionQuery || rName == q || (resolvedName.isNotEmpty && rName == resolvedName);
+            if (!match) return false;
+          }
+
+          // Route filter
+          if (routeQuery != null &&
+              routeQuery.isNotEmpty &&
+              routeQuery != "Route" &&
+              routeQuery != "All") {
+            final rtNum = (data["ROUTE_NUMBER"] ?? data["ROUTE"] ?? data["ASSIGNED_ROUTE"] ?? "").toString().trim();
+            if (rtNum != routeQuery) return false;
+          }
+
+          // Location filter
+          if (locationQuery != null &&
+              locationQuery.isNotEmpty &&
+              locationQuery != "All" &&
+              locationQuery != "Select Location") {
+            final loc = (data["LOCATION"] ?? data["CUSTOMER_LOCATION"] ?? "").toString().trim();
+            if (loc != locationQuery) return false;
+          }
+
+          // Staff filter
+          if (staffQuery != null &&
+              staffQuery.isNotEmpty &&
+              staffQuery != "All" &&
+              staffQuery != "No staff found") {
+            final staffIds = data["ASSIGNED_STAFF_ID"];
+            if (staffIds is List) {
+              if (!staffIds.map((e) => e.toString()).contains(staffQuery)) return false;
+            } else if (staffIds != null) {
+              if (staffIds.toString() != staffQuery) return false;
+            } else {
+              return false;
+            }
+          }
+
+          return true;
+        }).toList();
+
+        ticketDocCount = filteredDocs.length;
+        if (filteredDocs.isNotEmpty) {
+          final firstPageDocs = filteredDocs.take(ticketPageSize).toList();
+          ticketPages = [firstPageDocs];
+          ticketCurrentPageIndex = 0;
+          ticketLastDocument = firstPageDocs.last;
+          _processFetchedTickets(firstPageDocs, startSerial: 1);
+        } else {
+          adminTicketsList.clear();
+          filterAdminTicketsList.clear();
+        }
       }
     } catch (e) {
       print("❌ Error fetching initial tickets: $e");
@@ -19038,11 +19268,13 @@ class AdminProvider with ChangeNotifier {
     final session =
         FirestoreLogger.I.startSession(functionName: "_performCombinedTicketSearch");
 
-    // Method 1: Keyword search
+    // Method 1: Keyword search via SEARCHABLE_FIELD
     try {
-      Query keywordQuery =
-          baseQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
-      QuerySnapshot keywordSnapshot = await keywordQuery.get();
+      final keywordQuery = db
+          .collection("TICKETS")
+          .where("SEARCHABLE_FIELD", arrayContains: searchText)
+          .limit(100);
+      final keywordSnapshot = await keywordQuery.get();
       session.trackRead('TICKETS', 'query', keywordSnapshot.docs.length);
       for (var doc in keywordSnapshot.docs) {
         allResults.add(doc);
@@ -19051,76 +19283,132 @@ class AdminProvider with ChangeNotifier {
       print("Error in ticket keyword search: $e");
     }
 
-    // Method 2: Customer name
+    // Method 2: Customer ID exact
     try {
-      Query nameQuery = baseQuery
-          .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: queryText)
-          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$queryText\uf8ff');
-      QuerySnapshot nameSnapshot = await nameQuery.get();
-      session.trackRead('TICKETS', 'query', nameSnapshot.docs.length);
-      for (var doc in nameSnapshot.docs) {
-        allResults.add(doc);
-      }
-    } catch (e) {
-      print("Error searching tickets by name: $e");
-    }
-
-    // Method 3: Customer ID
-    try {
-      Query idQuery = baseQuery.where("CUSTOMER_ID", isEqualTo: queryText);
-      QuerySnapshot idSnapshot = await idQuery.get();
-      session.trackRead('TICKETS', 'query', idSnapshot.docs.length);
+      final idQuery = db
+          .collection("TICKETS")
+          .where("CUSTOMER_ID", isEqualTo: queryText)
+          .limit(50);
+      final idSnapshot = await idQuery.get();
       for (var doc in idSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching tickets by ID: $e");
-    }
+    } catch (e) {}
 
-    // Method 4: Customer Code
+    // Method 3: Customer Code exact
     try {
-      Query codeQuery = baseQuery.where("CUSTOMER_CODE", isEqualTo: queryText);
-      QuerySnapshot codeSnapshot = await codeQuery.get();
-      session.trackRead('TICKETS', 'query', codeSnapshot.docs.length);
+      final codeQuery = db
+          .collection("TICKETS")
+          .where("CUSTOMER_CODE", isEqualTo: queryText)
+          .limit(50);
+      final codeSnapshot = await codeQuery.get();
       for (var doc in codeSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching tickets by code: $e");
-    }
+    } catch (e) {}
 
-    // Method 5: Order Number
+    // Method 4: Order Number exact
     try {
-      Query orderNumQuery = baseQuery.where("ORDER_NUMBER", isEqualTo: queryText);
-      QuerySnapshot orderSnapshot = await orderNumQuery.get();
-      session.trackRead('TICKETS', 'query', orderSnapshot.docs.length);
+      final orderNumQuery = db
+          .collection("TICKETS")
+          .where("ORDER_NUMBER", isEqualTo: queryText)
+          .limit(50);
+      final orderSnapshot = await orderNumQuery.get();
       for (var doc in orderSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching tickets by order number: $e");
-    }
+    } catch (e) {}
 
-    // Method 6: Customer Phone
+    // Method 5: Customer Phone exact
     try {
-      Query phoneQuery =
-          baseQuery.where("CUSTOMER_PHONE", isEqualTo: queryText);
-      QuerySnapshot phoneSnapshot = await phoneQuery.get();
-      session.trackRead('TICKETS', 'query', phoneSnapshot.docs.length);
+      final phoneQuery = db
+          .collection("TICKETS")
+          .where("CUSTOMER_PHONE", isEqualTo: queryText)
+          .limit(50);
+      final phoneSnapshot = await phoneQuery.get();
       for (var doc in phoneSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching tickets by phone: $e");
-    }
+    } catch (e) {}
 
-    List<DocumentSnapshot> resultsList = allResults.toList();
-    if (resultsList.isNotEmpty) {
-      ticketPages = [resultsList];
+    // Filter search results in-memory by active filters (Status, Region, Route, etc.)
+    final effectiveStatus = _selectedTicketStatus.trim().toUpperCase();
+    final filteredResults = allResults.where((doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) return false;
+
+      // Status filter
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        final st = (data["COMPLAINT_STATUS"] ??
+                data["CALL_TYPE_STATUS"] ??
+                data["STATUS"] ??
+                data["CALLED_STATUS"] ??
+                "")
+            .toString()
+            .trim()
+            .toUpperCase();
+        if (effectiveStatus == "PENDING" && st != "PENDING") return false;
+        if ((effectiveStatus == "COMPLETED" || effectiveStatus == "RESOLVED") &&
+            (st != "COMPLETED" && st != "RESOLVED")) return false;
+        if ((effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") &&
+            (st != "CANCELLED" && st != "CANCELED")) return false;
+        if (effectiveStatus == "RESCHEDULED" && st != "RESCHEDULED") return false;
+      }
+
+      // Region filter
+      if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+        final rId = (data["REGION_ID"] ?? "").toString().trim();
+        final rName = (data["REGION"] ?? data["CUSTOMER_REGION"] ?? "").toString().trim().toLowerCase();
+        final q = selectedRegionForDSR.trim().toLowerCase();
+        final resolvedName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
+            ? selectedRegionNameForDSR.trim().toLowerCase()
+            : "";
+        final match = rId == selectedRegionForDSR || rName == q || (resolvedName.isNotEmpty && rName == resolvedName);
+        if (!match) return false;
+      }
+
+      // Route filter
+      final activeRoute = selectedRouteNoForReport.isNotEmpty &&
+              selectedRouteNoForReport != "Route" &&
+              selectedRouteNoForReport != "All"
+          ? selectedRouteNoForReport
+          : (routeNumberController.text.isNotEmpty &&
+                  routeNumberController.text != "Route" &&
+                  routeNumberController.text != "All"
+              ? routeNumberController.text
+              : "");
+      if (activeRoute.isNotEmpty) {
+        final rtNum = (data["ROUTE_NUMBER"] ?? data["ROUTE"] ?? data["ASSIGNED_ROUTE"] ?? "").toString().trim();
+        if (rtNum != activeRoute) return false;
+      }
+
+      // Date range filter
+      if (fromDate != null && toDate != null) {
+        final createdAt = data["CREATED_AT"] ?? data["ADDED_DATE"] ?? data["DATE"] ?? data["ADDED_BY_DATE"];
+        DateTime? dt;
+        if (createdAt is Timestamp) {
+          dt = createdAt.toDate();
+        } else if (createdAt is String) {
+          dt = DateTime.tryParse(createdAt);
+        }
+        if (dt != null) {
+          final startDateTime = DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+          final endDateTime = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+          if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) return false;
+        }
+      }
+
+      return true;
+    }).toList();
+
+    if (filteredResults.isNotEmpty) {
+      ticketPages = [filteredResults];
       ticketCurrentPageIndex = 0;
-      ticketLastDocument = resultsList.last;
-      _processFetchedTickets(resultsList, startSerial: 1);
-      ticketDocCount = resultsList.length;
+      ticketLastDocument = filteredResults.last;
+      _processFetchedTickets(filteredResults, startSerial: 1);
+      ticketDocCount = filteredResults.length;
     } else {
       adminTicketsList.clear();
       filterAdminTicketsList.clear();
@@ -19209,7 +19497,26 @@ class AdminProvider with ChangeNotifier {
       query = query.where("COMPLAINT_STATUS", whereIn: statusVariants);
     }
     if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
-      query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
+          ? selectedRegionNameForDSR
+          : "";
+      if (regionName.isEmpty) {
+        try {
+          regionName = allRegionsList.firstWhere((e) => e.regionID == selectedRegionForDSR).regionName;
+        } catch (_) {}
+      }
+      if (regionName.isNotEmpty && regionName != selectedRegionForDSR) {
+        query = query.where(Filter.or(
+          Filter("REGION_ID", isEqualTo: selectedRegionForDSR),
+          Filter("REGION", isEqualTo: regionName),
+          Filter("REGION_ID", isEqualTo: regionName),
+        ));
+      } else {
+        query = query.where(Filter.or(
+          Filter("REGION_ID", isEqualTo: selectedRegionForDSR),
+          Filter("REGION", isEqualTo: selectedRegionForDSR),
+        ));
+      }
     }
     final routeVal = selectedRouteNoForReport.isNotEmpty &&
             selectedRouteNoForReport != "Route" &&
@@ -19221,7 +19528,11 @@ class AdminProvider with ChangeNotifier {
             ? routeNumberController.text
             : "");
     if (routeVal.isNotEmpty) {
-      query = query.where("ROUTE_NUMBER", isEqualTo: routeVal);
+      query = query.where(Filter.or(
+        Filter("ROUTE_NUMBER", isEqualTo: routeVal),
+        Filter("ROUTE", isEqualTo: routeVal),
+        Filter("ASSIGNED_ROUTE", isEqualTo: routeVal),
+      ));
     }
     if (selectedLocationForPhoneOrder.isNotEmpty &&
         selectedLocationForPhoneOrder != "All" &&
@@ -19448,8 +19759,24 @@ class AdminProvider with ChangeNotifier {
         List<String> statusVariants = [];
         if (effectiveStatus == "PENDING") {
           statusVariants = ["PENDING", "Pending", "pending"];
-        } else if (effectiveStatus == "ACTIVE") {
-          statusVariants = ["ACTIVE", "Active", "active"];
+        } else if (effectiveStatus == "COMPLETED" ||
+            effectiveStatus == "ACTIVE" ||
+            effectiveStatus == "VERIFIED" ||
+            effectiveStatus == "RESOLVED") {
+          statusVariants = [
+            "COMPLETED",
+            "Completed",
+            "completed",
+            "ACTIVE",
+            "Active",
+            "active",
+            "VERIFIED",
+            "Verified",
+            "verified",
+            "Resolved",
+            "RESOLVED",
+            "resolved"
+          ];
         } else if (effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") {
           statusVariants = [
             "CANCELLED",
@@ -19712,8 +20039,24 @@ class AdminProvider with ChangeNotifier {
       List<String> statusVariants = [];
       if (effectiveStatus == "PENDING") {
         statusVariants = ["PENDING", "Pending", "pending"];
-      } else if (effectiveStatus == "ACTIVE") {
-        statusVariants = ["ACTIVE", "Active", "active"];
+      } else if (effectiveStatus == "COMPLETED" ||
+          effectiveStatus == "ACTIVE" ||
+          effectiveStatus == "VERIFIED" ||
+          effectiveStatus == "RESOLVED") {
+        statusVariants = [
+          "COMPLETED",
+          "Completed",
+          "completed",
+          "ACTIVE",
+          "Active",
+          "active",
+          "VERIFIED",
+          "Verified",
+          "verified",
+          "Resolved",
+          "RESOLVED",
+          "resolved"
+        ];
       } else if (effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") {
         statusVariants = [
           "CANCELLED",
@@ -19975,8 +20318,24 @@ class AdminProvider with ChangeNotifier {
         List<String> statusVariants = [];
         if (effectiveStatus == "PENDING") {
           statusVariants = ["PENDING", "Pending", "pending"];
-        } else if (effectiveStatus == "ACTIVE") {
-          statusVariants = ["ACTIVE", "Active", "active"];
+        } else if (effectiveStatus == "COMPLETED" ||
+            effectiveStatus == "ACTIVE" ||
+            effectiveStatus == "VERIFIED" ||
+            effectiveStatus == "RESOLVED") {
+          statusVariants = [
+            "COMPLETED",
+            "Completed",
+            "completed",
+            "ACTIVE",
+            "Active",
+            "active",
+            "VERIFIED",
+            "Verified",
+            "verified",
+            "Resolved",
+            "RESOLVED",
+            "resolved"
+          ];
         } else if (effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") {
           statusVariants = [
             "CANCELLED",
@@ -20271,8 +20630,24 @@ class AdminProvider with ChangeNotifier {
       List<String> statusVariants = [];
       if (effectiveStatus == "PENDING") {
         statusVariants = ["PENDING", "Pending", "pending"];
-      } else if (effectiveStatus == "ACTIVE") {
-        statusVariants = ["ACTIVE", "Active", "active"];
+      } else if (effectiveStatus == "COMPLETED" ||
+          effectiveStatus == "ACTIVE" ||
+          effectiveStatus == "VERIFIED" ||
+          effectiveStatus == "RESOLVED") {
+        statusVariants = [
+          "COMPLETED",
+          "Completed",
+          "completed",
+          "ACTIVE",
+          "Active",
+          "active",
+          "VERIFIED",
+          "Verified",
+          "verified",
+          "Resolved",
+          "RESOLVED",
+          "resolved"
+        ];
       } else if (effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") {
         statusVariants = [
           "CANCELLED",

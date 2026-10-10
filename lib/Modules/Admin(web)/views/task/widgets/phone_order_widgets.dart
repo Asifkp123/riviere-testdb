@@ -556,6 +556,12 @@ class PhoneOrderFilterButton extends StatelessWidget {
               ? prov.selectedRouteNoForReport
               : null),
       staff: currentStaffName,
+      status: (prov.selectedStatus.isNotEmpty &&
+              prov.selectedStatus != 'All' &&
+              prov.selectedStatus != 'ALL' &&
+              prov.selectedStatus != 'Select Status')
+          ? prov.selectedStatus
+          : null,
     );
 
     final result = await showDialog<AdminFilterModel>(
@@ -584,9 +590,10 @@ class PhoneOrderFilterButton extends StatelessWidget {
               showStaffType: false,
               showBuildingDetails: false,
               showCustomerType: false,
-              showStatus: false,
+              showStatus: true,
               showProduct: false,
               showResetButton: true,
+              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -651,6 +658,7 @@ class PhoneOrderFilterButton extends StatelessWidget {
                 currentProv.setSelectedLocationForPhoneOrder('');
                 currentProv.setSelectedRouteForCustomerReport('');
                 currentProv.routeNumberController.clear();
+                currentProv.setPhoneOrderStatus('All');
                 currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
                 currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
               },
@@ -697,6 +705,12 @@ class PhoneOrderFilterButton extends StatelessWidget {
       prov.setSelectedRouteForCustomerReport(result.route ?? '');
       prov.routeNumberController.text = result.route ?? '';
 
+      if (result.status != null && result.status!.isNotEmpty) {
+        prov.setPhoneOrderStatus(result.status!);
+      } else {
+        prov.setPhoneOrderStatus('All');
+      }
+
       String? selectedStaffId;
       if (result.staff != null && result.staff!.isNotEmpty) {
         try {
@@ -720,9 +734,9 @@ class PhoneOrderFilterButton extends StatelessWidget {
         locationQuery: prov.selectedLocationForPhoneOrder,
         staffQuery: prov.selectedStaffForPhoneOrder,
         queryText: prov.searchPhoneOrderController.text,
-        statusQuery: prov.selectedPhoneOrderStatusIndex == 0
-            ? (prov.selectedStatus.isEmpty ? null : prov.selectedStatus)
-            : null,
+        statusQuery: prov.selectedStatus.isEmpty || prov.selectedStatus == 'ALL'
+            ? null
+            : prov.selectedStatus,
       );
     }
   }
@@ -734,6 +748,9 @@ class PhoneOrderFilterButton extends StatelessWidget {
         (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
             adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
             adminCtrl.selectedLocationForPhoneOrder != 'All') ||
+        (adminCtrl.selectedStatus.isNotEmpty &&
+            adminCtrl.selectedStatus != 'All' &&
+            adminCtrl.selectedStatus != 'ALL') ||
         adminCtrl.routeNumberController.text.isNotEmpty ||
         adminCtrl.fromDate != null ||
         adminCtrl.toDate != null ||
@@ -885,7 +902,7 @@ class OrdersListView extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Text(
-                'No Phone Order tasks found',
+                'No data found for the selected filters.',
                 style: GoogleFonts.poppins(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,

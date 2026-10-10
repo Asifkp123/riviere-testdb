@@ -108,6 +108,8 @@ class LocationShiftedStatusDropdownFilter extends StatelessWidget {
     'ALL',
     'PENDING',
     'COMPLETED',
+    'CANCELLED',
+    'RESCHEDULED',
   ];
 
   @override
@@ -265,7 +267,7 @@ class LocationShiftedFilterButton extends StatelessWidget {
               showStatus: true,
               showProduct: false,
               showResetButton: true,
-              statusList: const ['PENDING', 'COMPLETED'],
+              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -322,6 +324,7 @@ class LocationShiftedFilterButton extends StatelessWidget {
                 currentProv.setSelectedLocationForPhoneOrder('');
                 currentProv.setSelectedRouteForCustomerReport('');
                 currentProv.routeNumberController.clear();
+                currentProv.setLocationShiftedStatus('');
                 currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
                 currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
               },
@@ -538,7 +541,7 @@ class LocationShiftedCardListView extends StatelessWidget {
     if (shiftedTasks.isEmpty) {
       return Center(
         child: Text(
-          'No Shift Location tasks found',
+          'No data found for the selected filters.',
           textAlign: TextAlign.center,
           style: GoogleFonts.poppins(
             fontSize: 15,
