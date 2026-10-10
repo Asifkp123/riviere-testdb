@@ -17672,6 +17672,10 @@ class AdminProvider with ChangeNotifier {
   int _selectedLocationShiftedStatusIndex = 0;
   int get selectedLocationShiftedStatusIndex =>
       _selectedLocationShiftedStatusIndex;
+  set selectedLocationShiftedStatusIndex(int value) {
+    _selectedLocationShiftedStatusIndex = value;
+    notifyListeners();
+  }
 
   String _selectedLocationShiftedStatus = "ALL";
   String get selectedLocationShiftedStatus => _selectedLocationShiftedStatus;
@@ -20903,10 +20907,10 @@ class AdminProvider with ChangeNotifier {
       // Status filter
       final effectiveStatus =
           (statusQuery ?? _selectedLocationShiftedStatus).trim().toUpperCase();
+      List<String> statusVariants = [];
       if (effectiveStatus.isNotEmpty &&
           effectiveStatus != "ALL" &&
           effectiveStatus != "SELECT STATUS") {
-        List<String> statusVariants = [];
         if (effectiveStatus == "PENDING") {
           statusVariants = ["PENDING", "Pending", "pending"];
         } else if (effectiveStatus == "COMPLETED" ||
@@ -20939,16 +20943,43 @@ class AdminProvider with ChangeNotifier {
           statusVariants = [effectiveStatus];
         }
 
-        countQuery = countQuery.where("SHIFTED_STATUS", whereIn: statusVariants);
-        query = query.where("SHIFTED_STATUS", whereIn: statusVariants);
+        final statusFilter = Filter.or(
+          Filter("SHIFTED_STATUS", whereIn: statusVariants),
+          Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+        );
+        countQuery = countQuery.where(statusFilter);
+        query = query.where(statusFilter);
       }
 
       // Region filter
       if (regionQuery != null &&
           regionQuery.isNotEmpty &&
           regionQuery != "All") {
-        countQuery = countQuery.where("REGION_ID", isEqualTo: regionQuery);
-        query = query.where("REGION_ID", isEqualTo: regionQuery);
+        String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
+            ? selectedRegionNameForDSR
+            : "";
+        if (regionName.isEmpty) {
+          try {
+            regionName = allRegionsList.firstWhere((e) => e.regionID == regionQuery).regionName;
+          } catch (_) {}
+        }
+
+        final regionFilter = (regionName.isNotEmpty && regionName != regionQuery)
+            ? Filter.or(
+                Filter("SHIFTED_REGION_ID", isEqualTo: regionQuery),
+                Filter("SHIFTED_REGION", isEqualTo: regionName),
+                Filter("REGION_ID", isEqualTo: regionQuery),
+                Filter("REGION", isEqualTo: regionName),
+              )
+            : Filter.or(
+                Filter("SHIFTED_REGION_ID", isEqualTo: regionQuery),
+                Filter("SHIFTED_REGION", isEqualTo: regionQuery),
+                Filter("REGION_ID", isEqualTo: regionQuery),
+                Filter("REGION", isEqualTo: regionQuery),
+              );
+
+        countQuery = countQuery.where(regionFilter);
+        query = query.where(regionFilter);
       }
 
       // Route filter
@@ -20957,18 +20988,28 @@ class AdminProvider with ChangeNotifier {
           routeQuery != "Route" &&
           routeQuery != "All" &&
           routeQuery != "") {
-        countQuery = countQuery.where("SHIFTED_ROUTE", isEqualTo: routeQuery);
-        query = query.where("SHIFTED_ROUTE", isEqualTo: routeQuery);
+        final routeFilter = Filter.or(
+          Filter("SHIFTED_ROUTE", isEqualTo: routeQuery),
+          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
+          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+        );
+        countQuery = countQuery.where(routeFilter);
+        query = query.where(routeFilter);
       }
 
       // Location filter
       if (locationQuery != null &&
           locationQuery.isNotEmpty &&
           locationQuery != "All" &&
-          locationQuery != "Select Location") {
-        countQuery =
-            countQuery.where("SHIFTED_LOCATION", isEqualTo: locationQuery);
-        query = query.where("SHIFTED_LOCATION", isEqualTo: locationQuery);
+          locationQuery != "Select Location" &&
+          locationQuery != "") {
+        final locationFilter = Filter.or(
+          Filter("SHIFTED_LOCATION", isEqualTo: locationQuery),
+          Filter("LOCATION", isEqualTo: locationQuery),
+          Filter("SHIFTING_LOCATION", isEqualTo: locationQuery),
+        );
+        countQuery = countQuery.where(locationFilter);
+        query = query.where(locationFilter);
       }
 
       // Staff filter
@@ -21004,27 +21045,146 @@ class AdminProvider with ChangeNotifier {
       // Combined Search handling
       if (queryText != null && queryText.trim().isNotEmpty) {
         await _performCombinedLocationShiftedSearch(
-            queryText, query, countQuery);
+          queryText,
+          statusVariants: statusVariants,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          locationQuery: locationQuery,
+          staffQuery: staffQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+        );
         return;
       }
 
       // Total count
-      final snapshotCount =
-          await countQuery.count().get(source: AggregateSource.server);
-      locationShiftedDocCount = snapshotCount.count ?? 0;
+      try {
+        final snapshotCount =
+            await countQuery.count().get(source: AggregateSource.server);
+        locationShiftedDocCount = snapshotCount.count ?? 0;
+      } catch (countErr) {
+        debugPrint("⚠️ Location Shifted count query failed: $countErr");
+      }
 
       // Fetch first page
-      final value = await query.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+      try {
+        final value = await query.get();
+        session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
 
-      if (value.docs.isNotEmpty) {
-        locationShiftedPages = [value.docs];
-        locationShiftedCurrentPageIndex = 0;
-        locationShiftedLastDocument = value.docs.last;
-        _processFetchedLocationShifted(value.docs, startSerial: 1);
-      } else {
-        adminLocationShiftedList.clear();
-        filterAdminLocationShiftedList.clear();
+        if (value.docs.isNotEmpty) {
+          locationShiftedPages = [value.docs];
+          locationShiftedCurrentPageIndex = 0;
+          locationShiftedLastDocument = value.docs.last;
+          _processFetchedLocationShifted(value.docs, startSerial: 1);
+        } else {
+          adminLocationShiftedList.clear();
+          filterAdminLocationShiftedList.clear();
+        }
+      } catch (queryErr) {
+        debugPrint("⚠️ Location Shifted query failed ($queryErr), using resilient fallback query...");
+        Query fallbackQ = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION");
+        if (fromDate != null && toDate != null) {
+          final startDateTime = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+          final endDateTime = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+          fallbackQ = fallbackQ
+              .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+              .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+              .orderBy("CREATED_AT", descending: true);
+        } else {
+          fallbackQ = fallbackQ.orderBy("CREATED_AT", descending: true).limit(locationShiftedPageSize * 4);
+        }
+
+        final rawSnapshot = await fallbackQ.get();
+        session.trackRead('CUSTOMER_CARE_LOGS', 'fallback_get', rawSnapshot.docs.length);
+
+        final filteredDocs = rawSnapshot.docs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>?;
+          if (data == null) return false;
+
+          // Status filter
+          if (statusVariants.isNotEmpty) {
+            final s1 = (data['SHIFTED_STATUS'] ?? '').toString();
+            final s2 = (data['CALL_TYPE_STATUS'] ?? '').toString();
+            if (!statusVariants.contains(s1) && !statusVariants.contains(s2)) {
+              return false;
+            }
+          }
+
+          // Region filter
+          if (regionQuery != null &&
+              regionQuery.isNotEmpty &&
+              regionQuery != 'All') {
+            final rId = (data['SHIFTED_REGION_ID'] ?? data['REGION_ID'] ?? '').toString().trim();
+            final rName = (data['SHIFTED_REGION'] ?? data['REGION'] ?? '').toString().trim().toLowerCase();
+            final q = regionQuery.trim().toLowerCase();
+            final resolvedName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != 'All')
+                ? selectedRegionNameForDSR.trim().toLowerCase()
+                : '';
+            final match = rId == regionQuery || rName == q || (resolvedName.isNotEmpty && rName == resolvedName);
+            if (!match) return false;
+          }
+
+          // Route filter
+          if (routeQuery != null &&
+              routeQuery.isNotEmpty &&
+              routeQuery != 'Route' &&
+              routeQuery != 'All' &&
+              routeQuery != '') {
+            final rt = (data['SHIFTED_ROUTE'] ??
+                    data['ROUTE_NUMBER'] ??
+                    data['ASSIGNED_ROUTE'] ??
+                    '')
+                .toString()
+                .trim();
+            if (rt != routeQuery) return false;
+          }
+
+          // Location filter
+          if (locationQuery != null &&
+              locationQuery.isNotEmpty &&
+              locationQuery != 'All' &&
+              locationQuery != 'Select Location' &&
+              locationQuery != '') {
+            final loc = (data['SHIFTED_LOCATION'] ??
+                    data['LOCATION'] ??
+                    data['SHIFTING_LOCATION'] ??
+                    '')
+                .toString()
+                .trim();
+            if (loc != locationQuery) return false;
+          }
+
+          // Staff filter
+          if (staffQuery != null &&
+              staffQuery.isNotEmpty &&
+              staffQuery != 'All' &&
+              staffQuery != 'No staff found') {
+            final staffList = data['ASSIGNED_STAFF_ID'];
+            if (staffList is List) {
+              if (!staffList.map((e) => e.toString()).contains(staffQuery)) return false;
+            } else if (staffList != null) {
+              if (staffList.toString() != staffQuery) return false;
+            } else {
+              return false;
+            }
+          }
+
+          return true;
+        }).toList();
+
+        locationShiftedDocCount = filteredDocs.length;
+        if (filteredDocs.isNotEmpty) {
+          final firstPageDocs = filteredDocs.take(locationShiftedPageSize).toList();
+          locationShiftedPages = [firstPageDocs];
+          locationShiftedCurrentPageIndex = 0;
+          locationShiftedLastDocument = firstPageDocs.last;
+          _processFetchedLocationShifted(firstPageDocs, startSerial: 1);
+        } else {
+          adminLocationShiftedList.clear();
+          filterAdminLocationShiftedList.clear();
+        }
       }
     } catch (e) {
       print("❌ Error fetching initial location shifted: $e");
@@ -21036,17 +21196,30 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> _performCombinedLocationShiftedSearch(
-      String queryText, Query baseQuery, Query countQuery) async {
+    String queryText, {
+    List<String> statusVariants = const [],
+    String? regionQuery,
+    String? routeQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     final searchText = queryText.toLowerCase().trim();
     Set<DocumentSnapshot> allResults = {};
 
     final session = FirestoreLogger.I
         .startSession(functionName: "_performCombinedLocationShiftedSearch");
 
+    final searchRoot = db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION");
+
     // Method 1: Keyword search
     try {
-      Query keywordQuery =
-          baseQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
+      Query keywordQuery = searchRoot
+          .where("SEARCHABLE_FIELD", arrayContains: searchText)
+          .limit(100);
       QuerySnapshot keywordSnapshot = await keywordQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', keywordSnapshot.docs.length);
@@ -21059,9 +21232,10 @@ class AdminProvider with ChangeNotifier {
 
     // Method 2: Customer name
     try {
-      Query nameQuery = baseQuery
+      Query nameQuery = searchRoot
           .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: queryText)
-          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$queryText\uf8ff');
+          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$queryText\uf8ff')
+          .limit(100);
       QuerySnapshot nameSnapshot = await nameQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', nameSnapshot.docs.length);
@@ -21072,9 +21246,11 @@ class AdminProvider with ChangeNotifier {
       print("Error searching location shifted by name: $e");
     }
 
-    // Method 3: Customer ID / Doc ID
+    // Method 3: Customer ID
     try {
-      Query idQuery = baseQuery.where("CUSTOMER_ID", isEqualTo: queryText);
+      Query idQuery = searchRoot
+          .where("CUSTOMER_ID", isEqualTo: queryText)
+          .limit(50);
       QuerySnapshot idSnapshot = await idQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', idSnapshot.docs.length);
@@ -21087,7 +21263,9 @@ class AdminProvider with ChangeNotifier {
 
     // Method 4: Customer Code
     try {
-      Query codeQuery = baseQuery.where("CUSTOMER_CODE", isEqualTo: queryText);
+      Query codeQuery = searchRoot
+          .where("CUSTOMER_CODE", isEqualTo: queryText)
+          .limit(50);
       QuerySnapshot codeSnapshot = await codeQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', codeSnapshot.docs.length);
@@ -21098,10 +21276,11 @@ class AdminProvider with ChangeNotifier {
       print("Error searching location shifted by code: $e");
     }
 
-    // Method 5: Customer Phone
+    // Method 5: Customer Phone Numbers (array)
     try {
-      Query phoneQuery =
-          baseQuery.where("CUSTOMER_PHONE", isEqualTo: queryText);
+      Query phoneQuery = searchRoot
+          .where("CUSTOMER_PHONE_NUMBERS", arrayContains: queryText)
+          .limit(50);
       QuerySnapshot phoneSnapshot = await phoneQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', phoneSnapshot.docs.length);
@@ -21109,16 +21288,132 @@ class AdminProvider with ChangeNotifier {
         allResults.add(doc);
       }
     } catch (e) {
-      print("Error searching location shifted by phone: $e");
+      print("Error searching location shifted by phone array: $e");
     }
 
-    List<DocumentSnapshot> resultsList = allResults.toList();
-    if (resultsList.isNotEmpty) {
-      locationShiftedPages = [resultsList];
+    // Method 6: Customer Whatsapp / Main phone / single phone
+    try {
+      Query wpQuery =
+          searchRoot.where("CUSTOMER_WHATSAP", isEqualTo: queryText).limit(50);
+      QuerySnapshot wpSnapshot = await wpQuery.get();
+      for (var doc in wpSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (_) {}
+
+    try {
+      Query mainPhoneQuery = searchRoot
+          .where("CUSTOMER_MAIN_PHONE_NUMBER", isEqualTo: queryText)
+          .limit(50);
+      QuerySnapshot mpSnapshot = await mainPhoneQuery.get();
+      for (var doc in mpSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (_) {}
+
+    try {
+      Query singlePhoneQuery =
+          searchRoot.where("CUSTOMER_PHONE", isEqualTo: queryText).limit(50);
+      QuerySnapshot spSnapshot = await singlePhoneQuery.get();
+      for (var doc in spSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (_) {}
+
+    // In-memory filter on search results against active filters
+    final filtered = allResults.where((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+
+      // Date range filter
+      if (fromDate != null && toDate != null) {
+        final createdAt = data['CREATED_AT'];
+        if (createdAt is Timestamp) {
+          final dt = createdAt.toDate();
+          final start =
+              DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+          final end =
+              DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+          if (dt.isBefore(start) || dt.isAfter(end)) return false;
+        }
+      }
+
+      // Status filter
+      if (statusVariants.isNotEmpty) {
+        final s1 = (data['SHIFTED_STATUS'] ?? '').toString();
+        final s2 = (data['CALL_TYPE_STATUS'] ?? '').toString();
+        if (!statusVariants.contains(s1) && !statusVariants.contains(s2)) {
+          return false;
+        }
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != 'All') {
+        final rId =
+            (data['SHIFTED_REGION_ID'] ?? data['REGION_ID'] ?? '').toString().trim();
+        final rName =
+            (data['SHIFTED_REGION'] ?? data['REGION'] ?? '').toString().trim().toLowerCase();
+        final expectedName = selectedRegionNameForDSR.trim().toLowerCase();
+        if (rId != regionQuery &&
+            rName != regionQuery.toLowerCase() &&
+            (expectedName.isEmpty ||
+                expectedName == 'all' ||
+                rName != expectedName)) {
+          return false;
+        }
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != 'Route' &&
+          routeQuery != 'All' &&
+          routeQuery != '') {
+        final rt = (data['SHIFTED_ROUTE'] ??
+                data['ROUTE_NUMBER'] ??
+                data['ASSIGNED_ROUTE'] ??
+                '')
+            .toString()
+            .trim();
+        if (rt != routeQuery) return false;
+      }
+
+      // Location filter
+      if (locationQuery != null &&
+          locationQuery.isNotEmpty &&
+          locationQuery != 'All' &&
+          locationQuery != 'Select Location' &&
+          locationQuery != '') {
+        final loc =
+            (data['SHIFTED_LOCATION'] ?? data['LOCATION'] ?? data['SHIFTING_LOCATION'] ?? '').toString().trim();
+        if (loc != locationQuery) return false;
+      }
+
+      // Staff filter
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != 'All' &&
+          staffQuery != 'No staff found') {
+        final staffList = data['ASSIGNED_STAFF_ID'];
+        if (staffList is List) {
+          if (!staffList.map((e) => e.toString()).contains(staffQuery)) return false;
+        } else if (staffList != null) {
+          if (staffList.toString() != staffQuery) return false;
+        } else {
+          return false;
+        }
+      }
+
+      return true;
+    }).toList();
+
+    if (filtered.isNotEmpty) {
+      locationShiftedPages = [filtered];
       locationShiftedCurrentPageIndex = 0;
-      locationShiftedDocCount = resultsList.length;
-      locationShiftedLastDocument = resultsList.last;
-      _processFetchedLocationShifted(resultsList, startSerial: 1);
+      locationShiftedDocCount = filtered.length;
+      locationShiftedLastDocument = filtered.last;
+      _processFetchedLocationShifted(filtered, startSerial: 1);
     } else {
       adminLocationShiftedList.clear();
       filterAdminLocationShiftedList.clear();
@@ -21219,11 +21514,36 @@ class AdminProvider with ChangeNotifier {
       } else {
         statusVariants = [effectiveStatus];
       }
-      query = query.where("SHIFTED_STATUS", whereIn: statusVariants);
+      query = query.where(Filter.or(
+        Filter("SHIFTED_STATUS", whereIn: statusVariants),
+        Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+      ));
     }
 
     if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
-      query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
+          ? selectedRegionNameForDSR
+          : "";
+      if (regionName.isEmpty) {
+        try {
+          regionName = allRegionsList.firstWhere((e) => e.regionID == selectedRegionForDSR).regionName;
+        } catch (_) {}
+      }
+
+      final regionFilter = (regionName.isNotEmpty && regionName != selectedRegionForDSR)
+          ? Filter.or(
+              Filter("SHIFTED_REGION_ID", isEqualTo: selectedRegionForDSR),
+              Filter("SHIFTED_REGION", isEqualTo: regionName),
+              Filter("REGION_ID", isEqualTo: selectedRegionForDSR),
+              Filter("REGION", isEqualTo: regionName),
+            )
+          : Filter.or(
+              Filter("SHIFTED_REGION_ID", isEqualTo: selectedRegionForDSR),
+              Filter("SHIFTED_REGION", isEqualTo: selectedRegionForDSR),
+              Filter("REGION_ID", isEqualTo: selectedRegionForDSR),
+              Filter("REGION", isEqualTo: selectedRegionForDSR),
+            );
+      query = query.where(regionFilter);
     }
 
     final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
@@ -21236,14 +21556,21 @@ class AdminProvider with ChangeNotifier {
             ? routeNumberController.text
             : '');
     if (effectiveRoute.isNotEmpty) {
-      query = query.where("SHIFTED_ROUTE", isEqualTo: effectiveRoute);
+      query = query.where(Filter.or(
+        Filter("SHIFTED_ROUTE", isEqualTo: effectiveRoute),
+        Filter("ROUTE_NUMBER", isEqualTo: effectiveRoute),
+        Filter("ASSIGNED_ROUTE", isEqualTo: effectiveRoute),
+      ));
     }
 
     if (_selectedLocationForPhoneOrder.isNotEmpty &&
         _selectedLocationForPhoneOrder != "All" &&
         _selectedLocationForPhoneOrder != "Select Location") {
-      query = query.where("SHIFTED_LOCATION",
-          isEqualTo: _selectedLocationForPhoneOrder);
+      query = query.where(Filter.or(
+        Filter("SHIFTED_LOCATION", isEqualTo: _selectedLocationForPhoneOrder),
+        Filter("LOCATION", isEqualTo: _selectedLocationForPhoneOrder),
+        Filter("SHIFTING_LOCATION", isEqualTo: _selectedLocationForPhoneOrder),
+      ));
     }
 
     if (_selectedStaffForPhoneOrder != null &&

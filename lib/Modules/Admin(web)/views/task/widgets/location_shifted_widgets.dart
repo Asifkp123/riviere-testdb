@@ -45,7 +45,9 @@ class LocationShiftedStatusFilterBar extends StatelessWidget {
               final selected = provider.selectedLocationShiftedStatusIndex == i;
               return GestureDetector(
                 onTap: () async {
+                  final targetStatus = i == 0 ? '' : status.toUpperCase();
                   provider.setSelectedLocationShiftedStatusIndex(i, status);
+                  provider.setLocationShiftedStatus(targetStatus);
                   provider.fetchInitialLocationShifted(
                     toDate: provider.toDate,
                     fromDate: provider.fromDate,
@@ -58,7 +60,7 @@ class LocationShiftedStatusFilterBar extends StatelessWidget {
                     locationQuery: provider.selectedLocationForPhoneOrder,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchLocationShiftedController.text,
-                    statusQuery: i == 0 ? 'ALL' : status,
+                    statusQuery: i == 0 ? null : status.toUpperCase(),
                   );
                 },
                 child: Padding(
@@ -138,7 +140,17 @@ class LocationShiftedStatusDropdownFilter extends StatelessWidget {
             }).toList(),
             onChanged: (value) {
               if (value != null) {
-                provider.setLocationShiftedStatus(value == 'ALL' ? '' : value);
+                final normValue = (value == 'ALL' || value == 'Select Status') ? '' : value;
+                provider.setLocationShiftedStatus(normValue);
+                if (normValue.isEmpty) {
+                  provider.selectedLocationShiftedStatusIndex = 0;
+                } else if (normValue == 'PENDING') {
+                  provider.selectedLocationShiftedStatusIndex = 1;
+                } else if (normValue == 'COMPLETED') {
+                  provider.selectedLocationShiftedStatusIndex = 2;
+                } else {
+                  provider.selectedLocationShiftedStatusIndex = -1;
+                }
 
                 provider.fetchInitialLocationShifted(
                   toDate: provider.toDate,
@@ -152,11 +164,7 @@ class LocationShiftedStatusDropdownFilter extends StatelessWidget {
                   locationQuery: provider.selectedLocationForPhoneOrder,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchLocationShiftedController.text,
-                  statusQuery: provider.selectedLocationShiftedStatusIndex == 0
-                      ? (provider.selectedLocationShiftedStatus == 'ALL'
-                          ? null
-                          : provider.selectedLocationShiftedStatus)
-                      : provider.selectedLocationShiftedStatus,
+                  statusQuery: normValue.isEmpty ? null : normValue,
                 );
               }
             },
@@ -181,17 +189,18 @@ class LocationShiftedFilterButton extends StatelessWidget {
     if (prov.allRegionsList.isEmpty &&
         prov.regionModelList.isEmpty &&
         prov.regionsList.isEmpty) {
-      prov.fetchAllRegions();
+      await prov.fetchAllRegions();
     }
     if (prov.routeDetailsList.isEmpty) {
-      prov.getRouteDetails();
+      await prov.getRouteDetails();
     }
     if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      prov.getLocations();
+      await prov.getLocations();
     }
     if (prov.phoneOrderStaffList.isEmpty) {
-      prov.fetchStaffForPhoneOrderFilter(regionId: null);
+      await prov.fetchStaffForPhoneOrderFilter(regionId: null);
     }
+    if (!context.mounted) return;
 
     String? currentStaffName;
     if (prov.selectedStaffForPhoneOrder != null &&
@@ -217,23 +226,32 @@ class LocationShiftedFilterButton extends StatelessWidget {
               end: prov.toDate ?? defaultEnd,
             )
           : DateTimeRange(start: defaultStart, end: defaultEnd),
-      region: (prov.selectedRegionForDSR.isNotEmpty &&
-              prov.selectedRegionForDSR != 'All')
-          ? prov.selectedRegionForDSR
-          : null,
+      region: (prov.selectedRegionNameForDSR.isNotEmpty &&
+              prov.selectedRegionNameForDSR != 'All')
+          ? prov.selectedRegionNameForDSR
+          : (prov.selectedRegionForDSR.isNotEmpty &&
+                  prov.selectedRegionForDSR != 'All')
+              ? prov.selectedRegionForDSR
+              : null,
       route: (prov.selectedRouteNoForReport.isNotEmpty &&
               prov.selectedRouteNoForReport != 'Route' &&
               prov.selectedRouteNoForReport != 'All')
           ? prov.selectedRouteNoForReport
-          : null,
+          : (prov.routeNumberController.text.isNotEmpty &&
+                  prov.routeNumberController.text != 'Route' &&
+                  prov.routeNumberController.text != 'All'
+              ? prov.routeNumberController.text
+              : null),
       location: (prov.selectedLocationForPhoneOrder.isNotEmpty &&
+              prov.selectedLocationForPhoneOrder != 'Select Location' &&
               prov.selectedLocationForPhoneOrder != 'All')
           ? prov.selectedLocationForPhoneOrder
           : null,
       staff: currentStaffName,
       status: (prov.selectedLocationShiftedStatus.isNotEmpty &&
               prov.selectedLocationShiftedStatus != 'All' &&
-              prov.selectedLocationShiftedStatus != 'ALL')
+              prov.selectedLocationShiftedStatus != 'ALL' &&
+              prov.selectedLocationShiftedStatus != 'Select Status')
           ? prov.selectedLocationShiftedStatus
           : null,
     );
@@ -258,7 +276,7 @@ class LocationShiftedFilterButton extends StatelessWidget {
               initialFilter: initialFilter,
               showDate: true,
               showRegion: true,
-              showLocation: false,
+              showLocation: true,
               showRoute: true,
               showStaff: false,
               showStaffType: false,
@@ -305,11 +323,25 @@ class LocationShiftedFilterButton extends StatelessWidget {
                       (e) => e.regionName == region,
                     );
                     regionId = regObj.regionId;
-                  } catch (_) {}
+                  } catch (_) {
+                    try {
+                      final regObj = currentProv.regionsList.firstWhere(
+                        (e) => e.regionName == region,
+                      );
+                      regionId = regObj.regionId;
+                    } catch (_) {
+                      regionId = null;
+                    }
+                  }
                 }
 
-                currentProv.setSelectedRegionForDSR(regionId ?? region ?? 'All');
-                currentProv.setSelectedRegionNameForDSR(region ?? 'All');
+                if (regionId != null && region != null && region != 'All') {
+                  currentProv.setSelectedRegionForDSR(regionId);
+                  currentProv.setSelectedRegionNameForDSR(region);
+                } else {
+                  currentProv.setSelectedRegionForDSR('All');
+                  currentProv.setSelectedRegionNameForDSR('All');
+                }
                 currentProv.fetchStaffForPhoneOrderFilter(
                   regionId: (regionId != null && regionId.isNotEmpty)
                       ? regionId
@@ -325,6 +357,7 @@ class LocationShiftedFilterButton extends StatelessWidget {
                 currentProv.setSelectedRouteForCustomerReport('');
                 currentProv.routeNumberController.clear();
                 currentProv.setLocationShiftedStatus('');
+                currentProv.selectedLocationShiftedStatusIndex = 0;
                 currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
                 currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
               },
@@ -354,7 +387,16 @@ class LocationShiftedFilterButton extends StatelessWidget {
             (e) => e.regionName == result.region,
           );
           regionId = regObj.regionId;
-        } catch (_) {}
+        } catch (_) {
+          try {
+            final regObj = prov.regionsList.firstWhere(
+              (e) => e.regionName == result.region,
+            );
+            regionId = regObj.regionId;
+          } catch (_) {
+            regionId = null;
+          }
+        }
       }
 
       if (regionId != null && regionId.isNotEmpty) {
@@ -380,7 +422,14 @@ class LocationShiftedFilterButton extends StatelessWidget {
       prov.routeNumberController.clear();
     }
 
-    prov.setSelectedLocationForPhoneOrder(result.location ?? '');
+    prov.setSelectedLocationForPhoneOrder(
+      (result.location != null &&
+              result.location!.isNotEmpty &&
+              result.location != 'All' &&
+              result.location != 'Select Location')
+          ? result.location!
+          : '',
+    );
 
     if (result.staff != null &&
         result.staff!.isNotEmpty &&
@@ -398,13 +447,23 @@ class LocationShiftedFilterButton extends StatelessWidget {
       prov.setSelectedStaffForPhoneOrder(null);
     }
 
-    if (result.status != null &&
-        result.status!.isNotEmpty &&
-        result.status != 'All' &&
-        result.status != 'ALL') {
-      prov.setLocationShiftedStatus(result.status!);
+    final chosenStatus = (result.status != null &&
+            result.status!.isNotEmpty &&
+            result.status != 'All' &&
+            result.status != 'ALL' &&
+            result.status != 'Select Status')
+        ? result.status!.toUpperCase()
+        : 'ALL';
+
+    prov.setLocationShiftedStatus(chosenStatus == 'ALL' ? '' : chosenStatus);
+    if (chosenStatus == 'PENDING') {
+      prov.selectedLocationShiftedStatusIndex = 1;
+    } else if (chosenStatus == 'COMPLETED') {
+      prov.selectedLocationShiftedStatusIndex = 2;
+    } else if (chosenStatus == 'ALL') {
+      prov.selectedLocationShiftedStatusIndex = 0;
     } else {
-      prov.setLocationShiftedStatus('');
+      prov.selectedLocationShiftedStatusIndex = -1;
     }
 
     prov.fetchInitialLocationShifted(
@@ -419,11 +478,7 @@ class LocationShiftedFilterButton extends StatelessWidget {
       locationQuery: prov.selectedLocationForPhoneOrder,
       staffQuery: prov.selectedStaffForPhoneOrder,
       queryText: prov.searchLocationShiftedController.text,
-      statusQuery: prov.selectedLocationShiftedStatusIndex == 0
-          ? (prov.selectedLocationShiftedStatus == "ALL"
-              ? null
-              : prov.selectedLocationShiftedStatus)
-          : prov.selectedLocationShiftedStatus,
+      statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
     );
   }
 
@@ -434,13 +489,21 @@ class LocationShiftedFilterButton extends StatelessWidget {
         (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
             adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
             adminCtrl.selectedLocationForPhoneOrder != 'All') ||
-        adminCtrl.routeNumberController.text.isNotEmpty ||
+        (adminCtrl.routeNumberController.text.isNotEmpty &&
+            adminCtrl.routeNumberController.text != 'Route' &&
+            adminCtrl.routeNumberController.text != 'All') ||
+        (adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+            adminCtrl.selectedRouteNoForReport != 'Route' &&
+            adminCtrl.selectedRouteNoForReport != 'All') ||
         adminCtrl.fromDate != null ||
         adminCtrl.toDate != null ||
-        adminCtrl.selectedStaffForPhoneOrder != null ||
+        (adminCtrl.selectedStaffForPhoneOrder != null &&
+            adminCtrl.selectedStaffForPhoneOrder!.isNotEmpty &&
+            adminCtrl.selectedStaffForPhoneOrder != 'All') ||
         (adminCtrl.selectedLocationShiftedStatus.isNotEmpty &&
             adminCtrl.selectedLocationShiftedStatus != 'All' &&
-            adminCtrl.selectedLocationShiftedStatus != 'ALL');
+            adminCtrl.selectedLocationShiftedStatus != 'ALL' &&
+            adminCtrl.selectedLocationShiftedStatus != 'Select Status');
 
     return ReportFilterButton(
       onTap: () => _openFilterDialog(context),
@@ -461,19 +524,43 @@ class LocationShiftedAppliedFiltersWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<String> activeFilters = [];
 
-    if (adminCtrl.selectedRegionNameForDSR != "All" && adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
+    if (adminCtrl.selectedRegionNameForDSR != "All" &&
+        adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
       activeFilters.add('Region: ${adminCtrl.selectedRegionNameForDSR}');
     }
 
-    if (adminCtrl.routeNumberController.text.isNotEmpty) {
+    if (adminCtrl.routeNumberController.text.isNotEmpty &&
+        adminCtrl.routeNumberController.text != 'Route' &&
+        adminCtrl.routeNumberController.text != 'All') {
       activeFilters.add('Route: ${adminCtrl.routeNumberController.text}');
-    } else if (adminCtrl.selectedRouteNoForReport != 'Route' && adminCtrl.selectedRouteNoForReport.isNotEmpty) {
+    } else if (adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+        adminCtrl.selectedRouteNoForReport != 'Route' &&
+        adminCtrl.selectedRouteNoForReport != 'All') {
       activeFilters.add('Route: ${adminCtrl.selectedRouteNoForReport}');
+    }
+
+    if (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
+        adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
+        adminCtrl.selectedLocationForPhoneOrder != 'All') {
+      activeFilters.add('Location: ${adminCtrl.selectedLocationForPhoneOrder}');
+    }
+
+    if (adminCtrl.selectedStaffForPhoneOrder != null &&
+        adminCtrl.selectedStaffForPhoneOrder!.isNotEmpty &&
+        adminCtrl.selectedStaffForPhoneOrder != 'All') {
+      String staffName = adminCtrl.selectedStaffForPhoneOrder!;
+      try {
+        staffName = adminCtrl.phoneOrderStaffList
+            .firstWhere((s) => s.staffId == adminCtrl.selectedStaffForPhoneOrder)
+            .staffName;
+      } catch (_) {}
+      activeFilters.add('Staff: $staffName');
     }
 
     if (adminCtrl.selectedLocationShiftedStatus.isNotEmpty &&
         adminCtrl.selectedLocationShiftedStatus != 'All' &&
-        adminCtrl.selectedLocationShiftedStatus != 'ALL') {
+        adminCtrl.selectedLocationShiftedStatus != 'ALL' &&
+        adminCtrl.selectedLocationShiftedStatus != 'Select Status') {
       activeFilters.add('Status: ${adminCtrl.selectedLocationShiftedStatus}');
     }
 
@@ -1083,6 +1170,12 @@ class LocationShiftedPaginationBar extends StatelessWidget {
     ).then((int? newValue) {
       if (newValue != null && newValue != provider.locationShiftedPageSize) {
         provider.locationShiftedPageSize = newValue;
+        final currentStatus = (provider.selectedLocationShiftedStatus.isNotEmpty &&
+                provider.selectedLocationShiftedStatus != 'ALL' &&
+                provider.selectedLocationShiftedStatus != 'All' &&
+                provider.selectedLocationShiftedStatus != 'Select Status')
+            ? provider.selectedLocationShiftedStatus
+            : null;
         provider.fetchInitialLocationShifted(
           toDate: provider.toDate,
           fromDate: provider.fromDate,
@@ -1095,11 +1188,7 @@ class LocationShiftedPaginationBar extends StatelessWidget {
           locationQuery: provider.selectedLocationForPhoneOrder,
           staffQuery: provider.selectedStaffForPhoneOrder,
           queryText: provider.searchLocationShiftedController.text,
-          statusQuery: provider.selectedLocationShiftedStatusIndex == 0
-              ? (provider.selectedLocationShiftedStatus == "ALL"
-                  ? null
-                  : provider.selectedLocationShiftedStatus)
-              : provider.selectedLocationShiftedStatus,
+          statusQuery: currentStatus,
         );
       }
     });
