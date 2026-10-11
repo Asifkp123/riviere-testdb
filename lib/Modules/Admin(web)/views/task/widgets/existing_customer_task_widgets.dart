@@ -48,6 +48,7 @@ class ExistingCustomerStatusFilterBar extends StatelessWidget {
               return GestureDetector(
                 onTap: () async {
                   provider.setSelectedExistingCustomerStatusIndex(i, status);
+                  provider.setExistingCustomerStatus(i == 0 ? '' : status.toUpperCase());
                   provider.fetchInitialExistingCustomers(
                     toDate: provider.toDate,
                     fromDate: provider.fromDate,
@@ -60,7 +61,7 @@ class ExistingCustomerStatusFilterBar extends StatelessWidget {
                     locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchExistingCustomerController.text,
-                    statusQuery: i == 0 ? 'ALL' : status,
+                    statusQuery: i == 0 ? 'ALL' : status.toUpperCase(),
                   );
                 },
                 child: Padding(
@@ -141,6 +142,19 @@ class ExistingCustomerStatusDropdownFilter extends StatelessWidget {
             onChanged: (value) {
               if (value != null) {
                 provider.setExistingCustomerStatus(value == 'ALL' ? '' : value);
+                if (value == 'PENDING') {
+                  provider.setSelectedExistingCustomerStatusIndex(1, 'Pending');
+                } else if (value == 'COMPLETED' || value == 'ACTIVE') {
+                  provider.setSelectedExistingCustomerStatusIndex(2, 'Active');
+                } else if (value == 'CANCELLED') {
+                  provider.setSelectedExistingCustomerStatusIndex(3, 'Cancelled');
+                } else if (value == 'RESCHEDULED') {
+                  provider.setSelectedExistingCustomerStatusIndex(4, 'Rescheduled');
+                } else if (value == 'ALL') {
+                  provider.setSelectedExistingCustomerStatusIndex(0, 'All');
+                } else {
+                  provider.setSelectedExistingCustomerStatusIndex(-1, value);
+                }
 
                 provider.fetchInitialExistingCustomers(
                   toDate: provider.toDate,
@@ -154,11 +168,7 @@ class ExistingCustomerStatusDropdownFilter extends StatelessWidget {
                   locationQuery: null,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchExistingCustomerController.text,
-                  statusQuery: provider.selectedExistingCustomerStatusIndex == 0
-                      ? (provider.selectedExistingCustomerStatus == 'ALL'
-                          ? null
-                          : provider.selectedExistingCustomerStatus)
-                      : provider.selectedExistingCustomerStatus,
+                  statusQuery: value == 'ALL' ? null : value,
                 );
               }
             },
@@ -216,10 +226,13 @@ class ExistingCustomerFilterButton extends StatelessWidget {
               end: prov.toDate ?? defaultEnd,
             )
           : DateTimeRange(start: defaultStart, end: defaultEnd),
-      region: (prov.selectedRegionForDSR.isNotEmpty &&
-              prov.selectedRegionForDSR != 'All')
-          ? prov.selectedRegionForDSR
-          : null,
+      region: (prov.selectedRegionNameForDSR.isNotEmpty &&
+              prov.selectedRegionNameForDSR != 'All')
+          ? prov.selectedRegionNameForDSR
+          : ((prov.selectedRegionForDSR.isNotEmpty &&
+                  prov.selectedRegionForDSR != 'All')
+              ? prov.selectedRegionForDSR
+              : null),
       route: (prov.selectedRouteNoForReport.isNotEmpty &&
               prov.selectedRouteNoForReport != 'Route' &&
               prov.selectedRouteNoForReport != 'All')
@@ -262,7 +275,7 @@ class ExistingCustomerFilterButton extends StatelessWidget {
               showStatus: true,
               showProduct: false,
               showResetButton: true,
-              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
+              statusList: const ['PENDING', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -370,12 +383,12 @@ class ExistingCustomerFilterButton extends StatelessWidget {
         }
       }
 
-      if (regionId != null && result.region != null && result.region != 'All') {
+      if (regionId != null) {
         prov.setSelectedRegionForDSR(regionId);
         prov.setSelectedRegionNameForDSR(result.region!);
       } else {
-        prov.setSelectedRegionForDSR('All');
-        prov.setSelectedRegionNameForDSR('All');
+        prov.setSelectedRegionForDSR(result.region!);
+        prov.setSelectedRegionNameForDSR(result.region!);
       }
     } else {
       prov.setSelectedRegionForDSR('All');
@@ -411,13 +424,27 @@ class ExistingCustomerFilterButton extends StatelessWidget {
       prov.setSelectedStaffForPhoneOrder(null);
     }
 
-    if (result.status != null &&
-        result.status!.isNotEmpty &&
-        result.status != 'All' &&
-        result.status != 'ALL') {
-      prov.setExistingCustomerStatus(result.status!);
+    final chosenStatus = (result.status != null &&
+            result.status!.isNotEmpty &&
+            result.status != 'All' &&
+            result.status != 'ALL' &&
+            result.status != 'Select Status')
+        ? result.status!.toUpperCase()
+        : 'ALL';
+
+    prov.setExistingCustomerStatus(chosenStatus == 'ALL' ? '' : chosenStatus);
+    if (chosenStatus == 'PENDING') {
+      prov.setSelectedExistingCustomerStatusIndex(1, 'Pending');
+    } else if (chosenStatus == 'ACTIVE' || chosenStatus == 'COMPLETED') {
+      prov.setSelectedExistingCustomerStatusIndex(2, 'Active');
+    } else if (chosenStatus == 'CANCELLED') {
+      prov.setSelectedExistingCustomerStatusIndex(3, 'Cancelled');
+    } else if (chosenStatus == 'RESCHEDULED') {
+      prov.setSelectedExistingCustomerStatusIndex(4, 'Rescheduled');
+    } else if (chosenStatus == 'ALL') {
+      prov.setSelectedExistingCustomerStatusIndex(0, 'All');
     } else {
-      prov.setExistingCustomerStatus('');
+      prov.setSelectedExistingCustomerStatusIndex(-1, chosenStatus);
     }
 
     prov.fetchInitialExistingCustomers(
@@ -432,11 +459,7 @@ class ExistingCustomerFilterButton extends StatelessWidget {
       locationQuery: null,
       staffQuery: prov.selectedStaffForPhoneOrder,
       queryText: prov.searchExistingCustomerController.text,
-      statusQuery: prov.selectedExistingCustomerStatusIndex == 0
-          ? (prov.selectedExistingCustomerStatus == 'ALL'
-              ? null
-              : prov.selectedExistingCustomerStatus)
-          : prov.selectedExistingCustomerStatus,
+      statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
     );
   }
 
@@ -1026,11 +1049,13 @@ class ExistingCustomerPaginationBar extends StatelessWidget {
           locationQuery: null,
           staffQuery: provider.selectedStaffForPhoneOrder,
           queryText: provider.searchExistingCustomerController.text,
-          statusQuery: provider.selectedExistingCustomerStatusIndex == 0
-              ? (provider.selectedExistingCustomerStatus == "ALL"
+          statusQuery: provider.selectedExistingCustomerStatus.isNotEmpty &&
+                  provider.selectedExistingCustomerStatus != "ALL" &&
+                  provider.selectedExistingCustomerStatus != "All"
+              ? provider.selectedExistingCustomerStatus
+              : (provider.selectedExistingCustomerStatusIndex == 0
                   ? null
-                  : provider.selectedExistingCustomerStatus)
-              : provider.selectedExistingCustomerStatus,
+                  : null),
         );
       }
     });

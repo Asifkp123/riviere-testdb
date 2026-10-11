@@ -681,11 +681,11 @@ class _AdminTaskState extends State<AdminTask> {
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchExistingCustomerController.text,
-                                    statusQuery: adminCtrl.selectedExistingCustomerStatusIndex == 0
-                                        ? (adminCtrl.selectedExistingCustomerStatus == "ALL"
-                                            ? null
-                                            : adminCtrl.selectedExistingCustomerStatus)
-                                        : adminCtrl.selectedExistingCustomerStatus,
+                                    statusQuery: adminCtrl.selectedExistingCustomerStatus.isNotEmpty &&
+                                            adminCtrl.selectedExistingCustomerStatus != "ALL" &&
+                                            adminCtrl.selectedExistingCustomerStatus != "All"
+                                        ? adminCtrl.selectedExistingCustomerStatus
+                                        : null,
                                   );
                                 }
                               },
@@ -1191,11 +1191,11 @@ class _AdminTaskState extends State<AdminTask> {
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchExistingCustomerController.text,
-                                  statusQuery: adminCtrl.selectedExistingCustomerStatusIndex == 0
-                                      ? (adminCtrl.selectedExistingCustomerStatus == "ALL"
-                                          ? null
-                                          : adminCtrl.selectedExistingCustomerStatus)
-                                      : adminCtrl.selectedExistingCustomerStatus,
+                                  statusQuery: adminCtrl.selectedExistingCustomerStatus.isNotEmpty &&
+                                          adminCtrl.selectedExistingCustomerStatus != "ALL" &&
+                                          adminCtrl.selectedExistingCustomerStatus != "All"
+                                      ? adminCtrl.selectedExistingCustomerStatus
+                                      : null,
                                 );
                               },
                             ),
@@ -1217,11 +1217,11 @@ class _AdminTaskState extends State<AdminTask> {
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchExistingCustomerController.text,
-                                  statusQuery: adminCtrl.selectedExistingCustomerStatusIndex == 0
-                                      ? (adminCtrl.selectedExistingCustomerStatus == "ALL"
-                                          ? null
-                                          : adminCtrl.selectedExistingCustomerStatus)
-                                      : adminCtrl.selectedExistingCustomerStatus,
+                                  statusQuery: adminCtrl.selectedExistingCustomerStatus.isNotEmpty &&
+                                          adminCtrl.selectedExistingCustomerStatus != "ALL" &&
+                                          adminCtrl.selectedExistingCustomerStatus != "All"
+                                      ? adminCtrl.selectedExistingCustomerStatus
+                                      : null,
                                 );
                               },
                             ),
