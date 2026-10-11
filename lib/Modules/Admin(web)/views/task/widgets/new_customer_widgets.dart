@@ -262,7 +262,7 @@ class NewCustomerFilterButton extends StatelessWidget {
               showStatus: true,
               showProduct: false,
               showResetButton: true,
-              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
+              statusList: const ['PENDING', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -411,13 +411,27 @@ class NewCustomerFilterButton extends StatelessWidget {
       prov.setSelectedStaffForPhoneOrder(null);
     }
 
-    if (result.status != null &&
-        result.status!.isNotEmpty &&
-        result.status != 'All' &&
-        result.status != 'ALL') {
-      prov.setNewCustomerStatus(result.status!);
+    final chosenStatus = (result.status != null &&
+            result.status!.isNotEmpty &&
+            result.status != 'All' &&
+            result.status != 'ALL' &&
+            result.status != 'Select Status')
+        ? result.status!.toUpperCase()
+        : 'ALL';
+
+    prov.setNewCustomerStatus(chosenStatus == 'ALL' ? '' : chosenStatus);
+    if (chosenStatus == 'PENDING') {
+      prov.setSelectedNewCustomerStatusIndex(1, 'Pending');
+    } else if (chosenStatus == 'ACTIVE' || chosenStatus == 'COMPLETED') {
+      prov.setSelectedNewCustomerStatusIndex(2, 'Active');
+    } else if (chosenStatus == 'CANCELLED') {
+      prov.setSelectedNewCustomerStatusIndex(3, 'Cancelled');
+    } else if (chosenStatus == 'RESCHEDULED') {
+      prov.setSelectedNewCustomerStatusIndex(4, 'Rescheduled');
+    } else if (chosenStatus == 'ALL') {
+      prov.setSelectedNewCustomerStatusIndex(0, 'All');
     } else {
-      prov.setNewCustomerStatus('');
+      prov.setSelectedNewCustomerStatusIndex(-1, chosenStatus);
     }
 
     prov.fetchInitialNewCustomers(
@@ -432,9 +446,7 @@ class NewCustomerFilterButton extends StatelessWidget {
       locationQuery: null,
       staffQuery: prov.selectedStaffForPhoneOrder,
       queryText: prov.searchNewCustomerController.text,
-      statusQuery: prov.selectedNewCustomerStatusIndex == 0
-          ? (prov.selectedNewCustomerStatus == "ALL" ? null : prov.selectedNewCustomerStatus)
-          : prov.selectedNewCustomerStatus,
+      statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
     );
   }
 

@@ -19761,10 +19761,10 @@ class AdminProvider with ChangeNotifier {
       // Status filter
       final effectiveStatus =
           (statusQuery ?? _selectedNewCustomerStatus).trim().toUpperCase();
+      List<String> statusVariants = [];
       if (effectiveStatus.isNotEmpty &&
           effectiveStatus != "ALL" &&
           effectiveStatus != "SELECT STATUS") {
-        List<String> statusVariants = [];
         if (effectiveStatus == "PENDING") {
           statusVariants = ["PENDING", "Pending", "pending"];
         } else if (effectiveStatus == "COMPLETED" ||
@@ -19785,7 +19785,8 @@ class AdminProvider with ChangeNotifier {
             "RESOLVED",
             "resolved"
           ];
-        } else if (effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") {
+        } else if (effectiveStatus == "CANCELLED" ||
+            effectiveStatus == "CANCELED") {
           statusVariants = [
             "CANCELLED",
             "Cancelled",
@@ -19800,16 +19801,46 @@ class AdminProvider with ChangeNotifier {
           statusVariants = [effectiveStatus];
         }
 
-        countQuery = countQuery.where("CUSTOMER_STATUS", whereIn: statusVariants);
-        query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+        final statusFilter = Filter.or(
+          Filter("CUSTOMER_STATUS", whereIn: statusVariants),
+          Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+          Filter("STATUS", whereIn: statusVariants),
+        );
+        countQuery = countQuery.where(statusFilter);
+        query = query.where(statusFilter);
       }
 
       // Region filter
       if (regionQuery != null &&
           regionQuery.isNotEmpty &&
           regionQuery != "All") {
-        countQuery = countQuery.where("REGION_ID", isEqualTo: regionQuery);
-        query = query.where("REGION_ID", isEqualTo: regionQuery);
+        String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
+            ? selectedRegionNameForDSR
+            : "";
+        if (regionName.isEmpty) {
+          try {
+            regionName = allRegionsList.firstWhere((e) => e.regionID == regionQuery).regionName;
+          } catch (_) {}
+        }
+
+        final regionFilter = (regionName.isNotEmpty && regionName != regionQuery)
+            ? Filter.or(
+                Filter("REGION_ID", isEqualTo: regionQuery),
+                Filter("REGION", isEqualTo: regionName),
+                Filter("CUSTOMER_REGION", isEqualTo: regionName),
+                Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
+                Filter("ADDED_BY_REGION", isEqualTo: regionName),
+              )
+            : Filter.or(
+                Filter("REGION_ID", isEqualTo: regionQuery),
+                Filter("REGION", isEqualTo: regionQuery),
+                Filter("CUSTOMER_REGION", isEqualTo: regionQuery),
+                Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
+                Filter("ADDED_BY_REGION", isEqualTo: regionQuery),
+              );
+
+        countQuery = countQuery.where(regionFilter);
+        query = query.where(regionFilter);
       }
 
       // Route filter
@@ -19818,17 +19849,15 @@ class AdminProvider with ChangeNotifier {
           routeQuery != "Route" &&
           routeQuery != "All" &&
           routeQuery != "") {
-        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-        query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-      }
-
-      // Location filter
-      if (locationQuery != null &&
-          locationQuery.isNotEmpty &&
-          locationQuery != "All" &&
-          locationQuery != "Select Location") {
-        countQuery = countQuery.where("LOCATION", isEqualTo: locationQuery);
-        query = query.where("LOCATION", isEqualTo: locationQuery);
+        final routeFilter = Filter.or(
+          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
+          Filter("ROUTE", isEqualTo: routeQuery),
+          Filter("CUSTOMER_ROUTE", isEqualTo: routeQuery),
+          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+          Filter("ADDED_BY_ROUTE_NUMBER", isEqualTo: routeQuery),
+        );
+        countQuery = countQuery.where(routeFilter);
+        query = query.where(routeFilter);
       }
 
       // Staff filter
@@ -19836,7 +19865,8 @@ class AdminProvider with ChangeNotifier {
           staffQuery.isNotEmpty &&
           staffQuery != "All" &&
           staffQuery != "No staff found") {
-        countQuery = countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        countQuery =
+            countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
         query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
       }
 
@@ -19862,27 +19892,69 @@ class AdminProvider with ChangeNotifier {
 
       // Combined Search handling
       if (queryText != null && queryText.trim().isNotEmpty) {
-        await _performCombinedNewCustomerSearch(queryText, query, countQuery);
+        await _performCombinedNewCustomerSearch(
+          queryText,
+          statusVariants: statusVariants,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          staffQuery: staffQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+        );
         return;
       }
 
       // Total count
-      final snapshotCount =
-          await countQuery.count().get(source: AggregateSource.server);
-      newCustomerDocCount = snapshotCount.count ?? 0;
+      try {
+        final snapshotCount =
+            await countQuery.count().get(source: AggregateSource.server);
+        newCustomerDocCount = snapshotCount.count ?? 0;
+      } catch (countErr) {
+        debugPrint("⚠️ New Customer count query failed: $countErr");
+      }
 
       // Fetch first page
-      final value = await query.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+      try {
+        final value = await query.get();
+        session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
 
-      if (value.docs.isNotEmpty) {
-        newCustomerPages = [value.docs];
-        newCustomerCurrentPageIndex = 0;
-        newCustomerLastDocument = value.docs.last;
-        _processFetchedNewCustomers(value.docs, startSerial: 1);
-      } else {
-        adminNewCustomersList.clear();
-        filterAdminNewCustomersList.clear();
+        if (value.docs.isNotEmpty) {
+          newCustomerPages = [value.docs];
+          newCustomerCurrentPageIndex = 0;
+          newCustomerLastDocument = value.docs.last;
+          _processFetchedNewCustomers(value.docs, startSerial: 1);
+        } else {
+          final hasFilters = statusVariants.isNotEmpty ||
+              (regionQuery != null && regionQuery.isNotEmpty && regionQuery != 'All') ||
+              (routeQuery != null && routeQuery.isNotEmpty && routeQuery != 'All' && routeQuery != 'Route') ||
+              (staffQuery != null && staffQuery.isNotEmpty && staffQuery != 'All' && staffQuery != 'No staff found') ||
+              (fromDate != null && toDate != null);
+          if (hasFilters) {
+            await _runNewCustomerFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          } else {
+            adminNewCustomersList.clear();
+            filterAdminNewCustomersList.clear();
+          }
+        }
+      } catch (queryErr) {
+        debugPrint("⚠️ New Customer query failed ($queryErr), using resilient fallback query...");
+        await _runNewCustomerFallback(
+          session: session,
+          statusVariants: statusVariants,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          staffQuery: staffQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+        );
       }
     } catch (e) {
       print("❌ Error fetching initial new customers: $e");
@@ -19893,90 +19965,358 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  Future<void> _runNewCustomerFallback({
+    required dynamic session,
+    required List<String> statusVariants,
+    String? regionQuery,
+    String? routeQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    List<DocumentSnapshot> allRawDocs = [];
+
+    // Attempt 1: Query CALL_TYPE == "NEW CUSTOMER"
+    try {
+      Query fallbackQ = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER");
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        fallbackQ = fallbackQ
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .orderBy("CREATED_AT", descending: true);
+      } else {
+        fallbackQ = fallbackQ
+            .orderBy("CREATED_AT", descending: true)
+            .limit(newCustomerPageSize * 4);
+      }
+      final rawSnapshot = await fallbackQ.get();
+      allRawDocs.addAll(rawSnapshot.docs);
+    } catch (e1) {
+      debugPrint("⚠️ Fallback with order/date failed ($e1), trying simple limit query...");
+      try {
+        final simpleSnapshot = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER")
+            .limit(100)
+            .get();
+        allRawDocs.addAll(simpleSnapshot.docs);
+      } catch (e2) {
+        debugPrint("⚠️ Simple fallback failed: $e2");
+      }
+    }
+
+    // Also check for "NEW_CUSTOMER" call type if empty or few
+    if (allRawDocs.length < 20) {
+      try {
+        final altSnapshot = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "NEW_CUSTOMER")
+            .limit(100)
+            .get();
+        for (var doc in altSnapshot.docs) {
+          if (!allRawDocs.any((d) => d.id == doc.id)) {
+            allRawDocs.add(doc);
+          }
+        }
+      } catch (_) {}
+    }
+
+    session.trackRead('CUSTOMER_CARE_LOGS', 'fallback_get', allRawDocs.length);
+
+    final filteredDocs = allRawDocs.where((doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) return false;
+
+      // Date range in-memory check
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final rawCreatedAt = data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
+        if (rawCreatedAt is Timestamp) {
+          final dt = rawCreatedAt.toDate();
+          if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) return false;
+        } else if (rawCreatedAt is DateTime) {
+          if (rawCreatedAt.isBefore(startDateTime) || rawCreatedAt.isAfter(endDateTime)) {
+            return false;
+          }
+        }
+      }
+
+      // Status filter
+      if (statusVariants.isNotEmpty) {
+        final s1 = (data['CUSTOMER_STATUS'] ?? '').toString();
+        final s2 = (data['CALL_TYPE_STATUS'] ?? '').toString();
+        final s3 = (data['STATUS'] ?? '').toString();
+        if (!statusVariants.contains(s1) &&
+            !statusVariants.contains(s2) &&
+            !statusVariants.contains(s3)) {
+          return false;
+        }
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != 'All') {
+        final rId = (data['REGION_ID'] ?? data['CUSTOMER_REGION_ID'] ?? '').toString().trim();
+        final rName = (data['REGION'] ?? data['CUSTOMER_REGION'] ?? data['ADDED_BY_REGION'] ?? '')
+            .toString()
+            .trim()
+            .toLowerCase();
+        final q = regionQuery.trim().toLowerCase();
+        final resolvedName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != 'All')
+            ? selectedRegionNameForDSR.trim().toLowerCase()
+            : '';
+        final match =
+            rId == regionQuery || rName == q || (resolvedName.isNotEmpty && rName == resolvedName);
+        if (!match) return false;
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != 'Route' &&
+          routeQuery != 'All' &&
+          routeQuery != '') {
+        final rt = (data['ROUTE_NUMBER'] ??
+                data['ROUTE'] ??
+                data['CUSTOMER_ROUTE'] ??
+                data['ASSIGNED_ROUTE'] ??
+                data['ADDED_BY_ROUTE_NUMBER'] ??
+                '')
+            .toString()
+            .trim();
+        if (rt != routeQuery) return false;
+      }
+
+      // Staff filter
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != 'All' &&
+          staffQuery != 'No staff found') {
+        final staffList = data['ASSIGNED_STAFF_ID'] ?? data['STAFF_ID'] ?? data['ASSIGNED_TO_ID'];
+        if (staffList is List) {
+          if (!staffList.map((e) => e.toString()).contains(staffQuery)) return false;
+        } else if (staffList != null) {
+          if (staffList.toString() != staffQuery) return false;
+        } else {
+          return false;
+        }
+      }
+
+      return true;
+    }).toList();
+
+    if (filteredDocs.isNotEmpty) {
+      newCustomerPages = [];
+      for (int i = 0; i < filteredDocs.length; i += newCustomerPageSize) {
+        newCustomerPages.add(filteredDocs.sublist(
+            i,
+            (i + newCustomerPageSize > filteredDocs.length)
+                ? filteredDocs.length
+                : i + newCustomerPageSize));
+      }
+      newCustomerCurrentPageIndex = 0;
+      newCustomerLastDocument = filteredDocs.last;
+      newCustomerDocCount = filteredDocs.length;
+      _processFetchedNewCustomers(newCustomerPages[0], startSerial: 1);
+    } else {
+      adminNewCustomersList.clear();
+      filterAdminNewCustomersList.clear();
+      newCustomerDocCount = 0;
+    }
+  }
+
   Future<void> _performCombinedNewCustomerSearch(
-      String queryText, Query baseQuery, Query countQuery) async {
+    String queryText, {
+    List<String> statusVariants = const [],
+    String? regionQuery,
+    String? routeQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     final searchText = queryText.toLowerCase().trim();
     Set<DocumentSnapshot> allResults = {};
 
     final session = FirestoreLogger.I
         .startSession(functionName: "_performCombinedNewCustomerSearch");
 
+    final Query searchRoot = db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER");
+
     // Method 1: Keyword search
     try {
-      Query keywordQuery =
-          baseQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
+      Query keywordQuery = searchRoot
+          .where("SEARCHABLE_FIELD", arrayContains: searchText)
+          .limit(50);
       QuerySnapshot keywordSnapshot = await keywordQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', keywordSnapshot.docs.length);
       for (var doc in keywordSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error in new customer keyword search: $e");
-    }
+    } catch (_) {}
 
     // Method 2: Customer name
     try {
-      Query nameQuery = baseQuery
+      Query nameQuery = searchRoot
           .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: queryText)
-          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$queryText\uf8ff');
+          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$queryText\uf8ff')
+          .limit(50);
       QuerySnapshot nameSnapshot = await nameQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', nameSnapshot.docs.length);
       for (var doc in nameSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching new customers by name: $e");
-    }
+    } catch (_) {}
 
     // Method 3: Customer ID / Doc ID
     try {
-      Query idQuery = baseQuery.where("CUSTOMER_ID", isEqualTo: queryText);
+      Query idQuery =
+          searchRoot.where("CUSTOMER_ID", isEqualTo: queryText).limit(50);
       QuerySnapshot idSnapshot = await idQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', idSnapshot.docs.length);
       for (var doc in idSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching new customers by ID: $e");
-    }
+    } catch (_) {}
 
     // Method 4: Customer Code
     try {
-      Query codeQuery = baseQuery.where("CUSTOMER_CODE", isEqualTo: queryText);
+      Query codeQuery =
+          searchRoot.where("CUSTOMER_CODE", isEqualTo: queryText).limit(50);
       QuerySnapshot codeSnapshot = await codeQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', codeSnapshot.docs.length);
       for (var doc in codeSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching new customers by code: $e");
-    }
+    } catch (_) {}
 
     // Method 5: Customer Phone
     try {
       Query phoneQuery =
-          baseQuery.where("CUSTOMER_PHONE", isEqualTo: queryText);
+          searchRoot.where("CUSTOMER_PHONE", isEqualTo: queryText).limit(50);
       QuerySnapshot phoneSnapshot = await phoneQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', phoneSnapshot.docs.length);
       for (var doc in phoneSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching new customers by phone: $e");
-    }
+    } catch (_) {}
 
-    List<DocumentSnapshot> resultsList = allResults.toList();
-    if (resultsList.isNotEmpty) {
-      newCustomerPages = [resultsList];
+    try {
+      Query mainPhoneQuery = searchRoot
+          .where("CUSTOMER_MAIN_PHONE_NUMBER", isEqualTo: queryText)
+          .limit(50);
+      QuerySnapshot mpSnapshot = await mainPhoneQuery.get();
+      for (var doc in mpSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (_) {}
+
+    // In-memory filter on search results against active filters
+    final filtered = allResults.where((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+
+      // Date range filter
+      if (fromDate != null && toDate != null) {
+        final createdAt = data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
+        if (createdAt is Timestamp) {
+          final dt = createdAt.toDate();
+          final start =
+              DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+          final end =
+              DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+          if (dt.isBefore(start) || dt.isAfter(end)) return false;
+        }
+      }
+
+      // Status filter
+      if (statusVariants.isNotEmpty) {
+        final s1 = (data['CUSTOMER_STATUS'] ?? '').toString();
+        final s2 = (data['CALL_TYPE_STATUS'] ?? '').toString();
+        final s3 = (data['STATUS'] ?? '').toString();
+        if (!statusVariants.contains(s1) &&
+            !statusVariants.contains(s2) &&
+            !statusVariants.contains(s3)) {
+          return false;
+        }
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != 'All') {
+        final rId =
+            (data['REGION_ID'] ?? data['CUSTOMER_REGION_ID'] ?? '').toString().trim();
+        final rName =
+            (data['REGION'] ?? data['CUSTOMER_REGION'] ?? data['ADDED_BY_REGION'] ?? '').toString().trim().toLowerCase();
+        final expectedName = selectedRegionNameForDSR.trim().toLowerCase();
+        if (rId != regionQuery &&
+            rName != regionQuery.toLowerCase() &&
+            (expectedName.isEmpty ||
+                expectedName == 'all' ||
+                rName != expectedName)) {
+          return false;
+        }
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != 'Route' &&
+          routeQuery != 'All' &&
+          routeQuery != '') {
+        final rt = (data['ROUTE_NUMBER'] ??
+                data['ROUTE'] ??
+                data['CUSTOMER_ROUTE'] ??
+                data['ASSIGNED_ROUTE'] ??
+                data['ADDED_BY_ROUTE_NUMBER'] ??
+                '')
+            .toString()
+            .trim();
+        if (rt != routeQuery) return false;
+      }
+
+      // Staff filter
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != 'All' &&
+          staffQuery != 'No staff found') {
+        final staffList = data['ASSIGNED_STAFF_ID'] ?? data['STAFF_ID'] ?? data['ASSIGNED_TO_ID'];
+        if (staffList is List) {
+          if (!staffList.map((e) => e.toString()).contains(staffQuery)) return false;
+        } else if (staffList != null) {
+          if (staffList.toString() != staffQuery) return false;
+        } else {
+          return false;
+        }
+      }
+
+      return true;
+    }).toList();
+
+    if (filtered.isNotEmpty) {
+      newCustomerPages = [filtered];
       newCustomerCurrentPageIndex = 0;
-      newCustomerDocCount = resultsList.length;
-      newCustomerLastDocument = resultsList.last;
-      _processFetchedNewCustomers(resultsList, startSerial: 1);
+      newCustomerDocCount = filtered.length;
+      newCustomerLastDocument = filtered.last;
+      _processFetchedNewCustomers(filtered, startSerial: 1);
     } else {
       adminNewCustomersList.clear();
       filterAdminNewCustomersList.clear();
@@ -20079,11 +20419,39 @@ class AdminProvider with ChangeNotifier {
       } else {
         statusVariants = [effectiveStatus];
       }
-      query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+      query = query.where(Filter.or(
+        Filter("CUSTOMER_STATUS", whereIn: statusVariants),
+        Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+        Filter("STATUS", whereIn: statusVariants),
+      ));
     }
 
     if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
-      query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
+          ? selectedRegionNameForDSR
+          : "";
+      if (regionName.isEmpty) {
+        try {
+          regionName = allRegionsList.firstWhere((e) => e.regionID == selectedRegionForDSR).regionName;
+        } catch (_) {}
+      }
+
+      final regionFilter = (regionName.isNotEmpty && regionName != selectedRegionForDSR)
+          ? Filter.or(
+              Filter("REGION_ID", isEqualTo: selectedRegionForDSR),
+              Filter("REGION", isEqualTo: regionName),
+              Filter("CUSTOMER_REGION", isEqualTo: regionName),
+              Filter("CUSTOMER_REGION_ID", isEqualTo: selectedRegionForDSR),
+              Filter("ADDED_BY_REGION", isEqualTo: regionName),
+            )
+          : Filter.or(
+              Filter("REGION_ID", isEqualTo: selectedRegionForDSR),
+              Filter("REGION", isEqualTo: selectedRegionForDSR),
+              Filter("CUSTOMER_REGION", isEqualTo: selectedRegionForDSR),
+              Filter("CUSTOMER_REGION_ID", isEqualTo: selectedRegionForDSR),
+              Filter("ADDED_BY_REGION", isEqualTo: selectedRegionForDSR),
+            );
+      query = query.where(regionFilter);
     }
 
     final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
@@ -20096,13 +20464,13 @@ class AdminProvider with ChangeNotifier {
             ? routeNumberController.text
             : '');
     if (effectiveRoute.isNotEmpty) {
-      query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
-    }
-
-    if (_selectedLocationForPhoneOrder.isNotEmpty &&
-        _selectedLocationForPhoneOrder != "All" &&
-        _selectedLocationForPhoneOrder != "Select Location") {
-      query = query.where("LOCATION", isEqualTo: _selectedLocationForPhoneOrder);
+      query = query.where(Filter.or(
+        Filter("ROUTE_NUMBER", isEqualTo: effectiveRoute),
+        Filter("ROUTE", isEqualTo: effectiveRoute),
+        Filter("CUSTOMER_ROUTE", isEqualTo: effectiveRoute),
+        Filter("ASSIGNED_ROUTE", isEqualTo: effectiveRoute),
+        Filter("ADDED_BY_ROUTE_NUMBER", isEqualTo: effectiveRoute),
+      ));
     }
 
     if (_selectedStaffForPhoneOrder != null &&
@@ -22632,10 +23000,10 @@ class AdminProvider with ChangeNotifier {
       // Status filter
       final effectiveStatus =
           (statusQuery ?? _selectedNewConnectionStatus).trim().toUpperCase();
+      List<String> statusVariants = [];
       if (effectiveStatus.isNotEmpty &&
           effectiveStatus != "ALL" &&
           effectiveStatus != "SELECT STATUS") {
-        List<String> statusVariants = [];
         if (effectiveStatus == "PENDING") {
           statusVariants = ["PENDING", "Pending", "pending"];
         } else if (effectiveStatus == "COMPLETED" ||
@@ -22676,16 +23044,46 @@ class AdminProvider with ChangeNotifier {
           statusVariants = [effectiveStatus];
         }
 
-        countQuery = countQuery.where("CUSTOMER_STATUS", whereIn: statusVariants);
-        query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+        final statusFilter = Filter.or(
+          Filter("CUSTOMER_STATUS", whereIn: statusVariants),
+          Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+          Filter("STATUS", whereIn: statusVariants),
+        );
+        countQuery = countQuery.where(statusFilter);
+        query = query.where(statusFilter);
       }
 
       // Region filter
       if (regionQuery != null &&
           regionQuery.isNotEmpty &&
           regionQuery != "All") {
-        countQuery = countQuery.where("REGION_ID", isEqualTo: regionQuery);
-        query = query.where("REGION_ID", isEqualTo: regionQuery);
+        String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
+            ? selectedRegionNameForDSR
+            : "";
+        if (regionName.isEmpty) {
+          try {
+            regionName = allRegionsList.firstWhere((e) => e.regionID == regionQuery).regionName;
+          } catch (_) {}
+        }
+
+        final regionFilter = (regionName.isNotEmpty && regionName != regionQuery)
+            ? Filter.or(
+                Filter("REGION_ID", isEqualTo: regionQuery),
+                Filter("REGION", isEqualTo: regionName),
+                Filter("CUSTOMER_REGION", isEqualTo: regionName),
+                Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
+                Filter("ADDED_BY_REGION", isEqualTo: regionName),
+              )
+            : Filter.or(
+                Filter("REGION_ID", isEqualTo: regionQuery),
+                Filter("REGION", isEqualTo: regionQuery),
+                Filter("CUSTOMER_REGION", isEqualTo: regionQuery),
+                Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
+                Filter("ADDED_BY_REGION", isEqualTo: regionQuery),
+              );
+
+        countQuery = countQuery.where(regionFilter);
+        query = query.where(regionFilter);
       }
 
       // Route filter
@@ -22694,17 +23092,15 @@ class AdminProvider with ChangeNotifier {
           routeQuery != "Route" &&
           routeQuery != "All" &&
           routeQuery != "") {
-        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-        query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-      }
-
-      // Location filter
-      if (locationQuery != null &&
-          locationQuery.isNotEmpty &&
-          locationQuery != "All" &&
-          locationQuery != "Select Location") {
-        countQuery = countQuery.where("LOCATION", isEqualTo: locationQuery);
-        query = query.where("LOCATION", isEqualTo: locationQuery);
+        final routeFilter = Filter.or(
+          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
+          Filter("ROUTE", isEqualTo: routeQuery),
+          Filter("CUSTOMER_ROUTE", isEqualTo: routeQuery),
+          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+          Filter("ADDED_BY_ROUTE_NUMBER", isEqualTo: routeQuery),
+        );
+        countQuery = countQuery.where(routeFilter);
+        query = query.where(routeFilter);
       }
 
       // Staff filter
@@ -22712,7 +23108,8 @@ class AdminProvider with ChangeNotifier {
           staffQuery.isNotEmpty &&
           staffQuery != "All" &&
           staffQuery != "No staff found") {
-        countQuery = countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        countQuery =
+            countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
         query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
       }
 
@@ -22738,27 +23135,69 @@ class AdminProvider with ChangeNotifier {
 
       // Combined Search handling
       if (queryText != null && queryText.trim().isNotEmpty) {
-        await _performCombinedNewConnectionSearch(queryText, query, countQuery);
+        await _performCombinedNewConnectionSearch(
+          queryText,
+          statusVariants: statusVariants,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          staffQuery: staffQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+        );
         return;
       }
 
       // Total count
-      final snapshotCount =
-          await countQuery.count().get(source: AggregateSource.server);
-      newConnectionDocCount = snapshotCount.count ?? 0;
+      try {
+        final snapshotCount =
+            await countQuery.count().get(source: AggregateSource.server);
+        newConnectionDocCount = snapshotCount.count ?? 0;
+      } catch (countErr) {
+        debugPrint("⚠️ New Connection count query failed: $countErr");
+      }
 
       // Fetch first page
-      final value = await query.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+      try {
+        final value = await query.get();
+        session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
 
-      if (value.docs.isNotEmpty) {
-        newConnectionPages = [value.docs];
-        newConnectionCurrentPageIndex = 0;
-        newConnectionLastDocument = value.docs.last;
-        _processFetchedNewConnections(value.docs, startSerial: 1);
-      } else {
-        adminNewConnectionList.clear();
-        filterAdminNewConnectionList.clear();
+        if (value.docs.isNotEmpty) {
+          newConnectionPages = [value.docs];
+          newConnectionCurrentPageIndex = 0;
+          newConnectionLastDocument = value.docs.last;
+          _processFetchedNewConnections(value.docs, startSerial: 1);
+        } else {
+          final hasFilters = statusVariants.isNotEmpty ||
+              (regionQuery != null && regionQuery.isNotEmpty && regionQuery != 'All') ||
+              (routeQuery != null && routeQuery.isNotEmpty && routeQuery != 'All' && routeQuery != 'Route') ||
+              (staffQuery != null && staffQuery.isNotEmpty && staffQuery != 'All' && staffQuery != 'No staff found') ||
+              (fromDate != null && toDate != null);
+          if (hasFilters) {
+            await _runNewConnectionFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          } else {
+            adminNewConnectionList.clear();
+            filterAdminNewConnectionList.clear();
+          }
+        }
+      } catch (queryErr) {
+        debugPrint("⚠️ New Connection query failed ($queryErr), using resilient fallback query...");
+        await _runNewConnectionFallback(
+          session: session,
+          statusVariants: statusVariants,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          staffQuery: staffQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+        );
       }
     } catch (e) {
       print("❌ Error fetching new connection logs: $e");
@@ -22769,8 +23208,187 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  Future<void> _runNewConnectionFallback({
+    required dynamic session,
+    required List<String> statusVariants,
+    String? regionQuery,
+    String? routeQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    List<DocumentSnapshot> allRawDocs = [];
+
+    // Attempt 1: Query CALL_TYPE == "NEW_CONNECTION"
+    try {
+      Query fallbackQ = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION");
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        fallbackQ = fallbackQ
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .orderBy("CREATED_AT", descending: true);
+      } else {
+        fallbackQ = fallbackQ
+            .orderBy("CREATED_AT", descending: true)
+            .limit(newConnectionPageSize * 4);
+      }
+      final rawSnapshot = await fallbackQ.get();
+      allRawDocs.addAll(rawSnapshot.docs);
+    } catch (e1) {
+      debugPrint("⚠️ Fallback with order/date failed ($e1), trying simple limit query...");
+      try {
+        final simpleSnapshot = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION")
+            .limit(100)
+            .get();
+        allRawDocs.addAll(simpleSnapshot.docs);
+      } catch (e2) {
+        debugPrint("⚠️ Simple fallback failed: $e2");
+      }
+    }
+
+    // Also check for "NEW CONNECTION" (with space) call type if empty or few
+    if (allRawDocs.length < 20) {
+      try {
+        final altSnapshot = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "NEW CONNECTION")
+            .limit(100)
+            .get();
+        for (var doc in altSnapshot.docs) {
+          if (!allRawDocs.any((d) => d.id == doc.id)) {
+            allRawDocs.add(doc);
+          }
+        }
+      } catch (_) {}
+    }
+
+    session.trackRead('CUSTOMER_CARE_LOGS', 'fallback_get', allRawDocs.length);
+
+    final filteredDocs = allRawDocs.where((doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) return false;
+
+      // Date range in-memory check
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final rawCreatedAt = data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
+        if (rawCreatedAt is Timestamp) {
+          final dt = rawCreatedAt.toDate();
+          if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) return false;
+        } else if (rawCreatedAt is DateTime) {
+          if (rawCreatedAt.isBefore(startDateTime) || rawCreatedAt.isAfter(endDateTime)) {
+            return false;
+          }
+        }
+      }
+
+      // Status filter
+      if (statusVariants.isNotEmpty) {
+        final s1 = (data['CUSTOMER_STATUS'] ?? '').toString();
+        final s2 = (data['CALL_TYPE_STATUS'] ?? '').toString();
+        final s3 = (data['STATUS'] ?? '').toString();
+        if (!statusVariants.contains(s1) &&
+            !statusVariants.contains(s2) &&
+            !statusVariants.contains(s3)) {
+          return false;
+        }
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != 'All') {
+        final rId = (data['REGION_ID'] ?? data['CUSTOMER_REGION_ID'] ?? '').toString().trim();
+        final rName = (data['REGION'] ?? data['CUSTOMER_REGION'] ?? data['ADDED_BY_REGION'] ?? '')
+            .toString()
+            .trim()
+            .toLowerCase();
+        final q = regionQuery.trim().toLowerCase();
+        final resolvedName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != 'All')
+            ? selectedRegionNameForDSR.trim().toLowerCase()
+            : '';
+        final match =
+            rId == regionQuery || rName == q || (resolvedName.isNotEmpty && rName == resolvedName);
+        if (!match) return false;
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != 'Route' &&
+          routeQuery != 'All' &&
+          routeQuery != '') {
+        final rt = (data['ROUTE_NUMBER'] ??
+                data['ROUTE'] ??
+                data['CUSTOMER_ROUTE'] ??
+                data['ASSIGNED_ROUTE'] ??
+                data['ADDED_BY_ROUTE_NUMBER'] ??
+                '')
+            .toString()
+            .trim();
+        if (rt != routeQuery) return false;
+      }
+
+      // Staff filter
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != 'All' &&
+          staffQuery != 'No staff found') {
+        final staffList = data['ASSIGNED_STAFF_ID'] ?? data['STAFF_ID'] ?? data['ASSIGNED_TO_ID'];
+        if (staffList is List) {
+          if (!staffList.map((e) => e.toString()).contains(staffQuery)) return false;
+        } else if (staffList != null) {
+          if (staffList.toString() != staffQuery) return false;
+        } else {
+          return false;
+        }
+      }
+
+      return true;
+    }).toList();
+
+    if (filteredDocs.isNotEmpty) {
+      newConnectionPages = [];
+      for (int i = 0; i < filteredDocs.length; i += newConnectionPageSize) {
+        newConnectionPages.add(filteredDocs.sublist(
+            i,
+            (i + newConnectionPageSize > filteredDocs.length)
+                ? filteredDocs.length
+                : i + newConnectionPageSize));
+      }
+      newConnectionCurrentPageIndex = 0;
+      newConnectionLastDocument = filteredDocs.last;
+      newConnectionDocCount = filteredDocs.length;
+      _processFetchedNewConnections(newConnectionPages[0], startSerial: 1);
+    } else {
+      adminNewConnectionList.clear();
+      filterAdminNewConnectionList.clear();
+      newConnectionDocCount = 0;
+    }
+  }
+
   Future<void> _performCombinedNewConnectionSearch(
-      String queryText, dynamic baseQuery, dynamic baseCountQuery) async {
+    String queryText, {
+    List<String> statusVariants = const [],
+    String? regionQuery,
+    String? routeQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: '_performCombinedNewConnectionSearch',
     );
@@ -22778,122 +23396,198 @@ class AdminProvider with ChangeNotifier {
     String trimmedQuery = queryText.trim();
     String lowerQuery = trimmedQuery.toLowerCase();
 
+    final Query searchRoot = db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION");
+
     // Method 1: SEARCH_KEY / SEARCHABLE_FIELD array search
     try {
-      Query searchKeyQuery = baseQuery.where("SEARCHABLE_FIELD",
-          arrayContainsAny: [lowerQuery, trimmedQuery]);
+      Query searchKeyQuery = searchRoot.where("SEARCHABLE_FIELD",
+          arrayContainsAny: [lowerQuery, trimmedQuery]).limit(50);
       QuerySnapshot searchKeySnapshot = await searchKeyQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', searchKeySnapshot.docs.length);
       for (var doc in searchKeySnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching new connection by search key: $e");
-    }
+    } catch (_) {}
 
     // Method 2: Customer Name search
     try {
-      Query nameQuery = baseQuery
+      Query nameQuery = searchRoot
           .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: trimmedQuery)
-          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$trimmedQuery\uf8ff');
+          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$trimmedQuery\uf8ff')
+          .limit(50);
       QuerySnapshot nameSnapshot = await nameQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', nameSnapshot.docs.length);
       for (var doc in nameSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching new connection by name: $e");
-    }
+    } catch (_) {}
 
     // Method 2b: Added By Customer Name
     try {
-      Query addedNameQuery = baseQuery
+      Query addedNameQuery = searchRoot
           .where("ADDED_BY_CUSTOMER_NAME", isGreaterThanOrEqualTo: trimmedQuery)
-          .where("ADDED_BY_CUSTOMER_NAME", isLessThanOrEqualTo: '$trimmedQuery\uf8ff');
+          .where("ADDED_BY_CUSTOMER_NAME", isLessThanOrEqualTo: '$trimmedQuery\uf8ff')
+          .limit(50);
       QuerySnapshot addedNameSnapshot = await addedNameQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', addedNameSnapshot.docs.length);
       for (var doc in addedNameSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching new connection by added by name: $e");
-    }
+    } catch (_) {}
 
     // Method 3: Customer ID / Doc ID / Added Customer ID
     try {
-      Query idQuery = baseQuery.where("CUSTOMER_ID", isEqualTo: trimmedQuery);
+      Query idQuery =
+          searchRoot.where("CUSTOMER_ID", isEqualTo: trimmedQuery).limit(50);
       QuerySnapshot idSnapshot = await idQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', idSnapshot.docs.length);
       for (var doc in idSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching new connection by ID: $e");
-    }
+    } catch (_) {}
 
     try {
-      Query addedIdQuery = baseQuery.where("ADDED_CUSTOMER_ID", isEqualTo: trimmedQuery);
+      Query addedIdQuery = searchRoot
+          .where("ADDED_CUSTOMER_ID", isEqualTo: trimmedQuery)
+          .limit(50);
       QuerySnapshot addedIdSnapshot = await addedIdQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', addedIdSnapshot.docs.length);
       for (var doc in addedIdSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching new connection by added customer ID: $e");
-    }
+    } catch (_) {}
 
     // Method 4: Customer Code
     try {
-      Query codeQuery = baseQuery.where("CUSTOMER_CODE", isEqualTo: trimmedQuery);
+      Query codeQuery =
+          searchRoot.where("CUSTOMER_CODE", isEqualTo: trimmedQuery).limit(50);
       QuerySnapshot codeSnapshot = await codeQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', codeSnapshot.docs.length);
       for (var doc in codeSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching new connection by code: $e");
-    }
+    } catch (_) {}
 
     // Method 5: Customer Phone / Added Customer Mobile
     try {
       Query phoneQuery =
-          baseQuery.where("CUSTOMER_PHONE", isEqualTo: trimmedQuery);
+          searchRoot.where("CUSTOMER_PHONE", isEqualTo: trimmedQuery).limit(50);
       QuerySnapshot phoneSnapshot = await phoneQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', phoneSnapshot.docs.length);
       for (var doc in phoneSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching new connection by phone: $e");
-    }
+    } catch (_) {}
 
     try {
-      Query addedPhoneQuery =
-          baseQuery.where("ADDED_BY_CUSTOMER_PHONE", isEqualTo: trimmedQuery);
+      Query addedPhoneQuery = searchRoot
+          .where("ADDED_BY_CUSTOMER_PHONE", isEqualTo: trimmedQuery)
+          .limit(50);
       QuerySnapshot addedPhoneSnapshot = await addedPhoneQuery.get();
       session.trackRead(
           'CUSTOMER_CARE_LOGS', 'query', addedPhoneSnapshot.docs.length);
       for (var doc in addedPhoneSnapshot.docs) {
         allResults.add(doc);
       }
-    } catch (e) {
-      print("Error searching new connection by added phone: $e");
-    }
+    } catch (_) {}
 
-    List<DocumentSnapshot> resultsList = allResults.toList();
-    if (resultsList.isNotEmpty) {
-      newConnectionPages = [resultsList];
+    // In-memory filter on search results against active filters
+    final filtered = allResults.where((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+
+      // Date range filter
+      if (fromDate != null && toDate != null) {
+        final createdAt = data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
+        if (createdAt is Timestamp) {
+          final dt = createdAt.toDate();
+          final start =
+              DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+          final end =
+              DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+          if (dt.isBefore(start) || dt.isAfter(end)) return false;
+        }
+      }
+
+      // Status filter
+      if (statusVariants.isNotEmpty) {
+        final s1 = (data['CUSTOMER_STATUS'] ?? '').toString();
+        final s2 = (data['CALL_TYPE_STATUS'] ?? '').toString();
+        final s3 = (data['STATUS'] ?? '').toString();
+        if (!statusVariants.contains(s1) &&
+            !statusVariants.contains(s2) &&
+            !statusVariants.contains(s3)) {
+          return false;
+        }
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != 'All') {
+        final rId =
+            (data['REGION_ID'] ?? data['CUSTOMER_REGION_ID'] ?? '').toString().trim();
+        final rName =
+            (data['REGION'] ?? data['CUSTOMER_REGION'] ?? data['ADDED_BY_REGION'] ?? '').toString().trim().toLowerCase();
+        final expectedName = selectedRegionNameForDSR.trim().toLowerCase();
+        if (rId != regionQuery &&
+            rName != regionQuery.toLowerCase() &&
+            (expectedName.isEmpty ||
+                expectedName == 'all' ||
+                rName != expectedName)) {
+          return false;
+        }
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != 'Route' &&
+          routeQuery != 'All' &&
+          routeQuery != '') {
+        final rt = (data['ROUTE_NUMBER'] ??
+                data['ROUTE'] ??
+                data['CUSTOMER_ROUTE'] ??
+                data['ASSIGNED_ROUTE'] ??
+                data['ADDED_BY_ROUTE_NUMBER'] ??
+                '')
+            .toString()
+            .trim();
+        if (rt != routeQuery) return false;
+      }
+
+      // Staff filter
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != 'All' &&
+          staffQuery != 'No staff found') {
+        final staffList = data['ASSIGNED_STAFF_ID'] ?? data['STAFF_ID'] ?? data['ASSIGNED_TO_ID'];
+        if (staffList is List) {
+          if (!staffList.map((e) => e.toString()).contains(staffQuery)) return false;
+        } else if (staffList != null) {
+          if (staffList.toString() != staffQuery) return false;
+        } else {
+          return false;
+        }
+      }
+
+      return true;
+    }).toList();
+
+    if (filtered.isNotEmpty) {
+      newConnectionPages = [filtered];
       newConnectionCurrentPageIndex = 0;
-      newConnectionDocCount = resultsList.length;
-      newConnectionLastDocument = resultsList.last;
-      _processFetchedNewConnections(resultsList, startSerial: 1);
+      newConnectionDocCount = filtered.length;
+      newConnectionLastDocument = filtered.last;
+      _processFetchedNewConnections(filtered, startSerial: 1);
     } else {
       adminNewConnectionList.clear();
       filterAdminNewConnectionList.clear();
@@ -23002,11 +23696,39 @@ class AdminProvider with ChangeNotifier {
       } else {
         statusVariants = [effectiveStatus];
       }
-      query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+      query = query.where(Filter.or(
+        Filter("CUSTOMER_STATUS", whereIn: statusVariants),
+        Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+        Filter("STATUS", whereIn: statusVariants),
+      ));
     }
 
     if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
-      query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
+          ? selectedRegionNameForDSR
+          : "";
+      if (regionName.isEmpty) {
+        try {
+          regionName = allRegionsList.firstWhere((e) => e.regionID == selectedRegionForDSR).regionName;
+        } catch (_) {}
+      }
+
+      final regionFilter = (regionName.isNotEmpty && regionName != selectedRegionForDSR)
+          ? Filter.or(
+              Filter("REGION_ID", isEqualTo: selectedRegionForDSR),
+              Filter("REGION", isEqualTo: regionName),
+              Filter("CUSTOMER_REGION", isEqualTo: regionName),
+              Filter("CUSTOMER_REGION_ID", isEqualTo: selectedRegionForDSR),
+              Filter("ADDED_BY_REGION", isEqualTo: regionName),
+            )
+          : Filter.or(
+              Filter("REGION_ID", isEqualTo: selectedRegionForDSR),
+              Filter("REGION", isEqualTo: selectedRegionForDSR),
+              Filter("CUSTOMER_REGION", isEqualTo: selectedRegionForDSR),
+              Filter("CUSTOMER_REGION_ID", isEqualTo: selectedRegionForDSR),
+              Filter("ADDED_BY_REGION", isEqualTo: selectedRegionForDSR),
+            );
+      query = query.where(regionFilter);
     }
 
     final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
@@ -23019,14 +23741,13 @@ class AdminProvider with ChangeNotifier {
             ? routeNumberController.text
             : '');
     if (effectiveRoute.isNotEmpty) {
-      query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
-    }
-
-    if (_selectedLocationForPhoneOrder.isNotEmpty &&
-        _selectedLocationForPhoneOrder != "All" &&
-        _selectedLocationForPhoneOrder != "Select Location") {
-      query = query.where("LOCATION",
-          isEqualTo: _selectedLocationForPhoneOrder);
+      query = query.where(Filter.or(
+        Filter("ROUTE_NUMBER", isEqualTo: effectiveRoute),
+        Filter("ROUTE", isEqualTo: effectiveRoute),
+        Filter("CUSTOMER_ROUTE", isEqualTo: effectiveRoute),
+        Filter("ASSIGNED_ROUTE", isEqualTo: effectiveRoute),
+        Filter("ADDED_BY_ROUTE_NUMBER", isEqualTo: effectiveRoute),
+      ));
     }
 
     if (_selectedStaffForPhoneOrder != null &&

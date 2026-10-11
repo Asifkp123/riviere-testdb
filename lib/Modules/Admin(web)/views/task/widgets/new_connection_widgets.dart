@@ -262,7 +262,7 @@ class NewConnectionFilterButton extends StatelessWidget {
               showStatus: true,
               showProduct: false,
               showResetButton: true,
-              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
+              statusList: const ['PENDING', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -411,13 +411,29 @@ class NewConnectionFilterButton extends StatelessWidget {
       prov.setSelectedStaffForPhoneOrder(null);
     }
 
-    if (result.status != null &&
-        result.status!.isNotEmpty &&
-        result.status != 'All' &&
-        result.status != 'ALL') {
-      prov.setNewConnectionStatus(result.status!);
+    final chosenStatus = (result.status != null &&
+            result.status!.isNotEmpty &&
+            result.status != 'All' &&
+            result.status != 'ALL' &&
+            result.status != 'Select Status')
+        ? result.status!.toUpperCase()
+        : 'ALL';
+
+    prov.setNewConnectionStatus(chosenStatus == 'ALL' ? '' : chosenStatus);
+    if (chosenStatus == 'PENDING') {
+      prov.setSelectedNewConnectionStatusIndex(1, 'Pending');
+    } else if (chosenStatus == 'COMPLETED' ||
+        chosenStatus == 'ACTIVE' ||
+        chosenStatus == 'DELIVERED') {
+      prov.setSelectedNewConnectionStatusIndex(2, 'Completed');
+    } else if (chosenStatus == 'CANCELLED') {
+      prov.setSelectedNewConnectionStatusIndex(3, 'Cancelled');
+    } else if (chosenStatus == 'RESCHEDULED') {
+      prov.setSelectedNewConnectionStatusIndex(4, 'Rescheduled');
+    } else if (chosenStatus == 'ALL') {
+      prov.setSelectedNewConnectionStatusIndex(0, 'All');
     } else {
-      prov.setNewConnectionStatus('');
+      prov.setSelectedNewConnectionStatusIndex(-1, chosenStatus);
     }
 
     prov.fetchInitialNewConnection(
@@ -432,11 +448,7 @@ class NewConnectionFilterButton extends StatelessWidget {
       locationQuery: null,
       staffQuery: prov.selectedStaffForPhoneOrder,
       queryText: prov.searchNewConnectionController.text,
-      statusQuery: prov.selectedNewConnectionStatusIndex == 0
-          ? (prov.selectedNewConnectionStatus == "ALL"
-              ? null
-              : prov.selectedNewConnectionStatus)
-          : prov.selectedNewConnectionStatus,
+      statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
     );
   }
 
