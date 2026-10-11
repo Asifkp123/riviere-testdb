@@ -718,11 +718,11 @@ class _AdminTaskState extends State<AdminTask> {
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchOtherTaskController.text,
-                                    statusQuery: adminCtrl.selectedOtherTaskStatusIndex == 0
-                                        ? (adminCtrl.selectedOtherTaskStatus == "ALL"
-                                            ? null
-                                            : adminCtrl.selectedOtherTaskStatus)
-                                        : adminCtrl.selectedOtherTaskStatus,
+                                    statusQuery: adminCtrl.selectedOtherTaskStatus.isNotEmpty &&
+                                            adminCtrl.selectedOtherTaskStatus != "ALL" &&
+                                            adminCtrl.selectedOtherTaskStatus != "All"
+                                        ? adminCtrl.selectedOtherTaskStatus
+                                        : null,
                                   );
                                 }
                               },
@@ -1613,11 +1613,11 @@ class _AdminTaskState extends State<AdminTask> {
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchOtherTaskController.text,
-                                  statusQuery: adminCtrl.selectedOtherTaskStatusIndex == 0
-                                      ? (adminCtrl.selectedOtherTaskStatus == "ALL"
-                                          ? null
-                                          : adminCtrl.selectedOtherTaskStatus)
-                                      : adminCtrl.selectedOtherTaskStatus,
+                                  statusQuery: adminCtrl.selectedOtherTaskStatus.isNotEmpty &&
+                                          adminCtrl.selectedOtherTaskStatus != "ALL" &&
+                                          adminCtrl.selectedOtherTaskStatus != "All"
+                                      ? adminCtrl.selectedOtherTaskStatus
+                                      : null,
                                 );
                               },
                             ),
@@ -1639,11 +1639,11 @@ class _AdminTaskState extends State<AdminTask> {
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchOtherTaskController.text,
-                                  statusQuery: adminCtrl.selectedOtherTaskStatusIndex == 0
-                                      ? (adminCtrl.selectedOtherTaskStatus == "ALL"
-                                          ? null
-                                          : adminCtrl.selectedOtherTaskStatus)
-                                      : adminCtrl.selectedOtherTaskStatus,
+                                  statusQuery: adminCtrl.selectedOtherTaskStatus.isNotEmpty &&
+                                          adminCtrl.selectedOtherTaskStatus != "ALL" &&
+                                          adminCtrl.selectedOtherTaskStatus != "All"
+                                      ? adminCtrl.selectedOtherTaskStatus
+                                      : null,
                                 );
                               },
                             ),

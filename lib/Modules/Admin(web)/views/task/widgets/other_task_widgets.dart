@@ -47,7 +47,9 @@ class OtherTaskStatusFilterBar extends StatelessWidget {
               final selected = provider.selectedOtherTaskStatusIndex == i;
               return GestureDetector(
                 onTap: () async {
+                  final chosenStatus = i == 0 ? 'ALL' : status.toUpperCase();
                   provider.setSelectedOtherTaskStatusIndex(i, status);
+                  provider.setOtherTaskStatus(i == 0 ? '' : chosenStatus);
                   provider.fetchInitialOtherTask(
                     toDate: provider.toDate,
                     fromDate: provider.fromDate,
@@ -60,11 +62,7 @@ class OtherTaskStatusFilterBar extends StatelessWidget {
                     locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchOtherTaskController.text,
-                    statusQuery: i == 0
-                        ? (provider.selectedOtherTaskStatus == "ALL"
-                            ? null
-                            : provider.selectedOtherTaskStatus)
-                        : status,
+                    statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
                   );
                 },
                 child: Padding(
@@ -144,7 +142,8 @@ class OtherTaskStatusDropdownFilter extends StatelessWidget {
             }).toList(),
             onChanged: (value) {
               if (value != null) {
-                provider.setOtherTaskStatus(value == 'ALL' ? 'ALL' : value);
+                final chosenStatus = value == 'ALL' ? '' : value;
+                provider.setOtherTaskStatus(chosenStatus);
 
                 provider.fetchInitialOtherTask(
                   toDate: provider.toDate,
@@ -158,11 +157,9 @@ class OtherTaskStatusDropdownFilter extends StatelessWidget {
                   locationQuery: null,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchOtherTaskController.text,
-                  statusQuery: provider.selectedOtherTaskStatusIndex == 0
-                      ? (provider.selectedOtherTaskStatus == 'ALL'
-                          ? null
-                          : provider.selectedOtherTaskStatus)
-                      : provider.selectedOtherTaskStatus,
+                  statusQuery: chosenStatus.isEmpty || chosenStatus == 'ALL'
+                      ? null
+                      : chosenStatus,
                 );
               }
             },
@@ -220,15 +217,20 @@ class OtherTaskFilterButton extends StatelessWidget {
               end: prov.toDate ?? defaultEnd,
             )
           : DateTimeRange(start: defaultStart, end: defaultEnd),
-      region: (prov.selectedRegionForDSR.isNotEmpty &&
-              prov.selectedRegionForDSR != 'All')
-          ? prov.selectedRegionForDSR
-          : null,
+      region: (prov.selectedRegionNameForDSR.isNotEmpty &&
+              prov.selectedRegionNameForDSR != 'All')
+          ? prov.selectedRegionNameForDSR
+          : ((prov.selectedRegionForDSR.isNotEmpty &&
+                  prov.selectedRegionForDSR != 'All')
+              ? prov.selectedRegionForDSR
+              : null),
       route: (prov.selectedRouteNoForReport.isNotEmpty &&
               prov.selectedRouteNoForReport != 'Route' &&
               prov.selectedRouteNoForReport != 'All')
           ? prov.selectedRouteNoForReport
-          : null,
+          : (prov.routeNumberController.text.isNotEmpty
+              ? prov.routeNumberController.text
+              : null),
       staff: currentStaffName,
       status: (prov.selectedOtherTaskStatus.isNotEmpty &&
               prov.selectedOtherTaskStatus != 'All' &&
@@ -266,7 +268,7 @@ class OtherTaskFilterButton extends StatelessWidget {
               showStatus: true,
               showProduct: false,
               showResetButton: true,
-              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
+              statusList: const ['PENDING', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -323,6 +325,8 @@ class OtherTaskFilterButton extends StatelessWidget {
                 currentProv.setSelectedLocationForPhoneOrder('');
                 currentProv.setSelectedRouteForCustomerReport('');
                 currentProv.routeNumberController.clear();
+                currentProv.setSelectedOtherTaskStatusIndex(0, 'All');
+                currentProv.setOtherTaskStatus('');
                 currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
                 currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
               },
@@ -396,13 +400,18 @@ class OtherTaskFilterButton extends StatelessWidget {
       prov.setSelectedStaffForPhoneOrder(null);
     }
 
-    if (result.status != null &&
-        result.status!.isNotEmpty &&
-        result.status != 'All' &&
-        result.status != 'ALL') {
-      prov.setOtherTaskStatus(result.status!);
-    } else {
+    final chosenStatus = (result.status != null &&
+            result.status!.isNotEmpty &&
+            result.status != 'All' &&
+            result.status != 'ALL')
+        ? result.status!.toUpperCase()
+        : 'ALL';
+
+    if (chosenStatus == 'ALL') {
       prov.setOtherTaskStatus('');
+      prov.setSelectedOtherTaskStatusIndex(0, 'All');
+    } else {
+      prov.setOtherTaskStatus(chosenStatus);
     }
 
     prov.fetchInitialOtherTask(
@@ -417,11 +426,7 @@ class OtherTaskFilterButton extends StatelessWidget {
       locationQuery: null,
       staffQuery: prov.selectedStaffForPhoneOrder,
       queryText: prov.searchOtherTaskController.text,
-      statusQuery: prov.selectedOtherTaskStatusIndex == 0
-          ? (prov.selectedOtherTaskStatus == "ALL"
-              ? null
-              : prov.selectedOtherTaskStatus)
-          : prov.selectedOtherTaskStatus,
+      statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
     );
   }
 
@@ -1052,11 +1057,11 @@ class OtherTaskPaginationBar extends StatelessWidget {
           locationQuery: null,
           staffQuery: provider.selectedStaffForPhoneOrder,
           queryText: provider.searchOtherTaskController.text,
-          statusQuery: provider.selectedOtherTaskStatusIndex == 0
-              ? (provider.selectedOtherTaskStatus == "ALL"
-                  ? null
-                  : provider.selectedOtherTaskStatus)
-              : provider.selectedOtherTaskStatus,
+          statusQuery: provider.selectedOtherTaskStatus.isNotEmpty &&
+                  provider.selectedOtherTaskStatus != 'ALL' &&
+                  provider.selectedOtherTaskStatus != 'All'
+              ? provider.selectedOtherTaskStatus
+              : null,
         );
       }
     });
