@@ -9,7 +9,6 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
-import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
 // 1. SERVICE REQUEST STATUS FILTER BAR
@@ -57,14 +56,10 @@ class ServiceRequestStatusFilterBar extends StatelessWidget {
                             provider.selectedRouteNoForReport != 'All'
                         ? provider.selectedRouteNoForReport
                         : provider.routeNumberController.text,
-                    locationQuery: provider.selectedLocationForPhoneOrder,
+                    locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchServiceRequestController.text,
-                    statusQuery: i == 0
-                        ? (provider.selectedServiceRequestTaskStatus == "ALL"
-                            ? null
-                            : provider.selectedServiceRequestTaskStatus)
-                        : status,
+                    statusQuery: i == 0 ? null : status,
                   );
                 },
                 child: Padding(
@@ -179,7 +174,7 @@ class ServiceRequestStatusDropdownFilter extends StatelessWidget {
                         adminCtrl.selectedRouteNoForReport != 'All'
                     ? adminCtrl.selectedRouteNoForReport
                     : adminCtrl.routeNumberController.text,
-                locationQuery: adminCtrl.selectedLocationForPhoneOrder,
+                locationQuery: null,
                 staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                 queryText: adminCtrl.searchServiceRequestController.text,
                 statusQuery: newStatus == 'ALL' ? null : newStatus,
@@ -211,9 +206,6 @@ class ServiceRequestFilterButton extends StatelessWidget {
     if (prov.routeDetailsList.isEmpty) {
       prov.getRouteDetails();
     }
-    if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      prov.getLocations();
-    }
     if (prov.phoneOrderStaffList.isEmpty) {
       prov.fetchStaffForPhoneOrderFilter(regionId: null);
     }
@@ -242,26 +234,29 @@ class ServiceRequestFilterButton extends StatelessWidget {
               end: prov.toDate ?? defaultEnd,
             )
           : DateTimeRange(start: defaultStart, end: defaultEnd),
-      region: (prov.selectedRegionForDSR.isNotEmpty &&
-              prov.selectedRegionForDSR != 'All')
-          ? prov.selectedRegionForDSR
+      region: (prov.selectedRegionNameForDSR != "All" &&
+              prov.selectedRegionNameForDSR.isNotEmpty)
+          ? prov.selectedRegionNameForDSR
           : null,
       route: (prov.selectedRouteNoForReport.isNotEmpty &&
               prov.selectedRouteNoForReport != 'Route' &&
               prov.selectedRouteNoForReport != 'All')
           ? prov.selectedRouteNoForReport
-          : null,
-      location: (prov.selectedLocationForPhoneOrder.isNotEmpty &&
-              prov.selectedLocationForPhoneOrder != 'All')
-          ? prov.selectedLocationForPhoneOrder
-          : null,
+          : (prov.routeNumberController.text.isNotEmpty &&
+                  prov.routeNumberController.text != 'Route' &&
+                  prov.routeNumberController.text != 'All'
+              ? prov.routeNumberController.text
+              : null),
       staff: currentStaffName,
       status: (prov.selectedServiceRequestTaskStatus.isNotEmpty &&
               prov.selectedServiceRequestTaskStatus != 'All' &&
-              prov.selectedServiceRequestTaskStatus != 'ALL')
+              prov.selectedServiceRequestTaskStatus != 'ALL' &&
+              prov.selectedServiceRequestTaskStatus != 'Select Status')
           ? prov.selectedServiceRequestTaskStatus
           : null,
     );
+
+    if (!context.mounted) return;
 
     final result = await showDialog<AdminFilterModel>(
       context: context,
@@ -378,34 +373,34 @@ class ServiceRequestFilterButton extends StatelessWidget {
         result.region != 'All') {
       String? regionId;
       try {
-        final regionObj = prov.allRegionsList.firstWhere(
+        final regObj = prov.allRegionsList.firstWhere(
           (r) => r.regionName == result.region,
         );
-        regionId = regionObj.regionID;
+        regionId = regObj.regionID;
       } catch (_) {
         try {
-          final regionObj = prov.regionModelList.firstWhere(
+          final regObj = prov.regionModelList.firstWhere(
             (r) => r.regionName == result.region,
           );
-          regionId = regionObj.regionId;
+          regionId = regObj.regionId;
         } catch (_) {
           try {
-            final regionObj = prov.regionsList.firstWhere(
+            final regObj = prov.regionsList.firstWhere(
               (r) => r.regionName == result.region,
             );
-            regionId = regionObj.regionId;
+            regionId = regObj.regionId;
           } catch (_) {
             regionId = null;
           }
         }
       }
 
-      if (regionId != null && result.region != null && result.region != 'All') {
+      if (regionId != null && regionId.isNotEmpty) {
         prov.setSelectedRegionForDSR(regionId);
         prov.setSelectedRegionNameForDSR(result.region!);
       } else {
-        prov.setSelectedRegionForDSR('All');
-        prov.setSelectedRegionNameForDSR('All');
+        prov.setSelectedRegionForDSR(result.region!);
+        prov.setSelectedRegionNameForDSR(result.region!);
       }
     } else {
       prov.setSelectedRegionForDSR('All');
@@ -423,7 +418,7 @@ class ServiceRequestFilterButton extends StatelessWidget {
       prov.routeNumberController.clear();
     }
 
-    prov.setSelectedLocationForPhoneOrder(result.location ?? '');
+    prov.setSelectedLocationForPhoneOrder('');
 
     if (result.staff != null &&
         result.staff!.isNotEmpty &&
@@ -441,13 +436,27 @@ class ServiceRequestFilterButton extends StatelessWidget {
       prov.setSelectedStaffForPhoneOrder(null);
     }
 
-    if (result.status != null &&
-        result.status!.isNotEmpty &&
-        result.status != 'All' &&
-        result.status != 'ALL') {
-      prov.setServiceRequestTaskStatus(result.status!);
+    final chosenStatus = (result.status != null &&
+            result.status!.isNotEmpty &&
+            result.status != 'All' &&
+            result.status != 'ALL' &&
+            result.status != 'Select Status')
+        ? result.status!.toUpperCase()
+        : 'ALL';
+
+    prov.setServiceRequestTaskStatus(chosenStatus == 'ALL' ? '' : chosenStatus);
+    if (chosenStatus == 'PENDING') {
+      prov.setSelectedServiceRequestStatusIndex(1, 'Pending');
+    } else if (chosenStatus == 'COMPLETED') {
+      prov.setSelectedServiceRequestStatusIndex(2, 'Completed');
+    } else if (chosenStatus == 'CANCELLED') {
+      prov.setSelectedServiceRequestStatusIndex(3, 'Cancelled');
+    } else if (chosenStatus == 'RESCHEDULED') {
+      prov.setSelectedServiceRequestStatusIndex(4, 'Rescheduled');
+    } else if (chosenStatus == 'ALL') {
+      prov.setSelectedServiceRequestStatusIndex(0, 'All');
     } else {
-      prov.setServiceRequestTaskStatus('');
+      prov.setSelectedServiceRequestStatusIndex(-1, chosenStatus);
     }
 
     prov.fetchInitialServiceRequest(
@@ -459,12 +468,10 @@ class ServiceRequestFilterButton extends StatelessWidget {
               prov.selectedRouteNoForReport != 'All'
           ? prov.selectedRouteNoForReport
           : prov.routeNumberController.text,
-      locationQuery: prov.selectedLocationForPhoneOrder,
+      locationQuery: null,
       staffQuery: prov.selectedStaffForPhoneOrder,
       queryText: prov.searchServiceRequestController.text,
-      statusQuery: prov.selectedServiceRequestStatusIndex == 0
-          ? (prov.selectedServiceRequestTaskStatus == "ALL" ? null : prov.selectedServiceRequestTaskStatus)
-          : prov.selectedServiceRequestTaskStatus,
+      statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
     );
   }
 
@@ -472,16 +479,21 @@ class ServiceRequestFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
             adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
-        (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-            adminCtrl.selectedLocationForPhoneOrder != 'All') ||
-        adminCtrl.routeNumberController.text.isNotEmpty ||
+        (adminCtrl.routeNumberController.text.isNotEmpty &&
+            adminCtrl.routeNumberController.text != 'Route' &&
+            adminCtrl.routeNumberController.text != 'All') ||
+        (adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+            adminCtrl.selectedRouteNoForReport != 'Route' &&
+            adminCtrl.selectedRouteNoForReport != 'All') ||
         adminCtrl.fromDate != null ||
         adminCtrl.toDate != null ||
-        adminCtrl.selectedStaffForPhoneOrder != null ||
+        (adminCtrl.selectedStaffForPhoneOrder != null &&
+            adminCtrl.selectedStaffForPhoneOrder!.isNotEmpty &&
+            adminCtrl.selectedStaffForPhoneOrder != 'All') ||
         (adminCtrl.selectedServiceRequestTaskStatus.isNotEmpty &&
             adminCtrl.selectedServiceRequestTaskStatus != 'All' &&
-            adminCtrl.selectedServiceRequestTaskStatus != 'ALL');
+            adminCtrl.selectedServiceRequestTaskStatus != 'ALL' &&
+            adminCtrl.selectedServiceRequestTaskStatus != 'Select Status');
 
     return ReportFilterButton(
       onTap: () => _openFilterDialog(context),
@@ -502,19 +514,38 @@ class ServiceRequestAppliedFiltersWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<String> activeFilters = [];
 
-    if (adminCtrl.selectedRegionNameForDSR != "All" && adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
+    if (adminCtrl.selectedRegionNameForDSR != "All" &&
+        adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
       activeFilters.add('Region: ${adminCtrl.selectedRegionNameForDSR}');
     }
 
-    if (adminCtrl.routeNumberController.text.isNotEmpty) {
+    if (adminCtrl.routeNumberController.text.isNotEmpty &&
+        adminCtrl.routeNumberController.text != 'Route' &&
+        adminCtrl.routeNumberController.text != 'All') {
       activeFilters.add('Route: ${adminCtrl.routeNumberController.text}');
-    } else if (adminCtrl.selectedRouteNoForReport != 'Route' && adminCtrl.selectedRouteNoForReport.isNotEmpty) {
+    } else if (adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+        adminCtrl.selectedRouteNoForReport != 'Route' &&
+        adminCtrl.selectedRouteNoForReport != 'All') {
       activeFilters.add('Route: ${adminCtrl.selectedRouteNoForReport}');
+    }
+
+
+    if (adminCtrl.selectedStaffForPhoneOrder != null &&
+        adminCtrl.selectedStaffForPhoneOrder!.isNotEmpty &&
+        adminCtrl.selectedStaffForPhoneOrder != 'All') {
+      String staffName = adminCtrl.selectedStaffForPhoneOrder!;
+      try {
+        staffName = adminCtrl.phoneOrderStaffList
+            .firstWhere((s) => s.staffId == adminCtrl.selectedStaffForPhoneOrder)
+            .staffName;
+      } catch (_) {}
+      activeFilters.add('Staff: $staffName');
     }
 
     if (adminCtrl.selectedServiceRequestTaskStatus.isNotEmpty &&
         adminCtrl.selectedServiceRequestTaskStatus != 'All' &&
-        adminCtrl.selectedServiceRequestTaskStatus != 'ALL') {
+        adminCtrl.selectedServiceRequestTaskStatus != 'ALL' &&
+        adminCtrl.selectedServiceRequestTaskStatus != 'Select Status') {
       activeFilters.add('Status: ${adminCtrl.selectedServiceRequestTaskStatus}');
     }
 
@@ -1085,6 +1116,12 @@ class ServiceRequestPaginationBar extends StatelessWidget {
     ).then((int? newValue) {
       if (newValue != null && newValue != provider.serviceRequestTaskPageSize) {
         provider.serviceRequestTaskPageSize = newValue;
+        final currentStatus = (provider.selectedServiceRequestTaskStatus.isNotEmpty &&
+                provider.selectedServiceRequestTaskStatus != 'ALL' &&
+                provider.selectedServiceRequestTaskStatus != 'All' &&
+                provider.selectedServiceRequestTaskStatus != 'Select Status')
+            ? provider.selectedServiceRequestTaskStatus
+            : null;
         provider.fetchInitialServiceRequest(
           toDate: provider.toDate,
           fromDate: provider.fromDate,
@@ -1094,14 +1131,10 @@ class ServiceRequestPaginationBar extends StatelessWidget {
                   provider.selectedRouteNoForReport != 'All'
               ? provider.selectedRouteNoForReport
               : provider.routeNumberController.text,
-          locationQuery: provider.selectedLocationForPhoneOrder,
+          locationQuery: null,
           staffQuery: provider.selectedStaffForPhoneOrder,
           queryText: provider.searchServiceRequestController.text,
-          statusQuery: provider.selectedServiceRequestStatusIndex == 0
-              ? (provider.selectedServiceRequestStatus == "ALL"
-                  ? null
-                  : provider.selectedServiceRequestStatus)
-              : provider.selectedServiceRequestStatus,
+          statusQuery: currentStatus,
         );
       }
     });

@@ -10,7 +10,6 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
-import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
 // 1. RETURN PRODUCT STATUS FILTER BAR
@@ -48,7 +47,9 @@ class ReturnProductStatusFilterBar extends StatelessWidget {
               final selected = provider.selectedReturnProductStatusIndex == i;
               return GestureDetector(
                 onTap: () async {
+                  final targetStatus = i == 0 ? '' : status.toUpperCase();
                   provider.setSelectedReturnProductStatusIndex(i, status);
+                  provider.setReturnProductStatus(targetStatus);
                   provider.fetchInitialReturnProduct(
                     toDate: provider.toDate,
                     fromDate: provider.fromDate,
@@ -58,10 +59,10 @@ class ReturnProductStatusFilterBar extends StatelessWidget {
                             provider.selectedRouteNoForReport != 'All'
                         ? provider.selectedRouteNoForReport
                         : provider.routeNumberController.text,
-                    locationQuery: provider.selectedLocationForPhoneOrder,
+                    locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchReturnProductController.text,
-                    statusQuery: i == 0 ? 'ALL' : status,
+                    statusQuery: i == 0 ? null : status.toUpperCase(),
                   );
                 },
                 child: Padding(
@@ -141,7 +142,8 @@ class ReturnProductStatusDropdownFilter extends StatelessWidget {
             }).toList(),
             onChanged: (value) {
               if (value != null) {
-                provider.setReturnProductStatus(value == 'ALL' ? '' : value);
+                final normValue = (value == 'ALL' || value == 'Select Status') ? '' : value;
+                provider.setReturnProductStatus(normValue);
 
                 provider.fetchInitialReturnProduct(
                   toDate: provider.toDate,
@@ -152,14 +154,10 @@ class ReturnProductStatusDropdownFilter extends StatelessWidget {
                           provider.selectedRouteNoForReport != 'All'
                       ? provider.selectedRouteNoForReport
                       : provider.routeNumberController.text,
-                  locationQuery: provider.selectedLocationForPhoneOrder,
+                  locationQuery: null,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchReturnProductController.text,
-                  statusQuery: provider.selectedReturnProductStatusIndex == 0
-                      ? (provider.selectedReturnProductStatus == 'ALL'
-                          ? null
-                          : provider.selectedReturnProductStatus)
-                      : provider.selectedReturnProductStatus,
+                  statusQuery: normValue.isEmpty ? null : normValue,
                 );
               }
             },
@@ -184,17 +182,15 @@ class ReturnProductFilterButton extends StatelessWidget {
     if (prov.allRegionsList.isEmpty &&
         prov.regionModelList.isEmpty &&
         prov.regionsList.isEmpty) {
-      prov.fetchAllRegions();
+      await prov.fetchAllRegions();
     }
     if (prov.routeDetailsList.isEmpty) {
-      prov.getRouteDetails();
-    }
-    if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      prov.getLocations();
+      await prov.getRouteDetails();
     }
     if (prov.phoneOrderStaffList.isEmpty) {
-      prov.fetchStaffForPhoneOrderFilter(regionId: null);
+      await prov.fetchStaffForPhoneOrderFilter(regionId: null);
     }
+    if (!context.mounted) return;
 
     String? currentStaffName;
     if (prov.selectedStaffForPhoneOrder != null &&
@@ -220,23 +216,27 @@ class ReturnProductFilterButton extends StatelessWidget {
               end: prov.toDate ?? defaultEnd,
             )
           : DateTimeRange(start: defaultStart, end: defaultEnd),
-      region: (prov.selectedRegionForDSR.isNotEmpty &&
-              prov.selectedRegionForDSR != 'All')
-          ? prov.selectedRegionForDSR
-          : null,
+      region: (prov.selectedRegionNameForDSR.isNotEmpty &&
+              prov.selectedRegionNameForDSR != 'All')
+          ? prov.selectedRegionNameForDSR
+          : (prov.selectedRegionForDSR.isNotEmpty &&
+                  prov.selectedRegionForDSR != 'All')
+              ? prov.selectedRegionForDSR
+              : null,
       route: (prov.selectedRouteNoForReport.isNotEmpty &&
               prov.selectedRouteNoForReport != 'Route' &&
               prov.selectedRouteNoForReport != 'All')
           ? prov.selectedRouteNoForReport
-          : null,
-      location: (prov.selectedLocationForPhoneOrder.isNotEmpty &&
-              prov.selectedLocationForPhoneOrder != 'All')
-          ? prov.selectedLocationForPhoneOrder
-          : null,
+          : (prov.routeNumberController.text.isNotEmpty &&
+                  prov.routeNumberController.text != 'Route' &&
+                  prov.routeNumberController.text != 'All'
+              ? prov.routeNumberController.text
+              : null),
       staff: currentStaffName,
       status: (prov.selectedReturnProductStatus.isNotEmpty &&
               prov.selectedReturnProductStatus != 'All' &&
-              prov.selectedReturnProductStatus != 'ALL')
+              prov.selectedReturnProductStatus != 'ALL' &&
+              prov.selectedReturnProductStatus != 'Select Status')
           ? prov.selectedReturnProductStatus
           : null,
     );
@@ -308,11 +308,25 @@ class ReturnProductFilterButton extends StatelessWidget {
                       (e) => e.regionName == region,
                     );
                     regionId = regObj.regionId;
-                  } catch (_) {}
+                  } catch (_) {
+                    try {
+                      final regObj = currentProv.regionsList.firstWhere(
+                        (e) => e.regionName == region,
+                      );
+                      regionId = regObj.regionId;
+                    } catch (_) {
+                      regionId = null;
+                    }
+                  }
                 }
 
-                currentProv.setSelectedRegionForDSR(regionId ?? region ?? 'All');
-                currentProv.setSelectedRegionNameForDSR(region ?? 'All');
+                if (regionId != null && region != null && region != 'All') {
+                  currentProv.setSelectedRegionForDSR(regionId);
+                  currentProv.setSelectedRegionNameForDSR(region);
+                } else {
+                  currentProv.setSelectedRegionForDSR('All');
+                  currentProv.setSelectedRegionNameForDSR('All');
+                }
                 currentProv.fetchStaffForPhoneOrderFilter(
                   regionId: (regionId != null && regionId.isNotEmpty)
                       ? regionId
@@ -328,7 +342,6 @@ class ReturnProductFilterButton extends StatelessWidget {
                 currentProv.setSelectedRouteForCustomerReport('');
                 currentProv.routeNumberController.clear();
                 currentProv.setReturnProductStatus('');
-                currentProv.setSelectedReturnProductStatusIndex(0, 'All');
                 currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
                 currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
               },
@@ -358,7 +371,16 @@ class ReturnProductFilterButton extends StatelessWidget {
             (e) => e.regionName == result.region,
           );
           regionId = regObj.regionId;
-        } catch (_) {}
+        } catch (_) {
+          try {
+            final regObj = prov.regionsList.firstWhere(
+              (e) => e.regionName == result.region,
+            );
+            regionId = regObj.regionId;
+          } catch (_) {
+            regionId = null;
+          }
+        }
       }
 
       if (regionId != null && regionId.isNotEmpty) {
@@ -384,7 +406,7 @@ class ReturnProductFilterButton extends StatelessWidget {
       prov.routeNumberController.clear();
     }
 
-    prov.setSelectedLocationForPhoneOrder(result.location ?? '');
+    prov.setSelectedLocationForPhoneOrder('');
 
     if (result.staff != null &&
         result.staff!.isNotEmpty &&
@@ -402,14 +424,15 @@ class ReturnProductFilterButton extends StatelessWidget {
       prov.setSelectedStaffForPhoneOrder(null);
     }
 
-    if (result.status != null &&
-        result.status!.isNotEmpty &&
-        result.status != 'All' &&
-        result.status != 'ALL') {
-      prov.setReturnProductStatus(result.status!);
-    } else {
-      prov.setReturnProductStatus('');
-    }
+    final chosenStatus = (result.status != null &&
+            result.status!.isNotEmpty &&
+            result.status != 'All' &&
+            result.status != 'ALL' &&
+            result.status != 'Select Status')
+        ? result.status!.toUpperCase()
+        : 'ALL';
+
+    prov.setReturnProductStatus(chosenStatus == 'ALL' ? '' : chosenStatus);
 
     prov.fetchInitialReturnProduct(
       toDate: prov.toDate,
@@ -420,14 +443,10 @@ class ReturnProductFilterButton extends StatelessWidget {
               prov.selectedRouteNoForReport != 'All'
           ? prov.selectedRouteNoForReport
           : prov.routeNumberController.text,
-      locationQuery: prov.selectedLocationForPhoneOrder,
+      locationQuery: null,
       staffQuery: prov.selectedStaffForPhoneOrder,
       queryText: prov.searchReturnProductController.text,
-      statusQuery: prov.selectedReturnProductStatusIndex == 0
-          ? (prov.selectedReturnProductStatus == "ALL"
-              ? null
-              : prov.selectedReturnProductStatus)
-          : prov.selectedReturnProductStatus,
+      statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
     );
   }
 
@@ -435,16 +454,21 @@ class ReturnProductFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
             adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
-        (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-            adminCtrl.selectedLocationForPhoneOrder != 'All') ||
-        adminCtrl.routeNumberController.text.isNotEmpty ||
+        (adminCtrl.routeNumberController.text.isNotEmpty &&
+            adminCtrl.routeNumberController.text != 'Route' &&
+            adminCtrl.routeNumberController.text != 'All') ||
+        (adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+            adminCtrl.selectedRouteNoForReport != 'Route' &&
+            adminCtrl.selectedRouteNoForReport != 'All') ||
         adminCtrl.fromDate != null ||
         adminCtrl.toDate != null ||
-        adminCtrl.selectedStaffForPhoneOrder != null ||
+        (adminCtrl.selectedStaffForPhoneOrder != null &&
+            adminCtrl.selectedStaffForPhoneOrder!.isNotEmpty &&
+            adminCtrl.selectedStaffForPhoneOrder != 'All') ||
         (adminCtrl.selectedReturnProductStatus.isNotEmpty &&
             adminCtrl.selectedReturnProductStatus != 'All' &&
-            adminCtrl.selectedReturnProductStatus != 'ALL');
+            adminCtrl.selectedReturnProductStatus != 'ALL' &&
+            adminCtrl.selectedReturnProductStatus != 'Select Status');
 
     return ReportFilterButton(
       onTap: () => _openFilterDialog(context),
@@ -465,19 +489,38 @@ class ReturnProductAppliedFiltersWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<String> activeFilters = [];
 
-    if (adminCtrl.selectedRegionNameForDSR != "All" && adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
+    if (adminCtrl.selectedRegionNameForDSR != "All" &&
+        adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
       activeFilters.add('Region: ${adminCtrl.selectedRegionNameForDSR}');
     }
 
-    if (adminCtrl.routeNumberController.text.isNotEmpty) {
+    if (adminCtrl.routeNumberController.text.isNotEmpty &&
+        adminCtrl.routeNumberController.text != 'Route' &&
+        adminCtrl.routeNumberController.text != 'All') {
       activeFilters.add('Route: ${adminCtrl.routeNumberController.text}');
-    } else if (adminCtrl.selectedRouteNoForReport != 'Route' && adminCtrl.selectedRouteNoForReport.isNotEmpty) {
+    } else if (adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+        adminCtrl.selectedRouteNoForReport != 'Route' &&
+        adminCtrl.selectedRouteNoForReport != 'All') {
       activeFilters.add('Route: ${adminCtrl.selectedRouteNoForReport}');
+    }
+
+
+    if (adminCtrl.selectedStaffForPhoneOrder != null &&
+        adminCtrl.selectedStaffForPhoneOrder!.isNotEmpty &&
+        adminCtrl.selectedStaffForPhoneOrder != 'All') {
+      String staffName = adminCtrl.selectedStaffForPhoneOrder!;
+      try {
+        staffName = adminCtrl.phoneOrderStaffList
+            .firstWhere((s) => s.staffId == adminCtrl.selectedStaffForPhoneOrder)
+            .staffName;
+      } catch (_) {}
+      activeFilters.add('Staff: $staffName');
     }
 
     if (adminCtrl.selectedReturnProductStatus.isNotEmpty &&
         adminCtrl.selectedReturnProductStatus != 'All' &&
-        adminCtrl.selectedReturnProductStatus != 'ALL') {
+        adminCtrl.selectedReturnProductStatus != 'ALL' &&
+        adminCtrl.selectedReturnProductStatus != 'Select Status') {
       activeFilters.add('Status: ${adminCtrl.selectedReturnProductStatus}');
     }
 
@@ -1103,6 +1146,12 @@ class ReturnProductPaginationBar extends StatelessWidget {
     ).then((int? newValue) {
       if (newValue != null && newValue != provider.returnProductPageSize) {
         provider.returnProductPageSize = newValue;
+        final currentStatus = (provider.selectedReturnProductStatus.isNotEmpty &&
+                provider.selectedReturnProductStatus != 'ALL' &&
+                provider.selectedReturnProductStatus != 'All' &&
+                provider.selectedReturnProductStatus != 'Select Status')
+            ? provider.selectedReturnProductStatus
+            : null;
         provider.fetchInitialReturnProduct(
           toDate: provider.toDate,
           fromDate: provider.fromDate,
@@ -1112,14 +1161,10 @@ class ReturnProductPaginationBar extends StatelessWidget {
                   provider.selectedRouteNoForReport != 'All'
               ? provider.selectedRouteNoForReport
               : provider.routeNumberController.text,
-          locationQuery: provider.selectedLocationForPhoneOrder,
+          locationQuery: null,
           staffQuery: provider.selectedStaffForPhoneOrder,
           queryText: provider.searchReturnProductController.text,
-          statusQuery: provider.selectedReturnProductStatusIndex == 0
-              ? (provider.selectedReturnProductStatus == "ALL"
-                  ? null
-                  : provider.selectedReturnProductStatus)
-              : provider.selectedReturnProductStatus,
+          statusQuery: currentStatus,
         );
       }
     });

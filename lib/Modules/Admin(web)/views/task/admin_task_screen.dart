@@ -59,9 +59,6 @@ class _AdminTaskState extends State<AdminTask> {
       if (adminCtrl.routeDetailsList.isEmpty) {
         adminCtrl.getRouteDetails();
       }
-      if (adminCtrl.allLocationNamesForPhoneOrders.isEmpty) {
-        adminCtrl.getLocations();
-      }
       if (adminCtrl.phoneOrderStaffList.isEmpty) {
         adminCtrl.fetchStaffForPhoneOrderFilter(regionId: null);
       }
@@ -71,7 +68,7 @@ class _AdminTaskState extends State<AdminTask> {
         fromDate: adminCtrl.fromDate,
         regionQuery: adminCtrl.selectedRegionForDSR,
         routeQuery: adminCtrl.routeNumberController.text,
-        locationQuery: adminCtrl.selectedLocationForPhoneOrder,
+        locationQuery: null,
         staffQuery: adminCtrl.selectedStaffForPhoneOrder,
         queryText: adminCtrl.searchPhoneOrderController.text,
       );
@@ -427,7 +424,7 @@ class _AdminTaskState extends State<AdminTask> {
                                     fromDate: adminCtrl.fromDate,
                                     regionQuery: adminCtrl.selectedRegionForDSR,
                                     routeQuery: adminCtrl.routeNumberController.text,
-                                    locationQuery: adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText: adminCtrl.searchPhoneOrderController.text,
                                   );
@@ -458,8 +455,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchTicketController.text,
@@ -496,8 +492,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchLocationShiftedController.text,
@@ -534,8 +529,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchReturnProductController.text,
@@ -572,8 +566,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchServiceRequestController.text,
@@ -610,8 +603,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchNewCustomerController.text,
@@ -648,8 +640,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchNewConnectionController.text,
@@ -686,8 +677,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchExistingCustomerController.text,
@@ -724,8 +714,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchOtherTaskController.text,
@@ -761,8 +750,7 @@ class _AdminTaskState extends State<AdminTask> {
                                   fromDate: adminCtrl.fromDate,
                                   regionQuery: adminCtrl.selectedRegionForDSR,
                                   routeQuery: adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchPhoneOrderController.text,
@@ -785,8 +773,7 @@ class _AdminTaskState extends State<AdminTask> {
                                   fromDate: adminCtrl.fromDate,
                                   regionQuery: adminCtrl.selectedRegionForDSR,
                                   routeQuery: adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchPhoneOrderController.text,
@@ -878,8 +865,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchTicketController.text,
@@ -905,8 +891,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchTicketController.text,
@@ -991,8 +976,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchServiceRequestController.text,
@@ -1018,8 +1002,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchServiceRequestController.text,
@@ -1099,8 +1082,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchNewCustomerController.text,
@@ -1126,8 +1108,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchNewCustomerController.text,
@@ -1206,8 +1187,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchExistingCustomerController.text,
@@ -1233,8 +1213,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchExistingCustomerController.text,
@@ -1314,8 +1293,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchLocationShiftedController.text,
@@ -1341,8 +1319,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchLocationShiftedController.text,
@@ -1421,8 +1398,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchReturnProductController.text,
@@ -1448,8 +1424,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchReturnProductController.text,
@@ -1529,8 +1504,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchNewConnectionController.text,
@@ -1556,8 +1530,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchNewConnectionController.text,
@@ -1636,8 +1609,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchOtherTaskController.text,
@@ -1663,8 +1635,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchOtherTaskController.text,

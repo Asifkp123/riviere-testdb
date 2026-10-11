@@ -57,7 +57,7 @@ class LocationShiftedStatusFilterBar extends StatelessWidget {
                             provider.selectedRouteNoForReport != 'All'
                         ? provider.selectedRouteNoForReport
                         : provider.routeNumberController.text,
-                    locationQuery: provider.selectedLocationForPhoneOrder,
+                    locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchLocationShiftedController.text,
                     statusQuery: i == 0 ? null : status.toUpperCase(),
@@ -161,7 +161,7 @@ class LocationShiftedStatusDropdownFilter extends StatelessWidget {
                           provider.selectedRouteNoForReport != 'All'
                       ? provider.selectedRouteNoForReport
                       : provider.routeNumberController.text,
-                  locationQuery: provider.selectedLocationForPhoneOrder,
+                  locationQuery: null,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchLocationShiftedController.text,
                   statusQuery: normValue.isEmpty ? null : normValue,
@@ -193,9 +193,6 @@ class LocationShiftedFilterButton extends StatelessWidget {
     }
     if (prov.routeDetailsList.isEmpty) {
       await prov.getRouteDetails();
-    }
-    if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      await prov.getLocations();
     }
     if (prov.phoneOrderStaffList.isEmpty) {
       await prov.fetchStaffForPhoneOrderFilter(regionId: null);
@@ -242,11 +239,6 @@ class LocationShiftedFilterButton extends StatelessWidget {
                   prov.routeNumberController.text != 'All'
               ? prov.routeNumberController.text
               : null),
-      location: (prov.selectedLocationForPhoneOrder.isNotEmpty &&
-              prov.selectedLocationForPhoneOrder != 'Select Location' &&
-              prov.selectedLocationForPhoneOrder != 'All')
-          ? prov.selectedLocationForPhoneOrder
-          : null,
       staff: currentStaffName,
       status: (prov.selectedLocationShiftedStatus.isNotEmpty &&
               prov.selectedLocationShiftedStatus != 'All' &&
@@ -276,7 +268,7 @@ class LocationShiftedFilterButton extends StatelessWidget {
               initialFilter: initialFilter,
               showDate: true,
               showRegion: true,
-              showLocation: true,
+              showLocation: false,
               showRoute: true,
               showStaff: false,
               showStaffType: false,
@@ -422,14 +414,7 @@ class LocationShiftedFilterButton extends StatelessWidget {
       prov.routeNumberController.clear();
     }
 
-    prov.setSelectedLocationForPhoneOrder(
-      (result.location != null &&
-              result.location!.isNotEmpty &&
-              result.location != 'All' &&
-              result.location != 'Select Location')
-          ? result.location!
-          : '',
-    );
+    prov.setSelectedLocationForPhoneOrder('');
 
     if (result.staff != null &&
         result.staff!.isNotEmpty &&
@@ -475,7 +460,7 @@ class LocationShiftedFilterButton extends StatelessWidget {
               prov.selectedRouteNoForReport != 'All'
           ? prov.selectedRouteNoForReport
           : prov.routeNumberController.text,
-      locationQuery: prov.selectedLocationForPhoneOrder,
+      locationQuery: null,
       staffQuery: prov.selectedStaffForPhoneOrder,
       queryText: prov.searchLocationShiftedController.text,
       statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
@@ -486,9 +471,6 @@ class LocationShiftedFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
             adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
-        (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-            adminCtrl.selectedLocationForPhoneOrder != 'All') ||
         (adminCtrl.routeNumberController.text.isNotEmpty &&
             adminCtrl.routeNumberController.text != 'Route' &&
             adminCtrl.routeNumberController.text != 'All') ||
@@ -539,11 +521,6 @@ class LocationShiftedAppliedFiltersWidget extends StatelessWidget {
       activeFilters.add('Route: ${adminCtrl.selectedRouteNoForReport}');
     }
 
-    if (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-        adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-        adminCtrl.selectedLocationForPhoneOrder != 'All') {
-      activeFilters.add('Location: ${adminCtrl.selectedLocationForPhoneOrder}');
-    }
 
     if (adminCtrl.selectedStaffForPhoneOrder != null &&
         adminCtrl.selectedStaffForPhoneOrder!.isNotEmpty &&
@@ -1185,7 +1162,7 @@ class LocationShiftedPaginationBar extends StatelessWidget {
                   provider.selectedRouteNoForReport != 'All'
               ? provider.selectedRouteNoForReport
               : provider.routeNumberController.text,
-          locationQuery: provider.selectedLocationForPhoneOrder,
+          locationQuery: null,
           staffQuery: provider.selectedStaffForPhoneOrder,
           queryText: provider.searchLocationShiftedController.text,
           statusQuery: currentStatus,

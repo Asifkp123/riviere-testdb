@@ -60,7 +60,7 @@ class TicketStatusFilterBar extends StatelessWidget {
                             provider.selectedRouteNoForReport != 'All'
                         ? provider.selectedRouteNoForReport
                         : provider.routeNumberController.text,
-                    locationQuery: provider.selectedLocationForPhoneOrder,
+                    locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchTicketController.text,
                     statusQuery: i == 0 ? null : status.toUpperCase(),
@@ -156,7 +156,7 @@ class TicketStatusDropdownFilter extends StatelessWidget {
                           provider.selectedRouteNoForReport != 'All'
                       ? provider.selectedRouteNoForReport
                       : provider.routeNumberController.text,
-                  locationQuery: provider.selectedLocationForPhoneOrder,
+                  locationQuery: null,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchTicketController.text,
                   statusQuery: currentStatus,
@@ -189,9 +189,6 @@ class RaiseTicketFilterButton extends StatelessWidget {
     if (prov.routeDetailsList.isEmpty) {
       await prov.getRouteDetails();
     }
-    if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      await prov.getLocations();
-    }
     if (prov.phoneOrderStaffList.isEmpty) {
       await prov.fetchStaffForPhoneOrderFilter(regionId: null);
     }
@@ -221,11 +218,6 @@ class RaiseTicketFilterButton extends StatelessWidget {
       region: (prov.selectedRegionNameForDSR != "All" &&
               prov.selectedRegionNameForDSR.isNotEmpty)
           ? prov.selectedRegionNameForDSR
-          : null,
-      location: (prov.selectedLocationForPhoneOrder.isNotEmpty &&
-              prov.selectedLocationForPhoneOrder != 'Select Location' &&
-              prov.selectedLocationForPhoneOrder != 'All')
-          ? prov.selectedLocationForPhoneOrder
           : null,
       route: (prov.selectedRouteNoForReport.isNotEmpty &&
               prov.selectedRouteNoForReport != 'Route' &&
@@ -391,12 +383,7 @@ class RaiseTicketFilterButton extends StatelessWidget {
         prov.setSelectedRegionNameForDSR('All');
       }
 
-      prov.setSelectedLocationForPhoneOrder(
-          (result.location != null &&
-                  result.location != 'All' &&
-                  result.location != 'Select Location')
-              ? result.location!
-              : '');
+      prov.setSelectedLocationForPhoneOrder('');
 
       if (result.route != null &&
           result.route!.isNotEmpty &&
@@ -447,7 +434,7 @@ class RaiseTicketFilterButton extends StatelessWidget {
                 prov.selectedRouteNoForReport != 'All'
             ? prov.selectedRouteNoForReport
             : prov.routeNumberController.text,
-        locationQuery: prov.selectedLocationForPhoneOrder,
+        locationQuery: null,
         staffQuery: prov.selectedStaffForPhoneOrder,
         queryText: prov.searchTicketController.text,
         statusQuery: prov.selectedTicketStatus == "ALL" ? null : prov.selectedTicketStatus,
@@ -459,9 +446,6 @@ class RaiseTicketFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
             adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
-        (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-            adminCtrl.selectedLocationForPhoneOrder != 'All') ||
         (adminCtrl.selectedTicketStatus.isNotEmpty &&
             adminCtrl.selectedTicketStatus != 'ALL' &&
             adminCtrl.selectedTicketStatus != 'All') ||
@@ -498,11 +482,6 @@ class TicketAppliedFiltersWidget extends StatelessWidget {
       activeFilters.add('Region: ${adminCtrl.selectedRegionNameForDSR}');
     }
 
-    if (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-        adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-        adminCtrl.selectedLocationForPhoneOrder != 'All') {
-      activeFilters.add('Location: ${adminCtrl.selectedLocationForPhoneOrder}');
-    }
 
     if (adminCtrl.routeNumberController.text.isNotEmpty &&
         adminCtrl.routeNumberController.text != 'Route' &&
@@ -1154,7 +1133,7 @@ class TicketPaginationBar extends StatelessWidget {
                   provider.selectedRouteNoForReport != 'All'
               ? provider.selectedRouteNoForReport
               : provider.routeNumberController.text,
-          locationQuery: provider.selectedLocationForPhoneOrder,
+          locationQuery: null,
           staffQuery: provider.selectedStaffForPhoneOrder,
           queryText: provider.searchTicketController.text,
           statusQuery: provider.selectedTicketStatus == "ALL" || provider.selectedTicketStatus.isEmpty
