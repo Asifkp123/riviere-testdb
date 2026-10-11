@@ -901,8 +901,13 @@ class LocationShiftedCardItem extends StatelessWidget {
             color: const Color(0xFFEBF6FD),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Center(
-            child: Icon(
+          padding: const EdgeInsets.all(9),
+          child: Image.asset(
+            'assets/web/icons/locationShiftedBlbColor.jpg',
+            width: 24,
+            height: 24,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const Icon(
               Icons.swap_horiz_rounded,
               size: 24,
               color: Color(0xFF008ED0),
@@ -936,10 +941,16 @@ class LocationShiftedCardItem extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 16),
-                  const Icon(
-                    Icons.swap_horiz_rounded,
-                    size: 16,
-                    color: Color(0xFFE53935),
+                  Image.asset(
+                    'assets/web/icons/locationShiftedBlbColor.jpg',
+                    width: 16,
+                    height: 16,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.swap_horiz_rounded,
+                      size: 16,
+                      color: Color(0xFFE53935),
+                    ),
                   ),
                   const SizedBox(width: 16),
                   const Icon(

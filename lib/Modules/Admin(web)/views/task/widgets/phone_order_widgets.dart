@@ -961,6 +961,34 @@ class OrderCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEBF6FD),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              'assets/web/icons/phoneoRDERbLACKcOLOR.png',
+                              width: 14,
+                              height: 14,
+                              fit: BoxFit.contain,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              'Phone Order',
+                              style: GoogleFonts.poppins(
+                                fontSize: 11,
+                                fontWeight: wt600,
+                                color: const Color(0xFF008ED0),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       customerCategoryBadge(order.customerCategory),
                       const SizedBox(width: 8),
                       _creatorSourceBadge(order.creatorSource),

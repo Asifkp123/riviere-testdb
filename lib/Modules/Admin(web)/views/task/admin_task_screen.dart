@@ -102,7 +102,7 @@ class _AdminTaskState extends State<AdminTask> {
 
   Widget _taskTabButton({
     required String title,
-    required IconData icon,
+    required String imageAsset,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
@@ -128,10 +128,18 @@ class _AdminTaskState extends State<AdminTask> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 13,
+            Image.asset(
+              imageAsset,
+              width: 14,
+              height: 14,
               color: isSelected ? Colors.white : grey5454,
+              colorBlendMode: BlendMode.srcIn,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) => Icon(
+                Icons.task_alt,
+                size: 13,
+                color: isSelected ? Colors.white : grey5454,
+              ),
             ),
             const SizedBox(width: 5),
             Text(
@@ -409,7 +417,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 0: Phone Order
                             _taskTabButton(
                               title: 'Phone Order',
-                              icon: Icons.phone_callback_outlined,
+                              imageAsset: 'assets/web/icons/phoneoRDERbLACKcOLOR.png',
                               isSelected: _selectedTaskTabIndex == 0,
                               onTap: () {
                                 setState(() {
@@ -436,7 +444,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 1: Ticket Raised
                             _taskTabButton(
                               title: 'Ticket Raised',
-                              icon: Icons.confirmation_number_outlined,
+                              imageAsset: 'assets/web/icons/ticketRaisedWhite.png',
                               isSelected: _selectedTaskTabIndex == 1,
                               onTap: () {
                                 setState(() {
@@ -473,7 +481,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 2: Shift Location
                             _taskTabButton(
                               title: 'Shift Location',
-                              icon: Icons.swap_horiz_outlined,
+                              imageAsset: 'assets/web/icons/locationShiftedBlbColor.jpg',
                               isSelected: _selectedTaskTabIndex == 2,
                               onTap: () {
                                 setState(() {
@@ -510,7 +518,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 3: Return Product
                             _taskTabButton(
                               title: 'Return Product',
-                              icon: Icons.assignment_return_outlined,
+                              imageAsset: 'assets/web/icons/return_product_white.png',
                               isSelected: _selectedTaskTabIndex == 3,
                               onTap: () {
                                 setState(() {
@@ -547,7 +555,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 4: Service Request
                             _taskTabButton(
                               title: 'Service Request',
-                              icon: Icons.build_outlined,
+                              imageAsset: 'assets/web/icons/serviceBlKcOLORIcons.jpg',
                               isSelected: _selectedTaskTabIndex == 4,
                               onTap: () {
                                 setState(() {
@@ -584,7 +592,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 5: New Customer
                             _taskTabButton(
                               title: 'New Customer',
-                              icon: Icons.person_add_alt_1_outlined,
+                              imageAsset: 'assets/web/icons/newCusBlkColor.jpg',
                               isSelected: _selectedTaskTabIndex == 5,
                               onTap: () {
                                 setState(() {
@@ -621,7 +629,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 6: New Connection
                             _taskTabButton(
                               title: 'New Connection',
-                              icon: Icons.cable_outlined,
+                              imageAsset: 'assets/icons/newCustomerBlkColor.png',
                               isSelected: _selectedTaskTabIndex == 6,
                               onTap: () {
                                 setState(() {
@@ -658,7 +666,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 7: Existing Customer
                             _taskTabButton(
                               title: 'Existing Customer',
-                              icon: Icons.person_outline,
+                              imageAsset: 'assets/web/icons/personBlkColor.jpg',
                               isSelected: _selectedTaskTabIndex == 7,
                               onTap: () {
                                 setState(() {
@@ -695,7 +703,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 8: Other
                             _taskTabButton(
                               title: 'Other',
-                              icon: Icons.more_horiz_outlined,
+                              imageAsset: 'assets/web/icons/otherIconBlkColor.png',
                               isSelected: _selectedTaskTabIndex == 8,
                               onTap: () {
                                 setState(() {
@@ -1038,27 +1046,24 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.filterAdminServiceRequestList,
                                       onViewDetails: (_) {},
                                     )
-                                  : SingleChildScrollView(
-                                      child: Column(
-                                        children: [
-                                          ServiceRequestCardListView(
-                                            serviceRequests:
-                                                adminCtrl.filterAdminServiceRequestList,
-                                            onViewDetails: (serviceRequest) {
-                                              setState(() {
-                                                _selectedServiceRequest = serviceRequest;
-                                              });
-                                            },
-                                          ),
-                                          if (adminCtrl.filterAdminServiceRequestList.isNotEmpty)
-                                            ServiceRequestPaginationBar(
-                                              adminCtrl: adminCtrl,
-                                              width: width,
-                                            ),
-                                        ],
-                                      ),
-                                    ),
+                              : SingleChildScrollView(
+                                  child: ServiceRequestCardListView(
+                                    serviceRequests:
+                                        adminCtrl.filterAdminServiceRequestList,
+                                    onViewDetails: (serviceRequest) {
+                                      setState(() {
+                                        _selectedServiceRequest = serviceRequest;
+                                      });
+                                    },
+                                  ),
+                                ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminServiceRequestList.isNotEmpty)
+                          ServiceRequestPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
 
                       // =======================================================
@@ -1144,26 +1149,23 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.filterAdminNewCustomersList,
                                       onViewDetails: (_) {},
                                     )
-                                  : SingleChildScrollView(
-                                      child: Column(
-                                        children: [
-                                          NewCustomerCardListView(
-                                            customers: adminCtrl.filterAdminNewCustomersList,
-                                            onViewDetails: (customer) {
-                                              setState(() {
-                                                _selectedNewCustomer = customer;
-                                              });
-                                            },
-                                          ),
-                                          if (adminCtrl.filterAdminNewCustomersList.isNotEmpty)
-                                            NewCustomerPaginationBar(
-                                              adminCtrl: adminCtrl,
-                                              width: width,
-                                            ),
-                                        ],
-                                      ),
-                                    ),
+                              : SingleChildScrollView(
+                                  child: NewCustomerCardListView(
+                                    customers: adminCtrl.filterAdminNewCustomersList,
+                                    onViewDetails: (customer) {
+                                      setState(() {
+                                        _selectedNewCustomer = customer;
+                                      });
+                                    },
+                                  ),
+                                ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminNewCustomersList.isNotEmpty)
+                          NewCustomerPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
 
                       // =======================================================
@@ -1249,26 +1251,23 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.filterAdminExistingCustomersList,
                                       onViewDetails: (_) {},
                                     )
-                                  : SingleChildScrollView(
-                                      child: Column(
-                                        children: [
-                                          ExistingCustomerCardListView(
-                                            customers: adminCtrl.filterAdminExistingCustomersList,
-                                            onViewDetails: (customer) {
-                                              setState(() {
-                                                _selectedExistingCustomer = customer;
-                                              });
-                                            },
-                                          ),
-                                          if (adminCtrl.filterAdminExistingCustomersList.isNotEmpty)
-                                            ExistingCustomerPaginationBar(
-                                              adminCtrl: adminCtrl,
-                                              width: width,
-                                            ),
-                                        ],
-                                      ),
-                                    ),
+                              : SingleChildScrollView(
+                                  child: ExistingCustomerCardListView(
+                                    customers: adminCtrl.filterAdminExistingCustomersList,
+                                    onViewDetails: (customer) {
+                                      setState(() {
+                                        _selectedExistingCustomer = customer;
+                                      });
+                                    },
+                                  ),
+                                ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminExistingCustomersList.isNotEmpty)
+                          ExistingCustomerPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
 
                       // =======================================================
@@ -1355,26 +1354,23 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.filterAdminLocationShiftedList,
                                       onViewDetails: (_) {},
                                     )
-                                  : SingleChildScrollView(
-                                      child: Column(
-                                        children: [
-                                          LocationShiftedCardListView(
-                                            shiftedTasks: adminCtrl.filterAdminLocationShiftedList,
-                                            onViewDetails: (activity) {
-                                              setState(() {
-                                                _selectedLocationShifted = activity;
-                                              });
-                                            },
-                                          ),
-                                          if (adminCtrl.filterAdminLocationShiftedList.isNotEmpty)
-                                            LocationShiftedPaginationBar(
-                                              adminCtrl: adminCtrl,
-                                              width: width,
-                                            ),
-                                        ],
-                                      ),
-                                    ),
+                              : SingleChildScrollView(
+                                  child: LocationShiftedCardListView(
+                                    shiftedTasks: adminCtrl.filterAdminLocationShiftedList,
+                                    onViewDetails: (activity) {
+                                      setState(() {
+                                        _selectedLocationShifted = activity;
+                                      });
+                                    },
+                                  ),
+                                ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminLocationShiftedList.isNotEmpty)
+                          LocationShiftedPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
 
                       // =======================================================
@@ -1461,26 +1457,23 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.filterAdminReturnProductList,
                                       onViewDetails: (_) {},
                                     )
-                                  : SingleChildScrollView(
-                                      child: Column(
-                                        children: [
-                                          ReturnProductCardListView(
-                                            returnTasks: adminCtrl.filterAdminReturnProductList,
-                                            onViewDetails: (activity) {
-                                              setState(() {
-                                                _selectedReturnProduct = activity;
-                                              });
-                                            },
-                                          ),
-                                          if (adminCtrl.filterAdminReturnProductList.isNotEmpty)
-                                            ReturnProductPaginationBar(
-                                              adminCtrl: adminCtrl,
-                                              width: width,
-                                            ),
-                                        ],
-                                      ),
-                                    ),
+                              : SingleChildScrollView(
+                                  child: ReturnProductCardListView(
+                                    returnTasks: adminCtrl.filterAdminReturnProductList,
+                                    onViewDetails: (activity) {
+                                      setState(() {
+                                        _selectedReturnProduct = activity;
+                                      });
+                                    },
+                                  ),
+                                ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminReturnProductList.isNotEmpty)
+                          ReturnProductPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
 
                       // =======================================================
@@ -1566,26 +1559,23 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.filterAdminNewConnectionList,
                                       onViewDetails: (_) {},
                                     )
-                                  : SingleChildScrollView(
-                                      child: Column(
-                                        children: [
-                                          NewConnectionCardListView(
-                                            connectionTasks: adminCtrl.filterAdminNewConnectionList,
-                                            onViewDetails: (activity) {
-                                              setState(() {
-                                                _selectedNewConnection = activity;
-                                              });
-                                            },
-                                          ),
-                                          if (adminCtrl.filterAdminNewConnectionList.isNotEmpty)
-                                            NewConnectionPaginationBar(
-                                              adminCtrl: adminCtrl,
-                                              width: width,
-                                            ),
-                                        ],
-                                      ),
-                                    ),
+                              : SingleChildScrollView(
+                                  child: NewConnectionCardListView(
+                                    connectionTasks: adminCtrl.filterAdminNewConnectionList,
+                                    onViewDetails: (activity) {
+                                      setState(() {
+                                        _selectedNewConnection = activity;
+                                      });
+                                    },
+                                  ),
+                                ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminNewConnectionList.isNotEmpty)
+                          NewConnectionPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
 
                       // =======================================================
@@ -1671,26 +1661,23 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.filterAdminOtherTaskList,
                                       onViewDetails: (_) {},
                                     )
-                                  : SingleChildScrollView(
-                                      child: Column(
-                                        children: [
-                                          OtherTaskCardListView(
-                                            otherTasks: adminCtrl.filterAdminOtherTaskList,
-                                            onViewDetails: (activity) {
-                                              setState(() {
-                                                _selectedOtherTask = activity;
-                                              });
-                                            },
-                                          ),
-                                          if (adminCtrl.filterAdminOtherTaskList.isNotEmpty)
-                                            OtherTaskPaginationBar(
-                                              adminCtrl: adminCtrl,
-                                              width: width,
-                                            ),
-                                        ],
-                                      ),
-                                    ),
+                              : SingleChildScrollView(
+                                  child: OtherTaskCardListView(
+                                    otherTasks: adminCtrl.filterAdminOtherTaskList,
+                                    onViewDetails: (activity) {
+                                      setState(() {
+                                        _selectedOtherTask = activity;
+                                      });
+                                    },
+                                  ),
+                                ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminOtherTaskList.isNotEmpty)
+                          OtherTaskPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
                     ],
                   ),

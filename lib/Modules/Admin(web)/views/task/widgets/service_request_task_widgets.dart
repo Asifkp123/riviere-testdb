@@ -887,9 +887,14 @@ class ServiceRequestCardItem extends StatelessWidget {
             color: const Color(0xFFF3F4F6),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Center(
-            child: Icon(
-              Icons.more_horiz,
+          padding: const EdgeInsets.all(9),
+          child: Image.asset(
+            'assets/web/icons/serviceBlKcOLORIcons.jpg',
+            width: 24,
+            height: 24,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const Icon(
+              Icons.build_outlined,
               size: 24,
               color: Color(0xFF4B5563),
             ),
@@ -927,10 +932,16 @@ class ServiceRequestCardItem extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Icon(
-                    Icons.more_horiz,
-                    size: 16,
-                    color: Color(0xFFE53935),
+                  Image.asset(
+                    'assets/web/icons/serviceBlKcOLORIcons.jpg',
+                    width: 16,
+                    height: 16,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.build_outlined,
+                      size: 16,
+                      color: Color(0xFFE53935),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Icon(

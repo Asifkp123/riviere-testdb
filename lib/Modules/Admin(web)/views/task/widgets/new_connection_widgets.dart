@@ -865,6 +865,29 @@ class NewConnectionCardItem extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Leading Icon Container
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF3E8FF),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          padding: const EdgeInsets.all(9),
+          child: Image.asset(
+            'assets/icons/newCustomerBlkColor.png',
+            width: 24,
+            height: 24,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const Icon(
+              Icons.cable_outlined,
+              size: 22,
+              color: Color(0xFF7E22CE),
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+
         // Left Column: Serial, Customer Info & Metadata
         Expanded(
           child: Column(
@@ -907,10 +930,16 @@ class NewConnectionCardItem extends StatelessWidget {
                         color: const Color(0xFFF3E8FF),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Icon(
-                        Icons.cable_outlined,
-                        size: 14,
-                        color: Color(0xFF7E22CE),
+                      child: Image.asset(
+                        'assets/icons/newCustomerBlkColor.png',
+                        width: 14,
+                        height: 14,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.cable_outlined,
+                          size: 14,
+                          color: Color(0xFF7E22CE),
+                        ),
                       ),
                     ),
                   ),

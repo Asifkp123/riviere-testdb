@@ -731,6 +731,41 @@ class TicketCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xffFFF3E0),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              'assets/web/icons/ticketRaiseBlackColor.png',
+                              width: 14,
+                              height: 14,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Image.asset(
+                                'assets/web/icons/ticketRaisedWhite.png',
+                                width: 14,
+                                height: 14,
+                                color: const Color(0xffE65100),
+                                colorBlendMode: BlendMode.srcIn,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              'Ticket Raised',
+                              style: GoogleFonts.poppins(
+                                fontSize: 11,
+                                fontWeight: wt600,
+                                color: const Color(0xffE65100),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       customerCategoryBadge(ticket.customerCategory),
                       const SizedBox(width: 8),
                       _creatorSourceBadge(ticket.creatorSource),

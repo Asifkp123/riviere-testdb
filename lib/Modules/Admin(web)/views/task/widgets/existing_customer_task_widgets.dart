@@ -840,11 +840,17 @@ class ExistingCustomerCardItem extends StatelessWidget {
             color: const Color(0xFFE8F1FA),
             borderRadius: BorderRadius.circular(8),
           ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.person_add_alt_1_outlined,
-            color: Color(0xFF2C3F9D),
-            size: 22,
+          padding: const EdgeInsets.all(9),
+          child: Image.asset(
+            'assets/web/icons/personBlkColor.jpg',
+            width: 24,
+            height: 24,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const Icon(
+              Icons.person,
+              size: 22,
+              color: Color(0xFF2C3F9D),
+            ),
           ),
         ),
         const SizedBox(width: 14),
@@ -881,10 +887,16 @@ class ExistingCustomerCardItem extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(
-                    Icons.person,
-                    size: 14,
-                    color: Color(0xFFE53935),
+                  Image.asset(
+                    'assets/web/icons/personBlkColor.jpg',
+                    width: 14,
+                    height: 14,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.person,
+                      size: 14,
+                      color: Color(0xFFE53935),
+                    ),
                   ),
                   const SizedBox(width: 6),
                   const Icon(
