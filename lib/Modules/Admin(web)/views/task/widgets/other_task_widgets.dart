@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -11,13 +11,13 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_s
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
 
 // =============================================================================
-// 1. LOCATION SHIFTED STATUS FILTER BAR
+// 1. OTHER TASK STATUS FILTER BAR
 // =============================================================================
-class LocationShiftedStatusFilterBar extends StatelessWidget {
+class OtherTaskStatusFilterBar extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const LocationShiftedStatusFilterBar({
+  const OtherTaskStatusFilterBar({
     required this.adminCtrl,
     required this.width,
     super.key,
@@ -27,6 +27,8 @@ class LocationShiftedStatusFilterBar extends StatelessWidget {
     "All",
     "Pending",
     "Completed",
+    "Cancelled",
+    "Rescheduled",
   ];
 
   @override
@@ -41,11 +43,11 @@ class LocationShiftedStatusFilterBar extends StatelessWidget {
             shrinkWrap: true,
             itemBuilder: (_, i) {
               final status = _statuses[i];
-              final selected = provider.selectedLocationShiftedStatusIndex == i;
+              final selected = provider.selectedOtherTaskStatusIndex == i;
               return GestureDetector(
                 onTap: () async {
-                  provider.setSelectedLocationShiftedStatusIndex(i, status);
-                  provider.fetchInitialLocationShifted(
+                  provider.setSelectedOtherTaskStatusIndex(i, status);
+                  provider.fetchInitialOtherTask(
                     toDate: provider.toDate,
                     fromDate: provider.fromDate,
                     regionQuery: provider.selectedRegionForDSR,
@@ -56,8 +58,12 @@ class LocationShiftedStatusFilterBar extends StatelessWidget {
                         : provider.routeNumberController.text,
                     locationQuery: provider.selectedLocationForPhoneOrder,
                     staffQuery: provider.selectedStaffForPhoneOrder,
-                    queryText: provider.searchLocationShiftedController.text,
-                    statusQuery: i == 0 ? 'ALL' : status,
+                    queryText: provider.searchOtherTaskController.text,
+                    statusQuery: i == 0
+                        ? (provider.selectedOtherTaskStatus == "ALL"
+                            ? null
+                            : provider.selectedOtherTaskStatus)
+                        : status,
                   );
                 },
                 child: Padding(
@@ -91,13 +97,13 @@ class LocationShiftedStatusFilterBar extends StatelessWidget {
 }
 
 // =============================================================================
-// 2. LOCATION SHIFTED STATUS DROPDOWN FILTER
+// 2. OTHER TASK STATUS DROPDOWN FILTER
 // =============================================================================
-class LocationShiftedStatusDropdownFilter extends StatelessWidget {
+class OtherTaskStatusDropdownFilter extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const LocationShiftedStatusDropdownFilter({
+  const OtherTaskStatusDropdownFilter({
     required this.adminCtrl,
     required this.width,
     super.key,
@@ -107,6 +113,8 @@ class LocationShiftedStatusDropdownFilter extends StatelessWidget {
     'ALL',
     'PENDING',
     'COMPLETED',
+    'CANCELLED',
+    'RESCHEDULED',
   ];
 
   @override
@@ -122,9 +130,9 @@ class LocationShiftedStatusDropdownFilter extends StatelessWidget {
             color: whiteFFFF,
           ),
           child: DropdownButton<String>(
-            value: provider.selectedLocationShiftedStatus.isEmpty
+            value: provider.selectedOtherTaskStatus.isEmpty
                 ? 'ALL'
-                : provider.selectedLocationShiftedStatus,
+                : provider.selectedOtherTaskStatus,
             underline: const SizedBox(),
             hint: const Text('Select Status'),
             items: _statusOptions.map((status) {
@@ -135,9 +143,9 @@ class LocationShiftedStatusDropdownFilter extends StatelessWidget {
             }).toList(),
             onChanged: (value) {
               if (value != null) {
-                provider.setLocationShiftedStatus(value == 'ALL' ? '' : value);
+                provider.setOtherTaskStatus(value == 'ALL' ? 'ALL' : value);
 
-                provider.fetchInitialLocationShifted(
+                provider.fetchInitialOtherTask(
                   toDate: provider.toDate,
                   fromDate: provider.fromDate,
                   regionQuery: provider.selectedRegionForDSR,
@@ -148,12 +156,12 @@ class LocationShiftedStatusDropdownFilter extends StatelessWidget {
                       : provider.routeNumberController.text,
                   locationQuery: provider.selectedLocationForPhoneOrder,
                   staffQuery: provider.selectedStaffForPhoneOrder,
-                  queryText: provider.searchLocationShiftedController.text,
-                  statusQuery: provider.selectedLocationShiftedStatusIndex == 0
-                      ? (provider.selectedLocationShiftedStatus == 'ALL'
+                  queryText: provider.searchOtherTaskController.text,
+                  statusQuery: provider.selectedOtherTaskStatusIndex == 0
+                      ? (provider.selectedOtherTaskStatus == 'ALL'
                           ? null
-                          : provider.selectedLocationShiftedStatus)
-                      : provider.selectedLocationShiftedStatus,
+                          : provider.selectedOtherTaskStatus)
+                      : provider.selectedOtherTaskStatus,
                 );
               }
             },
@@ -165,12 +173,12 @@ class LocationShiftedStatusDropdownFilter extends StatelessWidget {
 }
 
 // =============================================================================
-// 3. LOCATION SHIFTED FILTER BUTTON (Uses AdminFilterWidget)
+// 3. OTHER TASK FILTER BUTTON (Uses AdminFilterWidget)
 // =============================================================================
-class LocationShiftedFilterButton extends StatelessWidget {
+class OtherTaskFilterButton extends StatelessWidget {
   final AdminProvider adminCtrl;
 
-  const LocationShiftedFilterButton({required this.adminCtrl, super.key});
+  const OtherTaskFilterButton({required this.adminCtrl, super.key});
 
   Future<void> _openFilterDialog(BuildContext context) async {
     final prov = adminCtrl;
@@ -228,10 +236,10 @@ class LocationShiftedFilterButton extends StatelessWidget {
           ? prov.selectedLocationForPhoneOrder
           : null,
       staff: currentStaffName,
-      status: (prov.selectedLocationShiftedStatus.isNotEmpty &&
-              prov.selectedLocationShiftedStatus != 'All' &&
-              prov.selectedLocationShiftedStatus != 'ALL')
-          ? prov.selectedLocationShiftedStatus
+      status: (prov.selectedOtherTaskStatus.isNotEmpty &&
+              prov.selectedOtherTaskStatus != 'All' &&
+              prov.selectedOtherTaskStatus != 'ALL')
+          ? prov.selectedOtherTaskStatus
           : null,
     );
 
@@ -255,16 +263,16 @@ class LocationShiftedFilterButton extends StatelessWidget {
               initialFilter: initialFilter,
               showDate: true,
               showRegion: true,
-              showLocation: true,
+              showLocation: false,
               showRoute: true,
-              showStaff: true,
+              showStaff: false,
               showStaffType: false,
               showBuildingDetails: false,
               showCustomerType: false,
               showStatus: true,
               showProduct: false,
               showResetButton: true,
-              statusList: const ['PENDING', 'COMPLETED'],
+              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -398,12 +406,12 @@ class LocationShiftedFilterButton extends StatelessWidget {
         result.status!.isNotEmpty &&
         result.status != 'All' &&
         result.status != 'ALL') {
-      prov.setLocationShiftedStatus(result.status!);
+      prov.setOtherTaskStatus(result.status!);
     } else {
-      prov.setLocationShiftedStatus('');
+      prov.setOtherTaskStatus('');
     }
 
-    prov.fetchInitialLocationShifted(
+    prov.fetchInitialOtherTask(
       toDate: prov.toDate,
       fromDate: prov.fromDate,
       regionQuery: prov.selectedRegionForDSR,
@@ -414,37 +422,127 @@ class LocationShiftedFilterButton extends StatelessWidget {
           : prov.routeNumberController.text,
       locationQuery: prov.selectedLocationForPhoneOrder,
       staffQuery: prov.selectedStaffForPhoneOrder,
-      queryText: prov.searchLocationShiftedController.text,
-      statusQuery: prov.selectedLocationShiftedStatusIndex == 0
-          ? (prov.selectedLocationShiftedStatus == "ALL"
+      queryText: prov.searchOtherTaskController.text,
+      statusQuery: prov.selectedOtherTaskStatusIndex == 0
+          ? (prov.selectedOtherTaskStatus == "ALL"
               ? null
-              : prov.selectedLocationShiftedStatus)
-          : prov.selectedLocationShiftedStatus,
+              : prov.selectedOtherTaskStatus)
+          : prov.selectedOtherTaskStatus,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ReportFilterButton(onTap: () => _openFilterDialog(context));
+    final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
+            adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
+        (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
+            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
+            adminCtrl.selectedLocationForPhoneOrder != 'All') ||
+        adminCtrl.routeNumberController.text.isNotEmpty ||
+        adminCtrl.fromDate != null ||
+        adminCtrl.toDate != null ||
+        adminCtrl.selectedStaffForPhoneOrder != null ||
+        (adminCtrl.selectedOtherTaskStatus.isNotEmpty &&
+            adminCtrl.selectedOtherTaskStatus != 'All' &&
+            adminCtrl.selectedOtherTaskStatus != 'ALL');
+
+    return ReportFilterButton(
+      onTap: () => _openFilterDialog(context),
+      hasActiveFilters: hasActiveFilters,
+    );
   }
 }
 
 // =============================================================================
-// 4. LOCATION SHIFTED CARD LIST VIEW
+// APPLIED FILTERS CHIPS FOR OTHER TASK
 // =============================================================================
-class LocationShiftedCardListView extends StatelessWidget {
-  final List<ActivityModel> shiftedTasks;
+class OtherTaskAppliedFiltersWidget extends StatelessWidget {
+  final AdminProvider adminCtrl;
+
+  const OtherTaskAppliedFiltersWidget({required this.adminCtrl, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String> activeFilters = [];
+
+    if (adminCtrl.selectedRegionNameForDSR != "All" && adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
+      activeFilters.add('Region: ${adminCtrl.selectedRegionNameForDSR}');
+    }
+
+    if (adminCtrl.routeNumberController.text.isNotEmpty) {
+      activeFilters.add('Route: ${adminCtrl.routeNumberController.text}');
+    } else if (adminCtrl.selectedRouteNoForReport != 'Route' && adminCtrl.selectedRouteNoForReport.isNotEmpty) {
+      activeFilters.add('Route: ${adminCtrl.selectedRouteNoForReport}');
+    }
+
+    if (adminCtrl.selectedOtherTaskStatus.isNotEmpty &&
+        adminCtrl.selectedOtherTaskStatus != 'All' &&
+        adminCtrl.selectedOtherTaskStatus != 'ALL') {
+      activeFilters.add('Status: ${adminCtrl.selectedOtherTaskStatus}');
+    }
+
+    if (adminCtrl.fromDate != null && adminCtrl.toDate != null) {
+      final start = adminCtrl.fromDate!;
+      final end = adminCtrl.toDate!;
+      final startDay = start.day.toString().padLeft(2, '0');
+      final startMonth = start.month.toString().padLeft(2, '0');
+      final startYear = start.year.toString();
+      final endDay = end.day.toString().padLeft(2, '0');
+      final endMonth = end.month.toString().padLeft(2, '0');
+      final endYear = end.year.toString();
+      activeFilters.add('Date: $startDay/$startMonth/$startYear - $endDay/$endMonth/$endYear');
+    }
+
+    if (activeFilters.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            ...activeFilters.map((filter) {
+              return Container(
+                margin: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: blue3F9D.withOpacity(0.4)),
+                ),
+                child: Text(
+                  filter,
+                  style: GoogleFonts.poppins(
+                    fontSize: 10.5,
+                    fontWeight: wt500,
+                    color: blue3F9D,
+                  ),
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// =============================================================================
+// 4. OTHER TASK CARD LIST VIEW
+// =============================================================================
+class OtherTaskCardListView extends StatelessWidget {
+  final List<ActivityModel> otherTasks;
   final Function(ActivityModel) onViewDetails;
 
-  const LocationShiftedCardListView({
-    required this.shiftedTasks,
+  const OtherTaskCardListView({
+    required this.otherTasks,
     required this.onViewDetails,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (shiftedTasks.isEmpty) {
+    if (otherTasks.isEmpty) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(40),
@@ -456,10 +554,10 @@ class LocationShiftedCardListView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.swap_horiz_rounded, size: 48, color: grey9B9B),
+            const Icon(Icons.more_horiz_rounded, size: 48, color: grey9B9B),
             const SizedBox(height: 12),
             Text(
-              'No Location Shifted requests found',
+              'No Other tasks found',
               style: GoogleFonts.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
@@ -474,10 +572,10 @@ class LocationShiftedCardListView extends StatelessWidget {
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: shiftedTasks.length,
+      itemCount: otherTasks.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        final task = shiftedTasks[index];
+        final task = otherTasks[index];
         return InkWell(
           onTap: () => onViewDetails(task),
           borderRadius: BorderRadius.circular(8),
@@ -488,7 +586,7 @@ class LocationShiftedCardListView extends StatelessWidget {
               border: Border.all(color: const Color(0xFFEBEBEB)),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            child: LocationShiftedCardItem(task: task),
+            child: OtherTaskCardItem(task: task),
           ),
         );
       },
@@ -497,12 +595,12 @@ class LocationShiftedCardListView extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LOCATION SHIFTED CARD ITEM WIDGET
+// OTHER TASK CARD ITEM WIDGET
 // ─────────────────────────────────────────────────────────────────────────────
-class LocationShiftedCardItem extends StatelessWidget {
+class OtherTaskCardItem extends StatelessWidget {
   final ActivityModel task;
 
-  const LocationShiftedCardItem({required this.task, super.key});
+  const OtherTaskCardItem({required this.task, super.key});
 
   String _getCardBookingDateTime(ActivityModel t) {
     try {
@@ -523,14 +621,19 @@ class LocationShiftedCardItem extends StatelessWidget {
 
       if (dateTime != null) {
         final uaeDateTime = dateTime.toUtc().add(const Duration(hours: 4));
-        return DateFormat('dd-MM-yyyy  hh:mm a').format(uaeDateTime);
+        return DateFormat('dd MMMM yyyy  hh:mm a').format(uaeDateTime);
       }
 
       if (t.date.isNotEmpty && t.date != '-') {
         return '${t.date} ${t.time.isNotEmpty && t.time != '-' ? t.time : ''}'.trim();
       }
       if (t.createdAt.isNotEmpty && t.createdAt != '-') {
-        return t.createdAt;
+        try {
+          DateTime parsed = DateTime.parse(t.createdAt);
+          return DateFormat('dd MMMM yyyy  hh:mm a').format(parsed);
+        } catch (_) {
+          return t.createdAt;
+        }
       }
       return '-';
     } catch (_) {
@@ -605,10 +708,12 @@ class LocationShiftedCardItem extends StatelessWidget {
     );
   }
 
-  Widget _buildShiftedStatusBadge(ActivityModel t) {
-    final status = t.shiftedStatus.isNotEmpty && t.shiftedStatus != '-'
-        ? t.shiftedStatus
-        : (t.calledStatus.isNotEmpty ? t.calledStatus : 'Pending');
+  Widget _buildOtherTaskStatusBadge(ActivityModel t) {
+    final status = t.calledStatus.isNotEmpty && t.calledStatus != '-'
+        ? t.calledStatus
+        : (t.customerStatus.isNotEmpty && t.customerStatus != '-'
+            ? t.customerStatus
+            : 'PENDING');
 
     Color color;
     IconData icon;
@@ -618,6 +723,7 @@ class LocationShiftedCardItem extends StatelessWidget {
       case 'VERIFIED':
       case 'ACTIVE':
       case 'RESOLVED':
+      case 'DELIVERED':
         color = const Color(0xFF4CAF50);
         icon = Icons.check_circle_outline;
         break;
@@ -649,7 +755,7 @@ class LocationShiftedCardItem extends StatelessWidget {
           Icon(icon, size: 12, color: Colors.white),
           const SizedBox(width: 4),
           Text(
-            status.isNotEmpty ? status : 'Pending',
+            status.toUpperCase(),
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 11,
@@ -663,123 +769,92 @@ class LocationShiftedCardItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final customerCode = task.customerCode.isNotEmpty
-        ? task.customerCode
-        : (task.customerId.isNotEmpty
-            ? task.customerId
-            : (task.addedCustomerID.isNotEmpty ? task.addedCustomerID : '-'));
+    final customerDisplayCode = task.displayCustomerCodeOrId;
 
-    final currentRoute = task.customerRoute.isNotEmpty && task.customerRoute != '-'
+    final routeDisplay = task.customerRoute.isNotEmpty && task.customerRoute != '-'
         ? task.customerRoute
-        : (task.addedByRoute.isNotEmpty ? task.addedByRoute : '-');
-
-    final shiftedRoute = task.shiftedRoute.isNotEmpty && task.shiftedRoute != '-'
-        ? task.shiftedRoute
         : (task.assignedRoute.isNotEmpty && task.assignedRoute != '-'
             ? task.assignedRoute
+            : (task.addedByRoute.isNotEmpty ? task.addedByRoute : '-'));
+
+    final locationDisplay = task.location.isNotEmpty && task.location != '-'
+        ? task.location
+        : (task.customerRegion.isNotEmpty && task.customerRegion != '-'
+            ? task.customerRegion
             : '-');
 
-    final routeDisplay = (currentRoute != '-' && shiftedRoute != '-' && currentRoute != shiftedRoute)
-        ? '$currentRoute ➔ $shiftedRoute'
-        : (shiftedRoute != '-' ? shiftedRoute : currentRoute);
-
-    final currentLocation = task.location.isNotEmpty && task.location != '-'
-        ? task.location
+    final buildingDisplay = task.customerBuildingName.isNotEmpty && task.customerBuildingName != '-'
+        ? task.customerBuildingName
         : (task.buildingLocation.isNotEmpty && task.buildingLocation != '-'
             ? task.buildingLocation
-            : (task.customerRegion.isNotEmpty && task.customerRegion != '-'
-                ? task.customerRegion
-                : '-'));
+            : (task.addedByBuildingName.isNotEmpty ? task.addedByBuildingName : ''));
 
-    final shiftedLocation = task.shiftingLocation.isNotEmpty && task.shiftingLocation != '-'
-        ? task.shiftingLocation
-        : (task.shiftedLocation.isNotEmpty && task.shiftedLocation != '-'
-            ? task.shiftedLocation
-            : '-');
+    final floorStr = task.customerFloorNo.isNotEmpty && task.customerFloorNo != '-'
+        ? task.customerFloorNo
+        : '-';
 
-    final locationDisplay = (currentLocation != '-' && shiftedLocation != '-' && currentLocation != shiftedLocation)
-        ? '$currentLocation ➔ $shiftedLocation'
-        : (shiftedLocation != '-' ? shiftedLocation : currentLocation);
+    final roomStr = task.customerRoomNo.isNotEmpty && task.customerRoomNo != '-'
+        ? task.customerRoomNo
+        : '-';
 
-    final currentBuilding = task.customerBuildingName.isNotEmpty && task.customerBuildingName != '-'
-        ? task.customerBuildingName
-        : (task.addedByBuildingName.isNotEmpty && task.addedByBuildingName != '-'
-            ? task.addedByBuildingName
-            : '');
-
-    final shiftedBuilding = task.shiftedBuildingName.isNotEmpty && task.shiftedBuildingName != '-'
-        ? task.shiftedBuildingName
-        : (task.newBuildingName.isNotEmpty && task.newBuildingName != '-'
-            ? task.newBuildingName
-            : '');
-
-    final buildingDisplay = (currentBuilding.isNotEmpty &&
-            currentBuilding != '-' &&
-            shiftedBuilding.isNotEmpty &&
-            shiftedBuilding != '-' &&
-            currentBuilding != shiftedBuilding)
-        ? '$currentBuilding ➔ $shiftedBuilding'
-        : (shiftedBuilding.isNotEmpty && shiftedBuilding != '-'
-            ? shiftedBuilding
-            : (currentBuilding.isNotEmpty && currentBuilding != '-'
-                ? currentBuilding
-                : ''));
-
-    final floorStr = task.shiftedFloor.isNotEmpty && task.shiftedFloor != '-'
-        ? task.shiftedFloor
-        : (task.customerFloorNo.isNotEmpty && task.customerFloorNo != '-'
-            ? task.customerFloorNo
-            : '-');
-
-    final roomStr = task.shiftedRoomNo.isNotEmpty && task.shiftedRoomNo != '-'
-        ? task.shiftedRoomNo
-        : (task.customerRoomNo.isNotEmpty && task.customerRoomNo != '-'
-            ? task.customerRoomNo
-            : '-');
-
-    final agentStr = task.addedAdminType.isNotEmpty &&
-            task.addedAdminType.toLowerCase() != 'customer care'
-        ? task.addedAdminType
-        : (task.agentName.isNotEmpty
-            ? task.agentName
-            : (task.role.isNotEmpty ? task.role : '-'));
+    final orderNumberDisplay = task.orderNumber.isNotEmpty && task.orderNumber != '-'
+        ? task.orderNumber
+        : customerDisplayCode;
 
     final bookingDateStr = _getCardBookingDateTime(task);
+
+    final titleText = task.remarks.isNotEmpty && task.remarks != '-'
+        ? task.remarks
+        : (task.customerMessage.isNotEmpty && task.customerMessage != '-'
+            ? task.customerMessage
+            : 'Other Call Request');
+
+    final customerNameDisplay = task.customerName.isNotEmpty && task.customerName != '-'
+        ? task.customerName
+        : (task.addedByCustomerName.isNotEmpty && task.addedByCustomerName != '-'
+            ? task.addedByCustomerName
+            : 'No Name');
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Leading Icon Container
         Container(
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: const Color(0xFFEBF6FD),
+            color: const Color(0xFFF3F4F6),
             borderRadius: BorderRadius.circular(8),
           ),
           child: const Center(
             child: Icon(
-              Icons.swap_horiz_rounded,
+              Icons.more_horiz,
               size: 24,
-              color: Color(0xFF008ED0),
+              color: Color(0xFF4B5563),
             ),
           ),
         ),
         const SizedBox(width: 14),
+
+        // Main Center Content
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Title / Remarks
               Text(
-                task.customerMessage.isNotEmpty
-                    ? task.customerMessage
-                    : (task.remarks.isNotEmpty ? task.remarks : 'Location Shift Request'),
+                titleText,
                 style: GoogleFonts.poppins(
                   color: black1111,
                   fontWeight: FontWeight.w500,
-                  fontSize: 15,
+                  fontSize: 14,
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
+
+              // Sub-info Row (#SL, ..., icon, Customer Name)
               Row(
                 children: [
                   Text(
@@ -790,43 +865,44 @@ class LocationShiftedCardItem extends StatelessWidget {
                       fontSize: 13,
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 12),
                   const Icon(
-                    Icons.swap_horiz_rounded,
+                    Icons.more_horiz,
                     size: 16,
                     color: Color(0xFFE53935),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 12),
                   const Icon(
                     Icons.phone_outlined,
                     size: 15,
                     color: grey5454,
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 12),
                   const Icon(Icons.person, size: 15, color: grey5454),
                   const SizedBox(width: 4),
-                  Text(
-                    task.customerName.isNotEmpty
-                        ? task.customerName
-                        : (task.addedByCustomerName.isNotEmpty
-                            ? task.addedByCustomerName
-                            : 'N/A'),
-                    style: GoogleFonts.poppins(
-                      color: grey5454,
-                      fontWeight: FontWeight.w400,
-                      fontSize: 13,
+                  Flexible(
+                    child: Text(
+                      customerNameDisplay,
+                      style: GoogleFonts.poppins(
+                        color: grey5454,
+                        fontWeight: FontWeight.w400,
+                        fontSize: 13,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
+
+              // Meta Badges (Order No, Route, Location, Building, Floor, Room)
               Wrap(
                 spacing: 16,
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  if (customerCode != '-')
-                    _buildCardMetaItem(Icons.receipt_long_outlined, customerCode),
+                  if (orderNumberDisplay != '-')
+                    _buildCardMetaItem(Icons.receipt_long_outlined, orderNumberDisplay),
                   if (routeDisplay != '-')
                     _buildCardMetaItem(Icons.alt_route, routeDisplay),
                   if (locationDisplay != '-')
@@ -837,23 +913,14 @@ class LocationShiftedCardItem extends StatelessWidget {
                     _buildCardMetaItem(Icons.layers_outlined, floorStr),
                   if (roomStr != '-')
                     _buildCardMetaItem(Icons.meeting_room_outlined, roomStr),
-                  if (task.dsrShift.isNotEmpty && task.dsrShift != '-')
-                    _buildCardMetaItem(
-                      Icons.inventory_2_outlined,
-                      'DSR: ${task.dsrShift}',
-                    ),
-                  if (agentStr != '-')
-                    _buildCardMetaItem(
-                      Icons.person_add_outlined,
-                      agentStr,
-                      iconColor: const Color(0xFFE53935),
-                    ),
                 ],
               ),
             ],
           ),
         ),
         const SizedBox(width: 16),
+
+        // Right Column: Date, Effective Date, Accepted Date, Status Badges
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -876,16 +943,6 @@ class LocationShiftedCardItem extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 'Effective Date: ${DateFormat('dd MMMM yyyy').format(task.effectiveDate)}',
-                style: GoogleFonts.poppins(
-                  color: grey5454,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12,
-                ),
-              ),
-            ] else if (task.shiftedDate.isNotEmpty && task.shiftedDate != '-') ...[
-              const SizedBox(height: 2),
-              Text(
-                'Shifting Date: ${task.shiftedDate}',
                 style: GoogleFonts.poppins(
                   color: grey5454,
                   fontWeight: FontWeight.w500,
@@ -935,9 +992,12 @@ class LocationShiftedCardItem extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildAcknowledgmentBadge(task.acknowledgmentStatus),
-                const SizedBox(width: 8),
-                _buildShiftedStatusBadge(task),
+                if (task.acknowledgmentStatus.isNotEmpty &&
+                    task.acknowledgmentStatus != '-') ...[
+                  _buildAcknowledgmentBadge(task.acknowledgmentStatus),
+                  const SizedBox(width: 8),
+                ],
+                _buildOtherTaskStatusBadge(task),
               ],
             ),
           ],
@@ -948,13 +1008,13 @@ class LocationShiftedCardItem extends StatelessWidget {
 }
 
 // =============================================================================
-// 5. LOCATION SHIFTED PAGINATION BAR
+// 5. OTHER TASK PAGINATION BAR
 // =============================================================================
-class LocationShiftedPaginationBar extends StatelessWidget {
+class OtherTaskPaginationBar extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const LocationShiftedPaginationBar({
+  const OtherTaskPaginationBar({
     required this.adminCtrl,
     required this.width,
     super.key,
@@ -962,13 +1022,12 @@ class LocationShiftedPaginationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalPages = (adminCtrl.locationShiftedDocCount /
-            adminCtrl.locationShiftedPageSize)
-        .ceil();
+    final totalPages =
+        (adminCtrl.otherTaskDocCount / adminCtrl.otherTaskPageSize).ceil();
 
     if (totalPages <= 1) return const SizedBox.shrink();
 
-    final currentPage = adminCtrl.locationShiftedCurrentPageIndex + 1;
+    final currentPage = adminCtrl.otherTaskCurrentPageIndex + 1;
     final List<Widget> pageNumbers = [];
 
     if (totalPages <= 5) {
@@ -1005,7 +1064,7 @@ class LocationShiftedPaginationBar extends StatelessWidget {
           InkWell(
             onTap: currentPage > 1
                 ? () {
-                    adminCtrl.fetchLocationShiftedAtPage(currentPage - 2);
+                    adminCtrl.fetchOtherTaskAtPage(currentPage - 2);
                   }
                 : null,
             child: Padding(
@@ -1026,7 +1085,7 @@ class LocationShiftedPaginationBar extends StatelessWidget {
           InkWell(
             onTap: currentPage < totalPages
                 ? () {
-                    adminCtrl.fetchLocationShiftedAtPage(currentPage);
+                    adminCtrl.fetchOtherTaskAtPage(currentPage);
                   }
                 : null,
             child: Padding(
@@ -1051,7 +1110,7 @@ class LocationShiftedPaginationBar extends StatelessWidget {
       child: InkWell(
         onTap: () {
           if (pageNum != currentPage) {
-            adminCtrl.fetchLocationShiftedAtPage(pageNum - 1);
+            adminCtrl.fetchOtherTaskAtPage(pageNum - 1);
           }
         },
         child: Text(
@@ -1078,13 +1137,13 @@ class LocationShiftedPaginationBar extends StatelessWidget {
 }
 
 // =============================================================================
-// 6. FULL LOCATION SHIFTED DETAILS PAGE VIEW
+// 6. FULL OTHER TASK DETAILS PAGE VIEW
 // =============================================================================
-class LocationShiftedDetailsPageView extends StatelessWidget {
+class OtherTaskDetailsPageView extends StatelessWidget {
   final ActivityModel activity;
   final VoidCallback onBack;
 
-  const LocationShiftedDetailsPageView({
+  const OtherTaskDetailsPageView({
     required this.activity,
     required this.onBack,
     super.key,
@@ -1109,20 +1168,26 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
 
       if (dateTime != null) {
         final uaeDateTime = dateTime.toUtc().add(const Duration(hours: 4));
-        return DateFormat('dd-MM-yyyy  hh:mm a').format(uaeDateTime);
+        return DateFormat('dd MMMM yyyy  hh:mm a').format(uaeDateTime);
       }
 
       if (task.date.isNotEmpty && task.date != '-') {
         return '${task.date} ${task.time.isNotEmpty && task.time != '-' ? task.time : ''}'.trim();
       }
       if (task.createdAt.isNotEmpty && task.createdAt != '-') {
-        return task.createdAt;
+        try {
+          DateTime parsed = DateTime.parse(task.createdAt);
+          return DateFormat('dd MMMM yyyy  hh:mm a').format(parsed);
+        } catch (_) {
+          return task.createdAt;
+        }
       }
       return '-';
     } catch (_) {
       return '${task.date} ${task.time}'.trim();
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -1133,7 +1198,7 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
           // ── TOP BACK NAVIGATION BAR ─────
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(
                 bottom: BorderSide(color: whiteEBEB, width: 1),
@@ -1159,7 +1224,7 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
                             size: 18, color: black1111),
                         const SizedBox(width: 8),
                         Text(
-                          'Back to Location Shifted',
+                          'Back to Other',
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             fontWeight: wt500,
@@ -1174,7 +1239,7 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
             ),
           ),
 
-          // ── SCROLLABLE BODY (MATCHES CUSTOMER CARE ACTIVITIES DESIGN) ─────
+          // ── SCROLLABLE BODY ─────
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
@@ -1188,19 +1253,30 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    //NEW SHIFTED LOCATION DETAILS 
-                    _buildShiftedLocationDetailsSection(context),
+                    // 1. REQUEST DETAILS SECTION (5-COLUMN GRID)
+                    _buildRequestDetailsSection(context),
+
+                    if (activity.cancellationReason.isNotEmpty &&
+                        activity.cancellationReason != '-' ||
+                        activity.otherCallStatus.toLowerCase().contains('cancel') ||
+                        activity.phoneOrderDeliveryStatus.toLowerCase().contains('cancel')) ...[
+                      const Divider(color: Color(0xFFEBEBEB), height: 32),
+                      _buildCancelledDetailsSection(context),
+                    ],
+
+                    if (activity.rescheduledDate.isNotEmpty &&
+                        activity.rescheduledDate != '-' ||
+                        activity.phoneOrderRescheduledDate.isNotEmpty &&
+                        activity.phoneOrderRescheduledDate != '-' ||
+                        activity.otherCallStatus.toLowerCase().contains('resched') ||
+                        activity.phoneOrderDeliveryStatus.toLowerCase().contains('resched')) ...[
+                      const Divider(color: Color(0xFFEBEBEB), height: 32),
+                      _buildRescheduledDetailsSection(context),
+                    ],
 
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
 
-                    //SHIFT DETAILS 
-                    _buildShiftDetailsSection(context),
-
-                    //ORDERED PRODUCTS SECTION 
-                    _buildOrderedProductsSection(context),
-                    const Divider(color: Color(0xFFEBEBEB), height: 32),
-
-                      //CUSTOMER DETAILS 
+                    // 2. CUSTOMER DETAILS SECTION (5-COLUMN GRID)
                     _buildCustomerDetailsSection(context),
                   ],
                 ),
@@ -1213,18 +1289,219 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 1. CUSTOMER DETAILS SECTION (5-COLUMN GRID)
+  // 1. REQUEST DETAILS SECTION (5-COLUMN GRID)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildRequestDetailsSection(BuildContext context) {
+    final bookingAgent = activity.agentName.isNotEmpty && activity.agentName != '-'
+        ? activity.agentName
+        : (activity.addedAdminType.isNotEmpty
+            ? activity.addedAdminType
+            : (activity.role.isNotEmpty ? activity.role : '-'));
+
+    final addedBy = activity.addedAdminType.isNotEmpty && activity.addedAdminType != '-'
+        ? activity.addedAdminType
+        : (activity.agentName.isNotEmpty && activity.agentName != '-'
+            ? activity.agentName
+            : (activity.role.isNotEmpty ? activity.role : (activity.forwardedById.isNotEmpty ? activity.forwardedById : '-')));
+
+    final assignedRoute = activity.assignedRoute.isNotEmpty && activity.assignedRoute != '-'
+        ? activity.assignedRoute
+        : (activity.customerRoute.isNotEmpty ? activity.customerRoute : '-');
+
+    final assignedStaff = activity.assignedStaffName.isNotEmpty
+        ? activity.assignedStaffName.join(', ')
+        : (activity.assignedTo.isNotEmpty && activity.assignedTo != '-'
+            ? activity.assignedTo
+            : '-');
+
+    final bookingDate = _getBookingDateTime(activity);
+
+    final deliveryDate = activity.deliveryDate.isNotEmpty && activity.deliveryDate != '-'
+        ? activity.deliveryDate
+        : (activity.date.isNotEmpty && activity.date != '-' ? activity.date : '-');
+
+    final deliveryTime = activity.deliveryTime.isNotEmpty && activity.deliveryTime != '-'
+        ? activity.deliveryTime
+        : (activity.phoneOrderDeliveryTime.isNotEmpty && activity.phoneOrderDeliveryTime != '-'
+            ? activity.phoneOrderDeliveryTime
+            : (activity.time.isNotEmpty && activity.time != '-'
+                ? activity.time
+                : '-'));
+
+    final currentStatus = activity.otherCallStatus.isNotEmpty && activity.otherCallStatus != '-'
+        ? activity.otherCallStatus
+        : (activity.phoneOrderDeliveryStatus.isNotEmpty && activity.phoneOrderDeliveryStatus != '-'
+            ? activity.phoneOrderDeliveryStatus
+            : '-');
+
+    final ackStatus = activity.acknowledgmentStatus.isNotEmpty && activity.acknowledgmentStatus != '-'
+        ? activity.acknowledgmentStatus
+        : '-';
+
+    final acceptedDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
+        ? activity.acknowledgedAt
+        : (activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+            ? activity.statusActionDateTime
+            : '-');
+
+    final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+        ? activity.statusActionDateTime
+        : '-';
+
+    final remarks = activity.remarks.isNotEmpty && activity.remarks != '-'
+        ? activity.remarks
+        : (activity.complaintBrief.isNotEmpty && activity.complaintBrief != '-'
+            ? activity.complaintBrief
+            : (activity.customerMessage.isNotEmpty && activity.customerMessage != '-'
+                ? activity.customerMessage
+                : '-'));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Request Details',
+          style: GoogleFonts.poppins(
+            color: black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Row 1: Task Type, Booking Agent, Added By, Assigned Route, Assigned Staff
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Task Type', 'Other')),
+            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
+            Expanded(child: _buildDetailItem('Added By', addedBy)),
+            Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
+            Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Row 2: Booking Date, Delivery Date, Delivery Time, Status, Acknowledgment Status
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
+            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
+            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
+            Expanded(child: _buildDetailItem('Status', currentStatus)),
+            Expanded(child: _buildDetailItem('Acknowledgment Status', ackStatus)),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Row 3: Accepted Date, Completed Date, Remarks, empty x 2
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
+            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
+            Expanded(child: _buildDetailItem('Remarks', remarks)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // CANCELLED DETAILS SECTION (5-COLUMN GRID)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildCancelledDetailsSection(BuildContext context) {
+    final cancelReason = activity.cancellationReason.isNotEmpty && activity.cancellationReason != '-'
+        ? activity.cancellationReason
+        : '-';
+    final cancelledBy = activity.cancelledByName.isNotEmpty && activity.cancelledByName != '-'
+        ? activity.cancelledByName
+        : '-';
+    final cancelledStaffId = activity.cancelledById.isNotEmpty && activity.cancelledById != '-'
+        ? activity.cancelledById
+        : '-';
+    final cancelledDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+        ? activity.statusActionDateTime
+        : '-';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Cancellation Details',
+          style: GoogleFonts.poppins(
+            color: const Color(0xffFF3B30),
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Cancel Reason', cancelReason, isRed: true)),
+            Expanded(child: _buildDetailItem('Cancelled By', cancelledBy)),
+            Expanded(child: _buildDetailItem('Cancelled Staff ID', cancelledStaffId)),
+            Expanded(child: _buildDetailItem('Cancelled Date', cancelledDate)),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // RESCHEDULED DETAILS SECTION (5-COLUMN GRID)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildRescheduledDetailsSection(BuildContext context) {
+    final rescheduledDate = activity.rescheduledDate.isNotEmpty && activity.rescheduledDate != '-'
+        ? activity.rescheduledDate
+        : (activity.phoneOrderRescheduledDate.isNotEmpty && activity.phoneOrderRescheduledDate != '-'
+            ? activity.phoneOrderRescheduledDate
+            : '-');
+    final rescheduleActionDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+        ? activity.statusActionDateTime
+        : '-';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Rescheduled Details',
+          style: GoogleFonts.poppins(
+            color: const Color(0xff1B53B0),
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('New Rescheduled Date', rescheduledDate)),
+            Expanded(child: _buildDetailItem('Action Date', rescheduleActionDate)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 2. CUSTOMER DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildCustomerDetailsSection(BuildContext context) {
-    final region = activity.customerRegion.isNotEmpty
+    final region = activity.customerRegion.isNotEmpty && activity.customerRegion != '-'
         ? activity.customerRegion
         : (activity.addedByRegion.isNotEmpty ? activity.addedByRegion : '-');
 
-    final route = activity.customerRoute.isNotEmpty
+    final route = activity.customerRoute.isNotEmpty && activity.customerRoute != '-'
         ? activity.customerRoute
-        : (activity.addedByRoute.isNotEmpty ? activity.addedByRoute : '-');
+        : (activity.assignedRoute.isNotEmpty
+            ? activity.assignedRoute
+            : (activity.addedByRoute.isNotEmpty ? activity.addedByRoute : '-'));
 
-    final location = activity.location.isNotEmpty
+    final location = activity.location.isNotEmpty && activity.location != '-'
         ? activity.location
         : (activity.buildingLocation.isNotEmpty
             ? activity.buildingLocation
@@ -1232,23 +1509,27 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
                 ? activity.addedCustomerBuildingLocation
                 : '-'));
 
-    final customerType = activity.customerCategory.isNotEmpty
+    final customerType = activity.customerCategory.isNotEmpty &&
+            activity.customerCategory != '-'
         ? activity.customerCategory
         : (activity.addedByCustomerType.isNotEmpty
             ? activity.addedByCustomerType
             : '-');
 
-    final customerName = activity.customerName.isNotEmpty
+    final customerName = activity.customerName.isNotEmpty &&
+            activity.customerName != '-'
         ? activity.customerName
         : (activity.addedByCustomerName.isNotEmpty
             ? activity.addedByCustomerName
-            : '-');
+            : 'No Name');
+
+    final customerId = activity.displayCustomerCodeOrId;
 
     final mobileNumber = activity.customerMainPhoneNumber.isNotEmpty
         ? activity.customerMainPhoneNumber
         : (activity.addedCustomerMobileNumber.isNotEmpty
             ? activity.addedCustomerMobileNumber
-            : (activity.customerPhoneNumber.isNotEmpty
+            : (activity.customerPhoneNumber.isNotEmpty && activity.customerPhoneNumber.first != null
                 ? activity.customerPhoneNumber.first.toString()
                 : '-'));
 
@@ -1275,9 +1556,10 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
                     ? activity.addedCustomerDsr.toString()
                     : '-')));
 
-    final buildingName = activity.customerBuildingName.isNotEmpty && activity.customerBuildingName != '-'
+    final buildingName = activity.customerBuildingName.isNotEmpty &&
+            activity.customerBuildingName != '-'
         ? activity.customerBuildingName
-        : (activity.addedByBuildingName.isNotEmpty && activity.addedByBuildingName != '-'
+        : (activity.addedByBuildingName.isNotEmpty
             ? activity.addedByBuildingName
             : '-');
 
@@ -1287,13 +1569,15 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
             ? activity.addedByBuildingNumber
             : '-');
 
-    final floorNumber = activity.customerFloorNo.isNotEmpty
+    final floorNumber = activity.customerFloorNo.isNotEmpty &&
+            activity.customerFloorNo != '-'
         ? activity.customerFloorNo
         : (activity.addedCustomerFloorNumber.isNotEmpty
             ? activity.addedCustomerFloorNumber
             : '-');
 
-    final roomNumber = activity.customerRoomNo.isNotEmpty
+    final roomNumber = activity.customerRoomNo.isNotEmpty &&
+            activity.customerRoomNo != '-'
         ? activity.customerRoomNo
         : (activity.addedCustomerRoomNumber.isNotEmpty
             ? activity.addedCustomerRoomNumber
@@ -1311,7 +1595,6 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
 
     final email = activity.email.isNotEmpty ? activity.email : '-';
     final dndStatus = activity.dndStatus.isNotEmpty ? activity.dndStatus : 'No';
-    final customerId = activity.displayCustomerCodeOrId;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1377,269 +1660,10 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 2. NEW SHIFTED LOCATION DETAILS SECTION (5-COLUMN GRID)
-  // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildShiftedLocationDetailsSection(BuildContext context) {
-    final shiftedRegion = activity.shiftedRegion.isNotEmpty && activity.shiftedRegion != '-'
-        ? activity.shiftedRegion
-        : (activity.newRegion.isNotEmpty ? activity.newRegion : '-');
-
-    final shiftedRoute = activity.shiftedRoute.isNotEmpty && activity.shiftedRoute != '-'
-        ? activity.shiftedRoute
-        : (activity.newRoute.isNotEmpty ? activity.newRoute : '-');
-
-    final shiftedBuildingName = activity.shiftedBuildingName.isNotEmpty && activity.shiftedBuildingName != '-'
-        ? activity.shiftedBuildingName
-        : (activity.newBuildingName.isNotEmpty && activity.newBuildingName != '-'
-            ? activity.newBuildingName
-            : '-');
-
-    final shiftedBuildingNumber = activity.shiftedBuildingNumber.isNotEmpty && activity.shiftedBuildingNumber != '-'
-        ? activity.shiftedBuildingNumber
-        : '-';
-
-    final floorNumber = activity.shiftedFloor.isNotEmpty && activity.shiftedFloor != '-'
-        ? activity.shiftedFloor
-        : '-';
-
-    final roomNumber = activity.shiftedRoomNo.isNotEmpty && activity.shiftedRoomNo != '-'
-        ? activity.shiftedRoomNo
-        : '-';
-
-    final landmark = activity.shiftedLandmark.isNotEmpty && activity.shiftedLandmark != '-'
-        ? activity.shiftedLandmark
-        : (activity.landMark.isNotEmpty ? activity.landMark : '-');
-
-    final streetName = activity.shiftedStreet.isNotEmpty && activity.shiftedStreet != '-'
-        ? activity.shiftedStreet
-        : (activity.streetName.isNotEmpty ? activity.streetName : '-');
-
-    String deliveryDay = '-';
-    if (activity.shiftingDelivery != null && activity.shiftingDelivery!.isNotEmpty) {
-      deliveryDay = activity.shiftingDelivery!.join(', ');
-    } else if (activity.deliveryDay.isNotEmpty) {
-      deliveryDay = activity.deliveryDay.join(', ');
-    } else if (activity.deliveryDays.isNotEmpty) {
-      deliveryDay = activity.deliveryDays.join(', ');
-    }
-
-    final shiftingDate = activity.shiftedDate.isNotEmpty && activity.shiftedDate != '-'
-        ? activity.shiftedDate
-        : '-';
-
-    final effectiveDate = activity.effectiveDate.year != 1970
-        ? DateFormat('dd MMMM yyyy').format(activity.effectiveDate)
-        : '-';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'New Shifted Location Details',
-          style: GoogleFonts.poppins(
-            color: black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // Row 1: Shifted Region, Shifted Route, Shifted Building Name, Shifted Building Number, Floor Number
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Shifted Region', shiftedRegion)),
-            Expanded(child: _buildDetailItem('Shifted Route', shiftedRoute)),
-            Expanded(child: _buildDetailItem('Shifted Building Name', shiftedBuildingName)),
-            Expanded(child: _buildDetailItem('Shifted Building Number', shiftedBuildingNumber)),
-            Expanded(child: _buildDetailItem('Floor Number', floorNumber)),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 2: Room Number, Landmark, Street Name, Delivery Day, Shifting Date
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Room Number', roomNumber)),
-            Expanded(child: _buildDetailItem('Landmark', landmark)),
-            Expanded(child: _buildDetailItem('Street Name', streetName)),
-            Expanded(child: _buildDetailItem('Delivery Day', deliveryDay)),
-            Expanded(child: _buildDetailItem('Shifting Date', shiftingDate)),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 3: Effective Date, empty x 4
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Effective Date', effectiveDate)),
-            const Expanded(child: SizedBox()),
-            const Expanded(child: SizedBox()),
-            const Expanded(child: SizedBox()),
-            const Expanded(child: SizedBox()),
-          ],
-        ),
-      ],
-    );
-  }
-
-  // ───────────────────────────────────────────────────────────────────────────
-  // 3. SHIFT DETAILS SECTION (5-COLUMN GRID)
-  // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildShiftDetailsSection(BuildContext context) {
-    final dsrInShift = activity.dsrShift.isNotEmpty && activity.dsrShift != '-'
-        ? activity.dsrShift
-        : '-';
-
-    final requiredBottles = activity.requiredBottles > 0
-        ? activity.requiredBottles.toString()
-        : '-';
-
-    final assignedStaff = activity.assignedStaffName.isNotEmpty
-        ? activity.assignedStaffName.join(', ')
-        : (activity.assignedTo.isNotEmpty ? activity.assignedTo : '-');
-
-    final assignedRoute = activity.assignedRoute.isNotEmpty && activity.assignedRoute != '-'
-        ? activity.assignedRoute
-        : (activity.shiftedRoute.isNotEmpty ? activity.shiftedRoute : '-');
-
-    final bookingAgent = activity.agentName.isNotEmpty && activity.agentName != '-'
-        ? activity.agentName
-        : (activity.addedAdminType.isNotEmpty
-            ? activity.addedAdminType
-            : (activity.role.isNotEmpty ? activity.role : '-'));
-
-    final bookingDate = _getBookingDateTime(activity);
-
-    final addedBy = activity.addedAdminType.isNotEmpty
-        ? activity.addedAdminType
-        : (activity.agentName.isNotEmpty ? activity.agentName : '-');
-
-    final currentStatus = activity.shiftedStatus.isNotEmpty && activity.shiftedStatus != '-'
-        ? activity.shiftedStatus
-        : (activity.calledStatus.isNotEmpty ? activity.calledStatus : 'PENDING');
-
-    final acceptedDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
-        ? activity.acknowledgedAt
-        : (activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
-            ? activity.statusActionDateTime
-            : '-');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Shift Details',
-          style: GoogleFonts.poppins(
-            color: black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // Row 1: Bottles Carried During Shift, Bottles Needed at New Location, Assigned Staff, Assigned Route, Booking Agent
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Bottles Carried During Shift', dsrInShift)),
-            Expanded(child: _buildDetailItem('Bottles Needed at New Location', requiredBottles)),
-            Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
-            Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
-            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 2: Booking Date, Added By, Current Status, Accepted Date, empty x 1
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
-            Expanded(child: _buildDetailItem('Added By', addedBy)),
-            Expanded(child: _buildDetailItem('Current Status', currentStatus)),
-            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
-            const Expanded(child: SizedBox()),
-          ],
-        ),
-      ],
-    );
-  }
-
-  // ───────────────────────────────────────────────────────────────────────────
-  // 4. ORDERED PRODUCTS SECTION
-  // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildOrderedProductsSection(BuildContext context) {
-    final List<Map<String, String>> products = [];
-    if (activity.orderedProductsList != null &&
-        activity.orderedProductsList!.isNotEmpty) {
-      activity.orderedProductsList!.forEach((productId, productData) {
-        if (productData is Map) {
-          final name = productData['NAME']?.toString() ??
-              productData['productName']?.toString() ??
-              'Unknown Product';
-          final qty = productData['QUANTITY']?.toString() ??
-              productData['qty']?.toString() ??
-              productData['quantity']?.toString() ??
-              '1';
-          products.add({'name': name, 'qty': qty});
-        }
-      });
-    } else if (activity.productModel.isNotEmpty) {
-      for (var product in activity.productModel) {
-        products.add({
-          'name': product.productName,
-          'qty': product.quantity.toString().replaceAll(RegExp(r'\.0$'), ''),
-        });
-      }
-    } else if (activity.requiredBottles > 0) {
-      products.add({
-        'name': 'Filled Five Gallon Bottle',
-        'qty': activity.requiredBottles.toString(),
-      });
-    }
-
-    if (products.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Divider(color: Color(0xFFEBEBEB), height: 32),
-        Text(
-          'Ordered Products',
-          style: GoogleFonts.poppins(
-            color: black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
-        const SizedBox(height: 16),
-        for (var i = 0; i < products.length; i += 5) ...[
-          Row(
-            children: List.generate(5, (index) {
-              final prodIndex = i + index;
-              if (prodIndex < products.length) {
-                final p = products[prodIndex];
-                return Expanded(
-                  child: _buildDetailItem(
-                    p['name'] ?? '',
-                    p['qty'] ?? '0',
-                  ),
-                );
-              } else {
-                return const Expanded(child: SizedBox());
-              }
-            }),
-          ),
-          if (i + 5 < products.length) const SizedBox(height: 12),
-        ],
-      ],
-    );
-  }
-
-  // ───────────────────────────────────────────────────────────────────────────
   // HELPER UI: DETAIL ITEM
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildDetailItem(String label, dynamic value, {bool isClickable = false}) {
+  Widget _buildDetailItem(String label, dynamic value,
+      {bool isClickable = false, bool isRed = false, Color? valueColor}) {
     String displayValue = '-';
     if (value != null) {
       if (value is List) {
@@ -1653,6 +1677,15 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
           displayValue = str;
         }
       }
+    }
+
+    Color textColor = black1111;
+    if (isRed) {
+      textColor = const Color(0xffFF3B30);
+    } else if (valueColor != null) {
+      textColor = valueColor;
+    } else if (isClickable) {
+      textColor = const Color(0xff3F9DD1);
     }
 
     return Padding(
@@ -1672,10 +1705,11 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
           Text(
             displayValue,
             style: GoogleFonts.poppins(
-              color: isClickable ? const Color(0xff3F9DD1) : black1111,
+              color: textColor,
               fontWeight: FontWeight.w500,
               fontSize: 13,
-              decoration: isClickable ? TextDecoration.underline : TextDecoration.none,
+              decoration:
+                  isClickable ? TextDecoration.underline : TextDecoration.none,
             ),
           ),
         ],

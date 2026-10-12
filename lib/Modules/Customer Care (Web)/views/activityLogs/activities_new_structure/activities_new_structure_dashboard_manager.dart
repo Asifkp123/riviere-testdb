@@ -3879,6 +3879,12 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
             Expanded(
                 child:
                     _buildDetailItem('Rescheduled Date', task.rescheduledDate)),
+            Expanded(
+                child:
+                    _buildDetailItem('Rescheduled reason', _getSafeString(task.rescheduledReason))),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         )
       ],

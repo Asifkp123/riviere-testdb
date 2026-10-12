@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -12,13 +11,13 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_s
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
 
 // =============================================================================
-// 1. RETURN PRODUCT STATUS FILTER BAR
+// 1. NEW CUSTOMER STATUS FILTER BAR
 // =============================================================================
-class ReturnProductStatusFilterBar extends StatelessWidget {
+class NewCustomerStatusFilterBar extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const ReturnProductStatusFilterBar({
+  const NewCustomerStatusFilterBar({
     required this.adminCtrl,
     required this.width,
     super.key,
@@ -27,7 +26,7 @@ class ReturnProductStatusFilterBar extends StatelessWidget {
   static const _statuses = [
     "All",
     "Pending",
-    "Completed",
+    "Active",
     "Cancelled",
     "Rescheduled"
   ];
@@ -44,11 +43,11 @@ class ReturnProductStatusFilterBar extends StatelessWidget {
             shrinkWrap: true,
             itemBuilder: (_, i) {
               final status = _statuses[i];
-              final selected = provider.selectedReturnProductStatusIndex == i;
+              final selected = provider.selectedNewCustomerStatusIndex == i;
               return GestureDetector(
                 onTap: () async {
-                  provider.setSelectedReturnProductStatusIndex(i, status);
-                  provider.fetchInitialReturnProduct(
+                  provider.setSelectedNewCustomerStatusIndex(i, status);
+                  provider.fetchInitialNewCustomers(
                     toDate: provider.toDate,
                     fromDate: provider.fromDate,
                     regionQuery: provider.selectedRegionForDSR,
@@ -59,7 +58,7 @@ class ReturnProductStatusFilterBar extends StatelessWidget {
                         : provider.routeNumberController.text,
                     locationQuery: provider.selectedLocationForPhoneOrder,
                     staffQuery: provider.selectedStaffForPhoneOrder,
-                    queryText: provider.searchReturnProductController.text,
+                    queryText: provider.searchNewCustomerController.text,
                     statusQuery: i == 0 ? 'ALL' : status,
                   );
                 },
@@ -67,8 +66,7 @@ class ReturnProductStatusFilterBar extends StatelessWidget {
                   padding: const EdgeInsets.only(right: 16),
                   child: Container(
                     height: 28,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
                       color: selected ? blue3F9D : greyF3F3,
@@ -94,13 +92,13 @@ class ReturnProductStatusFilterBar extends StatelessWidget {
 }
 
 // =============================================================================
-// 2. RETURN PRODUCT STATUS DROPDOWN FILTER
+// 2. NEW CUSTOMER STATUS DROPDOWN FILTER
 // =============================================================================
-class ReturnProductStatusDropdownFilter extends StatelessWidget {
+class NewCustomerStatusDropdownFilter extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const ReturnProductStatusDropdownFilter({
+  const NewCustomerStatusDropdownFilter({
     required this.adminCtrl,
     required this.width,
     super.key,
@@ -109,9 +107,9 @@ class ReturnProductStatusDropdownFilter extends StatelessWidget {
   static const _statusOptions = [
     'ALL',
     'PENDING',
-    'COMPLETED',
+    'ACTIVE',
     'CANCELLED',
-    'RESCHEDULED',
+    'RESCHEDULED'
   ];
 
   @override
@@ -127,9 +125,9 @@ class ReturnProductStatusDropdownFilter extends StatelessWidget {
             color: whiteFFFF,
           ),
           child: DropdownButton<String>(
-            value: provider.selectedReturnProductStatus.isEmpty
+            value: provider.selectedNewCustomerStatus.isEmpty
                 ? 'ALL'
-                : provider.selectedReturnProductStatus,
+                : provider.selectedNewCustomerStatus,
             underline: const SizedBox(),
             hint: const Text('Select Status'),
             items: _statusOptions.map((status) {
@@ -140,9 +138,9 @@ class ReturnProductStatusDropdownFilter extends StatelessWidget {
             }).toList(),
             onChanged: (value) {
               if (value != null) {
-                provider.setReturnProductStatus(value == 'ALL' ? '' : value);
+                provider.setNewCustomerStatus(value == 'ALL' ? '' : value);
 
-                provider.fetchInitialReturnProduct(
+                provider.fetchInitialNewCustomers(
                   toDate: provider.toDate,
                   fromDate: provider.fromDate,
                   regionQuery: provider.selectedRegionForDSR,
@@ -153,12 +151,12 @@ class ReturnProductStatusDropdownFilter extends StatelessWidget {
                       : provider.routeNumberController.text,
                   locationQuery: provider.selectedLocationForPhoneOrder,
                   staffQuery: provider.selectedStaffForPhoneOrder,
-                  queryText: provider.searchReturnProductController.text,
-                  statusQuery: provider.selectedReturnProductStatusIndex == 0
-                      ? (provider.selectedReturnProductStatus == 'ALL'
+                  queryText: provider.searchNewCustomerController.text,
+                  statusQuery: provider.selectedNewCustomerStatusIndex == 0
+                      ? (provider.selectedNewCustomerStatus == 'ALL'
                           ? null
-                          : provider.selectedReturnProductStatus)
-                      : provider.selectedReturnProductStatus,
+                          : provider.selectedNewCustomerStatus)
+                      : provider.selectedNewCustomerStatus,
                 );
               }
             },
@@ -170,12 +168,12 @@ class ReturnProductStatusDropdownFilter extends StatelessWidget {
 }
 
 // =============================================================================
-// 3. RETURN PRODUCT FILTER BUTTON (Uses AdminFilterWidget)
+// 3. NEW CUSTOMER FILTER BUTTON (Uses AdminFilterWidget)
 // =============================================================================
-class ReturnProductFilterButton extends StatelessWidget {
+class NewCustomerFilterButton extends StatelessWidget {
   final AdminProvider adminCtrl;
 
-  const ReturnProductFilterButton({required this.adminCtrl, super.key});
+  const NewCustomerFilterButton({required this.adminCtrl, super.key});
 
   Future<void> _openFilterDialog(BuildContext context) async {
     final prov = adminCtrl;
@@ -208,10 +206,17 @@ class ReturnProductFilterButton extends StatelessWidget {
       }
     }
 
+    final now = DateTime.now();
+    final defaultStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+    final defaultEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
     final initialFilter = AdminFilterModel(
-      dateRange: (prov.fromDate != null && prov.toDate != null)
-          ? DateTimeRange(start: prov.fromDate!, end: prov.toDate!)
-          : null,
+      dateRange: (prov.fromDate != null || prov.toDate != null)
+          ? DateTimeRange(
+              start: prov.fromDate ?? defaultStart,
+              end: prov.toDate ?? defaultEnd,
+            )
+          : DateTimeRange(start: defaultStart, end: defaultEnd),
       region: (prov.selectedRegionForDSR.isNotEmpty &&
               prov.selectedRegionForDSR != 'All')
           ? prov.selectedRegionForDSR
@@ -226,10 +231,10 @@ class ReturnProductFilterButton extends StatelessWidget {
           ? prov.selectedLocationForPhoneOrder
           : null,
       staff: currentStaffName,
-      status: (prov.selectedReturnProductStatus.isNotEmpty &&
-              prov.selectedReturnProductStatus != 'All' &&
-              prov.selectedReturnProductStatus != 'ALL')
-          ? prov.selectedReturnProductStatus
+      status: (prov.selectedNewCustomerStatus.isNotEmpty &&
+              prov.selectedNewCustomerStatus != 'All' &&
+              prov.selectedNewCustomerStatus != 'ALL')
+          ? prov.selectedNewCustomerStatus
           : null,
     );
 
@@ -253,16 +258,16 @@ class ReturnProductFilterButton extends StatelessWidget {
               initialFilter: initialFilter,
               showDate: true,
               showRegion: true,
-              showLocation: true,
+              showLocation: false,
               showRoute: true,
-              showStaff: true,
+              showStaff: false,
               showStaffType: false,
               showBuildingDetails: false,
               showCustomerType: false,
               showStatus: true,
               showProduct: false,
               showResetButton: true,
-              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
+              statusList: const ['PENDING', 'ACTIVE', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -300,16 +305,37 @@ class ReturnProductFilterButton extends StatelessWidget {
                       (e) => e.regionName == region,
                     );
                     regionId = regObj.regionId;
-                  } catch (_) {}
+                  } catch (_) {
+                    try {
+                      final regObj = currentProv.regionsList.firstWhere(
+                        (e) => e.regionName == region,
+                      );
+                      regionId = regObj.regionId;
+                    } catch (_) {
+                      regionId = null;
+                    }
+                  }
                 }
-
-                currentProv.setSelectedRegionForDSR(regionId ?? region ?? 'All');
-                currentProv.setSelectedRegionNameForDSR(region ?? 'All');
-                currentProv.fetchStaffForPhoneOrderFilter(
-                  regionId: (regionId != null && regionId.isNotEmpty)
-                      ? regionId
-                      : null,
-                );
+                if (regionId != null && region != null && region != 'All') {
+                  currentProv.setSelectedRegionForDSR(regionId);
+                  currentProv.setSelectedRegionNameForDSR(region);
+                } else {
+                  currentProv.setSelectedRegionForDSR('All');
+                  currentProv.setSelectedRegionNameForDSR('All');
+                }
+              },
+              onReset: () {
+                final rNow = DateTime.now();
+                currentProv.setSelectedRegionForDSR('All');
+                currentProv.setSelectedRegionNameForDSR('All');
+                currentProv.setSelectedStaffForPhoneOrder(null);
+                currentProv.setSelectedLocationForPhoneOrder('');
+                currentProv.setSelectedRouteForCustomerReport('');
+                currentProv.routeNumberController.clear();
+                currentProv.setNewCustomerStatus('');
+                currentProv.setSelectedNewCustomerStatusIndex(0, 'All');
+                currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+                currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
               },
             );
           },
@@ -319,38 +345,42 @@ class ReturnProductFilterButton extends StatelessWidget {
 
     if (result == null) return;
 
-    if (result.dateRange != null) {
-      prov.fromDate = result.dateRange!.start;
-      prov.toDate = result.dateRange!.end;
-    } else {
-      prov.fromDate = null;
-      prov.toDate = null;
-    }
+    prov.fromDate = result.dateRange?.start ?? defaultStart;
+    prov.toDate = result.dateRange?.end ?? defaultEnd;
 
     if (result.region != null &&
         result.region!.isNotEmpty &&
         result.region != 'All') {
       String? regionId;
       try {
-        final regObj = prov.allRegionsList.firstWhere(
-          (e) => e.regionName == result.region,
+        final regionObj = prov.allRegionsList.firstWhere(
+          (r) => r.regionName == result.region,
         );
-        regionId = regObj.regionID;
+        regionId = regionObj.regionID;
       } catch (_) {
         try {
-          final regObj = prov.regionModelList.firstWhere(
-            (e) => e.regionName == result.region,
+          final regionObj = prov.regionModelList.firstWhere(
+            (r) => r.regionName == result.region,
           );
-          regionId = regObj.regionId;
-        } catch (_) {}
+          regionId = regionObj.regionId;
+        } catch (_) {
+          try {
+            final regionObj = prov.regionsList.firstWhere(
+              (r) => r.regionName == result.region,
+            );
+            regionId = regionObj.regionId;
+          } catch (_) {
+            regionId = null;
+          }
+        }
       }
 
-      if (regionId != null && regionId.isNotEmpty) {
+      if (regionId != null && result.region != null && result.region != 'All') {
         prov.setSelectedRegionForDSR(regionId);
         prov.setSelectedRegionNameForDSR(result.region!);
       } else {
-        prov.setSelectedRegionForDSR(result.region!);
-        prov.setSelectedRegionNameForDSR(result.region!);
+        prov.setSelectedRegionForDSR('All');
+        prov.setSelectedRegionNameForDSR('All');
       }
     } else {
       prov.setSelectedRegionForDSR('All');
@@ -390,12 +420,12 @@ class ReturnProductFilterButton extends StatelessWidget {
         result.status!.isNotEmpty &&
         result.status != 'All' &&
         result.status != 'ALL') {
-      prov.setReturnProductStatus(result.status!);
+      prov.setNewCustomerStatus(result.status!);
     } else {
-      prov.setReturnProductStatus('');
+      prov.setNewCustomerStatus('');
     }
 
-    prov.fetchInitialReturnProduct(
+    prov.fetchInitialNewCustomers(
       toDate: prov.toDate,
       fromDate: prov.fromDate,
       regionQuery: prov.selectedRegionForDSR,
@@ -406,37 +436,125 @@ class ReturnProductFilterButton extends StatelessWidget {
           : prov.routeNumberController.text,
       locationQuery: prov.selectedLocationForPhoneOrder,
       staffQuery: prov.selectedStaffForPhoneOrder,
-      queryText: prov.searchReturnProductController.text,
-      statusQuery: prov.selectedReturnProductStatusIndex == 0
-          ? (prov.selectedReturnProductStatus == "ALL"
-              ? null
-              : prov.selectedReturnProductStatus)
-          : prov.selectedReturnProductStatus,
+      queryText: prov.searchNewCustomerController.text,
+      statusQuery: prov.selectedNewCustomerStatusIndex == 0
+          ? (prov.selectedNewCustomerStatus == "ALL" ? null : prov.selectedNewCustomerStatus)
+          : prov.selectedNewCustomerStatus,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ReportFilterButton(onTap: () => _openFilterDialog(context));
+    final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
+            adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
+        (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
+            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
+            adminCtrl.selectedLocationForPhoneOrder != 'All') ||
+        adminCtrl.routeNumberController.text.isNotEmpty ||
+        adminCtrl.fromDate != null ||
+        adminCtrl.toDate != null ||
+        adminCtrl.selectedStaffForPhoneOrder != null ||
+        (adminCtrl.selectedNewCustomerStatus.isNotEmpty &&
+            adminCtrl.selectedNewCustomerStatus != 'All' &&
+            adminCtrl.selectedNewCustomerStatus != 'ALL');
+
+    return ReportFilterButton(
+      onTap: () => _openFilterDialog(context),
+      hasActiveFilters: hasActiveFilters,
+    );
   }
 }
 
 // =============================================================================
-// 4. RETURN PRODUCT CARD LIST VIEW
+// APPLIED FILTERS CHIPS FOR NEW CUSTOMER
 // =============================================================================
-class ReturnProductCardListView extends StatelessWidget {
-  final List<ActivityModel> returnTasks;
+class NewCustomerAppliedFiltersWidget extends StatelessWidget {
+  final AdminProvider adminCtrl;
+
+  const NewCustomerAppliedFiltersWidget({required this.adminCtrl, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String> activeFilters = [];
+
+    if (adminCtrl.selectedRegionNameForDSR != "All" && adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
+      activeFilters.add('Region: ${adminCtrl.selectedRegionNameForDSR}');
+    }
+
+    if (adminCtrl.routeNumberController.text.isNotEmpty) {
+      activeFilters.add('Route: ${adminCtrl.routeNumberController.text}');
+    } else if (adminCtrl.selectedRouteNoForReport != 'Route' && adminCtrl.selectedRouteNoForReport.isNotEmpty) {
+      activeFilters.add('Route: ${adminCtrl.selectedRouteNoForReport}');
+    }
+
+    if (adminCtrl.selectedNewCustomerStatus.isNotEmpty &&
+        adminCtrl.selectedNewCustomerStatus != 'All' &&
+        adminCtrl.selectedNewCustomerStatus != 'ALL') {
+      activeFilters.add('Status: ${adminCtrl.selectedNewCustomerStatus}');
+    }
+
+    if (adminCtrl.fromDate != null && adminCtrl.toDate != null) {
+      final start = adminCtrl.fromDate!;
+      final end = adminCtrl.toDate!;
+      final startDay = start.day.toString().padLeft(2, '0');
+      final startMonth = start.month.toString().padLeft(2, '0');
+      final startYear = start.year.toString();
+      final endDay = end.day.toString().padLeft(2, '0');
+      final endMonth = end.month.toString().padLeft(2, '0');
+      final endYear = end.year.toString();
+      activeFilters.add('Date: $startDay/$startMonth/$startYear - $endDay/$endMonth/$endYear');
+    }
+
+    if (activeFilters.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            ...activeFilters.map((filter) {
+              return Container(
+                margin: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: blue3F9D.withOpacity(0.4)),
+                ),
+                child: Text(
+                  filter,
+                  style: GoogleFonts.poppins(
+                    fontSize: 10.5,
+                    fontWeight: wt500,
+                    color: blue3F9D,
+                  ),
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// =============================================================================
+// 4. NEW CUSTOMER CARD LIST VIEW (Matches Customer Care Activity Cards Layout)
+// =============================================================================
+class NewCustomerCardListView extends StatelessWidget {
+  final List<ActivityModel> customers;
   final Function(ActivityModel) onViewDetails;
 
-  const ReturnProductCardListView({
-    required this.returnTasks,
+  const NewCustomerCardListView({
+    required this.customers,
     required this.onViewDetails,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (returnTasks.isEmpty) {
+    if (customers.isEmpty) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(40),
@@ -448,10 +566,10 @@ class ReturnProductCardListView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.assignment_return_outlined, size: 48, color: grey9B9B),
+            Icon(Icons.person_outline, size: 48, color: grey9B9B),
             const SizedBox(height: 12),
             Text(
-              'No Return Product requests found',
+              'No New Customer requests found',
               style: GoogleFonts.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
@@ -466,10 +584,10 @@ class ReturnProductCardListView extends StatelessWidget {
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: returnTasks.length,
+      itemCount: customers.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        final task = returnTasks[index];
+        final task = customers[index];
         return InkWell(
           onTap: () => onViewDetails(task),
           borderRadius: BorderRadius.circular(8),
@@ -480,7 +598,7 @@ class ReturnProductCardListView extends StatelessWidget {
               border: Border.all(color: const Color(0xFFEBEBEB)),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            child: ReturnProductCardItem(task: task),
+            child: NewCustomerCardItem(task: task),
           ),
         );
       },
@@ -489,12 +607,12 @@ class ReturnProductCardListView extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// RETURN PRODUCT CARD ITEM WIDGET
+// NEW CUSTOMER CARD ITEM WIDGET
 // ─────────────────────────────────────────────────────────────────────────────
-class ReturnProductCardItem extends StatelessWidget {
+class NewCustomerCardItem extends StatelessWidget {
   final ActivityModel task;
 
-  const ReturnProductCardItem({required this.task, super.key});
+  const NewCustomerCardItem({required this.task, super.key});
 
   String _getCardBookingDateTime(ActivityModel t) {
     try {
@@ -519,8 +637,7 @@ class ReturnProductCardItem extends StatelessWidget {
       }
 
       if (t.date.isNotEmpty && t.date != '-') {
-        return '${t.date} ${t.time.isNotEmpty && t.time != '-' ? t.time : ''}'
-            .trim();
+        return '${t.date} ${t.time.isNotEmpty && t.time != '-' ? t.time : ''}'.trim();
       }
       if (t.createdAt.isNotEmpty && t.createdAt != '-') {
         return t.createdAt;
@@ -528,29 +645,6 @@ class ReturnProductCardItem extends StatelessWidget {
       return '-';
     } catch (_) {
       return '${t.date} ${t.time}'.trim();
-    }
-  }
-
-  String _formatReturnDate(DateTime? returnDate) {
-    if (returnDate == null || returnDate.year == 1970) return '-';
-    try {
-      const months = [
-        'January',
-        'February',
-        'March',
-        'April',
-        'May',
-        'June',
-        'July',
-        'August',
-        'September',
-        'October',
-        'November',
-        'December'
-      ];
-      return '${returnDate.day} ${months[returnDate.month - 1]} ${returnDate.year}';
-    } catch (e) {
-      return returnDate.toString().split(' ')[0];
     }
   }
 
@@ -586,8 +680,7 @@ class ReturnProductCardItem extends StatelessWidget {
       case 'REJECTED':
       case 'CANCELLED':
         color = const Color(0xFFC62828);
-        label =
-            status.trim().toUpperCase() == 'REJECTED' ? 'Rejected' : 'Cancelled';
+        label = status.trim().toUpperCase() == 'REJECTED' ? 'Rejected' : 'Cancelled';
         icon = Icons.cancel_outlined;
         break;
       case 'PENDING':
@@ -622,18 +715,17 @@ class ReturnProductCardItem extends StatelessWidget {
     );
   }
 
-  Widget _buildReturnStatusBadge(ActivityModel t) {
-    final status = t.returnStatus.isNotEmpty && t.returnStatus != '-'
-        ? t.returnStatus
-        : (t.calledStatus.isNotEmpty ? t.calledStatus : 'Pending');
+  Widget _buildProcessStatusBadge(ActivityModel t) {
+    final status = t.calledStatus.isNotEmpty
+        ? t.calledStatus
+        : (t.customerStatus.isNotEmpty ? t.customerStatus : 'Pending');
 
     Color color;
     IconData icon;
 
     switch (status.trim().toUpperCase()) {
-      case 'COMPLETED':
-      case 'VERIFIED':
       case 'ACTIVE':
+      case 'COMPLETED':
       case 'RESOLVED':
         color = const Color(0xFF4CAF50);
         icon = Icons.check_circle_outline;
@@ -698,49 +790,48 @@ class ReturnProductCardItem extends StatelessWidget {
             ? task.buildingLocation
             : (task.customerRegion.isNotEmpty && task.customerRegion != '-'
                 ? task.customerRegion
-                : '-'));
+                : (task.addedCustomerBuildingLocation.isNotEmpty ? task.addedCustomerBuildingLocation : '-')));
 
-    final buildingStr =
-        task.customerBuildingName.isNotEmpty && task.customerBuildingName != '-'
-            ? task.customerBuildingName
-            : (task.addedByBuildingName.isNotEmpty && task.addedByBuildingName != '-'
-                ? task.addedByBuildingName
-                : '');
+    String buildingStr = '';
+    if (task.customerBuildingName.isNotEmpty && task.customerBuildingName != '-') {
+      buildingStr += task.customerBuildingName;
+    } else if (task.addedByBuildingName.isNotEmpty && task.addedByBuildingName != '-') {
+      buildingStr += task.addedByBuildingName;
+    }
 
-    final floorStr =
-        task.customerFloorNo.isNotEmpty && task.customerFloorNo != '-'
-            ? task.customerFloorNo
-            : (task.addedCustomerFloorNumber.isNotEmpty
-                ? task.addedCustomerFloorNumber
-                : '-');
+    final bNo = task.buildingNumber.isNotEmpty && task.buildingNumber != '-'
+        ? task.buildingNumber
+        : (task.addedByBuildingNumber.isNotEmpty && task.addedByBuildingNumber != '-'
+            ? task.addedByBuildingNumber
+            : '');
+    if (bNo.isNotEmpty) {
+      if (buildingStr.isNotEmpty) {
+        if (!buildingStr.contains(bNo)) {
+          buildingStr += ' ($bNo)';
+        }
+      } else {
+        buildingStr = bNo;
+      }
+    }
 
-    final roomStr =
-        task.customerRoomNo.isNotEmpty && task.customerRoomNo != '-'
-            ? task.customerRoomNo
-            : (task.addedCustomerRoomNumber.isNotEmpty
-                ? task.addedCustomerRoomNumber
-                : '-');
+    final floorStr = task.customerFloorNo.isNotEmpty && task.customerFloorNo != '-'
+        ? task.customerFloorNo
+        : (task.addedCustomerFloorNumber.isNotEmpty ? task.addedCustomerFloorNumber : '-');
 
-    final agentStr = task.addedAdminType.isNotEmpty &&
-            task.addedAdminType.toLowerCase() != 'customer care'
+    final roomStr = task.customerRoomNo.isNotEmpty && task.customerRoomNo != '-'
+        ? task.customerRoomNo
+        : (task.addedCustomerRoomNumber.isNotEmpty ? task.addedCustomerRoomNumber : '-');
+
+    final agentStr = task.addedAdminType.isNotEmpty && task.addedAdminType.toLowerCase() != 'customer care'
         ? task.addedAdminType
-        : (task.agentName.isNotEmpty
-            ? task.agentName
-            : (task.role.isNotEmpty ? task.role : '-'));
+        : (task.agentName.isNotEmpty ? task.agentName : (task.role.isNotEmpty ? task.role : '-'));
 
     final bookingDateStr = _getCardBookingDateTime(task);
-    final returnDateStr = _formatReturnDate(task.returnDate);
-
-    final acceptedStaffStr = task.assignedStaffName.isNotEmpty
-        ? task.assignedStaffName.join(', ')
-        : (task.assignedTo.isNotEmpty && task.assignedTo != '-'
-            ? task.assignedTo
-            : '');
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Left Icon Avatar (Return Product Icon)
+        // Left Icon Avatar
         Container(
           width: 42,
           height: 42,
@@ -750,8 +841,8 @@ class ReturnProductCardItem extends StatelessWidget {
           ),
           child: const Center(
             child: Icon(
-              Icons.assignment_return_outlined,
-              size: 24,
+              Icons.person_add_alt_1_outlined,
+              size: 22,
               color: Color(0xFF008ED0),
             ),
           ),
@@ -763,13 +854,11 @@ class ReturnProductCardItem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Row 1: Message / Remarks
+              // Row 1: Message
               Text(
                 task.customerMessage.isNotEmpty
                     ? task.customerMessage
-                    : (task.remarks.isNotEmpty
-                        ? task.remarks
-                        : 'No message'),
+                    : (task.remarks.isNotEmpty ? task.remarks : 'No message'),
                 style: GoogleFonts.poppins(
                   color: black1111,
                   fontWeight: FontWeight.w500,
@@ -778,7 +867,7 @@ class ReturnProductCardItem extends StatelessWidget {
               ),
               const SizedBox(height: 8),
 
-              // Row 2: SL #, Return Call type icon, Channel icon, Customer Name
+              // Row 2: SL #, Call type icon, Channel icon, Customer Name
               Row(
                 children: [
                   Text(
@@ -791,7 +880,7 @@ class ReturnProductCardItem extends StatelessWidget {
                   ),
                   const SizedBox(width: 16),
                   const Icon(
-                    Icons.assignment_return_outlined,
+                    Icons.person_add_alt_1,
                     size: 16,
                     color: Color(0xFFE53935),
                   ),
@@ -820,30 +909,24 @@ class ReturnProductCardItem extends StatelessWidget {
               ),
               const SizedBox(height: 8),
 
-              // Row 3: Metadata Wrap (Code, Route, Location, Building, Floor, Room, DSR Bottles, Agent)
+              // Row 3: Metadata Wrap (Code, Route, Location, Building, Floor, Room, Agent)
               Wrap(
                 spacing: 16,
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (customerCode != '-')
-                    _buildCardMetaItem(
-                        Icons.receipt_long_outlined, customerCode),
+                    _buildCardMetaItem(Icons.receipt_long_outlined, customerCode),
                   if (routeStr != '-')
                     _buildCardMetaItem(Icons.alt_route, routeStr),
                   if (locationStr != '-')
                     _buildCardMetaItem(Icons.location_on_outlined, locationStr),
-                  if (buildingStr.isNotEmpty && buildingStr != '-')
+                  if (buildingStr.isNotEmpty)
                     _buildCardMetaItem(Icons.apartment, buildingStr),
                   if (floorStr != '-')
                     _buildCardMetaItem(Icons.layers_outlined, floorStr),
                   if (roomStr != '-')
                     _buildCardMetaItem(Icons.meeting_room_outlined, roomStr),
-                  if (task.customerDsrBottles > 0)
-                    _buildCardMetaItem(
-                      Icons.inventory_2_outlined,
-                      'DSR: ${task.customerDsrBottles}',
-                    ),
                   if (agentStr != '-')
                     _buildCardMetaItem(
                       Icons.person_add_outlined,
@@ -857,7 +940,7 @@ class ReturnProductCardItem extends StatelessWidget {
         ),
         const SizedBox(width: 16),
 
-        // Right Column: Booking Date, Return Date, Accepted Date, Staff, Badges
+        // Right Column: Date, Effective Date, Accepted Info, Badges
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -876,76 +959,60 @@ class ReturnProductCardItem extends StatelessWidget {
                 ),
               ],
             ),
-            if (returnDateStr != '-') ...[
-              const SizedBox(height: 3),
-              Text(
-                'Return Date: $returnDateStr',
-                style: GoogleFonts.poppins(
-                  color: grey5454,
-                  fontWeight: FontWeight.w400,
-                  fontSize: 12,
-                ),
-              ),
-            ] else if (task.effectiveDate.year != 1970) ...[
-              const SizedBox(height: 3),
+            if (task.effectiveDate.year != 1970) ...[
+              const SizedBox(height: 2),
               Text(
                 'Effective Date: ${DateFormat('dd MMMM yyyy').format(task.effectiveDate)}',
                 style: GoogleFonts.poppins(
                   color: grey5454,
-                  fontWeight: FontWeight.w400,
+                  fontWeight: FontWeight.w500,
                   fontSize: 12,
                 ),
               ),
             ],
-            if (task.acknowledgedAt.isNotEmpty &&
-                task.acknowledgedAt != '-') ...[
-              const SizedBox(height: 3),
+            if (task.acknowledgedAt.isNotEmpty && task.acknowledgedAt != '-') ...[
+              const SizedBox(height: 4),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.check_circle_outline,
-                      size: 13, color: Color(0xFF4CAF50)),
+                  const Icon(Icons.check_circle_outline, size: 13, color: Color(0xFF4CAF50)),
                   const SizedBox(width: 4),
                   Text(
                     'Accepted Date: ${task.acknowledgedAt}',
                     style: GoogleFonts.poppins(
-                      color: const Color(0xFF4CAF50),
+                      color: const Color(0xFF2E7D32),
+                      fontSize: 11,
                       fontWeight: FontWeight.w500,
-                      fontSize: 12,
                     ),
                   ),
                 ],
               ),
             ],
-            if (acceptedStaffStr.isNotEmpty) ...[
-              const SizedBox(height: 3),
+            if (task.acknowledgedBy.isNotEmpty && task.acknowledgedBy != '-') ...[
+              const SizedBox(height: 2),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.person_outline,
-                      size: 13, color: Color(0xFF008ED0)),
+                  const Icon(Icons.person_outline, size: 13, color: Color(0xFF1976D2)),
                   const SizedBox(width: 4),
                   Text(
-                    'Accepted Staff: $acceptedStaffStr',
+                    'Accepted Staff: ${task.acknowledgedBy}',
                     style: GoogleFonts.poppins(
-                      color: const Color(0xFF008ED0),
+                      color: const Color(0xFF1976D2),
+                      fontSize: 11,
                       fontWeight: FontWeight.w500,
-                      fontSize: 12,
                     ),
                   ),
                 ],
               ),
             ],
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (task.acknowledgmentStatus.isNotEmpty &&
-                    task.acknowledgmentStatus != '-') ...[
-                  _buildAcknowledgmentBadge(task.acknowledgmentStatus),
-                  const SizedBox(width: 6),
-                ],
-                _buildReturnStatusBadge(task),
+                _buildAcknowledgmentBadge(task.acknowledgmentStatus),
+                const SizedBox(width: 8),
+                _buildProcessStatusBadge(task),
               ],
             ),
           ],
@@ -956,13 +1023,13 @@ class ReturnProductCardItem extends StatelessWidget {
 }
 
 // =============================================================================
-// 5. RETURN PRODUCT PAGINATION BAR
+// 5. NEW CUSTOMER PAGINATION BAR (Customer Care Minimal Red Pagination Style)
 // =============================================================================
-class ReturnProductPaginationBar extends StatelessWidget {
+class NewCustomerPaginationBar extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const ReturnProductPaginationBar({
+  const NewCustomerPaginationBar({
     required this.adminCtrl,
     required this.width,
     super.key,
@@ -970,16 +1037,15 @@ class ReturnProductPaginationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentPage = adminCtrl.returnProductCurrentPageIndex + 1;
     final totalPages =
-        (adminCtrl.returnProductDocCount / adminCtrl.returnProductPageSize)
-            .ceil();
+        (adminCtrl.newCustomerDocCount / adminCtrl.newCustomerPageSize).ceil();
 
     if (totalPages <= 1) return const SizedBox.shrink();
 
-    List<Widget> pageNumbers = [];
+    final currentPage = adminCtrl.newCustomerCurrentPageIndex + 1;
+    final List<Widget> pageNumbers = [];
 
-    if (totalPages <= 7) {
+    if (totalPages <= 5) {
       for (int i = 1; i <= totalPages; i++) {
         pageNumbers.add(_buildPageNumber(i, currentPage));
       }
@@ -990,10 +1056,10 @@ class ReturnProductPaginationBar extends StatelessWidget {
         pageNumbers.add(_buildEllipsis());
       }
 
-      int start = (currentPage - 1).clamp(2, totalPages - 2);
-      int end = (currentPage + 1).clamp(3, totalPages - 1);
+      final startPage = (currentPage - 1).clamp(2, totalPages - 1);
+      final endPage = (currentPage + 1).clamp(2, totalPages - 1);
 
-      for (int i = start; i <= end; i++) {
+      for (int i = startPage; i <= endPage; i++) {
         pageNumbers.add(_buildPageNumber(i, currentPage));
       }
 
@@ -1005,8 +1071,8 @@ class ReturnProductPaginationBar extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      alignment: Alignment.center,
+      color: Colors.transparent,
+      padding: const EdgeInsets.only(top: 14, bottom: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -1014,7 +1080,7 @@ class ReturnProductPaginationBar extends StatelessWidget {
           InkWell(
             onTap: currentPage > 1
                 ? () {
-                    adminCtrl.fetchReturnProductAtPage(currentPage - 2);
+                    adminCtrl.fetchNewCustomersAtPage(currentPage - 2);
                   }
                 : null,
             child: Padding(
@@ -1036,7 +1102,7 @@ class ReturnProductPaginationBar extends StatelessWidget {
           InkWell(
             onTap: currentPage < totalPages
                 ? () {
-                    adminCtrl.fetchReturnProductAtPage(currentPage);
+                    adminCtrl.fetchNewCustomersAtPage(currentPage);
                   }
                 : null,
             child: Padding(
@@ -1061,7 +1127,7 @@ class ReturnProductPaginationBar extends StatelessWidget {
       child: InkWell(
         onTap: () {
           if (pageNum != currentPage) {
-            adminCtrl.fetchReturnProductAtPage(pageNum - 1);
+            adminCtrl.fetchNewCustomersAtPage(pageNum - 1);
           }
         },
         child: Text(
@@ -1088,13 +1154,13 @@ class ReturnProductPaginationBar extends StatelessWidget {
 }
 
 // =============================================================================
-// 6. FULL RETURN PRODUCT DETAILS PAGE VIEW (Matching Customer Care Design)
+// 6. FULL NEW CUSTOMER DETAILS PAGE VIEW (Following Location Shifted & Return Product Grid)
 // =============================================================================
-class ReturnProductDetailsPageView extends StatelessWidget {
+class NewCustomerDetailsPageView extends StatelessWidget {
   final ActivityModel activity;
   final VoidCallback onBack;
 
-  const ReturnProductDetailsPageView({
+  const NewCustomerDetailsPageView({
     required this.activity,
     required this.onBack,
     super.key,
@@ -1123,8 +1189,7 @@ class ReturnProductDetailsPageView extends StatelessWidget {
       }
 
       if (task.date.isNotEmpty && task.date != '-') {
-        return '${task.date} ${task.time.isNotEmpty && task.time != '-' ? task.time : ''}'
-            .trim();
+        return '${task.date} ${task.time.isNotEmpty && task.time != '-' ? task.time : ''}'.trim();
       }
       if (task.createdAt.isNotEmpty && task.createdAt != '-') {
         return task.createdAt;
@@ -1135,131 +1200,16 @@ class ReturnProductDetailsPageView extends StatelessWidget {
     }
   }
 
-  String _formatReturnDate(DateTime? returnDate) {
-    if (returnDate == null || returnDate.year == 1970) return '-';
-    try {
-      const months = [
-        'January',
-        'February',
-        'March',
-        'April',
-        'May',
-        'June',
-        'July',
-        'August',
-        'September',
-        'October',
-        'November',
-        'December'
-      ];
-      return '${returnDate.day} ${months[returnDate.month - 1]} ${returnDate.year}';
-    } catch (e) {
-      return returnDate.toString().split(' ')[0];
-    }
-  }
-
-  void _showImageViewer(
-      BuildContext context, Uint8List imageBytes, String ticketId) {
-    final double dialogWidth = MediaQuery.of(context).size.width * 0.75;
-    final double dialogHeight = MediaQuery.of(context).size.height * 0.8;
-
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (BuildContext context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.all(20),
-          child: Container(
-            width: dialogWidth < 500 ? 500 : dialogWidth,
-            height: dialogHeight < 500 ? 500 : dialogHeight,
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.9,
-              maxHeight: MediaQuery.of(context).size.height * 0.9,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.black,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.5),
-                  blurRadius: 15,
-                  spreadRadius: 3,
-                ),
-              ],
-            ),
-            child: Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Center(
-                    child: InteractiveViewer(
-                      panEnabled: true,
-                      boundaryMargin: const EdgeInsets.all(20),
-                      minScale: 0.8,
-                      maxScale: 4.0,
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: double.infinity,
-                        child: Image.memory(
-                          imageBytes,
-                          fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(
-                                    Icons.error_outline,
-                                    color: Colors.white,
-                                    size: 48,
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    'Failed to load image',
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 15,
-                  right: 15,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.6),
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.close,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                      tooltip: 'Close',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    final customerCode = activity.customerCode.isNotEmpty
+        ? activity.customerCode
+        : (activity.customerId.isNotEmpty
+            ? activity.customerId
+            : (activity.addedCustomerID.isNotEmpty
+                ? activity.addedCustomerID
+                : (activity.id.isNotEmpty ? activity.id : activity.sl.toString())));
+
     return Container(
       color: const Color(0xFFF7F8FA),
       child: Column(
@@ -1279,8 +1229,8 @@ class ReturnProductDetailsPageView extends StatelessWidget {
                   onTap: onBack,
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(8),
@@ -1293,7 +1243,7 @@ class ReturnProductDetailsPageView extends StatelessWidget {
                             size: 18, color: black1111),
                         const SizedBox(width: 8),
                         Text(
-                          'Back to Return Product',
+                          'Back to New Customers',
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             fontWeight: wt500,
@@ -1304,11 +1254,12 @@ class ReturnProductDetailsPageView extends StatelessWidget {
                     ),
                   ),
                 ),
+                
               ],
             ),
           ),
 
-          // ── SCROLLABLE BODY (CUSTOMER DETAILS UNDER SHOW / MATCHES LOCATION SHIFTED & RETURN PRODUCT) ─────
+          // ── SCROLLABLE BODY (MATCHES LOCATION SHIFTED & RETURN PRODUCT DETAILS DESIGN) ─────
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
@@ -1322,18 +1273,31 @@ class ReturnProductDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                   
+                    // 1. REQUEST / ORDER DETAILS SECTION
+                    _buildRequestDetailsSection(context),
 
-                    
+                    if (activity.cancellationReason.isNotEmpty && activity.cancellationReason != '-' ||
+                        activity.calledStatus.toUpperCase() == 'CANCELLED' ||
+                        activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED') ...[
+                      const Divider(color: Color(0xFFEBEBEB), height: 32),
+                      _buildCancelledDetailsSection(context),
+                    ],
 
-                    // RETURN PRODUCT DETAILS (4-COLUMN GRID)
-                    _buildReturnProductDetailsCard(context),
+                    if (activity.rescheduledDate.isNotEmpty && activity.rescheduledDate != '-' ||
+                        activity.phoneOrderRescheduledDate.isNotEmpty && activity.phoneOrderRescheduledDate != '-' ||
+                        activity.calledStatus.toUpperCase() == 'RESCHEDULED' ||
+                        activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED') ...[
+                      const Divider(color: Color(0xFFEBEBEB), height: 32),
+                      _buildRescheduledDetailsSection(context),
+                    ],
 
-                    // ORDERED PRODUCTS (IF PRESENT)
-                    _buildOrderedProductsSection(context),
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
-                     // CUSTOMER DETAILS (5-COLUMN GRID)
+
+                    // 2. CUSTOMER DETAILS (5-COLUMN GRID)
                     _buildCustomerDetailsSection(context),
+
+                    // 3. ORDERED PRODUCTS SECTION
+                    _buildOrderedProductsSection(context),
                   ],
                 ),
               ),
@@ -1345,10 +1309,203 @@ class ReturnProductDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 1. CUSTOMER DETAILS SECTION (5-COLUMN GRID)
+  // 1. REQUEST / ORDER DETAILS (5-COLUMN GRID)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildRequestDetailsSection(BuildContext context) {
+    final bookingAgent = activity.agentName.isNotEmpty && activity.agentName != '-'
+        ? activity.agentName
+        : (activity.addedAdminType.isNotEmpty
+            ? activity.addedAdminType
+            : (activity.role.isNotEmpty ? activity.role : '-'));
+
+    final addedBy = activity.addedAdminType.isNotEmpty && activity.addedAdminType != '-'
+        ? activity.addedAdminType
+        : (activity.agentName.isNotEmpty && activity.agentName != '-'
+            ? activity.agentName
+            : (activity.role.isNotEmpty ? activity.role : '-'));
+
+    final bookingDate = _getBookingDateTime(activity);
+
+    final deliveryDate = activity.deliveryDate.isNotEmpty && activity.deliveryDate != '-'
+        ? activity.deliveryDate
+        : (activity.date.isNotEmpty && activity.date != '-' ? activity.date : '-');
+
+    final deliveryTime = activity.deliveryTime.isNotEmpty && activity.deliveryTime != '-'
+        ? activity.deliveryTime
+        : (activity.phoneOrderDeliveryTime.isNotEmpty && activity.phoneOrderDeliveryTime != '-'
+            ? activity.phoneOrderDeliveryTime
+            : '-');
+
+    final currentStatus = activity.phoneOrderDeliveryStatus.isNotEmpty && activity.phoneOrderDeliveryStatus != '-'
+        ? activity.phoneOrderDeliveryStatus
+        : (activity.calledStatus.isNotEmpty ? activity.calledStatus : 'PENDING');
+
+    final assignedRoute = activity.assignedRoute.isNotEmpty && activity.assignedRoute != '-'
+        ? activity.assignedRoute
+        : (activity.customerRoute.isNotEmpty ? activity.customerRoute : '-');
+
+    final assignedStaff = activity.assignedStaffName.isNotEmpty
+        ? activity.assignedStaffName.join(', ')
+        : (activity.assignedTo.isNotEmpty && activity.assignedTo != '-'
+            ? activity.assignedTo
+            : '-');
+
+    final ackStatus = activity.acknowledgmentStatus.isNotEmpty && activity.acknowledgmentStatus != '-'
+        ? activity.acknowledgmentStatus
+        : '-';
+
+    final acceptedDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
+        ? activity.acknowledgedAt
+        : (activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+            ? activity.statusActionDateTime
+            : '-');
+
+    final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+        ? activity.statusActionDateTime
+        : '-';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Request Details',
+          style: GoogleFonts.poppins(
+            color: black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Row 1: Task Type, Booking Agent, Added By, Assigned Route, Assigned Staff
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Task Type', 'New Customer')),
+            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
+            Expanded(child: _buildDetailItem('Added By', addedBy)),
+            Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
+            Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Row 2: Booking Date, Delivery Date, Delivery Time, Status, Acknowledgment Status
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
+            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
+            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
+            Expanded(child: _buildDetailItem('Status', currentStatus)),
+            Expanded(child: _buildDetailItem('Acknowledgment Status', ackStatus)),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Row 3: Accepted Date, Completed Date, empty x 3
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
+            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // CANCELLED DETAILS SECTION (5-COLUMN GRID)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildCancelledDetailsSection(BuildContext context) {
+    final cancelReason = activity.cancellationReason.isNotEmpty && activity.cancellationReason != '-'
+        ? activity.cancellationReason
+        : '-';
+    final cancelledBy = activity.cancelledByName.isNotEmpty && activity.cancelledByName != '-'
+        ? activity.cancelledByName
+        : '-';
+    final cancelledStaffId = activity.cancelledById.isNotEmpty && activity.cancelledById != '-'
+        ? activity.cancelledById
+        : '-';
+    final cancelledDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+        ? activity.statusActionDateTime
+        : '-';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Cancellation Details',
+          style: GoogleFonts.poppins(
+            color: const Color(0xffFF3B30),
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Cancel Reason', cancelReason, isRed: true)),
+            Expanded(child: _buildDetailItem('Cancelled By', cancelledBy)),
+            Expanded(child: _buildDetailItem('Cancelled Staff ID', cancelledStaffId)),
+            Expanded(child: _buildDetailItem('Cancelled Date', cancelledDate)),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // RESCHEDULED DETAILS SECTION (5-COLUMN GRID)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildRescheduledDetailsSection(BuildContext context) {
+    final rescheduledDate = activity.rescheduledDate.isNotEmpty && activity.rescheduledDate != '-'
+        ? activity.rescheduledDate
+        : (activity.phoneOrderRescheduledDate.isNotEmpty && activity.phoneOrderRescheduledDate != '-'
+            ? activity.phoneOrderRescheduledDate
+            : '-');
+    final rescheduledBy = activity.rescheduledByName.isNotEmpty && activity.rescheduledByName != '-'
+        ? activity.rescheduledByName
+        : '-';
+    final rescheduledStaffId = activity.rescheduledById.isNotEmpty && activity.rescheduledById != '-'
+        ? activity.rescheduledById
+        : '-';
+    final rescheduleActionDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+        ? activity.statusActionDateTime
+        : '-';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Rescheduled Details',
+          style: GoogleFonts.poppins(
+            color: const Color(0xff1B53B0),
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('New Rescheduled Date', rescheduledDate)),
+            Expanded(child: _buildDetailItem('Rescheduled By', rescheduledBy)),
+            Expanded(child: _buildDetailItem('Rescheduled Staff ID', rescheduledStaffId)),
+            Expanded(child: _buildDetailItem('Action Date', rescheduleActionDate)),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 2. CUSTOMER DETAILS (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildCustomerDetailsSection(BuildContext context) {
-    // Row 1
+    // 1. Row 1 Data
     final region = activity.customerRegion.isNotEmpty
         ? activity.customerRegion
         : (activity.addedByRegion.isNotEmpty ? activity.addedByRegion : '-');
@@ -1377,7 +1534,7 @@ class ReturnProductDetailsPageView extends StatelessWidget {
             ? activity.addedByCustomerName
             : '-');
 
-    // Row 2
+    // 2. Row 2 Data
     final mobileNumber = activity.customerMainPhoneNumber.isNotEmpty
         ? activity.customerMainPhoneNumber
         : (activity.addedCustomerMobileNumber.isNotEmpty
@@ -1393,23 +1550,17 @@ class ReturnProductDetailsPageView extends StatelessWidget {
     String serviceDay = '-';
     if (activity.deliveryDay.isNotEmpty) {
       serviceDay = activity.deliveryDay.join(', ');
-    } else if (activity.customerDeliveryDay.isNotEmpty) {
-      serviceDay = activity.customerDeliveryDay.join(', ');
     } else if (activity.addedCustomerDeliveryDay.isNotEmpty) {
       serviceDay = activity.addedCustomerDeliveryDay.join(', ');
     } else if (activity.deliveryDays.isNotEmpty) {
       serviceDay = activity.deliveryDays.join(', ');
     }
 
-    final dsrBottles = activity.customerDsrBottles > 0
-        ? activity.customerDsrBottles.toString()
-        : (activity.requiredBottles > 0
-            ? activity.requiredBottles.toString()
-            : (activity.dsrBottles.isNotEmpty && activity.dsrBottles != '-'
-                ? activity.dsrBottles
-                : (activity.addedCustomerDsr > 0
-                    ? activity.addedCustomerDsr.toString()
-                    : '-')));
+    final requiredBottles = activity.requiredBottles > 0
+        ? activity.requiredBottles.toString()
+        : (activity.addedCustomerDsr > 0
+            ? activity.addedCustomerDsr.toString()
+            : '-');
 
     final buildingName = activity.customerBuildingName.isNotEmpty
         ? activity.customerBuildingName
@@ -1417,7 +1568,7 @@ class ReturnProductDetailsPageView extends StatelessWidget {
             ? activity.addedByBuildingName
             : '-');
 
-    // Row 3
+    // 3. Row 3 Data
     final buildingNumber = activity.buildingNumber.isNotEmpty
         ? activity.buildingNumber
         : (activity.addedByBuildingNumber.isNotEmpty
@@ -1428,7 +1579,7 @@ class ReturnProductDetailsPageView extends StatelessWidget {
         ? activity.customerFloorNo
         : (activity.addedCustomerFloorNumber.isNotEmpty
             ? activity.addedCustomerFloorNumber
-            : '-');
+            : (activity.shiftedFloor.isNotEmpty ? activity.shiftedFloor : '-'));
 
     final roomNumber = activity.customerRoomNo.isNotEmpty
         ? activity.customerRoomNo
@@ -1446,37 +1597,9 @@ class ReturnProductDetailsPageView extends StatelessWidget {
         ? activity.streetName
         : (activity.landMark.isNotEmpty ? activity.landMark : '-');
 
-    // Row 4
+    // 4. Row 4 Data
     final email = activity.email.isNotEmpty ? activity.email : '-';
-
-    final assignedTo = activity.assignedStaffName.isNotEmpty
-        ? activity.assignedStaffName.join(', ')
-        : (activity.assignedTo.isNotEmpty
-            ? activity.assignedTo
-            : (activity.assignedRoute.isNotEmpty
-                ? activity.assignedRoute
-                : '-'));
-
-    final bookingAgent = activity.agentName.isNotEmpty
-        ? activity.agentName
-        : (activity.addedAdminType.isNotEmpty
-            ? activity.addedAdminType
-            : (activity.role.isNotEmpty ? activity.role : '-'));
-
-    final bookingDate = _getBookingDateTime(activity);
-
-    final acceptedDate = activity.acknowledgedAt.isNotEmpty &&
-            activity.acknowledgedAt != '-'
-        ? activity.acknowledgedAt
-        : (activity.statusActionDateTime.isNotEmpty &&
-                activity.statusActionDateTime != '-'
-            ? activity.statusActionDateTime
-            : '-');
-
-    final remarks = activity.remarks.isNotEmpty
-        ? activity.remarks
-        : (activity.complaintBrief.isNotEmpty ? activity.complaintBrief : '-');
-
+    final dndStatus = activity.dndStatus.isNotEmpty ? activity.dndStatus : 'No';
     final customerId = activity.displayCustomerCodeOrId;
 
     return Column(
@@ -1492,7 +1615,7 @@ class ReturnProductDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 1: Region, Route, Location, Customer Type, Customer Name
+        // First Row: Region, Route, Location, Customer Type, Customer Name
         Row(
           children: [
             Expanded(child: _buildDetailItem('Region', region)),
@@ -1504,52 +1627,36 @@ class ReturnProductDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 2: Mobile Number, Whatsapp Number, Service Day, DSR Bottles, Building Name
+        // Second Row: Mobile Number, Whatsapp Number, Service Day, Required Bottles, Building Name
         Row(
           children: [
             Expanded(child: _buildDetailItem('Mobile Number', mobileNumber)),
-            Expanded(
-                child: _buildDetailItem('Whatsapp Number', whatsappNumber)),
+            Expanded(child: _buildDetailItem('Whatsapp Number', whatsappNumber)),
             Expanded(child: _buildDetailItem('Service Day', serviceDay)),
-            Expanded(child: _buildDetailItem('DSR Bottles', dsrBottles)),
+            Expanded(child: _buildDetailItem('Required Bottles', requiredBottles)),
             Expanded(child: _buildDetailItem('Building Name', buildingName)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Building Number, Floor Number, Room Number, Building Location, Street Name
+        // Third Row: Building Number, Floor Number, Room Number, Building Location, Street Name
         Row(
           children: [
-            Expanded(
-                child: _buildDetailItem('Building Number', buildingNumber)),
+            Expanded(child: _buildDetailItem('Building Number', buildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', floorNumber)),
             Expanded(child: _buildDetailItem('Room Number', roomNumber)),
-            Expanded(
-                child:
-                    _buildDetailItem('Building Location', buildingLocation)),
+            Expanded(child: _buildDetailItem('Building Location', buildingLocation)),
             Expanded(child: _buildDetailItem('Street Name', streetName)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 4: Email, Assigned to, Booking Agent, Booking Date, Accepted Date
+        // Fourth Row: Email, DND Status, Customer ID, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
-            Expanded(child: _buildDetailItem('Assigned to', assignedTo)),
-            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
-            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
-            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 5: Remarks, Customer ID, empty x 3
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Remarks', remarks)),
+            Expanded(child: _buildDetailItem('DND Status', dndStatus)),
             Expanded(child: _buildDetailItem('Customer ID', customerId)),
-            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -1559,497 +1666,49 @@ class ReturnProductDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 2. RETURN PRODUCT DETAILS SECTION (4-COLUMN GRID)
-  // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildReturnProductDetailsCard(BuildContext context) {
-    final imageToDisplay = activity.photo ?? activity.transactionImage;
-
-    return Container(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Return Product Details',
-            style: GoogleFonts.poppins(
-              color: black1111,
-              fontWeight: FontWeight.w600,
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Multi-column layout for return product details
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Column 1: Products List
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.only(right: 16),
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      right: BorderSide(color: Colors.grey, width: 0.2),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Products',
-                        style: GoogleFonts.poppins(
-                          color: black5454,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      ..._buildReturnProductNames(activity),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Column 2: Quantities
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      right: BorderSide(color: Colors.grey, width: 0.2),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Quantity',
-                        style: GoogleFonts.poppins(
-                          color: black5454,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      ..._buildReturnProductQuantities(activity),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Column 3: Return Date & View Image
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      right: BorderSide(color: Colors.grey, width: 0.2),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildDetailItem('Return Date',
-                          _formatReturnDate(activity.returnDate)),
-                      // View Image Button
-                      if (imageToDisplay != null) ...[
-                        const SizedBox(height: 16),
-                        InkWell(
-                          onTap: () => _showImageViewer(
-                              context, imageToDisplay, activity.id),
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              borderRadius:
-                                  BorderRadius.all(Radius.circular(8)),
-                              color: Color(0xffDBF3FF),
-                            ),
-                            width: 181,
-                            height: 41,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.image_outlined,
-                                  size: 18,
-                                  color: Color(0xff2C3F9D),
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  'View Image',
-                                  style: GoogleFonts.poppins(
-                                    color: const Color(0xff2C3F9D),
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-
-              // Column 4: Added Agent & Assigned to
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.only(left: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildDetailItem('Booking Agent',
-                          activity.agentName.isNotEmpty ? activity.agentName : '-'),
-                      const SizedBox(height: 16),
-                      _buildDetailItem(
-                          'Booking Date', _getBookingDateTime(activity)),
-                      const SizedBox(height: 16),
-                      _buildAssignedToSection(activity),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Helper method to build product names for return product
-  List<Widget> _buildReturnProductNames(ActivityModel activity) {
-    List<Widget> productNames = [];
-
-    try {
-      if (activity.productReturnData != null) {
-        // Handle five gallon bottle returns
-        final fiveGallonData = activity.productReturnData!['fiveGallonBottle'];
-        if (fiveGallonData != null && fiveGallonData is Map) {
-          final returnQuantity =
-              fiveGallonData['return'] ?? fiveGallonData['quantity'];
-          if (returnQuantity != null && returnQuantity > 0) {
-            productNames.add(
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: Text(
-                  'Five Gallon Bottle',
-                  style: GoogleFonts.poppins(
-                    color: black1111,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            );
-          }
-        }
-
-        // Handle other product returns
-        final products = activity.productReturnData!['products'];
-        if (products != null && products is Map) {
-          products.forEach((productName, productData) {
-            if (productData is Map) {
-              final returnQuantity =
-                  productData['return'] ?? productData['quantity'];
-              if (returnQuantity != null && returnQuantity > 0) {
-                productNames.add(
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
-                    child: Text(
-                      productName.toString(),
-                      style: GoogleFonts.poppins(
-                        color: black1111,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                );
-              }
-            }
-          });
-        }
-      }
-
-      // Fallback if productReturnData was not found or yielded nothing
-      if (productNames.isEmpty) {
-        if (activity.fiveGallon.isNotEmpty &&
-            activity.fiveGallon != '0' &&
-            activity.fiveGallon != '-') {
-          productNames.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                'Five Gallon Bottle',
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
-        }
-        if (activity.minidispenser.isNotEmpty &&
-            activity.minidispenser != '0' &&
-            activity.minidispenser != '-') {
-          productNames.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                'Mini Dispenser',
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
-        }
-        if (activity.bottleRack.isNotEmpty &&
-            activity.bottleRack != '0' &&
-            activity.bottleRack != '-') {
-          productNames.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                'Bottle Rack',
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
-        }
-        if (activity.hotcoolDispenser.isNotEmpty &&
-            activity.hotcoolDispenser != '0' &&
-            activity.hotcoolDispenser != '-') {
-          productNames.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                'Hot & Cool Dispenser',
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      print('Error building return product names: $e');
-    }
-
-    if (productNames.isEmpty) {
-      productNames.add(
-        Text(
-          'No products',
-          style: GoogleFonts.poppins(
-            color: black5454,
-            fontSize: 14,
-          ),
-        ),
-      );
-    }
-
-    return productNames;
-  }
-
-  // Helper method to build product quantities for return product
-  List<Widget> _buildReturnProductQuantities(ActivityModel activity) {
-    List<Widget> quantities = [];
-
-    try {
-      if (activity.productReturnData != null) {
-        // Handle five gallon bottle returns
-        final fiveGallonData = activity.productReturnData!['fiveGallonBottle'];
-        if (fiveGallonData != null && fiveGallonData is Map) {
-          final returnQuantity =
-              fiveGallonData['return'] ?? fiveGallonData['quantity'];
-          if (returnQuantity != null && returnQuantity > 0) {
-            quantities.add(
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: Text(
-                  returnQuantity.toString(),
-                  style: GoogleFonts.poppins(
-                    color: black1111,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            );
-          }
-        }
-
-        // Handle other product returns
-        final products = activity.productReturnData!['products'];
-        if (products != null && products is Map) {
-          products.forEach((productName, productData) {
-            if (productData is Map) {
-              final returnQuantity =
-                  productData['return'] ?? productData['quantity'];
-              if (returnQuantity != null && returnQuantity > 0) {
-                quantities.add(
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
-                    child: Text(
-                      returnQuantity.toString(),
-                      style: GoogleFonts.poppins(
-                        color: black1111,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                );
-              }
-            }
-          });
-        }
-      }
-
-      // Fallback
-      if (quantities.isEmpty) {
-        if (activity.fiveGallon.isNotEmpty &&
-            activity.fiveGallon != '0' &&
-            activity.fiveGallon != '-') {
-          quantities.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                activity.fiveGallon,
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
-        }
-        if (activity.minidispenser.isNotEmpty &&
-            activity.minidispenser != '0' &&
-            activity.minidispenser != '-') {
-          quantities.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                activity.minidispenser,
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
-        }
-        if (activity.bottleRack.isNotEmpty &&
-            activity.bottleRack != '0' &&
-            activity.bottleRack != '-') {
-          quantities.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                activity.bottleRack,
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
-        }
-        if (activity.hotcoolDispenser.isNotEmpty &&
-            activity.hotcoolDispenser != '0' &&
-            activity.hotcoolDispenser != '-') {
-          quantities.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                activity.hotcoolDispenser,
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      print('Error building return product quantities: $e');
-    }
-
-    if (quantities.isEmpty) {
-      quantities.add(
-        Text(
-          '-',
-          style: GoogleFonts.poppins(
-            color: black5454,
-            fontSize: 14,
-          ),
-        ),
-      );
-    }
-
-    return quantities;
-  }
-
-  // Helper method to build Assigned To section
-  Widget _buildAssignedToSection(ActivityModel activity) {
-    final hasStaff = activity.assignedStaffName.isNotEmpty;
-    final staffNames =
-        hasStaff ? activity.assignedStaffName.join(', ') : '';
-    final role =
-        activity.role.isNotEmpty && activity.role != '-' ? activity.role : '';
-    final route = activity.assignedRoute.isNotEmpty &&
-            activity.assignedRoute != '-'
-        ? activity.assignedRoute
-        : (activity.customerRoute.isNotEmpty && activity.customerRoute != '-'
-            ? activity.customerRoute
-            : '');
-
-    String displayText = '-';
-    if (hasStaff && role.isNotEmpty) {
-      displayText = '$staffNames ($role)';
-    } else if (hasStaff) {
-      displayText = staffNames;
-    } else if (activity.assignedTo.isNotEmpty && activity.assignedTo != '-') {
-      displayText = activity.assignedTo;
-    } else if (role.isNotEmpty) {
-      displayText = role;
-    } else if (route.isNotEmpty) {
-      displayText = 'Route $route';
-    }
-
-    return _buildDetailItem('Assigned to', displayText);
-  }
-
-  // ───────────────────────────────────────────────────────────────────────────
-  // 3. ORDERED PRODUCTS SECTION (IF PRESENT)
+  // 2. ORDERED PRODUCTS SECTION
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildOrderedProductsSection(BuildContext context) {
-    if (activity.orderedProductsList == null ||
-        activity.orderedProductsList!.isEmpty) {
+    final List<Map<String, String>> products = [];
+    if (activity.orderedProductsList != null && activity.orderedProductsList!.isNotEmpty) {
+      activity.orderedProductsList!.forEach((productId, productData) {
+        if (productData is Map) {
+          final name = productData['NAME']?.toString() ??
+              productData['productName']?.toString() ??
+              'Unknown Product';
+          final qty = productData['QUANTITY']?.toString() ??
+              productData['qty']?.toString() ??
+              productData['quantity']?.toString() ??
+              '1';
+          products.add({'name': name, 'qty': qty});
+        }
+      });
+    } else if (activity.productModel.isNotEmpty) {
+      for (var product in activity.productModel) {
+        products.add({
+          'name': product.productName,
+          'qty': product.quantity.toString().replaceAll(RegExp(r'\.0$'), ''),
+        });
+      }
+    } else if (activity.requiredBottles > 0) {
+      products.add({
+        'name': 'Filled Five Gallon Bottle',
+        'qty': activity.requiredBottles.toString(),
+      });
+    } else if (activity.addedCustomerDsr > 0) {
+      products.add({
+        'name': 'Filled Five Gallon Bottle',
+        'qty': activity.addedCustomerDsr.toString(),
+      });
+    }
+
+    if (products.isEmpty) {
       return const SizedBox.shrink();
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Divider(color: Color(0xFFEBEBEB), height: 32),
         Text(
           'Ordered Products',
           style: GoogleFonts.poppins(
@@ -2059,69 +1718,81 @@ class ReturnProductDetailsPageView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        ...activity.orderedProductsList!.entries.map((entry) {
-          final productName = entry.key;
-          final details = entry.value;
-          String qty = '-';
-          if (details is Map) {
-            qty = (details['quantity'] ?? details['QUANTITY'] ?? '-').toString();
-          } else {
-            qty = details.toString();
-          }
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8.0),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 200,
-                  child: Text(
-                    productName,
-                    style: GoogleFonts.poppins(
-                      color: black5454,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                    ),
+        for (var i = 0; i < products.length; i += 5) ...[
+          Row(
+            children: List.generate(5, (index) {
+              final prodIndex = i + index;
+              if (prodIndex < products.length) {
+                final p = products[prodIndex];
+                return Expanded(
+                  child: _buildDetailItem(
+                    p['name'] ?? '',
+                    p['qty'] ?? '0',
                   ),
-                ),
-                Text(
-                  qty,
-                  style: GoogleFonts.poppins(
-                    color: black1111,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          );
-        }).toList(),
+                );
+              } else {
+                return const Expanded(child: SizedBox());
+              }
+            }),
+          ),
+          if (i + 5 < products.length) const SizedBox(height: 12),
+        ],
       ],
     );
   }
 
-  // Helper method for standard detail grid item
-  Widget _buildDetailItem(String title, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: GoogleFonts.poppins(
-            color: black5454,
-            fontWeight: FontWeight.w400,
-            fontSize: 13,
+  // ───────────────────────────────────────────────────────────────────────────
+  // HELPER UI: DETAIL ITEM
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildDetailItem(String label, dynamic value,
+      {bool isClickable = false, bool isRed = false, Color? valueColor}) {
+    String displayValue = '-';
+    if (value != null) {
+      if (value is List) {
+        displayValue = value.where((e) => e != null && e.toString().trim().isNotEmpty).join(', ');
+        if (displayValue.isEmpty) displayValue = '-';
+      } else {
+        final str = value.toString().trim();
+        if (str.isNotEmpty && str != 'null') {
+          displayValue = str;
+        }
+      }
+    }
+
+    Color textColor = black1111;
+    if (isRed) {
+      textColor = const Color(0xffFF3B30);
+    } else if (valueColor != null) {
+      textColor = valueColor;
+    } else if (isClickable) {
+      textColor = const Color(0xff3F9DD1);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: GoogleFonts.poppins(
+              color: black5454,
+              fontWeight: FontWeight.w400,
+              fontSize: 12,
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value.isNotEmpty && value != 'null' ? value : '-',
-          style: GoogleFonts.poppins(
-            color: black1111,
-            fontWeight: FontWeight.w500,
-            fontSize: 14,
+          const SizedBox(height: 4),
+          Text(
+            displayValue,
+            style: GoogleFonts.poppins(
+              color: textColor,
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+              decoration: isClickable ? TextDecoration.underline : TextDecoration.none,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

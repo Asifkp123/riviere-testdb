@@ -17591,6 +17591,50 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // ========== EXISTING CUSTOMERS FOR ADMIN (ADMIN TASK) ==========
+  List<ActivityModel> adminExistingCustomersList = [];
+  List<ActivityModel> filterAdminExistingCustomersList = [];
+  List<List<DocumentSnapshot>> existingCustomerPages = [];
+  int existingCustomerCurrentPageIndex = 0;
+  DocumentSnapshot? existingCustomerLastDocument;
+  int existingCustomerDocCount = 0;
+  int existingCustomerPageSize = 100;
+  bool isLoadingExistingCustomers = false;
+
+  int _selectedExistingCustomerStatusIndex = 0;
+  int get selectedExistingCustomerStatusIndex => _selectedExistingCustomerStatusIndex;
+
+  String _selectedExistingCustomerStatus = "ALL";
+  String get selectedExistingCustomerStatus => _selectedExistingCustomerStatus;
+
+  TextEditingController searchExistingCustomerController = TextEditingController();
+
+  void setSelectedExistingCustomerStatusIndex(int index, String status) {
+    _selectedExistingCustomerStatusIndex = index;
+    if (index == 0 || status.toUpperCase() == 'ALL') {
+      _selectedExistingCustomerStatus = "ALL";
+    } else {
+      _selectedExistingCustomerStatus = status.toUpperCase().trim();
+    }
+    notifyListeners();
+  }
+
+  void setExistingCustomerStatus(String status) {
+    if (status.isEmpty || status.toUpperCase() == 'ALL' || status == 'All') {
+      _selectedExistingCustomerStatus = "ALL";
+      _selectedExistingCustomerStatusIndex = 0;
+    } else {
+      _selectedExistingCustomerStatus = status.toUpperCase().trim();
+      const statuses = ['ALL', 'PENDING', 'ACTIVE', 'CANCELLED', 'RESCHEDULED'];
+      final idx = statuses.indexOf(_selectedExistingCustomerStatus);
+      if (idx != -1) {
+        _selectedExistingCustomerStatusIndex = idx;
+      }
+    }
+    notifyListeners();
+  }
+
+
   // ========== LOCATION SHIFTED FOR ADMIN (ADMIN TASK) ==========
   List<ActivityModel> adminLocationShiftedList = [];
   List<ActivityModel> filterAdminLocationShiftedList = [];
@@ -17687,6 +17731,159 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // ========== NEW CONNECTION FOR ADMIN (ADMIN TASK) ==========
+  List<ActivityModel> adminNewConnectionList = [];
+  List<ActivityModel> filterAdminNewConnectionList = [];
+  List<List<DocumentSnapshot>> newConnectionPages = [];
+  int newConnectionCurrentPageIndex = 0;
+  DocumentSnapshot? newConnectionLastDocument;
+  int newConnectionDocCount = 0;
+  int newConnectionPageSize = 100;
+  bool isLoadingNewConnection = false;
+
+  int _selectedNewConnectionStatusIndex = 0;
+  int get selectedNewConnectionStatusIndex =>
+      _selectedNewConnectionStatusIndex;
+
+  String _selectedNewConnectionStatus = "ALL";
+  String get selectedNewConnectionStatus => _selectedNewConnectionStatus;
+
+  TextEditingController searchNewConnectionController =
+      TextEditingController();
+
+  void setSelectedNewConnectionStatusIndex(int index, String status) {
+    _selectedNewConnectionStatusIndex = index;
+    if (index == 0 || status.toUpperCase() == 'ALL') {
+      _selectedNewConnectionStatus = "ALL";
+    } else {
+      _selectedNewConnectionStatus = status.toUpperCase().trim();
+    }
+    notifyListeners();
+  }
+
+  void setNewConnectionStatus(String status) {
+    if (status.isEmpty || status.toUpperCase() == 'ALL' || status == 'All') {
+      _selectedNewConnectionStatus = "ALL";
+      _selectedNewConnectionStatusIndex = 0;
+    } else {
+      _selectedNewConnectionStatus = status.toUpperCase().trim();
+      const statuses = [
+        'ALL',
+        'PENDING',
+        'COMPLETED',
+        'CANCELLED',
+        'RESCHEDULED'
+      ];
+      final idx = statuses.indexOf(_selectedNewConnectionStatus);
+      if (idx != -1) {
+        _selectedNewConnectionStatusIndex = idx;
+      }
+    }
+    notifyListeners();
+  }
+
+  // ========== SERVICE REQUEST FOR ADMIN (ADMIN TASK) ==========
+  List<ActivityModel> adminServiceRequestList = [];
+  List<ActivityModel> filterAdminServiceRequestList = [];
+  List<List<DocumentSnapshot>> serviceRequestTaskPages = [];
+  int serviceRequestTaskCurrentPageIndex = 0;
+  DocumentSnapshot? serviceRequestTaskLastDocument;
+  int serviceRequestTaskDocCount = 0;
+  int serviceRequestTaskTotalPages = 1;
+  int serviceRequestTaskPageSize = 100;
+  bool isLoadingServiceRequestTask = false;
+
+  int _selectedServiceRequestStatusIndex = 0;
+  int get selectedServiceRequestStatusIndex =>
+      _selectedServiceRequestStatusIndex;
+
+  String _selectedServiceRequestTaskStatus = "ALL";
+  String get selectedServiceRequestTaskStatus =>
+      _selectedServiceRequestTaskStatus;
+
+  TextEditingController searchServiceRequestController =
+      TextEditingController();
+
+  void setSelectedServiceRequestStatusIndex(int index, String status) {
+    _selectedServiceRequestStatusIndex = index;
+    if (index == 0 || status.toUpperCase() == 'ALL') {
+      _selectedServiceRequestTaskStatus = "ALL";
+    } else {
+      _selectedServiceRequestTaskStatus = status.toUpperCase().trim();
+    }
+    notifyListeners();
+  }
+
+  void setServiceRequestTaskStatus(String status) {
+    if (status.isEmpty || status.toUpperCase() == 'ALL' || status == 'All') {
+      _selectedServiceRequestTaskStatus = "ALL";
+      _selectedServiceRequestStatusIndex = 0;
+    } else {
+      _selectedServiceRequestTaskStatus = status.toUpperCase().trim();
+      const statuses = [
+        'ALL',
+        'PENDING',
+        'COMPLETED',
+        'CANCELLED',
+        'RESCHEDULED'
+      ];
+      final idx = statuses.indexOf(_selectedServiceRequestTaskStatus);
+      if (idx != -1) {
+        _selectedServiceRequestStatusIndex = idx;
+      }
+    }
+    notifyListeners();
+  }
+
+  // ========== OTHER TASKS FOR ADMIN (ADMIN TASK) ==========
+  List<ActivityModel> adminOtherTaskList = [];
+  List<ActivityModel> filterAdminOtherTaskList = [];
+  List<List<DocumentSnapshot>> otherTaskPages = [];
+  int otherTaskCurrentPageIndex = 0;
+  DocumentSnapshot? otherTaskLastDocument;
+  int otherTaskDocCount = 0;
+  int otherTaskPageSize = 100;
+  bool isLoadingOtherTask = false;
+
+  int _selectedOtherTaskStatusIndex = 0;
+  int get selectedOtherTaskStatusIndex => _selectedOtherTaskStatusIndex;
+
+  String _selectedOtherTaskStatus = "ALL";
+  String get selectedOtherTaskStatus => _selectedOtherTaskStatus;
+
+  TextEditingController searchOtherTaskController = TextEditingController();
+
+  void setSelectedOtherTaskStatusIndex(int index, String status) {
+    _selectedOtherTaskStatusIndex = index;
+    if (index == 0 || status.toUpperCase() == 'ALL') {
+      _selectedOtherTaskStatus = "ALL";
+    } else {
+      _selectedOtherTaskStatus = status.toUpperCase().trim();
+    }
+    notifyListeners();
+  }
+
+  void setOtherTaskStatus(String status) {
+    if (status.isEmpty || status.toUpperCase() == 'ALL' || status == 'All') {
+      _selectedOtherTaskStatus = "ALL";
+      _selectedOtherTaskStatusIndex = 0;
+    } else {
+      _selectedOtherTaskStatus = status.toUpperCase().trim();
+      const statuses = [
+        'ALL',
+        'PENDING',
+        'COMPLETED',
+        'CANCELLED',
+        'RESCHEDULED'
+      ];
+      final idx = statuses.indexOf(_selectedOtherTaskStatus);
+      if (idx != -1) {
+        _selectedOtherTaskStatusIndex = idx;
+      }
+    }
+    notifyListeners();
+  }
+
   void refreshold(BuildContext context) {
     print("Region list length: ${regionList.length}");
     print(
@@ -17717,8 +17914,9 @@ class AdminProvider with ChangeNotifier {
     _selectedLocationForPhoneOrder = 'All';
     setSelectedPhoneOrderStatusIndex(0, 'PENDING');
     _selectedStaffForPhoneOrder = null;
-    _fromDate = null;
-    _toDate = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchPhoneOrderController.clear();
     regionController.clear();
     fetchAdminRoutes();
@@ -19100,22 +19298,23 @@ class AdminProvider with ChangeNotifier {
     _selectedLocationForPhoneOrder = 'All';
     setSelectedTicketStatusIndex(0, 'All');
     _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchTicketController.clear();
     regionController.clear();
     fetchAdminRoutes();
 
-    if (fromDate != null && toDate != null) {
-      fetchInitialTickets(
-        toDate: toDate,
-        fromDate: fromDate,
-        regionQuery: 'All',
-        routeQuery: 'Route',
-        locationQuery: 'All',
-        staffQuery: null,
-        queryText: '',
-        statusQuery: 'ALL',
-      );
-    }
+    fetchInitialTickets(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
     notifyListeners();
   }
 
@@ -19603,22 +19802,23 @@ class AdminProvider with ChangeNotifier {
     _selectedLocationForPhoneOrder = 'All';
     setSelectedNewCustomerStatusIndex(0, 'All');
     _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchNewCustomerController.clear();
     regionController.clear();
     fetchAdminRoutes();
 
-    if (fromDate != null && toDate != null) {
-      fetchInitialNewCustomers(
-        toDate: toDate,
-        fromDate: fromDate,
-        regionQuery: 'All',
-        routeQuery: 'Route',
-        locationQuery: 'All',
-        staffQuery: null,
-        queryText: '',
-        statusQuery: 'ALL',
-      );
-    }
+    fetchInitialNewCustomers(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
     notifyListeners();
   }
 
@@ -19709,9 +19909,549 @@ class AdminProvider with ChangeNotifier {
   }
 
   // ===========================================================================
+  // EXISTING CUSTOMERS FETCH, FILTER, PAGINATION & EXPORT (ADMIN TASK)
+  // Target Collection: CUSTOMER_LOGS (CALL_TYPE: EXISTING CUSTOMER)
+  // ===========================================================================
+  Future<void> fetchInitialExistingCustomers({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInitialExistingCustomers',
+    );
+    isLoadingExistingCustomers = true;
+    notifyListeners();
+
+    // 🧹 Reset pagination data
+    existingCustomerPages = [];
+    existingCustomerCurrentPageIndex = 0;
+    existingCustomerLastDocument = null;
+    existingCustomerDocCount = 0;
+    adminExistingCustomersList.clear();
+    filterAdminExistingCustomersList.clear();
+
+    try {
+      dynamic countQuery = db
+          .collection("CUSTOMER_LOGS")
+          .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER");
+      dynamic query = db
+          .collection("CUSTOMER_LOGS")
+          .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER")
+          .orderBy("CREATED_AT", descending: true)
+          .limit(existingCustomerPageSize);
+
+      // Status filter
+      final effectiveStatus =
+          (statusQuery ?? _selectedExistingCustomerStatus).trim().toUpperCase();
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        List<String> statusVariants = [];
+        if (effectiveStatus == "PENDING") {
+          statusVariants = ["PENDING", "Pending", "pending"];
+        } else if (effectiveStatus == "ACTIVE") {
+          statusVariants = ["ACTIVE", "Active", "active"];
+        } else if (effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") {
+          statusVariants = [
+            "CANCELLED",
+            "Cancelled",
+            "cancelled",
+            "CANCELED",
+            "Canceled",
+            "canceled"
+          ];
+        } else if (effectiveStatus == "RESCHEDULED") {
+          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+        } else {
+          statusVariants = [effectiveStatus];
+        }
+
+        countQuery = countQuery.where("CUSTOMER_STATUS", whereIn: statusVariants);
+        query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != "All") {
+        countQuery = countQuery.where("REGION_ID", isEqualTo: regionQuery);
+        query = query.where("REGION_ID", isEqualTo: regionQuery);
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != "Route" &&
+          routeQuery != "All" &&
+          routeQuery != "") {
+        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+        query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+      }
+
+      // Location filter
+      if (locationQuery != null &&
+          locationQuery.isNotEmpty &&
+          locationQuery != "All" &&
+          locationQuery != "Select Location") {
+        countQuery = countQuery.where("LOCATION", isEqualTo: locationQuery);
+        query = query.where("LOCATION", isEqualTo: locationQuery);
+      }
+
+      // Staff filter
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != "All" &&
+          staffQuery != "No staff found") {
+        countQuery = countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+      }
+
+      // Date range filter
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+
+        countQuery = countQuery
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+
+        query = query
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+      }
+
+      // Combined Search handling
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        await _performCombinedExistingCustomerSearch(queryText, query, countQuery);
+        return;
+      }
+
+      // Total count
+      final snapshotCount =
+          await countQuery.count().get(source: AggregateSource.server);
+      existingCustomerDocCount = snapshotCount.count ?? 0;
+
+      // Fetch first page
+      final value = await query.get();
+      session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
+
+      if (value.docs.isNotEmpty) {
+        existingCustomerPages = [value.docs];
+        existingCustomerCurrentPageIndex = 0;
+        existingCustomerLastDocument = value.docs.last;
+        _processFetchedExistingCustomers(value.docs, startSerial: 1);
+      } else {
+        adminExistingCustomersList.clear();
+        filterAdminExistingCustomersList.clear();
+      }
+    } catch (e) {
+      print("❌ Error fetching initial existing customers: $e");
+    } finally {
+      isLoadingExistingCustomers = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  Future<void> _performCombinedExistingCustomerSearch(
+      String queryText, Query baseQuery, Query countQuery) async {
+    final searchText = queryText.toLowerCase().trim();
+    Set<DocumentSnapshot> allResults = {};
+
+    final session = FirestoreLogger.I
+        .startSession(functionName: "_performCombinedExistingCustomerSearch");
+
+    // Method 1: Keyword search
+    try {
+      Query keywordQuery =
+          baseQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
+      QuerySnapshot keywordSnapshot = await keywordQuery.get();
+      session.trackRead(
+          'CUSTOMER_LOGS', 'query', keywordSnapshot.docs.length);
+      for (var doc in keywordSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error in existing customer keyword search: $e");
+    }
+
+    // Method 2: Customer name
+    try {
+      Query nameQuery = baseQuery
+          .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: queryText)
+          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$queryText\uf8ff');
+      QuerySnapshot nameSnapshot = await nameQuery.get();
+      session.trackRead(
+          'CUSTOMER_LOGS', 'query', nameSnapshot.docs.length);
+      for (var doc in nameSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching existing customers by name: $e");
+    }
+
+    // Method 3: Customer ID
+    try {
+      Query idQuery = baseQuery.where("CUSTOMER_ID", isEqualTo: queryText);
+      QuerySnapshot idSnapshot = await idQuery.get();
+      session.trackRead(
+          'CUSTOMER_LOGS', 'query', idSnapshot.docs.length);
+      for (var doc in idSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching existing customers by customer ID: $e");
+    }
+
+    // Method 4: Customer Code
+    try {
+      Query codeQuery = baseQuery.where("CUSTOMER_CODE", isEqualTo: queryText);
+      QuerySnapshot codeSnapshot = await codeQuery.get();
+      session.trackRead(
+          'CUSTOMER_LOGS', 'query', codeSnapshot.docs.length);
+      for (var doc in codeSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching existing customers by customer code: $e");
+    }
+
+    // Method 5: Phone number
+    try {
+      Query phoneQuery = baseQuery
+          .where("CUSTOMER_PHONE_NUMBERS", arrayContains: queryText);
+      QuerySnapshot phoneSnapshot = await phoneQuery.get();
+      session.trackRead(
+          'CUSTOMER_LOGS', 'query', phoneSnapshot.docs.length);
+      for (var doc in phoneSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching existing customers by phone: $e");
+    }
+
+    // Fallback in-memory search if empty
+    if (allResults.isEmpty) {
+      try {
+        Query fallbackQuery = baseQuery.limit(50);
+        QuerySnapshot fallbackSnapshot = await fallbackQuery.get();
+        session.trackRead(
+            'CUSTOMER_LOGS', 'query', fallbackSnapshot.docs.length);
+        for (var doc in fallbackSnapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          final name = (data["CUSTOMER_NAME"] ?? "").toString().toLowerCase();
+          final custId = (data["CUSTOMER_ID"] ?? "").toString().toLowerCase();
+          final custCode = (data["CUSTOMER_CODE"] ?? "").toString().toLowerCase();
+          final phone = (data["CUSTOMER_PHONE_NUMBER"] ?? "").toString().toLowerCase();
+          final route = (data["ROUTE_NUMBER"] ?? "").toString().toLowerCase();
+          final location = (data["LOCATION"] ?? "").toString().toLowerCase();
+          final building = (data["BUILDING_NAME"] ?? "").toString().toLowerCase();
+
+          if (name.contains(searchText) ||
+              custId.contains(searchText) ||
+              custCode.contains(searchText) ||
+              phone.contains(searchText) ||
+              route.contains(searchText) ||
+              location.contains(searchText) ||
+              building.contains(searchText)) {
+            allResults.add(doc);
+          }
+        }
+      } catch (e) {
+        print("Error in fallback existing customer search: $e");
+      }
+    }
+
+    List<DocumentSnapshot> combinedDocs = allResults.toList();
+    if (combinedDocs.isNotEmpty) {
+      existingCustomerPages = [combinedDocs];
+      existingCustomerCurrentPageIndex = 0;
+      existingCustomerLastDocument = combinedDocs.last;
+      existingCustomerDocCount = combinedDocs.length;
+      _processFetchedExistingCustomers(combinedDocs, startSerial: 1);
+    } else {
+      adminExistingCustomersList.clear();
+      filterAdminExistingCustomersList.clear();
+      existingCustomerDocCount = 0;
+    }
+
+    isLoadingExistingCustomers = false;
+    notifyListeners();
+    session.end();
+  }
+
+  Future<void> fetchExistingCustomersAtPage(int targetPageIndex) async {
+    if (targetPageIndex < 0) return;
+
+    if (existingCustomerPages.length > targetPageIndex &&
+        existingCustomerPages[targetPageIndex].isNotEmpty) {
+      existingCustomerCurrentPageIndex = targetPageIndex;
+      final startSl = targetPageIndex * existingCustomerPageSize + 1;
+      _processFetchedExistingCustomers(existingCustomerPages[targetPageIndex],
+          startSerial: startSl);
+      notifyListeners();
+      return;
+    }
+
+    if (existingCustomerLastDocument == null && targetPageIndex > 0) return;
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchExistingCustomersAtPage',
+    );
+    isLoadingExistingCustomers = true;
+    notifyListeners();
+
+    try {
+      dynamic query = db
+          .collection("CUSTOMER_LOGS")
+          .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER")
+          .orderBy("CREATED_AT", descending: true)
+          .startAfterDocument(existingCustomerLastDocument!)
+          .limit(existingCustomerPageSize);
+
+      final effectiveStatus = _selectedExistingCustomerStatus.trim().toUpperCase();
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        List<String> statusVariants = [];
+        if (effectiveStatus == "PENDING") {
+          statusVariants = ["PENDING", "Pending", "pending"];
+        } else if (effectiveStatus == "ACTIVE") {
+          statusVariants = ["ACTIVE", "Active", "active"];
+        } else if (effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") {
+          statusVariants = [
+            "CANCELLED",
+            "Cancelled",
+            "cancelled",
+            "CANCELED",
+            "Canceled",
+            "canceled"
+          ];
+        } else if (effectiveStatus == "RESCHEDULED") {
+          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+        } else {
+          statusVariants = [effectiveStatus];
+        }
+
+        query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+      }
+
+      if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+        query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      }
+
+      final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
+              selectedRouteNoForReport != 'Route' &&
+              selectedRouteNoForReport != 'All'
+          ? selectedRouteNoForReport
+          : routeNumberController.text;
+      if (effectiveRoute.isNotEmpty &&
+          effectiveRoute != "Route" &&
+          effectiveRoute != "All") {
+        query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
+      }
+
+      if (_selectedLocationForPhoneOrder.isNotEmpty &&
+          _selectedLocationForPhoneOrder != "All" &&
+          _selectedLocationForPhoneOrder != "Select Location") {
+        query = query.where("LOCATION", isEqualTo: _selectedLocationForPhoneOrder);
+      }
+
+      if (_selectedStaffForPhoneOrder != null &&
+          _selectedStaffForPhoneOrder!.isNotEmpty &&
+          _selectedStaffForPhoneOrder != "All" &&
+          _selectedStaffForPhoneOrder != "No staff found") {
+        query = query.where("ASSIGNED_STAFF_ID",
+            arrayContains: _selectedStaffForPhoneOrder);
+      }
+
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+        query = query
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+      }
+
+      final value = await query.get();
+      session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
+
+      if (value.docs.isNotEmpty) {
+        while (existingCustomerPages.length <= targetPageIndex) {
+          existingCustomerPages.add([]);
+        }
+        existingCustomerPages[targetPageIndex] = value.docs;
+        existingCustomerCurrentPageIndex = targetPageIndex;
+        existingCustomerLastDocument = value.docs.last;
+        final startSl = targetPageIndex * existingCustomerPageSize + 1;
+        _processFetchedExistingCustomers(value.docs, startSerial: startSl);
+      }
+    } catch (e) {
+      print("❌ Error fetching existing customers at page $targetPageIndex: $e");
+    } finally {
+      isLoadingExistingCustomers = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  void _processFetchedExistingCustomers(List<DocumentSnapshot> docs,
+      {int startSerial = 1}) {
+    adminExistingCustomersList.clear();
+    filterAdminExistingCustomersList.clear();
+
+    int serial = startSerial;
+    for (var doc in docs) {
+      try {
+        final map = doc.data() as Map<String, dynamic>;
+        final existingCustomer = ActivityModel.fromMap(map, docId: doc.id, sl: serial++);
+        adminExistingCustomersList.add(existingCustomer);
+      } catch (e) {
+        print("Error parsing existing customer document ${doc.id}: $e");
+      }
+    }
+    filterAdminExistingCustomersList = List.from(adminExistingCustomersList);
+  }
+
+  void refreshExistingCustomers(BuildContext context) {
+    setSelectedRouteForCustomerReport('Route');
+    fetchAllRegions();
+    _selectedRouteNoForReport = 'Route';
+    routeNumberController.clear();
+    roomNumberController.clear();
+    selectedRegionNameForDSR = "All";
+    selectedRegionForDSR = "All";
+    routeNumbersForDSR.clear();
+    _selectedLocationForPhoneOrder = 'All';
+    setSelectedExistingCustomerStatusIndex(0, 'All');
+    _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
+    searchExistingCustomerController.clear();
+    regionController.clear();
+    fetchAdminRoutes();
+
+    fetchInitialExistingCustomers(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: null,
+      statusQuery: null,
+    );
+    notifyListeners();
+  }
+
+  Future<void> downloadFilteredExistingCustomersAsExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (_isDownloading) {
+      print('Download already in progress');
+      return;
+    }
+
+    _isDownloading = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      void addIfPresent(String key, String? value, {String? placeholder}) {
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            (placeholder == null || value != placeholder)) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfPresent('type', 'EXISTING CUSTOMER');
+      addIfPresent('queryText', queryText);
+      addIfPresent('regionQuery', regionQuery, placeholder: 'All');
+      addIfPresent('routeQuery', routeQuery, placeholder: 'Route');
+      addIfPresent('statusQuery', statusQuery, placeholder: 'All');
+      addIfPresent('locationQuery', locationQuery, placeholder: 'All');
+      addIfPresent('staffQuery', staffQuery, placeholder: 'All');
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse(
+              '$backendUrl/api/customer-care/activities/report/excel-direct')
+          .replace(queryParameters: queryParams);
+      print(uri);
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        String errorDetails = 'HTTP ${response.statusCode}';
+        try {
+          errorDetails = response.body;
+        } catch (_) {}
+        throw Exception('Server returned $errorDetails');
+      }
+
+      final contentDisposition = response.headers['content-disposition'];
+      String fileName =
+          'Existing_Customer_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+      if (contentDisposition != null) {
+        final match =
+            RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+        if (match != null && match.group(1) != null) {
+          fileName = match.group(1)!;
+        }
+      }
+
+      final bytes = response.bodyBytes;
+      final blob = html.Blob([bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', fileName)
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    } catch (e) {
+      print('❌ Error in downloadFilteredExistingCustomersAsExcelApi: $e');
+      rethrow;
+    } finally {
+      _isDownloading = false;
+      notifyListeners();
+    }
+  }
+
+  // ===========================================================================
   // LOCATION SHIFTED FETCH, FILTER, PAGINATION & EXPORT (ADMIN TASK)
   // ===========================================================================
   Future<void> fetchInitialLocationShifted({
+
     String? queryText,
     String? regionQuery,
     String? routeQuery,
@@ -20140,22 +20880,23 @@ class AdminProvider with ChangeNotifier {
     _selectedLocationForPhoneOrder = 'All';
     setSelectedLocationShiftedStatusIndex(0, 'All');
     _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchLocationShiftedController.clear();
     regionController.clear();
     fetchAdminRoutes();
 
-    if (fromDate != null && toDate != null) {
-      fetchInitialLocationShifted(
-        toDate: toDate,
-        fromDate: fromDate,
-        regionQuery: 'All',
-        routeQuery: 'Route',
-        locationQuery: 'All',
-        staffQuery: null,
-        queryText: '',
-        statusQuery: 'ALL',
-      );
-    }
+    fetchInitialLocationShifted(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
     notifyListeners();
   }
 
@@ -20674,22 +21415,23 @@ class AdminProvider with ChangeNotifier {
     setSelectedLocationForPhoneOrder('All');
     setSelectedReturnProductStatusIndex(0, 'All');
     _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
     searchReturnProductController.clear();
     regionController.clear();
     fetchAdminRoutes();
 
-    if (fromDate != null && toDate != null) {
-      fetchInitialReturnProduct(
-        toDate: toDate,
-        fromDate: fromDate,
-        regionQuery: 'All',
-        routeQuery: 'Route',
-        locationQuery: 'All',
-        staffQuery: null,
-        queryText: '',
-        statusQuery: 'ALL',
-      );
-    }
+    fetchInitialReturnProduct(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
     notifyListeners();
   }
 
@@ -20772,6 +21514,1755 @@ class AdminProvider with ChangeNotifier {
       html.Url.revokeObjectUrl(url);
     } catch (e) {
       print('❌ Error in downloadFilteredReturnProductAsExcelApi: $e');
+      rethrow;
+    } finally {
+      _isDownloading = false;
+      notifyListeners();
+    }
+  }
+
+  // ===========================================================================
+  // NEW CONNECTION FETCH, FILTER, PAGINATION & EXPORT (ADMIN TASK)
+  // ===========================================================================
+  Future<void> fetchInitialNewConnection({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInitialNewConnection',
+    );
+    isLoadingNewConnection = true;
+    notifyListeners();
+
+    // 🧹 Reset pagination data
+    newConnectionPages = [];
+    newConnectionCurrentPageIndex = 0;
+    newConnectionLastDocument = null;
+    newConnectionDocCount = 0;
+    adminNewConnectionList.clear();
+    filterAdminNewConnectionList.clear();
+
+    try {
+      dynamic countQuery = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION");
+      dynamic query = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION")
+          .orderBy("CREATED_AT", descending: true)
+          .limit(newConnectionPageSize);
+
+      // Status filter
+      final effectiveStatus =
+          (statusQuery ?? _selectedNewConnectionStatus).trim().toUpperCase();
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        List<String> statusVariants = [];
+        if (effectiveStatus == "PENDING") {
+          statusVariants = ["PENDING", "Pending", "pending"];
+        } else if (effectiveStatus == "COMPLETED" ||
+            effectiveStatus == "ACTIVE" ||
+            effectiveStatus == "DELIVERED" ||
+            effectiveStatus == "VERIFIED" ||
+            effectiveStatus == "RESOLVED") {
+          statusVariants = [
+            "COMPLETED",
+            "Completed",
+            "completed",
+            "ACTIVE",
+            "Active",
+            "active",
+            "DELIVERED",
+            "Delivered",
+            "delivered",
+            "VERIFIED",
+            "Verified",
+            "verified",
+            "Resolved",
+            "RESOLVED",
+            "resolved"
+          ];
+        } else if (effectiveStatus == "CANCELLED" ||
+            effectiveStatus == "CANCELED") {
+          statusVariants = [
+            "CANCELLED",
+            "Cancelled",
+            "cancelled",
+            "CANCELED",
+            "Canceled",
+            "canceled"
+          ];
+        } else if (effectiveStatus == "RESCHEDULED") {
+          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+        } else {
+          statusVariants = [effectiveStatus];
+        }
+
+        countQuery = countQuery.where("CUSTOMER_STATUS", whereIn: statusVariants);
+        query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != "All") {
+        countQuery = countQuery.where("REGION_ID", isEqualTo: regionQuery);
+        query = query.where("REGION_ID", isEqualTo: regionQuery);
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != "Route" &&
+          routeQuery != "All" &&
+          routeQuery != "") {
+        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+        query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+      }
+
+      // Location filter
+      if (locationQuery != null &&
+          locationQuery.isNotEmpty &&
+          locationQuery != "All" &&
+          locationQuery != "Select Location") {
+        countQuery = countQuery.where("LOCATION", isEqualTo: locationQuery);
+        query = query.where("LOCATION", isEqualTo: locationQuery);
+      }
+
+      // Staff filter
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != "All" &&
+          staffQuery != "No staff found") {
+        countQuery = countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+      }
+
+      // Date range filter
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+
+        countQuery = countQuery
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+
+        query = query
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+      }
+
+      // Combined Search handling
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        await _performCombinedNewConnectionSearch(queryText, query, countQuery);
+        return;
+      }
+
+      // Total count
+      final snapshotCount =
+          await countQuery.count().get(source: AggregateSource.server);
+      newConnectionDocCount = snapshotCount.count ?? 0;
+
+      // Fetch first page
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+
+      if (value.docs.isNotEmpty) {
+        newConnectionPages = [value.docs];
+        newConnectionCurrentPageIndex = 0;
+        newConnectionLastDocument = value.docs.last;
+        _processFetchedNewConnections(value.docs, startSerial: 1);
+      } else {
+        adminNewConnectionList.clear();
+        filterAdminNewConnectionList.clear();
+      }
+    } catch (e) {
+      print("❌ Error fetching new connection logs: $e");
+    } finally {
+      isLoadingNewConnection = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  Future<void> _performCombinedNewConnectionSearch(
+      String queryText, dynamic baseQuery, dynamic baseCountQuery) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_performCombinedNewConnectionSearch',
+    );
+    Set<DocumentSnapshot> allResults = {};
+    String trimmedQuery = queryText.trim();
+    String lowerQuery = trimmedQuery.toLowerCase();
+
+    // Method 1: SEARCH_KEY / SEARCHABLE_FIELD array search
+    try {
+      Query searchKeyQuery = baseQuery.where("SEARCHABLE_FIELD",
+          arrayContainsAny: [lowerQuery, trimmedQuery]);
+      QuerySnapshot searchKeySnapshot = await searchKeyQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', searchKeySnapshot.docs.length);
+      for (var doc in searchKeySnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching new connection by search key: $e");
+    }
+
+    // Method 2: Customer Name search
+    try {
+      Query nameQuery = baseQuery
+          .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: trimmedQuery)
+          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$trimmedQuery\uf8ff');
+      QuerySnapshot nameSnapshot = await nameQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', nameSnapshot.docs.length);
+      for (var doc in nameSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching new connection by name: $e");
+    }
+
+    // Method 2b: Added By Customer Name
+    try {
+      Query addedNameQuery = baseQuery
+          .where("ADDED_BY_CUSTOMER_NAME", isGreaterThanOrEqualTo: trimmedQuery)
+          .where("ADDED_BY_CUSTOMER_NAME", isLessThanOrEqualTo: '$trimmedQuery\uf8ff');
+      QuerySnapshot addedNameSnapshot = await addedNameQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', addedNameSnapshot.docs.length);
+      for (var doc in addedNameSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching new connection by added by name: $e");
+    }
+
+    // Method 3: Customer ID / Doc ID / Added Customer ID
+    try {
+      Query idQuery = baseQuery.where("CUSTOMER_ID", isEqualTo: trimmedQuery);
+      QuerySnapshot idSnapshot = await idQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', idSnapshot.docs.length);
+      for (var doc in idSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching new connection by ID: $e");
+    }
+
+    try {
+      Query addedIdQuery = baseQuery.where("ADDED_CUSTOMER_ID", isEqualTo: trimmedQuery);
+      QuerySnapshot addedIdSnapshot = await addedIdQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', addedIdSnapshot.docs.length);
+      for (var doc in addedIdSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching new connection by added customer ID: $e");
+    }
+
+    // Method 4: Customer Code
+    try {
+      Query codeQuery = baseQuery.where("CUSTOMER_CODE", isEqualTo: trimmedQuery);
+      QuerySnapshot codeSnapshot = await codeQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', codeSnapshot.docs.length);
+      for (var doc in codeSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching new connection by code: $e");
+    }
+
+    // Method 5: Customer Phone / Added Customer Mobile
+    try {
+      Query phoneQuery =
+          baseQuery.where("CUSTOMER_PHONE", isEqualTo: trimmedQuery);
+      QuerySnapshot phoneSnapshot = await phoneQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', phoneSnapshot.docs.length);
+      for (var doc in phoneSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching new connection by phone: $e");
+    }
+
+    try {
+      Query addedPhoneQuery =
+          baseQuery.where("ADDED_BY_CUSTOMER_PHONE", isEqualTo: trimmedQuery);
+      QuerySnapshot addedPhoneSnapshot = await addedPhoneQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', addedPhoneSnapshot.docs.length);
+      for (var doc in addedPhoneSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching new connection by added phone: $e");
+    }
+
+    List<DocumentSnapshot> resultsList = allResults.toList();
+    if (resultsList.isNotEmpty) {
+      newConnectionPages = [resultsList];
+      newConnectionCurrentPageIndex = 0;
+      newConnectionDocCount = resultsList.length;
+      newConnectionLastDocument = resultsList.last;
+      _processFetchedNewConnections(resultsList, startSerial: 1);
+    } else {
+      adminNewConnectionList.clear();
+      filterAdminNewConnectionList.clear();
+      newConnectionDocCount = 0;
+    }
+
+    isLoadingNewConnection = false;
+    notifyListeners();
+    session.end();
+  }
+
+  Future<void> fetchNewConnectionAtPage(int targetPageIndex) async {
+    if (targetPageIndex < 0) return;
+
+    if (newConnectionPages.length > targetPageIndex &&
+        newConnectionPages[targetPageIndex].isNotEmpty) {
+      newConnectionCurrentPageIndex = targetPageIndex;
+      final startSl = targetPageIndex * newConnectionPageSize + 1;
+      _processFetchedNewConnections(newConnectionPages[targetPageIndex],
+          startSerial: startSl);
+      notifyListeners();
+      return;
+    }
+
+    if (newConnectionLastDocument == null && targetPageIndex > 0) return;
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNewConnectionAtPage',
+    );
+    isLoadingNewConnection = true;
+    notifyListeners();
+
+    try {
+      dynamic query = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION")
+          .orderBy("CREATED_AT", descending: true)
+          .limit(newConnectionPageSize);
+
+      final effectiveStatus =
+          _selectedNewConnectionStatus.trim().toUpperCase();
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        List<String> statusVariants = [];
+        if (effectiveStatus == "PENDING") {
+          statusVariants = ["PENDING", "Pending", "pending"];
+        } else if (effectiveStatus == "COMPLETED" ||
+            effectiveStatus == "ACTIVE" ||
+            effectiveStatus == "DELIVERED" ||
+            effectiveStatus == "VERIFIED" ||
+            effectiveStatus == "RESOLVED") {
+          statusVariants = [
+            "COMPLETED",
+            "Completed",
+            "completed",
+            "ACTIVE",
+            "Active",
+            "active",
+            "DELIVERED",
+            "Delivered",
+            "delivered",
+            "VERIFIED",
+            "Verified",
+            "verified",
+            "Resolved",
+            "RESOLVED",
+            "resolved"
+          ];
+        } else if (effectiveStatus == "CANCELLED" ||
+            effectiveStatus == "CANCELED") {
+          statusVariants = [
+            "CANCELLED",
+            "Cancelled",
+            "cancelled",
+            "CANCELED",
+            "Canceled",
+            "canceled"
+          ];
+        } else if (effectiveStatus == "RESCHEDULED") {
+          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+        } else {
+          statusVariants = [effectiveStatus];
+        }
+
+        query = query.where("CUSTOMER_STATUS", whereIn: statusVariants);
+      }
+
+      if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+        query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      }
+
+      final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
+              selectedRouteNoForReport != 'Route' &&
+              selectedRouteNoForReport != 'All'
+          ? selectedRouteNoForReport
+          : routeNumberController.text;
+      if (effectiveRoute.isNotEmpty &&
+          effectiveRoute != "Route" &&
+          effectiveRoute != "All") {
+        query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
+      }
+
+      if (_selectedLocationForPhoneOrder.isNotEmpty &&
+          _selectedLocationForPhoneOrder != "All" &&
+          _selectedLocationForPhoneOrder != "Select Location") {
+        query = query.where("LOCATION",
+            isEqualTo: _selectedLocationForPhoneOrder);
+      }
+
+      if (_selectedStaffForPhoneOrder != null &&
+          _selectedStaffForPhoneOrder!.isNotEmpty &&
+          _selectedStaffForPhoneOrder != "All" &&
+          _selectedStaffForPhoneOrder != "No staff found") {
+        query = query.where("ASSIGNED_STAFF_ID",
+            arrayContains: _selectedStaffForPhoneOrder);
+      }
+
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+        query = query
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+      }
+
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+
+      if (value.docs.isNotEmpty) {
+        while (newConnectionPages.length <= targetPageIndex) {
+          newConnectionPages.add([]);
+        }
+        newConnectionPages[targetPageIndex] = value.docs;
+        newConnectionCurrentPageIndex = targetPageIndex;
+        newConnectionLastDocument = value.docs.last;
+        final startSl = targetPageIndex * newConnectionPageSize + 1;
+        _processFetchedNewConnections(value.docs, startSerial: startSl);
+      }
+    } catch (e) {
+      print("❌ Error fetching new connections at page $targetPageIndex: $e");
+    } finally {
+      isLoadingNewConnection = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  void _processFetchedNewConnections(List<DocumentSnapshot> docs,
+      {int startSerial = 1}) {
+    adminNewConnectionList.clear();
+    filterAdminNewConnectionList.clear();
+
+    int serial = startSerial;
+    for (var doc in docs) {
+      try {
+        final map = doc.data() as Map<String, dynamic>;
+        final newConnection =
+            ActivityModel.fromMap(map, docId: doc.id, sl: serial++);
+        adminNewConnectionList.add(newConnection);
+      } catch (e) {
+        print("Error parsing new connection document ${doc.id}: $e");
+      }
+    }
+    filterAdminNewConnectionList = List.from(adminNewConnectionList);
+  }
+
+  void refreshNewConnection(BuildContext context) {
+    setSelectedRouteForCustomerReport('Route');
+    fetchAllRegions();
+    _selectedRouteNoForReport = 'Route';
+    routeNumberController.clear();
+    roomNumberController.clear();
+    selectedRegionNameForDSR = "All";
+    selectedRegionForDSR = "All";
+    setSelectedLocationForPhoneOrder('All');
+    setSelectedNewConnectionStatusIndex(0, 'All');
+    _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
+    searchNewConnectionController.clear();
+    regionController.clear();
+    fetchAdminRoutes();
+
+    fetchInitialNewConnection(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
+    notifyListeners();
+  }
+
+  Future<void> downloadFilteredNewConnectionAsExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (_isDownloading) {
+      print('Download already in progress');
+      return;
+    }
+
+    _isDownloading = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      void addIfPresent(String key, String? value, {String? placeholder}) {
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            (placeholder == null || value != placeholder)) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfPresent('type', 'NEW_CONNECTION');
+      addIfPresent('queryText', queryText);
+      addIfPresent('regionQuery', regionQuery, placeholder: 'All');
+      addIfPresent('routeQuery', routeQuery, placeholder: 'Route');
+      addIfPresent('statusQuery', statusQuery, placeholder: 'All');
+      addIfPresent('locationQuery', locationQuery, placeholder: 'All');
+      addIfPresent('staffQuery', staffQuery, placeholder: 'All');
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse(
+              '$backendUrl/api/customer-care/activities/report/excel-direct')
+          .replace(queryParameters: queryParams);
+      print(uri);
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        String errorDetails = 'HTTP ${response.statusCode}';
+        try {
+          errorDetails = response.body;
+        } catch (_) {}
+        throw Exception('Server returned $errorDetails');
+      }
+
+      final contentDisposition = response.headers['content-disposition'];
+      String fileName =
+          'New_Connection_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+      if (contentDisposition != null) {
+        final match =
+            RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+        if (match != null && match.group(1) != null) {
+          fileName = match.group(1)!;
+        }
+      }
+
+      final bytes = response.bodyBytes;
+      final blob = html.Blob([bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', fileName)
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    } catch (e) {
+      print('❌ Error in downloadFilteredNewConnectionAsExcelApi: $e');
+      rethrow;
+    } finally {
+      _isDownloading = false;
+      notifyListeners();
+    }
+  }
+
+  // ===========================================================================
+  // OTHER TASK FETCH, FILTER, PAGINATION & EXPORT (ADMIN TASK)
+  // ===========================================================================
+  Future<void> fetchInitialOtherTask({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInitialOtherTask',
+    );
+    isLoadingOtherTask = true;
+    notifyListeners();
+
+    // 🧹 Reset pagination data
+    otherTaskPages = [];
+    otherTaskCurrentPageIndex = 0;
+    otherTaskLastDocument = null;
+    otherTaskDocCount = 0;
+    adminOtherTaskList.clear();
+    filterAdminOtherTaskList.clear();
+
+    try {
+      dynamic countQuery = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "OTHERCALL");
+      dynamic query = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "OTHERCALL")
+          .orderBy("CREATED_AT", descending: true)
+          .limit(otherTaskPageSize);
+
+      // Status filter
+      final effectiveStatus =
+          (statusQuery ?? _selectedOtherTaskStatus).trim().toUpperCase();
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        List<String> statusVariants = [];
+        if (effectiveStatus == "PENDING") {
+          statusVariants = ["PENDING", "Pending", "pending"];
+        } else if (effectiveStatus == "COMPLETED" ||
+            effectiveStatus == "ACTIVE" ||
+            effectiveStatus == "DELIVERED" ||
+            effectiveStatus == "VERIFIED" ||
+            effectiveStatus == "RESOLVED") {
+          statusVariants = [
+            "COMPLETED",
+            "Completed",
+            "completed",
+            "ACTIVE",
+            "Active",
+            "active",
+            "DELIVERED",
+            "Delivered",
+            "delivered",
+            "VERIFIED",
+            "Verified",
+            "verified",
+            "Resolved",
+            "RESOLVED",
+            "resolved"
+          ];
+        } else if (effectiveStatus == "CANCELLED" ||
+            effectiveStatus == "CANCELED") {
+          statusVariants = [
+            "CANCELLED",
+            "Cancelled",
+            "cancelled",
+            "CANCELED",
+            "Canceled",
+            "canceled"
+          ];
+        } else if (effectiveStatus == "RESCHEDULED") {
+          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+        } else {
+          statusVariants = [effectiveStatus];
+        }
+
+        countQuery = countQuery.where("CALL_TYPE_STATUS", whereIn: statusVariants);
+        query = query.where("CALL_TYPE_STATUS", whereIn: statusVariants);
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != "All") {
+        countQuery = countQuery.where("REGION_ID", isEqualTo: regionQuery);
+        query = query.where("REGION_ID", isEqualTo: regionQuery);
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != "Route" &&
+          routeQuery != "All" &&
+          routeQuery != "") {
+        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+        query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+      }
+
+      // Location filter
+      if (locationQuery != null &&
+          locationQuery.isNotEmpty &&
+          locationQuery != "All" &&
+          locationQuery != "Select Location") {
+        countQuery = countQuery.where("LOCATION", isEqualTo: locationQuery);
+        query = query.where("LOCATION", isEqualTo: locationQuery);
+      }
+
+      // Staff filter
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != "All" &&
+          staffQuery != "No staff found") {
+        countQuery = countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+      }
+
+      // Date range filter
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+
+        countQuery = countQuery
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+
+        query = query
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+      }
+
+      // Combined Search handling
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        await _performCombinedOtherTaskSearch(queryText, query, countQuery);
+        return;
+      }
+
+      // Total count
+      final snapshotCount =
+          await countQuery.count().get(source: AggregateSource.server);
+      otherTaskDocCount = snapshotCount.count ?? 0;
+
+      // Fetch first page
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+
+      if (value.docs.isNotEmpty) {
+        otherTaskPages = [value.docs];
+        otherTaskCurrentPageIndex = 0;
+        otherTaskLastDocument = value.docs.last;
+        _processFetchedOtherTasks(value.docs, startSerial: 1);
+      } else {
+        adminOtherTaskList.clear();
+        filterAdminOtherTaskList.clear();
+      }
+    } catch (e) {
+      print("❌ Error fetching other task logs: $e");
+    } finally {
+      isLoadingOtherTask = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  Future<void> _performCombinedOtherTaskSearch(
+      String queryText, dynamic baseQuery, dynamic baseCountQuery) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_performCombinedOtherTaskSearch',
+    );
+    Set<DocumentSnapshot> allResults = {};
+    String trimmedQuery = queryText.trim();
+    String lowerQuery = trimmedQuery.toLowerCase();
+
+    // Method 1: SEARCHABLE_FIELD array search
+    try {
+      Query searchKeyQuery = baseQuery.where("SEARCHABLE_FIELD",
+          arrayContainsAny: [lowerQuery, trimmedQuery]);
+      QuerySnapshot searchKeySnapshot = await searchKeyQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', searchKeySnapshot.docs.length);
+      for (var doc in searchKeySnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching other task by search key: $e");
+    }
+
+    // Method 2: Customer Name search
+    try {
+      Query nameQuery = baseQuery
+          .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: trimmedQuery)
+          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$trimmedQuery\uf8ff');
+      QuerySnapshot nameSnapshot = await nameQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', nameSnapshot.docs.length);
+      for (var doc in nameSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching other task by name: $e");
+    }
+
+    // Method 2b: Added By Customer Name
+    try {
+      Query addedNameQuery = baseQuery
+          .where("ADDED_BY_CUSTOMER_NAME", isGreaterThanOrEqualTo: trimmedQuery)
+          .where("ADDED_BY_CUSTOMER_NAME", isLessThanOrEqualTo: '$trimmedQuery\uf8ff');
+      QuerySnapshot addedNameSnapshot = await addedNameQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', addedNameSnapshot.docs.length);
+      for (var doc in addedNameSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching other task by added by name: $e");
+    }
+
+    // Method 3: Customer ID / Doc ID / Added Customer ID
+    try {
+      Query idQuery = baseQuery.where("CUSTOMER_ID", isEqualTo: trimmedQuery);
+      QuerySnapshot idSnapshot = await idQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', idSnapshot.docs.length);
+      for (var doc in idSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching other task by ID: $e");
+    }
+
+    // Method 4: Customer Code
+    try {
+      Query codeQuery = baseQuery.where("CUSTOMER_CODE", isEqualTo: trimmedQuery);
+      QuerySnapshot codeSnapshot = await codeQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', codeSnapshot.docs.length);
+      for (var doc in codeSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching other task by code: $e");
+    }
+
+    // Method 5: Customer Phone
+    try {
+      Query phoneQuery =
+          baseQuery.where("CUSTOMER_PHONE", isEqualTo: trimmedQuery);
+      QuerySnapshot phoneSnapshot = await phoneQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', phoneSnapshot.docs.length);
+      for (var doc in phoneSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching other task by phone: $e");
+    }
+
+    // Method 6: Order Number
+    try {
+      Query orderNumQuery =
+          baseQuery.where("ORDER_NUMBER", isEqualTo: trimmedQuery);
+      QuerySnapshot orderNumSnapshot = await orderNumQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', orderNumSnapshot.docs.length);
+      for (var doc in orderNumSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching other task by order number: $e");
+    }
+
+    List<DocumentSnapshot> resultsList = allResults.toList();
+    if (resultsList.isNotEmpty) {
+      otherTaskPages = [resultsList];
+      otherTaskCurrentPageIndex = 0;
+      otherTaskDocCount = resultsList.length;
+      otherTaskLastDocument = resultsList.last;
+      _processFetchedOtherTasks(resultsList, startSerial: 1);
+    } else {
+      adminOtherTaskList.clear();
+      filterAdminOtherTaskList.clear();
+      otherTaskDocCount = 0;
+    }
+
+    isLoadingOtherTask = false;
+    notifyListeners();
+    session.end();
+  }
+
+  Future<void> fetchOtherTaskAtPage(int targetPageIndex) async {
+    if (targetPageIndex < 0) return;
+
+    if (otherTaskPages.length > targetPageIndex &&
+        otherTaskPages[targetPageIndex].isNotEmpty) {
+      otherTaskCurrentPageIndex = targetPageIndex;
+      final startSl = targetPageIndex * otherTaskPageSize + 1;
+      _processFetchedOtherTasks(otherTaskPages[targetPageIndex],
+          startSerial: startSl);
+      notifyListeners();
+      return;
+    }
+
+    if (otherTaskLastDocument == null && targetPageIndex > 0) return;
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchOtherTaskAtPage',
+    );
+    isLoadingOtherTask = true;
+    notifyListeners();
+
+    try {
+      dynamic query = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "OTHERCALL")
+          .orderBy("CREATED_AT", descending: true)
+          .limit(otherTaskPageSize);
+
+      final effectiveStatus =
+          _selectedOtherTaskStatus.trim().toUpperCase();
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        List<String> statusVariants = [];
+        if (effectiveStatus == "PENDING") {
+          statusVariants = ["PENDING", "Pending", "pending"];
+        } else if (effectiveStatus == "COMPLETED" ||
+            effectiveStatus == "ACTIVE" ||
+            effectiveStatus == "DELIVERED" ||
+            effectiveStatus == "VERIFIED" ||
+            effectiveStatus == "RESOLVED") {
+          statusVariants = [
+            "COMPLETED",
+            "Completed",
+            "completed",
+            "ACTIVE",
+            "Active",
+            "active",
+            "DELIVERED",
+            "Delivered",
+            "delivered",
+            "VERIFIED",
+            "Verified",
+            "verified",
+            "Resolved",
+            "RESOLVED",
+            "resolved"
+          ];
+        } else if (effectiveStatus == "CANCELLED" ||
+            effectiveStatus == "CANCELED") {
+          statusVariants = [
+            "CANCELLED",
+            "Cancelled",
+            "cancelled",
+            "CANCELED",
+            "Canceled",
+            "canceled"
+          ];
+        } else if (effectiveStatus == "RESCHEDULED") {
+          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+        } else {
+          statusVariants = [effectiveStatus];
+        }
+
+        query = query.where("CALL_TYPE_STATUS", whereIn: statusVariants);
+      }
+
+      if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+        query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      }
+
+      final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
+              selectedRouteNoForReport != 'Route' &&
+              selectedRouteNoForReport != 'All'
+          ? selectedRouteNoForReport
+          : routeNumberController.text;
+      if (effectiveRoute.isNotEmpty &&
+          effectiveRoute != "Route" &&
+          effectiveRoute != "All") {
+        query = query.where("ROUTE_NUMBER", isEqualTo: effectiveRoute);
+      }
+
+      if (_selectedLocationForPhoneOrder.isNotEmpty &&
+          _selectedLocationForPhoneOrder != "All" &&
+          _selectedLocationForPhoneOrder != "Select Location") {
+        query = query.where("LOCATION",
+            isEqualTo: _selectedLocationForPhoneOrder);
+      }
+
+      if (_selectedStaffForPhoneOrder != null &&
+          _selectedStaffForPhoneOrder!.isNotEmpty &&
+          _selectedStaffForPhoneOrder != "All" &&
+          _selectedStaffForPhoneOrder != "No staff found") {
+        query = query.where("ASSIGNED_STAFF_ID",
+            arrayContains: _selectedStaffForPhoneOrder);
+      }
+
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+        query = query
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+      }
+
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+
+      if (value.docs.isNotEmpty) {
+        while (otherTaskPages.length <= targetPageIndex) {
+          otherTaskPages.add([]);
+        }
+        otherTaskPages[targetPageIndex] = value.docs;
+        otherTaskCurrentPageIndex = targetPageIndex;
+        otherTaskLastDocument = value.docs.last;
+        final startSl = targetPageIndex * otherTaskPageSize + 1;
+        _processFetchedOtherTasks(value.docs, startSerial: startSl);
+      }
+    } catch (e) {
+      print("❌ Error fetching other tasks at page $targetPageIndex: $e");
+    } finally {
+      isLoadingOtherTask = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  void _processFetchedOtherTasks(List<DocumentSnapshot> docs,
+      {int startSerial = 1}) {
+    adminOtherTaskList.clear();
+    filterAdminOtherTaskList.clear();
+
+    int serial = startSerial;
+    for (var doc in docs) {
+      try {
+        final map = doc.data() as Map<String, dynamic>;
+        final otherTask =
+            ActivityModel.fromMap(map, docId: doc.id, sl: serial++);
+        adminOtherTaskList.add(otherTask);
+      } catch (e) {
+        print("Error parsing other task document ${doc.id}: $e");
+      }
+    }
+    filterAdminOtherTaskList = List.from(adminOtherTaskList);
+  }
+
+  void refreshOtherTask(BuildContext context) {
+    setSelectedRouteForCustomerReport('Route');
+    fetchAllRegions();
+    _selectedRouteNoForReport = 'Route';
+    routeNumberController.clear();
+    roomNumberController.clear();
+    selectedRegionNameForDSR = "All";
+    selectedRegionForDSR = "All";
+    setSelectedLocationForPhoneOrder('All');
+    setSelectedOtherTaskStatusIndex(0, 'All');
+    _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
+    searchOtherTaskController.clear();
+    regionController.clear();
+    fetchAdminRoutes();
+
+    fetchInitialOtherTask(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
+    notifyListeners();
+  }
+
+  Future<void> downloadFilteredOtherTaskAsExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (_isDownloading) {
+      print('Download already in progress');
+      return;
+    }
+
+    _isDownloading = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      void addIfPresent(String key, String? value, {String? placeholder}) {
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            (placeholder == null || value != placeholder)) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfPresent('type', 'OTHERCALL');
+      addIfPresent('queryText', queryText);
+      addIfPresent('regionQuery', regionQuery, placeholder: 'All');
+      addIfPresent('routeQuery', routeQuery, placeholder: 'Route');
+      addIfPresent('statusQuery', statusQuery, placeholder: 'All');
+      addIfPresent('locationQuery', locationQuery, placeholder: 'All');
+      addIfPresent('staffQuery', staffQuery, placeholder: 'All');
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse(
+              '$backendUrl/api/customer-care/activities/report/excel-direct')
+          .replace(queryParameters: queryParams);
+      print(uri);
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        String errorDetails = 'HTTP ${response.statusCode}';
+        try {
+          errorDetails = response.body;
+        } catch (_) {}
+        throw Exception('Server returned $errorDetails');
+      }
+
+      final contentDisposition = response.headers['content-disposition'];
+      String fileName =
+          'Other_Tasks_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+      if (contentDisposition != null) {
+        final match =
+            RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+        if (match != null && match.group(1) != null) {
+          fileName = match.group(1)!;
+        }
+      }
+
+      final bytes = response.bodyBytes;
+      final blob = html.Blob([bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', fileName)
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    } catch (e) {
+      print('❌ Error in downloadFilteredOtherTaskAsExcelApi: $e');
+      rethrow;
+    } finally {
+      _isDownloading = false;
+      notifyListeners();
+    }
+  }
+
+  // ===========================================================================
+  // SERVICE REQUEST FETCH, FILTER, PAGINATION & EXPORT (ADMIN TASK)
+  // ===========================================================================
+  Future<void> fetchInitialServiceRequest({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInitialServiceRequest',
+    );
+    isLoadingServiceRequestTask = true;
+    notifyListeners();
+
+    // 🧹 Reset pagination data
+    serviceRequestTaskPages = [];
+    serviceRequestTaskCurrentPageIndex = 0;
+    serviceRequestTaskLastDocument = null;
+    serviceRequestTaskDocCount = 0;
+    adminServiceRequestList.clear();
+    filterAdminServiceRequestList.clear();
+
+    try {
+      dynamic countQuery = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST");
+      dynamic query = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
+          .orderBy("CREATED_AT", descending: true)
+          .limit(serviceRequestTaskPageSize);
+
+      // Status filter
+      final effectiveStatus =
+          (statusQuery ?? _selectedServiceRequestTaskStatus).trim().toUpperCase();
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        List<String> statusVariants = [];
+        if (effectiveStatus == "PENDING") {
+          statusVariants = ["PENDING", "Pending", "pending"];
+        } else if (effectiveStatus == "COMPLETED" ||
+            effectiveStatus == "ACTIVE" ||
+            effectiveStatus == "DELIVERED" ||
+            effectiveStatus == "VERIFIED" ||
+            effectiveStatus == "RESOLVED") {
+          statusVariants = [
+            "COMPLETED",
+            "Completed",
+            "completed",
+            "ACTIVE",
+            "Active",
+            "active",
+            "DELIVERED",
+            "Delivered",
+            "delivered",
+            "VERIFIED",
+            "Verified",
+            "verified",
+            "Resolved",
+            "RESOLVED",
+            "resolved"
+          ];
+        } else if (effectiveStatus == "CANCELLED" ||
+            effectiveStatus == "CANCELED") {
+          statusVariants = [
+            "CANCELLED",
+            "Cancelled",
+            "cancelled",
+            "CANCELED",
+            "Canceled",
+            "canceled"
+          ];
+        } else if (effectiveStatus == "RESCHEDULED") {
+          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+        } else {
+          statusVariants = [effectiveStatus];
+        }
+
+        countQuery = countQuery.where("CALL_TYPE_STATUS", whereIn: statusVariants);
+        query = query.where("CALL_TYPE_STATUS", whereIn: statusVariants);
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != "All") {
+        countQuery = countQuery.where("REGION_ID", isEqualTo: regionQuery);
+        query = query.where("REGION_ID", isEqualTo: regionQuery);
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != "Route" &&
+          routeQuery != "All" &&
+          routeQuery != "") {
+        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+        query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+      }
+
+      // Location filter
+      if (locationQuery != null &&
+          locationQuery.isNotEmpty &&
+          locationQuery != "All" &&
+          locationQuery != "Select Location") {
+        countQuery = countQuery.where("LOCATION", isEqualTo: locationQuery);
+        query = query.where("LOCATION", isEqualTo: locationQuery);
+      }
+
+      // Staff filter
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != "All" &&
+          staffQuery != "No staff found") {
+        countQuery = countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+      }
+
+      // Date range filter
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+
+        countQuery = countQuery
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+
+        query = query
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+      }
+
+      // Combined Search handling
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        await _performCombinedServiceRequestSearch(queryText, query, countQuery);
+        return;
+      }
+
+      // Total count
+      final snapshotCount =
+          await countQuery.count().get(source: AggregateSource.server);
+      serviceRequestTaskDocCount = snapshotCount.count ?? 0;
+
+      // Fetch first page
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+
+      if (value.docs.isNotEmpty) {
+        serviceRequestTaskPages = [value.docs];
+        serviceRequestTaskCurrentPageIndex = 0;
+        serviceRequestTaskLastDocument = value.docs.last;
+        _processFetchedServiceRequests(value.docs, startSerial: 1);
+      } else {
+        adminServiceRequestList.clear();
+        filterAdminServiceRequestList.clear();
+      }
+    } catch (e) {
+      print("❌ Error fetching service request logs: $e");
+    } finally {
+      isLoadingServiceRequestTask = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  Future<void> _performCombinedServiceRequestSearch(
+      String queryText, dynamic baseQuery, dynamic baseCountQuery) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: '_performCombinedServiceRequestSearch',
+    );
+    Set<DocumentSnapshot> allResults = {};
+    String trimmedQuery = queryText.trim();
+    String lowerQuery = trimmedQuery.toLowerCase();
+
+    // Method 1: SEARCHABLE_FIELD array search
+    try {
+      Query searchKeyQuery = baseQuery.where("SEARCHABLE_FIELD",
+          arrayContainsAny: [lowerQuery, trimmedQuery]);
+      QuerySnapshot searchKeySnapshot = await searchKeyQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', searchKeySnapshot.docs.length);
+      for (var doc in searchKeySnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching service request by search key: $e");
+    }
+
+    // Method 2: Customer Name search
+    try {
+      Query nameQuery = baseQuery
+          .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: trimmedQuery)
+          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$trimmedQuery\uf8ff');
+      QuerySnapshot nameSnapshot = await nameQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', nameSnapshot.docs.length);
+      for (var doc in nameSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching service request by name: $e");
+    }
+
+    // Method 2b: Added By Customer Name
+    try {
+      Query addedNameQuery = baseQuery
+          .where("ADDED_BY_CUSTOMER_NAME", isGreaterThanOrEqualTo: trimmedQuery)
+          .where("ADDED_BY_CUSTOMER_NAME", isLessThanOrEqualTo: '$trimmedQuery\uf8ff');
+      QuerySnapshot addedNameSnapshot = await addedNameQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', addedNameSnapshot.docs.length);
+      for (var doc in addedNameSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching service request by added by name: $e");
+    }
+
+    // Method 3: Customer ID / Doc ID / Added Customer ID
+    try {
+      Query idQuery = baseQuery.where("CUSTOMER_ID", isEqualTo: trimmedQuery);
+      QuerySnapshot idSnapshot = await idQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', idSnapshot.docs.length);
+      for (var doc in idSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching service request by ID: $e");
+    }
+
+    // Method 4: Customer Code
+    try {
+      Query codeQuery = baseQuery.where("CUSTOMER_CODE", isEqualTo: trimmedQuery);
+      QuerySnapshot codeSnapshot = await codeQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', codeSnapshot.docs.length);
+      for (var doc in codeSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching service request by code: $e");
+    }
+
+    // Method 5: Customer Phone
+    try {
+      Query phoneQuery =
+          baseQuery.where("CUSTOMER_PHONE", isEqualTo: trimmedQuery);
+      QuerySnapshot phoneSnapshot = await phoneQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', phoneSnapshot.docs.length);
+      for (var doc in phoneSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching service request by phone: $e");
+    }
+
+    // Method 6: Order Number
+    try {
+      Query orderNumQuery =
+          baseQuery.where("ORDER_NUMBER", isEqualTo: trimmedQuery);
+      QuerySnapshot orderNumSnapshot = await orderNumQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', orderNumSnapshot.docs.length);
+      for (var doc in orderNumSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching service request by order number: $e");
+    }
+
+    List<DocumentSnapshot> resultsList = allResults.toList();
+    if (resultsList.isNotEmpty) {
+      serviceRequestTaskPages = [resultsList];
+      serviceRequestTaskCurrentPageIndex = 0;
+      serviceRequestTaskDocCount = resultsList.length;
+      serviceRequestTaskLastDocument = resultsList.last;
+      _processFetchedServiceRequests(resultsList, startSerial: 1);
+    } else {
+      adminServiceRequestList.clear();
+      filterAdminServiceRequestList.clear();
+      serviceRequestTaskDocCount = 0;
+    }
+
+    isLoadingServiceRequestTask = false;
+    notifyListeners();
+    session.end();
+  }
+
+  Future<void> fetchServiceRequestAtPage(int targetPageIndex) async {
+    if (targetPageIndex < 0) return;
+
+    if (serviceRequestTaskPages.length > targetPageIndex &&
+        serviceRequestTaskPages[targetPageIndex].isNotEmpty) {
+      serviceRequestTaskCurrentPageIndex = targetPageIndex;
+      final startSl = targetPageIndex * serviceRequestTaskPageSize + 1;
+      _processFetchedServiceRequests(serviceRequestTaskPages[targetPageIndex],
+          startSerial: startSl);
+      notifyListeners();
+      return;
+    }
+
+    if (serviceRequestTaskLastDocument == null && targetPageIndex > 0) return;
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchServiceRequestAtPage',
+    );
+    isLoadingServiceRequestTask = true;
+    notifyListeners();
+
+    try {
+      dynamic query = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
+          .orderBy("CREATED_AT", descending: true)
+          .limit(serviceRequestTaskPageSize);
+
+      final effectiveStatus =
+          _selectedServiceRequestTaskStatus.trim().toUpperCase();
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        List<String> statusVariants = [];
+        if (effectiveStatus == "PENDING") {
+          statusVariants = ["PENDING", "Pending", "pending"];
+        } else if (effectiveStatus == "COMPLETED" ||
+            effectiveStatus == "ACTIVE" ||
+            effectiveStatus == "DELIVERED" ||
+            effectiveStatus == "VERIFIED" ||
+            effectiveStatus == "RESOLVED") {
+          statusVariants = [
+            "COMPLETED",
+            "Completed",
+            "completed",
+            "ACTIVE",
+            "Active",
+            "active",
+            "DELIVERED",
+            "Delivered",
+            "delivered",
+            "VERIFIED",
+            "Verified",
+            "verified",
+            "Resolved",
+            "RESOLVED",
+            "resolved"
+          ];
+        } else if (effectiveStatus == "CANCELLED" ||
+            effectiveStatus == "CANCELED") {
+          statusVariants = [
+            "CANCELLED",
+            "Cancelled",
+            "cancelled",
+            "CANCELED",
+            "Canceled",
+            "canceled"
+          ];
+        } else if (effectiveStatus == "RESCHEDULED") {
+          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+        } else {
+          statusVariants = [effectiveStatus];
+        }
+
+        query = query.where("CALL_TYPE_STATUS", whereIn: statusVariants);
+      }
+
+      if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+        query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      }
+
+      if (_selectedRouteNoForReport.isNotEmpty &&
+          _selectedRouteNoForReport != "Route" &&
+          _selectedRouteNoForReport != "All") {
+        query = query.where("ROUTE_NUMBER", isEqualTo: _selectedRouteNoForReport);
+      } else if (routeNumberController.text.isNotEmpty) {
+        query = query.where("ROUTE_NUMBER", isEqualTo: routeNumberController.text);
+      }
+
+      if (_selectedLocationForPhoneOrder.isNotEmpty &&
+          _selectedLocationForPhoneOrder != "All" &&
+          _selectedLocationForPhoneOrder != "Select Location") {
+        query = query.where("LOCATION", isEqualTo: _selectedLocationForPhoneOrder);
+      }
+
+      if (_selectedStaffForPhoneOrder != null &&
+          _selectedStaffForPhoneOrder!.isNotEmpty &&
+          _selectedStaffForPhoneOrder != "All" &&
+          _selectedStaffForPhoneOrder != "No staff found") {
+        query = query.where("ASSIGNED_STAFF_ID",
+            arrayContains: _selectedStaffForPhoneOrder);
+      }
+
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+        final endDateTime = DateTime(
+            toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+
+        query = query
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+      }
+
+      if (serviceRequestTaskLastDocument != null) {
+        query = query.startAfterDocument(serviceRequestTaskLastDocument!);
+      }
+
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+
+      if (value.docs.isNotEmpty) {
+        while (serviceRequestTaskPages.length <= targetPageIndex) {
+          serviceRequestTaskPages.add([]);
+        }
+        serviceRequestTaskPages[targetPageIndex] = value.docs;
+        serviceRequestTaskCurrentPageIndex = targetPageIndex;
+        serviceRequestTaskLastDocument = value.docs.last;
+        final startSl = targetPageIndex * serviceRequestTaskPageSize + 1;
+        _processFetchedServiceRequests(value.docs, startSerial: startSl);
+      }
+    } catch (e) {
+      print("❌ Error fetching service requests at page $targetPageIndex: $e");
+    } finally {
+      isLoadingServiceRequestTask = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  void _processFetchedServiceRequests(List<DocumentSnapshot> docs,
+      {int startSerial = 1}) {
+    adminServiceRequestList.clear();
+    filterAdminServiceRequestList.clear();
+
+    int serial = startSerial;
+    for (var doc in docs) {
+      try {
+        final map = doc.data() as Map<String, dynamic>;
+        final serviceReq =
+            ActivityModel.fromMap(map, docId: doc.id, sl: serial++);
+        adminServiceRequestList.add(serviceReq);
+      } catch (e) {
+        print("Error parsing service request document ${doc.id}: $e");
+      }
+    }
+    filterAdminServiceRequestList = List.from(adminServiceRequestList);
+  }
+
+  void refreshServiceRequest(BuildContext context) {
+    setSelectedRouteForCustomerReport('Route');
+    fetchAllRegions();
+    _selectedRouteNoForReport = 'Route';
+    routeNumberController.clear();
+    roomNumberController.clear();
+    selectedRegionNameForDSR = "All";
+    selectedRegionForDSR = "All";
+    setSelectedLocationForPhoneOrder('All');
+    setSelectedServiceRequestStatusIndex(0, 'All');
+    _selectedStaffForPhoneOrder = null;
+    final rNow = DateTime.now();
+    _fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+    _toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
+    searchServiceRequestController.clear();
+    regionController.clear();
+    fetchAdminRoutes();
+
+    fetchInitialServiceRequest(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: 'All',
+      routeQuery: 'Route',
+      locationQuery: 'All',
+      staffQuery: null,
+      queryText: '',
+      statusQuery: 'ALL',
+    );
+    notifyListeners();
+  }
+
+  Future<void> downloadFilteredServiceRequestAsExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (_isDownloading) {
+      print('Download already in progress');
+      return;
+    }
+
+    _isDownloading = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      void addIfPresent(String key, String? value, {String? placeholder}) {
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            (placeholder == null || value != placeholder)) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfPresent('type', 'SERVICE_REQUEST');
+      addIfPresent('queryText', queryText);
+      addIfPresent('regionQuery', regionQuery, placeholder: 'All');
+      addIfPresent('routeQuery', routeQuery, placeholder: 'Route');
+      addIfPresent('statusQuery', statusQuery, placeholder: 'All');
+      addIfPresent('locationQuery', locationQuery, placeholder: 'All');
+      addIfPresent('staffQuery', staffQuery, placeholder: 'All');
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse(
+              '$backendUrl/api/customer-care/activities/report/excel-direct')
+          .replace(queryParameters: queryParams);
+      print(uri);
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        String errorDetails = 'HTTP ${response.statusCode}';
+        try {
+          errorDetails = response.body;
+        } catch (_) {}
+        throw Exception('Server returned $errorDetails');
+      }
+
+      final contentDisposition = response.headers['content-disposition'];
+      String fileName =
+          'Service_Requests_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+      if (contentDisposition != null) {
+        final match =
+            RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+        if (match != null && match.group(1) != null) {
+          fileName = match.group(1)!;
+        }
+      }
+
+      final bytes = response.bodyBytes;
+      final blob = html.Blob([bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', fileName)
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    } catch (e) {
+      print('❌ Error in downloadFilteredServiceRequestAsExcelApi: $e');
       rethrow;
     } finally {
       _isDownloading = false;

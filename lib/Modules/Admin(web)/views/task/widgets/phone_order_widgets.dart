@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -7,20 +8,213 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-import 'package:riviere/Modules/Admin(web)/models/raiseTicketModel.dart';
+import 'package:riviere/Modules/Admin(web)/models/phoneOrderModel.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 
 // =============================================================================
-// 1. TICKET STATUS FILTER BAR
+// 1. REGION FILTER BAR
 // =============================================================================
-class TicketStatusFilterBar extends StatelessWidget {
+class RegionFilterBar extends StatelessWidget {
+  final double width;
+  final AdminProvider adminCtrl;
+
+  const RegionFilterBar({
+    required this.width,
+    required this.adminCtrl,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, value, _) {
+        return Row(
+          children: [
+            regionButton(
+              label: 'All',
+              isSelected: value.selectedRegionForDSR == "All",
+              onTap: () {
+                value.setSelectedRegionForDSR("All");
+              },
+              count: value.filterAdminPhoneOrdersList.length,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: SizedBox(
+                height: 41,
+                child: ListView.separated(
+                  separatorBuilder: (context, index) => const SizedBox(width: 14),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: value.allRegionsList.length,
+                  itemBuilder: (_, i) {
+                    final region = value.allRegionsList[i];
+                    final selected = value.selectedRegionForDSR == region.regionID;
+                    return regionButton(
+                      label: region.regionName,
+                      isSelected: selected,
+                      onTap: () {
+                        value.setSelectedRegionForDSR(region.regionID);
+                        value.selectedRegionNameForDSR = region.regionName;
+                      },
+                      count: selected ? value.filterAdminPhoneOrdersList.length : null,
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget regionButton({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+    int? count,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        height: 41,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: cl000000.withOpacity(0.05),
+              offset: const Offset(0, 4),
+              blurRadius: 4,
+              spreadRadius: -1,
+            ),
+            BoxShadow(
+              color: cl000000.withOpacity(0.10),
+              offset: const Offset(0, 4),
+              blurRadius: 4,
+              spreadRadius: -1,
+            ),
+          ],
+          border: Border.all(
+            color: isSelected ? blue3F9D : grey9B9B,
+            width: 1,
+          ),
+          color: isSelected ? blue3F9D : whiteFFFF,
+        ),
+        alignment: Alignment.center,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                color: isSelected ? whiteFFFF : grey5454,
+                fontWeight: wt400,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// =============================================================================
+// 2. DATE RANGE PICKER ROW
+// =============================================================================
+class DateRangePickerRow extends StatelessWidget {
+  final double width;
+  final AdminProvider dateCtrl;
+
+  const DateRangePickerRow({
+    required this.width,
+    required this.dateCtrl,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _datePicker(
+            'From Date',
+            dateCtrl.fromDate,
+            () => dateCtrl.selectFromDate(context),
+          ),
+        ),
+        sizedBoxWT10,
+        Expanded(
+          child: _datePicker(
+            'To Date',
+            dateCtrl.toDate,
+            () => dateCtrl.selectToDate(context),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _datePicker(String hint, DateTime? selected, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: grey9B9B),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x1A000000),
+              offset: Offset(0, 4),
+              blurRadius: 4,
+              spreadRadius: -1,
+            ),
+            BoxShadow(
+              color: Color(0x33000000),
+              offset: Offset(0, 4),
+              blurRadius: 4,
+              spreadRadius: -1,
+            ),
+          ],
+          color: Colors.white,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text_Widget(
+                text: selected != null
+                    ? DateFormat('dd/MM/yyyy').format(selected)
+                    : hint,
+                fontSize: 14,
+                fontweight: wt400,
+                color: grey5454,
+              ),
+            ),
+            const Icon(Icons.calendar_month, size: 24, color: black1111),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// =============================================================================
+// 3. STATUS FILTER BAR
+// =============================================================================
+class StatusFilterBar extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const TicketStatusFilterBar({
+  const StatusFilterBar({
     required this.adminCtrl,
     required this.width,
     super.key,
@@ -46,27 +240,19 @@ class TicketStatusFilterBar extends StatelessWidget {
             shrinkWrap: true,
             itemBuilder: (_, i) {
               final status = _statuses[i];
-              final selected = provider.selectedTicketStatusIndex == i;
+              final selected = provider.selectedPhoneOrderStatusIndex == i;
               return GestureDetector(
                 onTap: () async {
-                  provider.setSelectedTicketStatusIndex(i, status);
-                  provider.fetchInitialTickets(
+                  await provider.setSelectedPhoneOrderStatusIndex(i, status);
+                  provider.fetchInitialPhoneOrders(
                     toDate: provider.toDate,
                     fromDate: provider.fromDate,
                     regionQuery: provider.selectedRegionForDSR,
-                    routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
-                            provider.selectedRouteNoForReport != 'Route' &&
-                            provider.selectedRouteNoForReport != 'All'
-                        ? provider.selectedRouteNoForReport
-                        : provider.routeNumberController.text,
+                    routeQuery: provider.selectedRouteNoForReport,
                     locationQuery: provider.selectedLocationForPhoneOrder,
                     staffQuery: provider.selectedStaffForPhoneOrder,
-                    queryText: provider.searchTicketController.text,
-                    statusQuery: i == 0
-                        ? (provider.selectedTicketStatus == "ALL"
-                            ? null
-                            : provider.selectedTicketStatus)
-                        : status,
+                    queryText: provider.searchPhoneOrderController.text,
+                    statusQuery: i == 0 ? provider.selectedStatus : status,
                   );
                 },
                 child: Padding(
@@ -99,13 +285,13 @@ class TicketStatusFilterBar extends StatelessWidget {
 }
 
 // =============================================================================
-// 2. TICKET STATUS DROPDOWN FILTER
+// 4. STATUS DROPDOWN FILTER
 // =============================================================================
-class TicketStatusDropdownFilter extends StatelessWidget {
+class StatusDropdownFilter extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const TicketStatusDropdownFilter({
+  const StatusDropdownFilter({
     required this.adminCtrl,
     required this.width,
     super.key,
@@ -132,9 +318,7 @@ class TicketStatusDropdownFilter extends StatelessWidget {
             color: whiteFFFF,
           ),
           child: DropdownButton<String>(
-            value: provider.selectedTicketStatus.isEmpty
-                ? 'ALL'
-                : provider.selectedTicketStatus,
+            value: provider.selectedStatus.isEmpty ? 'ALL' : provider.selectedStatus,
             underline: const SizedBox(),
             hint: const Text('Select Status'),
             items: _statusOptions.map((status) {
@@ -145,25 +329,21 @@ class TicketStatusDropdownFilter extends StatelessWidget {
             }).toList(),
             onChanged: (value) {
               if (value != null) {
-                provider.setTicketStatus(value == 'ALL' ? 'ALL' : value);
+                provider.setPhoneOrderStatus(value == 'ALL' ? '' : value);
 
                 String currentStatus = '';
-                if (provider.selectedTicketStatusIndex == 0) {
+                if (provider.selectedPhoneOrderStatusIndex == 0) {
                   currentStatus = value == 'ALL' ? '' : value;
                 }
 
-                provider.fetchInitialTickets(
+                provider.fetchInitialPhoneOrders(
                   toDate: provider.toDate,
                   fromDate: provider.fromDate,
                   regionQuery: provider.selectedRegionForDSR,
-                  routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
-                          provider.selectedRouteNoForReport != 'Route' &&
-                          provider.selectedRouteNoForReport != 'All'
-                      ? provider.selectedRouteNoForReport
-                      : provider.routeNumberController.text,
+                  routeQuery: provider.selectedRouteNoForReport,
                   locationQuery: provider.selectedLocationForPhoneOrder,
                   staffQuery: provider.selectedStaffForPhoneOrder,
-                  queryText: provider.searchTicketController.text,
+                  queryText: provider.searchPhoneOrderController.text,
                   statusQuery: currentStatus.isEmpty ? null : currentStatus,
                 );
               }
@@ -176,12 +356,148 @@ class TicketStatusDropdownFilter extends StatelessWidget {
 }
 
 // =============================================================================
-// 3. RAISE TICKET FILTER BUTTON (MODAL POPUP)
+// 5. STAFF FILTER DROPDOWN
 // =============================================================================
-class RaiseTicketFilterButton extends StatelessWidget {
+class StaffFilterDropdown extends StatelessWidget {
+  final AdminProvider adminCtrl;
+  final double width;
+  final VoidCallback? onStaffChanged;
+
+  const StaffFilterDropdown({
+    required this.adminCtrl,
+    required this.width,
+    this.onStaffChanged,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, adPro, _) {
+        final staffList = adPro.phoneOrderStaffList
+            .map((staff) => staff.staffName)
+            .where((name) => name.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
+
+        String? selectedName;
+        if (adPro.selectedStaffForPhoneOrder != null) {
+          try {
+            selectedName = adPro.phoneOrderStaffList
+                .firstWhere(
+                  (s) => s.staffId == adPro.selectedStaffForPhoneOrder,
+                )
+                .staffName;
+          } catch (_) {
+            selectedName = null;
+          }
+        }
+
+        return SizedBox(
+          height: 44,
+          child: adPro.isStaffLoading
+              ? Container(
+                  height: 44,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: grey9B9B),
+                    color: Colors.white,
+                  ),
+                  child: const Center(
+                    child: SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.blue,
+                      ),
+                    ),
+                  ),
+                )
+              : CustomDropdownWidget(
+                  key: ValueKey(
+                      '${adPro.phoneOrderStaffList.length}_${adPro.selectedStaffForPhoneOrder}'),
+                  title: '',
+                  height: 44,
+                  showTitle: false,
+                  borderColor: grey9B9B,
+                  borderRadius: 30,
+                  label: 'Select Staff',
+                  textColor: grey5454,
+                  fontSize: 12,
+                  fontWeight: wt400,
+                  selectedValue: selectedName,
+                  onChanged: (val) {
+                    if (val == null || val.isEmpty) {
+                      adPro.setSelectedStaffForPhoneOrder(null);
+                      onStaffChanged?.call();
+                      return;
+                    }
+                    try {
+                      final selectedStaff = adPro.phoneOrderStaffList
+                          .firstWhere((s) => s.staffName == val);
+                      adPro.setSelectedStaffForPhoneOrder(selectedStaff.staffId);
+                      onStaffChanged?.call();
+                    } catch (_) {
+                      adPro.setSelectedStaffForPhoneOrder(null);
+                      onStaffChanged?.call();
+                    }
+                  },
+                  items: staffList,
+                  showShadow: true,
+                ),
+        );
+      },
+    );
+  }
+}
+
+// =============================================================================
+// 6. ACTION BUTTONS ROW
+// =============================================================================
+class ActionButtonsRow extends StatelessWidget {
+  final AdminProvider adminCtrl;
+  final double width;
+  final VoidCallback onRefresh;
+
+  const ActionButtonsRow({
+    required this.adminCtrl,
+    required this.width,
+    required this.onRefresh,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Consumer<AdminProvider>(builder: (_, prov, __) {
+          return SearchButton(
+            onTap: () => prov.fetchInitialPhoneOrders(
+              toDate: prov.toDate,
+              fromDate: prov.fromDate,
+              regionQuery: prov.selectedRegionForDSR,
+              routeQuery: prov.routeNumberController.text,
+              locationQuery: prov.selectedLocationForPhoneOrder,
+              staffQuery: prov.selectedStaffForPhoneOrder,
+            ),
+          );
+        }),
+        const SizedBox(width: 15),
+        RefreshButton(onTap: onRefresh),
+      ],
+    );
+  }
+}
+
+// =============================================================================
+// 7. PHONE ORDER FILTER BUTTON (MODAL POPUP)
+// =============================================================================
+class PhoneOrderFilterButton extends StatelessWidget {
   final AdminProvider adminCtrl;
 
-  const RaiseTicketFilterButton({required this.adminCtrl, super.key});
+  const PhoneOrderFilterButton({required this.adminCtrl, super.key});
 
   Future<void> _openFilterDialog(BuildContext context) async {
     final prov = adminCtrl;
@@ -261,9 +577,9 @@ class RaiseTicketFilterButton extends StatelessWidget {
               initialFilter: initialFilter,
               showDate: true,
               showRegion: true,
-              showLocation: true,
+              showLocation: false,
               showRoute: true,
-              showStaff: true,
+              showStaff: false,
               showStaffType: false,
               showBuildingDetails: false,
               showCustomerType: false,
@@ -395,21 +711,17 @@ class RaiseTicketFilterButton extends StatelessWidget {
       prov.fromDate = result.dateRange?.start ?? defaultStart;
       prov.toDate = result.dateRange?.end ?? defaultEnd;
 
-      prov.fetchInitialTickets(
+      prov.fetchInitialPhoneOrders(
         toDate: prov.toDate,
         fromDate: prov.fromDate,
         regionQuery: prov.selectedRegionForDSR,
-        routeQuery: prov.selectedRouteNoForReport.isNotEmpty &&
-                prov.selectedRouteNoForReport != 'Route' &&
-                prov.selectedRouteNoForReport != 'All'
-            ? prov.selectedRouteNoForReport
-            : prov.routeNumberController.text,
+        routeQuery: prov.routeNumberController.text,
         locationQuery: prov.selectedLocationForPhoneOrder,
         staffQuery: prov.selectedStaffForPhoneOrder,
-        queryText: prov.searchTicketController.text,
-        statusQuery: prov.selectedTicketStatusIndex == 0
-            ? (prov.selectedTicketStatus == "ALL" ? null : prov.selectedTicketStatus)
-            : prov.selectedTicketStatus,
+        queryText: prov.searchPhoneOrderController.text,
+        statusQuery: prov.selectedPhoneOrderStatusIndex == 0
+            ? (prov.selectedStatus.isEmpty ? null : prov.selectedStatus)
+            : null,
       );
     }
   }
@@ -434,12 +746,12 @@ class RaiseTicketFilterButton extends StatelessWidget {
 }
 
 // =============================================================================
-// 4. APPLIED FILTERS CHIPS FOR TICKETS
+// 8. APPLIED FILTERS CHIPS
 // =============================================================================
-class TicketAppliedFiltersWidget extends StatelessWidget {
+class PhoneOrderAppliedFiltersWidget extends StatelessWidget {
   final AdminProvider adminCtrl;
 
-  const TicketAppliedFiltersWidget({required this.adminCtrl, super.key});
+  const PhoneOrderAppliedFiltersWidget({required this.adminCtrl, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -475,6 +787,12 @@ class TicketAppliedFiltersWidget extends StatelessWidget {
       }
     }
 
+    if (adminCtrl.selectedStatus.isNotEmpty &&
+        adminCtrl.selectedStatus != 'All' &&
+        adminCtrl.selectedStatus != 'ALL') {
+      activeFilters.add('Status: ${adminCtrl.selectedStatus}');
+    }
+
     if (adminCtrl.fromDate != null && adminCtrl.toDate != null) {
       final start = adminCtrl.fromDate!;
       final end = adminCtrl.toDate!;
@@ -490,72 +808,30 @@ class TicketAppliedFiltersWidget extends StatelessWidget {
     if (activeFilters.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: 4),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
             ...activeFilters.map((filter) {
               return Container(
-                margin: const EdgeInsets.only(right: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                margin: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: blueF3FF,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: blue3F9D.withOpacity(0.4)),
                 ),
                 child: Text(
                   filter,
                   style: GoogleFonts.poppins(
-                    fontSize: 12,
+                    fontSize: 10.5,
                     fontWeight: wt500,
                     color: blue3F9D,
                   ),
                 ),
               );
             }),
-            InkWell(
-              onTap: () {
-                final rNow = DateTime.now();
-                adminCtrl.setSelectedRegionForDSR('All');
-                adminCtrl.setSelectedRegionNameForDSR('All');
-                adminCtrl.setSelectedStaffForPhoneOrder(null);
-                adminCtrl.setSelectedLocationForPhoneOrder('');
-                adminCtrl.setSelectedRouteForCustomerReport('');
-                adminCtrl.routeNumberController.clear();
-                adminCtrl.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
-                adminCtrl.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
-                adminCtrl.fetchInitialTickets(
-                  toDate: adminCtrl.toDate,
-                  fromDate: adminCtrl.fromDate,
-                  regionQuery: adminCtrl.selectedRegionForDSR,
-                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                          adminCtrl.selectedRouteNoForReport != 'Route' &&
-                          adminCtrl.selectedRouteNoForReport != 'All'
-                      ? adminCtrl.selectedRouteNoForReport
-                      : adminCtrl.routeNumberController.text,
-                  locationQuery: adminCtrl.selectedLocationForPhoneOrder,
-                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                  queryText: adminCtrl.searchTicketController.text,
-                  statusQuery: adminCtrl.selectedTicketStatusIndex == 0
-                      ? (adminCtrl.selectedTicketStatus == "ALL"
-                          ? null
-                          : adminCtrl.selectedTicketStatus)
-                      : adminCtrl.selectedTicketStatus,
-                );
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Text(
-                  'Clear All',
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    fontWeight: wt600,
-                    color: Colors.redAccent,
-                  ),
-                ),
-              ),
-            ),
           ],
         ),
       ),
@@ -563,69 +839,18 @@ class TicketAppliedFiltersWidget extends StatelessWidget {
   }
 }
 
-Widget buildTicketTableHeader() {
-  final headers = [
-    {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Customer'},
-    {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
-    {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-    {'icon': 'assets/web/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
-    {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
-    {'icon': 'assets/images/bed.png', 'text': 'Room'},
-    {'icon': 'assets/images/location.png', 'text': 'Region'},
-    {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-    {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Building No'},
-    {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
-    {'icon': 'assets/web/icons/price.png', 'text': 'Price'},
-  ];
-
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-    decoration: BoxDecoration(
-      color: clFFFFFF,
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: whiteEBEB),
-    ),
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: headers
-            .map((header) => Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: Row(
-                    children: [
-                      Image.asset(header['icon']!, width: 24),
-                      const SizedBox(width: 5),
-                      Text(
-                        header['text']!,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: cl000000,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                  ),
-                ))
-            .toList(),
-      ),
-    ),
-  );
-}
-
 // =============================================================================
-// 5. TICKETS LIST VIEW
+// 9. ORDERS LIST VIEW
 // =============================================================================
-class TicketsListView extends StatelessWidget {
+class OrdersListView extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
-  final Function(RaiseTicketModelAdmin) onSelectTicket;
+  final Function(PhoneOrderModelAdmin) onSelectOrder;
 
-  const TicketsListView({
+  const OrdersListView({
     required this.adminCtrl,
     required this.width,
-    required this.onSelectTicket,
+    required this.onSelectOrder,
     super.key,
   });
 
@@ -636,7 +861,7 @@ class TicketsListView extends StatelessWidget {
         if (value.fromDate == null || value.toDate == null) {
           return const Center(
             child: Text(
-              "Please select a date range to view raise tickets",
+              "Please select a date range to view phone orders",
               style: TextStyle(
                 fontSize: 16,
                 color: Colors.grey,
@@ -645,7 +870,7 @@ class TicketsListView extends StatelessWidget {
             ),
           );
         }
-        if (value.isLoadingTickets) {
+        if (value.isLoadingPhoneOrders) {
           return const Center(
             child: SizedBox(
               height: 40,
@@ -654,10 +879,10 @@ class TicketsListView extends StatelessWidget {
             ),
           );
         }
-        if (value.filterAdminTicketsList.isEmpty) {
+        if (value.filterAdminPhoneOrdersList.isEmpty) {
           return const Center(
             child: Text(
-              "No raise tickets found",
+              "No phone orders found",
               style: TextStyle(
                 fontSize: 16,
                 color: grey5454,
@@ -668,15 +893,15 @@ class TicketsListView extends StatelessWidget {
         }
 
         return ListView.builder(
-          itemCount: value.filterAdminTicketsList.length,
+          itemCount: value.filterAdminPhoneOrdersList.length,
           itemBuilder: (_, i) {
-            final ticket = value.filterAdminTicketsList[i];
+            final order = value.filterAdminPhoneOrdersList[i];
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: TicketCard(
-                ticket: ticket,
+              child: OrderCard(
+                order: order,
                 width: width,
-                onTap: () => onSelectTicket(ticket),
+                onTap: () => onSelectOrder(order),
               ),
             );
           },
@@ -687,15 +912,15 @@ class TicketsListView extends StatelessWidget {
 }
 
 // =============================================================================
-// 6. TICKET CARD WIDGET
+// 10. ORDER CARD
 // =============================================================================
-class TicketCard extends StatelessWidget {
-  final RaiseTicketModelAdmin ticket;
+class OrderCard extends StatelessWidget {
+  final PhoneOrderModelAdmin order;
   final double width;
   final VoidCallback onTap;
 
-  const TicketCard({
-    required this.ticket,
+  const OrderCard({
+    required this.order,
     required this.width,
     required this.onTap,
     super.key,
@@ -731,155 +956,151 @@ class TicketCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      customerCategoryBadge(ticket.customerCategory),
+                      customerCategoryBadge(order.customerCategory),
                       const SizedBox(width: 8),
-                      _creatorSourceBadge(ticket.creatorSource),
-                      if (ticket.urgentOrder) ...[
+                      _creatorSourceBadge(order.creatorSource),
+                      if (order.urgentOrder) ...[
                         const SizedBox(width: 8),
                         _urgentBadge(),
                       ],
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  sizedBoxHT12,
                   Row(
                     children: [
-                      Text(
-                        ticket.customerName.isNotEmpty
-                            ? ticket.customerName
-                            : 'Unknown Customer',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: wt600,
-                          color: black1111,
+                      Image.asset(
+                        'assets/web/icons/personWithCircle.png',
+                        width: 24,
+                        height: 24,
+                      ),
+                      sizedBoxWT8,
+                      Expanded(
+                        child: Text(
+                          order.customerName.isNotEmpty
+                              ? order.customerName
+                              : 'Unnamed Customer',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: black1111,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _infoRow(
+                          'assets/icons/buildingblackicon.png',
+                          'Building:',
+                          order.buildingName.isNotEmpty ? order.buildingName : '-',
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: greyF3F3,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          'Customer ID: ${ticket.displayCustomerCodeOrId}',
-                          style: GoogleFonts.poppins(
-                            fontSize: 11,
-                            color: grey5454,
-                            fontWeight: wt500,
-                          ),
+                      Expanded(
+                        child: _infoRow(
+                          'assets/web/icons/mage_building-b.png',
+                          'Building No:',
+                          order.buildingNumber.isNotEmpty ? order.buildingNumber : '-',
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  sizedBoxHT10,
                   Wrap(
                     spacing: 16,
-                    runSpacing: 6,
+                    runSpacing: 8,
                     children: [
-                      _infoRow('assets/icons/buildingblackicon.png', 'Building:',
-                          ticket.buildingName.isNotEmpty ? ticket.buildingName : '-'),
-                      _infoRow('assets/images/location.png', 'Region:',
-                          ticket.region.isNotEmpty ? ticket.region : '-'),
-                      _infoRow('assets/icons/routeIcon.png', 'Route:',
-                          ticket.route.isNotEmpty ? ticket.route : '-'),
-                      if (ticket.floor.isNotEmpty || ticket.roomNumber.isNotEmpty)
-                        _infoRow(
-                            'assets/icons/floor.png',
-                            'Floor/Room:',
-                            '${ticket.floor.isNotEmpty ? ticket.floor : '-'}/${ticket.roomNumber.isNotEmpty ? ticket.roomNumber : '-'}'),
+                      _infoRow(
+                        'assets/icons/call.png',
+                        'Phone:',
+                        order.customerPhone.isNotEmpty ? order.customerPhone : '-',
+                      ),
+                      _infoRow(
+                        'assets/web/icons/customer id.png',
+                        'Customer ID:',
+                        order.displayCustomerCodeOrId,
+                      ),
+                      _infoRow(
+                        'assets/web/icons/price.png',
+                        'Price:',
+                        'AED ${order.customerPrice.toStringAsFixed(2)}',
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  sizedBoxHT10,
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 8,
+                    children: [
+                      if (order.dsr > 0)
+                        _infoRow(
+                          'assets/web/icons/emptyGallonBottleNew.png',
+                          'DSR:',
+                          order.dsr.toString(),
+                        ),
+                      _infoRow(
+                        'assets/images/location.png',
+                        'Region:',
+                        order.region.isNotEmpty ? order.region : '-',
+                        color: blue8ED0,
+                      ),
+                      _infoRow(
+                        'assets/icons/routeIcon.png',
+                        'Route:',
+                        order.route.isNotEmpty ? order.route : '-',
+                      ),
+                      if (order.floor.isNotEmpty)
+                        _infoRow(
+                          'assets/icons/floor.png',
+                          'Floor:',
+                          order.floor,
+                        ),
+                      if (order.roomNumber.isNotEmpty)
+                        _infoRow(
+                          'assets/images/bed.png',
+                          'Room:',
+                          order.roomNumber,
+                        ),
+                    ],
+                  ),
+                  sizedBoxHT12,
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: const Color(0xffFFF3E0),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: const Color(0xffFF9800).withOpacity(0.4)),
-                        ),
-                        child: Text(
-                          ticket.mainIssue.isNotEmpty
-                              ? ticket.mainIssue
-                              : 'General Complaint',
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            fontWeight: wt600,
-                            color: const Color(0xffE65100),
-                          ),
+                      Text(
+                        'Added By: ',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          color: grey5454,
+                          fontWeight: wt400,
                         ),
                       ),
-                      if (ticket.subIssue.isNotEmpty) ...[
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            ticket.subIssue,
-                            style: GoogleFonts.poppins(
-                              fontSize: 12,
-                              color: grey5454,
-                              fontWeight: wt500,
-                            ),
-                            overflow: TextOverflow.ellipsis,
+                      Text(
+                        order.orderByName.isNotEmpty
+                            ? order.orderByName
+                            : (order.addedBy.isNotEmpty ? order.addedBy : '-'),
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          color: black1111,
+                          fontWeight: wt500,
+                        ),
+                      ),
+                      if (order.orderByDesignation.isNotEmpty &&
+                          order.orderByDesignation != '-') ...[
+                        Text(
+                          ' (${order.orderByDesignation})',
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            color: grey5454,
+                            fontWeight: wt400,
                           ),
                         ),
                       ],
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 16,
-                    runSpacing: 4,
-                    children: [
-                      _infoRow(
-                        'assets/web/icons/personWithCircle.png',
-                        'Added By:',
-                        ticket.creatorDisplay,
-                        color: blue3F9D,
-                      ),
-                      _infoRow(
-                        'assets/web/images/sort icon.png',
-                        'Date:',
-                        DateFormat('dd/MM/yyyy hh:mm a').format(ticket.dateTime),
-                      ),
-                      if (ticket.assignedTo.isNotEmpty)
-                        _infoRow(
-                          'assets/icons/person.png',
-                          'Assigned:',
-                          ticket.assignedStaffName.isNotEmpty
-                              ? '${ticket.assignedTo} (${ticket.assignedStaffName.join(', ')})'
-                              : ticket.assignedTo,
-                        ),
-                    ],
-                  ),
-                  if (ticket.ticketStatus.toLowerCase() == 'cancelled' &&
-                      ticket.cancelReason.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      'Cancel Reason: ${ticket.cancelReason}',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: const Color(0xffE11D48),
-                        fontWeight: wt500,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                  if (ticket.ticketStatus.toLowerCase() == 'rescheduled' &&
-                      ticket.rescheduledRemark.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      'Rescheduled: ${ticket.rescheduledRemark}',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: const Color(0xffB8860B),
-                        fontWeight: wt500,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -888,48 +1109,112 @@ class TicketCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                _buildTicketStatusBadge(ticket.ticketStatus),
-                const SizedBox(height: 12),
-                if (ticket.customerPhone.isNotEmpty)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset('assets/icons/call.png', width: 14, height: 14),
-                      const SizedBox(width: 4),
-                      Text(
-                        ticket.customerPhone,
-                        style: GoogleFonts.poppins(
-                          fontSize: 13,
-                          fontWeight: wt500,
-                          color: black1111,
-                        ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Five Gallon: ${order.fiveGallonBottle}',
+                      style: GoogleFonts.poppins(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: black1111,
                       ),
-                    ],
-                  ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: blue3F9D.withOpacity(0.3)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'View Details',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: blue3F9D,
-                          fontWeight: wt500,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.arrow_forward, size: 13, color: blue3F9D),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 12),
+                    _buildStatusBadge(order.phoneOrderStatus),
+                  ],
                 ),
+                sizedBoxHT10,
+                if (order.grandTotal > 0)
+                  Text(
+                    'Total: AED ${order.grandTotal.toStringAsFixed(2)}',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: blue3F9D,
+                    ),
+                  ),
+                if (order.deliveryTime.isNotEmpty && order.deliveryTime != '-') ...[
+                  sizedBoxHT6,
+                  Text(
+                    'Delivery Time: ${order.deliveryTime}',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      color: black1111,
+                      fontWeight: wt400,
+                    ),
+                  ),
+                ],
+                sizedBoxHT12,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.access_time, size: 14, color: grey5454),
+                    const SizedBox(width: 4),
+                    Text(
+                      DateFormat('dd/MM/yyyy hh:mm a').format(order.dateTime),
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        color: black1111,
+                        fontWeight: wt400,
+                      ),
+                    ),
+                  ],
+                ),
+                if (order.phoneOrderStatus.toLowerCase() == 'cancelled' &&
+                    order.cancelReason.isNotEmpty) ...[
+                  sizedBoxHT6,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xffFFECEB),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      'Reason: ${order.cancelReason}',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: const Color(0xffFF3B30),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+                if (order.phoneOrderStatus.toLowerCase() == 'pending' &&
+                    order.acknowledgmentStatus.isNotEmpty) ...[
+                  sizedBoxHT8,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: order.acknowledgmentStatus.toLowerCase() == 'accepted'
+                          ? const Color(0xffE0FFE5)
+                          : order.acknowledgmentStatus.toLowerCase() == 'rejected'
+                              ? const Color(0xffFFECEB)
+                              : const Color(0xffFFF5CC),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: order.acknowledgmentStatus.toLowerCase() == 'accepted'
+                            ? const Color(0xff0D841F)
+                            : order.acknowledgmentStatus.toLowerCase() == 'rejected'
+                                ? const Color(0xffFF3B30)
+                                : const Color(0xffE5B800),
+                        width: 0.5,
+                      ),
+                    ),
+                    child: Text(
+                      'Staff Ack: ${order.acknowledgmentStatus}',
+                      style: GoogleFonts.poppins(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: order.acknowledgmentStatus.toLowerCase() == 'accepted'
+                            ? const Color(0xff0D841F)
+                            : order.acknowledgmentStatus.toLowerCase() == 'rejected'
+                                ? const Color(0xffFF3B30)
+                                : const Color(0xffE5B800),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ],
@@ -1047,42 +1332,41 @@ class TicketCard extends StatelessWidget {
   }
 }
 
-Widget _buildTicketStatusBadge(String status) {
+Widget _buildStatusBadge(String status) {
   Color bg = const Color(0xffE0FFE5);
   Color text = const Color(0xff0D841F);
 
   switch (status.trim().toUpperCase()) {
     case 'COMPLETED':
-    case 'RESOLVED':
       bg = const Color(0xffE0FFE5);
       text = const Color(0xff0D841F);
       break;
     case 'PENDING':
-    case 'REQUESTED':
       bg = const Color(0xffFFF5CC);
       text = const Color(0xffE5B800);
       break;
     case 'CANCELLED':
-      bg = const Color(0xffFFE5E5);
+      bg = const Color(0xffFFECEB);
       text = const Color(0xffFF3B30);
       break;
     case 'RESCHEDULED':
-      bg = const Color(0xffE5F0FF);
-      text = const Color(0xff0066FF);
+      bg = const Color(0xffEBF0FA);
+      text = const Color(0xff1B53B0);
       break;
     default:
-      bg = const Color(0xffF0F0F0);
-      text = const Color(0xff666666);
+      bg = const Color(0xffE0FFE5);
+      text = const Color(0xff0D841F);
   }
 
   return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
     decoration: BoxDecoration(
       color: bg,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(42),
     ),
+    alignment: Alignment.center,
     child: Text(
-      status.isNotEmpty ? status : 'Pending',
+      status.isNotEmpty ? status.toUpperCase() : 'PENDING',
       style: GoogleFonts.poppins(
         fontSize: 12,
         color: text,
@@ -1093,13 +1377,13 @@ Widget _buildTicketStatusBadge(String status) {
 }
 
 // =============================================================================
-// 7. TICKET PAGINATION BAR
+// 11. PAGINATION BAR
 // =============================================================================
-class TicketPaginationBar extends StatelessWidget {
+class PaginationBar extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const TicketPaginationBar({
+  const PaginationBar({
     required this.adminCtrl,
     required this.width,
     super.key,
@@ -1107,10 +1391,10 @@ class TicketPaginationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalItems = adminCtrl.ticketDocCount;
-    final itemsPerPage = adminCtrl.ticketPageSize;
+    final totalItems = adminCtrl.phoneOrderDocCount;
+    final itemsPerPage = adminCtrl.phoneOrderPageSize;
     final totalPages = totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
-    final currentIdx = adminCtrl.ticketCurrentPageIndex;
+    final currentIdx = adminCtrl.phoneOrderCurrentPageIndex;
     final currentPage = currentIdx + 1;
 
     return Container(
@@ -1121,17 +1405,17 @@ class TicketPaginationBar extends StatelessWidget {
           _pageBtn(
             icon: Icons.chevron_left,
             enabled: currentIdx > 0,
-            onTap: () => adminCtrl.fetchTicketsAtPage(currentIdx - 1),
+            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(currentIdx - 1),
           ),
           ..._visiblePages(currentPage, totalPages).map((p) => _pageBtn(
                 text: p.toString(),
                 selected: p == currentPage,
-                onTap: () => adminCtrl.fetchTicketsAtPage(p - 1),
+                onTap: () => adminCtrl.fetchPhoneOrdersAtPage(p - 1),
               )),
           _pageBtn(
             icon: Icons.chevron_right,
             enabled: currentIdx < totalPages - 1,
-            onTap: () => adminCtrl.fetchTicketsAtPage(currentIdx + 1),
+            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(currentIdx + 1),
           ),
         ],
       ),
@@ -1185,14 +1469,14 @@ class TicketPaginationBar extends StatelessWidget {
 }
 
 // =============================================================================
-// 8. FULL RAISE TICKET DETAILS PAGE VIEW (Following Location Shifted / Return Product style)
+// 12. FULL PHONE ORDER DETAILS PAGE VIEW (Following Location Shifted / Return Product style)
 // =============================================================================
-class RaiseTicketDetailsPageView extends StatelessWidget {
-  final RaiseTicketModelAdmin ticket;
+class PhoneOrderDetailsPageView extends StatelessWidget {
+  final PhoneOrderModelAdmin order;
   final VoidCallback onBack;
 
-  const RaiseTicketDetailsPageView({
-    required this.ticket,
+  const PhoneOrderDetailsPageView({
+    required this.order,
     required this.onBack,
     super.key,
   });
@@ -1204,7 +1488,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
     return days.toString();
   }
 
-  void _showImageViewer(BuildContext context, Uint8List imageBytes, String ticketId) {
+  void _showTransactionImageDialog(BuildContext context, Uint8List imageBytes) {
     final double dialogWidth = MediaQuery.of(context).size.width * 0.75;
     final double dialogHeight = MediaQuery.of(context).size.height * 0.8;
 
@@ -1312,45 +1596,10 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
     );
   }
 
-  Widget _creatorSourceBadge(String source) {
-    Color bg = const Color(0xffEBF0FA);
-    Color text = const Color(0xff1B53B0);
-
-    if (source.toLowerCase().contains('customer app')) {
-      bg = const Color(0xffE0FFE5);
-      text = const Color(0xff0D841F);
-    } else if (source.toLowerCase().contains('salesman')) {
-      bg = const Color(0xffFFF5CC);
-      text = const Color(0xffB8860B);
-    } else if (source.toLowerCase().contains('driver')) {
-      bg = const Color(0xffF3E8FF);
-      text = const Color(0xff7E22CE);
-    } else if (source.toLowerCase().contains('sales executive')) {
-      bg = const Color(0xffFFE4E6);
-      text = const Color(0xffE11D48);
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text(
-        source.isNotEmpty ? source : 'Raise Ticket',
-        style: GoogleFonts.poppins(
-          fontSize: 12,
-          color: text,
-          fontWeight: wt600,
-        ),
-      ),
-    );
-  }
+ 
 
   @override
   Widget build(BuildContext context) {
-    final ticketNum = ticket.orderNumber.isNotEmpty ? ticket.orderNumber : ticket.ticketId;
-
     return Container(
       color: const Color(0xFFF7F8FA),
       child: Column(
@@ -1380,7 +1629,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                         const Icon(Icons.arrow_back, size: 18, color: black1111),
                         const SizedBox(width: 8),
                         Text(
-                          'Back to Raise Tickets',
+                          'Back to Phone Orders',
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
@@ -1391,19 +1640,6 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Text(
-                  'Ticket #$ticketNum',
-                  style: GoogleFonts.poppins(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: black1111,
-                  ),
-                ),
-                const Spacer(),
-                _creatorSourceBadge(ticket.creatorSource),
-                const SizedBox(width: 10),
-                _buildTicketStatusBadge(ticket.ticketStatus),
               ],
             ),
           ),
@@ -1422,38 +1658,27 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    
-
-                    const Divider(color: Color(0xFFEBEBEB), height: 32),
-
-                    // 2. TICKET & COMPLAINT DETAILS (5-COLUMN GRID)
-                    _buildTicketDetailsSection(context),
-
-                    // 3. CANCELLED DETAILS (IF APPLICABLE)
-                    if (ticket.ticketStatus.toLowerCase() == 'cancelled' ||
-                        ticket.cancelReason.isNotEmpty ||
-                        ticket.cancelledByName.isNotEmpty) ...[
+                    //ORDER DETAILS (5-COLUMN GRID)
+                    _buildOrderDetailsSection(context),
+                    //CANCELLED DETAILS (IF APPLICABLE)
+                    if (order.phoneOrderStatus.toLowerCase() == 'cancelled' ||
+                        order.cancelReason.isNotEmpty ||
+                        order.cancelledByName.isNotEmpty) ...[
                       const Divider(color: Color(0xFFEBEBEB), height: 32),
                       _buildCancelledDetailsSection(context),
                     ],
-
-                    // 4. RESCHEDULED DETAILS (IF APPLICABLE)
-                    if (ticket.ticketStatus.toLowerCase() == 'rescheduled' ||
-                        ticket.rescheduledRemark.isNotEmpty ||
-                        ticket.rescheduledByName.isNotEmpty ||
-                        ticket.rescheduledDate != null) ...[
+                    //RESCHEDULED DETAILS (IF APPLICABLE)
+                    if (order.phoneOrderStatus.toLowerCase() == 'rescheduled' ||
+                        order.phoneOrderRescheduledRemark.isNotEmpty ||
+                        order.rescheduledByName.isNotEmpty ||
+                        order.phoneOrderRescheduledDate != null) ...[
                       const Divider(color: Color(0xFFEBEBEB), height: 32),
                       _buildRescheduledDetailsSection(context),
                     ],
-
-                    // 5. COMPLAINT IMAGE PROOF SECTION (IF PRESENT)
-                    if (ticket.complaintImageBytes != null ||
-                        (ticket.complaintImageUrl.isNotEmpty && ticket.complaintImageUrl != '-')) ...[
-                      const Divider(color: Color(0xFFEBEBEB), height: 32),
-                      _buildComplaintImageSection(context),
-                      
-                    ],
-                    // 1. CUSTOMER DETAILS 
+                    //ORDERED PRODUCTS & PAYMENT SLIP SECTION
+                    _buildOrderedProductsSection(context),
+                    const Divider(color: Color(0xFFEBEBEB), height: 32),
+                   //CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
                     _buildCustomerDetailsSection(context),
                   ],
                 ),
@@ -1469,31 +1694,31 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
   // 1. CUSTOMER DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildCustomerDetailsSection(BuildContext context) {
-    final region = ticket.region.isNotEmpty ? ticket.region : '-';
-    final route = ticket.route.isNotEmpty ? ticket.route : '-';
-    final location = ticket.customerLocation.isNotEmpty ? ticket.customerLocation : '-';
-    final customerType = ticket.customerCategory.isNotEmpty ? ticket.customerCategory : '-';
-    final customerName = ticket.customerName.isNotEmpty ? ticket.customerName : '-';
+    final region = order.region.isNotEmpty ? order.region : '-';
+    final route = order.route.isNotEmpty ? order.route : '-';
+    final location = order.customerLocation.isNotEmpty ? order.customerLocation : '-';
+    final customerType = order.customerCategory.isNotEmpty ? order.customerCategory : '-';
+    final customerName = order.customerName.isNotEmpty ? order.customerName : '-';
 
-    final mobileNumber = ticket.customerPhone.isNotEmpty
-        ? ticket.customerPhone
-        : (ticket.customerPhoneNumbers.isNotEmpty ? ticket.customerPhoneNumbers : '-');
-    final whatsappNumber = ticket.customerWhatsapp.isNotEmpty ? ticket.customerWhatsapp : '-';
-    final serviceDay = _formatDeliveryDays(ticket.deliveryDay);
-    final dsrBottles = ticket.dsr > 0 ? ticket.dsr.toString() : '-';
-    final buildingName = ticket.buildingName.isNotEmpty ? ticket.buildingName : '-';
+    final mobileNumber = order.customerPhone.isNotEmpty
+        ? order.customerPhone
+        : (order.customerPhoneNumbers.isNotEmpty ? order.customerPhoneNumbers : '-');
+    final whatsappNumber = order.customerWhatsapp.isNotEmpty ? order.customerWhatsapp : '-';
+    final serviceDay = _formatDeliveryDays(order.deliveryDay);
+    final dsrBottles = order.dsr > 0 ? order.dsr.toString() : '-';
+    final buildingName = order.buildingName.isNotEmpty ? order.buildingName : '-';
 
-    final buildingNumber = ticket.buildingNumber.isNotEmpty ? ticket.buildingNumber : '-';
-    final floorNumber = ticket.floor.isNotEmpty ? ticket.floor : '-';
-    final roomNumber = ticket.roomNumber.isNotEmpty ? ticket.roomNumber : '-';
+    final buildingNumber = order.buildingNumber.isNotEmpty ? order.buildingNumber : '-';
+    final floorNumber = order.floor.isNotEmpty ? order.floor : '-';
+    final roomNumber = order.roomNumber.isNotEmpty ? order.roomNumber : '-';
     final buildingLocation = location;
-    final streetName = ticket.customerStreet.isNotEmpty
-        ? ticket.customerStreet
-        : (ticket.landMark.isNotEmpty ? ticket.landMark : '-');
+    final streetName = order.customerStreet.isNotEmpty
+        ? order.customerStreet
+        : (order.landMark.isNotEmpty ? order.landMark : '-');
 
-    final email = ticket.customerEmail.isNotEmpty ? ticket.customerEmail : '-';
-    final dndStatus = ticket.dndStatus.isNotEmpty ? ticket.dndStatus : 'No';
-    final customerId = ticket.displayCustomerCodeOrId;
+    final email = order.customerEmail.isNotEmpty ? order.customerEmail : '-';
+    final dndStatus = order.dndStatus.isNotEmpty ? order.dndStatus : 'No';
+    final customerId = order.displayCustomerCodeOrId;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1555,46 +1780,46 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 2. TICKET & COMPLAINT DETAILS SECTION (5-COLUMN GRID)
+  // 2. ORDER DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildTicketDetailsSection(BuildContext context) {
-    final ticketNum = ticket.orderNumber.isNotEmpty ? ticket.orderNumber : ticket.ticketId;
-    final mainIssue = ticket.mainIssue.isNotEmpty ? ticket.mainIssue : '-';
-    final subIssue = ticket.subIssue.isNotEmpty ? ticket.subIssue : '-';
-    final subDetailIssue = ticket.subDetailIssue.isNotEmpty ? ticket.subDetailIssue : '-';
-    final repBottles = ticket.replacementBottleCount > 0 ? '${ticket.replacementBottleCount} Bottles' : '-';
+  Widget _buildOrderDetailsSection(BuildContext context) {
+    final orderNum = order.orderNumber.isNotEmpty ? order.orderNumber : order.phoneOrderId;
+    final bottles = '${order.fiveGallonBottle} Bottles';
+    final paymentMode = order.paymentType.isNotEmpty ? order.paymentType : '-';
+    final paymentStatus = order.phoneOrderPaymentStatus.isNotEmpty ? order.phoneOrderPaymentStatus : 'PENDING';
+    final deliveryDate = order.deliveryDate != null ? DateFormat('dd/MM/yyyy').format(order.deliveryDate!) : '-';
 
-    final complaintBrief = ticket.complaintBrief.isNotEmpty ? ticket.complaintBrief : '-';
-    final urgentOrder = ticket.urgentOrder ? 'Yes (Urgent)' : 'No';
-    final ticketSource = ticket.creatorSource.isNotEmpty ? ticket.creatorSource : '-';
-    final addedBy = ticket.orderByName.isNotEmpty ? ticket.orderByName : (ticket.addedBy.isNotEmpty ? ticket.addedBy : '-');
-    final creatorPhone = ticket.orderByPhone.isNotEmpty ? ticket.orderByPhone : '-';
+    final deliveryTime = order.deliveryTime.isNotEmpty && order.deliveryTime != '-' ? order.deliveryTime : '-';
+    final urgentOrder = order.urgentOrder ? 'Yes (Urgent)' : 'No';
+    final orderSource = order.creatorSource.isNotEmpty ? order.creatorSource : '-';
+    final addedBy = order.orderByName.isNotEmpty ? order.orderByName : (order.addedBy.isNotEmpty ? order.addedBy : '-');
+    final creatorPhone = order.orderByPhone.isNotEmpty ? order.orderByPhone : '-';
 
-    final createdDate = DateFormat('dd/MM/yyyy hh:mm a').format(ticket.dateTime);
-    final assignedStaff = ticket.assignedStaffName.isNotEmpty
-        ? ticket.assignedStaffName.join(', ')
-        : (ticket.assignedTo.isNotEmpty ? ticket.assignedTo : '-');
-    final assignedRoute = ticket.assignedRoute.isNotEmpty
-        ? ticket.assignedRoute
-        : (ticket.route.isNotEmpty ? ticket.route : '-');
-    final ackBy = ticket.acknowledgedStaffName.isNotEmpty
-        ? ticket.acknowledgedStaffName
-        : (ticket.acknowledgedBy.isNotEmpty ? ticket.acknowledgedBy : '-');
-    final ackDate = ticket.acknowledgedAt.isNotEmpty ? ticket.acknowledgedAt : '-';
+    final createdDate = DateFormat('dd/MM/yyyy hh:mm a').format(order.dateTime);
+    final assignedStaff = order.assignedStaffName.isNotEmpty
+        ? order.assignedStaffName.join(', ')
+        : (order.assignedTo.isNotEmpty ? order.assignedTo : '-');
+    final assignedRoute = order.assignedRoute.isNotEmpty
+        ? order.assignedRoute
+        : (order.route.isNotEmpty ? order.route : '-');
+    final ackBy = order.acknowledgedStaffName.isNotEmpty
+        ? order.acknowledgedStaffName
+        : (order.acknowledgedBy.isNotEmpty ? order.acknowledgedBy : '-');
+    final ackDate = order.acknowledgedAt.isNotEmpty ? order.acknowledgedAt : '-';
 
-    final completedBy = ticket.completedByName.isNotEmpty
-        ? ticket.completedByName
-        : (ticket.completedBy.isNotEmpty ? ticket.completedBy : '-');
-    final completedDate = ticket.completedByDate != null
-        ? DateFormat('dd/MM/yyyy hh:mm a').format(ticket.completedByDate!)
+    final completedBy = order.completedByName.isNotEmpty
+        ? order.completedByName
+        : (order.completedBy.isNotEmpty ? order.completedBy : '-');
+    final completedDate = order.completedByDate != null
+        ? DateFormat('dd/MM/yyyy hh:mm a').format(order.completedByDate!)
         : '-';
-    final completionRemark = ticket.completionRemark.isNotEmpty ? ticket.completionRemark : '-';
+    final refCode = order.referenceCode.isNotEmpty ? order.referenceCode : '-';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Ticket & Complaint Details',
+          'Order Details',
           style: GoogleFonts.poppins(
             color: black1111,
             fontWeight: FontWeight.w600,
@@ -1604,19 +1829,19 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Ticket Number', ticketNum)),
-            Expanded(child: _buildDetailItem('Main Issue', mainIssue)),
-            Expanded(child: _buildDetailItem('Sub Issue', subIssue)),
-            Expanded(child: _buildDetailItem('Sub Detail Issue', subDetailIssue)),
-            Expanded(child: _buildDetailItem('Replacement Bottles', repBottles)),
+            Expanded(child: _buildDetailItem('Order Number', orderNum)),
+            Expanded(child: _buildDetailItem('Five Gallon Bottles', bottles)),
+            Expanded(child: _buildDetailItem('Payment Mode', paymentMode)),
+            Expanded(child: _buildDetailItem('Payment Status', paymentStatus)),
+            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
           ],
         ),
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Complaint Brief', complaintBrief)),
-            Expanded(child: _buildDetailItem('Urgent Ticket', urgentOrder, valueColor: ticket.urgentOrder ? Colors.red : null)),
-            Expanded(child: _buildDetailItem('Ticket Source', ticketSource)),
+            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
+            Expanded(child: _buildDetailItem('Urgent Order', urgentOrder, valueColor: order.urgentOrder ? Colors.red : null)),
+            Expanded(child: _buildDetailItem('Order Source', orderSource)),
             Expanded(child: _buildDetailItem('Added By', addedBy)),
             Expanded(child: _buildDetailItem('Creator Phone', creatorPhone)),
           ],
@@ -1636,7 +1861,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Completed By', completedBy)),
             Expanded(child: _buildDetailItem('Completed Date', completedDate)),
-            Expanded(child: _buildDetailItem('Completion Remark', completionRemark)),
+            Expanded(child: _buildDetailItem('Reference Code', refCode)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -1649,12 +1874,12 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
   // 3. CANCELLED DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildCancelledDetailsSection(BuildContext context) {
-    final cancelReason = ticket.cancelReason.isNotEmpty ? ticket.cancelReason : '-';
-    final cancelType = ticket.cancelType.isNotEmpty ? ticket.cancelType : '-';
-    final cancelledBy = ticket.cancelledByName.isNotEmpty ? ticket.cancelledByName : '-';
-    final cancelledDesig = ticket.cancelledByDesignation.isNotEmpty ? ticket.cancelledByDesignation : '-';
-    final cancelledDate = ticket.cancelledDate != null
-        ? DateFormat('dd/MM/yyyy hh:mm a').format(ticket.cancelledDate!)
+    final cancelReason = order.cancelReason.isNotEmpty ? order.cancelReason : '-';
+    final cancelType = order.cancelType.isNotEmpty ? order.cancelType : '-';
+    final cancelledBy = order.cancelledByName.isNotEmpty ? order.cancelledByName : '-';
+    final cancelledDesig = order.cancelledByDesignation.isNotEmpty ? order.cancelledByDesignation : '-';
+    final cancelledDate = order.cancelledDate != null
+        ? DateFormat('dd/MM/yyyy hh:mm a').format(order.cancelledDate!)
         : '-';
 
     return Column(
@@ -1686,14 +1911,18 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
   // 4. RESCHEDULED DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildRescheduledDetailsSection(BuildContext context) {
-    final rescheduleRemark = ticket.rescheduledRemark.isNotEmpty ? ticket.rescheduledRemark : '-';
-    final rescheduledBy = ticket.rescheduledByName.isNotEmpty ? ticket.rescheduledByName : '-';
-    final rescheduledDesig = ticket.rescheduledByDesignation.isNotEmpty ? ticket.rescheduledByDesignation : '-';
-    final newRescheduleDate = ticket.rescheduledDate != null
-        ? DateFormat('dd/MM/yyyy').format(ticket.rescheduledDate!)
+    final rescheduleRemark = order.phoneOrderRescheduledRemark.isNotEmpty
+        ? order.phoneOrderRescheduledRemark
         : '-';
-    final rescheduleActionDate = ticket.rescheduledActionDate != null
-        ? DateFormat('dd/MM/yyyy hh:mm a').format(ticket.rescheduledActionDate!)
+    final rescheduledBy = order.rescheduledByName.isNotEmpty ? order.rescheduledByName : '-';
+    final rescheduledDesig = order.rescheduledByDesignation.isNotEmpty
+        ? order.rescheduledByDesignation
+        : '-';
+    final newRescheduleDate = order.phoneOrderRescheduledDate != null
+        ? DateFormat('dd/MM/yyyy').format(order.phoneOrderRescheduledDate!)
+        : '-';
+    final rescheduleActionDate = order.rescheduledDate != null
+        ? DateFormat('dd/MM/yyyy hh:mm a').format(order.rescheduledDate!)
         : '-';
 
     return Column(
@@ -1722,91 +1951,183 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 5. COMPLAINT IMAGE PROOF SECTION
+  // 5. ORDERED PRODUCTS SECTION & PAYMENT PROOF
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildComplaintImageSection(BuildContext context) {
+  Widget _buildOrderedProductsSection(BuildContext context) {
+    final hasExtraProducts = order.products.isNotEmpty;
+    final hasReceipt = order.transactionImage != null && order.transactionImage!.isNotEmpty;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Complaint Image / Uploaded Proof',
-          style: GoogleFonts.poppins(
-            color: black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
-        const SizedBox(height: 16),
-        if (ticket.complaintImageBytes != null)
-          InkWell(
-            onTap: () => _showImageViewer(
-              context,
-              ticket.complaintImageBytes!,
-              ticket.ticketId,
-            ),
-            child: Container(
-              width: 140,
-              height: 140,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: whiteEBEB),
+        const Divider(color: Color(0xFFEBEBEB), height: 32),
+        Row(
+          children: [
+            Text(
+              'Ordered Products',
+              style: GoogleFonts.poppins(
+                color: black1111,
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.memory(
-                      ticket.complaintImageBytes!,
-                      fit: BoxFit.cover,
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      child: Container(
-                        color: Colors.black54,
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'Click to View',
-                          style: GoogleFonts.poppins(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: wt500,
-                          ),
+            ),
+            const Spacer(),
+            if (hasReceipt)
+              InkWell(
+                onTap: () => _showTransactionImageDialog(context, order.transactionImage!),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: blue3F9D.withOpacity(0.3)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.receipt_outlined, size: 16, color: blue3F9D),
+                      const SizedBox(width: 6),
+                      Text(
+                        'View Payment Slip',
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: wt600,
+                          color: blue3F9D,
                         ),
                       ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: whiteEBEB),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            children: [
+              // Header
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF9FAFB),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: Text('Product Name',
+                          style: GoogleFonts.poppins(fontSize: 12, fontWeight: wt600, color: grey5454)),
+                    ),
+                    Expanded(
+                      flex: 1,
+                      child: Text('Quantity',
+                          style: GoogleFonts.poppins(fontSize: 12, fontWeight: wt600, color: grey5454)),
+                    ),
+                    Expanded(
+                      flex: 1,
+                      child: Text('Price',
+                          style: GoogleFonts.poppins(fontSize: 12, fontWeight: wt600, color: grey5454)),
+                    ),
+                    Expanded(
+                      flex: 1,
+                      child: Text('Total',
+                          style: GoogleFonts.poppins(fontSize: 12, fontWeight: wt600, color: grey5454)),
                     ),
                   ],
                 ),
               ),
-            ),
-          )
-        else if (ticket.complaintImageUrl.isNotEmpty && ticket.complaintImageUrl != '-')
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: blueF3FF,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: blue3F9D.withOpacity(0.3)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.image_outlined, size: 18, color: blue3F9D),
-                const SizedBox(width: 8),
-                Text(
-                  'Proof Image Attached (URL)',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    fontWeight: wt500,
-                    color: blue3F9D,
+              // Five gallon row if present
+              if (order.fiveGallonBottle > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: const BoxDecoration(
+                    border: Border(top: BorderSide(color: whiteEBEB)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Text('5 Gallon Water Bottle',
+                            style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt500, color: black1111)),
+                      ),
+                      Expanded(
+                        flex: 1,
+                        child: Text('${order.fiveGallonBottle}',
+                            style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt500, color: black1111)),
+                      ),
+                      Expanded(
+                        flex: 1,
+                        child: Text('AED ${order.customerPrice.toStringAsFixed(2)}',
+                            style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt500, color: black1111)),
+                      ),
+                      Expanded(
+                        flex: 1,
+                        child: Text(
+                            'AED ${(order.fiveGallonBottle * order.customerPrice).toStringAsFixed(2)}',
+                            style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt600, color: black1111)),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              // Additional products rows
+              if (hasExtraProducts)
+                ...order.products.entries.map((entry) {
+                  final item = entry.value;
+                  String name = entry.key;
+                  int qty = 1;
+                  double price = 0.0;
+                  double total = 0.0;
+
+                  if (item is Map) {
+                    name = (item['NAME'] ?? item['PRODUCT_NAME'] ?? entry.key).toString();
+                    qty = int.tryParse((item['QUANTITY'] ?? item['QTY'] ?? 1).toString()) ?? 1;
+                    price = double.tryParse((item['PRICE'] ?? 0.0).toString()) ?? 0.0;
+                    total = double.tryParse((item['TOTAL'] ?? (qty * price)).toString()) ?? (qty * price);
+                  } else if (item is num) {
+                    qty = item.toInt();
+                  }
+
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    decoration: const BoxDecoration(
+                      border: Border(top: BorderSide(color: whiteEBEB)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: Text(name,
+                              style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt500, color: black1111)),
+                        ),
+                        Expanded(
+                          flex: 1,
+                          child: Text(qty.toString(),
+                              style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt500, color: black1111)),
+                        ),
+                        Expanded(
+                          flex: 1,
+                          child: Text(
+                              price > 0 ? 'AED ${price.toStringAsFixed(2)}' : '-',
+                              style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt500, color: black1111)),
+                        ),
+                        Expanded(
+                          flex: 1,
+                          child: Text(
+                              total > 0 ? 'AED ${total.toStringAsFixed(2)}' : '-',
+                              style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt600, color: black1111)),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+            ],
           ),
+        ),
       ],
     );
   }

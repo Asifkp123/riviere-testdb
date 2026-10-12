@@ -150,6 +150,7 @@ class ActivityModel {
   String cancelledById;
   String rescheduledByName;
   String rescheduledById;
+  String rescheduledReason = "-";
   String orderNumber;
   String shiftedLocation;
   List<dynamic>? shiftingDelivery;
@@ -1286,9 +1287,14 @@ class ActivityModel {
           map["ASSIGNED_EXECUTIVE_NAME"] ??
           map["ASSIGNED_EXECUTIVE_STAFF"]);
     }
-    activity.assignedExecutiveStaffName = executiveStaffNames;
-    activity.customerCode =
-        (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
+    activity.customerCode = (map["CUSTOMER_CODE"] ??
+        map["customer_code"] ??
+        map["customerCode"] ??
+        map["CUST_CODE"] ??
+        map["CODE"])
+        ?.toString()
+        .trim() ??
+        "";
     activity.bankTransferStatus = map["BANK_TRANSFER_STATUS"]?.toString() ?? "";
     activity.paymentLinkStatus = map["PAYMENT_LINK_STATUS"]?.toString() ?? "";
     activity.referenceCode = (map["REFERENCE_CODE"] ??
@@ -1314,6 +1320,25 @@ class ActivityModel {
             : "-");
     activity.deliveryTime = finalDeliveryTime;
     activity.phoneOrderDeliveryTime = finalDeliveryTime;
+    activity.rescheduledReason = (map["RESCHEDULED_REMARK"] ??
+        map["RESCHEDULED_MESSAGE"] ??
+        map["RESCHEDULE_REASON"] ??
+        map["RESCHEDULED_REASON"] ??
+        map["RESCHEDULE_REMARK"] ??
+        map["RESCHEDULED_REMARKS"] ??
+        ((finalStatus.toUpperCase() == "RESCHEDULED" ||
+                pDeliveryStatus.toUpperCase() == "RESCHEDULED" ||
+                calledStatus.toUpperCase() == "RESCHEDULED" ||
+                reScheduledDate != "-")
+            ? (map["REMARKS"] ?? map["REMARK"] ?? map["remark"])
+            : null))
+        ?.toString()
+        .trim() ??
+        "-";
+    if (activity.rescheduledReason.isEmpty || activity.rescheduledReason == "null") {
+      activity.rescheduledReason = "-";
+    }
+
     return activity;
   }
 
@@ -1354,11 +1379,15 @@ class ActivityModel {
     return '-';
   }
 
+  bool get hasCustomerCode {
+    final code = customerCode.trim();
+    return code.isNotEmpty && code != '-' && code.toLowerCase() != 'null';
+  }
+
   /// Returns Customer Code if available, otherwise falls back to Customer ID or addedCustomerID
   String get displayCustomerCodeOrId {
-    final code = customerCode.trim();
-    if (code.isNotEmpty && code != '-' && code.toLowerCase() != 'null') {
-      return code;
+    if (hasCustomerCode) {
+      return customerCode.trim();
     }
     final id = customerId.trim();
     if (id.isNotEmpty && id != '-' && id.toLowerCase() != 'null') {
@@ -1368,11 +1397,16 @@ class ActivityModel {
     if (addedId.isNotEmpty && addedId != '-' && addedId.toLowerCase() != 'null') {
       return addedId;
     }
+    if (this.id.isNotEmpty && this.id != '-' && this.id.toLowerCase() != 'null') {
+      return this.id;
+    }
     return '-';
   }
 
-  /// Label for the displayed code/ID
-  String get customerCodeOrIdLabel => 'Customer ID';
+  /// Label for the displayed code/ID:
+  /// - If customerCode exists -> 'Customer Code'
+  /// - If customerCode is null/empty -> 'Customer ID'
+  String get customerCodeOrIdLabel => hasCustomerCode ? 'Customer Code' : 'Customer ID';
 
   @override
   String toString() {
