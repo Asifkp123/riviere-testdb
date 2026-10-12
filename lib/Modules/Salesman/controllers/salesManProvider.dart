@@ -1303,6 +1303,8 @@ class SalesManProvider extends ChangeNotifier {
             .format(rescheduledDate), // Update main date field
         "REMARKS": remark,
         "RESCHEDULED_REMARK": remark,
+        "RESCHEDULED_MESSAGE": remark,
+        "RESCHEDULED_REASON": remark,
         "UPDATED_AT": FieldValue.serverTimestamp(),
       };
 
@@ -13754,6 +13756,61 @@ class SalesManProvider extends ChangeNotifier {
   List<String> cancelRemarkOptions = [];
   bool isRemarksLoading = false;
 
+  List<String> rescheduleRemarkOptions = [];
+  bool isRescheduleRemarksLoading = false;
+
+  void clearRescheduleRemarksCache() {
+    rescheduleRemarkOptions = [];
+  }
+
+  Future<void> fetchRescheduleRemarks({bool forceRefresh = false}) async {
+    if (!forceRefresh && rescheduleRemarkOptions.isNotEmpty) return;
+
+    try {
+      isRescheduleRemarksLoading = true;
+      notifyListeners();
+
+      final snapshot = await db.collection('REMARKS').get();
+      final List<Map<String, dynamic>> items = [];
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+          final status = (data['STATUS'] ?? data['status'] ?? 'ACTIVE').toString().toUpperCase();
+          final type = (data['TYPE'] ?? data['type'] ?? '').toString().toLowerCase().trim();
+
+          if (status == 'ACTIVE' && type == 'reschedule task') {
+            final text = (data['REMARK'] ?? data['remark'] ?? data['NAME'] ?? data['name'] ?? data['TITLE'] ?? data['title'] ?? '').toString().trim();
+            final order = data['ORDER'] ?? data['order'] ?? 999;
+            if (text.isNotEmpty) {
+              items.add({
+                'text': text,
+                'order': order is int ? order : int.tryParse(order.toString()) ?? 999,
+              });
+            }
+          }
+        }
+      }
+
+      items.sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
+      List<String> options = items.map((e) => e['text'] as String).toList();
+
+      // Ensure 'other' / 'Other' is at the bottom
+      final hasOther = options.any((item) => item.toLowerCase() == 'other');
+      options.removeWhere((item) => item.toLowerCase() == 'other');
+      if (hasOther) {
+        options.add('Other');
+      }
+
+      rescheduleRemarkOptions = options;
+    } catch (e) {
+      print("Error fetching Reschedule REMARKS: $e");
+    } finally {
+      isRescheduleRemarksLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> fetchRemarks() async {
     try {
       isRemarksLoading = true;
@@ -13763,6 +13820,8 @@ class SalesManProvider extends ChangeNotifier {
         for (var doc in snapshot.docs) {
           final data = doc.data();
           final status = (data['STATUS'] ?? data['status'] ?? 'ACTIVE').toString().toUpperCase();
+          final type = (data['TYPE'] ?? data['type'] ?? '').toString().toLowerCase().trim();
+          if (type == 'reschedule task') continue;
           if (status == 'ACTIVE') {
             final text = (data['REMARK'] ?? data['remark'] ?? data['NAME'] ?? data['name'] ?? data['TITLE'] ?? data['title'] ?? doc.id).toString().trim();
             final order = data['ORDER'] ?? data['order'] ?? 999;
@@ -18234,10 +18293,6 @@ class SalesManProvider extends ChangeNotifier {
     String card = paymentControllers['Card']?.text ?? '0';
     double cardTotal = card.trim().isEmpty ? 0.0 : double.parse(card);
 
-    // final hasExtraConditions = extraFiveGallonDepositQty != 0 ||
-    //     extraFiveGallonFacilityQty != 0 ||
-    //     (extraAgreementItems.isNotEmpty ||
-    //         extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
     final hasExtraConditions = extraFiveGallonDepositQty != 0 ||
         (extraFiveGallonFacilityQty != 0 && extraFiveGallonDepositQty != 0) ||
         (extraAgreementItems.isNotEmpty ||
@@ -18283,6 +18338,8 @@ class SalesManProvider extends ChangeNotifier {
   String rescheduleSelectDate = "";
   DateTime? rescheduleSelectDatetime;
   TextEditingController rescheduleRemarkCt = TextEditingController();
+  String? rescheduleSelectedReason;
+
   rescheduleDateSelected(String pickedDate) {
     rescheduleSelectDate = pickedDate;
     notifyListeners();
@@ -18292,6 +18349,7 @@ class SalesManProvider extends ChangeNotifier {
     rescheduleSelectDate = "";
     rescheduleSelectDatetime = null;
     rescheduleRemarkCt.clear();
+    rescheduleSelectedReason = null;
     notifyListeners();
   }
 
@@ -18335,13 +18393,17 @@ class SalesManProvider extends ChangeNotifier {
       final Map<String, dynamic> data = {
         "ORDER_STATUS": "Rescheduled",
         "PHONE_ORDER_STATUS": "Rescheduled",
+        "PHONE_ORDER_DELIVERY_DATE": rescheduleSelectDatetime,
         "PHONE_ORDER_RESCHEDULED_DATE_TIME": rescheduleSelectDatetime,
         "PHONE_ORDER_RESCHEDULED_DATE":
             outputDateFormat.format(rescheduleSelectDatetime!),
         "DELIVERY_DATE": outputDateFormat.format(rescheduleSelectDatetime!),
         "RESCHEDULED_DATE_MILLI":
             rescheduleSelectDatetime!.millisecondsSinceEpoch,
-        "RESCHEDULED_MESSAGE": rescheduleRemarkCt.text,
+        "RESCHEDULED_MESSAGE": rescheduleRemarkCt.text.trim(),
+        "RESCHEDULED_REMARK": rescheduleRemarkCt.text.trim(),
+        "RESCHEDULED_REASON": rescheduleRemarkCt.text.trim(),
+        "REMARKS": rescheduleRemarkCt.text.trim(),
         "RESCHEDULED_BY_ID": userId,
         "RESCHEDULED_BY_DESIGNATION": jobRole,
         "RESCHEDULED_BY_NAME": userName,
@@ -18395,6 +18457,10 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   void showRescheduledDialog(BuildContext context, String orderId) {
+    fetchRescheduleRemarks();
+    rescheduleSelectedReason = null;
+    rescheduleRemarkCt.clear();
+
     showDialog(
       context: context,
       builder: (BuildContext dialogContext) {
@@ -18409,103 +18475,235 @@ class SalesManProvider extends ChangeNotifier {
           ),
           content: SizedBox(
             width: double.maxFinite,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Date Picker Section
-                Consumer<SalesManProvider>(
-                    builder: (context, salesManPro, child) {
-                  return InkWell(
-                    onTap: () async {
-                      salesManPro.selectDateDialogue(
-                        context: context,
-                        lastDate: DateTime(2100),
-                        firstDate: DateTime.now().add(const Duration(days: 1)),
-                        initialDate:
-                            DateTime.now().add(const Duration(days: 1)),
-                        iconColor: blue3F9D,
-                        onDateSelected: (DateTime selectedDate) {
-                          salesManPro.rescheduleSelectDatetime = selectedDate;
-                          String dateFormat =
-                              DateFormat('dd-MM-yyyy').format(selectedDate);
-                          salesManPro.rescheduleDateSelected(dateFormat);
-                        },
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 15, horizontal: 8),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.shade300),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Date Picker Section
+                  Consumer<SalesManProvider>(
+                      builder: (context, salesManPro, child) {
+                    return InkWell(
+                      onTap: () async {
+                        salesManPro.selectDateDialogue(
+                          context: context,
+                          lastDate: DateTime(2100),
+                          firstDate: DateTime.now().add(const Duration(days: 1)),
+                          initialDate:
+                              DateTime.now().add(const Duration(days: 1)),
+                          iconColor: blue3F9D,
+                          onDateSelected: (DateTime selectedDate) {
+                            salesManPro.rescheduleSelectDatetime = selectedDate;
+                            String dateFormat =
+                                DateFormat('dd-MM-yyyy').format(selectedDate);
+                            salesManPro.rescheduleDateSelected(dateFormat);
+                          },
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 15, horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              salesManPro.rescheduleSelectDate.isEmpty
+                                  ? 'Select Date'
+                                  : salesManPro.rescheduleSelectDate,
+                              style: TextStyle(
+                                color: salesManPro.rescheduleSelectDate.isEmpty
+                                    ? Colors.grey
+                                    : Colors.black,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.calendar_month_outlined,
+                              color: grey5454,
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            salesManPro.rescheduleSelectDate.isEmpty
-                                ? 'Select Date'
-                                : salesManPro.rescheduleSelectDate,
-                            style: TextStyle(
-                              color: salesManPro.rescheduleSelectDate.isEmpty
-                                  ? Colors.grey
-                                  : Colors.black,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
+                    );
+                  }),
+
+                  const SizedBox(height: 17),
+
+                  // Remark Header
+                  Row(
+                    children: [
+                      Text(
+                        "Remark",
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF344054),
+                        ),
+                      ),
+                      const Text(
+                        " *",
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+
+                  // Remark Dropdown Section
+                  Consumer<SalesManProvider>(
+                    builder: (context, salesmanPro, child) {
+                      if (salesmanPro.isRescheduleRemarksLoading &&
+                          salesmanPro.rescheduleRemarkOptions.isEmpty) {
+                        return const Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 10),
+                            child: SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: blue3F9D,
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.calendar_month_outlined,
-                            color: grey5454,
+                        );
+                      }
+                      final reasons = salesmanPro.rescheduleRemarkOptions;
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            isExpanded: true,
+                            itemHeight: null,
+                            value: (salesmanPro.rescheduleSelectedReason !=
+                                        null &&
+                                    reasons.contains(
+                                        salesmanPro.rescheduleSelectedReason))
+                                ? salesmanPro.rescheduleSelectedReason
+                                : null,
+                            hint: Text(
+                              "Select a reason...",
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                color: Colors.grey,
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.keyboard_arrow_down,
+                              color: grey5454,
+                            ),
+                            selectedItemBuilder: (BuildContext context) {
+                              return reasons.map((String reason) {
+                                return Container(
+                                  alignment: Alignment.centerLeft,
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 8),
+                                  child: Text(
+                                    reason,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      color: Colors.black,
+                                    ),
+                                    softWrap: true,
+                                  ),
+                                );
+                              }).toList();
+                            },
+                            items: reasons.map((String reason) {
+                              return DropdownMenuItem<String>(
+                                value: reason,
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 8.0),
+                                  child: Text(
+                                    reason,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      color: Colors.black,
+                                    ),
+                                    softWrap: true,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (String? newValue) {
+                              salesmanPro.rescheduleSelectedReason = newValue;
+                              if (newValue?.toLowerCase() != "other") {
+                                salesmanPro.rescheduleRemarkCt.clear();
+                              }
+                              salesmanPro.notifyListeners();
+                            },
                           ),
-                        ],
-                      ),
-                    ),
-                  );
-                }),
+                        ),
+                      );
+                    },
+                  ),
 
-                const SizedBox(height: 17),
-
-                // Remark Text Field Section
-                Consumer<SalesManProvider>(
+                  // Other Custom Reason TextField
+                  Consumer<SalesManProvider>(
                     builder: (context, salesmanPro, child) {
-                  return TextFormField(
-                    controller: salesmanPro.rescheduleRemarkCt,
-                    keyboardType: TextInputType.multiline,
-                    minLines: 3,
-                    decoration: InputDecoration(
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 10),
-                      fillColor: whiteFFFF,
-                      filled: true,
-                      border: OutlineInputBorder(
-                        borderSide: BorderSide(color: Colors.grey.shade300),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Colors.grey.shade300),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderSide: const BorderSide(color: blue3F9D),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      hintText: 'Enter remarks...',
-                      hintStyle: const TextStyle(
-                        color: Colors.grey,
-                        fontSize: 14,
-                      ),
-                    ),
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    maxLines: 4,
-                  );
-                }),
-              ],
+                      if (salesmanPro.rescheduleSelectedReason?.toLowerCase() !=
+                          "other") {
+                        return const SizedBox.shrink();
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: TextFormField(
+                          controller: salesmanPro.rescheduleRemarkCt,
+                          keyboardType: TextInputType.multiline,
+                          minLines: 3,
+                          decoration: InputDecoration(
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
+                            fillColor: whiteFFFF,
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderSide:
+                                  BorderSide(color: Colors.grey.shade300),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderSide:
+                                  BorderSide(color: Colors.grey.shade300),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderSide: const BorderSide(color: blue3F9D),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            hintText: 'Enter remarks...',
+                            hintStyle: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 14,
+                            ),
+                          ),
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                          ),
+                          maxLines: 4,
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
           actions: [
@@ -18545,21 +18743,31 @@ class SalesManProvider extends ChangeNotifier {
                 ),
                 child: TextButton(
                   onPressed: () {
-                    if (rescheduleSelectDatetime == null) {
+                    if (salesmanPro.rescheduleSelectDatetime == null) {
                       showSnackbar(context, "Please select rescheduled date");
                       return;
                     }
-                    if (rescheduleSelectDatetime != null) {
-                      addRescheduledData(orderId);
-                      addToCustomerOrders(orderId, "Rescheduled", '');
-                      Navigator.of(dialogContext).pop();
-                      Navigator.of(dialogContext).pop();
-                      Navigator.of(dialogContext).pop();
+                    if (salesmanPro.rescheduleSelectedReason == null ||
+                        salesmanPro.rescheduleSelectedReason!.isEmpty) {
+                      showSnackbar(context, "Please select a remark");
+                      return;
+                    }
+                    if (salesmanPro.rescheduleSelectedReason!.toLowerCase() ==
+                        "other") {
+                      if (salesmanPro.rescheduleRemarkCt.text.trim().isEmpty) {
+                        showSnackbar(context, "Please enter the reason");
+                        return;
+                      }
+                    } else {
+                      salesmanPro.rescheduleRemarkCt.text =
+                          salesmanPro.rescheduleSelectedReason!;
                     }
 
-                    // Close dialog
-
-                    // Add any additional logic like validation, API calls, etc.
+                    salesmanPro.addRescheduledData(orderId);
+                    salesmanPro.addToCustomerOrders(orderId, "Rescheduled", '');
+                    Navigator.of(dialogContext).pop();
+                    Navigator.of(dialogContext).pop();
+                    Navigator.of(dialogContext).pop();
                   },
                   child: Text(
                     'Save',
@@ -24576,11 +24784,15 @@ class SalesManProvider extends ChangeNotifier {
   //     );
   //   }
   // }
+
+
+  /// backed code sreerag commented..... for new coupon logic COUPON_STOCK
   Future<void> approveSalesmanCouponTransfer(
     BuildContext context,
     TransferModel transfer,
     String currentSalesmanId,
-  ) async {
+  )
+  async {
     print(
         "[approveSalesmanCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
 
@@ -24742,6 +24954,193 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+
+  //   Future<void> approveSalesmanCouponTransfer(
+  //     BuildContext context,
+  //     TransferModel transfer,
+  //     String currentSalesmanId,
+  //     )
+  //   async {
+  //   print(
+  //       "[approveSalesmanCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
+  //
+  //   bool? confirm = await showDialog<bool>(
+  //     context: context,
+  //     builder: (BuildContext context) {
+  //       return AlertDialog(
+  //         title: const Text('Confirm Approval'),
+  //         content: const Text(
+  //             'Are you sure you want to approve this coupon transfer?'),
+  //         actions: [
+  //           TextButton(
+  //             onPressed: () => Navigator.of(context).pop(false),
+  //             child: const Text('Cancel'),
+  //           ),
+  //           TextButton(
+  //             onPressed: () => Navigator.of(context).pop(true),
+  //             child: const Text('OK'),
+  //           ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  //
+  //   print(
+  //       "[approveSalesmanCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
+  //
+  //   if (confirm != true) {
+  //     print(
+  //         "[approveSalesmanCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
+  //     return;
+  //   }
+  //
+  //   // true only after status batch is committed (used for revert on failure)
+  //   bool statusCommitted = false;
+  //   String cashierId = '';
+  //
+  //   try {
+  //     showDialog(
+  //       context: context,
+  //       barrierDismissible: false,
+  //       builder: (context) {
+  //         return Center(
+  //           child: Image.asset('assets/loading.gif', scale: 4.5),
+  //         );
+  //       },
+  //     );
+  //
+  //     final transferSnap =
+  //     await db.collection('STOCK_TRANSFER').doc(transfer.id).get();
+  //     if (!transferSnap.exists) {
+  //       throw Exception('Transfer not found');
+  //     }
+  //     final Map<String, dynamic> tData = transferSnap.data()!;
+  //     if (tData['COUPONS'] == null) {
+  //       throw Exception('Coupons list is missing on this transfer.');
+  //     }
+  //     final List<Map<String, dynamic>> couponsData =
+  //     (tData['COUPONS'] as List)
+  //         .map((c) => Map<String, dynamic>.from(c as Map))
+  //         .toList();
+  //     cashierId = (tData['ADDED_BY'] ?? '').toString();
+  //     print(
+  //         "[approveSalesmanCouponTransfer] STEP 3 - cashierId=$cashierId couponsCount=${couponsData.length}");
+  //
+  //     // ---- STEP 4: STATUS FIRST (3 docs -> Approved), same as backend ----
+  //     final Map<String, dynamic> approvedData = {
+  //       'TRANSFER_STATUS': 'Approved',
+  //       'APPROVED_BY': currentSalesmanId,
+  //       'APPROVED_DATE': FieldValue.serverTimestamp(),
+  //     };
+  //     final statusBatch = db.batch();
+  //
+  //     // STOCK_TRANSFER/{transferId}
+  //     statusBatch.set(db.collection('STOCK_TRANSFER').doc(transfer.id),
+  //         approvedData, SetOptions(merge: true));
+  //
+  //     // STOCKS/{cashierId}/STOCK_TRANSFER/{transferId}
+  //     statusBatch.set(
+  //         db
+  //             .collection('STOCKS')
+  //             .doc(cashierId)
+  //             .collection('STOCK_TRANSFER')
+  //             .doc(transfer.id),
+  //         approvedData,
+  //         SetOptions(merge: true));
+  //
+  //     // STOCKS/{salesmanId}/STOCK_TRANSFER/{transferId}
+  //     statusBatch.set(
+  //         db
+  //             .collection('STOCKS')
+  //             .doc(currentSalesmanId)
+  //             .collection('STOCK_TRANSFER')
+  //             .doc(transfer.id),
+  //         approvedData,
+  //         SetOptions(merge: true));
+  //
+  //     final String stockDocId =
+  //         '${currentSalesmanId}_${(tData['ADDED_DATE'] ?? '').toString().substring(0, 10)}';
+  //     statusBatch.update(
+  //         db.collection('COUPON_STOCKS').doc(stockDocId), approvedData);
+  //     print(
+  //         "[approveSalesmanCouponTransfer] STEP 4 - COUPON_STOCKS doc=$stockDocId -> Approved");
+  //     await statusBatch.commit();
+  //     statusCommitted = true;
+  //     print(
+  //         "[approveSalesmanCouponTransfer] STEP 4 - status Approved committed transferId=${transfer.id}");
+  //
+  //     print(
+  //         "[approveSalesmanCouponTransfer] STEP 5 - COUPON_STOCKS + PRODUCTS STOCK done");
+  //
+  //     // ---- success: same UI update as before ----
+  //     print(
+  //         "[approveSalesmanCouponTransfer] STEP 6 - SUCCESS transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
+  //
+  //     Navigator.of(context).pop();
+  //
+  //     salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
+  //     transfer.transferStatus = 'Approved';
+  //     transfer.approvedBy = currentSalesmanId;
+  //     salesmanCouponApprovedList.insert(0, transfer);
+  //
+  //     notifyListeners();
+  //
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text('Coupon transfer approved successfully'),
+  //         backgroundColor: Colors.green,
+  //       ),
+  //     );
+  //   } catch (e) {
+  //     print(
+  //         "[approveSalesmanCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentSalesmanId=$currentSalesmanId error=$e");
+  //
+  //     // stock failed after status committed -> revert to Pending (as backend)
+  //     if (statusCommitted) {
+  //       try {
+  //         print(
+  //             "[approveSalesmanCouponTransfer] REVERT - status back to Pending transferId=${transfer.id}");
+  //         final Map<String, dynamic> pendingData = {
+  //           'TRANSFER_STATUS': 'Pending',
+  //           'APPROVED_BY': null,
+  //           'APPROVED_DATE': null,
+  //         };
+  //         final revertBatch = db.batch();
+  //         revertBatch.set(db.collection('STOCK_TRANSFER').doc(transfer.id),
+  //             pendingData, SetOptions(merge: true));
+  //         revertBatch.set(
+  //             db
+  //                 .collection('STOCKS')
+  //                 .doc(cashierId)
+  //                 .collection('STOCK_TRANSFER')
+  //                 .doc(transfer.id),
+  //             pendingData,
+  //             SetOptions(merge: true));
+  //         revertBatch.set(
+  //             db
+  //                 .collection('STOCKS')
+  //                 .doc(currentSalesmanId)
+  //                 .collection('STOCK_TRANSFER')
+  //                 .doc(transfer.id),
+  //             pendingData,
+  //             SetOptions(merge: true));
+  //         await revertBatch.commit();
+  //       } catch (re) {
+  //         print("[approveSalesmanCouponTransfer] REVERT FAILED error=$re");
+  //       }
+  //     }
+  //
+  //     Navigator.of(context).pop();
+  //     print("Error approving transfer: $e");
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text('Error: ${e.toString()}')),
+  //     );
+  //   }
+  // }
+
+
+
+
   Future<void> rejectSalesmanCouponTransfer(
     BuildContext context,
     TransferModel transfer,
@@ -24781,6 +25180,27 @@ class SalesManProvider extends ChangeNotifier {
         },
       );
 
+      final transferSnap = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .doc(transfer.id)
+          .get();
+      final String addedDate =
+      (transferSnap.data()?['ADDED_DATE'] ?? '').toString();
+      if (addedDate.length < 10) {
+        throw Exception('ADDED_DATE missing on transfer');
+      }
+      final String stockDocId = '${currentSalesmanId}_${addedDate.substring(0, 10)}';
+
+// update() = doc must exist, else error and nothing below runs
+      await FirebaseFirestore.instance
+          .collection('COUPON_STOCKS')
+          .doc(stockDocId)
+          .update({
+        'TRANSFER_STATUS': 'Rejected',
+        'APPROVED_BY': currentSalesmanId,
+        'APPROVED_DATE': FieldValue.serverTimestamp(),
+      });
+      print("[rejectSalesmanCouponTransfer] COUPON_STOCKS doc=$stockDocId -> Rejected");
       await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .doc(transfer.id)
