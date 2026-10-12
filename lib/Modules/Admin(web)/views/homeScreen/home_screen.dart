@@ -14,7 +14,7 @@ import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/addCouponScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/couponsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/new%20enquiry/new_enquiry_details_for_admin.dart';
-import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_orders_home_for_admin.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/admin_task_screen.dart';
 import 'package:riviere/Modules/Admin(web)/views/productsScreen/addProductScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/productsScreen/productsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/reportsDashboardScreen.dart';
@@ -76,7 +76,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
     sections = [
       const NewEnquiresForAdmin(),
       // ComingSoonScreen(),
-      const PhoneOrdersHomeForAdmin(),
+      const AdminTask(),
       SameCustomersScreen(
           adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       ServiceRequestScreen(

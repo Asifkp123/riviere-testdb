@@ -1,6 +1,4 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -11,6 +9,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
 // 1. NEW CONNECTION STATUS FILTER BAR
@@ -58,7 +57,7 @@ class NewConnectionStatusFilterBar extends StatelessWidget {
                             provider.selectedRouteNoForReport != 'All'
                         ? provider.selectedRouteNoForReport
                         : provider.routeNumberController.text,
-                    locationQuery: provider.selectedLocationForPhoneOrder,
+                    locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchNewConnectionController.text,
                     statusQuery: i == 0 ? 'ALL' : status,
@@ -152,7 +151,7 @@ class NewConnectionStatusDropdownFilter extends StatelessWidget {
                           provider.selectedRouteNoForReport != 'All'
                       ? provider.selectedRouteNoForReport
                       : provider.routeNumberController.text,
-                  locationQuery: provider.selectedLocationForPhoneOrder,
+                  locationQuery: null,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchNewConnectionController.text,
                   statusQuery: provider.selectedNewConnectionStatusIndex == 0
@@ -189,9 +188,6 @@ class NewConnectionFilterButton extends StatelessWidget {
     if (prov.routeDetailsList.isEmpty) {
       prov.getRouteDetails();
     }
-    if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      prov.getLocations();
-    }
     if (prov.phoneOrderStaffList.isEmpty) {
       prov.fetchStaffForPhoneOrderFilter(regionId: null);
     }
@@ -209,10 +205,17 @@ class NewConnectionFilterButton extends StatelessWidget {
       }
     }
 
+    final now = DateTime.now();
+    final defaultStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+    final defaultEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
     final initialFilter = AdminFilterModel(
-      dateRange: (prov.fromDate != null && prov.toDate != null)
-          ? DateTimeRange(start: prov.fromDate!, end: prov.toDate!)
-          : null,
+      dateRange: (prov.fromDate != null || prov.toDate != null)
+          ? DateTimeRange(
+              start: prov.fromDate ?? defaultStart,
+              end: prov.toDate ?? defaultEnd,
+            )
+          : DateTimeRange(start: defaultStart, end: defaultEnd),
       region: (prov.selectedRegionForDSR.isNotEmpty &&
               prov.selectedRegionForDSR != 'All')
           ? prov.selectedRegionForDSR
@@ -221,10 +224,6 @@ class NewConnectionFilterButton extends StatelessWidget {
               prov.selectedRouteNoForReport != 'Route' &&
               prov.selectedRouteNoForReport != 'All')
           ? prov.selectedRouteNoForReport
-          : null,
-      location: (prov.selectedLocationForPhoneOrder.isNotEmpty &&
-              prov.selectedLocationForPhoneOrder != 'All')
-          ? prov.selectedLocationForPhoneOrder
           : null,
       staff: currentStaffName,
       status: (prov.selectedNewConnectionStatus.isNotEmpty &&
@@ -254,16 +253,16 @@ class NewConnectionFilterButton extends StatelessWidget {
               initialFilter: initialFilter,
               showDate: true,
               showRegion: true,
-              showLocation: true,
+              showLocation: false,
               showRoute: true,
-              showStaff: true,
+              showStaff: false,
               showStaffType: false,
               showBuildingDetails: false,
               showCustomerType: false,
               showStatus: true,
               showProduct: false,
               showResetButton: true,
-              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
+              statusList: const ['PENDING', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -321,6 +320,7 @@ class NewConnectionFilterButton extends StatelessWidget {
                 }
               },
               onReset: () {
+                final rNow = DateTime.now();
                 currentProv.setSelectedRegionForDSR('All');
                 currentProv.setSelectedRegionNameForDSR('All');
                 currentProv.setSelectedStaffForPhoneOrder(null);
@@ -329,8 +329,8 @@ class NewConnectionFilterButton extends StatelessWidget {
                 currentProv.routeNumberController.clear();
                 currentProv.setNewConnectionStatus('');
                 currentProv.setSelectedNewConnectionStatusIndex(0, 'All');
-                currentProv.fromDate = null;
-                currentProv.toDate = null;
+                currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+                currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
               },
             );
           },
@@ -340,13 +340,8 @@ class NewConnectionFilterButton extends StatelessWidget {
 
     if (result == null) return;
 
-    if (result.dateRange != null) {
-      prov.fromDate = result.dateRange!.start;
-      prov.toDate = result.dateRange!.end;
-    } else {
-      prov.fromDate = null;
-      prov.toDate = null;
-    }
+    prov.fromDate = result.dateRange?.start ?? defaultStart;
+    prov.toDate = result.dateRange?.end ?? defaultEnd;
 
     if (result.region != null &&
         result.region!.isNotEmpty &&
@@ -398,7 +393,7 @@ class NewConnectionFilterButton extends StatelessWidget {
       prov.routeNumberController.clear();
     }
 
-    prov.setSelectedLocationForPhoneOrder(result.location ?? '');
+    prov.setSelectedLocationForPhoneOrder('');
 
     if (result.staff != null &&
         result.staff!.isNotEmpty &&
@@ -416,13 +411,29 @@ class NewConnectionFilterButton extends StatelessWidget {
       prov.setSelectedStaffForPhoneOrder(null);
     }
 
-    if (result.status != null &&
-        result.status!.isNotEmpty &&
-        result.status != 'All' &&
-        result.status != 'ALL') {
-      prov.setNewConnectionStatus(result.status!);
+    final chosenStatus = (result.status != null &&
+            result.status!.isNotEmpty &&
+            result.status != 'All' &&
+            result.status != 'ALL' &&
+            result.status != 'Select Status')
+        ? result.status!.toUpperCase()
+        : 'ALL';
+
+    prov.setNewConnectionStatus(chosenStatus == 'ALL' ? '' : chosenStatus);
+    if (chosenStatus == 'PENDING') {
+      prov.setSelectedNewConnectionStatusIndex(1, 'Pending');
+    } else if (chosenStatus == 'COMPLETED' ||
+        chosenStatus == 'ACTIVE' ||
+        chosenStatus == 'DELIVERED') {
+      prov.setSelectedNewConnectionStatusIndex(2, 'Completed');
+    } else if (chosenStatus == 'CANCELLED') {
+      prov.setSelectedNewConnectionStatusIndex(3, 'Cancelled');
+    } else if (chosenStatus == 'RESCHEDULED') {
+      prov.setSelectedNewConnectionStatusIndex(4, 'Rescheduled');
+    } else if (chosenStatus == 'ALL') {
+      prov.setSelectedNewConnectionStatusIndex(0, 'All');
     } else {
-      prov.setNewConnectionStatus('');
+      prov.setSelectedNewConnectionStatusIndex(-1, chosenStatus);
     }
 
     prov.fetchInitialNewConnection(
@@ -434,20 +445,103 @@ class NewConnectionFilterButton extends StatelessWidget {
               prov.selectedRouteNoForReport != 'All'
           ? prov.selectedRouteNoForReport
           : prov.routeNumberController.text,
-      locationQuery: prov.selectedLocationForPhoneOrder,
+      locationQuery: null,
       staffQuery: prov.selectedStaffForPhoneOrder,
       queryText: prov.searchNewConnectionController.text,
-      statusQuery: prov.selectedNewConnectionStatusIndex == 0
-          ? (prov.selectedNewConnectionStatus == "ALL"
-              ? null
-              : prov.selectedNewConnectionStatus)
-          : prov.selectedNewConnectionStatus,
+      statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ReportFilterButton(onTap: () => _openFilterDialog(context));
+    final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
+            adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
+        adminCtrl.routeNumberController.text.isNotEmpty ||
+        adminCtrl.fromDate != null ||
+        adminCtrl.toDate != null ||
+        adminCtrl.selectedStaffForPhoneOrder != null ||
+        (adminCtrl.selectedNewConnectionStatus.isNotEmpty &&
+            adminCtrl.selectedNewConnectionStatus != 'All' &&
+            adminCtrl.selectedNewConnectionStatus != 'ALL');
+
+    return ReportFilterButton(
+      onTap: () => _openFilterDialog(context),
+      hasActiveFilters: hasActiveFilters,
+    );
+  }
+}
+
+// =============================================================================
+// APPLIED FILTERS CHIPS FOR NEW CONNECTION
+// =============================================================================
+class NewConnectionAppliedFiltersWidget extends StatelessWidget {
+  final AdminProvider adminCtrl;
+
+  const NewConnectionAppliedFiltersWidget({required this.adminCtrl, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String> activeFilters = [];
+
+    if (adminCtrl.selectedRegionNameForDSR != "All" && adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
+      activeFilters.add('Region: ${adminCtrl.selectedRegionNameForDSR}');
+    }
+
+    if (adminCtrl.routeNumberController.text.isNotEmpty) {
+      activeFilters.add('Route: ${adminCtrl.routeNumberController.text}');
+    } else if (adminCtrl.selectedRouteNoForReport != 'Route' && adminCtrl.selectedRouteNoForReport.isNotEmpty) {
+      activeFilters.add('Route: ${adminCtrl.selectedRouteNoForReport}');
+    }
+
+    if (adminCtrl.selectedNewConnectionStatus.isNotEmpty &&
+        adminCtrl.selectedNewConnectionStatus != 'All' &&
+        adminCtrl.selectedNewConnectionStatus != 'ALL') {
+      activeFilters.add('Status: ${adminCtrl.selectedNewConnectionStatus}');
+    }
+
+    if (adminCtrl.fromDate != null && adminCtrl.toDate != null) {
+      final start = adminCtrl.fromDate!;
+      final end = adminCtrl.toDate!;
+      final startDay = start.day.toString().padLeft(2, '0');
+      final startMonth = start.month.toString().padLeft(2, '0');
+      final startYear = start.year.toString();
+      final endDay = end.day.toString().padLeft(2, '0');
+      final endMonth = end.month.toString().padLeft(2, '0');
+      final endYear = end.year.toString();
+      activeFilters.add('Date: $startDay/$startMonth/$startYear - $endDay/$endMonth/$endYear');
+    }
+
+    if (activeFilters.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            ...activeFilters.map((filter) {
+              return Container(
+                margin: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: blue3F9D.withOpacity(0.4)),
+                ),
+                child: Text(
+                  filter,
+                  style: GoogleFonts.poppins(
+                    fontSize: 10.5,
+                    fontWeight: wt500,
+                    color: blue3F9D,
+                  ),
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -467,28 +561,15 @@ class NewConnectionCardListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (connectionTasks.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(40),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFEBEBEB)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.cable_outlined, size: 48, color: grey9B9B),
-            const SizedBox(height: 12),
-            Text(
-              'No New Connection requests found',
-              style: GoogleFonts.poppins(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: grey5454,
-              ),
-            ),
-          ],
+      return Center(
+        child: Text(
+          'No data found for the selected filters.',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: grey5454,
+          ),
         ),
       );
     }
@@ -784,6 +865,29 @@ class NewConnectionCardItem extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Leading Icon Container
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF3E8FF),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          padding: const EdgeInsets.all(9),
+          child: Image.asset(
+            'assets/icons/newCustomerBlkColor.png',
+            width: 24,
+            height: 24,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const Icon(
+              Icons.cable_outlined,
+              size: 22,
+              color: Color(0xFF7E22CE),
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+
         // Left Column: Serial, Customer Info & Metadata
         Expanded(
           child: Column(
@@ -826,10 +930,16 @@ class NewConnectionCardItem extends StatelessWidget {
                         color: const Color(0xFFF3E8FF),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Icon(
-                        Icons.cable_outlined,
-                        size: 14,
-                        color: Color(0xFF7E22CE),
+                      child: Image.asset(
+                        'assets/icons/newCustomerBlkColor.png',
+                        width: 14,
+                        height: 14,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.cable_outlined,
+                          size: 14,
+                          color: Color(0xFF7E22CE),
+                        ),
                       ),
                     ),
                   ),
@@ -954,26 +1064,6 @@ class NewConnectionCardItem extends StatelessWidget {
                 ],
               ),
             ],
-            if (task.acknowledgedBy.isNotEmpty &&
-                task.acknowledgedBy != '-') ...[
-              const SizedBox(height: 2),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.person_outline,
-                      size: 13, color: Color(0xFF1976D2)),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Accepted Staff: ${task.acknowledgedBy}',
-                    style: GoogleFonts.poppins(
-                      color: const Color(0xFF1976D2),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ],
             const SizedBox(height: 8),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -994,130 +1084,102 @@ class NewConnectionCardItem extends StatelessWidget {
 // 5. NEW CONNECTION PAGINATION BAR (Customer Care Minimal Red Pagination Style)
 // =============================================================================
 class NewConnectionPaginationBar extends StatelessWidget {
-  final AdminProvider adminCtrl;
-  final double width;
+  final AdminProvider? adminCtrl;
+  final double? width;
 
   const NewConnectionPaginationBar({
-    required this.adminCtrl,
-    required this.width,
+    this.adminCtrl,
+    this.width,
     super.key,
   });
 
+  void _showRowsPerPageMenu(
+      BuildContext context, TapDownDetails details, AdminProvider provider) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = provider.newConnectionPageSize == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != provider.newConnectionPageSize) {
+        provider.newConnectionPageSize = newValue;
+        provider.fetchInitialNewConnection(
+          toDate: provider.toDate,
+          fromDate: provider.fromDate,
+          regionQuery: provider.selectedRegionForDSR,
+          routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
+                  provider.selectedRouteNoForReport != 'Route' &&
+                  provider.selectedRouteNoForReport != 'All'
+              ? provider.selectedRouteNoForReport
+              : provider.routeNumberController.text,
+          locationQuery: null,
+          staffQuery: provider.selectedStaffForPhoneOrder,
+          queryText: provider.searchNewConnectionController.text,
+          statusQuery: provider.selectedNewConnectionStatusIndex == 0
+              ? (provider.selectedNewConnectionStatus == "ALL"
+                  ? null
+                  : provider.selectedNewConnectionStatus)
+              : provider.selectedNewConnectionStatus,
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final totalPages =
-        (adminCtrl.newConnectionDocCount / adminCtrl.newConnectionPageSize)
-            .ceil();
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        final totalItems = provider.newConnectionDocCount;
+        final rowsPerPage = provider.newConnectionPageSize;
+        final totalPages =
+            totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
+        final currentPg =
+            (provider.newConnectionCurrentPageIndex + 1).clamp(1, totalPages);
 
-    if (totalPages <= 1) return const SizedBox.shrink();
-
-    final currentPage = adminCtrl.newConnectionCurrentPageIndex + 1;
-    final List<Widget> pageNumbers = [];
-
-    if (totalPages <= 5) {
-      for (int i = 1; i <= totalPages; i++) {
-        pageNumbers.add(_buildPageNumber(i, currentPage));
-      }
-    } else {
-      pageNumbers.add(_buildPageNumber(1, currentPage));
-
-      if (currentPage > 3) {
-        pageNumbers.add(_buildEllipsis());
-      }
-
-      final startPage = (currentPage - 1).clamp(2, totalPages - 1);
-      final endPage = (currentPage + 1).clamp(2, totalPages - 1);
-
-      for (int i = startPage; i <= endPage; i++) {
-        pageNumbers.add(_buildPageNumber(i, currentPage));
-      }
-
-      if (currentPage < totalPages - 2) {
-        pageNumbers.add(_buildEllipsis());
-      }
-
-      pageNumbers.add(_buildPageNumber(totalPages, currentPage));
-    }
-
-    return Container(
-      color: Colors.transparent,
-      padding: const EdgeInsets.only(top: 14, bottom: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Back arrow
-          InkWell(
-            onTap: currentPage > 1
-                ? () {
-                    adminCtrl.fetchNewConnectionAtPage(currentPage - 2);
-                  }
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: Icon(
-                Icons.arrow_back_ios_rounded,
-                size: 13,
-                color: currentPage > 1 ? black1111 : Colors.grey[400],
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: pageNumbers,
-          ),
-          const SizedBox(width: 14),
-          // Forward arrow
-          InkWell(
-            onTap: currentPage < totalPages
-                ? () {
-                    adminCtrl.fetchNewConnectionAtPage(currentPage);
-                  }
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 13,
-                color: currentPage < totalPages ? black1111 : Colors.grey[400],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPageNumber(int pageNum, int currentPage) {
-    final isSelected = pageNum == currentPage;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6.0),
-      child: InkWell(
-        onTap: () {
-          if (pageNum != currentPage) {
-            adminCtrl.fetchNewConnectionAtPage(pageNum - 1);
-          }
-        },
-        child: Text(
-          pageNum.toString(),
-          style: GoogleFonts.poppins(
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            fontSize: 14,
-            color: isSelected ? const Color(0xFFEE2724) : black1111,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEllipsis() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: Text(
-        "...",
-        style: GoogleFonts.poppins(color: grey5454, fontSize: 13),
-      ),
+        return ReportPaginationWidget(
+          currentPage: currentPg,
+          totalPages: totalPages,
+          rowsPerPage: rowsPerPage,
+          onPageChanged: (page) {
+            provider.fetchNewConnectionAtPage(page - 1);
+          },
+          onRowsPerPageTap: (details) {
+            _showRowsPerPageMenu(context, details, provider);
+          },
+        );
+      },
     );
   }
 }
@@ -1204,109 +1266,6 @@ class NewConnectionDetailsPageView extends StatelessWidget {
     return 'Customer Care';
   }
 
-  void _showImageViewer(
-      BuildContext context, dynamic photo, String ticketId) {
-    final double dialogWidth = MediaQuery.of(context).size.width * 0.75;
-    final double dialogHeight = MediaQuery.of(context).size.height * 0.8;
-
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (BuildContext ctx) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.all(20),
-          child: Container(
-            width: dialogWidth < 500 ? 500 : dialogWidth,
-            height: dialogHeight < 500 ? 500 : dialogHeight,
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.9,
-              maxHeight: MediaQuery.of(context).size.height * 0.9,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.black,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.5),
-                  blurRadius: 15,
-                  spreadRadius: 3,
-                ),
-              ],
-            ),
-            child: Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Center(
-                    child: InteractiveViewer(
-                      panEnabled: true,
-                      boundaryMargin: const EdgeInsets.all(20),
-                      minScale: 0.8,
-                      maxScale: 4.0,
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: double.infinity,
-                        child: photo is Uint8List
-                            ? Image.memory(
-                                photo,
-                                fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Center(
-                                  child: Text(
-                                    'Failed to load image',
-                                    style: GoogleFonts.poppins(
-                                        color: Colors.white, fontSize: 16),
-                                  ),
-                                ),
-                              )
-                            : (photo is String && photo.startsWith('http')
-                                ? Image.network(
-                                    photo,
-                                    fit: BoxFit.contain,
-                                    errorBuilder:
-                                        (context, error, stackTrace) => Center(
-                                      child: Text(
-                                        'Failed to load image',
-                                        style: GoogleFonts.poppins(
-                                            color: Colors.white, fontSize: 16),
-                                      ),
-                                    ),
-                                  )
-                                : Center(
-                                    child: Text(
-                                      'No image data available',
-                                      style: GoogleFonts.poppins(
-                                          color: Colors.white, fontSize: 16),
-                                    ),
-                                  )),
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 15,
-                  right: 15,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.6),
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.close,
-                          color: Colors.white, size: 24),
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      tooltip: 'Close',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1543,27 +1502,12 @@ class NewConnectionDetailsPageView extends StatelessWidget {
                 ? activity.addedCustomerDsr.toString()
                 : '-'));
 
-    final currentAmount = activity.customerPrice != 0
-        ? '${activity.customerPrice} AED'
-        : 'N/A';
-
     final dndStatus = activity.dndStatus.isNotEmpty
         ? activity.dndStatus
         : 'No';
 
-    final currentSupplier = activity.currentSupplier.isNotEmpty &&
-            activity.currentSupplier != '-'
-        ? activity.currentSupplier
-        : 'N/A';
-
     final bookingAgent = _getAgentName(activity);
     final bookingDate = _getBookingDateTime(activity);
-
-    final remarks = activity.remarks.isNotEmpty && activity.remarks != '-'
-        ? activity.remarks
-        : (activity.complaintBrief.isNotEmpty && activity.complaintBrief != '-'
-            ? activity.complaintBrief
-            : '-');
 
     final rescheduledDate = activity.rescheduledDate.isNotEmpty &&
             activity.rescheduledDate != '-'
@@ -1646,7 +1590,7 @@ class NewConnectionDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 4: Email, Current Consumption, Current Amount, DND Status, Current Supplier
+        // Row 4: Email, Current Consumption, DND Status, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
@@ -1654,67 +1598,21 @@ class NewConnectionDetailsPageView extends StatelessWidget {
                 child: _buildDetailItem(
                     'Current Consumption', currentConsumption)),
             Expanded(
-                child: _buildDetailItem('Current Amount', currentAmount)),
-            Expanded(
                 child: _buildDetailItem('DND Status', _getSafeString(dndStatus))),
-            Expanded(
-                child: _buildDetailItem(
-                    'Current Supplier', _getSafeString(currentSupplier))),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 5: View Image, Booking Agent, Booking Date, Assigned To, Remarks
+        // Row 5: Booking Agent, Booking Date, Assigned To, empty x 2
         Row(
           children: [
-            Expanded(
-              child: activity.photo != null
-                  ? InkWell(
-                      onTap: () {
-                        try {
-                          _showImageViewer(
-                              context, activity.photo!, activity.id);
-                        } catch (e) {
-                          // Ignore error
-                        }
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 30.0),
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            borderRadius: BorderRadius.all(Radius.circular(8)),
-                            color: Color(0xffDBF3FF),
-                          ),
-                          width: 130,
-                          height: 41,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SvgPicture.asset(
-                                'assets/web/icons/blueImageIcon.svg',
-                                width: 18,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                'View Image',
-                                style: GoogleFonts.poppins(
-                                  color: const Color(0xff2C3F9D),
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    )
-                  : _buildDetailItem('Image', 'No image'),
-            ),
             Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
             Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
             Expanded(child: _buildAssignedToSection(activity)),
-            Expanded(
-                child: _buildDetailItem('Remarks', _getSafeString(remarks))),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
 
@@ -1882,11 +1780,6 @@ class NewConnectionDetailsPageView extends StatelessWidget {
             ? activity.statusActionDateTime
             : '-');
 
-    final acknowledgedBy = activity.acknowledgedBy.isNotEmpty &&
-            activity.acknowledgedBy != '-'
-        ? activity.acknowledgedBy
-        : '-';
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1900,21 +1793,14 @@ class NewConnectionDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 1: Delivery Status, Acknowledgment Status, Accepted Date, Accepted Staff, Effective Date
+        // Row 1: Current Status, Accepted Date, Effective Date, empty x 2
         Row(
           children: [
             Expanded(
                 child: _buildDetailItem('Current Status', _getSafeString(status))),
             Expanded(
-                child: _buildDetailItem(
-                    'Acknowledgment Status',
-                    _getSafeString(activity.acknowledgmentStatus))),
-            Expanded(
                 child:
                     _buildDetailItem('Accepted Date', _getSafeString(acknowledgedAt))),
-            Expanded(
-                child:
-                    _buildDetailItem('Accepted Staff', _getSafeString(acknowledgedBy))),
             Expanded(
               child: _buildDetailItem(
                 'Effective Date',
@@ -1923,6 +1809,8 @@ class NewConnectionDetailsPageView extends StatelessWidget {
                     : '-',
               ),
             ),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
 
