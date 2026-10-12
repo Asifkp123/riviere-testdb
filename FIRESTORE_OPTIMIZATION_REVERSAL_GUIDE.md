@@ -880,6 +880,19 @@
 
 ---
 
+### 23. Stock Clearance Portal: Route Customer Clearance Batch Chunking
+* **Files**:
+  - [`stock_clearence_provider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/stock_clear/stock_clearence_provider.dart)
+* **What was changed**:
+  - In `executeClearance` (tabIndex == 2: Route Customer Clearance), reduced query page limit from 300 to 100, and chunked `WriteBatch` deletion commits into batches of **50 documents** in both Pass 1 and Pass 2 (automated recheck pass).
+  - In `deleteCustomerPermanently`, chunked batch commits to max 50 documents (previously 250).
+* **Impact**:
+  - Resolves `[cloud_firestore/invalid-argument] Transaction too big. Decrease transaction size.` caused by Cloud Spanner/Firestore transaction limits when deleting large volumes of documents across heavily indexed collections (e.g. `CUSTOMERS`, `BILLS`, `SERVICE_AGREEMENTS`).
+* **How to Revert**:
+  - In `executeClearance`, revert `query.limit(100)` back to `query.limit(300)` and remove the `if (batchCount >= 50)` commit chunking.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
