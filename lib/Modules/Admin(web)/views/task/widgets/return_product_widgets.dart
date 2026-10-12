@@ -1454,6 +1454,10 @@ class ReturnProductDetailsPageView extends StatelessWidget {
                     // RETURN PRODUCT DETAILS (4-COLUMN GRID)
                     _buildReturnProductDetailsCard(context),
 
+                    // ORDER / ACKNOWLEDGMENT DETAILS
+                    const Divider(color: Color(0xFFEBEBEB), height: 32),
+                    _buildOrderDetailsSection(context),
+
                     // CANCELLED DETAILS (IF APPLICABLE)
                     if (activity.returnStatus.toLowerCase() == 'cancelled' ||
                         activity.calledStatus.toLowerCase() == 'cancelled' ||
@@ -2288,6 +2292,93 @@ class ReturnProductDetailsPageView extends StatelessWidget {
       ],
     );
   }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // ORDER / ACKNOWLEDGMENT DETAILS SECTION (5-COLUMN GRID)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildOrderDetailsSection(BuildContext context) {
+    // Acknowledgment Status
+    final ackStatus = activity.acknowledgmentStatus.trim().isNotEmpty &&
+            activity.acknowledgmentStatus.trim() != '-'
+        ? activity.acknowledgmentStatus.trim()
+        : '-';
+
+    // Acknowledgment Date
+    final ackDate = activity.acknowledgedAt.isNotEmpty &&
+            activity.acknowledgedAt != '-'
+        ? activity.acknowledgedAt
+        : '-';
+
+    // Accepted By (the person who acknowledged the task)
+    final acceptedBy = activity.acknowledgedBy.isNotEmpty &&
+            activity.acknowledgedBy != '-'
+        ? activity.acknowledgedBy
+        : '-';
+
+    // Assigned To (staff name + role)
+    final hasStaff = activity.assignedStaffName.isNotEmpty;
+    final staffNames = hasStaff ? activity.assignedStaffName.join(', ') : '';
+    final assignedRole = activity.role.isNotEmpty && activity.role != '-'
+        ? activity.role
+        : '';
+    String assignedTo = '-';
+    if (hasStaff && assignedRole.isNotEmpty) {
+      assignedTo = '$staffNames ($assignedRole)';
+    } else if (hasStaff) {
+      assignedTo = staffNames;
+    } else if (activity.assignedTo.isNotEmpty && activity.assignedTo != '-') {
+      assignedTo = activity.assignedTo;
+    } else if (assignedRole.isNotEmpty) {
+      assignedTo = assignedRole;
+    } else if (activity.assignedRoute.isNotEmpty &&
+        activity.assignedRoute != '-') {
+      assignedTo = 'Route ${activity.assignedRoute}';
+    }
+
+    // Booking Agent Type
+    final bookingAgentType = activity.addedAdminType.isNotEmpty &&
+            activity.addedAdminType != '-'
+        ? activity.addedAdminType
+        : (activity.role.isNotEmpty && activity.role != '-'
+            ? activity.role
+            : '-');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Order Details',
+          style: GoogleFonts.poppins(
+            color: black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _buildDetailItem('Acknowledgment Status', ackStatus),
+            ),
+            Expanded(
+              child: _buildDetailItem('Acknowledgment Date', ackDate),
+            ),
+            Expanded(
+              child: _buildDetailItem('Accepted By', acceptedBy),
+            ),
+            Expanded(
+              child: _buildDetailItem('Assigned To', assignedTo),
+            ),
+            Expanded(
+              child: _buildDetailItem('Booking Agent Type', bookingAgentType),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
 
   // Helper method for standard detail grid item
   Widget _buildDetailItem(String title, dynamic value, {bool isRed = false, Color? valueColor}) {

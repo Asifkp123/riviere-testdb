@@ -1351,6 +1351,7 @@ class ActivityModel {
           map["ASSIGNED_EXECUTIVE_NAME"] ??
           map["ASSIGNED_EXECUTIVE_STAFF"]);
     }
+    activity.assignedExecutiveStaffName = executiveStaffNames;
     activity.customerCode = (map["CUSTOMER_CODE"] ??
         map["customer_code"] ??
         map["customerCode"] ??

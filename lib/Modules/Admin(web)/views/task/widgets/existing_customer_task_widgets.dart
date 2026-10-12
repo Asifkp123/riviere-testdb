@@ -9,7 +9,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
-import 'package:riviere/Widgets/firestore_pagination_widget.dart';
+
 
 // =============================================================================
 // 1. EXISTING CUSTOMER STATUS FILTER BAR
