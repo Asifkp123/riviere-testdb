@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -15,7 +14,6 @@ import 'package:riviere/Modules/Admin(web)/models/phoneOrderModel.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
-import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
 // 1. REGION FILTER BAR
@@ -1696,6 +1694,9 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                   children: [
                     //ORDER DETAILS (5-COLUMN GRID)
                     _buildOrderDetailsSection(context),
+                    const Divider(color: Color(0xFFEBEBEB), height: 32),
+                    //DELIVERY DETAILS (FOLLOWING CUSTOMER CARE ACTIVITIES)
+                    _buildDeliveryDetailsSection(context),
                     //CANCELLED DETAILS (IF APPLICABLE)
                     if (order.phoneOrderStatus.toLowerCase() == 'cancelled' ||
                         order.cancelReason.isNotEmpty ||
@@ -1839,7 +1840,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
     final ackBy = order.acknowledgedStaffName.isNotEmpty
         ? order.acknowledgedStaffName
         : (order.acknowledgedBy.isNotEmpty ? order.acknowledgedBy : '-');
-    final ackDate = order.acknowledgedAt.isNotEmpty ? order.acknowledgedAt : '-';
+    final ackDate = _formatDateTimeString(order.acknowledgedAt);
 
     final completedBy = order.completedByName.isNotEmpty
         ? order.completedByName
@@ -1885,7 +1886,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
             Expanded(child: _buildDetailItem('Acknowledged By', ackBy)),
-            Expanded(child: _buildDetailItem('Acknowledged Date', ackDate)),
+            Expanded(child: _buildDetailItem('Acknowledgement Date & Time', ackDate)),
             Expanded(child: _buildDetailItem('Completed By', completedBy)),
             Expanded(child: _buildDetailItem('Completed Date', completedDate)),
           ],
@@ -1902,6 +1903,123 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // DELIVERY DETAILS SECTION (5-COLUMN GRID - FOLLOWS CUSTOMER CARE ACTIVITIES)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildDeliveryDetailsSection(BuildContext context) {
+    final deliveryDate = order.deliveryDate != null
+        ? DateFormat('dd/MM/yyyy').format(order.deliveryDate!)
+        : '-';
+    final deliveryTime = order.formattedDeliveryTime.isNotEmpty && order.formattedDeliveryTime != '-'
+        ? order.formattedDeliveryTime
+        : (order.deliveryTime.isNotEmpty && order.deliveryTime != '-' ? order.deliveryTime : '-');
+    final deliveryStatus = order.phoneOrderStatus.isNotEmpty ? order.phoneOrderStatus : '-';
+    final urgentOrder = order.urgentOrder ? 'Yes (Urgent)' : 'No';
+    final bookingAgent = order.orderByName.isNotEmpty
+        ? order.orderByName
+        : (order.addedBy.isNotEmpty ? order.addedBy : '-');
+
+    final bookingDate = DateFormat('dd/MM/yyyy hh:mm a').format(order.dateTime);
+    final rescheduledDate = order.phoneOrderRescheduledDate != null
+        ? DateFormat('dd/MM/yyyy').format(order.phoneOrderRescheduledDate!)
+        : (order.rescheduledDate != null ? DateFormat('dd/MM/yyyy').format(order.rescheduledDate!) : '-');
+    final rescheduledReason = order.phoneOrderRescheduledRemark.isNotEmpty
+        ? order.phoneOrderRescheduledRemark
+        : '-';
+    final deliveredBy = order.completedByName.isNotEmpty
+        ? (order.completedByDesignation.isNotEmpty
+            ? '${order.completedByName} (${order.completedByDesignation})'
+            : order.completedByName)
+        : (order.completedBy.isNotEmpty ? order.completedBy : '-');
+    final deliveredDate = order.completedByDate != null
+        ? DateFormat('dd/MM/yyyy hh:mm a').format(order.completedByDate!)
+        : '-';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Delivery Details',
+          style: GoogleFonts.poppins(
+            color: black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+        // Row 1: Delivery Date, Delivery Time, Delivery Status, Urgent Order, Booking Agent
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
+            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
+            Expanded(child: _buildDetailItem('Delivery Status', deliveryStatus)),
+            Expanded(child: _buildDetailItem('Urgent Order', urgentOrder, valueColor: order.urgentOrder ? Colors.red : null)),
+            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
+          ],
+        ),
+        const SizedBox(height: 16),
+        // Row 2: Booking Date, Rescheduled Date, Rescheduled Reason, Delivered By, Delivered Date & Time
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
+            Expanded(child: _buildDetailItem('Rescheduled Date', rescheduledDate)),
+            Expanded(child: _buildDetailItem('Rescheduled Reason', rescheduledReason)),
+            Expanded(child: _buildDetailItem('Delivered By', deliveredBy)),
+            Expanded(child: _buildDetailItem('Delivered Date & Time', deliveredDate)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Helper to format datetime strings, timestamps or date objects into 'dd/MM/yyyy hh:mm a'
+  String _formatDateTimeString(dynamic raw) {
+    if (raw == null) return '-';
+    if (raw is DateTime) {
+      return DateFormat('dd/MM/yyyy hh:mm a').format(raw);
+    }
+    final str = raw.toString().trim();
+    if (str.isEmpty || str == '-' || str.toLowerCase() == 'null') return '-';
+
+    DateTime? dt = DateTime.tryParse(str);
+
+    if (dt == null) {
+      final intVal = int.tryParse(str);
+      if (intVal != null && intVal > 100000000000) {
+        dt = DateTime.fromMillisecondsSinceEpoch(intVal);
+      }
+    }
+
+    if (dt == null) {
+      final formats = [
+        'dd/MM/yyyy hh:mm:ss a',
+        'dd/MM/yyyy hh:mm a',
+        'dd/MM/yyyy HH:mm',
+        'dd/MM/yyyy',
+        'dd-MM-yyyy hh:mm:ss a',
+        'dd-MM-yyyy hh:mm a',
+        'dd-MM-yyyy HH:mm',
+        'dd-MM-yyyy',
+        'yyyy-MM-dd HH:mm:ss',
+        'yyyy-MM-dd HH:mm:ss.SSS',
+        'yyyy-MM-dd',
+        'd/M/yyyy h:mm a',
+        'd/M/yyyy',
+      ];
+      for (final f in formats) {
+        try {
+          dt = DateFormat(f).parseLoose(str);
+          break;
+        } catch (_) {}
+      }
+    }
+
+    if (dt != null) {
+      return DateFormat('dd/MM/yyyy hh:mm a').format(dt);
+    }
+    return str;
   }
 
   // ───────────────────────────────────────────────────────────────────────────
