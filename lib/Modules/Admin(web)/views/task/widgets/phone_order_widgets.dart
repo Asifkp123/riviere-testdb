@@ -1820,16 +1820,14 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildOrderDetailsSection(BuildContext context) {
     final orderNum = order.orderNumber.isNotEmpty ? order.orderNumber : order.phoneOrderId;
-    final bottles = '${order.fiveGallonBottle} Bottles';
     final paymentMode = order.paymentType.isNotEmpty ? order.paymentType : '-';
     final paymentStatus = order.phoneOrderPaymentStatus.isNotEmpty ? order.phoneOrderPaymentStatus : 'PENDING';
     final deliveryDate = order.deliveryDate != null ? DateFormat('dd/MM/yyyy').format(order.deliveryDate!) : '-';
 
     final deliveryTime = order.deliveryTime.isNotEmpty && order.deliveryTime != '-' ? order.deliveryTime : '-';
     final urgentOrder = order.urgentOrder ? 'Yes (Urgent)' : 'No';
-    final orderSource = order.creatorSource.isNotEmpty ? order.creatorSource : '-';
+    final addedType = order.creatorSource.isNotEmpty ? order.creatorSource : '-';
     final addedBy = order.orderByName.isNotEmpty ? order.orderByName : (order.addedBy.isNotEmpty ? order.addedBy : '-');
-    final creatorPhone = order.orderByPhone.isNotEmpty ? order.orderByPhone : '-';
 
     final createdDate = DateFormat('dd/MM/yyyy hh:mm a').format(order.dateTime);
     final assignedStaff = order.assignedStaffName.isNotEmpty
@@ -1866,38 +1864,38 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
         Row(
           children: [
             Expanded(child: _buildDetailItem('Order Number', orderNum)),
-            Expanded(child: _buildDetailItem('Five Gallon Bottles', bottles)),
             Expanded(child: _buildDetailItem('Payment Mode', paymentMode)),
             Expanded(child: _buildDetailItem('Payment Status', paymentStatus)),
             Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
             Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
-            Expanded(child: _buildDetailItem('Urgent Order', urgentOrder, valueColor: order.urgentOrder ? Colors.red : null)),
-            Expanded(child: _buildDetailItem('Order Source', orderSource)),
-            Expanded(child: _buildDetailItem('Added By', addedBy)),
-            Expanded(child: _buildDetailItem('Creator Phone', creatorPhone)),
           ],
         ),
         const SizedBox(height: 16),
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Urgent Order', urgentOrder, valueColor: order.urgentOrder ? Colors.red : null)),
+            Expanded(child: _buildDetailItem('Added Type', addedType)),
+            Expanded(child: _buildDetailItem('Added By', addedBy)),
             Expanded(child: _buildDetailItem('Created Date', createdDate)),
             Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
             Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
             Expanded(child: _buildDetailItem('Acknowledged By', ackBy)),
             Expanded(child: _buildDetailItem('Acknowledged Date', ackDate)),
+            Expanded(child: _buildDetailItem('Completed By', completedBy)),
+            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
           ],
         ),
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Completed By', completedBy)),
-            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
             Expanded(child: _buildDetailItem('Reference Code', refCode)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
