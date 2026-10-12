@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
 // 1. NEW CONNECTION STATUS FILTER BAR
@@ -56,7 +57,7 @@ class NewConnectionStatusFilterBar extends StatelessWidget {
                             provider.selectedRouteNoForReport != 'All'
                         ? provider.selectedRouteNoForReport
                         : provider.routeNumberController.text,
-                    locationQuery: provider.selectedLocationForPhoneOrder,
+                    locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchNewConnectionController.text,
                     statusQuery: i == 0 ? 'ALL' : status,
@@ -150,7 +151,7 @@ class NewConnectionStatusDropdownFilter extends StatelessWidget {
                           provider.selectedRouteNoForReport != 'All'
                       ? provider.selectedRouteNoForReport
                       : provider.routeNumberController.text,
-                  locationQuery: provider.selectedLocationForPhoneOrder,
+                  locationQuery: null,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchNewConnectionController.text,
                   statusQuery: provider.selectedNewConnectionStatusIndex == 0
@@ -186,9 +187,6 @@ class NewConnectionFilterButton extends StatelessWidget {
     }
     if (prov.routeDetailsList.isEmpty) {
       prov.getRouteDetails();
-    }
-    if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      prov.getLocations();
     }
     if (prov.phoneOrderStaffList.isEmpty) {
       prov.fetchStaffForPhoneOrderFilter(regionId: null);
@@ -227,10 +225,6 @@ class NewConnectionFilterButton extends StatelessWidget {
               prov.selectedRouteNoForReport != 'All')
           ? prov.selectedRouteNoForReport
           : null,
-      location: (prov.selectedLocationForPhoneOrder.isNotEmpty &&
-              prov.selectedLocationForPhoneOrder != 'All')
-          ? prov.selectedLocationForPhoneOrder
-          : null,
       staff: currentStaffName,
       status: (prov.selectedNewConnectionStatus.isNotEmpty &&
               prov.selectedNewConnectionStatus != 'All' &&
@@ -268,7 +262,7 @@ class NewConnectionFilterButton extends StatelessWidget {
               showStatus: true,
               showProduct: false,
               showResetButton: true,
-              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
+              statusList: const ['PENDING', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -399,7 +393,7 @@ class NewConnectionFilterButton extends StatelessWidget {
       prov.routeNumberController.clear();
     }
 
-    prov.setSelectedLocationForPhoneOrder(result.location ?? '');
+    prov.setSelectedLocationForPhoneOrder('');
 
     if (result.staff != null &&
         result.staff!.isNotEmpty &&
@@ -417,13 +411,29 @@ class NewConnectionFilterButton extends StatelessWidget {
       prov.setSelectedStaffForPhoneOrder(null);
     }
 
-    if (result.status != null &&
-        result.status!.isNotEmpty &&
-        result.status != 'All' &&
-        result.status != 'ALL') {
-      prov.setNewConnectionStatus(result.status!);
+    final chosenStatus = (result.status != null &&
+            result.status!.isNotEmpty &&
+            result.status != 'All' &&
+            result.status != 'ALL' &&
+            result.status != 'Select Status')
+        ? result.status!.toUpperCase()
+        : 'ALL';
+
+    prov.setNewConnectionStatus(chosenStatus == 'ALL' ? '' : chosenStatus);
+    if (chosenStatus == 'PENDING') {
+      prov.setSelectedNewConnectionStatusIndex(1, 'Pending');
+    } else if (chosenStatus == 'COMPLETED' ||
+        chosenStatus == 'ACTIVE' ||
+        chosenStatus == 'DELIVERED') {
+      prov.setSelectedNewConnectionStatusIndex(2, 'Completed');
+    } else if (chosenStatus == 'CANCELLED') {
+      prov.setSelectedNewConnectionStatusIndex(3, 'Cancelled');
+    } else if (chosenStatus == 'RESCHEDULED') {
+      prov.setSelectedNewConnectionStatusIndex(4, 'Rescheduled');
+    } else if (chosenStatus == 'ALL') {
+      prov.setSelectedNewConnectionStatusIndex(0, 'All');
     } else {
-      prov.setNewConnectionStatus('');
+      prov.setSelectedNewConnectionStatusIndex(-1, chosenStatus);
     }
 
     prov.fetchInitialNewConnection(
@@ -435,14 +445,10 @@ class NewConnectionFilterButton extends StatelessWidget {
               prov.selectedRouteNoForReport != 'All'
           ? prov.selectedRouteNoForReport
           : prov.routeNumberController.text,
-      locationQuery: prov.selectedLocationForPhoneOrder,
+      locationQuery: null,
       staffQuery: prov.selectedStaffForPhoneOrder,
       queryText: prov.searchNewConnectionController.text,
-      statusQuery: prov.selectedNewConnectionStatusIndex == 0
-          ? (prov.selectedNewConnectionStatus == "ALL"
-              ? null
-              : prov.selectedNewConnectionStatus)
-          : prov.selectedNewConnectionStatus,
+      statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
     );
   }
 
@@ -450,9 +456,6 @@ class NewConnectionFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
             adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
-        (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-            adminCtrl.selectedLocationForPhoneOrder != 'All') ||
         adminCtrl.routeNumberController.text.isNotEmpty ||
         adminCtrl.fromDate != null ||
         adminCtrl.toDate != null ||
@@ -558,28 +561,15 @@ class NewConnectionCardListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (connectionTasks.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(40),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFEBEBEB)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.cable_outlined, size: 48, color: grey9B9B),
-            const SizedBox(height: 12),
-            Text(
-              'No New Connection requests found',
-              style: GoogleFonts.poppins(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: grey5454,
-              ),
-            ),
-          ],
+      return Center(
+        child: Text(
+          'No data found for the selected filters.',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: grey5454,
+          ),
         ),
       );
     }
@@ -875,6 +865,29 @@ class NewConnectionCardItem extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Leading Icon Container
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF3E8FF),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          padding: const EdgeInsets.all(9),
+          child: Image.asset(
+            'assets/icons/newCustomerBlkColor.png',
+            width: 24,
+            height: 24,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const Icon(
+              Icons.cable_outlined,
+              size: 22,
+              color: Color(0xFF7E22CE),
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+
         // Left Column: Serial, Customer Info & Metadata
         Expanded(
           child: Column(
@@ -917,10 +930,16 @@ class NewConnectionCardItem extends StatelessWidget {
                         color: const Color(0xFFF3E8FF),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Icon(
-                        Icons.cable_outlined,
-                        size: 14,
-                        color: Color(0xFF7E22CE),
+                      child: Image.asset(
+                        'assets/icons/newCustomerBlkColor.png',
+                        width: 14,
+                        height: 14,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.cable_outlined,
+                          size: 14,
+                          color: Color(0xFF7E22CE),
+                        ),
                       ),
                     ),
                   ),
@@ -1065,130 +1084,102 @@ class NewConnectionCardItem extends StatelessWidget {
 // 5. NEW CONNECTION PAGINATION BAR (Customer Care Minimal Red Pagination Style)
 // =============================================================================
 class NewConnectionPaginationBar extends StatelessWidget {
-  final AdminProvider adminCtrl;
-  final double width;
+  final AdminProvider? adminCtrl;
+  final double? width;
 
   const NewConnectionPaginationBar({
-    required this.adminCtrl,
-    required this.width,
+    this.adminCtrl,
+    this.width,
     super.key,
   });
 
+  void _showRowsPerPageMenu(
+      BuildContext context, TapDownDetails details, AdminProvider provider) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = provider.newConnectionPageSize == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != provider.newConnectionPageSize) {
+        provider.newConnectionPageSize = newValue;
+        provider.fetchInitialNewConnection(
+          toDate: provider.toDate,
+          fromDate: provider.fromDate,
+          regionQuery: provider.selectedRegionForDSR,
+          routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
+                  provider.selectedRouteNoForReport != 'Route' &&
+                  provider.selectedRouteNoForReport != 'All'
+              ? provider.selectedRouteNoForReport
+              : provider.routeNumberController.text,
+          locationQuery: null,
+          staffQuery: provider.selectedStaffForPhoneOrder,
+          queryText: provider.searchNewConnectionController.text,
+          statusQuery: provider.selectedNewConnectionStatusIndex == 0
+              ? (provider.selectedNewConnectionStatus == "ALL"
+                  ? null
+                  : provider.selectedNewConnectionStatus)
+              : provider.selectedNewConnectionStatus,
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final totalPages =
-        (adminCtrl.newConnectionDocCount / adminCtrl.newConnectionPageSize)
-            .ceil();
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        final totalItems = provider.newConnectionDocCount;
+        final rowsPerPage = provider.newConnectionPageSize;
+        final totalPages =
+            totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
+        final currentPg =
+            (provider.newConnectionCurrentPageIndex + 1).clamp(1, totalPages);
 
-    if (totalPages <= 1) return const SizedBox.shrink();
-
-    final currentPage = adminCtrl.newConnectionCurrentPageIndex + 1;
-    final List<Widget> pageNumbers = [];
-
-    if (totalPages <= 5) {
-      for (int i = 1; i <= totalPages; i++) {
-        pageNumbers.add(_buildPageNumber(i, currentPage));
-      }
-    } else {
-      pageNumbers.add(_buildPageNumber(1, currentPage));
-
-      if (currentPage > 3) {
-        pageNumbers.add(_buildEllipsis());
-      }
-
-      final startPage = (currentPage - 1).clamp(2, totalPages - 1);
-      final endPage = (currentPage + 1).clamp(2, totalPages - 1);
-
-      for (int i = startPage; i <= endPage; i++) {
-        pageNumbers.add(_buildPageNumber(i, currentPage));
-      }
-
-      if (currentPage < totalPages - 2) {
-        pageNumbers.add(_buildEllipsis());
-      }
-
-      pageNumbers.add(_buildPageNumber(totalPages, currentPage));
-    }
-
-    return Container(
-      color: Colors.transparent,
-      padding: const EdgeInsets.only(top: 14, bottom: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Back arrow
-          InkWell(
-            onTap: currentPage > 1
-                ? () {
-                    adminCtrl.fetchNewConnectionAtPage(currentPage - 2);
-                  }
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: Icon(
-                Icons.arrow_back_ios_rounded,
-                size: 13,
-                color: currentPage > 1 ? black1111 : Colors.grey[400],
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: pageNumbers,
-          ),
-          const SizedBox(width: 14),
-          // Forward arrow
-          InkWell(
-            onTap: currentPage < totalPages
-                ? () {
-                    adminCtrl.fetchNewConnectionAtPage(currentPage);
-                  }
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 13,
-                color: currentPage < totalPages ? black1111 : Colors.grey[400],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPageNumber(int pageNum, int currentPage) {
-    final isSelected = pageNum == currentPage;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6.0),
-      child: InkWell(
-        onTap: () {
-          if (pageNum != currentPage) {
-            adminCtrl.fetchNewConnectionAtPage(pageNum - 1);
-          }
-        },
-        child: Text(
-          pageNum.toString(),
-          style: GoogleFonts.poppins(
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            fontSize: 14,
-            color: isSelected ? const Color(0xFFEE2724) : black1111,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEllipsis() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: Text(
-        "...",
-        style: GoogleFonts.poppins(color: grey5454, fontSize: 13),
-      ),
+        return ReportPaginationWidget(
+          currentPage: currentPg,
+          totalPages: totalPages,
+          rowsPerPage: rowsPerPage,
+          onPageChanged: (page) {
+            provider.fetchNewConnectionAtPage(page - 1);
+          },
+          onRowsPerPageTap: (details) {
+            _showRowsPerPageMenu(context, details, provider);
+          },
+        );
+      },
     );
   }
 }

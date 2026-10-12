@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
 // 1. NEW CUSTOMER STATUS FILTER BAR
@@ -56,7 +57,7 @@ class NewCustomerStatusFilterBar extends StatelessWidget {
                             provider.selectedRouteNoForReport != 'All'
                         ? provider.selectedRouteNoForReport
                         : provider.routeNumberController.text,
-                    locationQuery: provider.selectedLocationForPhoneOrder,
+                    locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchNewCustomerController.text,
                     statusQuery: i == 0 ? 'ALL' : status,
@@ -107,6 +108,7 @@ class NewCustomerStatusDropdownFilter extends StatelessWidget {
   static const _statusOptions = [
     'ALL',
     'PENDING',
+    'COMPLETED',
     'ACTIVE',
     'CANCELLED',
     'RESCHEDULED'
@@ -149,7 +151,7 @@ class NewCustomerStatusDropdownFilter extends StatelessWidget {
                           provider.selectedRouteNoForReport != 'All'
                       ? provider.selectedRouteNoForReport
                       : provider.routeNumberController.text,
-                  locationQuery: provider.selectedLocationForPhoneOrder,
+                  locationQuery: null,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchNewCustomerController.text,
                   statusQuery: provider.selectedNewCustomerStatusIndex == 0
@@ -185,9 +187,6 @@ class NewCustomerFilterButton extends StatelessWidget {
     }
     if (prov.routeDetailsList.isEmpty) {
       prov.getRouteDetails();
-    }
-    if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      prov.getLocations();
     }
     if (prov.phoneOrderStaffList.isEmpty) {
       prov.fetchStaffForPhoneOrderFilter(regionId: null);
@@ -226,10 +225,6 @@ class NewCustomerFilterButton extends StatelessWidget {
               prov.selectedRouteNoForReport != 'All')
           ? prov.selectedRouteNoForReport
           : null,
-      location: (prov.selectedLocationForPhoneOrder.isNotEmpty &&
-              prov.selectedLocationForPhoneOrder != 'All')
-          ? prov.selectedLocationForPhoneOrder
-          : null,
       staff: currentStaffName,
       status: (prov.selectedNewCustomerStatus.isNotEmpty &&
               prov.selectedNewCustomerStatus != 'All' &&
@@ -267,7 +262,7 @@ class NewCustomerFilterButton extends StatelessWidget {
               showStatus: true,
               showProduct: false,
               showResetButton: true,
-              statusList: const ['PENDING', 'ACTIVE', 'CANCELLED', 'RESCHEDULED'],
+              statusList: const ['PENDING', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -398,7 +393,7 @@ class NewCustomerFilterButton extends StatelessWidget {
       prov.routeNumberController.clear();
     }
 
-    prov.setSelectedLocationForPhoneOrder(result.location ?? '');
+    prov.setSelectedLocationForPhoneOrder('');
 
     if (result.staff != null &&
         result.staff!.isNotEmpty &&
@@ -416,13 +411,27 @@ class NewCustomerFilterButton extends StatelessWidget {
       prov.setSelectedStaffForPhoneOrder(null);
     }
 
-    if (result.status != null &&
-        result.status!.isNotEmpty &&
-        result.status != 'All' &&
-        result.status != 'ALL') {
-      prov.setNewCustomerStatus(result.status!);
+    final chosenStatus = (result.status != null &&
+            result.status!.isNotEmpty &&
+            result.status != 'All' &&
+            result.status != 'ALL' &&
+            result.status != 'Select Status')
+        ? result.status!.toUpperCase()
+        : 'ALL';
+
+    prov.setNewCustomerStatus(chosenStatus == 'ALL' ? '' : chosenStatus);
+    if (chosenStatus == 'PENDING') {
+      prov.setSelectedNewCustomerStatusIndex(1, 'Pending');
+    } else if (chosenStatus == 'ACTIVE' || chosenStatus == 'COMPLETED') {
+      prov.setSelectedNewCustomerStatusIndex(2, 'Active');
+    } else if (chosenStatus == 'CANCELLED') {
+      prov.setSelectedNewCustomerStatusIndex(3, 'Cancelled');
+    } else if (chosenStatus == 'RESCHEDULED') {
+      prov.setSelectedNewCustomerStatusIndex(4, 'Rescheduled');
+    } else if (chosenStatus == 'ALL') {
+      prov.setSelectedNewCustomerStatusIndex(0, 'All');
     } else {
-      prov.setNewCustomerStatus('');
+      prov.setSelectedNewCustomerStatusIndex(-1, chosenStatus);
     }
 
     prov.fetchInitialNewCustomers(
@@ -434,12 +443,10 @@ class NewCustomerFilterButton extends StatelessWidget {
               prov.selectedRouteNoForReport != 'All'
           ? prov.selectedRouteNoForReport
           : prov.routeNumberController.text,
-      locationQuery: prov.selectedLocationForPhoneOrder,
+      locationQuery: null,
       staffQuery: prov.selectedStaffForPhoneOrder,
       queryText: prov.searchNewCustomerController.text,
-      statusQuery: prov.selectedNewCustomerStatusIndex == 0
-          ? (prov.selectedNewCustomerStatus == "ALL" ? null : prov.selectedNewCustomerStatus)
-          : prov.selectedNewCustomerStatus,
+      statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
     );
   }
 
@@ -447,9 +454,6 @@ class NewCustomerFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
             adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
-        (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-            adminCtrl.selectedLocationForPhoneOrder != 'All') ||
         adminCtrl.routeNumberController.text.isNotEmpty ||
         adminCtrl.fromDate != null ||
         adminCtrl.toDate != null ||
@@ -555,28 +559,15 @@ class NewCustomerCardListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (customers.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(40),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFEBEBEB)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.person_outline, size: 48, color: grey9B9B),
-            const SizedBox(height: 12),
-            Text(
-              'No New Customer requests found',
-              style: GoogleFonts.poppins(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: grey5454,
-              ),
-            ),
-          ],
+      return Center(
+        child: Text(
+          'No data found for the selected filters.',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: grey5454,
+          ),
         ),
       );
     }
@@ -839,8 +830,13 @@ class NewCustomerCardItem extends StatelessWidget {
             color: const Color(0xFFEBF6FD),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Center(
-            child: Icon(
+          padding: const EdgeInsets.all(9),
+          child: Image.asset(
+            'assets/web/icons/newCusBlkColor.jpg',
+            width: 24,
+            height: 24,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const Icon(
               Icons.person_add_alt_1_outlined,
               size: 22,
               color: Color(0xFF008ED0),
@@ -879,10 +875,16 @@ class NewCustomerCardItem extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 16),
-                  const Icon(
-                    Icons.person_add_alt_1,
-                    size: 16,
-                    color: Color(0xFFE53935),
+                  Image.asset(
+                    'assets/web/icons/newCusBlkColor.jpg',
+                    width: 16,
+                    height: 16,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.person_add_alt_1,
+                      size: 16,
+                      color: Color(0xFFE53935),
+                    ),
                   ),
                   const SizedBox(width: 16),
                   Icon(
@@ -1026,129 +1028,102 @@ class NewCustomerCardItem extends StatelessWidget {
 // 5. NEW CUSTOMER PAGINATION BAR (Customer Care Minimal Red Pagination Style)
 // =============================================================================
 class NewCustomerPaginationBar extends StatelessWidget {
-  final AdminProvider adminCtrl;
-  final double width;
+  final AdminProvider? adminCtrl;
+  final double? width;
 
   const NewCustomerPaginationBar({
-    required this.adminCtrl,
-    required this.width,
+    this.adminCtrl,
+    this.width,
     super.key,
   });
 
+  void _showRowsPerPageMenu(
+      BuildContext context, TapDownDetails details, AdminProvider provider) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = provider.newCustomerPageSize == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != provider.newCustomerPageSize) {
+        provider.newCustomerPageSize = newValue;
+        provider.fetchInitialNewCustomers(
+          toDate: provider.toDate,
+          fromDate: provider.fromDate,
+          regionQuery: provider.selectedRegionForDSR,
+          routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
+                  provider.selectedRouteNoForReport != 'Route' &&
+                  provider.selectedRouteNoForReport != 'All'
+              ? provider.selectedRouteNoForReport
+              : provider.routeNumberController.text,
+          locationQuery: null,
+          staffQuery: provider.selectedStaffForPhoneOrder,
+          queryText: provider.searchNewCustomerController.text,
+          statusQuery: provider.selectedNewCustomerStatusIndex == 0
+              ? (provider.selectedNewCustomerStatus == "ALL"
+                  ? null
+                  : provider.selectedNewCustomerStatus)
+              : provider.selectedNewCustomerStatus,
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final totalPages =
-        (adminCtrl.newCustomerDocCount / adminCtrl.newCustomerPageSize).ceil();
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        final totalItems = provider.newCustomerDocCount;
+        final rowsPerPage = provider.newCustomerPageSize;
+        final totalPages =
+            totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
+        final currentPg =
+            (provider.newCustomerCurrentPageIndex + 1).clamp(1, totalPages);
 
-    if (totalPages <= 1) return const SizedBox.shrink();
-
-    final currentPage = adminCtrl.newCustomerCurrentPageIndex + 1;
-    final List<Widget> pageNumbers = [];
-
-    if (totalPages <= 5) {
-      for (int i = 1; i <= totalPages; i++) {
-        pageNumbers.add(_buildPageNumber(i, currentPage));
-      }
-    } else {
-      pageNumbers.add(_buildPageNumber(1, currentPage));
-
-      if (currentPage > 3) {
-        pageNumbers.add(_buildEllipsis());
-      }
-
-      final startPage = (currentPage - 1).clamp(2, totalPages - 1);
-      final endPage = (currentPage + 1).clamp(2, totalPages - 1);
-
-      for (int i = startPage; i <= endPage; i++) {
-        pageNumbers.add(_buildPageNumber(i, currentPage));
-      }
-
-      if (currentPage < totalPages - 2) {
-        pageNumbers.add(_buildEllipsis());
-      }
-
-      pageNumbers.add(_buildPageNumber(totalPages, currentPage));
-    }
-
-    return Container(
-      color: Colors.transparent,
-      padding: const EdgeInsets.only(top: 14, bottom: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Back arrow
-          InkWell(
-            onTap: currentPage > 1
-                ? () {
-                    adminCtrl.fetchNewCustomersAtPage(currentPage - 2);
-                  }
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: Icon(
-                Icons.arrow_back_ios_rounded,
-                size: 13,
-                color: currentPage > 1 ? black1111 : Colors.grey[400],
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: pageNumbers,
-          ),
-          const SizedBox(width: 14),
-          // Forward arrow
-          InkWell(
-            onTap: currentPage < totalPages
-                ? () {
-                    adminCtrl.fetchNewCustomersAtPage(currentPage);
-                  }
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 13,
-                color: currentPage < totalPages ? black1111 : Colors.grey[400],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPageNumber(int pageNum, int currentPage) {
-    final isSelected = pageNum == currentPage;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6.0),
-      child: InkWell(
-        onTap: () {
-          if (pageNum != currentPage) {
-            adminCtrl.fetchNewCustomersAtPage(pageNum - 1);
-          }
-        },
-        child: Text(
-          pageNum.toString(),
-          style: GoogleFonts.poppins(
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            fontSize: 14,
-            color: isSelected ? const Color(0xFFEE2724) : black1111,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEllipsis() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: Text(
-        "...",
-        style: GoogleFonts.poppins(color: grey5454, fontSize: 13),
-      ),
+        return ReportPaginationWidget(
+          currentPage: currentPg,
+          totalPages: totalPages,
+          rowsPerPage: rowsPerPage,
+          onPageChanged: (page) {
+            provider.fetchNewCustomersAtPage(page - 1);
+          },
+          onRowsPerPageTap: (details) {
+            _showRowsPerPageMenu(context, details, provider);
+          },
+        );
+      },
     );
   }
 }

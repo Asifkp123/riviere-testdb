@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
 // 1. EXISTING CUSTOMER STATUS FILTER BAR
@@ -47,6 +48,7 @@ class ExistingCustomerStatusFilterBar extends StatelessWidget {
               return GestureDetector(
                 onTap: () async {
                   provider.setSelectedExistingCustomerStatusIndex(i, status);
+                  provider.setExistingCustomerStatus(i == 0 ? '' : status.toUpperCase());
                   provider.fetchInitialExistingCustomers(
                     toDate: provider.toDate,
                     fromDate: provider.fromDate,
@@ -56,10 +58,10 @@ class ExistingCustomerStatusFilterBar extends StatelessWidget {
                             provider.selectedRouteNoForReport != 'All'
                         ? provider.selectedRouteNoForReport
                         : provider.routeNumberController.text,
-                    locationQuery: provider.selectedLocationForPhoneOrder,
+                    locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchExistingCustomerController.text,
-                    statusQuery: i == 0 ? 'ALL' : status,
+                    statusQuery: i == 0 ? 'ALL' : status.toUpperCase(),
                   );
                 },
                 child: Padding(
@@ -107,6 +109,7 @@ class ExistingCustomerStatusDropdownFilter extends StatelessWidget {
   static const _statusOptions = [
     'ALL',
     'PENDING',
+    'COMPLETED',
     'ACTIVE',
     'CANCELLED',
     'RESCHEDULED'
@@ -139,6 +142,19 @@ class ExistingCustomerStatusDropdownFilter extends StatelessWidget {
             onChanged: (value) {
               if (value != null) {
                 provider.setExistingCustomerStatus(value == 'ALL' ? '' : value);
+                if (value == 'PENDING') {
+                  provider.setSelectedExistingCustomerStatusIndex(1, 'Pending');
+                } else if (value == 'COMPLETED' || value == 'ACTIVE') {
+                  provider.setSelectedExistingCustomerStatusIndex(2, 'Active');
+                } else if (value == 'CANCELLED') {
+                  provider.setSelectedExistingCustomerStatusIndex(3, 'Cancelled');
+                } else if (value == 'RESCHEDULED') {
+                  provider.setSelectedExistingCustomerStatusIndex(4, 'Rescheduled');
+                } else if (value == 'ALL') {
+                  provider.setSelectedExistingCustomerStatusIndex(0, 'All');
+                } else {
+                  provider.setSelectedExistingCustomerStatusIndex(-1, value);
+                }
 
                 provider.fetchInitialExistingCustomers(
                   toDate: provider.toDate,
@@ -149,14 +165,10 @@ class ExistingCustomerStatusDropdownFilter extends StatelessWidget {
                           provider.selectedRouteNoForReport != 'All'
                       ? provider.selectedRouteNoForReport
                       : provider.routeNumberController.text,
-                  locationQuery: provider.selectedLocationForPhoneOrder,
+                  locationQuery: null,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchExistingCustomerController.text,
-                  statusQuery: provider.selectedExistingCustomerStatusIndex == 0
-                      ? (provider.selectedExistingCustomerStatus == 'ALL'
-                          ? null
-                          : provider.selectedExistingCustomerStatus)
-                      : provider.selectedExistingCustomerStatus,
+                  statusQuery: value == 'ALL' ? null : value,
                 );
               }
             },
@@ -186,9 +198,6 @@ class ExistingCustomerFilterButton extends StatelessWidget {
     if (prov.routeDetailsList.isEmpty) {
       prov.getRouteDetails();
     }
-    if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      prov.getLocations();
-    }
     if (prov.phoneOrderStaffList.isEmpty) {
       prov.fetchStaffForPhoneOrderFilter(regionId: null);
     }
@@ -217,18 +226,17 @@ class ExistingCustomerFilterButton extends StatelessWidget {
               end: prov.toDate ?? defaultEnd,
             )
           : DateTimeRange(start: defaultStart, end: defaultEnd),
-      region: (prov.selectedRegionForDSR.isNotEmpty &&
-              prov.selectedRegionForDSR != 'All')
-          ? prov.selectedRegionForDSR
-          : null,
+      region: (prov.selectedRegionNameForDSR.isNotEmpty &&
+              prov.selectedRegionNameForDSR != 'All')
+          ? prov.selectedRegionNameForDSR
+          : ((prov.selectedRegionForDSR.isNotEmpty &&
+                  prov.selectedRegionForDSR != 'All')
+              ? prov.selectedRegionForDSR
+              : null),
       route: (prov.selectedRouteNoForReport.isNotEmpty &&
               prov.selectedRouteNoForReport != 'Route' &&
               prov.selectedRouteNoForReport != 'All')
           ? prov.selectedRouteNoForReport
-          : null,
-      location: (prov.selectedLocationForPhoneOrder.isNotEmpty &&
-              prov.selectedLocationForPhoneOrder != 'All')
-          ? prov.selectedLocationForPhoneOrder
           : null,
       staff: currentStaffName,
       status: (prov.selectedExistingCustomerStatus.isNotEmpty &&
@@ -267,7 +275,7 @@ class ExistingCustomerFilterButton extends StatelessWidget {
               showStatus: true,
               showProduct: false,
               showResetButton: true,
-              statusList: const ['PENDING', 'ACTIVE', 'CANCELLED', 'RESCHEDULED'],
+              statusList: const ['PENDING', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -375,12 +383,12 @@ class ExistingCustomerFilterButton extends StatelessWidget {
         }
       }
 
-      if (regionId != null && result.region != null && result.region != 'All') {
+      if (regionId != null) {
         prov.setSelectedRegionForDSR(regionId);
         prov.setSelectedRegionNameForDSR(result.region!);
       } else {
-        prov.setSelectedRegionForDSR('All');
-        prov.setSelectedRegionNameForDSR('All');
+        prov.setSelectedRegionForDSR(result.region!);
+        prov.setSelectedRegionNameForDSR(result.region!);
       }
     } else {
       prov.setSelectedRegionForDSR('All');
@@ -398,7 +406,7 @@ class ExistingCustomerFilterButton extends StatelessWidget {
       prov.routeNumberController.clear();
     }
 
-    prov.setSelectedLocationForPhoneOrder(result.location ?? '');
+    prov.setSelectedLocationForPhoneOrder('');
 
     if (result.staff != null &&
         result.staff!.isNotEmpty &&
@@ -416,13 +424,27 @@ class ExistingCustomerFilterButton extends StatelessWidget {
       prov.setSelectedStaffForPhoneOrder(null);
     }
 
-    if (result.status != null &&
-        result.status!.isNotEmpty &&
-        result.status != 'All' &&
-        result.status != 'ALL') {
-      prov.setExistingCustomerStatus(result.status!);
+    final chosenStatus = (result.status != null &&
+            result.status!.isNotEmpty &&
+            result.status != 'All' &&
+            result.status != 'ALL' &&
+            result.status != 'Select Status')
+        ? result.status!.toUpperCase()
+        : 'ALL';
+
+    prov.setExistingCustomerStatus(chosenStatus == 'ALL' ? '' : chosenStatus);
+    if (chosenStatus == 'PENDING') {
+      prov.setSelectedExistingCustomerStatusIndex(1, 'Pending');
+    } else if (chosenStatus == 'ACTIVE' || chosenStatus == 'COMPLETED') {
+      prov.setSelectedExistingCustomerStatusIndex(2, 'Active');
+    } else if (chosenStatus == 'CANCELLED') {
+      prov.setSelectedExistingCustomerStatusIndex(3, 'Cancelled');
+    } else if (chosenStatus == 'RESCHEDULED') {
+      prov.setSelectedExistingCustomerStatusIndex(4, 'Rescheduled');
+    } else if (chosenStatus == 'ALL') {
+      prov.setSelectedExistingCustomerStatusIndex(0, 'All');
     } else {
-      prov.setExistingCustomerStatus('');
+      prov.setSelectedExistingCustomerStatusIndex(-1, chosenStatus);
     }
 
     prov.fetchInitialExistingCustomers(
@@ -434,14 +456,10 @@ class ExistingCustomerFilterButton extends StatelessWidget {
               prov.selectedRouteNoForReport != 'All'
           ? prov.selectedRouteNoForReport
           : prov.routeNumberController.text,
-      locationQuery: prov.selectedLocationForPhoneOrder,
+      locationQuery: null,
       staffQuery: prov.selectedStaffForPhoneOrder,
       queryText: prov.searchExistingCustomerController.text,
-      statusQuery: prov.selectedExistingCustomerStatusIndex == 0
-          ? (prov.selectedExistingCustomerStatus == 'ALL'
-              ? null
-              : prov.selectedExistingCustomerStatus)
-          : prov.selectedExistingCustomerStatus,
+      statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
     );
   }
 
@@ -449,9 +467,6 @@ class ExistingCustomerFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
             adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
-        (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-            adminCtrl.selectedLocationForPhoneOrder != 'All') ||
         adminCtrl.routeNumberController.text.isNotEmpty ||
         adminCtrl.fromDate != null ||
         adminCtrl.toDate != null ||
@@ -561,15 +576,13 @@ class ExistingCustomerCardListView extends StatelessWidget {
   Widget build(BuildContext context) {
     if (customers.isEmpty) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 40),
-          child: Text(
-            'No existing customer records found',
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: grey5454,
-              fontWeight: FontWeight.w500,
-            ),
+        child: Text(
+          'No data found for the selected filters.',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            color: grey5454,
+            fontWeight: FontWeight.w500,
           ),
         ),
       );
@@ -827,11 +840,17 @@ class ExistingCustomerCardItem extends StatelessWidget {
             color: const Color(0xFFE8F1FA),
             borderRadius: BorderRadius.circular(8),
           ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.person_add_alt_1_outlined,
-            color: Color(0xFF2C3F9D),
-            size: 22,
+          padding: const EdgeInsets.all(9),
+          child: Image.asset(
+            'assets/web/icons/personBlkColor.jpg',
+            width: 24,
+            height: 24,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const Icon(
+              Icons.person,
+              size: 22,
+              color: Color(0xFF2C3F9D),
+            ),
           ),
         ),
         const SizedBox(width: 14),
@@ -868,10 +887,16 @@ class ExistingCustomerCardItem extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(
-                    Icons.person,
-                    size: 14,
-                    color: Color(0xFFE53935),
+                  Image.asset(
+                    'assets/web/icons/personBlkColor.jpg',
+                    width: 14,
+                    height: 14,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.person,
+                      size: 14,
+                      color: Color(0xFFE53935),
+                    ),
                   ),
                   const SizedBox(width: 6),
                   const Icon(
@@ -973,82 +998,102 @@ class ExistingCustomerCardItem extends StatelessWidget {
 // 5. EXISTING CUSTOMER PAGINATION BAR
 // =============================================================================
 class ExistingCustomerPaginationBar extends StatelessWidget {
-  final AdminProvider adminCtrl;
+  final AdminProvider? adminCtrl;
   final double? width;
 
   const ExistingCustomerPaginationBar({
-    required this.adminCtrl,
+    this.adminCtrl,
     this.width,
     super.key,
   });
 
+  void _showRowsPerPageMenu(
+      BuildContext context, TapDownDetails details, AdminProvider provider) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = provider.existingCustomerPageSize == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != provider.existingCustomerPageSize) {
+        provider.existingCustomerPageSize = newValue;
+        provider.fetchInitialExistingCustomers(
+          toDate: provider.toDate,
+          fromDate: provider.fromDate,
+          regionQuery: provider.selectedRegionForDSR,
+          routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
+                  provider.selectedRouteNoForReport != 'Route' &&
+                  provider.selectedRouteNoForReport != 'All'
+              ? provider.selectedRouteNoForReport
+              : provider.routeNumberController.text,
+          locationQuery: null,
+          staffQuery: provider.selectedStaffForPhoneOrder,
+          queryText: provider.searchExistingCustomerController.text,
+          statusQuery: provider.selectedExistingCustomerStatus.isNotEmpty &&
+                  provider.selectedExistingCustomerStatus != "ALL" &&
+                  provider.selectedExistingCustomerStatus != "All"
+              ? provider.selectedExistingCustomerStatus
+              : (provider.selectedExistingCustomerStatusIndex == 0
+                  ? null
+                  : null),
+        );
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Consumer<AdminProvider>(
-      builder: (_, prov, __) {
-        final totalCount = prov.existingCustomerDocCount;
-        final pageSize = prov.existingCustomerPageSize;
-        final totalPages = (totalCount / pageSize).ceil().clamp(1, 9999);
-        final currentPage = prov.existingCustomerCurrentPageIndex + 1;
+      builder: (context, provider, child) {
+        final totalItems = provider.existingCustomerDocCount;
+        final rowsPerPage = provider.existingCustomerPageSize;
+        final totalPages =
+            totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
+        final currentPg =
+            (provider.existingCustomerCurrentPageIndex + 1).clamp(1, totalPages);
 
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.chevron_left, size: 20),
-              onPressed: prov.existingCustomerCurrentPageIndex > 0 &&
-                      !prov.isLoadingExistingCustomers
-                  ? () => prov.fetchExistingCustomersAtPage(
-                      prov.existingCustomerCurrentPageIndex - 1)
-                  : null,
-            ),
-            ...List.generate(totalPages > 5 ? 5 : totalPages, (i) {
-              int pageNumber;
-              if (totalPages <= 5) {
-                pageNumber = i + 1;
-              } else if (currentPage <= 3) {
-                pageNumber = i + 1;
-              } else if (currentPage >= totalPages - 2) {
-                pageNumber = totalPages - 4 + i;
-              } else {
-                pageNumber = currentPage - 2 + i;
-              }
-
-              final isSelected = pageNumber == currentPage;
-              return InkWell(
-                onTap: () {
-                  if (!isSelected && !prov.isLoadingExistingCustomers) {
-                    prov.fetchExistingCustomersAtPage(pageNumber - 1);
-                  }
-                },
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: isSelected ? blue3F9D : Colors.transparent,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    '$pageNumber',
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                      color: isSelected ? Colors.white : grey5454,
-                    ),
-                  ),
-                ),
-              );
-            }),
-            IconButton(
-              icon: const Icon(Icons.chevron_right, size: 20),
-              onPressed: prov.existingCustomerCurrentPageIndex < totalPages - 1 &&
-                      !prov.isLoadingExistingCustomers
-                  ? () => prov.fetchExistingCustomersAtPage(
-                      prov.existingCustomerCurrentPageIndex + 1)
-                  : null,
-            ),
-          ],
+        return ReportPaginationWidget(
+          currentPage: currentPg,
+          totalPages: totalPages,
+          rowsPerPage: rowsPerPage,
+          onPageChanged: (page) {
+            provider.fetchExistingCustomersAtPage(page - 1);
+          },
+          onRowsPerPageTap: (details) {
+            _showRowsPerPageMenu(context, details, provider);
+          },
         );
       },
     );

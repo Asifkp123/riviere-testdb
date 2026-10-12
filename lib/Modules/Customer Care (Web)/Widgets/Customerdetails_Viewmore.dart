@@ -1495,8 +1495,10 @@
 //   }
 // }
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -1619,6 +1621,31 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             'price':
                 "${double.tryParse(value.getCustomerValue("CUSTOMER_PRICE", "0"))?.toStringAsFixed(2) ?? "0.00"} AED",
             'joined': value.getFormattedDate("ADDED_BY_DATE_MILLIS", "-"),
+            'inactiveDate': () {
+              if (value.customerDetailsForExistingCustomer == null) return "-";
+              final raw = value.customerDetailsForExistingCustomer!['INACTIVE_DATE'] ??
+                  value.customerDetailsForExistingCustomer!['inactiveDate'];
+              if (raw == null) return "-";
+              if (raw is Timestamp) {
+                return DateFormat("dd-MM-yyyy").format(raw.toDate());
+              }
+              if (raw is DateTime) {
+                return DateFormat("dd-MM-yyyy").format(raw);
+              }
+              if (raw is int) {
+                final ms = raw < 10000000000 ? raw * 1000 : raw;
+                return DateFormat("dd-MM-yyyy")
+                    .format(DateTime.fromMillisecondsSinceEpoch(ms));
+              }
+              if (raw is String) {
+                final parsed = DateTime.tryParse(raw);
+                if (parsed != null) {
+                  return DateFormat("dd-MM-yyyy").format(parsed);
+                }
+                return raw.isNotEmpty ? raw : "-";
+              }
+              return "-";
+            }(),
             'email': value.getCustomerValue(
                 "EMAIL", value.getCustomerValue("EMAIL_ID", "-")),
             'landmark': value.getCustomerValue("LAND_MARK", "-"),
@@ -1968,6 +1995,12 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         codeVal != '-' &&
         codeVal.toLowerCase() != 'null' &&
         codeVal.toLowerCase() != 'nil';
+    final String statusStr =
+        (data['status']?.toString() ?? '').trim().toLowerCase();
+    final String dbStatusStr =
+        (data['STATUS']?.toString() ?? '').trim().toLowerCase();
+    final bool isInactive =
+        statusStr == 'inactive' || dbStatusStr == 'inactive';
     return Column(
       children: [
         Row(children: [
@@ -2079,6 +2112,16 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             _buildDetailCell("Joined Date", data['joined'], context, value),
           ],
         ),
+        if (isInactive) ...[
+          sizedBoxHT10,
+          Row(
+            children: [
+              const Expanded(child: SizedBox.shrink()),
+              _buildDetailCell(
+                  "Inactive date", data['inactiveDate'] ?? "-", context, value),
+            ],
+          ),
+        ],
         sizedBoxHT10,
         Row(
           children: [

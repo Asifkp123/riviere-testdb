@@ -121,7 +121,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
           .map((e) => e.regionName)
           .where((r) => r.isNotEmpty)
           .toSet()
-          .toList(),
+          ,
     ];
 
     final result = await showDialog<AdminFilterModel>(
@@ -320,7 +320,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                   children: [
                     Row(
                       children: [
-                        Text_Widget(
+                        const Text_Widget(
                           text: "Customers",
                           fontweight: FontWeight.w600,
                           fontSize: 20,
@@ -467,7 +467,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        icon!=null?Icon(icon, size: 16, color: grey5454):SizedBox(),
+        icon!=null?Icon(icon, size: 16, color: grey5454):const SizedBox(),
         const SizedBox(width: 4),
         Text(
           '$label: ',
@@ -536,11 +536,9 @@ class _CustomerScreenState extends State<CustomerScreen> {
 
         final serviceDay = customer.serviceDay == []
             ? ''
-            : '| ${customer.serviceDay is List
-            ? (customer.serviceDay)
+            : '| ${(customer.serviceDay)
             .map((e) => dayMap[e] ?? e)
-            .join(', ')
-            : (dayMap[customer.serviceDay] ?? customer.serviceDay)}';
+            .join(', ')}';
         return Column(
           children: [
             Padding(
@@ -668,11 +666,9 @@ class _CustomerScreenState extends State<CustomerScreen> {
                                     customer.region),
                                 _buildDetailChip(icon:
                                 Icons.route_outlined, 'Route', customer.route),
-                                _buildDetailChip(icon: Icons.person_add_alt_outlined,
-                                    'Enquired By', customer.addedBy),
-                                customer.foc.isEmpty?SizedBox(): _buildDetailChip(
+                                customer.foc.isEmpty?const SizedBox(): _buildDetailChip(
                                     'Foc', customer.foc),
-                                customer.mFoc.isEmpty?SizedBox():_buildDetailChip(
+                                customer.mFoc.isEmpty?const SizedBox():_buildDetailChip(
                                     'Marketing Foc', customer.mFoc),
                                 _buildDetailChip(
                                   icon: Icons.calendar_today_outlined,
@@ -748,7 +744,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                                 vertical: 5, horizontal: 10),
                             child: Row(
                               children: [
-                                Icon(
+                                const Icon(
                                   size: 14,
                                   Icons.person_outline,
                                   color: blue3F9D,

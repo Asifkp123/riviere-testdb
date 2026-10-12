@@ -59,9 +59,6 @@ class _AdminTaskState extends State<AdminTask> {
       if (adminCtrl.routeDetailsList.isEmpty) {
         adminCtrl.getRouteDetails();
       }
-      if (adminCtrl.allLocationNamesForPhoneOrders.isEmpty) {
-        adminCtrl.getLocations();
-      }
       if (adminCtrl.phoneOrderStaffList.isEmpty) {
         adminCtrl.fetchStaffForPhoneOrderFilter(regionId: null);
       }
@@ -71,7 +68,7 @@ class _AdminTaskState extends State<AdminTask> {
         fromDate: adminCtrl.fromDate,
         regionQuery: adminCtrl.selectedRegionForDSR,
         routeQuery: adminCtrl.routeNumberController.text,
-        locationQuery: adminCtrl.selectedLocationForPhoneOrder,
+        locationQuery: null,
         staffQuery: adminCtrl.selectedStaffForPhoneOrder,
         queryText: adminCtrl.searchPhoneOrderController.text,
       );
@@ -105,7 +102,7 @@ class _AdminTaskState extends State<AdminTask> {
 
   Widget _taskTabButton({
     required String title,
-    required IconData icon,
+    required String imageAsset,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
@@ -131,10 +128,18 @@ class _AdminTaskState extends State<AdminTask> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 13,
+            Image.asset(
+              imageAsset,
+              width: 14,
+              height: 14,
               color: isSelected ? Colors.white : grey5454,
+              colorBlendMode: BlendMode.srcIn,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) => Icon(
+                Icons.task_alt,
+                size: 13,
+                color: isSelected ? Colors.white : grey5454,
+              ),
             ),
             const SizedBox(width: 5),
             Text(
@@ -412,7 +417,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 0: Phone Order
                             _taskTabButton(
                               title: 'Phone Order',
-                              icon: Icons.phone_callback_outlined,
+                              imageAsset: 'assets/web/icons/phoneoRDERbLACKcOLOR.png',
                               isSelected: _selectedTaskTabIndex == 0,
                               onTap: () {
                                 setState(() {
@@ -427,7 +432,7 @@ class _AdminTaskState extends State<AdminTask> {
                                     fromDate: adminCtrl.fromDate,
                                     regionQuery: adminCtrl.selectedRegionForDSR,
                                     routeQuery: adminCtrl.routeNumberController.text,
-                                    locationQuery: adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText: adminCtrl.searchPhoneOrderController.text,
                                   );
@@ -439,7 +444,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 1: Ticket Raised
                             _taskTabButton(
                               title: 'Ticket Raised',
-                              icon: Icons.confirmation_number_outlined,
+                              imageAsset: 'assets/web/icons/ticketRaisedWhite.png',
                               isSelected: _selectedTaskTabIndex == 1,
                               onTap: () {
                                 setState(() {
@@ -458,8 +463,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchTicketController.text,
@@ -477,7 +481,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 2: Shift Location
                             _taskTabButton(
                               title: 'Shift Location',
-                              icon: Icons.swap_horiz_outlined,
+                              imageAsset: 'assets/web/icons/locationShiftedBlbColor.jpg',
                               isSelected: _selectedTaskTabIndex == 2,
                               onTap: () {
                                 setState(() {
@@ -496,8 +500,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchLocationShiftedController.text,
@@ -515,7 +518,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 3: Return Product
                             _taskTabButton(
                               title: 'Return Product',
-                              icon: Icons.assignment_return_outlined,
+                              imageAsset: 'assets/web/icons/return_product_white.png',
                               isSelected: _selectedTaskTabIndex == 3,
                               onTap: () {
                                 setState(() {
@@ -534,8 +537,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchReturnProductController.text,
@@ -553,7 +555,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 4: Service Request
                             _taskTabButton(
                               title: 'Service Request',
-                              icon: Icons.build_outlined,
+                              imageAsset: 'assets/web/icons/serviceBlKcOLORIcons.jpg',
                               isSelected: _selectedTaskTabIndex == 4,
                               onTap: () {
                                 setState(() {
@@ -572,8 +574,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchServiceRequestController.text,
@@ -591,7 +592,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 5: New Customer
                             _taskTabButton(
                               title: 'New Customer',
-                              icon: Icons.person_add_alt_1_outlined,
+                              imageAsset: 'assets/web/icons/newCusBlkColor.jpg',
                               isSelected: _selectedTaskTabIndex == 5,
                               onTap: () {
                                 setState(() {
@@ -610,8 +611,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchNewCustomerController.text,
@@ -629,7 +629,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 6: New Connection
                             _taskTabButton(
                               title: 'New Connection',
-                              icon: Icons.cable_outlined,
+                              imageAsset: 'assets/icons/newCustomerBlkColor.png',
                               isSelected: _selectedTaskTabIndex == 6,
                               onTap: () {
                                 setState(() {
@@ -648,8 +648,7 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchNewConnectionController.text,
@@ -667,7 +666,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 7: Existing Customer
                             _taskTabButton(
                               title: 'Existing Customer',
-                              icon: Icons.person_outline,
+                              imageAsset: 'assets/web/icons/personBlkColor.jpg',
                               isSelected: _selectedTaskTabIndex == 7,
                               onTap: () {
                                 setState(() {
@@ -686,16 +685,15 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchExistingCustomerController.text,
-                                    statusQuery: adminCtrl.selectedExistingCustomerStatusIndex == 0
-                                        ? (adminCtrl.selectedExistingCustomerStatus == "ALL"
-                                            ? null
-                                            : adminCtrl.selectedExistingCustomerStatus)
-                                        : adminCtrl.selectedExistingCustomerStatus,
+                                    statusQuery: adminCtrl.selectedExistingCustomerStatus.isNotEmpty &&
+                                            adminCtrl.selectedExistingCustomerStatus != "ALL" &&
+                                            adminCtrl.selectedExistingCustomerStatus != "All"
+                                        ? adminCtrl.selectedExistingCustomerStatus
+                                        : null,
                                   );
                                 }
                               },
@@ -705,7 +703,7 @@ class _AdminTaskState extends State<AdminTask> {
                             // 8: Other
                             _taskTabButton(
                               title: 'Other',
-                              icon: Icons.more_horiz_outlined,
+                              imageAsset: 'assets/web/icons/otherIconBlkColor.png',
                               isSelected: _selectedTaskTabIndex == 8,
                               onTap: () {
                                 setState(() {
@@ -724,16 +722,15 @@ class _AdminTaskState extends State<AdminTask> {
                                             adminCtrl.selectedRouteNoForReport != 'All'
                                         ? adminCtrl.selectedRouteNoForReport
                                         : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    locationQuery: null,
                                     staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                     queryText:
                                         adminCtrl.searchOtherTaskController.text,
-                                    statusQuery: adminCtrl.selectedOtherTaskStatusIndex == 0
-                                        ? (adminCtrl.selectedOtherTaskStatus == "ALL"
-                                            ? null
-                                            : adminCtrl.selectedOtherTaskStatus)
-                                        : adminCtrl.selectedOtherTaskStatus,
+                                    statusQuery: adminCtrl.selectedOtherTaskStatus.isNotEmpty &&
+                                            adminCtrl.selectedOtherTaskStatus != "ALL" &&
+                                            adminCtrl.selectedOtherTaskStatus != "All"
+                                        ? adminCtrl.selectedOtherTaskStatus
+                                        : null,
                                   );
                                 }
                               },
@@ -761,8 +758,7 @@ class _AdminTaskState extends State<AdminTask> {
                                   fromDate: adminCtrl.fromDate,
                                   regionQuery: adminCtrl.selectedRegionForDSR,
                                   routeQuery: adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchPhoneOrderController.text,
@@ -785,8 +781,7 @@ class _AdminTaskState extends State<AdminTask> {
                                   fromDate: adminCtrl.fromDate,
                                   regionQuery: adminCtrl.selectedRegionForDSR,
                                   routeQuery: adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchPhoneOrderController.text,
@@ -811,34 +806,43 @@ class _AdminTaskState extends State<AdminTask> {
                         PhoneOrderAppliedFiltersWidget(adminCtrl: adminCtrl),
                         sizedBoxHT10,
                         Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                                color: clFFFFFF,
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: cl000000.withOpacity(0.12),
-                                      spreadRadius: 0,
-                                      blurRadius: 15,
-                                      offset: const Offset(1, 4))
-                                ]),
-                            child: Column(
-                              children: [
-                               
-                                Expanded(
-                                  child: OrdersListView(
-                                    adminCtrl: adminCtrl,
-                                    width: width,
-                                    onSelectOrder: (order) {
-                                      setState(() {
-                                        _selectedOrder = order;
-                                      });
-                                    },
+                          child: adminCtrl.filterAdminPhoneOrdersList.isEmpty
+                              ? OrdersListView(
+                                  adminCtrl: adminCtrl,
+                                  width: width,
+                                  onSelectOrder: (order) {
+                                    setState(() {
+                                      _selectedOrder = order;
+                                    });
+                                  },
+                                )
+                              : Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                      color: clFFFFFF,
+                                      boxShadow: [
+                                        BoxShadow(
+                                            color: cl000000.withOpacity(0.12),
+                                            spreadRadius: 0,
+                                            blurRadius: 15,
+                                            offset: const Offset(1, 4))
+                                      ]),
+                                  child: Column(
+                                    children: [
+                                      Expanded(
+                                        child: OrdersListView(
+                                          adminCtrl: adminCtrl,
+                                          width: width,
+                                          onSelectOrder: (order) {
+                                            setState(() {
+                                              _selectedOrder = order;
+                                            });
+                                          },
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
                         ),
                         sizedBoxHT3,
                         if (adminCtrl.filterAdminPhoneOrdersList.isNotEmpty)
@@ -869,8 +873,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchTicketController.text,
@@ -896,8 +899,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchTicketController.text,
@@ -921,27 +923,37 @@ class _AdminTaskState extends State<AdminTask> {
                         TicketAppliedFiltersWidget(adminCtrl: adminCtrl),
                         sizedBoxHT10,
                         Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                                color: clFFFFFF,
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: cl000000.withOpacity(0.12),
-                                      spreadRadius: 0,
-                                      blurRadius: 15,
-                                      offset: const Offset(1, 4))
-                                ]),
-                            child: TicketsListView(
-                              adminCtrl: adminCtrl,
-                              width: width,
-                              onSelectTicket: (ticket) {
-                                setState(() {
-                                  _selectedTicket = ticket;
-                                });
-                              },
-                            ),
-                          ),
+                          child: adminCtrl.filterAdminTicketsList.isEmpty
+                              ? TicketsListView(
+                                  adminCtrl: adminCtrl,
+                                  width: width,
+                                  onSelectTicket: (ticket) {
+                                    setState(() {
+                                      _selectedTicket = ticket;
+                                    });
+                                  },
+                                )
+                              : Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                      color: clFFFFFF,
+                                      boxShadow: [
+                                        BoxShadow(
+                                            color: cl000000.withOpacity(0.12),
+                                            spreadRadius: 0,
+                                            blurRadius: 15,
+                                            offset: const Offset(1, 4))
+                                      ]),
+                                  child: TicketsListView(
+                                    adminCtrl: adminCtrl,
+                                    width: width,
+                                    onSelectTicket: (ticket) {
+                                      setState(() {
+                                        _selectedTicket = ticket;
+                                      });
+                                    },
+                                  ),
+                                ),
                         ),
                         sizedBoxHT3,
                         if (adminCtrl.filterAdminTicketsList.isNotEmpty)
@@ -972,8 +984,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchServiceRequestController.text,
@@ -999,8 +1010,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchServiceRequestController.text,
@@ -1030,27 +1040,30 @@ class _AdminTaskState extends State<AdminTask> {
                                     color: blue3F9D,
                                   ),
                                 )
+                              : adminCtrl.filterAdminServiceRequestList.isEmpty
+                                  ? ServiceRequestCardListView(
+                                      serviceRequests:
+                                          adminCtrl.filterAdminServiceRequestList,
+                                      onViewDetails: (_) {},
+                                    )
                               : SingleChildScrollView(
-                                  child: Column(
-                                    children: [
-                                      ServiceRequestCardListView(
-                                        serviceRequests:
-                                            adminCtrl.filterAdminServiceRequestList,
-                                        onViewDetails: (serviceRequest) {
-                                          setState(() {
-                                            _selectedServiceRequest = serviceRequest;
-                                          });
-                                        },
-                                      ),
-                                      if (adminCtrl.filterAdminServiceRequestList.isNotEmpty)
-                                        ServiceRequestPaginationBar(
-                                          adminCtrl: adminCtrl,
-                                          width: width,
-                                        ),
-                                    ],
+                                  child: ServiceRequestCardListView(
+                                    serviceRequests:
+                                        adminCtrl.filterAdminServiceRequestList,
+                                    onViewDetails: (serviceRequest) {
+                                      setState(() {
+                                        _selectedServiceRequest = serviceRequest;
+                                      });
+                                    },
                                   ),
                                 ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminServiceRequestList.isNotEmpty)
+                          ServiceRequestPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
 
                       // =======================================================
@@ -1074,8 +1087,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchNewCustomerController.text,
@@ -1101,8 +1113,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchNewCustomerController.text,
@@ -1132,26 +1143,29 @@ class _AdminTaskState extends State<AdminTask> {
                                     color: blue3F9D,
                                   ),
                                 )
+                              : adminCtrl.filterAdminNewCustomersList.isEmpty
+                                  ? NewCustomerCardListView(
+                                      customers:
+                                          adminCtrl.filterAdminNewCustomersList,
+                                      onViewDetails: (_) {},
+                                    )
                               : SingleChildScrollView(
-                                  child: Column(
-                                    children: [
-                                      NewCustomerCardListView(
-                                        customers: adminCtrl.filterAdminNewCustomersList,
-                                        onViewDetails: (customer) {
-                                          setState(() {
-                                            _selectedNewCustomer = customer;
-                                          });
-                                        },
-                                      ),
-                                      if (adminCtrl.filterAdminNewCustomersList.isNotEmpty)
-                                        NewCustomerPaginationBar(
-                                          adminCtrl: adminCtrl,
-                                          width: width,
-                                        ),
-                                    ],
+                                  child: NewCustomerCardListView(
+                                    customers: adminCtrl.filterAdminNewCustomersList,
+                                    onViewDetails: (customer) {
+                                      setState(() {
+                                        _selectedNewCustomer = customer;
+                                      });
+                                    },
                                   ),
                                 ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminNewCustomersList.isNotEmpty)
+                          NewCustomerPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
 
                       // =======================================================
@@ -1175,16 +1189,15 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchExistingCustomerController.text,
-                                  statusQuery: adminCtrl.selectedExistingCustomerStatusIndex == 0
-                                      ? (adminCtrl.selectedExistingCustomerStatus == "ALL"
-                                          ? null
-                                          : adminCtrl.selectedExistingCustomerStatus)
-                                      : adminCtrl.selectedExistingCustomerStatus,
+                                  statusQuery: adminCtrl.selectedExistingCustomerStatus.isNotEmpty &&
+                                          adminCtrl.selectedExistingCustomerStatus != "ALL" &&
+                                          adminCtrl.selectedExistingCustomerStatus != "All"
+                                      ? adminCtrl.selectedExistingCustomerStatus
+                                      : null,
                                 );
                               },
                             ),
@@ -1202,16 +1215,15 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchExistingCustomerController.text,
-                                  statusQuery: adminCtrl.selectedExistingCustomerStatusIndex == 0
-                                      ? (adminCtrl.selectedExistingCustomerStatus == "ALL"
-                                          ? null
-                                          : adminCtrl.selectedExistingCustomerStatus)
-                                      : adminCtrl.selectedExistingCustomerStatus,
+                                  statusQuery: adminCtrl.selectedExistingCustomerStatus.isNotEmpty &&
+                                          adminCtrl.selectedExistingCustomerStatus != "ALL" &&
+                                          adminCtrl.selectedExistingCustomerStatus != "All"
+                                      ? adminCtrl.selectedExistingCustomerStatus
+                                      : null,
                                 );
                               },
                             ),
@@ -1233,26 +1245,29 @@ class _AdminTaskState extends State<AdminTask> {
                               ? const Center(
                                   child: CircularProgressIndicator(),
                                 )
+                              : adminCtrl.filterAdminExistingCustomersList.isEmpty
+                                  ? ExistingCustomerCardListView(
+                                      customers:
+                                          adminCtrl.filterAdminExistingCustomersList,
+                                      onViewDetails: (_) {},
+                                    )
                               : SingleChildScrollView(
-                                  child: Column(
-                                    children: [
-                                      ExistingCustomerCardListView(
-                                        customers: adminCtrl.filterAdminExistingCustomersList,
-                                        onViewDetails: (customer) {
-                                          setState(() {
-                                            _selectedExistingCustomer = customer;
-                                          });
-                                        },
-                                      ),
-                                      if (adminCtrl.filterAdminExistingCustomersList.isNotEmpty)
-                                        ExistingCustomerPaginationBar(
-                                          adminCtrl: adminCtrl,
-                                          width: width,
-                                        ),
-                                    ],
+                                  child: ExistingCustomerCardListView(
+                                    customers: adminCtrl.filterAdminExistingCustomersList,
+                                    onViewDetails: (customer) {
+                                      setState(() {
+                                        _selectedExistingCustomer = customer;
+                                      });
+                                    },
                                   ),
                                 ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminExistingCustomersList.isNotEmpty)
+                          ExistingCustomerPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
 
                       // =======================================================
@@ -1277,8 +1292,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchLocationShiftedController.text,
@@ -1304,8 +1318,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchLocationShiftedController.text,
@@ -1335,26 +1348,29 @@ class _AdminTaskState extends State<AdminTask> {
                                     color: blue3F9D,
                                   ),
                                 )
+                              : adminCtrl.filterAdminLocationShiftedList.isEmpty
+                                  ? LocationShiftedCardListView(
+                                      shiftedTasks:
+                                          adminCtrl.filterAdminLocationShiftedList,
+                                      onViewDetails: (_) {},
+                                    )
                               : SingleChildScrollView(
-                                  child: Column(
-                                    children: [
-                                      LocationShiftedCardListView(
-                                        shiftedTasks: adminCtrl.filterAdminLocationShiftedList,
-                                        onViewDetails: (activity) {
-                                          setState(() {
-                                            _selectedLocationShifted = activity;
-                                          });
-                                        },
-                                      ),
-                                      if (adminCtrl.filterAdminLocationShiftedList.isNotEmpty)
-                                        LocationShiftedPaginationBar(
-                                          adminCtrl: adminCtrl,
-                                          width: width,
-                                        ),
-                                    ],
+                                  child: LocationShiftedCardListView(
+                                    shiftedTasks: adminCtrl.filterAdminLocationShiftedList,
+                                    onViewDetails: (activity) {
+                                      setState(() {
+                                        _selectedLocationShifted = activity;
+                                      });
+                                    },
                                   ),
                                 ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminLocationShiftedList.isNotEmpty)
+                          LocationShiftedPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
 
                       // =======================================================
@@ -1378,8 +1394,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchReturnProductController.text,
@@ -1405,8 +1420,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchReturnProductController.text,
@@ -1437,26 +1451,29 @@ class _AdminTaskState extends State<AdminTask> {
                                     color: blue3F9D,
                                   ),
                                 )
+                              : adminCtrl.filterAdminReturnProductList.isEmpty
+                                  ? ReturnProductCardListView(
+                                      returnTasks:
+                                          adminCtrl.filterAdminReturnProductList,
+                                      onViewDetails: (_) {},
+                                    )
                               : SingleChildScrollView(
-                                  child: Column(
-                                    children: [
-                                      ReturnProductCardListView(
-                                        returnTasks: adminCtrl.filterAdminReturnProductList,
-                                        onViewDetails: (activity) {
-                                          setState(() {
-                                            _selectedReturnProduct = activity;
-                                          });
-                                        },
-                                      ),
-                                      if (adminCtrl.filterAdminReturnProductList.isNotEmpty)
-                                        ReturnProductPaginationBar(
-                                          adminCtrl: adminCtrl,
-                                          width: width,
-                                        ),
-                                    ],
+                                  child: ReturnProductCardListView(
+                                    returnTasks: adminCtrl.filterAdminReturnProductList,
+                                    onViewDetails: (activity) {
+                                      setState(() {
+                                        _selectedReturnProduct = activity;
+                                      });
+                                    },
                                   ),
                                 ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminReturnProductList.isNotEmpty)
+                          ReturnProductPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
 
                       // =======================================================
@@ -1480,8 +1497,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchNewConnectionController.text,
@@ -1507,8 +1523,7 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchNewConnectionController.text,
@@ -1538,26 +1553,29 @@ class _AdminTaskState extends State<AdminTask> {
                                     color: blue3F9D,
                                   ),
                                 )
+                              : adminCtrl.filterAdminNewConnectionList.isEmpty
+                                  ? NewConnectionCardListView(
+                                      connectionTasks:
+                                          adminCtrl.filterAdminNewConnectionList,
+                                      onViewDetails: (_) {},
+                                    )
                               : SingleChildScrollView(
-                                  child: Column(
-                                    children: [
-                                      NewConnectionCardListView(
-                                        connectionTasks: adminCtrl.filterAdminNewConnectionList,
-                                        onViewDetails: (activity) {
-                                          setState(() {
-                                            _selectedNewConnection = activity;
-                                          });
-                                        },
-                                      ),
-                                      if (adminCtrl.filterAdminNewConnectionList.isNotEmpty)
-                                        NewConnectionPaginationBar(
-                                          adminCtrl: adminCtrl,
-                                          width: width,
-                                        ),
-                                    ],
+                                  child: NewConnectionCardListView(
+                                    connectionTasks: adminCtrl.filterAdminNewConnectionList,
+                                    onViewDetails: (activity) {
+                                      setState(() {
+                                        _selectedNewConnection = activity;
+                                      });
+                                    },
                                   ),
                                 ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminNewConnectionList.isNotEmpty)
+                          NewConnectionPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
 
                       // =======================================================
@@ -1581,16 +1599,15 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchOtherTaskController.text,
-                                  statusQuery: adminCtrl.selectedOtherTaskStatusIndex == 0
-                                      ? (adminCtrl.selectedOtherTaskStatus == "ALL"
-                                          ? null
-                                          : adminCtrl.selectedOtherTaskStatus)
-                                      : adminCtrl.selectedOtherTaskStatus,
+                                  statusQuery: adminCtrl.selectedOtherTaskStatus.isNotEmpty &&
+                                          adminCtrl.selectedOtherTaskStatus != "ALL" &&
+                                          adminCtrl.selectedOtherTaskStatus != "All"
+                                      ? adminCtrl.selectedOtherTaskStatus
+                                      : null,
                                 );
                               },
                             ),
@@ -1608,16 +1625,15 @@ class _AdminTaskState extends State<AdminTask> {
                                           adminCtrl.selectedRouteNoForReport != 'All'
                                       ? adminCtrl.selectedRouteNoForReport
                                       : adminCtrl.routeNumberController.text,
-                                  locationQuery:
-                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  locationQuery: null,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchOtherTaskController.text,
-                                  statusQuery: adminCtrl.selectedOtherTaskStatusIndex == 0
-                                      ? (adminCtrl.selectedOtherTaskStatus == "ALL"
-                                          ? null
-                                          : adminCtrl.selectedOtherTaskStatus)
-                                      : adminCtrl.selectedOtherTaskStatus,
+                                  statusQuery: adminCtrl.selectedOtherTaskStatus.isNotEmpty &&
+                                          adminCtrl.selectedOtherTaskStatus != "ALL" &&
+                                          adminCtrl.selectedOtherTaskStatus != "All"
+                                      ? adminCtrl.selectedOtherTaskStatus
+                                      : null,
                                 );
                               },
                             ),
@@ -1639,26 +1655,29 @@ class _AdminTaskState extends State<AdminTask> {
                                     color: blue3F9D,
                                   ),
                                 )
+                              : adminCtrl.filterAdminOtherTaskList.isEmpty
+                                  ? OtherTaskCardListView(
+                                      otherTasks:
+                                          adminCtrl.filterAdminOtherTaskList,
+                                      onViewDetails: (_) {},
+                                    )
                               : SingleChildScrollView(
-                                  child: Column(
-                                    children: [
-                                      OtherTaskCardListView(
-                                        otherTasks: adminCtrl.filterAdminOtherTaskList,
-                                        onViewDetails: (activity) {
-                                          setState(() {
-                                            _selectedOtherTask = activity;
-                                          });
-                                        },
-                                      ),
-                                      if (adminCtrl.filterAdminOtherTaskList.isNotEmpty)
-                                        OtherTaskPaginationBar(
-                                          adminCtrl: adminCtrl,
-                                          width: width,
-                                        ),
-                                    ],
+                                  child: OtherTaskCardListView(
+                                    otherTasks: adminCtrl.filterAdminOtherTaskList,
+                                    onViewDetails: (activity) {
+                                      setState(() {
+                                        _selectedOtherTask = activity;
+                                      });
+                                    },
                                   ),
                                 ),
                         ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminOtherTaskList.isNotEmpty)
+                          OtherTaskPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
                       ],
                     ],
                   ),

@@ -15,6 +15,7 @@ import 'package:riviere/Modules/Admin(web)/models/phoneOrderModel.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
 // 1. REGION FILTER BAR
@@ -249,7 +250,7 @@ class StatusFilterBar extends StatelessWidget {
                     fromDate: provider.fromDate,
                     regionQuery: provider.selectedRegionForDSR,
                     routeQuery: provider.selectedRouteNoForReport,
-                    locationQuery: provider.selectedLocationForPhoneOrder,
+                    locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchPhoneOrderController.text,
                     statusQuery: i == 0 ? provider.selectedStatus : status,
@@ -341,7 +342,7 @@ class StatusDropdownFilter extends StatelessWidget {
                   fromDate: provider.fromDate,
                   regionQuery: provider.selectedRegionForDSR,
                   routeQuery: provider.selectedRouteNoForReport,
-                  locationQuery: provider.selectedLocationForPhoneOrder,
+                  locationQuery: null,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchPhoneOrderController.text,
                   statusQuery: currentStatus.isEmpty ? null : currentStatus,
@@ -479,7 +480,7 @@ class ActionButtonsRow extends StatelessWidget {
               fromDate: prov.fromDate,
               regionQuery: prov.selectedRegionForDSR,
               routeQuery: prov.routeNumberController.text,
-              locationQuery: prov.selectedLocationForPhoneOrder,
+              locationQuery: null,
               staffQuery: prov.selectedStaffForPhoneOrder,
             ),
           );
@@ -509,9 +510,6 @@ class PhoneOrderFilterButton extends StatelessWidget {
     }
     if (prov.routeDetailsList.isEmpty) {
       prov.getRouteDetails();
-    }
-    if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      prov.getLocations();
     }
     if (prov.phoneOrderStaffList.isEmpty) {
       prov.fetchStaffForPhoneOrderFilter(regionId: null);
@@ -543,11 +541,6 @@ class PhoneOrderFilterButton extends StatelessWidget {
               prov.selectedRegionNameForDSR.isNotEmpty)
           ? prov.selectedRegionNameForDSR
           : null,
-      location: (prov.selectedLocationForPhoneOrder.isNotEmpty &&
-              prov.selectedLocationForPhoneOrder != 'Select Location' &&
-              prov.selectedLocationForPhoneOrder != 'All')
-          ? prov.selectedLocationForPhoneOrder
-          : null,
       route: prov.routeNumberController.text.isNotEmpty
           ? prov.routeNumberController.text
           : (prov.selectedRouteNoForReport != 'Route' &&
@@ -555,6 +548,12 @@ class PhoneOrderFilterButton extends StatelessWidget {
               ? prov.selectedRouteNoForReport
               : null),
       staff: currentStaffName,
+      status: (prov.selectedStatus.isNotEmpty &&
+              prov.selectedStatus != 'All' &&
+              prov.selectedStatus != 'ALL' &&
+              prov.selectedStatus != 'Select Status')
+          ? prov.selectedStatus
+          : null,
     );
 
     final result = await showDialog<AdminFilterModel>(
@@ -583,9 +582,10 @@ class PhoneOrderFilterButton extends StatelessWidget {
               showStaffType: false,
               showBuildingDetails: false,
               showCustomerType: false,
-              showStatus: false,
+              showStatus: true,
               showProduct: false,
               showResetButton: true,
+              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -650,6 +650,7 @@ class PhoneOrderFilterButton extends StatelessWidget {
                 currentProv.setSelectedLocationForPhoneOrder('');
                 currentProv.setSelectedRouteForCustomerReport('');
                 currentProv.routeNumberController.clear();
+                currentProv.setPhoneOrderStatus('All');
                 currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
                 currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
               },
@@ -692,9 +693,15 @@ class PhoneOrderFilterButton extends StatelessWidget {
         prov.setSelectedRegionNameForDSR('All');
       }
 
-      prov.setSelectedLocationForPhoneOrder(result.location ?? '');
+      prov.setSelectedLocationForPhoneOrder('');
       prov.setSelectedRouteForCustomerReport(result.route ?? '');
       prov.routeNumberController.text = result.route ?? '';
+
+      if (result.status != null && result.status!.isNotEmpty) {
+        prov.setPhoneOrderStatus(result.status!);
+      } else {
+        prov.setPhoneOrderStatus('All');
+      }
 
       String? selectedStaffId;
       if (result.staff != null && result.staff!.isNotEmpty) {
@@ -716,12 +723,12 @@ class PhoneOrderFilterButton extends StatelessWidget {
         fromDate: prov.fromDate,
         regionQuery: prov.selectedRegionForDSR,
         routeQuery: prov.routeNumberController.text,
-        locationQuery: prov.selectedLocationForPhoneOrder,
+        locationQuery: null,
         staffQuery: prov.selectedStaffForPhoneOrder,
         queryText: prov.searchPhoneOrderController.text,
-        statusQuery: prov.selectedPhoneOrderStatusIndex == 0
-            ? (prov.selectedStatus.isEmpty ? null : prov.selectedStatus)
-            : null,
+        statusQuery: prov.selectedStatus.isEmpty || prov.selectedStatus == 'ALL'
+            ? null
+            : prov.selectedStatus,
       );
     }
   }
@@ -730,9 +737,9 @@ class PhoneOrderFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
             adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
-        (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-            adminCtrl.selectedLocationForPhoneOrder != 'All') ||
+        (adminCtrl.selectedStatus.isNotEmpty &&
+            adminCtrl.selectedStatus != 'All' &&
+            adminCtrl.selectedStatus != 'ALL') ||
         adminCtrl.routeNumberController.text.isNotEmpty ||
         adminCtrl.fromDate != null ||
         adminCtrl.toDate != null ||
@@ -761,11 +768,6 @@ class PhoneOrderAppliedFiltersWidget extends StatelessWidget {
       activeFilters.add('Region: ${adminCtrl.selectedRegionNameForDSR}');
     }
 
-    if (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-        adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-        adminCtrl.selectedLocationForPhoneOrder != 'All') {
-      activeFilters.add('Location: ${adminCtrl.selectedLocationForPhoneOrder}');
-    }
 
     if (adminCtrl.routeNumberController.text.isNotEmpty) {
       activeFilters.add('Route: ${adminCtrl.routeNumberController.text}');
@@ -880,13 +882,16 @@ class OrdersListView extends StatelessWidget {
           );
         }
         if (value.filterAdminPhoneOrdersList.isEmpty) {
-          return const Center(
-            child: Text(
-              "No phone orders found",
-              style: TextStyle(
-                fontSize: 16,
-                color: grey5454,
-                fontWeight: FontWeight.w500,
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Text(
+                'No data found for the selected filters.',
+                style: GoogleFonts.poppins(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: grey5454,
+                ),
               ),
             ),
           );
@@ -956,6 +961,34 @@ class OrderCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEBF6FD),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              'assets/web/icons/phoneoRDERbLACKcOLOR.png',
+                              width: 14,
+                              height: 14,
+                              fit: BoxFit.contain,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              'Phone Order',
+                              style: GoogleFonts.poppins(
+                                fontSize: 11,
+                                fontWeight: wt600,
+                                color: const Color(0xFF008ED0),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       customerCategoryBadge(order.customerCategory),
                       const SizedBox(width: 8),
                       _creatorSourceBadge(order.creatorSource),
@@ -1380,90 +1413,93 @@ Widget _buildStatusBadge(String status) {
 // 11. PAGINATION BAR
 // =============================================================================
 class PaginationBar extends StatelessWidget {
-  final AdminProvider adminCtrl;
-  final double width;
+  final AdminProvider? adminCtrl;
+  final double? width;
 
   const PaginationBar({
-    required this.adminCtrl,
-    required this.width,
+    this.adminCtrl,
+    this.width,
     super.key,
   });
 
+  void _showRowsPerPageMenu(
+      BuildContext context, TapDownDetails details, AdminProvider provider) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = provider.phoneOrderPageSize == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != provider.phoneOrderPageSize) {
+        provider.phoneOrderPageSize = newValue;
+        provider.fetchInitialPhoneOrders(
+          toDate: provider.toDate,
+          fromDate: provider.fromDate,
+          regionQuery: provider.selectedRegionForDSR,
+          routeQuery: provider.routeNumberController.text,
+          locationQuery: null,
+          staffQuery: provider.selectedStaffForPhoneOrder,
+          queryText: provider.searchPhoneOrderController.text,
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final totalItems = adminCtrl.phoneOrderDocCount;
-    final itemsPerPage = adminCtrl.phoneOrderPageSize;
-    final totalPages = totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
-    final currentIdx = adminCtrl.phoneOrderCurrentPageIndex;
-    final currentPage = currentIdx + 1;
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        final totalItems = provider.phoneOrderDocCount;
+        final rowsPerPage = provider.phoneOrderPageSize;
+        final totalPages =
+            totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
+        final currentPg =
+            (provider.phoneOrderCurrentPageIndex + 1).clamp(1, totalPages);
 
-    return Container(
-      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width - 32),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _pageBtn(
-            icon: Icons.chevron_left,
-            enabled: currentIdx > 0,
-            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(currentIdx - 1),
-          ),
-          ..._visiblePages(currentPage, totalPages).map((p) => _pageBtn(
-                text: p.toString(),
-                selected: p == currentPage,
-                onTap: () => adminCtrl.fetchPhoneOrdersAtPage(p - 1),
-              )),
-          _pageBtn(
-            icon: Icons.chevron_right,
-            enabled: currentIdx < totalPages - 1,
-            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(currentIdx + 1),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<int> _visiblePages(int current, int total) {
-    const max = 5;
-    int start = current > 3 ? current - 2 : 1;
-    if (start + max - 1 > total) start = (total - max + 1).clamp(1, total);
-    return List.generate(total < max ? total : max, (i) => start + i);
-  }
-
-  Widget _pageBtn({
-    IconData? icon,
-    String? text,
-    bool selected = false,
-    bool enabled = true,
-    VoidCallback? onTap,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: GestureDetector(
-        onTap: enabled ? onTap : null,
-        child: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: selected ? blue3F9D : Colors.white,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: selected ? blue3F9D : grey9B9B),
-          ),
-          child: Center(
-            child: text != null
-                ? Text(
-                    text,
-                    style: TextStyle(
-                      color: selected ? Colors.white : black1111,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 14,
-                    ),
-                  )
-                : Icon(icon,
-                    size: 20,
-                    color: enabled ? (selected ? Colors.white : black1111) : Colors.grey),
-          ),
-        ),
-      ),
+        return ReportPaginationWidget(
+          currentPage: currentPg,
+          totalPages: totalPages,
+          rowsPerPage: rowsPerPage,
+          onPageChanged: (page) {
+            provider.fetchPhoneOrdersAtPage(page - 1);
+          },
+          onRowsPerPageTap: (details) {
+            _showRowsPerPageMenu(context, details, provider);
+          },
+        );
+      },
     );
   }
 }

@@ -47,7 +47,9 @@ class ReturnProductStatusFilterBar extends StatelessWidget {
               final selected = provider.selectedReturnProductStatusIndex == i;
               return GestureDetector(
                 onTap: () async {
+                  final targetStatus = i == 0 ? '' : status.toUpperCase();
                   provider.setSelectedReturnProductStatusIndex(i, status);
+                  provider.setReturnProductStatus(targetStatus);
                   provider.fetchInitialReturnProduct(
                     toDate: provider.toDate,
                     fromDate: provider.fromDate,
@@ -57,10 +59,10 @@ class ReturnProductStatusFilterBar extends StatelessWidget {
                             provider.selectedRouteNoForReport != 'All'
                         ? provider.selectedRouteNoForReport
                         : provider.routeNumberController.text,
-                    locationQuery: provider.selectedLocationForPhoneOrder,
+                    locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchReturnProductController.text,
-                    statusQuery: i == 0 ? 'ALL' : status,
+                    statusQuery: i == 0 ? null : status.toUpperCase(),
                   );
                 },
                 child: Padding(
@@ -140,7 +142,8 @@ class ReturnProductStatusDropdownFilter extends StatelessWidget {
             }).toList(),
             onChanged: (value) {
               if (value != null) {
-                provider.setReturnProductStatus(value == 'ALL' ? '' : value);
+                final normValue = (value == 'ALL' || value == 'Select Status') ? '' : value;
+                provider.setReturnProductStatus(normValue);
 
                 provider.fetchInitialReturnProduct(
                   toDate: provider.toDate,
@@ -151,14 +154,10 @@ class ReturnProductStatusDropdownFilter extends StatelessWidget {
                           provider.selectedRouteNoForReport != 'All'
                       ? provider.selectedRouteNoForReport
                       : provider.routeNumberController.text,
-                  locationQuery: provider.selectedLocationForPhoneOrder,
+                  locationQuery: null,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchReturnProductController.text,
-                  statusQuery: provider.selectedReturnProductStatusIndex == 0
-                      ? (provider.selectedReturnProductStatus == 'ALL'
-                          ? null
-                          : provider.selectedReturnProductStatus)
-                      : provider.selectedReturnProductStatus,
+                  statusQuery: normValue.isEmpty ? null : normValue,
                 );
               }
             },
@@ -183,17 +182,15 @@ class ReturnProductFilterButton extends StatelessWidget {
     if (prov.allRegionsList.isEmpty &&
         prov.regionModelList.isEmpty &&
         prov.regionsList.isEmpty) {
-      prov.fetchAllRegions();
+      await prov.fetchAllRegions();
     }
     if (prov.routeDetailsList.isEmpty) {
-      prov.getRouteDetails();
-    }
-    if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      prov.getLocations();
+      await prov.getRouteDetails();
     }
     if (prov.phoneOrderStaffList.isEmpty) {
-      prov.fetchStaffForPhoneOrderFilter(regionId: null);
+      await prov.fetchStaffForPhoneOrderFilter(regionId: null);
     }
+    if (!context.mounted) return;
 
     String? currentStaffName;
     if (prov.selectedStaffForPhoneOrder != null &&
@@ -219,23 +216,27 @@ class ReturnProductFilterButton extends StatelessWidget {
               end: prov.toDate ?? defaultEnd,
             )
           : DateTimeRange(start: defaultStart, end: defaultEnd),
-      region: (prov.selectedRegionForDSR.isNotEmpty &&
-              prov.selectedRegionForDSR != 'All')
-          ? prov.selectedRegionForDSR
-          : null,
+      region: (prov.selectedRegionNameForDSR.isNotEmpty &&
+              prov.selectedRegionNameForDSR != 'All')
+          ? prov.selectedRegionNameForDSR
+          : (prov.selectedRegionForDSR.isNotEmpty &&
+                  prov.selectedRegionForDSR != 'All')
+              ? prov.selectedRegionForDSR
+              : null,
       route: (prov.selectedRouteNoForReport.isNotEmpty &&
               prov.selectedRouteNoForReport != 'Route' &&
               prov.selectedRouteNoForReport != 'All')
           ? prov.selectedRouteNoForReport
-          : null,
-      location: (prov.selectedLocationForPhoneOrder.isNotEmpty &&
-              prov.selectedLocationForPhoneOrder != 'All')
-          ? prov.selectedLocationForPhoneOrder
-          : null,
+          : (prov.routeNumberController.text.isNotEmpty &&
+                  prov.routeNumberController.text != 'Route' &&
+                  prov.routeNumberController.text != 'All'
+              ? prov.routeNumberController.text
+              : null),
       staff: currentStaffName,
       status: (prov.selectedReturnProductStatus.isNotEmpty &&
               prov.selectedReturnProductStatus != 'All' &&
-              prov.selectedReturnProductStatus != 'ALL')
+              prov.selectedReturnProductStatus != 'ALL' &&
+              prov.selectedReturnProductStatus != 'Select Status')
           ? prov.selectedReturnProductStatus
           : null,
     );
@@ -307,11 +308,25 @@ class ReturnProductFilterButton extends StatelessWidget {
                       (e) => e.regionName == region,
                     );
                     regionId = regObj.regionId;
-                  } catch (_) {}
+                  } catch (_) {
+                    try {
+                      final regObj = currentProv.regionsList.firstWhere(
+                        (e) => e.regionName == region,
+                      );
+                      regionId = regObj.regionId;
+                    } catch (_) {
+                      regionId = null;
+                    }
+                  }
                 }
 
-                currentProv.setSelectedRegionForDSR(regionId ?? region ?? 'All');
-                currentProv.setSelectedRegionNameForDSR(region ?? 'All');
+                if (regionId != null && region != null && region != 'All') {
+                  currentProv.setSelectedRegionForDSR(regionId);
+                  currentProv.setSelectedRegionNameForDSR(region);
+                } else {
+                  currentProv.setSelectedRegionForDSR('All');
+                  currentProv.setSelectedRegionNameForDSR('All');
+                }
                 currentProv.fetchStaffForPhoneOrderFilter(
                   regionId: (regionId != null && regionId.isNotEmpty)
                       ? regionId
@@ -327,7 +342,6 @@ class ReturnProductFilterButton extends StatelessWidget {
                 currentProv.setSelectedRouteForCustomerReport('');
                 currentProv.routeNumberController.clear();
                 currentProv.setReturnProductStatus('');
-                currentProv.setSelectedReturnProductStatusIndex(0, 'All');
                 currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
                 currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
               },
@@ -357,7 +371,16 @@ class ReturnProductFilterButton extends StatelessWidget {
             (e) => e.regionName == result.region,
           );
           regionId = regObj.regionId;
-        } catch (_) {}
+        } catch (_) {
+          try {
+            final regObj = prov.regionsList.firstWhere(
+              (e) => e.regionName == result.region,
+            );
+            regionId = regObj.regionId;
+          } catch (_) {
+            regionId = null;
+          }
+        }
       }
 
       if (regionId != null && regionId.isNotEmpty) {
@@ -383,7 +406,7 @@ class ReturnProductFilterButton extends StatelessWidget {
       prov.routeNumberController.clear();
     }
 
-    prov.setSelectedLocationForPhoneOrder(result.location ?? '');
+    prov.setSelectedLocationForPhoneOrder('');
 
     if (result.staff != null &&
         result.staff!.isNotEmpty &&
@@ -401,14 +424,15 @@ class ReturnProductFilterButton extends StatelessWidget {
       prov.setSelectedStaffForPhoneOrder(null);
     }
 
-    if (result.status != null &&
-        result.status!.isNotEmpty &&
-        result.status != 'All' &&
-        result.status != 'ALL') {
-      prov.setReturnProductStatus(result.status!);
-    } else {
-      prov.setReturnProductStatus('');
-    }
+    final chosenStatus = (result.status != null &&
+            result.status!.isNotEmpty &&
+            result.status != 'All' &&
+            result.status != 'ALL' &&
+            result.status != 'Select Status')
+        ? result.status!.toUpperCase()
+        : 'ALL';
+
+    prov.setReturnProductStatus(chosenStatus == 'ALL' ? '' : chosenStatus);
 
     prov.fetchInitialReturnProduct(
       toDate: prov.toDate,
@@ -419,14 +443,10 @@ class ReturnProductFilterButton extends StatelessWidget {
               prov.selectedRouteNoForReport != 'All'
           ? prov.selectedRouteNoForReport
           : prov.routeNumberController.text,
-      locationQuery: prov.selectedLocationForPhoneOrder,
+      locationQuery: null,
       staffQuery: prov.selectedStaffForPhoneOrder,
       queryText: prov.searchReturnProductController.text,
-      statusQuery: prov.selectedReturnProductStatusIndex == 0
-          ? (prov.selectedReturnProductStatus == "ALL"
-              ? null
-              : prov.selectedReturnProductStatus)
-          : prov.selectedReturnProductStatus,
+      statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
     );
   }
 
@@ -434,16 +454,21 @@ class ReturnProductFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
             adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
-        (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-            adminCtrl.selectedLocationForPhoneOrder != 'All') ||
-        adminCtrl.routeNumberController.text.isNotEmpty ||
+        (adminCtrl.routeNumberController.text.isNotEmpty &&
+            adminCtrl.routeNumberController.text != 'Route' &&
+            adminCtrl.routeNumberController.text != 'All') ||
+        (adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+            adminCtrl.selectedRouteNoForReport != 'Route' &&
+            adminCtrl.selectedRouteNoForReport != 'All') ||
         adminCtrl.fromDate != null ||
         adminCtrl.toDate != null ||
-        adminCtrl.selectedStaffForPhoneOrder != null ||
+        (adminCtrl.selectedStaffForPhoneOrder != null &&
+            adminCtrl.selectedStaffForPhoneOrder!.isNotEmpty &&
+            adminCtrl.selectedStaffForPhoneOrder != 'All') ||
         (adminCtrl.selectedReturnProductStatus.isNotEmpty &&
             adminCtrl.selectedReturnProductStatus != 'All' &&
-            adminCtrl.selectedReturnProductStatus != 'ALL');
+            adminCtrl.selectedReturnProductStatus != 'ALL' &&
+            adminCtrl.selectedReturnProductStatus != 'Select Status');
 
     return ReportFilterButton(
       onTap: () => _openFilterDialog(context),
@@ -464,19 +489,38 @@ class ReturnProductAppliedFiltersWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<String> activeFilters = [];
 
-    if (adminCtrl.selectedRegionNameForDSR != "All" && adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
+    if (adminCtrl.selectedRegionNameForDSR != "All" &&
+        adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
       activeFilters.add('Region: ${adminCtrl.selectedRegionNameForDSR}');
     }
 
-    if (adminCtrl.routeNumberController.text.isNotEmpty) {
+    if (adminCtrl.routeNumberController.text.isNotEmpty &&
+        adminCtrl.routeNumberController.text != 'Route' &&
+        adminCtrl.routeNumberController.text != 'All') {
       activeFilters.add('Route: ${adminCtrl.routeNumberController.text}');
-    } else if (adminCtrl.selectedRouteNoForReport != 'Route' && adminCtrl.selectedRouteNoForReport.isNotEmpty) {
+    } else if (adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+        adminCtrl.selectedRouteNoForReport != 'Route' &&
+        adminCtrl.selectedRouteNoForReport != 'All') {
       activeFilters.add('Route: ${adminCtrl.selectedRouteNoForReport}');
+    }
+
+
+    if (adminCtrl.selectedStaffForPhoneOrder != null &&
+        adminCtrl.selectedStaffForPhoneOrder!.isNotEmpty &&
+        adminCtrl.selectedStaffForPhoneOrder != 'All') {
+      String staffName = adminCtrl.selectedStaffForPhoneOrder!;
+      try {
+        staffName = adminCtrl.phoneOrderStaffList
+            .firstWhere((s) => s.staffId == adminCtrl.selectedStaffForPhoneOrder)
+            .staffName;
+      } catch (_) {}
+      activeFilters.add('Staff: $staffName');
     }
 
     if (adminCtrl.selectedReturnProductStatus.isNotEmpty &&
         adminCtrl.selectedReturnProductStatus != 'All' &&
-        adminCtrl.selectedReturnProductStatus != 'ALL') {
+        adminCtrl.selectedReturnProductStatus != 'ALL' &&
+        adminCtrl.selectedReturnProductStatus != 'Select Status') {
       activeFilters.add('Status: ${adminCtrl.selectedReturnProductStatus}');
     }
 
@@ -542,28 +586,15 @@ class ReturnProductCardListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (returnTasks.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(40),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFEBEBEB)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.assignment_return_outlined, size: 48, color: grey9B9B),
-            const SizedBox(height: 12),
-            Text(
-              'No Return Product requests found',
-              style: GoogleFonts.poppins(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: grey5454,
-              ),
-            ),
-          ],
+      return Center(
+        child: Text(
+          'No Return Product tasks found',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: grey5454,
+          ),
         ),
       );
     }
@@ -853,8 +884,15 @@ class ReturnProductCardItem extends StatelessWidget {
             color: const Color(0xFFEBF6FD),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Center(
-            child: Icon(
+          padding: const EdgeInsets.all(9),
+          child: Image.asset(
+            'assets/web/icons/return_product_white.png',
+            width: 24,
+            height: 24,
+            color: const Color(0xFF008ED0),
+            colorBlendMode: BlendMode.srcIn,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const Icon(
               Icons.assignment_return_outlined,
               size: 24,
               color: Color(0xFF008ED0),
@@ -895,10 +933,18 @@ class ReturnProductCardItem extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 16),
-                  const Icon(
-                    Icons.assignment_return_outlined,
-                    size: 16,
-                    color: Color(0xFFE53935),
+                  Image.asset(
+                    'assets/web/icons/return_product_white.png',
+                    width: 16,
+                    height: 16,
+                    color: const Color(0xFFE53935),
+                    colorBlendMode: BlendMode.srcIn,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.assignment_return_outlined,
+                      size: 16,
+                      color: Color(0xFFE53935),
+                    ),
                   ),
                   const SizedBox(width: 16),
                   Icon(
@@ -1064,130 +1110,104 @@ class ReturnProductCardItem extends StatelessWidget {
 // 5. RETURN PRODUCT PAGINATION BAR
 // =============================================================================
 class ReturnProductPaginationBar extends StatelessWidget {
-  final AdminProvider adminCtrl;
-  final double width;
+  final AdminProvider? adminCtrl;
+  final double? width;
 
   const ReturnProductPaginationBar({
-    required this.adminCtrl,
-    required this.width,
+    this.adminCtrl,
+    this.width,
     super.key,
   });
 
+  void _showRowsPerPageMenu(
+      BuildContext context, TapDownDetails details, AdminProvider provider) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = provider.returnProductPageSize == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != provider.returnProductPageSize) {
+        provider.returnProductPageSize = newValue;
+        final currentStatus = (provider.selectedReturnProductStatus.isNotEmpty &&
+                provider.selectedReturnProductStatus != 'ALL' &&
+                provider.selectedReturnProductStatus != 'All' &&
+                provider.selectedReturnProductStatus != 'Select Status')
+            ? provider.selectedReturnProductStatus
+            : null;
+        provider.fetchInitialReturnProduct(
+          toDate: provider.toDate,
+          fromDate: provider.fromDate,
+          regionQuery: provider.selectedRegionForDSR,
+          routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
+                  provider.selectedRouteNoForReport != 'Route' &&
+                  provider.selectedRouteNoForReport != 'All'
+              ? provider.selectedRouteNoForReport
+              : provider.routeNumberController.text,
+          locationQuery: null,
+          staffQuery: provider.selectedStaffForPhoneOrder,
+          queryText: provider.searchReturnProductController.text,
+          statusQuery: currentStatus,
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final currentPage = adminCtrl.returnProductCurrentPageIndex + 1;
-    final totalPages =
-        (adminCtrl.returnProductDocCount / adminCtrl.returnProductPageSize)
-            .ceil();
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        final totalItems = provider.returnProductDocCount;
+        final rowsPerPage = provider.returnProductPageSize;
+        final totalPages =
+            totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
+        final currentPg =
+            (provider.returnProductCurrentPageIndex + 1).clamp(1, totalPages);
 
-    if (totalPages <= 1) return const SizedBox.shrink();
-
-    List<Widget> pageNumbers = [];
-
-    if (totalPages <= 7) {
-      for (int i = 1; i <= totalPages; i++) {
-        pageNumbers.add(_buildPageNumber(i, currentPage));
-      }
-    } else {
-      pageNumbers.add(_buildPageNumber(1, currentPage));
-
-      if (currentPage > 3) {
-        pageNumbers.add(_buildEllipsis());
-      }
-
-      int start = (currentPage - 1).clamp(2, totalPages - 2);
-      int end = (currentPage + 1).clamp(3, totalPages - 1);
-
-      for (int i = start; i <= end; i++) {
-        pageNumbers.add(_buildPageNumber(i, currentPage));
-      }
-
-      if (currentPage < totalPages - 2) {
-        pageNumbers.add(_buildEllipsis());
-      }
-
-      pageNumbers.add(_buildPageNumber(totalPages, currentPage));
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      alignment: Alignment.center,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Back arrow
-          InkWell(
-            onTap: currentPage > 1
-                ? () {
-                    adminCtrl.fetchReturnProductAtPage(currentPage - 2);
-                  }
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: Icon(
-                Icons.arrow_back_ios_rounded,
-                size: 13,
-                color: currentPage > 1 ? black1111 : Colors.grey[400],
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: pageNumbers,
-          ),
-          const SizedBox(width: 14),
-          // Forward arrow
-          InkWell(
-            onTap: currentPage < totalPages
-                ? () {
-                    adminCtrl.fetchReturnProductAtPage(currentPage);
-                  }
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 13,
-                color: currentPage < totalPages ? black1111 : Colors.grey[400],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPageNumber(int pageNum, int currentPage) {
-    final isSelected = pageNum == currentPage;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6.0),
-      child: InkWell(
-        onTap: () {
-          if (pageNum != currentPage) {
-            adminCtrl.fetchReturnProductAtPage(pageNum - 1);
-          }
-        },
-        child: Text(
-          pageNum.toString(),
-          style: GoogleFonts.poppins(
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            fontSize: 14,
-            color: isSelected ? const Color(0xFFEE2724) : black1111,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEllipsis() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: Text(
-        "...",
-        style: GoogleFonts.poppins(color: grey5454, fontSize: 13),
-      ),
+        return ReportPaginationWidget(
+          currentPage: currentPg,
+          totalPages: totalPages,
+          rowsPerPage: rowsPerPage,
+          onPageChanged: (page) {
+            provider.fetchReturnProductAtPage(page - 1);
+          },
+          onRowsPerPageTap: (details) {
+            _showRowsPerPageMenu(context, details, provider);
+          },
+        );
+      },
     );
   }
 }
