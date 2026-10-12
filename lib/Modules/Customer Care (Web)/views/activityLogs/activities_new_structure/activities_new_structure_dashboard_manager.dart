@@ -4026,10 +4026,15 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                     Consumer<CustomerCareWebMainProvider>(
                       builder: (context, carePro, _) {
                         WidgetsBinding.instance.addPostFrameCallback((_) {
+                          final targetPhoneOrderId =
+                              activity.phoneOrderId.isNotEmpty &&
+                                      activity.phoneOrderId != '-'
+                                  ? activity.phoneOrderId
+                                  : activity.id;
                           if (carePro.lastFetchedBillPhoneOrderId !=
-                                  activity.id &&
+                                  targetPhoneOrderId &&
                               !carePro.isBillsLoading) {
-                            carePro.fetchBillsByPhoneOrderId(activity.id);
+                            carePro.fetchBillsByPhoneOrderId(targetPhoneOrderId);
                           }
                         });
 

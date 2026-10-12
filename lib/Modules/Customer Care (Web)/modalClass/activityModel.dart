@@ -69,6 +69,7 @@ class ActivityModel {
   List<SelectedProduct> productModel;
   bool urgentOrder;
   String phoneOrderDeliveryDate;
+  String phoneOrderId;
   String calledStatus;
   String calledBy;
   String calledDate;
@@ -221,6 +222,7 @@ class ActivityModel {
       this.productModel,
       this.urgentOrder,
       this.phoneOrderDeliveryDate,
+      this.phoneOrderId,
       this.calledStatus,
       this.calledBy,
       this.calledDate,
@@ -1197,6 +1199,7 @@ class ActivityModel {
       selectedProductsForCC,
       isUrgentOrder,
       phoneOrderDeliveryDate,
+      map["PHONE_ORDER_ID"]?.toString() ?? "-",
       calledStatus,
       calledBy,
       calledDate,

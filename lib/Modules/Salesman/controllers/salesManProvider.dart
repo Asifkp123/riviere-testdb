@@ -18289,6 +18289,7 @@ class SalesManProvider extends ChangeNotifier {
       final Map<String, dynamic> data = {
         "ORDER_STATUS": "Rescheduled",
         "PHONE_ORDER_STATUS": "Rescheduled",
+        "PHONE_ORDER_DELIVERY_DATE": rescheduleSelectDatetime,
         "PHONE_ORDER_RESCHEDULED_DATE_TIME": rescheduleSelectDatetime,
         "PHONE_ORDER_RESCHEDULED_DATE":
             outputDateFormat.format(rescheduleSelectDatetime!),
