@@ -1040,77 +1040,98 @@ class ExistingCustomerCardItem extends StatelessWidget {
                 fontWeight: FontWeight.w400,
               ),
             ),
-            if (task.acknowledgedAt.isNotEmpty && task.acknowledgedAt != '-') ...[
-              const SizedBox(height: 2),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+            const SizedBox(height: 6),
+            // ── Acknowledged by Staff Details ──
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Icon(
-                    isRejected
-                        ? Icons.cancel_outlined
-                        : Icons.check_circle_outline,
-                    size: 13,
-                    color: isRejected
-                        ? const Color(0xFFC62828)
-                        : const Color(0xFF4CAF50),
+                  // Staff Name
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.person_outline,
+                        size: 13,
+                        color: isRejected
+                            ? const Color(0xFFC62828)
+                            : const Color(0xFF1976D2),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        isRejected
+                            ? 'Rejected by: ${ackStaffStr.isNotEmpty && ackStaffStr != '-' ? ackStaffStr : '-'}'
+                            : 'Acknowledged by: ${ackStaffStr.isNotEmpty && ackStaffStr != '-' ? ackStaffStr : '-'}',
+                        style: GoogleFonts.poppins(
+                          color: isRejected
+                              ? const Color(0xFFC62828)
+                              : const Color(0xFF1976D2),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    isRejected
-                        ? 'Rejected Date: ${_formatDateTimeString(task.acknowledgedAt)}'
-                        : 'Accepted Date: ${_formatDateTimeString(task.acknowledgedAt)}',
-                    style: GoogleFonts.poppins(
-                      color: isRejected
-                          ? const Color(0xFFC62828)
-                          : const Color(0xFF2E7D32),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
+                  const SizedBox(height: 3),
+                  // Date & Time
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isRejected
+                            ? Icons.cancel_outlined
+                            : Icons.check_circle_outline,
+                        size: 13,
+                        color: isRejected
+                            ? const Color(0xFFC62828)
+                            : const Color(0xFF4CAF50),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        task.acknowledgedAt.isNotEmpty && task.acknowledgedAt != '-'
+                            ? (isRejected
+                                ? 'Rejected: ${_formatDateTimeString(task.acknowledgedAt)}'
+                                : 'Accepted: ${_formatDateTimeString(task.acknowledgedAt)}')
+                            : (isRejected ? 'Rejected Date: -' : 'Accepted Date: -'),
+                        style: GoogleFonts.poppins(
+                          color: isRejected
+                              ? const Color(0xFFC62828)
+                              : const Color(0xFF2E7D32),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (task.rejectionRemark != null &&
+                      task.rejectionRemark!.trim().isNotEmpty &&
+                      task.rejectionRemark != '-' &&
+                      task.rejectionRemark != 'null') ...[
+                    const SizedBox(height: 3),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.info_outline, size: 13, color: Color(0xFFC62828)),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            'Reason: ${task.rejectionRemark!.trim()}',
+                            style: GoogleFonts.poppins(
+                              color: const Color(0xFFC62828),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
+                  ],
                 ],
               ),
-            ],
-            if (ackStaffStr.isNotEmpty && ackStaffStr != '-') ...[
-              const SizedBox(height: 2),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.person_outline, size: 13, color: Color(0xFF1976D2)),
-                  const SizedBox(width: 4),
-                  Text(
-                    isRejected
-                        ? 'Rejected Staff: $ackStaffStr'
-                        : 'Accepted Staff: $ackStaffStr',
-                    style: GoogleFonts.poppins(
-                      color: const Color(0xFF1976D2),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            if (task.rejectionRemark != null &&
-                task.rejectionRemark!.trim().isNotEmpty &&
-                task.rejectionRemark != '-' &&
-                task.rejectionRemark != 'null') ...[
-              const SizedBox(height: 2),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.info_outline, size: 13, color: Color(0xFFC62828)),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Reason: ${task.rejectionRemark!.trim()}',
-                    style: GoogleFonts.poppins(
-                      color: const Color(0xFFC62828),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
             const SizedBox(height: 8),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -1772,7 +1793,8 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
             Expanded(child: _buildDetailItem('Building Number', buildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', floorNumber)),
             Expanded(child: _buildDetailItem('Room Number', roomNumber)),
-            Expanded(child: _buildDetailItem('Building Location', buildingLocation)),
+            // Expanded(child: _buildDetailItem('Building Location', buildingLocation)),
+            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
         ),
