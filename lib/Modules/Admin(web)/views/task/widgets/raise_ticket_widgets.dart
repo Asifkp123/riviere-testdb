@@ -1621,7 +1621,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
             Expanded(child: _buildDetailItem('Ticket Status', ticketStatus)),
-            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
+            Expanded(child: _buildDetailItem('Effective Date', deliveryDate)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],

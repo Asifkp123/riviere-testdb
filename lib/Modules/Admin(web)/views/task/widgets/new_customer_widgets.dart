@@ -1469,12 +1469,12 @@ class NewCustomerDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 1: Order ID, Task Type, Delivery Date, Delivery Time, empty
+        // Row 1: Order ID, Task Type, Effective Date, Delivery Time, empty
         Row(
           children: [
             Expanded(child: _buildDetailItem('Order ID', orderId)),
             Expanded(child: _buildDetailItem('Task Type', 'New Customer')),
-            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
+            Expanded(child: _buildDetailItem('Effective Date', deliveryDate)),
             Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
             const Expanded(child: SizedBox()),
           ],

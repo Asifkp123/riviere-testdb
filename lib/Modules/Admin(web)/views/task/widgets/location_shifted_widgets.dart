@@ -1820,14 +1820,14 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 2: Booking Date, Added By, Current Status, Delivery Date, Delivery Time
+        // Row 2: Booking Date, Added By, Current Status, Effective Date, Delivery Time
         Row(
           children: [
             Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
             Expanded(child: _buildDetailItem('Added By', addedBy)),
             Expanded(child: _buildDetailItem('Current Status', currentStatus)),
             Expanded(
-                child: _buildDetailItem('Delivery Date', shiftingDeliveryDate)),
+                child: _buildDetailItem('Effective Date', shiftingDeliveryDate)),
             Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
           ],
         ),

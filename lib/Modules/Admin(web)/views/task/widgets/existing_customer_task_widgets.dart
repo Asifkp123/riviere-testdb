@@ -1504,11 +1504,11 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 2: Booking Date, Delivery Date, Delivery Time, Status, Acknowledgment Status
+        // Row 2: Booking Date, Effective Date, Delivery Time, Status, Acknowledgment Status
         Row(
           children: [
             Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
-            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
+            Expanded(child: _buildDetailItem('Effective Date', deliveryDate)),
             Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
             Expanded(child: _buildDetailItem('Status', currentStatus)),
             Expanded(
