@@ -21192,7 +21192,8 @@ class CashierProvider with ChangeNotifier {
     required Map<String, dynamic> transferData,
     required List<Map<String, dynamic>> couponsData,
     required String addedDate,
-  }) async {
+  })
+  async {
     // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
     final String today = addedDate.substring(0, 10);
 
