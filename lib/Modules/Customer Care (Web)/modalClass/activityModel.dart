@@ -898,6 +898,12 @@ class ActivityModel {
       "ACCEPTED_STAFF",
       "ACCEPTED_STAFF_NAME",
       "ACKNOWLEDGED_BY_NAME",
+      "ACKNOWLEDGED_STAFF",
+      "ACK_BY",
+      "ACK_STAFF",
+      "ATTENDED_BY",
+      "ATTENDED_BY_NAME",
+      "ATTENDING_BY",
       "REJECTED_BY",
       "REJECTED_BY_NAME",
       "REJECTED_STAFF_NAME",
@@ -917,7 +923,9 @@ class ActivityModel {
     dynamic rawAcknowledgedAt = map["ACKNOWLEDGED_AT"] ??
         map["ACKNOWLEDGED_DATE"] ??
         map["ACCEPTED_DATE"] ??
-        map["ACCEPTED_AT"];
+        map["ACCEPTED_AT"] ??
+        map["ATTENDED_DATE"] ??
+        map["ATTENDED_AT"];
     if (rawAcknowledgedAt != null) {
       if (rawAcknowledgedAt is Timestamp) {
         acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
@@ -938,7 +946,11 @@ class ActivityModel {
       }
     }
 
-    String acknowledgmentStatus = map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "";
+    String acknowledgmentStatus = (map["ACKNOWLEDGMENT_STATUS"] ??
+            map["ACKNOWLEDGEMENT_STATUS"] ??
+            map["ACK_STATUS"])
+            ?.toString() ??
+        "";
     String? rejectionRemark = map['REJECTION_REMARK']?.toString();
     String deliveryTime = "-";
     final rawDelTime = map["DELIVERY_TIME"] ??
@@ -1323,7 +1335,12 @@ class ActivityModel {
           : []),
       map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
       map["ADDED_BY_BUILDING_LOCATION"]?.toString() ?? "-",
-      map["ADDED_ADMIN_TYPE"]?.toString() ?? "-",
+      (map["ADDED_ADMIN_TYPE"] ??
+              map["ADDED_BY_STAFF_TYPE"] ??
+              map["STAFF_TYPE"] ??
+              map["ADDED_STAFF_TYPE"])
+              ?.toString() ??
+          "-",
       map["CREDIT_LIMIT"]?.toString() ?? "-",
       map["PAYMENT_TERM"]?.toString() ?? "-",
       (map["PAYMENT_METHOD"] ?? map["PAYMENT_MODE"] ?? map["PAYMENT_TYPE"])?.toString() ?? "-",
