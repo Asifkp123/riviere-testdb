@@ -159,7 +159,7 @@ class ActivityModel {
   String stringEffective = "-";
   String customerCode = "";
   String ticketId = "";
-  String phoneOrderId = "";
+  // String phoneOrderId = "";
   String serviceRequestId = "";
   ActivityModel(
       this.sl,
