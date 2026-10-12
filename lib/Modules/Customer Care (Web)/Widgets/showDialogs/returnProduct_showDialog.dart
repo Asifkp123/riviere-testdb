@@ -17,6 +17,7 @@ class ReturnProductShowDialog extends StatelessWidget {
   final String customerId, routeID, routeNo;
   final String? docId;
   final String? region;
+  final bool isReassign;
 
   ReturnProductShowDialog({
     super.key,
@@ -24,7 +25,8 @@ class ReturnProductShowDialog extends StatelessWidget {
     required this.routeID,
     this.docId,
     this.region,
-    required   this.routeNo,
+    required this.routeNo,
+    this.isReassign = false,
   });
 
   @override
@@ -59,7 +61,9 @@ class ReturnProductShowDialog extends StatelessWidget {
                     children: [
                       const SizedBox(width: 200),
                       Text_Widget(
-                        text: docId != null ? "Edit Return Product" : "Return Product",
+                        text: isReassign
+                            ? "Reassign Return Product"
+                            : (docId != null ? "Edit Return Product" : "Return Product"),
                         fontSize: font14,
                         fontweight: wt600,
                         color: black1111,
@@ -444,22 +448,11 @@ class ReturnProductShowDialog extends StatelessWidget {
                                 ],
                               ),
                               sizedBoxHT20,
-                              Builder(
-                                builder: (context) {
-                                  final effectiveRegion = (region != null && region!.isNotEmpty)
-                                      ? region!
-                                      : (activityPro.selectedCustomerRegion.isNotEmpty
-                                          ? activityPro.selectedCustomerRegion
-                                          : (provider.selectedCustomerRegion.isNotEmpty
-                                              ? provider.selectedCustomerRegion
-                                              : (provider.regionName.isNotEmpty ? provider.regionName : "")));
-                                  return AssigncheckboxforcustomerPhoneOrder(
-                                    routeId: routeID,
-                                    routeNo: routeNo,
-                                    custId: customerId,
-                                    region: effectiveRegion,
-                                  );
-                                },
+                              AssigncheckboxforcustomerPhoneOrder(
+                                routeId: routeID,
+                                routeNo: routeNo,
+                                custId: customerId,
+                                region: region ?? '',
                               ),
                               sizedBoxHT20,
                               Align(
@@ -541,7 +534,10 @@ class ReturnProductShowDialog extends StatelessWidget {
                                               rolesList: provider.fetchReturnJobRolesList,
                                               selectedAgents: provider.selectedAgents,
                                               selectedExecutive: provider.selectedExecutive,
-                                              selectedRouteId: provider.selectedPhoneOrderRouteId,
+                                              selectedRouteId: (provider.selectedPhoneOrderRouteId != null &&
+                                                      provider.selectedPhoneOrderRouteId!.isNotEmpty)
+                                                  ? provider.selectedPhoneOrderRouteId
+                                                  : routeNo,
                                             );
                                             if (jobRoleError != null) {
                                               ScaffoldMessenger.of(context).showSnackBar(
@@ -583,6 +579,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                                 returnData: returnData,
                                                 docId: docId,
                                                 context: context,
+                                                isReassign: isReassign,
                                               );
 
                                               Navigator.pop(context); // Close loading dialog
@@ -591,7 +588,11 @@ class ReturnProductShowDialog extends StatelessWidget {
 
                                               ScaffoldMessenger.of(context).showSnackBar(
                                                 SnackBar(
-                                                  content: Text(docId != null ? 'Return request updated successfully' : 'Return request submitted successfully'),
+                                                  content: Text(isReassign
+                                                      ? 'Return request reassigned successfully'
+                                                      : (docId != null
+                                                          ? 'Return request updated successfully'
+                                                          : 'Return request submitted successfully')),
                                                   backgroundColor: Colors.green,
                                                 ),
                                               );
@@ -599,7 +600,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                               Navigator.pop(context); // Close loading dialog
                                               ScaffoldMessenger.of(context).showSnackBar(
                                                 SnackBar(
-                                                  content: Text('Failed to ${docId != null ? 'update' : 'submit'} return request: $e'),
+                                                  content: Text('Failed to ${isReassign ? 'reassign' : (docId != null ? 'update' : 'submit')} return request: $e'),
                                                   backgroundColor: Colors.red,
                                                 ),
                                               );
@@ -609,7 +610,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                             height: 48,
                                             width: width / 5.5,
                                             decoration: BoxDecoration(
-                                              color: blue3F9D,
+                                              color: isReassign ? const Color(0xFFE65100) : blue3F9D,
                                               boxShadow: [
                                                 const BoxShadow(
                                                   color: Colors.black12,
@@ -621,7 +622,9 @@ class ReturnProductShowDialog extends StatelessWidget {
                                             ),
                                             child: Center(
                                               child: Text_Widget(
-                                                text: docId != null ? "Update" : "Submit",
+                                                text: isReassign
+                                                    ? "Reassign"
+                                                    : (docId != null ? "Update" : "Submit"),
                                                 fontSize: font11,
                                                 fontweight: wt600,
                                                 color: whiteFFFF,
@@ -654,8 +657,8 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
   final String routeId;
   final String routeNo;
   final String custId;
-  final String? region;
-   AssigncheckboxforcustomerPhoneOrder({super.key, required this.routeId, required this.routeNo, required this.custId, this.region});
+  final String region;
+   AssigncheckboxforcustomerPhoneOrder({super.key, required this.routeId, required this.routeNo, required this.custId, required this.region});
 
   @override
   Widget build(BuildContext context) {
@@ -691,13 +694,17 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
             //   fontweight: wt400,
             //   color: grey5454,
             // ),
-            Text_Widget(
-              text: provider.selectedPhoneOrderRouteId!=null&&provider.selectedPhoneOrderRouteId!=''?
-              "Route: ${provider.selectedPhoneOrderRouteId}" : "",
-              fontSize: font14,
-              fontweight: wt400,
-              color: grey5454,
-            ),
+            if (provider.fetchReturnJobRolesList.any((role) => role.jobRollName == 'Route' && role.isJobRollSelected)) ...[
+              Text_Widget(
+                text: (provider.selectedPhoneOrderRouteId != null &&
+                        provider.selectedPhoneOrderRouteId!.isNotEmpty)
+                    ? "Route: ${provider.selectedPhoneOrderRouteId}"
+                    : (routeNo.isNotEmpty ? "Route: $routeNo" : ""),
+                fontSize: font14,
+                fontweight: wt400,
+                color: grey5454,
+              ),
+            ],
             if (provider.fetchReturnJobRolesList.any((role) => role.jobRollName == 'Sales Executive' && role.isJobRollSelected) &&
                 provider.selectedExecutive.isNotEmpty) ...[
               const SizedBox(height: 5),
@@ -714,7 +721,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
     );
   }
 
-  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index, String routeId, String routeNo, String custId, String? region) {
+  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index, String routeId, String routeNo, String custId, String region) {
     return Row(
       children: [
         Transform.scale(
@@ -735,6 +742,14 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                 if (provider.selectedPhoneOrderRouteId == null ||
                     provider.selectedPhoneOrderRouteId!.isEmpty) {
                   provider.selectedPhoneOrderRouteId = routeNo;
+                  final match = provider.phoneOrderRoutesList.firstWhere(
+                    (r) => r['routeNumber']?.toString() == routeNo,
+                    orElse: () => {},
+                  );
+                  if (match.isNotEmpty) {
+                    provider.selectedPhoneOrderRegionId = match['regionId']?.toString() ?? '';
+                    provider.selectedPhoneOrderRegionName = match['regionName']?.toString() ?? '';
+                  }
                   provider.notifyListeners();
                 }
                 hideLoader(context);
@@ -753,9 +768,8 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                   //   }
                   // }
 
-                  final activeRegion = (region != null && region.isNotEmpty) ? region : provider.regionName;
                   await provider.fetchSalesExecitiveDataByRegion(
-                      '', context, activeRegion, regionName: activeRegion);
+                      '', context, region, regionName: region.isNotEmpty ? region : provider.regionName);
                   hideLoader(context);
                   selectStaffListPhoneOrderSalesExecutive(context, '');
                 } else {

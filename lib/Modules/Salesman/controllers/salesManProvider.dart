@@ -1077,6 +1077,115 @@ class SalesManProvider extends ChangeNotifier {
             .set(pendingTaskMap, SetOptions(merge: true));
         updateLocalTaskStatus(phoneOrderId, 'REJECTED', remarks: finalReason);
         notifyListeners();
+      } else if (fromWhere == "NEW_CONNECTION") {
+        ticketPendingTasks.removeWhere((e) => e.docId == phoneOrderId);
+
+        // Fetch existing customer document to preserve ORDER_NUMBER, ACTIVE_LOG_ID, and full details
+        final customerDoc =
+            await db.collection("CUSTOMERS").doc(phoneOrderId).get();
+        final Map<String, dynamic> existingCustomerData =
+            (customerDoc.data() as Map<String, dynamic>?) ?? {};
+        final String activeLogId = (existingCustomerData['ACTIVE_LOG_ID'] != null &&
+                existingCustomerData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+            ? existingCustomerData['ACTIVE_LOG_ID'].toString()
+            : phoneOrderId;
+        final String orderNumber =
+            (existingCustomerData['ORDER_NUMBER'] ?? '').toString();
+
+        final Map<String, dynamic> newConnectionMap = {
+          ...phoneOrderMap,
+          "STATUS": "REASSIGN",
+          "CUSTOMER_STATUS": "REASSIGN",
+          "CALL_TYPE_STATUS": "REASSIGN",
+          "ACKNOWLEDGMENT_STATUS": "REJECTED",
+          "CALLED_STATUS": "Pending",
+          "CALL_TYPE": "NEW_CONNECTION",
+          "ACTIVE_LOG_ID": activeLogId,
+          "DOC_ID": phoneOrderId,
+          "ID": phoneOrderId,
+          "CUSTOMER_ID": phoneOrderId,
+          "REJECTION_REMARK": finalReason,
+          "REASON": finalReason,
+          "CANCELLATION_REASON": finalReason,
+        };
+        if (orderNumber.isNotEmpty) {
+          newConnectionMap["ORDER_NUMBER"] = orderNumber;
+        }
+
+        final Map<String, dynamic> customerLogsMap = {
+          ...cancelMapForCustomerCare,
+          "STATUS": "REASSIGN",
+          "CUSTOMER_STATUS": "REASSIGN",
+          "CALL_TYPE_STATUS": "REASSIGN",
+          "ACKNOWLEDGMENT_STATUS": "REJECTED",
+          "CALLED_STATUS": "Pending",
+          "CALL_TYPE": "NEW_CONNECTION",
+          "ACTIVE_LOG_ID": activeLogId,
+          "DOC_ID": activeLogId,
+          "ID": activeLogId,
+          "CUSTOMER_ID": phoneOrderId,
+          "REJECTION_REMARK": finalReason,
+          "REASON": finalReason,
+          "CANCELLATION_REASON": finalReason,
+        };
+        if (orderNumber.isNotEmpty) {
+          customerLogsMap["ORDER_NUMBER"] = orderNumber;
+        }
+
+        String smId = (existingCustomerData['REQUESTED_TYPE_ID'] ??
+                existingCustomerData['SALES_MANAGER_ID'] ??
+                '')
+            .toString();
+        if (smId.isEmpty) {
+          if (existingCustomerData['ASSIGNED_TO'] == 'Sales Manager') {
+            final staffList = existingCustomerData['ASSIGNED_STAFF_ID'];
+            if (staffList is List && staffList.isNotEmpty) {
+              smId = staffList.first.toString();
+            }
+          }
+        }
+        if (smId.isNotEmpty) {
+          newConnectionMap["ASSIGNED_TO"] = "Sales Manager";
+          newConnectionMap["ASSIGNED_STAFF_ID"] = [smId];
+          newConnectionMap["SALES_MANAGER_ID"] = smId;
+          customerLogsMap["ASSIGNED_TO"] = "Sales Manager";
+          customerLogsMap["ASSIGNED_STAFF_ID"] = [smId];
+          customerLogsMap["SALES_MANAGER_ID"] = smId;
+        }
+
+        await db
+            .collection("CUSTOMERS")
+            .doc(phoneOrderId)
+            .set(newConnectionMap, SetOptions(merge: true));
+
+        // Update the active doc in CUSTOMER_LOGS to REASSIGN (Audit Log)
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(activeLogId)
+            .set(customerLogsMap, SetOptions(merge: true));
+
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(activeLogId)
+            .set(newConnectionMap, SetOptions(merge: true));
+
+        // Merge full existing customer data into CUSTOMER_CARE_PENDING_TASKS so Pending Tasks screen can display it with all products/customer info
+        final pendingTaskMap = {
+          ...existingCustomerData,
+          ...newConnectionMap,
+          "DOC_ID": phoneOrderId,
+          "ID": phoneOrderId,
+          "ACTIVE_LOG_ID": activeLogId,
+          "CALL_TYPE": "NEW_CONNECTION",
+          "CALLED_STATUS": "Pending",
+        };
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(phoneOrderId)
+            .set(pendingTaskMap, SetOptions(merge: true));
+
+        updateLocalTaskStatus(phoneOrderId, 'REJECTED', remarks: finalReason);
+        notifyListeners();
       } else {
         ticketPendingTasks.removeWhere((e) => e.docId == phoneOrderId);
         await db

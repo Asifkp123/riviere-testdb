@@ -1706,6 +1706,12 @@ class PendingTaskProviderNew extends ChangeNotifier {
     provider.initializeReturnProduct(
         activity.customerId, activity.id, activity);
 
+    final bool isReassign = activity.customerStatus.toUpperCase() == 'REASSIGN' ||
+        activity.calledStatus.toUpperCase() == 'REASSIGN' ||
+        activity.otherCallStatus.toUpperCase() == 'REASSIGN' ||
+        activity.returnStatus.toUpperCase() == 'REASSIGN' ||
+        activity.acknowledgmentStatus.toUpperCase() == 'REJECTED';
+
     // Show return product dialog
     showDialog(
       context: context,
@@ -1716,8 +1722,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
           docId: activity.id,
           routeNo: activity.customerRoute,
           region: activity.customerRegion,
+          isReassign: isReassign,
         );
-
       },
     );
   }
@@ -1742,6 +1748,10 @@ class PendingTaskProviderNew extends ChangeNotifier {
       hideLoader(context);
     }
 
+    final bool isReassign = activity.customerStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.calledStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.acknowledgmentStatus.trim().toUpperCase() == "REJECTED";
+
     // Navigate to CustomerFormScreen for new connection editing
     Navigator.push(
       context,
@@ -1750,6 +1760,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
           id: activity.id,
           from: "New Connection",
           isEditing: true,
+          isReassign: isReassign,
           existingMobileNumbers: provider.fetchedMobileNumbers,
           existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
           existingManualWhatsApp: provider.fetchedWhatsAppNumbers,

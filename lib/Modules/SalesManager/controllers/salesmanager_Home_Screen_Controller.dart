@@ -1685,6 +1685,21 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           }, SetOptions(merge: true));
         }
 
+        if (callType == "NEW_CONNECTION") {
+          final Map<String, dynamic> customerReassignUpdate = {
+            ...taskMap,
+            'ACTIVE_LOG_ID': newLogId,
+            'STATUS': 'PENDING',
+            'CALL_TYPE_STATUS': 'REQUESTED',
+            'ACKNOWLEDGMENT_STATUS': 'PENDING',
+          };
+          customerReassignUpdate.remove('REJECTION_REMARK');
+          await FirebaseFirestore.instance
+              .collection('CUSTOMERS')
+              .doc(taskId)
+              .set(customerReassignUpdate, SetOptions(merge: true));
+        }
+
         // Delete from CUSTOMER_CARE_PENDING_TASKS because it has been reassigned
         await FirebaseFirestore.instance
             .collection('CUSTOMER_CARE_PENDING_TASKS')
@@ -1705,6 +1720,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .doc(taskId)
             .set(taskMap, SetOptions(merge: true));
         await phoneRef.set(phoneMap, SetOptions(merge: true));
+        if (callType == "NEW_CONNECTION") {
+          await FirebaseFirestore.instance
+              .collection('CUSTOMERS')
+              .doc(taskId)
+              .set(taskMap, SetOptions(merge: true));
+        }
       }
 
       try {

@@ -40,6 +40,7 @@ class CustomerFormScreen extends StatefulWidget {
   final Set<int>? existingWhatsAppIndexes;
   final List<String>? existingManualWhatsApp;
   final bool isEditing;
+  final bool isReassign;
   CustomerFormScreen({
     Key? key,
     required this.id,
@@ -48,6 +49,7 @@ class CustomerFormScreen extends StatefulWidget {
     this.existingWhatsAppIndexes,
     this.existingManualWhatsApp,
     this.isEditing = false,
+    this.isReassign = false,
   }) : super(key: key);
 
   @override
@@ -2574,9 +2576,11 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                   ? const Center(
                                       child: CircularProgressIndicator())
                                   : PrimaryButton_Widget(
-                                      text: log.selectedCustomerType == "Watchman"
-                                          ? "Request and Submit"
-                                          : 'Submit',
+                                      text: widget.isReassign
+                                          ? 'Reassign'
+                                          : (log.selectedCustomerType == "Watchman"
+                                              ? "Request and Submit"
+                                              : 'Submit'),
                                       onPressed: () async {
                                         final mobPro = Provider.of<MobileNumberProvider>(
                                           context,
@@ -2609,9 +2613,10 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                                 context,
                                                 listen: false);
                                             await log.submitData(
-                                                    context,
-                                                    widget.id,
-                                                    widget.from);
+                                                context,
+                                                widget.id,
+                                                widget.from,
+                                                isReassign: widget.isReassign);
                                           }
                                         } else {
                                           validationResult['errors'].forEach((field, error) {
