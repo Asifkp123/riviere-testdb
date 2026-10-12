@@ -374,6 +374,16 @@ class _ConsumptionHistoryForSEState extends State<ConsumptionHistoryForSE> {
                   ),
                   DataColumn(
                     label: Text(
+                      'Date',
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                        color: black1111,
+                      ),
+                    ),
+                  ),
+                  DataColumn(
+                    label: Text(
                       'Product',
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w600,
@@ -425,7 +435,22 @@ class _ConsumptionHistoryForSEState extends State<ConsumptionHistoryForSE> {
                         ),
                       ),
 
-                      // 2. Product
+                      // 2. Date
+                      DataCell(
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            item.formattedDate,
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: black1111,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // 3. Product
                       DataCell(
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -449,7 +474,7 @@ class _ConsumptionHistoryForSEState extends State<ConsumptionHistoryForSE> {
                         ),
                       ),
 
-                      // 3. Quantity
+                      // 4. Quantity
                       DataCell(
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -473,7 +498,7 @@ class _ConsumptionHistoryForSEState extends State<ConsumptionHistoryForSE> {
                         ),
                       ),
 
-                      // 4. Total Amount
+                      // 5. Total Amount
                       DataCell(
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6),

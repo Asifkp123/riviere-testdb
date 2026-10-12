@@ -982,6 +982,7 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                             sizedBoxHT10,
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 SizedBox(
                                   width: width / 2.5,
@@ -998,6 +999,19 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                                               ? "${customerData.createdAt!.day.toString().padLeft(2, '0')}-${customerData.createdAt!.month.toString().padLeft(2, '0')}-${customerData.createdAt!.year}"
                                               : "N/A",
                                           fontSize: font14),
+                                      if (customerData.customerStatus.trim().toLowerCase() == "inactive") ...[
+                                        sizedBoxHT10,
+                                        Text_Widget(
+                                            text: "Inactive date",
+                                            color: grey9B9B,
+                                            fontSize: font12),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                            text: customerData.inActiveDate != null
+                                                ? "${customerData.inActiveDate!.day.toString().padLeft(2, '0')}-${customerData.inActiveDate!.month.toString().padLeft(2, '0')}-${customerData.inActiveDate!.year}"
+                                                : "N/A",
+                                            fontSize: font14),
+                                      ],
                                     ],
                                   ),
                                 ),
