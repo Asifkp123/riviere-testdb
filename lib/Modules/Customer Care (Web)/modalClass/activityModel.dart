@@ -69,6 +69,7 @@ class ActivityModel {
   List<SelectedProduct> productModel;
   bool urgentOrder;
   String phoneOrderDeliveryDate;
+  String phoneOrderId;
   String calledStatus;
   String calledBy;
   String calledDate;
@@ -149,6 +150,7 @@ class ActivityModel {
   String cancelledById;
   String rescheduledByName;
   String rescheduledById;
+  String rescheduledReason = "-";
   String orderNumber;
   String shiftedLocation;
   List<dynamic>? shiftingDelivery;
@@ -223,6 +225,7 @@ class ActivityModel {
       this.productModel,
       this.urgentOrder,
       this.phoneOrderDeliveryDate,
+      this.phoneOrderId,
       this.calledStatus,
       this.calledBy,
       this.calledDate,
@@ -1199,6 +1202,7 @@ class ActivityModel {
       selectedProductsForCC,
       isUrgentOrder,
       phoneOrderDeliveryDate,
+      map["PHONE_ORDER_ID"]?.toString() ?? "-",
       calledStatus,
       calledBy,
       calledDate,
@@ -1321,6 +1325,25 @@ class ActivityModel {
     activity.ticketId = (map["TICKET_ID"] ?? "").toString().trim();
     activity.phoneOrderId = (map["PHONE_ORDER_ID"] ?? map["ORDER_ID"] ?? docId ?? "").toString().trim();
     activity.serviceRequestId = (map["SERVICE_REQUEST_ID"] ?? "").toString().trim();
+    activity.rescheduledReason = (map["RESCHEDULED_REMARK"] ??
+        map["RESCHEDULED_MESSAGE"] ??
+        map["RESCHEDULE_REASON"] ??
+        map["RESCHEDULED_REASON"] ??
+        map["RESCHEDULE_REMARK"] ??
+        map["RESCHEDULED_REMARKS"] ??
+        ((finalStatus.toUpperCase() == "RESCHEDULED" ||
+                pDeliveryStatus.toUpperCase() == "RESCHEDULED" ||
+                calledStatus.toUpperCase() == "RESCHEDULED" ||
+                reScheduledDate != "-")
+            ? (map["REMARKS"] ?? map["REMARK"] ?? map["remark"])
+            : null))
+        ?.toString()
+        .trim() ??
+        "-";
+    if (activity.rescheduledReason.isEmpty || activity.rescheduledReason == "null") {
+      activity.rescheduledReason = "-";
+    }
+
     return activity;
   }
 

@@ -3,21 +3,22 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
-// 1. SERVICE REQUEST STATUS FILTER BAR
+// 1. EXISTING CUSTOMER STATUS FILTER BAR
 // =============================================================================
-class ServiceRequestStatusFilterBar extends StatelessWidget {
+class ExistingCustomerStatusFilterBar extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const ServiceRequestStatusFilterBar({
+  const ExistingCustomerStatusFilterBar({
     required this.adminCtrl,
     required this.width,
     super.key,
@@ -26,9 +27,9 @@ class ServiceRequestStatusFilterBar extends StatelessWidget {
   static const _statuses = [
     "All",
     "Pending",
-    "Completed",
+    "Active",
     "Cancelled",
-    "Rescheduled",
+    "Rescheduled"
   ];
 
   @override
@@ -43,11 +44,12 @@ class ServiceRequestStatusFilterBar extends StatelessWidget {
             shrinkWrap: true,
             itemBuilder: (_, i) {
               final status = _statuses[i];
-              final selected = provider.selectedServiceRequestStatusIndex == i;
+              final selected = provider.selectedExistingCustomerStatusIndex == i;
               return GestureDetector(
                 onTap: () async {
-                  provider.setSelectedServiceRequestStatusIndex(i, status);
-                  provider.fetchInitialServiceRequest(
+                  provider.setSelectedExistingCustomerStatusIndex(i, status);
+                  provider.setExistingCustomerStatus(i == 0 ? '' : status.toUpperCase());
+                  provider.fetchInitialExistingCustomers(
                     toDate: provider.toDate,
                     fromDate: provider.fromDate,
                     regionQuery: provider.selectedRegionForDSR,
@@ -56,22 +58,17 @@ class ServiceRequestStatusFilterBar extends StatelessWidget {
                             provider.selectedRouteNoForReport != 'All'
                         ? provider.selectedRouteNoForReport
                         : provider.routeNumberController.text,
-                    locationQuery: provider.selectedLocationForPhoneOrder,
+                    locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
-                    queryText: provider.searchServiceRequestController.text,
-                    statusQuery: i == 0
-                        ? (provider.selectedServiceRequestTaskStatus == "ALL"
-                            ? null
-                            : provider.selectedServiceRequestTaskStatus)
-                        : status,
+                    queryText: provider.searchExistingCustomerController.text,
+                    statusQuery: i == 0 ? 'ALL' : status.toUpperCase(),
                   );
                 },
                 child: Padding(
                   padding: const EdgeInsets.only(right: 16),
                   child: Container(
                     height: 28,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
                       color: selected ? blue3F9D : greyF3F3,
@@ -97,13 +94,13 @@ class ServiceRequestStatusFilterBar extends StatelessWidget {
 }
 
 // =============================================================================
-// 2. SERVICE REQUEST STATUS DROPDOWN FILTER
+// 2. EXISTING CUSTOMER STATUS DROPDOWN FILTER
 // =============================================================================
-class ServiceRequestStatusDropdownFilter extends StatelessWidget {
+class ExistingCustomerStatusDropdownFilter extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const ServiceRequestStatusDropdownFilter({
+  const ExistingCustomerStatusDropdownFilter({
     required this.adminCtrl,
     required this.width,
     super.key,
@@ -113,91 +110,82 @@ class ServiceRequestStatusDropdownFilter extends StatelessWidget {
     'ALL',
     'PENDING',
     'COMPLETED',
+    'ACTIVE',
     'CANCELLED',
-    'RESCHEDULED',
+    'RESCHEDULED'
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: _statusOptions.contains(adminCtrl.selectedServiceRequestTaskStatus)
-              ? adminCtrl.selectedServiceRequestTaskStatus
-              : 'ALL',
-          icon: const Icon(Icons.keyboard_arrow_down,
-              color: Color(0xFF6B7280), size: 20),
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            color: const Color(0xFF374151),
-            fontWeight: FontWeight.w400,
+    return Consumer<AdminProvider>(
+      builder: (_, provider, __) {
+        return Container(
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: grey9B9B),
+            color: whiteFFFF,
           ),
-          dropdownColor: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          items: _statusOptions.map((String status) {
-            String label;
-            switch (status) {
-              case 'PENDING':
-                label = 'Pending';
-                break;
-              case 'COMPLETED':
-                label = 'Completed';
-                break;
-              case 'CANCELLED':
-                label = 'Cancelled';
-                break;
-              case 'RESCHEDULED':
-                label = 'Rescheduled';
-                break;
-              default:
-                label = 'Status: All';
-            }
-            return DropdownMenuItem<String>(
-              value: status,
-              child: Text(label),
-            );
-          }).toList(),
-          onChanged: (String? newStatus) {
-            if (newStatus != null) {
-              final idx = _statusOptions.indexOf(newStatus);
-              adminCtrl.setSelectedServiceRequestStatusIndex(
-                  idx != -1 ? idx : 0, newStatus);
-              adminCtrl.fetchInitialServiceRequest(
-                toDate: adminCtrl.toDate,
-                fromDate: adminCtrl.fromDate,
-                regionQuery: adminCtrl.selectedRegionForDSR,
-                routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                        adminCtrl.selectedRouteNoForReport != 'Route' &&
-                        adminCtrl.selectedRouteNoForReport != 'All'
-                    ? adminCtrl.selectedRouteNoForReport
-                    : adminCtrl.routeNumberController.text,
-                locationQuery: adminCtrl.selectedLocationForPhoneOrder,
-                staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                queryText: adminCtrl.searchServiceRequestController.text,
-                statusQuery: newStatus == 'ALL' ? null : newStatus,
+          child: DropdownButton<String>(
+            value: provider.selectedExistingCustomerStatus.isEmpty
+                ? 'ALL'
+                : provider.selectedExistingCustomerStatus,
+            underline: const SizedBox(),
+            hint: const Text('Select Status'),
+            items: _statusOptions.map((status) {
+              return DropdownMenuItem(
+                value: status,
+                child: Text(status),
               );
-            }
-          },
-        ),
-      ),
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                provider.setExistingCustomerStatus(value == 'ALL' ? '' : value);
+                if (value == 'PENDING') {
+                  provider.setSelectedExistingCustomerStatusIndex(1, 'Pending');
+                } else if (value == 'COMPLETED' || value == 'ACTIVE') {
+                  provider.setSelectedExistingCustomerStatusIndex(2, 'Active');
+                } else if (value == 'CANCELLED') {
+                  provider.setSelectedExistingCustomerStatusIndex(3, 'Cancelled');
+                } else if (value == 'RESCHEDULED') {
+                  provider.setSelectedExistingCustomerStatusIndex(4, 'Rescheduled');
+                } else if (value == 'ALL') {
+                  provider.setSelectedExistingCustomerStatusIndex(0, 'All');
+                } else {
+                  provider.setSelectedExistingCustomerStatusIndex(-1, value);
+                }
+
+                provider.fetchInitialExistingCustomers(
+                  toDate: provider.toDate,
+                  fromDate: provider.fromDate,
+                  regionQuery: provider.selectedRegionForDSR,
+                  routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
+                          provider.selectedRouteNoForReport != 'Route' &&
+                          provider.selectedRouteNoForReport != 'All'
+                      ? provider.selectedRouteNoForReport
+                      : provider.routeNumberController.text,
+                  locationQuery: null,
+                  staffQuery: provider.selectedStaffForPhoneOrder,
+                  queryText: provider.searchExistingCustomerController.text,
+                  statusQuery: value == 'ALL' ? null : value,
+                );
+              }
+            },
+          ),
+        );
+      },
     );
   }
 }
 
 // =============================================================================
-// 3. SERVICE REQUEST FILTER BUTTON (Uses AdminFilterWidget)
+// 3. EXISTING CUSTOMER FILTER BUTTON
 // =============================================================================
-class ServiceRequestFilterButton extends StatelessWidget {
+class ExistingCustomerFilterButton extends StatelessWidget {
   final AdminProvider adminCtrl;
 
-  const ServiceRequestFilterButton({required this.adminCtrl, super.key});
+  const ExistingCustomerFilterButton({required this.adminCtrl, super.key});
 
   Future<void> _openFilterDialog(BuildContext context) async {
     final prov = adminCtrl;
@@ -209,9 +197,6 @@ class ServiceRequestFilterButton extends StatelessWidget {
     }
     if (prov.routeDetailsList.isEmpty) {
       prov.getRouteDetails();
-    }
-    if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      prov.getLocations();
     }
     if (prov.phoneOrderStaffList.isEmpty) {
       prov.fetchStaffForPhoneOrderFilter(regionId: null);
@@ -230,28 +215,34 @@ class ServiceRequestFilterButton extends StatelessWidget {
       }
     }
 
+    final now = DateTime.now();
+    final defaultStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+    final defaultEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
     final initialFilter = AdminFilterModel(
-      dateRange: (prov.fromDate != null && prov.toDate != null)
-          ? DateTimeRange(start: prov.fromDate!, end: prov.toDate!)
-          : null,
-      region: (prov.selectedRegionForDSR.isNotEmpty &&
-              prov.selectedRegionForDSR != 'All')
-          ? prov.selectedRegionForDSR
-          : null,
+      dateRange: (prov.fromDate != null || prov.toDate != null)
+          ? DateTimeRange(
+              start: prov.fromDate ?? defaultStart,
+              end: prov.toDate ?? defaultEnd,
+            )
+          : DateTimeRange(start: defaultStart, end: defaultEnd),
+      region: (prov.selectedRegionNameForDSR.isNotEmpty &&
+              prov.selectedRegionNameForDSR != 'All')
+          ? prov.selectedRegionNameForDSR
+          : ((prov.selectedRegionForDSR.isNotEmpty &&
+                  prov.selectedRegionForDSR != 'All')
+              ? prov.selectedRegionForDSR
+              : null),
       route: (prov.selectedRouteNoForReport.isNotEmpty &&
               prov.selectedRouteNoForReport != 'Route' &&
               prov.selectedRouteNoForReport != 'All')
           ? prov.selectedRouteNoForReport
           : null,
-      location: (prov.selectedLocationForPhoneOrder.isNotEmpty &&
-              prov.selectedLocationForPhoneOrder != 'All')
-          ? prov.selectedLocationForPhoneOrder
-          : null,
       staff: currentStaffName,
-      status: (prov.selectedServiceRequestTaskStatus.isNotEmpty &&
-              prov.selectedServiceRequestTaskStatus != 'All' &&
-              prov.selectedServiceRequestTaskStatus != 'ALL')
-          ? prov.selectedServiceRequestTaskStatus
+      status: (prov.selectedExistingCustomerStatus.isNotEmpty &&
+              prov.selectedExistingCustomerStatus != 'All' &&
+              prov.selectedExistingCustomerStatus != 'ALL')
+          ? prov.selectedExistingCustomerStatus
           : null,
     );
 
@@ -275,16 +266,16 @@ class ServiceRequestFilterButton extends StatelessWidget {
               initialFilter: initialFilter,
               showDate: true,
               showRegion: true,
-              showLocation: true,
+              showLocation: false,
               showRoute: true,
-              showStaff: true,
+              showStaff: false,
               showStaffType: false,
               showBuildingDetails: false,
               showCustomerType: false,
               showStatus: true,
               showProduct: false,
               showResetButton: true,
-              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
+              statusList: const ['PENDING', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -342,16 +333,17 @@ class ServiceRequestFilterButton extends StatelessWidget {
                 }
               },
               onReset: () {
+                final rNow = DateTime.now();
                 currentProv.setSelectedRegionForDSR('All');
                 currentProv.setSelectedRegionNameForDSR('All');
                 currentProv.setSelectedStaffForPhoneOrder(null);
                 currentProv.setSelectedLocationForPhoneOrder('');
                 currentProv.setSelectedRouteForCustomerReport('');
                 currentProv.routeNumberController.clear();
-                currentProv.setServiceRequestTaskStatus('');
-                currentProv.setSelectedServiceRequestStatusIndex(0, 'All');
-                currentProv.fromDate = null;
-                currentProv.toDate = null;
+                currentProv.setExistingCustomerStatus('');
+                currentProv.setSelectedExistingCustomerStatusIndex(0, 'All');
+                currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+                currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
               },
             );
           },
@@ -361,13 +353,8 @@ class ServiceRequestFilterButton extends StatelessWidget {
 
     if (result == null) return;
 
-    if (result.dateRange != null) {
-      prov.fromDate = result.dateRange!.start;
-      prov.toDate = result.dateRange!.end;
-    } else {
-      prov.fromDate = null;
-      prov.toDate = null;
-    }
+    prov.fromDate = result.dateRange?.start ?? defaultStart;
+    prov.toDate = result.dateRange?.end ?? defaultEnd;
 
     if (result.region != null &&
         result.region!.isNotEmpty &&
@@ -396,12 +383,12 @@ class ServiceRequestFilterButton extends StatelessWidget {
         }
       }
 
-      if (regionId != null && result.region != null && result.region != 'All') {
+      if (regionId != null) {
         prov.setSelectedRegionForDSR(regionId);
         prov.setSelectedRegionNameForDSR(result.region!);
       } else {
-        prov.setSelectedRegionForDSR('All');
-        prov.setSelectedRegionNameForDSR('All');
+        prov.setSelectedRegionForDSR(result.region!);
+        prov.setSelectedRegionNameForDSR(result.region!);
       }
     } else {
       prov.setSelectedRegionForDSR('All');
@@ -419,7 +406,7 @@ class ServiceRequestFilterButton extends StatelessWidget {
       prov.routeNumberController.clear();
     }
 
-    prov.setSelectedLocationForPhoneOrder(result.location ?? '');
+    prov.setSelectedLocationForPhoneOrder('');
 
     if (result.staff != null &&
         result.staff!.isNotEmpty &&
@@ -437,16 +424,30 @@ class ServiceRequestFilterButton extends StatelessWidget {
       prov.setSelectedStaffForPhoneOrder(null);
     }
 
-    if (result.status != null &&
-        result.status!.isNotEmpty &&
-        result.status != 'All' &&
-        result.status != 'ALL') {
-      prov.setServiceRequestTaskStatus(result.status!);
+    final chosenStatus = (result.status != null &&
+            result.status!.isNotEmpty &&
+            result.status != 'All' &&
+            result.status != 'ALL' &&
+            result.status != 'Select Status')
+        ? result.status!.toUpperCase()
+        : 'ALL';
+
+    prov.setExistingCustomerStatus(chosenStatus == 'ALL' ? '' : chosenStatus);
+    if (chosenStatus == 'PENDING') {
+      prov.setSelectedExistingCustomerStatusIndex(1, 'Pending');
+    } else if (chosenStatus == 'ACTIVE' || chosenStatus == 'COMPLETED') {
+      prov.setSelectedExistingCustomerStatusIndex(2, 'Active');
+    } else if (chosenStatus == 'CANCELLED') {
+      prov.setSelectedExistingCustomerStatusIndex(3, 'Cancelled');
+    } else if (chosenStatus == 'RESCHEDULED') {
+      prov.setSelectedExistingCustomerStatusIndex(4, 'Rescheduled');
+    } else if (chosenStatus == 'ALL') {
+      prov.setSelectedExistingCustomerStatusIndex(0, 'All');
     } else {
-      prov.setServiceRequestTaskStatus('');
+      prov.setSelectedExistingCustomerStatusIndex(-1, chosenStatus);
     }
 
-    prov.fetchInitialServiceRequest(
+    prov.fetchInitialExistingCustomers(
       toDate: prov.toDate,
       fromDate: prov.fromDate,
       regionQuery: prov.selectedRegionForDSR,
@@ -455,72 +456,153 @@ class ServiceRequestFilterButton extends StatelessWidget {
               prov.selectedRouteNoForReport != 'All'
           ? prov.selectedRouteNoForReport
           : prov.routeNumberController.text,
-      locationQuery: prov.selectedLocationForPhoneOrder,
+      locationQuery: null,
       staffQuery: prov.selectedStaffForPhoneOrder,
-      queryText: prov.searchServiceRequestController.text,
-      statusQuery: prov.selectedServiceRequestStatusIndex == 0
-          ? (prov.selectedServiceRequestTaskStatus == "ALL" ? null : prov.selectedServiceRequestTaskStatus)
-          : prov.selectedServiceRequestTaskStatus,
+      queryText: prov.searchExistingCustomerController.text,
+      statusQuery: chosenStatus == 'ALL' ? null : chosenStatus,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ReportFilterButton(onTap: () => _openFilterDialog(context));
+    final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
+            adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
+        adminCtrl.routeNumberController.text.isNotEmpty ||
+        adminCtrl.fromDate != null ||
+        adminCtrl.toDate != null ||
+        adminCtrl.selectedStaffForPhoneOrder != null ||
+        (adminCtrl.selectedExistingCustomerStatus.isNotEmpty &&
+            adminCtrl.selectedExistingCustomerStatus != 'All' &&
+            adminCtrl.selectedExistingCustomerStatus != 'ALL');
+
+    return ReportFilterButton(
+      onTap: () => _openFilterDialog(context),
+      hasActiveFilters: hasActiveFilters,
+    );
   }
 }
 
 // =============================================================================
-// 4. SERVICE REQUEST CARD LIST VIEW
+// APPLIED FILTERS CHIPS FOR EXISTING CUSTOMER
 // =============================================================================
-class ServiceRequestCardListView extends StatelessWidget {
-  final List<ActivityModel> serviceRequests;
-  final Function(ActivityModel) onViewDetails;
+class ExistingCustomerAppliedFiltersWidget extends StatelessWidget {
+  final AdminProvider adminCtrl;
 
-  const ServiceRequestCardListView({
-    required this.serviceRequests,
-    required this.onViewDetails,
-    super.key,
-  });
+  const ExistingCustomerAppliedFiltersWidget({required this.adminCtrl, super.key});
 
   @override
   Widget build(BuildContext context) {
-    if (serviceRequests.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(40),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFEBEBEB)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    final List<String> activeFilters = [];
+
+    if (adminCtrl.selectedRegionNameForDSR != "All" && adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
+      activeFilters.add('Region: ${adminCtrl.selectedRegionNameForDSR}');
+    }
+
+    if (adminCtrl.routeNumberController.text.isNotEmpty) {
+      activeFilters.add('Route: ${adminCtrl.routeNumberController.text}');
+    } else if (adminCtrl.selectedRouteNoForReport != 'Route' && adminCtrl.selectedRouteNoForReport.isNotEmpty) {
+      activeFilters.add('Route: ${adminCtrl.selectedRouteNoForReport}');
+    }
+
+    if (adminCtrl.selectedExistingCustomerStatus.isNotEmpty &&
+        adminCtrl.selectedExistingCustomerStatus != 'All' &&
+        adminCtrl.selectedExistingCustomerStatus != 'ALL') {
+      activeFilters.add('Status: ${adminCtrl.selectedExistingCustomerStatus}');
+    }
+
+    if (adminCtrl.fromDate != null && adminCtrl.toDate != null) {
+      final start = adminCtrl.fromDate!;
+      final end = adminCtrl.toDate!;
+      final startDay = start.day.toString().padLeft(2, '0');
+      final startMonth = start.month.toString().padLeft(2, '0');
+      final startYear = start.year.toString();
+      final endDay = end.day.toString().padLeft(2, '0');
+      final endMonth = end.month.toString().padLeft(2, '0');
+      final endYear = end.year.toString();
+      activeFilters.add('Date: $startDay/$startMonth/$startYear - $endDay/$endMonth/$endYear');
+    }
+
+    if (activeFilters.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
           children: [
-            const Icon(Icons.build_outlined, size: 48, color: grey9B9B),
-            const SizedBox(height: 12),
-            Text(
-              'No Service Requests found',
-              style: GoogleFonts.poppins(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: grey5454,
-              ),
-            ),
+            ...activeFilters.map((filter) {
+              return Container(
+                margin: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: blue3F9D.withOpacity(0.4)),
+                ),
+                child: Text(
+                  filter,
+                  style: GoogleFonts.poppins(
+                    fontSize: 10.5,
+                    fontWeight: wt500,
+                    color: blue3F9D,
+                  ),
+                ),
+              );
+            }),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// =============================================================================
+// 4. EXISTING CUSTOMER CARD LIST VIEW
+// =============================================================================
+class ExistingCustomerCardListView extends StatelessWidget {
+  final List<ActivityModel> customers;
+  final ValueChanged<ActivityModel>? onSelectCustomer;
+  final ValueChanged<ActivityModel>? onViewDetails;
+
+  const ExistingCustomerCardListView({
+    required this.customers,
+    this.onSelectCustomer,
+    this.onViewDetails,
+    super.key,
+  });
+
+
+  @override
+  Widget build(BuildContext context) {
+    if (customers.isEmpty) {
+      return Center(
+        child: Text(
+          'No data found for the selected filters.',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            color: grey5454,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       );
     }
 
     return ListView.separated(
+      itemCount: customers.length,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: serviceRequests.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
-        final task = serviceRequests[index];
+        final task = customers[index];
         return InkWell(
-          onTap: () => onViewDetails(task),
+          onTap: () {
+            if (onViewDetails != null) {
+              onViewDetails!(task);
+            } else if (onSelectCustomer != null) {
+              onSelectCustomer!(task);
+            }
+          },
           borderRadius: BorderRadius.circular(8),
           child: Container(
             decoration: BoxDecoration(
@@ -528,8 +610,9 @@ class ServiceRequestCardListView extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: const Color(0xFFEBEBEB)),
             ),
+
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            child: ServiceRequestCardItem(task: task),
+            child: ExistingCustomerCardItem(task: task),
           ),
         );
       },
@@ -537,13 +620,13 @@ class ServiceRequestCardListView extends StatelessWidget {
   }
 }
 
-// =============================================================================
-// 4. SERVICE REQUEST CARD ITEM WIDGET
-// =============================================================================
-class ServiceRequestCardItem extends StatelessWidget {
+// ─────────────────────────────────────────────────────────────────────────────
+// EXISTING CUSTOMER CARD ITEM WIDGET
+// ─────────────────────────────────────────────────────────────────────────────
+class ExistingCustomerCardItem extends StatelessWidget {
   final ActivityModel task;
 
-  const ServiceRequestCardItem({required this.task, super.key});
+  const ExistingCustomerCardItem({required this.task, super.key});
 
   String _getCardBookingDateTime(ActivityModel t) {
     try {
@@ -564,19 +647,14 @@ class ServiceRequestCardItem extends StatelessWidget {
 
       if (dateTime != null) {
         final uaeDateTime = dateTime.toUtc().add(const Duration(hours: 4));
-        return DateFormat('dd MMMM yyyy  hh:mm a').format(uaeDateTime);
+        return DateFormat('dd-MM-yyyy  hh:mm a').format(uaeDateTime);
       }
 
       if (t.date.isNotEmpty && t.date != '-') {
         return '${t.date} ${t.time.isNotEmpty && t.time != '-' ? t.time : ''}'.trim();
       }
       if (t.createdAt.isNotEmpty && t.createdAt != '-') {
-        try {
-          DateTime parsed = DateTime.parse(t.createdAt);
-          return DateFormat('dd MMMM yyyy  hh:mm a').format(parsed);
-        } catch (_) {
-          return t.createdAt;
-        }
+        return t.createdAt;
       }
       return '-';
     } catch (_) {
@@ -605,24 +683,77 @@ class ServiceRequestCardItem extends StatelessWidget {
   Widget _buildAcknowledgmentBadge(String status) {
     Color color;
     String label;
-    IconData icon;
 
     switch (status.trim().toUpperCase()) {
       case 'ACCEPTED':
         color = const Color(0xFF4CAF50);
         label = 'Accepted';
-        icon = Icons.check_circle_outline;
         break;
       case 'REJECTED':
       case 'CANCELLED':
         color = const Color(0xFFC62828);
         label = status.trim().toUpperCase() == 'REJECTED' ? 'Rejected' : 'Cancelled';
-        icon = Icons.cancel_outlined;
         break;
       case 'PENDING':
       default:
         color = const Color(0xFFFFB74D);
         label = 'Pending';
+        break;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.hourglass_empty, size: 12, color: Colors.white),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProcessStatusBadge(ActivityModel t) {
+    final status = t.calledStatus.isNotEmpty && t.calledStatus != '-'
+        ? t.calledStatus
+        : (t.customerStatus.isNotEmpty && t.customerStatus != '-'
+            ? t.customerStatus
+            : 'Pending');
+
+    Color color;
+    IconData icon;
+
+    switch (status.trim().toUpperCase()) {
+      case 'ACTIVE':
+      case 'COMPLETED':
+      case 'RESOLVED':
+        color = const Color(0xFF4CAF50);
+        icon = Icons.check_circle_outline;
+        break;
+      case 'CANCELLED':
+      case 'CANCELED':
+        color = const Color(0xFFE53935);
+        icon = Icons.cancel_outlined;
+        break;
+      case 'RESCHEDULED':
+        color = const Color(0xFF2563EB);
+        icon = Icons.schedule_outlined;
+        break;
+      case 'PENDING':
+      default:
+        color = const Color(0xFFFFB74D);
         icon = Icons.hourglass_empty;
         break;
     }
@@ -639,68 +770,7 @@ class ServiceRequestCardItem extends StatelessWidget {
           Icon(icon, size: 12, color: Colors.white),
           const SizedBox(width: 4),
           Text(
-            label,
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildServiceRequestStatusBadge(ActivityModel t) {
-    final status = t.correspondedStatus.isNotEmpty && t.correspondedStatus != '-'
-        ? t.correspondedStatus
-        : (t.calledStatus.isNotEmpty && t.calledStatus != '-'
-            ? t.calledStatus
-            : (t.customerStatus.isNotEmpty && t.customerStatus != '-'
-                ? t.customerStatus
-                : 'PENDING'));
-
-    Color color;
-    IconData icon;
-
-    switch (status.trim().toUpperCase()) {
-      case 'COMPLETED':
-      case 'VERIFIED':
-      case 'ACTIVE':
-      case 'RESOLVED':
-      case 'DELIVERED':
-        color = const Color(0xFF4CAF50);
-        icon = Icons.check_circle_outline;
-        break;
-      case 'CANCELLED':
-      case 'CANCELED':
-        color = const Color(0xFFE53935);
-        icon = Icons.cancel_outlined;
-        break;
-      case 'RESCHEDULED':
-        color = const Color(0xFF2563EB);
-        icon = Icons.schedule_outlined;
-        break;
-      case 'PENDING':
-      default:
-        color = const Color(0xFFFFB74D);
-        icon = Icons.error_outline;
-        break;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: Colors.white),
-          const SizedBox(width: 4),
-          Text(
-            status.toUpperCase(),
+            status.isEmpty ? 'Pending' : status,
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 11,
@@ -714,232 +784,207 @@ class ServiceRequestCardItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final customerDisplayCode = task.displayCustomerCodeOrId;
-
-    final routeDisplay = task.customerRoute.isNotEmpty && task.customerRoute != '-'
-        ? task.customerRoute
-        : (task.assignedRoute.isNotEmpty && task.assignedRoute != '-'
-            ? task.assignedRoute
-            : (task.addedByRoute.isNotEmpty ? task.addedByRoute : '-'));
-
-    final locationDisplay = task.location.isNotEmpty && task.location != '-'
-        ? task.location
-        : (task.customerRegion.isNotEmpty && task.customerRegion != '-'
-            ? task.customerRegion
+    final customerId = task.customerCode.isNotEmpty && task.customerCode != '-'
+        ? task.customerCode
+        : (task.customerId.isNotEmpty && task.customerId != '-'
+            ? task.customerId
             : '-');
 
-    final buildingDisplay = task.customerBuildingName.isNotEmpty && task.customerBuildingName != '-'
-        ? task.customerBuildingName
-        : (task.buildingLocation.isNotEmpty && task.buildingLocation != '-'
-            ? task.buildingLocation
-            : (task.addedByBuildingName.isNotEmpty ? task.addedByBuildingName : ''));
-
-    final floorStr = task.customerFloorNo.isNotEmpty && task.customerFloorNo != '-'
-        ? task.customerFloorNo
-        : '-';
-
-    final roomStr = task.customerRoomNo.isNotEmpty && task.customerRoomNo != '-'
-        ? task.customerRoomNo
-        : '-';
-
-    final orderNumberDisplay = task.orderNumber.isNotEmpty && task.orderNumber != '-'
-        ? task.orderNumber
-        : customerDisplayCode;
-
-    final bookingDateStr = _getCardBookingDateTime(task);
-
-    final titleText = task.remarks.isNotEmpty && task.remarks != '-'
-        ? task.remarks
-        : (task.mainIssue.isNotEmpty && task.mainIssue != '-'
-            ? task.mainIssue
-            : (task.complaintBrief.isNotEmpty && task.complaintBrief != '-'
-                ? task.complaintBrief
-                : (task.customerMessage.isNotEmpty && task.customerMessage != '-'
-                    ? task.customerMessage
-                    : 'Service Request')));
-
-    final customerNameDisplay = task.customerName.isNotEmpty && task.customerName != '-'
+    final customerName = task.customerName.isNotEmpty && task.customerName != '-'
         ? task.customerName
-        : (task.addedByCustomerName.isNotEmpty && task.addedByCustomerName != '-'
+        : (task.addedByCustomerName.isNotEmpty
             ? task.addedByCustomerName
             : 'No Name');
 
+    final route = task.customerRoute.isNotEmpty && task.customerRoute != '-'
+        ? task.customerRoute
+        : (task.addedByRoute.isNotEmpty ? task.addedByRoute : '-');
+
+    final location = task.location.isNotEmpty && task.location != '-'
+        ? task.location
+        : '-';
+
+    final buildingName = task.customerBuildingName.isNotEmpty &&
+            task.customerBuildingName != '-'
+        ? task.customerBuildingName
+        : (task.addedByBuildingName.isNotEmpty
+            ? task.addedByBuildingName
+            : '-');
+
+    final floor = task.customerFloorNo.isNotEmpty && task.customerFloorNo != '-'
+        ? task.customerFloorNo
+        : '*';
+
+    final room = task.customerRoomNo.isNotEmpty && task.customerRoomNo != '-'
+        ? task.customerRoomNo
+        : '*';
+
+    final agentName = task.agentName.isNotEmpty && task.agentName != '-'
+        ? task.agentName
+        : '-';
+
+    final bookingDate = _getCardBookingDateTime(task);
+
+    final effectiveDate = task.deliveryDate.isNotEmpty && task.deliveryDate != '-'
+        ? task.deliveryDate
+        : bookingDate;
+
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Leading Icon Container
+        // Left Icon
         Container(
-          width: 42,
-          height: 42,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
-            color: const Color(0xFFF3F4F6),
+            color: const Color(0xFFE8F1FA),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Center(
-            child: Icon(
-              Icons.more_horiz,
-              size: 24,
-              color: Color(0xFF4B5563),
+          padding: const EdgeInsets.all(9),
+          child: Image.asset(
+            'assets/web/icons/personBlkColor.jpg',
+            width: 24,
+            height: 24,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const Icon(
+              Icons.person,
+              size: 22,
+              color: Color(0xFF2C3F9D),
             ),
           ),
         ),
         const SizedBox(width: 14),
 
-        // Main Center Content
+        // Center Content
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Title / Issue / Remarks
+              // Line 1: Message
               Text(
-                titleText,
+                task.customerMessage.isNotEmpty && task.customerMessage != '-'
+                    ? task.customerMessage
+                    : 'No message',
                 style: GoogleFonts.poppins(
                   color: black1111,
+                  fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  fontSize: 14,
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 6),
 
-              // Sub-info Row (#SL, red icon, phone icon, Customer Name)
+              // Line 2: #SL, Call type icon, Phone icon, Customer Name
               Row(
                 children: [
                   Text(
                     '#${task.sl}',
                     style: GoogleFonts.poppins(
                       color: grey5454,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 13,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  const Icon(
-                    Icons.more_horiz,
-                    size: 16,
-                    color: Color(0xFFE53935),
+                  const SizedBox(width: 8),
+                  Image.asset(
+                    'assets/web/icons/personBlkColor.jpg',
+                    width: 14,
+                    height: 14,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.person,
+                      size: 14,
+                      color: Color(0xFFE53935),
+                    ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 6),
                   const Icon(
                     Icons.phone_outlined,
-                    size: 15,
+                    size: 14,
                     color: grey5454,
                   ),
-                  const SizedBox(width: 12),
-                  const Icon(Icons.person, size: 15, color: grey5454),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      customerNameDisplay,
+                      customerName,
                       style: GoogleFonts.poppins(
-                        color: grey5454,
-                        fontWeight: FontWeight.w400,
-                        fontSize: 13,
+                        color: black1111,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
 
-              // Meta Badges (Order No, Route, Location, Building, Floor, Room)
-              Wrap(
-                spacing: 16,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (orderNumberDisplay != '-')
+              // Line 3: Meta items (Customer ID/Code, Route, Location, Building, Floor, Room, Agent)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _buildCardMetaItem(Icons.badge_outlined, customerId),
+                    const SizedBox(width: 12),
+                    _buildCardMetaItem(Icons.alt_route, route),
+                    const SizedBox(width: 12),
+                    _buildCardMetaItem(Icons.location_on_outlined, location),
+                    const SizedBox(width: 12),
+                    _buildCardMetaItem(Icons.business_outlined, buildingName),
+                    const SizedBox(width: 12),
+                    _buildCardMetaItem(Icons.layers_outlined, floor),
+                    const SizedBox(width: 12),
+                    _buildCardMetaItem(Icons.door_front_door_outlined, room),
+                    const SizedBox(width: 12),
                     _buildCardMetaItem(
-                        Icons.receipt_long_outlined, orderNumberDisplay),
-                  if (routeDisplay != '-')
-                    _buildCardMetaItem(Icons.alt_route, routeDisplay),
-                  if (locationDisplay != '-')
-                    _buildCardMetaItem(
-                        Icons.location_on_outlined, locationDisplay),
-                  if (buildingDisplay.isNotEmpty && buildingDisplay != '-')
-                    _buildCardMetaItem(Icons.apartment, buildingDisplay),
-                  if (floorStr != '-')
-                    _buildCardMetaItem(Icons.diamond_outlined, floorStr),
-                  if (roomStr != '-')
-                    _buildCardMetaItem(Icons.door_front_door_outlined, roomStr),
-                ],
+                      Icons.person_outline,
+                      agentName,
+                      iconColor: const Color(0xFFE53935),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
         const SizedBox(width: 16),
 
-        // Right Column: Date, Effective Date, Accepted Date, Status Badges
+        // Right side: Dates & Badges
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.calendar_today_outlined,
-                    size: 14, color: grey5454),
+                const Icon(Icons.calendar_today_outlined, size: 13, color: grey5454),
                 const SizedBox(width: 4),
                 Text(
-                  'Date: $bookingDateStr',
+                  'Date: $bookingDate',
                   style: GoogleFonts.poppins(
                     color: grey5454,
+                    fontSize: 11,
                     fontWeight: FontWeight.w400,
-                    fontSize: 12,
                   ),
                 ),
               ],
             ),
-            if (task.effectiveDate.year != 1970) ...[
-              const SizedBox(height: 2),
-              Text(
-                'Effective Date: ${DateFormat('dd MMMM yyyy').format(task.effectiveDate)}',
-                style: GoogleFonts.poppins(
-                  color: grey5454,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12,
-                ),
+            const SizedBox(height: 4),
+            Text(
+              'Effective Date: $effectiveDate',
+              style: GoogleFonts.poppins(
+                color: grey5454,
+                fontSize: 11,
+                fontWeight: FontWeight.w400,
               ),
-            ],
-            if (task.acknowledgedAt.isNotEmpty && task.acknowledgedAt != '-') ...[
-              const SizedBox(height: 4),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
-                        ? Icons.cancel_outlined
-                        : Icons.check_circle_outline,
-                    size: 13,
-                    color: task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
-                        ? const Color(0xFFC62828)
-                        : const Color(0xFF4CAF50),
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED' ? 'Rejected' : 'Accepted'} Date: ${task.acknowledgedAt}',
-                    style: GoogleFonts.poppins(
-                      color: task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
-                          ? const Color(0xFFC62828)
-                          : const Color(0xFF2E7D32),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
             const SizedBox(height: 8),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (task.acknowledgmentStatus.isNotEmpty &&
-                    task.acknowledgmentStatus != '-') ...[
-                  _buildAcknowledgmentBadge(task.acknowledgmentStatus),
-                  const SizedBox(width: 8),
-                ],
-                _buildServiceRequestStatusBadge(task),
+                _buildProcessStatusBadge(task),
+                const SizedBox(width: 6),
+                _buildAcknowledgmentBadge(task.acknowledgmentStatus),
               ],
             ),
           ],
@@ -950,148 +995,130 @@ class ServiceRequestCardItem extends StatelessWidget {
 }
 
 // =============================================================================
-// 5. SERVICE REQUEST PAGINATION BAR
+// 5. EXISTING CUSTOMER PAGINATION BAR
 // =============================================================================
-class ServiceRequestPaginationBar extends StatelessWidget {
-  final AdminProvider adminCtrl;
-  final double width;
+class ExistingCustomerPaginationBar extends StatelessWidget {
+  final AdminProvider? adminCtrl;
+  final double? width;
 
-  const ServiceRequestPaginationBar({
-    required this.adminCtrl,
-    required this.width,
+  const ExistingCustomerPaginationBar({
+    this.adminCtrl,
+    this.width,
     super.key,
   });
 
+  void _showRowsPerPageMenu(
+      BuildContext context, TapDownDetails details, AdminProvider provider) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = provider.existingCustomerPageSize == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != provider.existingCustomerPageSize) {
+        provider.existingCustomerPageSize = newValue;
+        provider.fetchInitialExistingCustomers(
+          toDate: provider.toDate,
+          fromDate: provider.fromDate,
+          regionQuery: provider.selectedRegionForDSR,
+          routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
+                  provider.selectedRouteNoForReport != 'Route' &&
+                  provider.selectedRouteNoForReport != 'All'
+              ? provider.selectedRouteNoForReport
+              : provider.routeNumberController.text,
+          locationQuery: null,
+          staffQuery: provider.selectedStaffForPhoneOrder,
+          queryText: provider.searchExistingCustomerController.text,
+          statusQuery: provider.selectedExistingCustomerStatus.isNotEmpty &&
+                  provider.selectedExistingCustomerStatus != "ALL" &&
+                  provider.selectedExistingCustomerStatus != "All"
+              ? provider.selectedExistingCustomerStatus
+              : (provider.selectedExistingCustomerStatusIndex == 0
+                  ? null
+                  : null),
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final totalItems = adminCtrl.serviceRequestTaskDocCount;
-    final pageSize = adminCtrl.serviceRequestTaskPageSize;
-    final totalPages = (totalItems / pageSize).ceil();
-    final currentPage = adminCtrl.serviceRequestTaskCurrentPageIndex + 1;
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        final totalItems = provider.existingCustomerDocCount;
+        final rowsPerPage = provider.existingCustomerPageSize;
+        final totalPages =
+            totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
+        final currentPg =
+            (provider.existingCustomerCurrentPageIndex + 1).clamp(1, totalPages);
 
-    if (totalItems == 0) return const SizedBox.shrink();
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Previous button
-          InkWell(
-            onTap: currentPage > 1
-                ? () {
-                    adminCtrl.fetchServiceRequestAtPage(currentPage - 2);
-                  }
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: Icon(
-                Icons.arrow_back_ios_rounded,
-                size: 13,
-                color: currentPage > 1 ? black1111 : Colors.grey[400],
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-
-          // Dynamic pagination numbers
-          if (totalPages <= 7) ...[
-            for (int i = 1; i <= totalPages; i++) _buildPageNumber(i, currentPage),
-          ] else ...[
-            _buildPageNumber(1, currentPage),
-            if (currentPage > 3) _buildEllipsis(),
-            if (currentPage > 2 && currentPage < totalPages - 1) ...[
-              _buildPageNumber(currentPage - 1, currentPage),
-              _buildPageNumber(currentPage, currentPage),
-              _buildPageNumber(currentPage + 1, currentPage),
-            ] else if (currentPage <= 2) ...[
-              _buildPageNumber(2, currentPage),
-              _buildPageNumber(3, currentPage),
-            ] else ...[
-              _buildPageNumber(totalPages - 2, currentPage),
-              _buildPageNumber(totalPages - 1, currentPage),
-            ],
-            if (currentPage < totalPages - 2) _buildEllipsis(),
-            _buildPageNumber(totalPages, currentPage),
-          ],
-
-          const SizedBox(width: 12),
-
-          // Next button
-          InkWell(
-            onTap: currentPage < totalPages
-                ? () {
-                    adminCtrl.fetchServiceRequestAtPage(currentPage);
-                  }
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(6.0),
-              child: Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 13,
-                color: currentPage < totalPages ? black1111 : Colors.grey[400],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPageNumber(int pageNum, int currentPage) {
-    final isSelected = pageNum == currentPage;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6.0),
-      child: InkWell(
-        onTap: () {
-          if (pageNum != currentPage) {
-            adminCtrl.fetchServiceRequestAtPage(pageNum - 1);
-          }
-        },
-        child: Text(
-          pageNum.toString(),
-          style: GoogleFonts.poppins(
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            fontSize: 14,
-            color: isSelected ? const Color(0xFFEE2724) : black1111,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEllipsis() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 4.0),
-      child: Text(
-        "...",
-        style: TextStyle(color: grey5454, fontSize: 13),
-      ),
+        return ReportPaginationWidget(
+          currentPage: currentPg,
+          totalPages: totalPages,
+          rowsPerPage: rowsPerPage,
+          onPageChanged: (page) {
+            provider.fetchExistingCustomersAtPage(page - 1);
+          },
+          onRowsPerPageTap: (details) {
+            _showRowsPerPageMenu(context, details, provider);
+          },
+        );
+      },
     );
   }
 }
 
 // =============================================================================
-// 6. FULL SERVICE REQUEST DETAILS PAGE VIEW
+// 6. EXISTING CUSTOMER DETAILS PAGE VIEW (Matching Image 1 & CC Activities)
 // =============================================================================
-class ServiceRequestDetailsPageView extends StatelessWidget {
+class ExistingCustomerDetailsPageView extends StatelessWidget {
   final ActivityModel activity;
   final VoidCallback onBack;
 
-  const ServiceRequestDetailsPageView({
+  const ExistingCustomerDetailsPageView({
     required this.activity,
     required this.onBack,
     super.key,
   });
 
-  String _getBookingDateTime(ActivityModel task) {
+  String _getBookingDateTime(ActivityModel a) {
     try {
-      final dateTs = int.tryParse(task.date.toString());
-      final timeTs = int.tryParse(task.time.toString());
+      final dateTs = int.tryParse(a.date.toString());
+      final timeTs = int.tryParse(a.time.toString());
 
       DateTime? dateTime;
-
       if (dateTs != null) {
         dateTime = dateTs.toString().length == 10
             ? DateTime.fromMillisecondsSinceEpoch(dateTs * 1000)
@@ -1104,23 +1131,18 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
 
       if (dateTime != null) {
         final uaeDateTime = dateTime.toUtc().add(const Duration(hours: 4));
-        return DateFormat('dd MMMM yyyy  hh:mm a').format(uaeDateTime);
+        return DateFormat('dd-MM-yyyy  h:mm a').format(uaeDateTime);
       }
 
-      if (task.date.isNotEmpty && task.date != '-') {
-        return '${task.date} ${task.time.isNotEmpty && task.time != '-' ? task.time : ''}'.trim();
+      if (a.date.isNotEmpty && a.date != '-') {
+        return '${a.date} ${a.time.isNotEmpty && a.time != '-' ? a.time : ''}'.trim();
       }
-      if (task.createdAt.isNotEmpty && task.createdAt != '-') {
-        try {
-          DateTime parsed = DateTime.parse(task.createdAt);
-          return DateFormat('dd MMMM yyyy  hh:mm a').format(parsed);
-        } catch (_) {
-          return task.createdAt;
-        }
+      if (a.createdAt.isNotEmpty && a.createdAt != '-') {
+        return a.createdAt;
       }
       return '-';
     } catch (_) {
-      return '${task.date} ${task.time}'.trim();
+      return '${a.date} ${a.time}'.trim();
     }
   }
 
@@ -1159,7 +1181,7 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
                             size: 18, color: black1111),
                         const SizedBox(width: 8),
                         Text(
-                          'Back to Service Request',
+                          'Back to Existing Customers',
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             fontWeight: wt500,
@@ -1188,8 +1210,8 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. DETAILS SECTION
-                    _buildDetailsSection(context),
+                    // 1. REQUEST DETAILS SECTION
+                    _buildRequestDetailsSection(context),
 
                     if (activity.cancellationReason.isNotEmpty && activity.cancellationReason != '-' ||
                         activity.calledStatus.toUpperCase() == 'CANCELLED' ||
@@ -1210,6 +1232,9 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
 
                     // 2. CUSTOMER DETAILS SECTION
                     _buildCustomerDetailsSection(context),
+
+                    // 3. ORDERED PRODUCTS SECTION
+                    _buildOrderedProductsSection(context),
                   ],
                 ),
               ),
@@ -1221,9 +1246,9 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 1. DETAILS SECTION (5-COLUMN GRID)
+  // 1. REQUEST DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildDetailsSection(BuildContext context) {
+  Widget _buildRequestDetailsSection(BuildContext context) {
     final bookingAgent = activity.agentName.isNotEmpty && activity.agentName != '-'
         ? activity.agentName
         : (activity.addedAdminType.isNotEmpty
@@ -1248,17 +1273,9 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
             ? activity.phoneOrderDeliveryTime
             : '-');
 
-    final serviceStatus = activity.phoneOrderDeliveryStatus.isNotEmpty && activity.phoneOrderDeliveryStatus != '-'
+    final currentStatus = activity.phoneOrderDeliveryStatus.isNotEmpty && activity.phoneOrderDeliveryStatus != '-'
         ? activity.phoneOrderDeliveryStatus
         : (activity.calledStatus.isNotEmpty ? activity.calledStatus : 'PENDING');
-
-    final remarks = activity.remarks.isNotEmpty && activity.remarks != '-'
-        ? activity.remarks
-        : (activity.complaintBrief.isNotEmpty && activity.complaintBrief != '-'
-            ? activity.complaintBrief
-            : (activity.mainIssue.isNotEmpty && activity.mainIssue != '-'
-                ? activity.mainIssue
-                : '-'));
 
     final assignedRoute = activity.assignedRoute.isNotEmpty && activity.assignedRoute != '-'
         ? activity.assignedRoute
@@ -1270,23 +1287,41 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
             ? activity.assignedTo
             : '-');
 
+    final ackStatus = activity.acknowledgmentStatus.isNotEmpty && activity.acknowledgmentStatus != '-'
+        ? activity.acknowledgmentStatus
+        : '-';
+
+    final ackStaff = activity.acknowledgedBy.isNotEmpty && activity.acknowledgedBy != '-'
+        ? activity.acknowledgedBy
+        : '-';
+
     final acceptedDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
         ? activity.acknowledgedAt
-        : '-';
+        : (activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+            ? activity.statusActionDateTime
+            : '-');
+
+    final completedBy = activity.completedBy.isNotEmpty && activity.completedBy != '-'
+        ? activity.completedBy
+        : (activity.completedById.isNotEmpty && activity.completedById != '-' ? activity.completedById : '-');
 
     final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
         ? activity.statusActionDateTime
         : '-';
 
-    final requestType = activity.callType.isNotEmpty && activity.callType != '-'
-        ? activity.callType
-        : (activity.issue.isNotEmpty && activity.issue != '-' ? activity.issue : 'Service Request');
+    final remarks = activity.remarks.isNotEmpty && activity.remarks != '-'
+        ? activity.remarks
+        : (activity.complaintBrief.isNotEmpty && activity.complaintBrief != '-'
+            ? activity.complaintBrief
+            : (activity.customerMessage.isNotEmpty && activity.customerMessage != '-'
+                ? activity.customerMessage
+                : '-'));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Details',
+          'Request Details',
           style: GoogleFonts.poppins(
             color: black1111,
             fontWeight: FontWeight.w600,
@@ -1295,10 +1330,10 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 1: Request Type, Booking Agent, Added By, Assigned Route, Assigned Staff
+        // Row 1: Task Type, Booking Agent, Added By, Assigned Route, Assigned Staff
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Request Type', requestType)),
+            Expanded(child: _buildDetailItem('Task Type', 'Existing Customer')),
             Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
             Expanded(child: _buildDetailItem('Added By', addedBy)),
             Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
@@ -1307,26 +1342,26 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 2: Booking Date, Delivery Date, Delivery Time, Status, empty x 1
+        // Row 2: Booking Date, Delivery Date, Delivery Time, Status, Acknowledgment Status
         Row(
           children: [
             Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
             Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
             Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
-            Expanded(child: _buildDetailItem('Status', serviceStatus)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Status', currentStatus)),
+            Expanded(child: _buildDetailItem('Acknowledgment Status', ackStatus)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Accepted Date, Completed Date, Remarks, empty x 2
+        // Row 3: Accepted Staff, Accepted Date, Completed By, Completed Date, Remarks
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Accepted Staff', ackStaff)),
             Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
+            Expanded(child: _buildDetailItem('Completed By', completedBy)),
             Expanded(child: _buildDetailItem('Completed Date', completedDate)),
             Expanded(child: _buildDetailItem('Remarks', remarks)),
-            const Expanded(child: SizedBox()),
-            const Expanded(child: SizedBox()),
           ],
         ),
       ],
@@ -1384,12 +1419,6 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
         : (activity.phoneOrderRescheduledDate.isNotEmpty && activity.phoneOrderRescheduledDate != '-'
             ? activity.phoneOrderRescheduledDate
             : '-');
-    final rescheduledBy = activity.rescheduledByName.isNotEmpty && activity.rescheduledByName != '-'
-        ? activity.rescheduledByName
-        : '-';
-    final rescheduledStaffId = activity.rescheduledById.isNotEmpty && activity.rescheduledById != '-'
-        ? activity.rescheduledById
-        : '-';
     final rescheduleActionDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
         ? activity.statusActionDateTime
         : '-';
@@ -1409,9 +1438,9 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
         Row(
           children: [
             Expanded(child: _buildDetailItem('New Rescheduled Date', rescheduledDate)),
-            Expanded(child: _buildDetailItem('Rescheduled By', rescheduledBy)),
-            Expanded(child: _buildDetailItem('Rescheduled Staff ID', rescheduledStaffId)),
             Expanded(child: _buildDetailItem('Action Date', rescheduleActionDate)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
         ),
@@ -1423,29 +1452,33 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
   // 2. CUSTOMER DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildCustomerDetailsSection(BuildContext context) {
-    final region = activity.customerRegion.isNotEmpty
+    final region = activity.customerRegion.isNotEmpty && activity.customerRegion != '-'
         ? activity.customerRegion
         : (activity.addedByRegion.isNotEmpty ? activity.addedByRegion : '-');
 
-    final route = activity.customerRoute.isNotEmpty
+    final route = activity.customerRoute.isNotEmpty && activity.customerRoute != '-'
         ? activity.customerRoute
         : (activity.assignedRoute.isNotEmpty
             ? activity.assignedRoute
             : (activity.addedByRoute.isNotEmpty ? activity.addedByRoute : '-'));
 
-    final location = activity.location.isNotEmpty
+    final location = activity.location.isNotEmpty && activity.location != '-'
         ? activity.location
         : (activity.buildingLocation.isNotEmpty
             ? activity.buildingLocation
-            : (activity.customerRegion.isNotEmpty ? activity.customerRegion : '-'));
+            : (activity.addedCustomerBuildingLocation.isNotEmpty
+                ? activity.addedCustomerBuildingLocation
+                : '-'));
 
-    final customerType = activity.customerCategory.isNotEmpty
+    final customerType = activity.customerCategory.isNotEmpty &&
+            activity.customerCategory != '-'
         ? activity.customerCategory
         : (activity.addedByCustomerType.isNotEmpty
             ? activity.addedByCustomerType
             : '-');
 
-    final customerName = activity.customerName.isNotEmpty
+    final customerName = activity.customerName.isNotEmpty &&
+            activity.customerName != '-'
         ? activity.customerName
         : (activity.addedByCustomerName.isNotEmpty
             ? activity.addedByCustomerName
@@ -1457,7 +1490,7 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
         ? activity.customerMainPhoneNumber
         : (activity.addedCustomerMobileNumber.isNotEmpty
             ? activity.addedCustomerMobileNumber
-            : (activity.customerPhoneNumber.isNotEmpty
+            : (activity.customerPhoneNumber.isNotEmpty && activity.customerPhoneNumber.first != null
                 ? activity.customerPhoneNumber.first.toString()
                 : '-'));
 
@@ -1484,9 +1517,10 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
                     ? activity.addedCustomerDsr.toString()
                     : '-')));
 
-    final buildingName = activity.customerBuildingName.isNotEmpty && activity.customerBuildingName != '-'
+    final buildingName = activity.customerBuildingName.isNotEmpty &&
+            activity.customerBuildingName != '-'
         ? activity.customerBuildingName
-        : (activity.addedByBuildingName.isNotEmpty && activity.addedByBuildingName != '-'
+        : (activity.addedByBuildingName.isNotEmpty
             ? activity.addedByBuildingName
             : '-');
 
@@ -1496,13 +1530,15 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
             ? activity.addedByBuildingNumber
             : '-');
 
-    final floorNumber = activity.customerFloorNo.isNotEmpty
+    final floorNumber = activity.customerFloorNo.isNotEmpty &&
+            activity.customerFloorNo != '-'
         ? activity.customerFloorNo
         : (activity.addedCustomerFloorNumber.isNotEmpty
             ? activity.addedCustomerFloorNumber
             : '-');
 
-    final roomNumber = activity.customerRoomNo.isNotEmpty
+    final roomNumber = activity.customerRoomNo.isNotEmpty &&
+            activity.customerRoomNo != '-'
         ? activity.customerRoomNo
         : (activity.addedCustomerRoomNumber.isNotEmpty
             ? activity.addedCustomerRoomNumber
@@ -1513,10 +1549,6 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
         : (activity.addedCustomerBuildingLocation.isNotEmpty
             ? activity.addedCustomerBuildingLocation
             : location);
-
-    final streetName = activity.streetName.isNotEmpty
-        ? activity.streetName
-        : (activity.landMark.isNotEmpty ? activity.landMark : '-');
 
     final email = activity.email.isNotEmpty ? activity.email : '-';
     final dndStatus = activity.dndStatus.isNotEmpty ? activity.dndStatus : 'No';
@@ -1558,14 +1590,14 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Building Number, Floor Number, Room Number, Building Location, Street Name
+        // Row 3: Building Number, Floor Number, Room Number, Building Location, empty x 1
         Row(
           children: [
             Expanded(child: _buildDetailItem('Building Number', buildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', floorNumber)),
             Expanded(child: _buildDetailItem('Room Number', roomNumber)),
             Expanded(child: _buildDetailItem('Building Location', buildingLocation)),
-            Expanded(child: _buildDetailItem('Street Name', streetName)),
+            const Expanded(child: SizedBox()),
           ],
         ),
         const SizedBox(height: 16),
@@ -1580,6 +1612,92 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
             const Expanded(child: SizedBox()),
           ],
         ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 3. ORDERED PRODUCTS SECTION
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildOrderedProductsSection(BuildContext context) {
+    final List<Map<String, String>> products = [];
+
+    if (activity.orderedProductsList != null &&
+        activity.orderedProductsList!.isNotEmpty) {
+      activity.orderedProductsList!.forEach((productId, productData) {
+        if (productData is Map) {
+          final name = productData['NAME']?.toString() ??
+              productData['productName']?.toString() ??
+              productData['PRODUCT_NAME']?.toString() ??
+              'Unknown Product';
+          final qty = productData['QUANTITY']?.toString() ??
+              productData['qty']?.toString() ??
+              productData['COUNT']?.toString() ??
+              '0';
+          products.add({'name': name, 'qty': qty});
+        }
+      });
+    }
+
+    if (products.isEmpty && activity.productModel.isNotEmpty) {
+      for (var p in activity.productModel) {
+        products.add({
+          'name': p.productName.isNotEmpty ? p.productName : 'Product',
+          'qty': p.quantity.toString().replaceAll(RegExp(r'\.0$'), ''),
+        });
+      }
+    }
+
+    if (products.isEmpty && activity.requiredBottles > 0) {
+      products.add({
+        'name': 'Filled Five Gallon Bottle',
+        'qty': activity.requiredBottles.toString(),
+      });
+    }
+
+    if (products.isEmpty && activity.fiveGallon.isNotEmpty && activity.fiveGallon != '0' && activity.fiveGallon != '-') {
+      products.add({
+        'name': 'Filled Five Gallon Bottle',
+        'qty': activity.fiveGallon,
+      });
+    }
+
+    if (products.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Divider(color: Color(0xFFEBEBEB), height: 32),
+        Text(
+          'Ordered Products',
+          style: GoogleFonts.poppins(
+            color: black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+        for (var i = 0; i < products.length; i += 5) ...[
+          Row(
+            children: List.generate(5, (index) {
+              final prodIndex = i + index;
+              if (prodIndex < products.length) {
+                final p = products[prodIndex];
+                return Expanded(
+                  child: _buildDetailItem(
+                    p['name'] ?? '',
+                    p['qty'] ?? '0',
+                  ),
+                );
+              } else {
+                return const Expanded(child: SizedBox());
+              }
+            }),
+          ),
+          if (i + 5 < products.length) const SizedBox(height: 12),
+        ],
       ],
     );
   }
@@ -1642,4 +1760,3 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
     );
   }
 }
-

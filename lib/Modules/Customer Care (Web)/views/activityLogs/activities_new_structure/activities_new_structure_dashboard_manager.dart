@@ -3991,6 +3991,12 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
             Expanded(
                 child:
                     _buildDetailItem('Rescheduled Date', task.rescheduledDate)),
+            Expanded(
+                child:
+                    _buildDetailItem('Rescheduled reason', _getSafeString(task.rescheduledReason))),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         )
       ],
@@ -4138,10 +4144,15 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                     Consumer<CustomerCareWebMainProvider>(
                       builder: (context, carePro, _) {
                         WidgetsBinding.instance.addPostFrameCallback((_) {
+                          final targetPhoneOrderId =
+                              activity.phoneOrderId.isNotEmpty &&
+                                      activity.phoneOrderId != '-'
+                                  ? activity.phoneOrderId
+                                  : activity.id;
                           if (carePro.lastFetchedBillPhoneOrderId !=
-                                  activity.id &&
+                                  targetPhoneOrderId &&
                               !carePro.isBillsLoading) {
-                            carePro.fetchBillsByPhoneOrderId(activity.id);
+                            carePro.fetchBillsByPhoneOrderId(targetPhoneOrderId);
                           }
                         });
 

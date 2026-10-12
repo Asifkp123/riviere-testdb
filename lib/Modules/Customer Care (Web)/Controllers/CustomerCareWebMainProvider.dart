@@ -13407,6 +13407,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           selectedProductsForCC,
           isUrgentOrder,
           phoneOrderDeliveryDate,
+          map["PHONE_ORDER_ID"]?.toString() ?? "-",
           calledStatus,
           calledBy,
           calledDate,
@@ -13518,6 +13519,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             ?.toString() ??
             "";
         activityObj.phoneOrderDeliveryTime = deliveryTime;
+        activityObj.rescheduledReason = (map["RESCHEDULED_MESSAGE"] ??
+                map["RESCHEDULED_REMARK"] ??
+                map["RESCHEDULE_REASON"] ??
+                map["RESCHEDULED_REASON"] ??
+                map["RESCHEDULE_REMARK"] ??
+                map["RESCHEDULED_REMARKS"] ??
+                map["REMARKS"] ??
+                map["remark"])
+            ?.toString()
+            .trim() ??
+            "-";
+        if (activityObj.rescheduledReason.isEmpty ||
+            activityObj.rescheduledReason == "null") {
+          activityObj.rescheduledReason = "-";
+        }
 
         activityList.add(activityObj);
       } catch (e, stacktrace) {
@@ -29579,7 +29595,42 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     return q;
   }
+  final Map<String, List<Map<String, String>>> deliveredProductsByOrderId = {};
+  final Set<String> _deliveredLoadingIds = {};
 
+  bool isDeliveredLoading(String id) => _deliveredLoadingIds.contains(id);
+
+  Future<void> fetchDeliveredProducts(String phoneOrderId) async {
+    if (phoneOrderId.isEmpty || phoneOrderId == '-') return;
+    if (deliveredProductsByOrderId.containsKey(phoneOrderId) ||
+        _deliveredLoadingIds.contains(phoneOrderId)) return;
+    _deliveredLoadingIds.add(phoneOrderId);
+    notifyListeners();
+    try {
+      final doc = await db.collection('PHONE_ORDERS').doc(phoneOrderId).get();
+      final raw = doc.data()?['PRODUCTS'];
+      final List<Map<String, String>> list = [];
+      if (raw is Map) {
+        raw.forEach((key, value) {
+          if (value is Map) {
+            final q = value['QUANTITY'];
+            list.add({
+              'name': (value['NAME'] ?? '').toString(),
+              'qty': q is num && q == q.roundToDouble()
+                  ? q.toInt().toString()
+                  : (q ?? 0).toString(),
+            });
+          }
+        });
+      }
+      deliveredProductsByOrderId[phoneOrderId] = list;
+    } catch (e) {
+      debugPrint('Error fetching delivered products: $e');
+    } finally {
+      _deliveredLoadingIds.remove(phoneOrderId);
+      notifyListeners();
+    }
+  }
   Future<void> fetchAllActivitiesCount({String callType = "ALL"}) async {
     // Reset all variables
     allActivities_ResolvedCount = allActivities_PendingCount =

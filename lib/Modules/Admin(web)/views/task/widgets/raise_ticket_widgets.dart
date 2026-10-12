@@ -7,11 +7,12 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/models/raiseTicketModel.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
 // 1. TICKET STATUS FILTER BAR
@@ -59,14 +60,10 @@ class TicketStatusFilterBar extends StatelessWidget {
                             provider.selectedRouteNoForReport != 'All'
                         ? provider.selectedRouteNoForReport
                         : provider.routeNumberController.text,
-                    locationQuery: provider.selectedLocationForPhoneOrder,
+                    locationQuery: null,
                     staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchTicketController.text,
-                    statusQuery: i == 0
-                        ? (provider.selectedTicketStatus == "ALL"
-                            ? null
-                            : provider.selectedTicketStatus)
-                        : status,
+                    statusQuery: i == 0 ? null : status.toUpperCase(),
                   );
                 },
                 child: Padding(
@@ -132,9 +129,9 @@ class TicketStatusDropdownFilter extends StatelessWidget {
             color: whiteFFFF,
           ),
           child: DropdownButton<String>(
-            value: provider.selectedTicketStatus.isEmpty
-                ? 'ALL'
-                : provider.selectedTicketStatus,
+            value: _statusOptions.contains(provider.selectedTicketStatus)
+                ? provider.selectedTicketStatus
+                : 'ALL',
             underline: const SizedBox(),
             hint: const Text('Select Status'),
             items: _statusOptions.map((status) {
@@ -147,10 +144,8 @@ class TicketStatusDropdownFilter extends StatelessWidget {
               if (value != null) {
                 provider.setTicketStatus(value == 'ALL' ? 'ALL' : value);
 
-                String currentStatus = '';
-                if (provider.selectedTicketStatusIndex == 0) {
-                  currentStatus = value == 'ALL' ? '' : value;
-                }
+                final String? currentStatus =
+                    (value == 'ALL' || value.isEmpty) ? null : value;
 
                 provider.fetchInitialTickets(
                   toDate: provider.toDate,
@@ -161,10 +156,10 @@ class TicketStatusDropdownFilter extends StatelessWidget {
                           provider.selectedRouteNoForReport != 'All'
                       ? provider.selectedRouteNoForReport
                       : provider.routeNumberController.text,
-                  locationQuery: provider.selectedLocationForPhoneOrder,
+                  locationQuery: null,
                   staffQuery: provider.selectedStaffForPhoneOrder,
                   queryText: provider.searchTicketController.text,
-                  statusQuery: currentStatus.isEmpty ? null : currentStatus,
+                  statusQuery: currentStatus,
                 );
               }
             },
@@ -189,16 +184,13 @@ class RaiseTicketFilterButton extends StatelessWidget {
     if (prov.allRegionsList.isEmpty &&
         prov.regionModelList.isEmpty &&
         prov.regionsList.isEmpty) {
-      prov.fetchAllRegions();
+      await prov.fetchAllRegions();
     }
     if (prov.routeDetailsList.isEmpty) {
-      prov.getRouteDetails();
-    }
-    if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      prov.getLocations();
+      await prov.getRouteDetails();
     }
     if (prov.phoneOrderStaffList.isEmpty) {
-      prov.fetchStaffForPhoneOrderFilter(regionId: null);
+      await prov.fetchStaffForPhoneOrderFilter(regionId: null);
     }
 
     String? currentStaffName;
@@ -227,19 +219,25 @@ class RaiseTicketFilterButton extends StatelessWidget {
               prov.selectedRegionNameForDSR.isNotEmpty)
           ? prov.selectedRegionNameForDSR
           : null,
-      location: (prov.selectedLocationForPhoneOrder.isNotEmpty &&
-              prov.selectedLocationForPhoneOrder != 'Select Location' &&
-              prov.selectedLocationForPhoneOrder != 'All')
-          ? prov.selectedLocationForPhoneOrder
-          : null,
-      route: prov.routeNumberController.text.isNotEmpty
-          ? prov.routeNumberController.text
-          : (prov.selectedRouteNoForReport != 'Route' &&
-                  prov.selectedRouteNoForReport.isNotEmpty
-              ? prov.selectedRouteNoForReport
+      route: (prov.selectedRouteNoForReport.isNotEmpty &&
+              prov.selectedRouteNoForReport != 'Route' &&
+              prov.selectedRouteNoForReport != 'All')
+          ? prov.selectedRouteNoForReport
+          : (prov.routeNumberController.text.isNotEmpty &&
+                  prov.routeNumberController.text != 'Route' &&
+                  prov.routeNumberController.text != 'All'
+              ? prov.routeNumberController.text
               : null),
       staff: currentStaffName,
+      status: (prov.selectedTicketStatus.isNotEmpty &&
+              prov.selectedTicketStatus != 'ALL' &&
+              prov.selectedTicketStatus != 'All' &&
+              prov.selectedTicketStatus != 'Select Status')
+          ? prov.selectedTicketStatus
+          : null,
     );
+
+    if (!context.mounted) return;
 
     final result = await showDialog<AdminFilterModel>(
       context: context,
@@ -261,15 +259,16 @@ class RaiseTicketFilterButton extends StatelessWidget {
               initialFilter: initialFilter,
               showDate: true,
               showRegion: true,
-              showLocation: true,
+              showLocation: false,
               showRoute: true,
-              showStaff: true,
+              showStaff: false,
               showStaffType: false,
               showBuildingDetails: false,
               showCustomerType: false,
-              showStatus: false,
+              showStatus: true,
               showProduct: false,
               showResetButton: true,
+              statusList: const ['PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'],
               regions: regionsList,
               routes: currentProv.getRouteNumbersForRegion(
                 currentProv.selectedRegionNameForDSR,
@@ -334,6 +333,7 @@ class RaiseTicketFilterButton extends StatelessWidget {
                 currentProv.setSelectedLocationForPhoneOrder('');
                 currentProv.setSelectedRouteForCustomerReport('');
                 currentProv.routeNumberController.clear();
+                currentProv.setTicketStatus('ALL');
                 currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
                 currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
               },
@@ -344,44 +344,72 @@ class RaiseTicketFilterButton extends StatelessWidget {
     );
 
     if (result != null) {
-      String? regionId;
-      try {
-        final regObj = prov.allRegionsList.firstWhere(
-          (e) => e.regionName == result.region,
-        );
-        regionId = regObj.regionID;
-      } catch (_) {
+      if (result.region != null &&
+          result.region!.isNotEmpty &&
+          result.region != 'All') {
+        String? regionId;
         try {
-          final regObj = prov.regionModelList.firstWhere(
+          final regObj = prov.allRegionsList.firstWhere(
             (e) => e.regionName == result.region,
           );
-          regionId = regObj.regionId;
+          regionId = regObj.regionID;
         } catch (_) {
           try {
-            final regObj = prov.regionsList.firstWhere(
+            final regObj = prov.regionModelList.firstWhere(
               (e) => e.regionName == result.region,
             );
             regionId = regObj.regionId;
           } catch (_) {
-            regionId = null;
+            try {
+              final regObj = prov.regionsList.firstWhere(
+                (e) => e.regionName == result.region,
+              );
+              regionId = regObj.regionId;
+            } catch (_) {
+              regionId = null;
+            }
           }
         }
-      }
 
-      if (regionId != null && result.region != null && result.region != 'All') {
-        prov.setSelectedRegionForDSR(regionId);
-        prov.setSelectedRegionNameForDSR(result.region!);
+        if (regionId != null && regionId.isNotEmpty) {
+          prov.setSelectedRegionForDSR(regionId);
+          prov.setSelectedRegionNameForDSR(result.region!);
+        } else {
+          prov.setSelectedRegionForDSR(result.region!);
+          prov.setSelectedRegionNameForDSR(result.region!);
+        }
       } else {
         prov.setSelectedRegionForDSR('All');
         prov.setSelectedRegionNameForDSR('All');
       }
 
-      prov.setSelectedLocationForPhoneOrder(result.location ?? '');
-      prov.setSelectedRouteForCustomerReport(result.route ?? '');
-      prov.routeNumberController.text = result.route ?? '';
+      prov.setSelectedLocationForPhoneOrder('');
+
+      if (result.route != null &&
+          result.route!.isNotEmpty &&
+          result.route != 'All' &&
+          result.route != 'Route') {
+        prov.setSelectedRouteForCustomerReport(result.route!);
+        prov.routeNumberController.text = result.route!;
+      } else {
+        prov.setSelectedRouteForCustomerReport('');
+        prov.routeNumberController.clear();
+      }
+
+      if (result.status != null &&
+          result.status!.isNotEmpty &&
+          result.status != 'All' &&
+          result.status != 'ALL') {
+        prov.setTicketStatus(result.status!);
+      } else {
+        prov.setTicketStatus('ALL');
+      }
 
       String? selectedStaffId;
-      if (result.staff != null && result.staff!.isNotEmpty) {
+      if (result.staff != null &&
+          result.staff!.isNotEmpty &&
+          result.staff != 'All' &&
+          result.staff != 'No staff found') {
         try {
           selectedStaffId = prov.phoneOrderStaffList
               .firstWhere((s) => s.staffName == result.staff)
@@ -389,6 +417,8 @@ class RaiseTicketFilterButton extends StatelessWidget {
         } catch (_) {
           selectedStaffId = null;
         }
+      } else {
+        selectedStaffId = null;
       }
       prov.setSelectedStaffForPhoneOrder(selectedStaffId);
 
@@ -404,12 +434,10 @@ class RaiseTicketFilterButton extends StatelessWidget {
                 prov.selectedRouteNoForReport != 'All'
             ? prov.selectedRouteNoForReport
             : prov.routeNumberController.text,
-        locationQuery: prov.selectedLocationForPhoneOrder,
+        locationQuery: null,
         staffQuery: prov.selectedStaffForPhoneOrder,
         queryText: prov.searchTicketController.text,
-        statusQuery: prov.selectedTicketStatusIndex == 0
-            ? (prov.selectedTicketStatus == "ALL" ? null : prov.selectedTicketStatus)
-            : prov.selectedTicketStatus,
+        statusQuery: prov.selectedTicketStatus == "ALL" ? null : prov.selectedTicketStatus,
       );
     }
   }
@@ -418,10 +446,15 @@ class RaiseTicketFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
             adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
-        (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-            adminCtrl.selectedLocationForPhoneOrder != 'All') ||
-        adminCtrl.routeNumberController.text.isNotEmpty ||
+        (adminCtrl.selectedTicketStatus.isNotEmpty &&
+            adminCtrl.selectedTicketStatus != 'ALL' &&
+            adminCtrl.selectedTicketStatus != 'All') ||
+        (adminCtrl.routeNumberController.text.isNotEmpty &&
+            adminCtrl.routeNumberController.text != 'Route' &&
+            adminCtrl.routeNumberController.text != 'All') ||
+        (adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+            adminCtrl.selectedRouteNoForReport != 'Route' &&
+            adminCtrl.selectedRouteNoForReport != 'All') ||
         adminCtrl.fromDate != null ||
         adminCtrl.toDate != null ||
         adminCtrl.selectedStaffForPhoneOrder != null;
@@ -449,15 +482,14 @@ class TicketAppliedFiltersWidget extends StatelessWidget {
       activeFilters.add('Region: ${adminCtrl.selectedRegionNameForDSR}');
     }
 
-    if (adminCtrl.selectedLocationForPhoneOrder.isNotEmpty &&
-        adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
-        adminCtrl.selectedLocationForPhoneOrder != 'All') {
-      activeFilters.add('Location: ${adminCtrl.selectedLocationForPhoneOrder}');
-    }
 
-    if (adminCtrl.routeNumberController.text.isNotEmpty) {
+    if (adminCtrl.routeNumberController.text.isNotEmpty &&
+        adminCtrl.routeNumberController.text != 'Route' &&
+        adminCtrl.routeNumberController.text != 'All') {
       activeFilters.add('Route: ${adminCtrl.routeNumberController.text}');
-    } else if (adminCtrl.selectedRouteNoForReport != 'Route' && adminCtrl.selectedRouteNoForReport.isNotEmpty) {
+    } else if (adminCtrl.selectedRouteNoForReport != 'Route' &&
+        adminCtrl.selectedRouteNoForReport != 'All' &&
+        adminCtrl.selectedRouteNoForReport.isNotEmpty) {
       activeFilters.add('Route: ${adminCtrl.selectedRouteNoForReport}');
     }
 
@@ -475,6 +507,12 @@ class TicketAppliedFiltersWidget extends StatelessWidget {
       }
     }
 
+    if (adminCtrl.selectedTicketStatus.isNotEmpty &&
+        adminCtrl.selectedTicketStatus != 'All' &&
+        adminCtrl.selectedTicketStatus != 'ALL') {
+      activeFilters.add('Status: ${adminCtrl.selectedTicketStatus}');
+    }
+
     if (adminCtrl.fromDate != null && adminCtrl.toDate != null) {
       final start = adminCtrl.fromDate!;
       final end = adminCtrl.toDate!;
@@ -490,24 +528,24 @@ class TicketAppliedFiltersWidget extends StatelessWidget {
     if (activeFilters.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: 4),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
             ...activeFilters.map((filter) {
               return Container(
-                margin: const EdgeInsets.only(right: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                margin: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: blueF3FF,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: blue3F9D.withOpacity(0.4)),
                 ),
                 child: Text(
                   filter,
                   style: GoogleFonts.poppins(
-                    fontSize: 12,
+                    fontSize: 10.5,
                     fontWeight: wt500,
                     color: blue3F9D,
                   ),
@@ -614,13 +652,16 @@ class TicketsListView extends StatelessWidget {
           );
         }
         if (value.filterAdminTicketsList.isEmpty) {
-          return const Center(
-            child: Text(
-              "No raise tickets found",
-              style: TextStyle(
-                fontSize: 16,
-                color: grey5454,
-                fontWeight: FontWeight.w500,
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Text(
+                'No data found for the selected filters.',
+                style: GoogleFonts.poppins(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: grey5454,
+                ),
               ),
             ),
           );
@@ -690,6 +731,41 @@ class TicketCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xffFFF3E0),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              'assets/web/icons/ticketRaiseBlackColor.png',
+                              width: 14,
+                              height: 14,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Image.asset(
+                                'assets/web/icons/ticketRaisedWhite.png',
+                                width: 14,
+                                height: 14,
+                                color: const Color(0xffE65100),
+                                colorBlendMode: BlendMode.srcIn,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              'Ticket Raised',
+                              style: GoogleFonts.poppins(
+                                fontSize: 11,
+                                fontWeight: wt600,
+                                color: const Color(0xffE65100),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       customerCategoryBadge(ticket.customerCategory),
                       const SizedBox(width: 8),
                       _creatorSourceBadge(ticket.creatorSource),
@@ -1032,90 +1108,100 @@ Widget _buildTicketStatusBadge(String status) {
 // 7. TICKET PAGINATION BAR
 // =============================================================================
 class TicketPaginationBar extends StatelessWidget {
-  final AdminProvider adminCtrl;
-  final double width;
+  final AdminProvider? adminCtrl;
+  final double? width;
 
   const TicketPaginationBar({
-    required this.adminCtrl,
-    required this.width,
+    this.adminCtrl,
+    this.width,
     super.key,
   });
 
+  void _showRowsPerPageMenu(
+      BuildContext context, TapDownDetails details, AdminProvider provider) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = provider.ticketPageSize == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != provider.ticketPageSize) {
+        provider.ticketPageSize = newValue;
+        provider.fetchInitialTickets(
+          toDate: provider.toDate,
+          fromDate: provider.fromDate,
+          regionQuery: provider.selectedRegionForDSR,
+          routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
+                  provider.selectedRouteNoForReport != 'Route' &&
+                  provider.selectedRouteNoForReport != 'All'
+              ? provider.selectedRouteNoForReport
+              : provider.routeNumberController.text,
+          locationQuery: null,
+          staffQuery: provider.selectedStaffForPhoneOrder,
+          queryText: provider.searchTicketController.text,
+          statusQuery: provider.selectedTicketStatus == "ALL" || provider.selectedTicketStatus.isEmpty
+              ? null
+              : provider.selectedTicketStatus,
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final totalItems = adminCtrl.ticketDocCount;
-    final itemsPerPage = adminCtrl.ticketPageSize;
-    final totalPages = totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
-    final currentIdx = adminCtrl.ticketCurrentPageIndex;
-    final currentPage = currentIdx + 1;
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        final totalItems = provider.ticketDocCount;
+        final rowsPerPage = provider.ticketPageSize;
+        final totalPages =
+            totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
+        final currentPg =
+            (provider.ticketCurrentPageIndex + 1).clamp(1, totalPages);
 
-    return Container(
-      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width - 32),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _pageBtn(
-            icon: Icons.chevron_left,
-            enabled: currentIdx > 0,
-            onTap: () => adminCtrl.fetchTicketsAtPage(currentIdx - 1),
-          ),
-          ..._visiblePages(currentPage, totalPages).map((p) => _pageBtn(
-                text: p.toString(),
-                selected: p == currentPage,
-                onTap: () => adminCtrl.fetchTicketsAtPage(p - 1),
-              )),
-          _pageBtn(
-            icon: Icons.chevron_right,
-            enabled: currentIdx < totalPages - 1,
-            onTap: () => adminCtrl.fetchTicketsAtPage(currentIdx + 1),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<int> _visiblePages(int current, int total) {
-    const max = 5;
-    int start = current > 3 ? current - 2 : 1;
-    if (start + max - 1 > total) start = (total - max + 1).clamp(1, total);
-    return List.generate(total < max ? total : max, (i) => start + i);
-  }
-
-  Widget _pageBtn({
-    IconData? icon,
-    String? text,
-    bool selected = false,
-    bool enabled = true,
-    VoidCallback? onTap,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: GestureDetector(
-        onTap: enabled ? onTap : null,
-        child: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: selected ? blue3F9D : Colors.white,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: selected ? blue3F9D : grey9B9B),
-          ),
-          child: Center(
-            child: text != null
-                ? Text(
-                    text,
-                    style: TextStyle(
-                      color: selected ? Colors.white : black1111,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 14,
-                    ),
-                  )
-                : Icon(icon,
-                    size: 20,
-                    color: enabled ? (selected ? Colors.white : black1111) : Colors.grey),
-          ),
-        ),
-      ),
+        return ReportPaginationWidget(
+          currentPage: currentPg,
+          totalPages: totalPages,
+          rowsPerPage: rowsPerPage,
+          onPageChanged: (page) {
+            provider.fetchTicketsAtPage(page - 1);
+          },
+          onRowsPerPageTap: (details) {
+            _showRowsPerPageMenu(context, details, provider);
+          },
+        );
+      },
     );
   }
 }
