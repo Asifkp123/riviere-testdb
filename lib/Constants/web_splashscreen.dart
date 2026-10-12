@@ -82,7 +82,7 @@ class _SplashScreenState extends State<SplashScreen> {
           if (result == "Login Success") {
             if (designation == "Customer Care") {
               pushAndRemoveUntil(HomeScreen_CustomerCare(), context);
-              // custWebPro.fetchStaffForSections(); // Optimized: Removed bulk 1,695 reads on startup. Staff is fetched on-demand by route/section.
+              custWebPro.fetchStaffForSections(); // Optimized: Removed bulk 1,695 reads on startup. Staff is fetched on-demand by route/section.
               log.usernameController.clear();
               log.passwordController.clear();
             }

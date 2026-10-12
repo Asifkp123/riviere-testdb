@@ -19768,7 +19768,9 @@ class AdminProvider with ChangeNotifier {
           effectiveStatus != "ALL" &&
           effectiveStatus != "SELECT STATUS") {
         if (effectiveStatus == "PENDING") {
-          statusVariants = ["PENDING", "Pending", "pending"];
+          statusVariants = ["PENDING", "Pending", "pending", "REASSIGN", "Reassign", "reassign"];
+        } else if (effectiveStatus == "REASSIGN") {
+          statusVariants = ["REASSIGN", "Reassign", "reassign"];
         } else if (effectiveStatus == "COMPLETED" ||
             effectiveStatus == "ACTIVE" ||
             effectiveStatus == "VERIFIED" ||
@@ -20231,6 +20233,16 @@ class AdminProvider with ChangeNotifier {
       }
     } catch (_) {}
 
+    // Method 6: Order Number
+    try {
+      Query orderQuery =
+          searchRoot.where("ORDER_NUMBER", isEqualTo: queryText).limit(50);
+      QuerySnapshot orderSnapshot = await orderQuery.get();
+      for (var doc in orderSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (_) {}
+
     // In-memory filter on search results against active filters
     final filtered = allResults.where((doc) {
       final data = doc.data() as Map<String, dynamic>;
@@ -20388,7 +20400,9 @@ class AdminProvider with ChangeNotifier {
         effectiveStatus != "SELECT STATUS") {
       List<String> statusVariants = [];
       if (effectiveStatus == "PENDING") {
-        statusVariants = ["PENDING", "Pending", "pending"];
+        statusVariants = ["PENDING", "Pending", "pending", "REASSIGN", "Reassign", "reassign"];
+      } else if (effectiveStatus == "REASSIGN") {
+        statusVariants = ["REASSIGN", "Reassign", "reassign"];
       } else if (effectiveStatus == "COMPLETED" ||
           effectiveStatus == "ACTIVE" ||
           effectiveStatus == "VERIFIED" ||

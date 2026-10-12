@@ -143,6 +143,7 @@ class ActivityModel {
   String acknowledgedAt;
 
   String get com => completedBy;
+  String get acknowledgedStaffName => acknowledgedBy;
   String acknowledgmentStatus;
   String? rejectionRemark;
   String customerCareCompletionRemark;
@@ -158,6 +159,7 @@ class ActivityModel {
   String statusActionDateTime = "-";
   String stringEffective = "-";
   String customerCode = "";
+  String section = "-";
 
   ActivityModel(
       this.sl,
@@ -298,7 +300,26 @@ class ActivityModel {
 
   factory ActivityModel.fromMap(Map<String, dynamic> map,
       {int sl = 1, String? docId}) {
-    String orderNumber = map["ORDER_NUMBER"]?.toString() ?? "-";
+    String? rawOrderNum;
+    for (var key in [
+      "ORDER_NUMBER",
+      "ORDER_ID",
+      "orderId",
+      "orderNumber",
+      "PHONE_ORDER_ID",
+      "ORDER_NO",
+      "order_id",
+      "order_number"
+    ]) {
+      if (map[key] != null &&
+          map[key].toString().trim().isNotEmpty &&
+          map[key].toString().trim() != "-" &&
+          map[key].toString().trim().toLowerCase() != "null") {
+        rawOrderNum = map[key].toString().trim();
+        break;
+      }
+    }
+    String orderNumber = rawOrderNum ?? "-";
     String shiftedLocation = map["SHIFTED_LOCATION"]?.toString() ?? "-";
     List<dynamic> shiftingDelivery = map["SHIFTING_DELIVERY"] is List
         ? map["SHIFTING_DELIVERY"]
@@ -632,14 +653,15 @@ class ActivityModel {
 
     // Handle DELIVERY_DATE
     String deliveryDate = "-";
-    if (map["DELIVERY_DATE"] != null) {
-      if (map["DELIVERY_DATE"] is Timestamp) {
+    dynamic rawDeliveryDateObj = map["DELIVERY_DATE"] ?? map["DELIVARY_DATE"] ?? map["DATE"];
+    if (rawDeliveryDateObj != null) {
+      if (rawDeliveryDateObj is Timestamp) {
         deliveryDate = DateFormat('dd-MM-yyyy')
-            .format((map["DELIVERY_DATE"] as Timestamp).toDate());
-      } else if (map["DELIVERY_DATE"] is DateTime) {
-        deliveryDate = DateFormat('dd-MM-yyyy').format(map["DELIVERY_DATE"] as DateTime);
-      } else if (map["DELIVERY_DATE"] is String) {
-        String rawStr = (map["DELIVERY_DATE"] as String).trim();
+            .format(rawDeliveryDateObj.toDate());
+      } else if (rawDeliveryDateObj is DateTime) {
+        deliveryDate = DateFormat('dd-MM-yyyy').format(rawDeliveryDateObj);
+      } else if (rawDeliveryDateObj is String) {
+        String rawStr = rawDeliveryDateObj.trim();
         if (rawStr.isNotEmpty && rawStr != "-") {
           DateTime? parsed = DateTime.tryParse(rawStr);
           if (parsed != null) {
@@ -714,7 +736,7 @@ class ActivityModel {
 
     // DELIVERY_DATE kept exactly as stored in DB, e.g. "06/10/26"
     String phoneOrderDeliveryDate = "-";
-    final rawDeliveryDate = map["DELIVERY_DATE"];
+    final rawDeliveryDate = map["DELIVERY_DATE"] ?? map["DELIVARY_DATE"] ?? map["DATE"];
     if (rawDeliveryDate is Timestamp) {
       phoneOrderDeliveryDate =
           DateFormat('dd/MM/yy').format(rawDeliveryDate.toDate());
@@ -850,13 +872,60 @@ class ActivityModel {
     String addedByBuildingNumber =
         map["ADDED_BY_BUILDING_NUMBER"]?.toString() ?? "-";
     int addedByDsr = map["ADDED_BY_DSR"] ?? 0;
-    String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
+    String? rawCompletedBy;
+    for (var key in [
+      "COMPLETED_BY_NAME",
+      "COMPLETED_BY",
+      "COMPLETED_STAFF_NAME",
+      "COMPLETED_STAFF"
+    ]) {
+      if (map[key] != null &&
+          map[key].toString().trim().isNotEmpty &&
+          map[key].toString().trim() != "-" &&
+          map[key].toString().trim().toLowerCase() != "null") {
+        rawCompletedBy = map[key].toString().trim();
+        break;
+      }
+    }
+    String completedBy = rawCompletedBy ?? "";
     String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
-    String acknowledgedBy = map["ACKNOWLEDGED_BY"]?.toString() ?? "-";
+
+    String? rawAckBy;
+    for (var key in [
+      "ACKNOWLEDGED_BY",
+      "ACKNOWLEDGED_STAFF_NAME",
+      "ACCEPTED_BY",
+      "ACCEPTED_STAFF",
+      "ACCEPTED_STAFF_NAME",
+      "ACKNOWLEDGED_BY_NAME",
+      "ACKNOWLEDGED_STAFF",
+      "ACK_BY",
+      "ACK_STAFF",
+      "ATTENDED_BY",
+      "ATTENDED_BY_NAME",
+      "ATTENDING_BY",
+      "REJECTED_BY",
+      "REJECTED_BY_NAME",
+      "REJECTED_STAFF_NAME",
+    ]) {
+      if (map[key] != null &&
+          map[key].toString().trim().isNotEmpty &&
+          map[key].toString().trim() != "-" &&
+          map[key].toString().trim().toLowerCase() != "null") {
+        rawAckBy = map[key].toString().trim();
+        break;
+      }
+    }
+    String acknowledgedBy = rawAckBy ?? "-";
 
     // Handle ACKNOWLEDGED_AT
     String acknowledgedAt = "-";
-    dynamic rawAcknowledgedAt = map["ACKNOWLEDGED_AT"];
+    dynamic rawAcknowledgedAt = map["ACKNOWLEDGED_AT"] ??
+        map["ACKNOWLEDGED_DATE"] ??
+        map["ACCEPTED_DATE"] ??
+        map["ACCEPTED_AT"] ??
+        map["ATTENDED_DATE"] ??
+        map["ATTENDED_AT"];
     if (rawAcknowledgedAt != null) {
       if (rawAcknowledgedAt is Timestamp) {
         acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
@@ -877,7 +946,11 @@ class ActivityModel {
       }
     }
 
-    String acknowledgmentStatus = map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "";
+    String acknowledgmentStatus = (map["ACKNOWLEDGMENT_STATUS"] ??
+            map["ACKNOWLEDGEMENT_STATUS"] ??
+            map["ACK_STATUS"])
+            ?.toString() ??
+        "";
     String? rejectionRemark = map['REJECTION_REMARK']?.toString();
     String deliveryTime = "-";
     final rawDelTime = map["DELIVERY_TIME"] ??
@@ -889,7 +962,8 @@ class ActivityModel {
         map["PREFERRED_DELIVERY_TIME"] ??
         map["PREFERED_TIME"] ??
         map["PREFERRED_TIME"] ??
-        map["SLOT"];
+        map["SLOT"] ??
+        map["TIME"];
     if (rawDelTime != null &&
         rawDelTime.toString().trim().isNotEmpty &&
         rawDelTime.toString().trim() != "-" &&
@@ -1028,7 +1102,7 @@ class ActivityModel {
       case 'NEW_CONNECTION':
       case 'SERVICE_REQUEST':
       case 'NEW CUSTOMER':
-        finalStatus = map["CUSTOMER_STATUS"]?.toString() ?? "-";
+        finalStatus = (map["STATUS"] ?? map["CALL_TYPE_STATUS"] ?? map["CUSTOMER_STATUS"] ?? map["CALLED_STATUS"])?.toString() ?? "-";
         break;
       case 'CANCELLED_ORDER':
         finalStatus = cOrderStatus;
@@ -1105,7 +1179,9 @@ class ActivityModel {
           map["TECHNICIAN_NAME"] ??
           map["SERVICED_USER_NAME"] ??
           map["IN_PROGRESS_USER_NAME"] ??
-          map["SPARE_REQUESTED_BY"]);
+          map["SPARE_REQUESTED_BY"] ??
+          map["ASSIGNED_BY"] ??
+          map["REQUESTED_TYPE_NAME"]);
     }
 
     String assignedToVal = map["ASSIGNED_TO"]?.toString() ??
@@ -1187,10 +1263,10 @@ class ActivityModel {
       bottleRack.toString(),
       hotcoolDispenser.toString(),
       deliveryDate,
-      map["CUSTOMER_STATUS"]?.toString() ?? "-",
+      (map["STATUS"] ?? map["CALL_TYPE_STATUS"] ?? map["CUSTOMER_STATUS"] ?? map["CALLED_STATUS"])?.toString() ?? "-",
       formattedNextDeliveryDate,
       imageBytes,
-      (map["PAYMENT_TYPE"] ?? map["paymentType"] ?? map["PAYMENT_MODE"])?.toString() ?? "-",
+      (map["PAYMENT_METHOD"] ?? map["PAYMENT_TYPE"] ?? map["paymentType"] ?? map["PAYMENT_MODE"])?.toString() ?? "-",
       int.tryParse(map["REQUIRED_BOTTLES"]?.toString() ?? "0") ?? 0,
       map["NEW_REGION"]?.toString() ?? "-",
       map["NEW_ROUTE"]?.toString() ?? "-",
@@ -1259,10 +1335,15 @@ class ActivityModel {
           : []),
       map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
       map["ADDED_BY_BUILDING_LOCATION"]?.toString() ?? "-",
-      map["ADDED_ADMIN_TYPE"]?.toString() ?? "-",
+      (map["ADDED_ADMIN_TYPE"] ??
+              map["ADDED_BY_STAFF_TYPE"] ??
+              map["STAFF_TYPE"] ??
+              map["ADDED_STAFF_TYPE"])
+              ?.toString() ??
+          "-",
       map["CREDIT_LIMIT"]?.toString() ?? "-",
       map["PAYMENT_TERM"]?.toString() ?? "-",
-      map["PAYMENT_MODE"]?.toString() ?? "-",
+      (map["PAYMENT_METHOD"] ?? map["PAYMENT_MODE"] ?? map["PAYMENT_TYPE"])?.toString() ?? "-",
       map["CREDIT_CUSTOMER"]?.toString() ?? "x-",
       completedBy,
       completedById,
@@ -1287,6 +1368,7 @@ class ActivityModel {
           map["ASSIGNED_EXECUTIVE_NAME"] ??
           map["ASSIGNED_EXECUTIVE_STAFF"]);
     }
+    activity.assignedExecutiveStaffName = executiveStaffNames;
     activity.customerCode = (map["CUSTOMER_CODE"] ??
         map["customer_code"] ??
         map["customerCode"] ??
@@ -1302,6 +1384,11 @@ class ActivityModel {
         map["referenceCode"])
         ?.toString() ??
         "";
+    if (activity.orderNumber == "-" || activity.orderNumber.isEmpty) {
+      if (activity.phoneOrderId.isNotEmpty && activity.phoneOrderId != "-") {
+        activity.orderNumber = activity.phoneOrderId;
+      }
+    }
     activity.bankTransferAmount = int.tryParse(
         (map["BANK_TRANSFER_AMOUNT"] ?? map["AMOUNT"] ?? map["bankTransferAmount"] ?? 0)
             .toString()) ??
@@ -1312,6 +1399,10 @@ class ActivityModel {
         (map["PAYMENT_LINK_AMOUNT"] ?? map["paymentLinkAmount"] ?? 0)
             .toString()) ??
         0;
+    activity.section = map["SECTION"]?.toString() ?? "-";
+    if (activity.rejectionRemark == null || activity.rejectionRemark!.isEmpty || activity.rejectionRemark == "null") {
+      activity.rejectionRemark = (map["REJECTION_REMARK"] ?? map["REJECTION_REASON"])?.toString();
+    }
     // Ensure cross-fallback between phoneOrderDeliveryTime and deliveryTime
     String finalDeliveryTime = (deliveryTime != "-" && deliveryTime.isNotEmpty && deliveryTime != "null")
         ? deliveryTime

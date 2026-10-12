@@ -9,7 +9,6 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
-import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
 // =============================================================================
 // 1. NEW CUSTOMER STATUS FILTER BAR
@@ -597,6 +596,57 @@ class NewCustomerCardListView extends StatelessWidget {
   }
 }
 
+/// Helper to format datetime strings, timestamps or date objects into 'dd/MM/yyyy hh:mm a'
+String _formatDateTimeString(dynamic raw) {
+  if (raw == null) return '-';
+  if (raw is DateTime) {
+    return DateFormat('dd/MM/yyyy hh:mm a').format(raw);
+  }
+  final str = raw.toString().trim();
+  if (str.isEmpty || str == '-' || str.toLowerCase() == 'null') return '-';
+
+  DateTime? dt = DateTime.tryParse(str);
+
+  if (dt == null) {
+    final intVal = int.tryParse(str);
+    if (intVal != null && intVal > 100000000000) {
+      dt = DateTime.fromMillisecondsSinceEpoch(intVal);
+    }
+  }
+
+  if (dt == null) {
+    final formats = [
+      'dd MMM yyyy, hh:mm a',
+      'dd MMM yyyy hh:mm a',
+      'dd/MM/yyyy hh:mm:ss a',
+      'dd/MM/yyyy hh:mm a',
+      'dd/MM/yyyy HH:mm',
+      'dd/MM/yyyy',
+      'dd-MM-yyyy hh:mm:ss a',
+      'dd-MM-yyyy hh:mm a',
+      'dd-MM-yyyy HH:mm',
+      'dd-MM-yyyy',
+      'yyyy-MM-dd HH:mm:ss',
+      'yyyy-MM-dd HH:mm:ss.SSS',
+      'yyyy-MM-dd',
+      'd/M/yyyy h:mm a',
+      'd/M/yyyy',
+    ];
+    for (final f in formats) {
+      try {
+        dt = DateFormat(f).parseLoose(str);
+        break;
+      } catch (_) {}
+    }
+  }
+
+  if (dt != null) {
+    return DateFormat('dd/MM/yyyy hh:mm a').format(dt);
+  }
+
+  return str;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // NEW CUSTOMER CARD ITEM WIDGET
 // ─────────────────────────────────────────────────────────────────────────────
@@ -707,9 +757,9 @@ class NewCustomerCardItem extends StatelessWidget {
   }
 
   Widget _buildProcessStatusBadge(ActivityModel t) {
-    final status = t.calledStatus.isNotEmpty
-        ? t.calledStatus
-        : (t.customerStatus.isNotEmpty ? t.customerStatus : 'Pending');
+    final status = (t.customerStatus.isNotEmpty && t.customerStatus != '-')
+        ? t.customerStatus
+        : (t.calledStatus.isNotEmpty ? t.calledStatus : 'Pending');
 
     Color color;
     IconData icon;
@@ -729,6 +779,11 @@ class NewCustomerCardItem extends StatelessWidget {
       case 'RESCHEDULED':
         color = const Color(0xFF2563EB);
         icon = Icons.schedule_outlined;
+        break;
+      case 'REASSIGN':
+      case 'REASSIGNED':
+        color = const Color(0xFFE65100);
+        icon = Icons.assignment_return_outlined;
         break;
       case 'PENDING':
       default:
@@ -763,6 +818,12 @@ class NewCustomerCardItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final orderId = task.orderNumber.isNotEmpty && task.orderNumber != '-'
+        ? task.orderNumber
+        : (task.phoneOrderId.isNotEmpty && task.phoneOrderId != '-'
+            ? task.phoneOrderId
+            : (task.id.isNotEmpty && task.id != '-' ? task.id : ''));
+
     final customerCode = task.customerCode.isNotEmpty
         ? task.customerCode
         : (task.customerId.isNotEmpty
@@ -911,12 +972,14 @@ class NewCustomerCardItem extends StatelessWidget {
               ),
               const SizedBox(height: 8),
 
-              // Row 3: Metadata Wrap (Code, Route, Location, Building, Floor, Room, Agent)
+              // Row 3: Metadata Wrap (Order, Code, Route, Location, Building, Floor, Room, Agent)
               Wrap(
                 spacing: 16,
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
+                  if (orderId.isNotEmpty && orderId != '-')
+                    _buildCardMetaItem(Icons.confirmation_number_outlined, 'Order: $orderId'),
                   if (customerCode != '-')
                     _buildCardMetaItem(Icons.receipt_long_outlined, customerCode),
                   if (routeStr != '-')
@@ -977,12 +1040,24 @@ class NewCustomerCardItem extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.check_circle_outline, size: 13, color: Color(0xFF4CAF50)),
+                  Icon(
+                    task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                        ? Icons.cancel_outlined
+                        : Icons.check_circle_outline,
+                    size: 13,
+                    color: task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                        ? const Color(0xFFC62828)
+                        : const Color(0xFF4CAF50),
+                  ),
                   const SizedBox(width: 4),
                   Text(
-                    'Accepted Date: ${task.acknowledgedAt}',
+                    task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                        ? 'Rejected Date: ${_formatDateTimeString(task.acknowledgedAt)}'
+                        : 'Accepted Date: ${_formatDateTimeString(task.acknowledgedAt)}',
                     style: GoogleFonts.poppins(
-                      color: const Color(0xFF2E7D32),
+                      color: task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                          ? const Color(0xFFC62828)
+                          : const Color(0xFF2E7D32),
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
@@ -998,9 +1073,32 @@ class NewCustomerCardItem extends StatelessWidget {
                   const Icon(Icons.person_outline, size: 13, color: Color(0xFF1976D2)),
                   const SizedBox(width: 4),
                   Text(
-                    'Accepted Staff: ${task.acknowledgedBy}',
+                    task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                        ? 'Rejected Staff: ${task.acknowledgedBy}'
+                        : 'Accepted Staff: ${task.acknowledgedBy}',
                     style: GoogleFonts.poppins(
                       color: const Color(0xFF1976D2),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (task.rejectionRemark != null &&
+                task.rejectionRemark!.trim().isNotEmpty &&
+                task.rejectionRemark != '-' &&
+                task.rejectionRemark != 'null') ...[
+              const SizedBox(height: 2),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.info_outline, size: 13, color: Color(0xFFC62828)),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Reason: ${task.rejectionRemark!.trim()}',
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFFC62828),
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1177,14 +1275,6 @@ class NewCustomerDetailsPageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final customerCode = activity.customerCode.isNotEmpty
-        ? activity.customerCode
-        : (activity.customerId.isNotEmpty
-            ? activity.customerId
-            : (activity.addedCustomerID.isNotEmpty
-                ? activity.addedCustomerID
-                : (activity.id.isNotEmpty ? activity.id : activity.sl.toString())));
-
     return Container(
       color: const Color(0xFFF7F8FA),
       child: Column(
@@ -1248,8 +1338,8 @@ class NewCustomerDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. REQUEST / ORDER DETAILS SECTION
-                    _buildRequestDetailsSection(context),
+                    // 1. ORDER DETAILS SECTION
+                    _buildOrderDetailsSection(context),
 
                     if (activity.cancellationReason.isNotEmpty && activity.cancellationReason != '-' ||
                         activity.calledStatus.toUpperCase() == 'CANCELLED' ||
@@ -1284,9 +1374,15 @@ class NewCustomerDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 1. REQUEST / ORDER DETAILS (5-COLUMN GRID)
+  // 1. ORDER DETAILS (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildRequestDetailsSection(BuildContext context) {
+  Widget _buildOrderDetailsSection(BuildContext context) {
+    final orderId = activity.orderNumber.isNotEmpty && activity.orderNumber != '-'
+        ? activity.orderNumber
+        : (activity.phoneOrderId.isNotEmpty && activity.phoneOrderId != '-'
+            ? activity.phoneOrderId
+            : (activity.id.isNotEmpty && activity.id != '-' ? activity.id : '-'));
+
     final bookingAgent = activity.agentName.isNotEmpty && activity.agentName != '-'
         ? activity.agentName
         : (activity.addedAdminType.isNotEmpty
@@ -1309,11 +1405,13 @@ class NewCustomerDetailsPageView extends StatelessWidget {
         ? activity.deliveryTime
         : (activity.phoneOrderDeliveryTime.isNotEmpty && activity.phoneOrderDeliveryTime != '-'
             ? activity.phoneOrderDeliveryTime
-            : '-');
+            : (activity.time.isNotEmpty && activity.time != '-' ? activity.time : '-'));
 
-    final currentStatus = activity.phoneOrderDeliveryStatus.isNotEmpty && activity.phoneOrderDeliveryStatus != '-'
-        ? activity.phoneOrderDeliveryStatus
-        : (activity.calledStatus.isNotEmpty ? activity.calledStatus : 'PENDING');
+    final currentStatus = activity.customerStatus.isNotEmpty && activity.customerStatus != '-'
+        ? activity.customerStatus
+        : (activity.phoneOrderDeliveryStatus.isNotEmpty && activity.phoneOrderDeliveryStatus != '-'
+            ? activity.phoneOrderDeliveryStatus
+            : (activity.calledStatus.isNotEmpty ? activity.calledStatus : 'PENDING'));
 
     final assignedRoute = activity.assignedRoute.isNotEmpty && activity.assignedRoute != '-'
         ? activity.assignedRoute
@@ -1325,25 +1423,44 @@ class NewCustomerDetailsPageView extends StatelessWidget {
             ? activity.assignedTo
             : '-');
 
+    final isRejected = activity.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED';
+
     final ackStatus = activity.acknowledgmentStatus.isNotEmpty && activity.acknowledgmentStatus != '-'
         ? activity.acknowledgmentStatus
         : '-';
 
-    final acceptedDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
-        ? activity.acknowledgedAt
-        : (activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
-            ? activity.statusActionDateTime
-            : '-');
+    final ackBy = activity.acknowledgedBy.isNotEmpty && activity.acknowledgedBy != '-'
+        ? activity.acknowledgedBy
+        : '-';
+
+    final ackDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
+        ? _formatDateTimeString(activity.acknowledgedAt)
+        : '-';
+
+    final completedBy = activity.completedBy.isNotEmpty && activity.completedBy != '-'
+        ? activity.completedBy
+        : '-';
 
     final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
-        ? activity.statusActionDateTime
+        ? _formatDateTimeString(activity.statusActionDateTime)
         : '-';
+
+    final rejectionReason = activity.rejectionRemark != null &&
+            activity.rejectionRemark!.trim().isNotEmpty &&
+            activity.rejectionRemark != '-' &&
+            activity.rejectionRemark != 'null'
+        ? activity.rejectionRemark!.trim()
+        : '';
+
+    final remarks = activity.customerMessage.isNotEmpty && activity.customerMessage != '-'
+        ? activity.customerMessage
+        : (activity.remarks.isNotEmpty && activity.remarks != '-' ? activity.remarks : '');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Request Details',
+          'Order Details',
           style: GoogleFonts.poppins(
             color: black1111,
             fontWeight: FontWeight.w600,
@@ -1352,36 +1469,63 @@ class NewCustomerDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 1: Task Type, Booking Agent, Added By, Assigned Route, Assigned Staff
+        // Row 1: Order ID, Task Type, Delivery Date, Delivery Time, empty
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Order ID', orderId)),
             Expanded(child: _buildDetailItem('Task Type', 'New Customer')),
+            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
+            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Row 2: Booking Agent, Added By, Booking Date, Assigned Route, Assigned Staff
+        Row(
+          children: [
             Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
             Expanded(child: _buildDetailItem('Added By', addedBy)),
+            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
             Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
             Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 2: Booking Date, Delivery Date, Delivery Time, Status, Acknowledgment Status
+        // Row 3: Status, Acknowledgment Status, Acknowledged By, Acknowledgement Date & Time, Completed By
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
-            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
-            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
             Expanded(child: _buildDetailItem('Status', currentStatus)),
-            Expanded(child: _buildDetailItem('Acknowledgment Status', ackStatus)),
+            Expanded(
+              child: _buildDetailItem(
+                'Acknowledgment Status',
+                ackStatus,
+                isRed: isRejected,
+                valueColor: isRejected ? const Color(0xFFC62828) : null,
+              ),
+            ),
+            Expanded(child: _buildDetailItem('Acknowledged By', ackBy)),
+            Expanded(child: _buildDetailItem('Acknowledgement Date & Time', ackDate)),
+            Expanded(child: _buildDetailItem('Completed By', completedBy)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Accepted Date, Completed Date, empty x 3
+        // Row 4: Completed Date, Rejection Reason (if present), Remarks (if present), empty slots
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
             Expanded(child: _buildDetailItem('Completed Date', completedDate)),
-            const Expanded(child: SizedBox()),
+            if (rejectionReason.isNotEmpty)
+              Expanded(child: _buildDetailItem('Rejection Reason', rejectionReason, isRed: true))
+            else if (remarks.isNotEmpty)
+              Expanded(child: _buildDetailItem('Remarks', remarks))
+            else
+              const Expanded(child: SizedBox()),
+            if (rejectionReason.isNotEmpty && remarks.isNotEmpty)
+              Expanded(child: _buildDetailItem('Remarks', remarks))
+            else
+              const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -1626,14 +1770,14 @@ class NewCustomerDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Fourth Row: Email, DND Status, Customer ID, empty x 2
+        // Fourth Row: Email, DND Status, Customer Code/ID, Section, Channel
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
             Expanded(child: _buildDetailItem('DND Status', dndStatus)),
-            Expanded(child: _buildDetailItem('Customer ID', customerId)),
-            const Expanded(child: SizedBox()),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem(activity.customerCodeOrIdLabel, customerId)),
+            Expanded(child: _buildDetailItem('Section', activity.section.isNotEmpty ? activity.section : '-')),
+            Expanded(child: _buildDetailItem('Channel', activity.selectedChannel.isNotEmpty ? activity.selectedChannel : '-')),
           ],
         ),
       ],
