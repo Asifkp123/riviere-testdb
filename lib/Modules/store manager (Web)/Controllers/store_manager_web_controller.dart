@@ -9824,7 +9824,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> addInventory(
     BuildContext context,
-  ) async {
+  )
+  async {
     setLoadingForStock(true);
     print("starting...........................");
     try {
@@ -10112,6 +10113,13 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         await Future.wait(productUpdateFutures);
+        if (couponList.isNotEmpty) {
+          await _updateRegionCouponStocks(
+            warehouseId: warehouseId,
+            couponList: couponList,
+            addedDate: addedDate,
+          );
+        }
         if (filledFiveGallonCount > 0) {
           await FirebaseFirestore.instance
               .collection("STOCKS")
@@ -10236,7 +10244,136 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Loading state reset to false");
     }
   }
+  Future<void> _updateRegionCouponStocks({
+    required String warehouseId,
+    required List<Map<String, dynamic>> couponList,
+    required String addedDate,
+  }) async {
+    final db = FirebaseFirestore.instance;
 
+    // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
+    final String today = addedDate.substring(0, 10);
+
+    // one doc per region warehouse per day: COUPON_STOCKS/{warehouseId}_{date}
+    final String todayDocId = '${warehouseId}_$today';
+    final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
+
+    // Firestore number -> int (null safe)
+    int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+
+    // INVENTORY_STATUS == "OUT" -> qty goes to unloaded, else inventory_in
+    final bool isOut =
+        selectedCategory.toString().trim().toUpperCase() == 'OUT';
+
+    // same coupon twice in one submit -> sum quantity
+    final Map<String, Map<String, dynamic>> agg = {};
+    for (final c in couponList) {
+      final e = agg.putIfAbsent(
+        c['couponId'] as String,
+            () => {
+          'couponId': c['couponId'],
+          'couponName': c['couponName'],
+          'ITEM_CODE': c['ITEM_CODE'],
+          'qty': 0,
+        },
+      );
+      e['qty'] = (e['qty'] as int) + (c['quantity'] as int);
+    }
+
+    // ---- latest previous day doc of this warehouse (yesterday) ----
+    final prevSnap = await db
+        .collection('COUPON_STOCKS')
+        .where(FieldPath.documentId, isGreaterThan: '${warehouseId}_')
+        .where(FieldPath.documentId, isLessThan: todayDocId)
+        .orderBy(FieldPath.documentId, descending: true)
+        .limit(1)
+        .get();
+
+    final Map prevCoupons = (prevSnap.docs.isNotEmpty &&
+        prevSnap.docs.first.data()['COUPONS'] is Map)
+        ? prevSnap.docs.first.data()['COUPONS'] as Map
+        : {};
+    print('REGION COUPON_STOCKS warehouse=$warehouseId today=$today '
+        'status=$selectedCategory isOut=$isOut '
+        'yesterdayDoc=${prevSnap.docs.isNotEmpty ? prevSnap.docs.first.id : "NONE"}');
+
+    await db.runTransaction((tx) async {
+      final snap = await tx.get(todayRef);
+      final Map todayCoupons = (snap.exists && snap.data()?['COUPONS'] is Map)
+          ? snap.data()!['COUPONS'] as Map
+          : {};
+      print('  todayDoc=$todayDocId exists=${snap.exists}');
+
+      final Map<String, dynamic> couponsMap = agg.map((id, e) {
+        final int qty = e['qty'] as int;
+
+        // this submit counts
+        final int i = isOut ? 0 : qty; // inventory in
+        final int u = isOut ? qty : 0; // unloaded (OUT)
+        final int l = 0; // loaded = 0 here (cashier give time update later)
+
+        final dynamic t = todayCoupons[id];
+        final dynamic y = prevCoupons[id];
+        final bool inToday = t is Map;
+
+        final Map ym = y is Map ? y : const {};
+        final int yC = n(ym['current']); // yesterday closing current
+
+        // base: today's running current, else yesterday closing current
+        final Map tm = inToday ? t : const {};
+        final int base = inToday ? n(tm['current']) : yC;
+
+        // TODAY counts only
+        final int tI = n(tm['inventory_in']) + i;
+        final int tU = n(tm['unloaded']) + u;
+        final int tL = n(tm['loaded']) + l; // stays 0 / keep old
+
+        // inventory_in - unloaded - loaded (on top of base)
+        final int current = base + i - u - l;
+
+        // set only when newly created in today's doc, else keep old
+        final int todayCurrent =
+        (inToday && tm.containsKey('today_current'))
+            ? n(tm['today_current'])
+            : current;
+        final int yesterdayCurrent =
+        (inToday && tm.containsKey('yesterday_current'))
+            ? n(tm['yesterday_current'])
+            : yC;
+
+        print('  [REGION] coupon=$id inTodayDoc=$inToday inventory_in=$tI '
+            'unloaded=$tU loaded=$tL current = $base + $i - $u - $l = $current '
+            'today_current=$todayCurrent yesterday_current=$yesterdayCurrent');
+
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'inventory_in': tI,
+          'loaded': tL,
+          'unloaded': tU,
+          'current': current,
+          'today_current': todayCurrent,
+          'yesterday_current': yesterdayCurrent,
+        });
+      });
+
+      final Map<String, dynamic> data = {
+        'COUPONS': couponsMap,
+        'STOCK_DATE': today,
+        "UNIT_NAME": selectedUnit,
+        "UNIT_ID": selectedUnitId,
+        "REGION_NAME": currentStaffDetails?.staffRegion,
+        "REGION_ID": currentStaffDetails?.staffRegionId,
+        "INVENTORY_STATUS": selectedCategory,
+      };
+
+      // merge: creates today's doc if missing, keeps other coupons if exists
+      tx.set(todayRef, data, SetOptions(merge: true));
+    });
+
+    print('REGION COUPON_STOCKS updated doc=$todayDocId');
+  }
   /// for filled and empty gallon fetching is eny position and eny id .....
 
   String? findProductIdByName(
@@ -17438,6 +17575,15 @@ class StoreManagerWebProvider with ChangeNotifier {
         "COUPONS": couponList,
       });
 
+      // NEW: cashier coupon stock update
+      await _updateCashierCouponStocks(
+        cashierId: selectedCashier!.staffId,
+        couponList: couponList,
+        addedDate: addedDate,
+        addedDateMillis: ts.millisecondsSinceEpoch,
+        documentId: documentId,
+      );
+
       selectedCashier = null;
       couponQuantityControllers.forEach((key, controller) {
         controller.clear();
@@ -17465,7 +17611,147 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
   }
+  Future<void> _updateCashierCouponStocks({
+    required String cashierId,
+    required List<Map<String, dynamic>> couponList,
+    required String addedDate,
+    required int addedDateMillis,
+    required String documentId,
+  }) async {
+    final db = FirebaseFirestore.instance;
 
+    // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
+    final String today = addedDate.substring(0, 10);
+
+    // one doc per cashier per day: COUPON_STOCKS/{cashierId}_{date}
+    final String todayDocId = '${cashierId}_$today';
+    final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
+
+    // Firestore number -> int (null safe)
+    int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+
+    // store manager only loads -> loaded = quantity, unloaded = 0
+    final Map<String, Map<String, dynamic>> agg = {};
+    for (final c in couponList) {
+      final e = agg.putIfAbsent(
+        c['couponId'] as String,
+            () => {
+          'couponId': c['couponId'],
+          'couponName': c['couponName'],
+          'ITEM_CODE': c['ITEM_CODE'],
+          'loaded': 0,
+          'unloaded': 0,
+        },
+      );
+      e['loaded'] = (e['loaded'] as int) + (c['quantity'] as int);
+    }
+
+    // ---- latest previous day doc of this cashier (yesterday) ----
+    final prevSnap = await db
+        .collection('COUPON_STOCKS')
+        .where(FieldPath.documentId, isGreaterThan: '${cashierId}_')
+        .where(FieldPath.documentId, isLessThan: todayDocId)
+        .orderBy(FieldPath.documentId, descending: true)
+        .limit(1)
+        .get();
+
+    final Map prevCoupons = (prevSnap.docs.isNotEmpty &&
+        prevSnap.docs.first.data()['COUPONS'] is Map)
+        ? prevSnap.docs.first.data()['COUPONS'] as Map
+        : {};
+    print('CASHIER COUPON_STOCKS cashier=$cashierId today=$today '
+        'yesterdayDoc=${prevSnap.docs.isNotEmpty ? prevSnap.docs.first.id : "NONE"}');
+
+    await db.runTransaction((tx) async {
+      final snap = await tx.get(todayRef);
+      final Map todayCoupons = (snap.exists && snap.data()?['COUPONS'] is Map)
+          ? snap.data()!['COUPONS'] as Map
+          : {};
+      print('  todayDoc=$todayDocId exists=${snap.exists}');
+
+      final Map<String, dynamic> couponsMap = agg.map((id, e) {
+        final int l = e['loaded'] as int; // this submit loaded
+        final int u = e['unloaded'] as int; // this submit unloaded (0)
+
+        final dynamic t = todayCoupons[id];
+        final dynamic y = prevCoupons[id];
+        final bool inToday = t is Map;
+
+        final Map ym = y is Map ? y : const {};
+        final int yC = n(ym['current']); // yesterday closing current
+
+        // base: today's running current, else yesterday closing current
+        final Map tm = inToday ? t : const {};
+        final int base = inToday ? n(tm['current']) : yC;
+
+        // loaded / unloaded = TODAY counts only
+        final int tL = n(tm['loaded']) + l;
+        final int tU = n(tm['unloaded']) + u;
+
+        final int current = base + l - u;
+
+        // set only when newly created in today's doc, else keep old
+        final int todayCurrent =
+        (inToday && tm.containsKey('today_current'))
+            ? n(tm['today_current'])
+            : current;
+        final int yesterdayCurrent =
+        (inToday && tm.containsKey('yesterday_current'))
+            ? n(tm['yesterday_current'])
+            : yC;
+
+        print('  [CASHIER] coupon=$id inTodayDoc=$inToday loaded=$tL '
+            'unloaded=$tU current = $base + $l - $u = $current '
+            'today_current=$todayCurrent yesterday_current=$yesterdayCurrent');
+
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'loaded': tL,
+          'unloaded': tU,
+          'current': current,
+          'today_current': todayCurrent,
+          'yesterday_current': yesterdayCurrent,
+        });
+      });
+
+      // pending map: cashier not approved yet. no calculation.
+      final Map<String, dynamic> pendingMap = agg.map((id, e) {
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'stock': 0,
+          'status': 'Pending',
+        });
+      });
+
+      final Map<String, dynamic> data = {
+        'ID': documentId,
+        'TRANSFER_TYPE': 'COUPON_TRANSFER',
+        'TRANSFER_STATUS': 'Pending',
+        'ADDED_BY': currentStaffDetails?.staffId,
+        'ADDED_BY_NAME': currentStaffDetails?.staffName,
+        'ADDED_BY_TYPE': currentStaffDetails?.staffJobRole,
+        'ADDED_DATE': addedDate,
+        'ADDED_DATE_MILLIS': addedDateMillis,
+        'APPROVED_BY': '',
+        'APPROVED_DATE': '',
+        'REGION_ID': currentStaffDetails?.staffRegionId,
+        'REGION_NAME': currentStaffDetails?.staffRegion,
+        'TRANSFER_TO_CASHIER_ID': selectedCashier!.staffId,
+        'TRANSFER_TO_CASHIER_NAME': selectedCashier!.staffName,
+        'COUPONS': couponsMap,
+        'PENDING_COUPONS': pendingMap,
+        'STOCK_DATE': today,
+      };
+
+      tx.set(todayRef, data, SetOptions(merge: true));
+    });
+
+    print('CASHIER COUPON_STOCKS updated doc=$todayDocId');
+  }
   void clearCouponTransferData() {
     selectedCashier = null;
     couponQuantityControllers.forEach((key, controller) {

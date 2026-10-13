@@ -21278,9 +21278,23 @@ class CashierProvider with ChangeNotifier {
 
         final int current = base + l - u;
 
+        // ---- NEW 2 FIELDS (for reject revert) ----
+        // set ONLY when coupon entry newly created in today's doc.
+        // already exist in today's doc -> keep old value, no touch.
+        final int todayCurrent =
+        (inToday && tm.containsKey('today_current'))
+            ? n(tm['today_current'])
+            : current;
+        final int yesterdayCurrent =
+        (inToday && tm.containsKey('yesterday_current'))
+            ? n(tm['yesterday_current'])
+            : yC;
+
         print('  [TODAY] coupon=$id inTodayDoc=$inToday loaded=$tL '
             'unloaded=$tU sale=$tS');
         print('  [FINAL] coupon=$id current = $base + $l - $u = $current');
+        print('  [NEW FIELDS] coupon=$id today_current=$todayCurrent '
+            'yesterday_current=$yesterdayCurrent');
 
         return MapEntry(id, {
           'couponId': e['couponId'],
@@ -21291,12 +21305,28 @@ class CashierProvider with ChangeNotifier {
           'unloaded': tU,
           'sale': tS,
           'current': current,
+          'today_current': todayCurrent,
+          'yesterday_current': yesterdayCurrent,
+        });
+      });
+
+      // ---- NEW MAP: pending (staff not approved yet) ----
+      // same coupon data, no calculation. stock always 0, status Pending.
+      final Map<String, dynamic> pendingMap = agg.map((id, e) {
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'serialNumber': e['serialNumber'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'stock': 0,
+          'status': 'Pending',
         });
       });
 
       final Map<String, dynamic> data = {
         ...transferData, // same header fields as transfer
         'COUPONS': couponsMap,
+        'PENDING_COUPONS': pendingMap,
         'STOCK_DATE': today,
       };
 
