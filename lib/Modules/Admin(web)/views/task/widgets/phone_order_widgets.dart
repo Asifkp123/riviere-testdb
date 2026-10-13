@@ -1867,7 +1867,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
             Expanded(child: _buildDetailItem('Order Number', orderNum)),
             Expanded(child: _buildDetailItem('Payment Mode', paymentMode)),
             Expanded(child: _buildDetailItem('Payment Status', paymentStatus)),
-            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
+            Expanded(child: _buildDetailItem('Effective Date', deliveryDate)),
             Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
           ],
         ),
@@ -1949,10 +1949,10 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        // Row 1: Delivery Date, Delivery Time, Delivery Status, Urgent Order, Booking Agent
+        // Row 1: Effective Date, Delivery Time, Delivery Status, Urgent Order, Booking Agent
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
+            Expanded(child: _buildDetailItem('Effective Date', deliveryDate)),
             Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
             Expanded(child: _buildDetailItem('Delivery Status', deliveryStatus)),
             Expanded(child: _buildDetailItem('Urgent Order', urgentOrder, valueColor: order.urgentOrder ? Colors.red : null)),

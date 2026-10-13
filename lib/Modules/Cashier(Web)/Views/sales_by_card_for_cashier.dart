@@ -1451,7 +1451,6 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
       'Mobile number',
       'Customer Id',
       'Product',
-      "Type",
       'Price',
       'Qty',
       'Amount',
@@ -1466,14 +1465,12 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
       'Mobile number': 1.5,
       'Customer Id': 1.2,
       'Product': 2,
-      'Type': 2,
       'Price': 1,
       'Qty': 0.8,
       'Amount': 1.2,
-      'Payment Method': 1.5,
+      'Payment Method': 2,
       'Time': 1.2,
     };
-
     return Container(
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
@@ -1548,12 +1545,6 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
                   ),
                 ),
               ),
-              // Type (paymentMethod) – first product row-ൽ മാത്രം
-              _buildCell(
-                i == 0 ? (row['paymentMethod'] ?? '').toString() : '',
-                flex: 2,
-                center: true,
-              ),
               // Price
               _buildCell(
                 (product['price'] ?? 0).toStringAsFixed(2),
@@ -1572,9 +1563,10 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
                 flex: 1.2,
                 center: true,
               ),
+
               _buildCell(
-                i == 0 ? (row['cardType'] ?? '').toString() : '',
-                flex: 1.5,
+                i == 0 ? (row['paymentMethod'] ?? '').toString() : '',
+                flex: 2,
                 center: true,
               ),
               _buildCell(
