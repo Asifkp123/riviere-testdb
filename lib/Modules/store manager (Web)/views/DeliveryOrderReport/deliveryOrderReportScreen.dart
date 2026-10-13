@@ -577,24 +577,39 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
                                           Consumer<StoreManagerWebProvider>(
                                               builder: (context, storeManagerPro, _) {
                                             return InkWell(
-                                              onTap: () {
-                                                 final regionId = storeManagerPro.currentStaffDetails?.staffRegionId ?? '';
-                                                 final fromDate = storeManagerPro.fromDateDelivery ?? DateTime.now();
-                                                 final toDate = storeManagerPro.toDateDelivery ?? DateTime.now();
-                                                 final fromStr = "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
-                                                 final toStr = "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+                                              onTap: () async {
+                                                final regionId = storeManagerPro.currentStaffDetails?.staffRegionId ?? '';
+                                                final fromDate = storeManagerPro.fromDateDelivery ?? DateTime.now();
+                                                final toDate = storeManagerPro.toDateDelivery ?? DateTime.now();
+                                                final fromStr = "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+                                                final toStr = "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
 
-                                                 String downloadUrl =
-                                                     "$backendUrl/api/delivery-order-report/excel-direct?regionId=$regionId&fromDate=$fromStr&toDate=$toStr";
-                                                 if (storeManagerPro.selectedForStock.isNotEmpty) {
-                                                   downloadUrl += "&selectedRoute=${Uri.encodeComponent(storeManagerPro.selectedForStock)}";
-                                                 }
-                                                 if (storeManagerPro.selectedSalesExecutiveIds.isNotEmpty) {
-                                                   downloadUrl += "&executiveIds=${storeManagerPro.selectedSalesExecutiveIds.join(',')}";
-                                                 }
+                                                final bool isRouteFilterActive =
+                                                    storeManagerPro.selectedForStock.isNotEmpty;
+                                                final bool isExecutiveFilterActive =
+                                                    storeManagerPro.selectedSalesExecutiveIds.isNotEmpty;
 
-                                                 html.window.open(downloadUrl, '_blank');
-                                               },
+                                                if (!isRouteFilterActive &&
+                                                    !isExecutiveFilterActive &&
+                                                    storeManagerPro.salesExecutiveIds.isEmpty) {
+                                                  await storeManagerPro.fetchSalesExecutives();
+                                                }
+
+                                                String downloadUrl =
+                                                    "$backendUrl/api/delivery-order-report/excel-direct?regionId=$regionId&fromDate=$fromStr&toDate=$toStr";
+                                                if (isRouteFilterActive) {
+                                                  downloadUrl += "&selectedRoute=${Uri.encodeComponent(storeManagerPro.selectedForStock)}";
+                                                }
+                                                if (isExecutiveFilterActive) {
+                                                  downloadUrl += "&executiveIds=${storeManagerPro.selectedSalesExecutiveIds.join(',')}";
+                                                } else if (!isRouteFilterActive) {
+                                                  if (storeManagerPro.salesExecutiveIds.isNotEmpty) {
+                                                    downloadUrl += "&executiveIds=${storeManagerPro.salesExecutiveIds.join(',')}&showAllRoutes=true";
+                                                  }
+                                                }
+
+                                                html.window.open(downloadUrl, '_blank');
+                                              },
                                               child: Container(
                                                 height: 40,
                                                 width: 40,
@@ -2053,6 +2068,20 @@ class ProductsReportScreen extends StatelessWidget {
                                               builder: (context, storeManagerPro, _) {
                                             return InkWell(
                                               onTap: () async {
+                                                final bool isRouteFilterActive =
+                                                    storeManagerPro.selectedForStock.isNotEmpty ||
+                                                        (storeManagerPro.selectedRouteForCurrentReport != null &&
+                                                            storeManagerPro.selectedRouteForCurrentReport!.isNotEmpty &&
+                                                            storeManagerPro.selectedRouteForCurrentReport != 'No assigned routes');
+                                                final bool isExecutiveFilterActive =
+                                                    storeManagerPro.selectedSalesExecutiveIds.isNotEmpty;
+
+                                                if (!isRouteFilterActive &&
+                                                    !isExecutiveFilterActive &&
+                                                    storeManagerPro.salesExecutiveIds.isEmpty) {
+                                                  await storeManagerPro.fetchSalesExecutives();
+                                                }
+
                                                 await storeManagerPro
                                                     .getProductsReportForExport(
                                                         storeManagerPro

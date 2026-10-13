@@ -973,7 +973,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
-        'REFERENCE_CODE': phoneOrderReferenceCodeController.text.trim(),
+        'REFERENCE_CODE': phoneOrderReferenceCodeController.text.trim().toUpperCase(),
         // -- Assignment
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         // 'ASSIGNED_ROUTE': (selectedAgents.isEmpty ||selectedExecutive.isEmpty) ? routeId : '',

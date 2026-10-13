@@ -259,14 +259,47 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                             ],
                           ),
                           sizedBoxHT10,
-                          Text_Widget(
-                              text: "Building Name",
-                              color: grey9B9B,
-                              fontSize: font12),
-                          sizedBoxHT5,
-
-                          Text_Widget(
-                              text:customerData.buildingName.isNotEmpty ? customerData.buildingName : 'Nil', fontSize: font14),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                        text: "Building Name",
+                                        color: grey9B9B,
+                                        fontSize: font12),
+                                    sizedBoxHT5,
+                                    Text_Widget(
+                                        text: customerData.buildingName.isNotEmpty
+                                            ? customerData.buildingName
+                                            : 'Nil',
+                                        fontSize: font14),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 15),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                        text: "Building Number",
+                                        color: grey9B9B,
+                                        fontSize: font12),
+                                    sizedBoxHT5,
+                                    Text_Widget(
+                                        text: customerData.buildingNumber.isNotEmpty
+                                            ? customerData.buildingNumber
+                                            : 'Nil',
+                                        fontSize: font14),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
