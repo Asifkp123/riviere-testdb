@@ -73,6 +73,7 @@ class _CustomerSalesDetailsScreenState
     extends State<CustomerSalesDetailsScreen> {
   Map<String, String> couponImages = {};
   bool isLoaded = false;
+  bool isGetOtpLoading = false;
   @override
   // void initState() {
   //   super.initState();
@@ -3466,132 +3467,149 @@ class _CustomerSalesDetailsScreenState
                       ? Padding(
                           padding: const EdgeInsets.only(
                               top: 16, left: 16, right: 16),
-                          child: provider.isContinueEnquiry
-                              ? const SizedBox(
-                                  height: 28,
-                                  width: 28,
-                                  child: CircularProgressIndicator(
-                                    color: blue0DED,
-                                  ))
-                              : PrimaryButton_Widget(
-                                  text: 'Get OTP',
-                                  width: width / 1.1,
-                                  onPressed: () async {
-                                    final bool seStockOk = await provider
-                                        .checkStockAvailabilityForSalesExecutive(
-                                            context);
-                                    if (!seStockOk) return;
-                                    print(
-                                        '${provider.checkGrandAmountEqual} KKLLFKF ');
-                                    bool hasValidationErrors = false;
-                                    if (provider.petBottleList.any((element) =>
-                                        element.isSelected &&
-                                        element.plans.isEmpty)) {
-                                      showSnackbar(context,
-                                          "Please select pet bottle sale type");
-                                      hasValidationErrors = true;
-                                    }
-                                    if (provider.checkGrandAmountEqual &&
-                                        widget.customerData.isCreditCustomer !=
-                                            'YES') {
-                                      showSnackbar(context,
-                                          "The entered amount does not match the total amount");
-                                      return;
-                                    }
-                                    if (provider.accessoriesList.any(
-                                        (element) =>
+                          child: PrimaryButton_Widget(
+                              text: 'Get OTP',
+                              width: width / 1.1,
+                              showLoader: isGetOtpLoading ||
+                                  salesmanPro.isOtpLoading ||
+                                  provider.isContinueEnquiry,
+                              onPressed: (isGetOtpLoading ||
+                                      salesmanPro.isOtpLoading ||
+                                      provider.isContinueEnquiry)
+                                  ? null
+                                  : () async {
+                                      if (isGetOtpLoading ||
+                                          salesmanPro.isOtpLoading ||
+                                          provider.isContinueEnquiry) return;
+                                      setState(() {
+                                        isGetOtpLoading = true;
+                                      });
+                                      provider.continueEnquiryOn();
+                                      try {
+                                        final bool seStockOk = await provider
+                                            .checkStockAvailabilityForSalesExecutive(
+                                                context);
+                                        if (!seStockOk) return;
+                                        print(
+                                            '${provider.checkGrandAmountEqual} KKLLFKF ');
+                                        bool hasValidationErrors = false;
+                                        if (provider.petBottleList.any((element) =>
                                             element.isSelected &&
                                             element.plans.isEmpty)) {
-                                      showSnackbar(context,
-                                          "Please select accessories sale type");
-                                      hasValidationErrors = true;
-                                    }
-                                    if (provider.salesPaymentType.isEmpty &&
-                                        widget.customerData
-                                                .approvedCreditCustomer ==
-                                            "NO" &&
-                                        provider.approvedFocBottles <= 0 &&
-                                        provider.approvedMarketingFocBottles <=
-                                            0) {
-                                      showSnackbar(context,
-                                          "Please select payment type");
-                                      hasValidationErrors = true;
-                                    }
-                                    // Validate coupon selection if "Coupon" is selected
-                                    if (provider.salesPaymentType
-                                        .contains("Coupon")) {
-                                      // No selected coupons ⇒ error
-                                      if (provider.selectedCoupons.isEmpty) {
-                                        showOverlayNotification(
-                                            context,
-                                            'Select at least one coupon',
-                                            Colors.black);
-                                        hasValidationErrors = true;
-                                      }
+                                          showSnackbar(context,
+                                              "Please select pet bottle sale type");
+                                          hasValidationErrors = true;
+                                        }
+                                        if (provider.checkGrandAmountEqual &&
+                                            widget.customerData.isCreditCustomer !=
+                                                'YES') {
+                                          showSnackbar(context,
+                                              "The entered amount does not match the total amount");
+                                          return;
+                                        }
+                                        if (provider.accessoriesList.any(
+                                            (element) =>
+                                                element.isSelected &&
+                                                element.plans.isEmpty)) {
+                                          showSnackbar(context,
+                                              "Please select accessories sale type");
+                                          hasValidationErrors = true;
+                                        }
+                                        if (provider.salesPaymentType.isEmpty &&
+                                            widget.customerData
+                                                    .approvedCreditCustomer ==
+                                                "NO" &&
+                                            provider.approvedFocBottles <= 0 &&
+                                            provider.approvedMarketingFocBottles <=
+                                                0) {
+                                          showSnackbar(context,
+                                              "Please select payment type");
+                                          hasValidationErrors = true;
+                                        }
+                                        // Validate coupon selection if "Coupon" is selected
+                                        if (provider.salesPaymentType
+                                            .contains("Coupon")) {
+                                          // No selected coupons ⇒ error
+                                          if (provider.selectedCoupons.isEmpty) {
+                                            showOverlayNotification(
+                                                context,
+                                                'Select at least one coupon',
+                                                Colors.black);
+                                            hasValidationErrors = true;
+                                          }
 
-                                      // Any coupon with invalid count ⇒ error
-                                      else if (provider.selectedCoupons
-                                          .any((c) => c.redeemedCount <= 0)) {
-                                        showSnackbar(context,
-                                            "Enter valid coupon quantities");
-                                        hasValidationErrors = true;
+                                          // Any coupon with invalid count ⇒ error
+                                          else if (provider.selectedCoupons
+                                              .any((c) => c.redeemedCount <= 0)) {
+                                            showSnackbar(context,
+                                                "Enter valid coupon quantities");
+                                            hasValidationErrors = true;
+                                          }
+                                        }
+                                        if (provider.accessoriesList.any(
+                                            (element) =>
+                                                element.isSelected &&
+                                                element.plans.isEmpty)) {
+                                          showSnackbar(context,
+                                              "Please select accessories sale type");
+                                          hasValidationErrors = true;
+                                        }
+                                        print(
+                                            "ndcjnjjcinsicnidns : ${widget.docId} ${widget.customerId} ");
+                                        if (!hasValidationErrors) {
+                                          if (!context.mounted) return;
+                                          if (authPro.fixedOtpList
+                                              .contains("8590022047")) {
+                                            callNextReplacement(
+                                                NewAgreementOtpScreenForSalesScreen(
+                                                  phoneNumber: "8590022047",
+                                                  docId: widget.docId,
+                                                  customerId: widget.customerId,
+                                                  fromWhere: 'EnquiryDetails',
+                                                  userId: widget.userId,
+                                                  userName: widget.userName,
+                                                  customerPhone: widget.customerData.customerPhone,
+                                                  userPhone: widget.userPhone,
+                                                  region: widget.region,
+                                                  regionId: widget.regionId,
+                                                  route: widget.route,
+                                                  taskId: widget.taskId,
+                                                  enquiryId: widget.docId,
+                                                  isFromTask: false,
+                                                  callType: '',
+                                                ),
+                                                context);
+                                          } else {
+                                            await salesmanPro.sendOTPForNewAgreement(
+                                                context,
+                                                provider
+                                                    .enquiryCustomerPhoneCt.text,
+                                                '',
+                                                widget.docId,
+                                                widget.customerId,
+                                                "EnquiryDetails",
+                                                widget.userId,
+                                                widget.userName,
+                                                widget.userPhone,
+                                                widget.region,
+                                                widget.regionId,
+                                                widget.route,
+                                                widget.taskId,
+                                                false,
+                                                widget.customerData);
+                                          }
+                                        }
+                                      } catch (e) {
+                                        print("Error in Get OTP: $e");
+                                      } finally {
+                                        if (mounted) {
+                                          setState(() {
+                                            isGetOtpLoading = false;
+                                          });
+                                          provider.continueEnquiryOff();
+                                        }
                                       }
-                                    }
-                                    if (provider.accessoriesList.any(
-                                        (element) =>
-                                            element.isSelected &&
-                                            element.plans.isEmpty)) {
-                                      showSnackbar(context,
-                                          "Please select accessories sale type");
-                                      hasValidationErrors = true;
-                                    }
-                                    print(
-                                        "ndcjnjjcinsicnidns : ${widget.docId} ${widget.customerId} ");
-                                    if (!hasValidationErrors) {
-                                      if (!context.mounted) return;
-                                      if (authPro.fixedOtpList
-                                          .contains("8590022047")) {
-                                        callNextReplacement(
-                                            NewAgreementOtpScreenForSalesScreen(
-                                              phoneNumber: "8590022047",
-                                              docId: widget.docId,
-                                              customerId: widget.customerId,
-                                              fromWhere: 'EnquiryDetails',
-                                              userId: widget.userId,
-                                              userName: widget.userName,
-                                              customerPhone: widget.customerData.customerPhone,
-                                              userPhone: widget.userPhone,
-                                              region: widget.region,
-                                              regionId: widget.regionId,
-                                              route: widget.route,
-                                              taskId: widget.taskId,
-                                              enquiryId: widget.docId,
-                                              isFromTask: false,
-                                              callType: '',
-
-                                            ),
-                                            context);
-                                      } else {
-                                        salesmanPro.sendOTPForNewAgreement(
-                                            context,
-                                            provider
-                                                .enquiryCustomerPhoneCt.text,
-                                            '',
-                                            widget.docId,
-                                            widget.customerId,
-                                            "EnquiryDetails",
-                                            widget.userId,
-                                            widget.userName,
-                                            widget.userPhone,
-                                            widget.region,
-                                            widget.regionId,
-                                            widget.route,
-                                            widget.taskId,
-                                            false,
-                                            widget.customerData);
-                                      }
-                                    }
-                                  }),
+                                    }),
                         )
                       : const SizedBox.shrink();
                 }),

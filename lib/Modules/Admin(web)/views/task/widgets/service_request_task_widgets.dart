@@ -1344,9 +1344,9 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
 
     final bookingDate = _getBookingDateTime(activity);
 
-    final deliveryDate = activity.deliveryDate.isNotEmpty && activity.deliveryDate != '-'
-        ? activity.deliveryDate
-        : (activity.date.isNotEmpty && activity.date != '-' ? activity.date : '-');
+    final effectiveDate = activity.effectiveDate.year != 1970
+        ? DateFormat('dd MMMM yyyy').format(activity.effectiveDate)
+        : '-';
 
     final deliveryTime = activity.deliveryTime.isNotEmpty && activity.deliveryTime != '-'
         ? activity.deliveryTime
@@ -1413,11 +1413,11 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 2: Booking Date, Delivery Date, Delivery Time, Status, empty x 1
+        // Row 2: Booking Date, Effective Date, Delivery Time, Status, empty x 1
         Row(
           children: [
             Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
-            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
+            Expanded(child: _buildDetailItem('Effective Date', effectiveDate)),
             Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
             Expanded(child: _buildDetailItem('Status', serviceStatus)),
             const Expanded(child: SizedBox()),
@@ -1748,4 +1748,3 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
     );
   }
 }
-

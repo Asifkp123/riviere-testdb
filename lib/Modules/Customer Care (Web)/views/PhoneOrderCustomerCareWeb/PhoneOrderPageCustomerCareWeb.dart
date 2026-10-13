@@ -699,6 +699,11 @@ class _PhoneOrderPageCustomerCareWebState
                                                             .phoneOrderReferenceCodeController,
                                                         textAlign:
                                                             TextAlign.center,
+                                                        textCapitalization:
+                                                            TextCapitalization.characters,
+                                                        inputFormatters: [
+                                                          UpperCaseTextFormatter(),
+                                                        ],
                                                         style: TextStyle(
                                                           fontSize: font14,
                                                           fontWeight:
@@ -1057,7 +1062,8 @@ class _PhoneOrderPageCustomerCareWebState
                                           final refCode = value
                                               .phoneOrderReferenceCodeController
                                               .text
-                                              .trim();
+                                              .trim()
+                                              .toUpperCase();
                                           showLoaderDialog(context);
                                           try {
                                             // final query1 =
