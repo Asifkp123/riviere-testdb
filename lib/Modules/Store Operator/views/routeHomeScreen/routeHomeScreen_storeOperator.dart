@@ -1059,15 +1059,15 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
       ),
       body: Column(
         children: [
-          sizedBoxHT10,
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Consumer<AuthProviderForStoreOperator>(
-                builder: (context, driver, child) {
-                  return buildWorkingDatePicker(driver);
-                }
-            ),
-          ),
+          // sizedBoxHT10,
+          // Padding(
+          //   padding: const EdgeInsets.symmetric(horizontal: 12),
+          //   child: Consumer<AuthProviderForStoreOperator>(
+          //       builder: (context, driver, child) {
+          //         return buildWorkingDatePicker(driver);
+          //       }
+          //   ),
+          // ),
 
           // Expanded TabBarView
           Expanded(

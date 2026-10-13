@@ -416,6 +416,7 @@ class AdminCustomerDetailsScreenForSalesman extends StatelessWidget {
                     sizedBoxHT10,
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
                           child: SizedBox(
@@ -473,6 +474,19 @@ class AdminCustomerDetailsScreenForSalesman extends StatelessWidget {
                                             ? outputDateFormat.format(customerData.addedDate!)
                                             : "Nil"),
                                     fontSize: font14),
+                                if (customerData.customerStatus.trim().toLowerCase() == "inactive") ...[
+                                  sizedBoxHT10,
+                                  Text_Widget(
+                                      text: "Inactive date",
+                                      color: grey9B9B,
+                                      fontSize: font12),
+                                  sizedBoxHT5,
+                                  Text_Widget(
+                                      text: customerData.inactiveDate != null
+                                          ? outputDateFormat.format(customerData.inactiveDate!)
+                                          : "Nil",
+                                      fontSize: font14),
+                                ],
                               ],
                             ),
                           ),

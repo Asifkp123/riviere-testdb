@@ -1183,23 +1183,37 @@ class ActiveCustomersScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
+    final validCustomers = customers.where((c) =>
+        c.customerName.trim().isNotEmpty ||
+        c.customerCode.trim().isNotEmpty ||
+        c.customerId.trim().isNotEmpty ||
+        c.customerPhone.trim().isNotEmpty).toList();
+
+    if (validCustomers.isEmpty) {
+      return const Center(
+        child: Text(
+          "No customers found",
+          style: TextStyle(fontSize: 14, color: grey9B9B),
+        ),
+      );
+    }
+
     final headings = [
       "SL.No",
       "Region",
       "Route",
+      "Customer Code / ID",
       "Customer Name",
-      "Customer ID",
-      "Joined Date",
-      "Mobile Number",
+      "Phone Number",
       "Service Day",
-      "DSR Bottles",
-      "Address",
+      "Location",
       "Building Name",
-      "Floor Number",
-      "Room Number",
-      "Date Of Enquiry",
-      "Follow Up Date",
-      "Customer Status",
+      "Building Number",
+      "Floor",
+      "Room",
+      "Joined Date",
+      "Status",
+      "Inactive Date",
     ];
 
     return Column(
@@ -1218,54 +1232,52 @@ class ActiveCustomersScreen extends StatelessWidget {
                 ),
                 columnWidths: {
                   for (int i = 0; i < headings.length; i++)
-                    i: i == 4
+                    i: (i == 3 || i == 4)
                         ? const FixedColumnWidth(200)
-                        : const FixedColumnWidth(150),
+                        : (i == 0
+                            ? const FixedColumnWidth(80)
+                            : const FixedColumnWidth(150)),
                 },
                 children: [
                   _buildTableRow(headings,
                       isHeading: true, width: width, height: height),
-                  ...List.generate(customers.length, (index) {
-                    final customer = customers[index];
+                  ...List.generate(validCustomers.length, (index) {
+                    final customer = validCustomers[index];
 
-                    final formattedJoinedDate = customer.addedDate != null
-                        ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
-                            "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
-                            "${customer.addedDate!.year}"
+                    final joinedDateVal =
+                        customer.joinedDate ?? customer.addedDate;
+                    final formattedJoinedDate = joinedDateVal != null
+                        ? "${joinedDateVal.day.toString().padLeft(2, '0')}/"
+                            "${joinedDateVal.month.toString().padLeft(2, '0')}/"
+                            "${joinedDateVal.year}"
                         : "";
 
-                    final formattedFollowUpDate = customer.followUpDate != null
-                        ? "${customer.followUpDate!.day.toString().padLeft(2, '0')}/"
-                            "${customer.followUpDate!.month.toString().padLeft(2, '0')}/"
-                            "${customer.followUpDate!.year}"
-                        : "";
-
-                    final formattedEnquiryDate = customer.enquiryDate != null
-                        ? "${customer.enquiryDate!.day.toString().padLeft(2, '0')}/"
-                            "${customer.enquiryDate!.month.toString().padLeft(2, '0')}/"
-                            "${customer.enquiryDate!.year}"
+                    final formattedInactiveDate = customer.inactiveDate != null
+                        ? "${customer.inactiveDate!.day.toString().padLeft(2, '0')}/"
+                            "${customer.inactiveDate!.month.toString().padLeft(2, '0')}/"
+                            "${customer.inactiveDate!.year}"
                         : "";
 
                     final List<String> rowData = [
-                      customer.serialNo.toString(),
+                      customer.serialNo != null
+                          ? customer.serialNo.toString()
+                          : "${index + 1}",
                       customer.region,
                       customer.route,
-                      customer.customerName,
                       customer.customerCode.isNotEmpty
                           ? customer.customerCode
                           : customer.customerId,
-                      formattedJoinedDate,
+                      customer.customerName,
                       customer.customerPhone,
                       customer.serviceDay.join(','),
-                      // "Monday",
-                      customer.dsrBottles.toString(),
                       customer.location,
                       customer.buildingName,
+                      customer.buildingNumber,
                       customer.floor,
                       customer.roomNumber,
-                      formattedEnquiryDate,
-                      formattedFollowUpDate,
+                      formattedJoinedDate,
                       customer.customerStatus,
+                      formattedInactiveDate,
                     ];
 
                     return _buildTableRow(rowData,
@@ -1340,7 +1352,7 @@ class ActiveCustomersScreen extends StatelessWidget {
         color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
       ),
       children: cells.map((cell) {
-        Widget content = status.contains(cell)
+        Widget content = (!isHeading && status.contains(cell.toUpperCase()))
             ? Container(
                 alignment: Alignment.center,
                 height: height / 15,
@@ -1348,9 +1360,9 @@ class ActiveCustomersScreen extends StatelessWidget {
                   width: width / 18,
                   height: height / 26,
                   decoration: BoxDecoration(
-                    color: cell == "ACTIVE"
+                    color: cell.toUpperCase() == "ACTIVE"
                         ? webFC7
-                        : cell == "VACATION"
+                        : cell.toUpperCase() == "VACATION"
                             ? yellowFF00
                             : webBC8,
                     borderRadius: BorderRadius.circular(12),

@@ -9,7 +9,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
-import 'package:riviere/Widgets/firestore_pagination_widget.dart';
+
 
 // =============================================================================
 // 1. EXISTING CUSTOMER STATUS FILTER BAR
@@ -621,6 +621,56 @@ class ExistingCustomerCardListView extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// DATE & TIME STRING FORMATTER
+// ─────────────────────────────────────────────────────────────────────────────
+String _formatDateTimeString(String? raw) {
+  if (raw == null) return '-';
+  final str = raw.toString().trim();
+  if (str.isEmpty || str == '-' || str.toLowerCase() == 'null') return '-';
+
+  DateTime? dt = DateTime.tryParse(str);
+
+  if (dt == null) {
+    final intVal = int.tryParse(str);
+    if (intVal != null && intVal > 100000000000) {
+      dt = DateTime.fromMillisecondsSinceEpoch(intVal);
+    }
+  }
+
+  if (dt == null) {
+    final formats = [
+      'dd MMM yyyy, hh:mm a',
+      'dd MMM yyyy hh:mm a',
+      'dd/MM/yyyy hh:mm:ss a',
+      'dd/MM/yyyy hh:mm a',
+      'dd/MM/yyyy HH:mm',
+      'dd/MM/yyyy',
+      'dd-MM-yyyy hh:mm:ss a',
+      'dd-MM-yyyy hh:mm a',
+      'dd-MM-yyyy HH:mm',
+      'dd-MM-yyyy',
+      'yyyy-MM-dd HH:mm:ss',
+      'yyyy-MM-dd HH:mm:ss.SSS',
+      'yyyy-MM-dd',
+      'd/M/yyyy h:mm a',
+      'd/M/yyyy',
+    ];
+    for (final f in formats) {
+      try {
+        dt = DateFormat(f).parseLoose(str);
+        break;
+      } catch (_) {}
+    }
+  }
+
+  if (dt != null) {
+    return DateFormat('dd/MM/yyyy hh:mm a').format(dt);
+  }
+
+  return str;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // EXISTING CUSTOMER CARD ITEM WIDGET
 // ─────────────────────────────────────────────────────────────────────────────
 class ExistingCustomerCardItem extends StatelessWidget {
@@ -829,8 +879,20 @@ class ExistingCustomerCardItem extends StatelessWidget {
         ? task.deliveryDate
         : bookingDate;
 
+    final ackStaffStr = task.acknowledgedBy.isNotEmpty && task.acknowledgedBy != '-'
+        ? task.acknowledgedBy
+        : (task.assignedStaffName.isNotEmpty
+            ? task.assignedStaffName.join(', ')
+            : (task.assignedTo.isNotEmpty && task.assignedTo != '-'
+                ? task.assignedTo
+                : (task.attentingBy.isNotEmpty && task.attentingBy != '-'
+                    ? task.attentingBy
+                    : '')));
+
+    final isRejected = task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED';
+
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Left Icon
         Container(
@@ -976,6 +1038,98 @@ class ExistingCustomerCardItem extends StatelessWidget {
                 color: grey5454,
                 fontSize: 11,
                 fontWeight: FontWeight.w400,
+              ),
+            ),
+            const SizedBox(height: 6),
+            // ── Acknowledged by Staff Details ──
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  // Staff Name
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.person_outline,
+                        size: 13,
+                        color: isRejected
+                            ? const Color(0xFFC62828)
+                            : const Color(0xFF1976D2),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        isRejected
+                            ? 'Rejected by: ${ackStaffStr.isNotEmpty && ackStaffStr != '-' ? ackStaffStr : '-'}'
+                            : 'Acknowledged by: ${ackStaffStr.isNotEmpty && ackStaffStr != '-' ? ackStaffStr : '-'}',
+                        style: GoogleFonts.poppins(
+                          color: isRejected
+                              ? const Color(0xFFC62828)
+                              : const Color(0xFF1976D2),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  // Date & Time
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isRejected
+                            ? Icons.cancel_outlined
+                            : Icons.check_circle_outline,
+                        size: 13,
+                        color: isRejected
+                            ? const Color(0xFFC62828)
+                            : const Color(0xFF4CAF50),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        task.acknowledgedAt.isNotEmpty && task.acknowledgedAt != '-'
+                            ? (isRejected
+                                ? 'Rejected: ${_formatDateTimeString(task.acknowledgedAt)}'
+                                : 'Accepted: ${_formatDateTimeString(task.acknowledgedAt)}')
+                            : (isRejected ? 'Rejected Date: -' : 'Accepted Date: -'),
+                        style: GoogleFonts.poppins(
+                          color: isRejected
+                              ? const Color(0xFFC62828)
+                              : const Color(0xFF2E7D32),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (task.rejectionRemark != null &&
+                      task.rejectionRemark!.trim().isNotEmpty &&
+                      task.rejectionRemark != '-' &&
+                      task.rejectionRemark != 'null') ...[
+                    const SizedBox(height: 3),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.info_outline, size: 13, color: Color(0xFFC62828)),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            'Reason: ${task.rejectionRemark!.trim()}',
+                            style: GoogleFonts.poppins(
+                              color: const Color(0xFFC62828),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
               ),
             ),
             const SizedBox(height: 8),
@@ -1287,18 +1441,26 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
             ? activity.assignedTo
             : '-');
 
+    final isRejected = activity.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED';
+
     final ackStatus = activity.acknowledgmentStatus.isNotEmpty && activity.acknowledgmentStatus != '-'
         ? activity.acknowledgmentStatus
         : '-';
 
     final ackStaff = activity.acknowledgedBy.isNotEmpty && activity.acknowledgedBy != '-'
         ? activity.acknowledgedBy
-        : '-';
+        : (activity.assignedStaffName.isNotEmpty
+            ? activity.assignedStaffName.join(', ')
+            : (activity.assignedTo.isNotEmpty && activity.assignedTo != '-'
+                ? activity.assignedTo
+                : (activity.attentingBy.isNotEmpty && activity.attentingBy != '-'
+                    ? activity.attentingBy
+                    : '-')));
 
-    final acceptedDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
-        ? activity.acknowledgedAt
+    final ackDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
+        ? _formatDateTimeString(activity.acknowledgedAt)
         : (activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
-            ? activity.statusActionDateTime
+            ? _formatDateTimeString(activity.statusActionDateTime)
             : '-');
 
     final completedBy = activity.completedBy.isNotEmpty && activity.completedBy != '-'
@@ -1306,7 +1468,7 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
         : (activity.completedById.isNotEmpty && activity.completedById != '-' ? activity.completedById : '-');
 
     final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
-        ? activity.statusActionDateTime
+        ? _formatDateTimeString(activity.statusActionDateTime)
         : '-';
 
     final remarks = activity.remarks.isNotEmpty && activity.remarks != '-'
@@ -1342,28 +1504,56 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 2: Booking Date, Delivery Date, Delivery Time, Status, Acknowledgment Status
+        // Row 2: Booking Date, Effective Date, Delivery Time, Status, Acknowledgment Status
         Row(
           children: [
             Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
-            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
+            Expanded(child: _buildDetailItem('Effective Date', deliveryDate)),
             Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
             Expanded(child: _buildDetailItem('Status', currentStatus)),
-            Expanded(child: _buildDetailItem('Acknowledgment Status', ackStatus)),
+            Expanded(
+              child: _buildDetailItem(
+                'Acknowledgment Status',
+                ackStatus,
+                isRed: isRejected,
+                valueColor: isRejected ? const Color(0xFFC62828) : null,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Accepted Staff, Accepted Date, Completed By, Completed Date, Remarks
+        // Row 3: Acknowledged By, Acknowledgement Date & Time, Completed By, Completed Date, Remarks
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Accepted Staff', ackStaff)),
-            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
+            Expanded(child: _buildDetailItem('Acknowledged By', ackStaff)),
+            Expanded(child: _buildDetailItem('Acknowledgement Date & Time', ackDate)),
             Expanded(child: _buildDetailItem('Completed By', completedBy)),
             Expanded(child: _buildDetailItem('Completed Date', completedDate)),
             Expanded(child: _buildDetailItem('Remarks', remarks)),
           ],
         ),
+        if (activity.rejectionRemark != null &&
+            activity.rejectionRemark!.trim().isNotEmpty &&
+            activity.rejectionRemark != '-' &&
+            activity.rejectionRemark != 'null') ...[
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _buildDetailItem(
+                  'Rejection Reason',
+                  activity.rejectionRemark!.trim(),
+                  isRed: true,
+                ),
+              ),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -1553,6 +1743,13 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
     final email = activity.email.isNotEmpty ? activity.email : '-';
     final dndStatus = activity.dndStatus.isNotEmpty ? activity.dndStatus : 'No';
 
+    final addedByStaffType = activity.addedAdminType.isNotEmpty &&
+            activity.addedAdminType != '-'
+        ? activity.addedAdminType
+        : (activity.role.isNotEmpty && activity.role != '-'
+            ? activity.role
+            : '-');
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1596,19 +1793,20 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
             Expanded(child: _buildDetailItem('Building Number', buildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', floorNumber)),
             Expanded(child: _buildDetailItem('Room Number', roomNumber)),
-            Expanded(child: _buildDetailItem('Building Location', buildingLocation)),
+            // Expanded(child: _buildDetailItem('Building Location', buildingLocation)),
+            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 4: Email, DND Status, Customer ID, empty x 2
+        // Row 4: Email, DND Status, Customer Code/ID, Added By Staff Type, empty
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
             Expanded(child: _buildDetailItem('DND Status', dndStatus)),
-            Expanded(child: _buildDetailItem('Customer ID', customerId)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem(activity.customerCodeOrIdLabel, customerId)),
+            Expanded(child: _buildDetailItem('Added By Staff Type', addedByStaffType)),
             const Expanded(child: SizedBox()),
           ],
         ),

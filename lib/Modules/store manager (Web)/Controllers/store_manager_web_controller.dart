@@ -4045,6 +4045,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   List<Map<String, dynamic>> exportProductDataList = [];
+  List<Map<String, dynamic>> exportExecutiveProductDataList = [];
   Map<String, dynamic>? exportProductTotalRow;
   bool isLoadingExcel = false;
   Future<void> getProductsReportForExport(
@@ -4059,6 +4060,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       print(
           "Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
       exportProductDataList.clear();
+      exportExecutiveProductDataList.clear();
       exportProductTotalRow = null;
 
       if (currentStaffDetails?.staffRegionId == null) {
@@ -4066,6 +4068,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         isLoadingExcel = false;
         notifyListeners();
         return;
+      }
+
+      if (salesExecutiveIds.isEmpty) {
+        await fetchSalesExecutives();
       }
 
       final regionId = currentStaffDetails!.staffRegionId;
@@ -4120,14 +4126,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Collect unique product names
       final uniqueProducts = <String>{};
 
-      // From loaded transfers (with filtering)
+      // From loaded transfers
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
           for (final product in otherProducts) {
@@ -4147,11 +4148,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       // From SERVICE_AGREEMENTS returns
       for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
@@ -4172,14 +4168,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // From bills (with filtering)
+      // From bills
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
@@ -4196,7 +4187,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // Initialize route data map
       final routeDataMap = <String, Map<String, dynamic>>{};
-
       for (final doc in routesSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final routeNumber = data['ROUTE_NO']?.toString() ?? '';
@@ -4204,6 +4194,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (routeNumber.isEmpty) continue;
 
         routeDataMap[routeNumber] = {
+          'rowType': 'route',
           'routeName': routeNumber,
           ...{for (var p in productNames) 'issued_$p': 0},
           ...{for (var p in productNames) 'return_$p': 0},
@@ -4225,17 +4216,40 @@ class StoreManagerWebProvider with ChangeNotifier {
         };
       }
 
-      // Process loaded transfers (with filtering)
+      // Initialize executive data map
+      final executiveDataMap = <String, Map<String, dynamic>>{};
+      for (int i = 0; i < salesExecutiveIds.length; i++) {
+        final id = salesExecutiveIds[i];
+        final name = i < salesExecutiveNames.length ? salesExecutiveNames[i] : id;
+        executiveDataMap[id] = {
+          'rowType': 'executive',
+          'executiveId': id,
+          'routeName': name,
+          ...{for (var p in productNames) 'issued_$p': 0},
+          ...{for (var p in productNames) 'return_$p': 0},
+          ...Map.fromIterable(
+            productNames,
+            key: (p) => 'sales_$p',
+            value: (p) => 0,
+          ),
+          ...Map.fromIterable(
+            productNames,
+            key: (p) => 'facility_$p',
+            value: (p) => 0,
+          ),
+          ...Map.fromIterable(
+            productNames,
+            key: (p) => 'amount_$p',
+            value: (p) => 0.0,
+          ),
+        };
+      }
+
+      // Process loaded transfers
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-          continue;
+        final execId = data['TRANSFER_TO_EXECUTIVE_ID']?.toString();
 
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
@@ -4249,8 +4263,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
               if (productName.isNotEmpty) {
                 final key = 'issued_$productName';
-                routeDataMap[routeNumber]![key] =
-                    (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+                if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+                  routeDataMap[routeNumber]![key] =
+                      (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+                }
+                if (execId != null && executiveDataMap.containsKey(execId)) {
+                  executiveDataMap[execId]![key] =
+                      (executiveDataMap[execId]![key] as int? ?? 0) + quantity;
+                }
               }
             }
           }
@@ -4260,94 +4280,95 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process SERVICE_AGREEMENTS returns
       for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
+        final isSalesExec = data['ADDED_BY_DESIGNATION']?.toString().toUpperCase() == 'SALES EXECUTIVE' ||
+            data['ADDED_BY_TYPE']?.toString() == 'Sales Executive';
+        final execId = data['ADDED_BY_ID']?.toString() ?? data['ADDED_BY']?.toString() ?? '';
         final routeNumber = data['ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-          continue;
 
-        final products = data['PRODUCTS'];
-        if (products is Map) {
-          for (final productEntry in products.values) {
-            final agreementType =
-                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
-            if (agreementType != 'RETURN') continue;
+        final Map<String, dynamic>? target = (isSalesExec && execId.isNotEmpty && executiveDataMap.containsKey(execId))
+            ? executiveDataMap[execId]
+            : (routeNumber != null && routeDataMap.containsKey(routeNumber) ? routeDataMap[routeNumber] : null);
 
-            final category = productEntry['CATEGORY']?.toString() ?? '';
-            if (category == 'Accessories' ||
-                category == 'Others' ||
-                category == 'Pet Bottles') {
-              final productName = productEntry['NAME']?.toString() ?? '';
-              final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
+        if (target != null) {
+          final products = data['PRODUCTS'];
+          if (products is Map) {
+            for (final productEntry in products.values) {
+              final agreementType =
+                  productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+              if (agreementType != 'RETURN') continue;
 
-              if (productName.isNotEmpty &&
-                  productNames.contains(productName)) {
-                final key = 'return_$productName';
-                routeDataMap[routeNumber]![key] =
-                    (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+              final category = productEntry['CATEGORY']?.toString() ?? '';
+              if (category == 'Accessories' ||
+                  category == 'Others' ||
+                  category == 'Pet Bottles') {
+                final productName = productEntry['NAME']?.toString() ?? '';
+                final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
+
+                if (productName.isNotEmpty &&
+                    productNames.contains(productName)) {
+                  final key = 'return_$productName';
+                  target[key] =
+                      (target[key] as int? ?? 0) + quantity;
+                }
               }
             }
           }
         }
       }
 
-      // Process bills (with filtering)
+      // Process bills
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
+        final isSalesExec = data['ADDED_BY_DESIGNATION']?.toString().toUpperCase() == 'SALES EXECUTIVE' ||
+            data['ADDED_BY_TYPE']?.toString() == 'Sales Executive';
+        final execId = data['ADDED_BY_ID']?.toString() ?? data['ADDED_BY']?.toString() ?? '';
         final routeNumber = data['ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-          continue;
 
-        final products = data['PRODUCTS'];
-        if (products is Map) {
-          for (final productEntry in products.values) {
-            final plan = productEntry['PLAN']?.toString() ?? '';
-            final name = productEntry['NAME']?.toString() ?? '';
-            final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
-            final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)
-                    ?.toDouble() ??
-                0.0;
-            final int foc = (productEntry['FOC_QUANTITY'] ?? 0).toInt();
+        final Map<String, dynamic>? target = (isSalesExec && execId.isNotEmpty && executiveDataMap.containsKey(execId))
+            ? executiveDataMap[execId]
+            : (routeNumber != null && routeDataMap.containsKey(routeNumber) ? routeDataMap[routeNumber] : null);
 
-            if (name.isEmpty || !productNames.contains(name)) continue;
+        if (target != null) {
+          final products = data['PRODUCTS'];
+          if (products is Map) {
+            for (final productEntry in products.values) {
+              final plan = productEntry['PLAN']?.toString() ?? '';
+              final name = productEntry['NAME']?.toString() ?? '';
+              final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
+              final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)
+                      ?.toDouble() ??
+                  0.0;
+              final int foc = (productEntry['FOC_QUANTITY'] ?? 0).toInt();
 
-            if (plan == "Sale") {
-              routeDataMap[routeNumber]!['sales_$name'] =
-                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) +
-                      quantity;
-              routeDataMap[routeNumber]!['amount_$name'] =
-                  (routeDataMap[routeNumber]!['amount_$name'] as double? ??
-                          0.0) +
-                      amount;
-              routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
-                      foc;
-            } else if (plan == "Facility") {
-              routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
-                      (quantity + foc);
-            } else {
-              //  Any other plan → treat like normal + FOC to facility
-              routeDataMap[routeNumber]!['sales_$name'] =
-                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) +
-                      quantity;
+              if (name.isEmpty || !productNames.contains(name)) continue;
 
-              routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
-                      foc;
-
-              routeDataMap[routeNumber]!['amount_$name'] =
-                  (routeDataMap[routeNumber]!['amount_$name'] as double? ??
-                          0.0) +
-                      amount;
+              if (plan == "Sale") {
+                target['sales_$name'] =
+                    (target['sales_$name'] as int? ?? 0) +
+                        quantity;
+                target['amount_$name'] =
+                    (target['amount_$name'] as double? ??
+                            0.0) +
+                        amount;
+                target['facility_$name'] =
+                    (target['facility_$name'] as int? ?? 0) +
+                        foc;
+              } else if (plan == "Facility") {
+                target['facility_$name'] =
+                    (target['facility_$name'] as int? ?? 0) +
+                        (quantity + foc);
+              } else {
+                target['sales_$name'] =
+                    (target['sales_$name'] as int? ?? 0) +
+                        quantity;
+                target['facility_$name'] =
+                    (target['facility_$name'] as int? ?? 0) +
+                        foc;
+                target['amount_$name'] =
+                    (target['amount_$name'] as double? ??
+                            0.0) +
+                        amount;
+              }
             }
           }
         }
@@ -4380,6 +4401,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       exportProductDataList = routeDataMap.values.toList();
+      exportExecutiveProductDataList = executiveDataMap.values.toList();
       exportProductTotalRow = totals;
       print(
           "Products report fetched. Routes: ${productDataList.length}, Products: ${productNames.length}");
@@ -4547,24 +4569,60 @@ class StoreManagerWebProvider with ChangeNotifier {
     var excel = excelLib.Excel.createExcel();
     excelLib.Sheet sheet = excel['Sheet1'];
 
-    // 1. Filter exportProductDataList based on UI filters
-    List<Map<String, dynamic>> filteredRouteData = exportProductDataList;
-    if (selectedRouteForCurrentReport != null &&
-        selectedRouteForCurrentReport!.isNotEmpty &&
-        selectedRouteForCurrentReport != 'No assigned routes') {
-      filteredRouteData = exportProductDataList.where((route) {
+    final String activeRoute = (selectedRouteForCurrentReport != null &&
+            selectedRouteForCurrentReport!.isNotEmpty &&
+            selectedRouteForCurrentReport != 'No assigned routes')
+        ? selectedRouteForCurrentReport!
+        : (selectedForStock.isNotEmpty && selectedForStock != 'No assigned routes'
+            ? selectedForStock
+            : '');
+    final bool isRouteActive = activeRoute.isNotEmpty;
+    final bool isExecActive = selectedSalesExecutiveIds.isNotEmpty;
+
+    // Filter routes
+    List<Map<String, dynamic>> routeRows = exportProductDataList;
+    if (isRouteActive) {
+      routeRows = routeRows.where((route) {
         String routeName = route['routeName']?.toString() ?? '';
-        return routeName == selectedRouteForCurrentReport;
+        return routeName == activeRoute;
       }).toList();
     }
 
-    bool isExecutiveFilterActive = selectedSalesExecutiveIds.isNotEmpty;
-    if (isExecutiveFilterActive) {
-      filteredRouteData = filteredRouteData.where((route) {
-        String routeName = route['routeName']?.toString() ?? '';
-        return selectedSalesExecutiveIds
-            .any((id) => executiveRoutesMap[id]?.contains(routeName) ?? false);
+    // Filter executives
+    List<Map<String, dynamic>> execRows = exportExecutiveProductDataList;
+    if (isExecActive) {
+      execRows = execRows.where((exec) {
+        String id = exec['executiveId']?.toString() ?? '';
+        return selectedSalesExecutiveIds.contains(id);
       }).toList();
+    }
+
+    // Determine row visibility matching DeliveryOrderReportScreen:
+    // When route filter is active and executive filter is not: show ONLY routes, hide executive data.
+    // When executive filter is active and route filter is not: show ONLY executives.
+    // When both are active: show filtered routes AND selected executives.
+    // When neither is active: show all routes AND all executives.
+    final bool showRoutes = isRouteActive || !isExecActive;
+    final bool showExecutives = isExecActive || !isRouteActive;
+
+    List<Map<String, dynamic>> combinedRows = [];
+    if (showRoutes) {
+      combinedRows.addAll(routeRows);
+    }
+    if (showExecutives) {
+      combinedRows.addAll(execRows);
+    }
+
+    // Determine the header for the column (mirroring DeliveryOrderReportScreen's logic)
+    String firstColumnHeader = 'Route';
+    if (isRouteActive && isExecActive) {
+      firstColumnHeader = 'Route/Executive';
+    } else if (isExecActive) {
+      firstColumnHeader = 'Executive';
+    } else if (!isRouteActive && !isExecActive) {
+      firstColumnHeader = 'Route/Executive';
+    } else {
+      firstColumnHeader = 'Route';
     }
 
     // 2. Filter display products based on UI filters
@@ -4579,11 +4637,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       return;
     }
 
-    // 3. Define headers matching UI columns exactly
+    // 3. Define headers matching DeliveryOrderReportScreen layout
     List<String> headers = [
       'SL',
-      'Route',
-      if (isExecutiveFilterActive) 'Executive',
+      firstColumnHeader,
     ];
 
     for (final product in displayProducts) {
@@ -4620,42 +4677,29 @@ class StoreManagerWebProvider with ChangeNotifier {
       );
     }
 
-    // 4. Populate rows matching UI row content
-    for (int index = 0; index < filteredRouteData.length; index++) {
-      var route = filteredRouteData[index];
-      String routeName = route['routeName']?.toString() ?? '';
+    // 4. Populate rows matching DeliveryOrderReportScreen row content
+    for (int index = 0; index < combinedRows.length; index++) {
+      var rowData = combinedRows[index];
+      String name = rowData['routeName']?.toString() ?? '';
 
       List<dynamic> row = [
         index + 1, // SL
-        routeName, // Route
+        name,      // Route or Executive name
       ];
-
-      if (isExecutiveFilterActive) {
-        List<String> matchedNames = [];
-        for (String id in selectedSalesExecutiveIds) {
-          if (executiveRoutesMap[id]?.contains(routeName) ?? false) {
-            int idx = salesExecutiveIds.indexOf(id);
-            if (idx != -1 && idx < salesExecutiveNames.length) {
-              matchedNames.add(salesExecutiveNames[idx]);
-            }
-          }
-        }
-        row.add(matchedNames.join(', '));
-      }
 
       for (final product in displayProducts) {
         if (product == 'Service Cooler') {
           row.addAll([
-            route['issued_$product'] ?? 0,
-            route['return_$product'] ?? 0,
+            rowData['issued_$product'] ?? 0,
+            rowData['return_$product'] ?? 0,
           ]);
         } else {
           row.addAll([
-            route['issued_$product'] ?? 0,
-            route['return_$product'] ?? 0,
-            route['sales_$product'] ?? 0,
-            route['facility_$product'] ?? 0,
-            route['amount_$product'] ?? 0.0,
+            rowData['issued_$product'] ?? 0,
+            rowData['return_$product'] ?? 0,
+            rowData['sales_$product'] ?? 0,
+            rowData['facility_$product'] ?? 0,
+            rowData['amount_$product'] ?? 0.0,
           ]);
         }
       }
@@ -4663,8 +4707,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       sheet.appendRow(row);
     }
 
-    // 5. Populate total row matching UI total row layout
-    if (filteredRouteData.isNotEmpty) {
+    // 5. Populate total row
+    if (combinedRows.isNotEmpty) {
       int totalRowIndex = sheet.maxRows;
 
       Map<String, dynamic> calculatedTotalRow = {'routeName': 'Total'};
@@ -4676,12 +4720,12 @@ class StoreManagerWebProvider with ChangeNotifier {
         int facility = 0;
         double amount = 0.0;
 
-        for (var routeData in filteredRouteData) {
-          issuedTotal += routeData['issued_$product'] as int? ?? 0;
-          returnTotal += routeData['return_$product'] as int? ?? 0;
-          sales += routeData['sales_$product'] as int? ?? 0;
-          facility += routeData['facility_$product'] as int? ?? 0;
-          amount += (routeData['amount_$product'] as num? ?? 0.0).toDouble();
+        for (var rowData in combinedRows) {
+          issuedTotal += rowData['issued_$product'] as int? ?? 0;
+          returnTotal += rowData['return_$product'] as int? ?? 0;
+          sales += rowData['sales_$product'] as int? ?? 0;
+          facility += rowData['facility_$product'] as int? ?? 0;
+          amount += (rowData['amount_$product'] as num? ?? 0.0).toDouble();
         }
 
         calculatedTotalRow['issued_$product'] = issuedTotal;
@@ -4693,8 +4737,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       List<dynamic> totalRow = [
         '', // SL column empty for total row
-        'Total', // Route column shows 'Total'
-        if (isExecutiveFilterActive) '', // Executive column empty
+        'Total', // Column shows 'Total'
       ];
 
       for (final product in displayProducts) {
@@ -10027,7 +10070,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> addInventory(
     BuildContext context,
-  ) async {
+  )
+  async {
     setLoadingForStock(true);
     print("starting...........................");
     try {
@@ -10373,6 +10417,13 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         await Future.wait(productUpdateFutures);
+        if (couponList.isNotEmpty) {
+          await _updateRegionCouponStocks(
+            warehouseId: warehouseId,
+            couponList: couponList,
+            addedDate: addedDate,
+          );
+        }
         if (filledFiveGallonCount > 0) {
           await FirebaseFirestore.instance
               .collection("STOCKS")
@@ -10497,7 +10548,136 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Loading state reset to false");
     }
   }
+  Future<void> _updateRegionCouponStocks({
+    required String warehouseId,
+    required List<Map<String, dynamic>> couponList,
+    required String addedDate,
+  }) async {
+    final db = FirebaseFirestore.instance;
 
+    // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
+    final String today = addedDate.substring(0, 10);
+
+    // one doc per region warehouse per day: COUPON_STOCKS/{warehouseId}_{date}
+    final String todayDocId = '${warehouseId}_$today';
+    final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
+
+    // Firestore number -> int (null safe)
+    int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+
+    // INVENTORY_STATUS == "OUT" -> qty goes to unloaded, else inventory_in
+    final bool isOut =
+        selectedCategory.toString().trim().toUpperCase() == 'OUT';
+
+    // same coupon twice in one submit -> sum quantity
+    final Map<String, Map<String, dynamic>> agg = {};
+    for (final c in couponList) {
+      final e = agg.putIfAbsent(
+        c['couponId'] as String,
+            () => {
+          'couponId': c['couponId'],
+          'couponName': c['couponName'],
+          'ITEM_CODE': c['ITEM_CODE'],
+          'qty': 0,
+        },
+      );
+      e['qty'] = (e['qty'] as int) + (c['quantity'] as int);
+    }
+
+    // ---- latest previous day doc of this warehouse (yesterday) ----
+    final prevSnap = await db
+        .collection('COUPON_STOCKS')
+        .where(FieldPath.documentId, isGreaterThan: '${warehouseId}_')
+        .where(FieldPath.documentId, isLessThan: todayDocId)
+        .orderBy(FieldPath.documentId, descending: true)
+        .limit(1)
+        .get();
+
+    final Map prevCoupons = (prevSnap.docs.isNotEmpty &&
+        prevSnap.docs.first.data()['COUPONS'] is Map)
+        ? prevSnap.docs.first.data()['COUPONS'] as Map
+        : {};
+    print('REGION COUPON_STOCKS warehouse=$warehouseId today=$today '
+        'status=$selectedCategory isOut=$isOut '
+        'yesterdayDoc=${prevSnap.docs.isNotEmpty ? prevSnap.docs.first.id : "NONE"}');
+
+    await db.runTransaction((tx) async {
+      final snap = await tx.get(todayRef);
+      final Map todayCoupons = (snap.exists && snap.data()?['COUPONS'] is Map)
+          ? snap.data()!['COUPONS'] as Map
+          : {};
+      print('  todayDoc=$todayDocId exists=${snap.exists}');
+
+      final Map<String, dynamic> couponsMap = agg.map((id, e) {
+        final int qty = e['qty'] as int;
+
+        // this submit counts
+        final int i = isOut ? 0 : qty; // inventory in
+        final int u = isOut ? qty : 0; // unloaded (OUT)
+        final int l = 0; // loaded = 0 here (cashier give time update later)
+
+        final dynamic t = todayCoupons[id];
+        final dynamic y = prevCoupons[id];
+        final bool inToday = t is Map;
+
+        final Map ym = y is Map ? y : const {};
+        final int yC = n(ym['current']); // yesterday closing current
+
+        // base: today's running current, else yesterday closing current
+        final Map tm = inToday ? t : const {};
+        final int base = inToday ? n(tm['current']) : yC;
+
+        // TODAY counts only
+        final int tI = n(tm['inventory_in']) + i;
+        final int tU = n(tm['unloaded']) + u;
+        final int tL = n(tm['loaded']) + l; // stays 0 / keep old
+
+        // inventory_in - unloaded - loaded (on top of base)
+        final int current = base + i - u - l;
+
+        // set only when newly created in today's doc, else keep old
+        final int todayCurrent =
+        (inToday && tm.containsKey('today_current'))
+            ? n(tm['today_current'])
+            : current;
+        final int yesterdayCurrent =
+        (inToday && tm.containsKey('yesterday_current'))
+            ? n(tm['yesterday_current'])
+            : yC;
+
+        print('  [REGION] coupon=$id inTodayDoc=$inToday inventory_in=$tI '
+            'unloaded=$tU loaded=$tL current = $base + $i - $u - $l = $current '
+            'today_current=$todayCurrent yesterday_current=$yesterdayCurrent');
+
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'inventory_in': tI,
+          'loaded': tL,
+          'unloaded': tU,
+          'current': current,
+          'today_current': todayCurrent,
+          'yesterday_current': yesterdayCurrent,
+        });
+      });
+
+      final Map<String, dynamic> data = {
+        'COUPONS': couponsMap,
+        'STOCK_DATE': today,
+        "UNIT_NAME": selectedUnit,
+        "UNIT_ID": selectedUnitId,
+        "REGION_NAME": currentStaffDetails?.staffRegion,
+        "REGION_ID": currentStaffDetails?.staffRegionId,
+        "INVENTORY_STATUS": selectedCategory,
+      };
+
+      // merge: creates today's doc if missing, keeps other coupons if exists
+      tx.set(todayRef, data, SetOptions(merge: true));
+    });
+
+    print('REGION COUPON_STOCKS updated doc=$todayDocId');
+  }
   /// for filled and empty gallon fetching is eny position and eny id .....
 
   String? findProductIdByName(
@@ -17819,6 +17999,15 @@ class StoreManagerWebProvider with ChangeNotifier {
         "COUPONS": couponList,
       });
 
+      // NEW: cashier coupon stock update
+      await _updateCashierCouponStocks(
+        cashierId: selectedCashier!.staffId,
+        couponList: couponList,
+        addedDate: addedDate,
+        addedDateMillis: ts.millisecondsSinceEpoch,
+        documentId: documentId,
+      );
+
       selectedCashier = null;
       couponQuantityControllers.forEach((key, controller) {
         controller.clear();
@@ -17846,7 +18035,147 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
   }
+  Future<void> _updateCashierCouponStocks({
+    required String cashierId,
+    required List<Map<String, dynamic>> couponList,
+    required String addedDate,
+    required int addedDateMillis,
+    required String documentId,
+  }) async {
+    final db = FirebaseFirestore.instance;
 
+    // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
+    final String today = addedDate.substring(0, 10);
+
+    // one doc per cashier per day: COUPON_STOCKS/{cashierId}_{date}
+    final String todayDocId = '${cashierId}_$today';
+    final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
+
+    // Firestore number -> int (null safe)
+    int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+
+    // store manager only loads -> loaded = quantity, unloaded = 0
+    final Map<String, Map<String, dynamic>> agg = {};
+    for (final c in couponList) {
+      final e = agg.putIfAbsent(
+        c['couponId'] as String,
+            () => {
+          'couponId': c['couponId'],
+          'couponName': c['couponName'],
+          'ITEM_CODE': c['ITEM_CODE'],
+          'loaded': 0,
+          'unloaded': 0,
+        },
+      );
+      e['loaded'] = (e['loaded'] as int) + (c['quantity'] as int);
+    }
+
+    // ---- latest previous day doc of this cashier (yesterday) ----
+    final prevSnap = await db
+        .collection('COUPON_STOCKS')
+        .where(FieldPath.documentId, isGreaterThan: '${cashierId}_')
+        .where(FieldPath.documentId, isLessThan: todayDocId)
+        .orderBy(FieldPath.documentId, descending: true)
+        .limit(1)
+        .get();
+
+    final Map prevCoupons = (prevSnap.docs.isNotEmpty &&
+        prevSnap.docs.first.data()['COUPONS'] is Map)
+        ? prevSnap.docs.first.data()['COUPONS'] as Map
+        : {};
+    print('CASHIER COUPON_STOCKS cashier=$cashierId today=$today '
+        'yesterdayDoc=${prevSnap.docs.isNotEmpty ? prevSnap.docs.first.id : "NONE"}');
+
+    await db.runTransaction((tx) async {
+      final snap = await tx.get(todayRef);
+      final Map todayCoupons = (snap.exists && snap.data()?['COUPONS'] is Map)
+          ? snap.data()!['COUPONS'] as Map
+          : {};
+      print('  todayDoc=$todayDocId exists=${snap.exists}');
+
+      final Map<String, dynamic> couponsMap = agg.map((id, e) {
+        final int l = e['loaded'] as int; // this submit loaded
+        final int u = e['unloaded'] as int; // this submit unloaded (0)
+
+        final dynamic t = todayCoupons[id];
+        final dynamic y = prevCoupons[id];
+        final bool inToday = t is Map;
+
+        final Map ym = y is Map ? y : const {};
+        final int yC = n(ym['current']); // yesterday closing current
+
+        // base: today's running current, else yesterday closing current
+        final Map tm = inToday ? t : const {};
+        final int base = inToday ? n(tm['current']) : yC;
+
+        // loaded / unloaded = TODAY counts only
+        final int tL = n(tm['loaded']) + l;
+        final int tU = n(tm['unloaded']) + u;
+
+        final int current = base + l - u;
+
+        // set only when newly created in today's doc, else keep old
+        final int todayCurrent =
+        (inToday && tm.containsKey('today_current'))
+            ? n(tm['today_current'])
+            : current;
+        final int yesterdayCurrent =
+        (inToday && tm.containsKey('yesterday_current'))
+            ? n(tm['yesterday_current'])
+            : yC;
+
+        print('  [CASHIER] coupon=$id inTodayDoc=$inToday loaded=$tL '
+            'unloaded=$tU current = $base + $l - $u = $current '
+            'today_current=$todayCurrent yesterday_current=$yesterdayCurrent');
+
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'loaded': tL,
+          'unloaded': tU,
+          'current': current,
+          'today_current': todayCurrent,
+          'yesterday_current': yesterdayCurrent,
+        });
+      });
+
+      // pending map: cashier not approved yet. no calculation.
+      final Map<String, dynamic> pendingMap = agg.map((id, e) {
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'stock': 0,
+          'status': 'Pending',
+        });
+      });
+
+      final Map<String, dynamic> data = {
+        'ID': documentId,
+        'TRANSFER_TYPE': 'COUPON_TRANSFER',
+        'TRANSFER_STATUS': 'Pending',
+        'ADDED_BY': currentStaffDetails?.staffId,
+        'ADDED_BY_NAME': currentStaffDetails?.staffName,
+        'ADDED_BY_TYPE': currentStaffDetails?.staffJobRole,
+        'ADDED_DATE': addedDate,
+        'ADDED_DATE_MILLIS': addedDateMillis,
+        'APPROVED_BY': '',
+        'APPROVED_DATE': '',
+        'REGION_ID': currentStaffDetails?.staffRegionId,
+        'REGION_NAME': currentStaffDetails?.staffRegion,
+        'TRANSFER_TO_CASHIER_ID': selectedCashier!.staffId,
+        'TRANSFER_TO_CASHIER_NAME': selectedCashier!.staffName,
+        'COUPONS': couponsMap,
+        'PENDING_COUPONS': pendingMap,
+        'STOCK_DATE': today,
+      };
+
+      tx.set(todayRef, data, SetOptions(merge: true));
+    });
+
+    print('CASHIER COUPON_STOCKS updated doc=$todayDocId');
+  }
   void clearCouponTransferData() {
     selectedCashier = null;
     couponQuantityControllers.forEach((key, controller) {
