@@ -423,7 +423,12 @@ class _CustomerScreenState extends State<CustomerScreen> {
     Color borderColor;
     String displayText;
 
-    if (upper.contains('INACTIV')) {
+    if (upper.contains('CANCEL')) {
+      displayText = 'CANCEL';
+      bgColor = const Color(0xffFEE2E2);
+      textColor = const Color(0xffDC2626);
+      borderColor = const Color(0xffFCA5A5);
+    } else if (upper.contains('INACTIV')) {
       displayText = 'INACTIVE';
       bgColor = const Color(0xffFEE2E2);
       textColor = const Color(0xffDC2626);
