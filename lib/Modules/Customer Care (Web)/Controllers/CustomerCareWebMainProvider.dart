@@ -20468,11 +20468,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     customerCurrentPageIndex = 0;
     customerLastDocument = null;
     customersDocCount = 0;
-    customerCounts = {'ACTIVE': 0, 'VACATION': 0, 'INACTIVE': 0};
+    customerCounts = {
+      'ACTIVE': 0,
+      'VACATION': 0,
+      'INACTIVE': 0,
+      'CANCEL': 0,
+      'CANCELLED': 0,
+    };
     _searchQuery = '';
     searchCustomerCtrl.clear();
     _selectedCustomerRegion = '';
     _selectedCustomerRoute = '';
+    routesForCustomerCareRegion.clear();
+    hasCustomerFilterApplied = false;
     _selectedStatusForFilterActiveCustomer = null;
     customersReportList.clear();
     filterCustomersReportList.clear();
@@ -20645,10 +20653,47 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     );
   }
 
+  List<String> routesForCustomerCareRegion = [];
+  bool isLoadingRoutesCC = false;
+
+  Future<void> fetchRoutesForRegionCC(String regionName) async {
+    _selectedCustomerRoute = '';
+    routesForCustomerCareRegion.clear();
+    if (regionName.isEmpty || regionName == "Region" || regionName == "Select Region") {
+      notifyListeners();
+      return;
+    }
+    isLoadingRoutesCC = true;
+    notifyListeners();
+    try {
+      final snap = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+
+      routesForCustomerCareRegion = snap.docs.map((doc) {
+        final data = doc.data();
+        return (data["ROUTE_NO"] ?? '').toString();
+      }).where((r) => r.isNotEmpty).toSet().toList();
+
+      routesForCustomerCareRegion.sort((a, b) {
+        final aNum = int.tryParse(a);
+        final bNum = int.tryParse(b);
+        if (aNum != null && bNum != null) return aNum.compareTo(bNum);
+        return a.compareTo(b);
+      });
+    } catch (e) {
+      debugPrint("Error fetching routes for region: $e");
+    } finally {
+      isLoadingRoutesCC = false;
+      notifyListeners();
+    }
+  }
+
   void updateCustomerRegion(String newRegion) {
     _selectedCustomerRegion = newRegion;
     _selectedCustomerRoute = ''; // Clear the selected route when region changes
-    // Clear location when region changes
+    fetchRoutesForRegionCC(newRegion);
     notifyListeners();
   }
 
@@ -30694,7 +30739,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   int customersDocCount = 0; // Total filtered count (nbHits)
   int currentPageCount = 0; // Current page item count
 
-  Map<String, int> customerCounts = {'ACTIVE': 0, 'VACATION': 0, 'INACTIVE': 0};
+  Map<String, int> customerCounts = {
+    'ACTIVE': 0,
+    'VACATION': 0,
+    'INACTIVE': 0,
+    'CANCEL': 0,
+    'CANCELLED': 0,
+  };
   bool isLoadingCustomers = false;
 // 🔹 Other states
   bool isUsingAlgolia = false;
@@ -30729,6 +30780,108 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+  bool hasCustomerFilterApplied = false;
+
+  Future<List<CustomerReportModel>> searchCustomersBigQueryCC({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    String? routeNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+    int? pageSize,
+    bool isForExcel = false,
+  }) async {
+    try {
+      final uri =
+          Uri.parse('$backendUrl/api/customer-care/search-customers-bigquery');
+
+      String? fromDateStr;
+      String? toDateStr;
+      if (fromDate != null) {
+        final start =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        fromDateStr = start.toUtc().toIso8601String();
+      }
+      if (toDate != null) {
+        final end =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        toDateStr = end.toUtc().toIso8601String();
+      }
+
+      final effectiveStatus = (statusQuery == null ||
+              statusQuery == 'Selected Status' ||
+              statusQuery == 'Status' ||
+              statusQuery == 'All')
+          ? ''
+          : statusQuery;
+
+      final effectiveRegion = (regionQuery == null ||
+              regionQuery == 'Region' ||
+              regionQuery == 'Select Region' ||
+              regionQuery == 'All')
+          ? ''
+          : regionQuery;
+
+      final effectiveRoute = (routeNumber == null ||
+              routeNumber == 'Route' ||
+              routeNumber == 'Select Route' ||
+              routeNumber == 'All')
+          ? ''
+          : routeNumber;
+
+      final body = {
+        'queryText': queryText?.trim() ?? '',
+        'region': effectiveRegion,
+        'routeNumber': effectiveRoute,
+        'customerStatus': effectiveStatus,
+        'startDate': fromDateStr,
+        'endDate': toDateStr,
+        'page': page,
+        'pageSize': isForExcel ? 100000 : (pageSize ?? customersPageSize),
+        'isForExcel': isForExcel,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          if (!isForExcel) {
+            customersDocCount = decoded['totalCount'] ?? 0;
+            customersTotalPages = decoded['totalPages'] ?? 1;
+            customersCurrentPageIndex = decoded['currentPage'] ?? page;
+            if (decoded['statusCounts'] != null) {
+              final sc = Map<String, dynamic>.from(decoded['statusCounts']);
+              customerCounts = {
+                'ACTIVE': int.tryParse(sc['ACTIVE']?.toString() ?? '0') ?? 0,
+                'VACATION': int.tryParse(sc['VACATION']?.toString() ?? '0') ?? 0,
+                'INACTIVE': int.tryParse(sc['INACTIVE']?.toString() ?? '0') ?? 0,
+                'CANCEL': int.tryParse((sc['CANCEL'] ?? sc['CANCELLED'])?.toString() ?? '0') ?? 0,
+                'CANCELLED': int.tryParse((sc['CANCELLED'] ?? sc['CANCEL'])?.toString() ?? '0') ?? 0,
+              };
+            }
+          }
+
+          final rawList = (decoded['data'] as List<dynamic>?) ?? [];
+          return rawList.map((item) {
+            final mapData = Map<String, dynamic>.from(item as Map);
+            return CustomerReportModel.fromMap(mapData);
+          }).toList();
+        }
+      }
+      return [];
+    } catch (e, st) {
+      debugPrint("Error in searchCustomersBigQueryCC: $e\n$st");
+      return [];
+    }
+  }
+
   Future<void> fetchInitialCustomersReport({
     String? queryText,
     String? regionQuery,
@@ -30737,23 +30890,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
+    hasCustomerFilterApplied = true;
     isLoadingCustomers = true;
     notifyListeners();
 
     try {
-      final hasFilters = hasActiveFilters(
-        queryText: queryText,
-        regionQuery: regionQuery,
-        statusQuery: statusQuery,
-        routeNumber: routeNumber,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
-
-      isUsingAlgolia = true;
       customersCurrentPageIndex = 0;
 
-      final results = await searchAllCustomers(
+      final results = await searchCustomersBigQueryCC(
         queryText: queryText,
         regionQuery: regionQuery,
         statusQuery: statusQuery,
@@ -30761,6 +30905,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         fromDate: fromDate,
         toDate: toDate,
         page: 0,
+        pageSize: customersPageSize,
       );
       assignSerialNumbers(results,
           start: customersCurrentPageIndex * customersPageSize + 1);
@@ -30770,6 +30915,53 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } finally {
       isLoadingCustomers = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> downloadCustomerReportExcelBigQuery(BuildContext context) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => const Center(
+        child: CircularProgressIndicator(color: blue0DED),
+      ),
+    );
+
+    try {
+      final allResults = await searchCustomersBigQueryCC(
+        queryText: searchCustomerCtrl.text,
+        regionQuery: selectedCustomerRegion,
+        routeNumber: selectedCustomerRoute,
+        statusQuery: selectedStatusForFilterActiveCustomer,
+        fromDate: selectedFromDate,
+        toDate: selectedToDate,
+        page: 0,
+        pageSize: 100000,
+        isForExcel: true,
+      );
+
+      if (context.mounted && Navigator.canPop(context)) {
+        Navigator.pop(context);
+      }
+
+      if (allResults.isEmpty) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("No customer data to export")),
+          );
+        }
+        return;
+      }
+
+      assignSerialNumbers(allResults, start: 1);
+      if (context.mounted) {
+        await exportCustomerReportExcel(context, allResults);
+      }
+    } catch (e) {
+      if (context.mounted && Navigator.canPop(context)) {
+        Navigator.pop(context);
+      }
+      debugPrint("Error exporting excel: $e");
     }
   }
 
@@ -30845,15 +31037,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
 
     isLoadingCustomers = true;
     notifyListeners();
 
     try {
-      final results = await searchAllCustomers(
+      final results = await searchCustomersBigQueryCC(
         page: pageIndex,
+        pageSize: customersPageSize,
         queryText: queryText,
         routeNumber: routeNumber,
         regionQuery: regionQuery,
@@ -30869,7 +31061,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       _processFetchedDataForCustomers(results);
     } catch (e) {
-      print("Error fetching Algolia page $pageIndex: $e");
+      print("Error fetching BigQuery page $pageIndex: $e");
     } finally {
       isLoadingCustomers = false;
       notifyListeners();
