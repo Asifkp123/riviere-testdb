@@ -707,18 +707,19 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
 
-            home: const SplashScreen(),/// CUSTOMER CARE
+            // home: const SplashScreen(),/// CUSTOMER CARE
             // home: const SplashScreenForCustomerCareManager(),
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForSalesMan(),
-            home: SplashScreenForCashier(),
+            // home: SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanvceManager(),
             //  home: SplashScreenForGM(),
             // home: SplashScreenForBranchManager(),
-            // home: SplashScreenForRiviere(),            // home: LoginScreen(),
+            home: SplashScreenForRiviere(),
+            // home: LoginScreen(),
 
             // home: LoopScreen(),
 

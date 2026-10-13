@@ -5,6 +5,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 import '../Constants/myColors.dart';
+import 'map_utils.dart';
 
 class DetailedMapScreen extends StatefulWidget {
   final Function(LatLng location, String address, String streetName)? onLocationPicked;
@@ -228,6 +229,12 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
       } else if (widget.initialLocation != null && (widget.initialLocation!.latitude != 0 || widget.initialLocation!.longitude != 0)) {
         print("⚠️ Extraction returned null, falling back to initialLocation: ${widget.initialLocation}");
         await _updateSelectedLocation(widget.initialLocation!);
+      } else if (isGoogleMapsUrl(urlString)) {
+        print("⚠️ Extraction returned null, opening Google Maps link directly without device location fallback");
+        await openGoogleMapsLocation(urlString);
+        if (mounted && Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
       } else {
         print("⚠️ Extraction returned null and no initialLocation, getting device location...");
         await _getCurrentLocation();
@@ -236,6 +243,11 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
       print("Error in _extractLocationFromUrl: $e");
       if (widget.initialLocation != null && (widget.initialLocation!.latitude != 0 || widget.initialLocation!.longitude != 0)) {
         await _updateSelectedLocation(widget.initialLocation!);
+      } else if (isGoogleMapsUrl(urlString)) {
+        await openGoogleMapsLocation(urlString);
+        if (mounted && Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
       } else {
         await _getCurrentLocation();
       }

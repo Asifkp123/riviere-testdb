@@ -24,6 +24,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../GoogleMapLocation/locationPickerWeb.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../../Widgets/new_addcustomer.dart';
 import '../../../add_customer.dart';
 import '../../Admin(web)/models/adminModels.dart';
@@ -1184,6 +1185,19 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             nValue.setBuildingNAme(selection);
                                             nValue.setBuildingNameSelection(selection.buildingName);
                                             nValue.setSectionNo(selection.section);
+                                            if (selection.buildingLocation.isNotEmpty) {
+                                              nValue.customerBuildingLocation.text = selection.buildingLocation;
+                                            }
+                                            if (selection.latitude != 0 && selection.longitude != 0) {
+                                              nValue.enquiryBuildingLocationLatitude = selection.latitude.toString();
+                                              nValue.enquiryBuildingLocationLongitude = selection.longitude.toString();
+                                            } else if (selection.buildingLocation.isNotEmpty) {
+                                              final parsed = parseLatLngFromUrlOrText(selection.buildingLocation);
+                                              if (parsed != null) {
+                                                nValue.enquiryBuildingLocationLatitude = parsed.latitude.toString();
+                                                nValue.enquiryBuildingLocationLongitude = parsed.longitude.toString();
+                                              }
+                                            }
                                             await nValue.fetchStaffByRouteAndSection(
                                               selection.buildingRoute.isNotEmpty
                                                   ? selection.buildingRoute
@@ -1233,6 +1247,19 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             nValue.setBuildingNumberSelection(
                                                 selection.buildingNumber);
                                             nValue.setSectionNo(selection.section);
+                                            if (selection.buildingLocation.isNotEmpty) {
+                                              nValue.customerBuildingLocation.text = selection.buildingLocation;
+                                            }
+                                            if (selection.latitude != 0 && selection.longitude != 0) {
+                                              nValue.enquiryBuildingLocationLatitude = selection.latitude.toString();
+                                              nValue.enquiryBuildingLocationLongitude = selection.longitude.toString();
+                                            } else if (selection.buildingLocation.isNotEmpty) {
+                                              final parsed = parseLatLngFromUrlOrText(selection.buildingLocation);
+                                              if (parsed != null) {
+                                                nValue.enquiryBuildingLocationLatitude = parsed.latitude.toString();
+                                                nValue.enquiryBuildingLocationLongitude = parsed.longitude.toString();
+                                              }
+                                            }
                                             await nValue.fetchStaffByRouteAndSection(
                                               selection.buildingRoute.isNotEmpty
                                                   ? selection.buildingRoute
@@ -1255,6 +1282,9 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                               Expanded(
                                 child: Consumer<MapProvider>(
                                   builder: (context12, mapPro, child) {
+                                    final buildingLocText = log.customerBuildingLocation.text.trim();
+                                    final isMapLink = isGoogleMapsUrl(buildingLocText);
+
                                     return _buildFormField(
                                       controller: log.customerBuildingLocation,
                                       label: "Building Location",
@@ -1263,12 +1293,33 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       nextFocus: _customerFormData.floorFocus,
                                       readOnly: false,
                                       isRequired: false,
+                                      onChanged: (val) {
+                                        final parsed = parseLatLngFromUrlOrText(val);
+                                        if (parsed != null) {
+                                          log.enquiryBuildingLocationLatitude = parsed.latitude.toString();
+                                          log.enquiryBuildingLocationLongitude = parsed.longitude.toString();
+                                          mapPro.setLocationAndAddress(parsed, val);
+                                        } else if (isGoogleMapsUrl(val)) {
+                                          mapPro.setSkipAutoLocation(true);
+                                          mapPro.setSelectedAddress(val);
+                                        }
+                                        log.notifyListeners();
+                                      },
                                       prefixIcon: IconButton(
                                         icon: const Icon(
                                           Icons.location_on,
                                           color: Colors.red,
                                         ),
+                                        tooltip: "Pick location on map",
                                         onPressed: () {
+                                          final parsed = parseLatLngFromUrlOrText(log.customerBuildingLocation.text);
+                                          if (parsed != null) {
+                                            mapPro.setLocationAndAddress(parsed, log.customerBuildingLocation.text);
+                                          } else if (isGoogleMapsUrl(log.customerBuildingLocation.text)) {
+                                            mapPro.setSkipAutoLocation(true);
+                                            mapPro.setSelectedAddress(log.customerBuildingLocation.text);
+                                          }
+
                                           callNext(
                                             DetailedMapWebScreen(
                                               onLocationPicked:
@@ -1283,6 +1334,19 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                           );
                                         },
                                       ),
+                                      suffix: isMapLink
+                                          ? IconButton(
+                                              icon: const Icon(
+                                                Icons.open_in_new,
+                                                color: Color(0xFF3F9DD1),
+                                                size: 18,
+                                              ),
+                                              tooltip: "Open link in Google Maps",
+                                              onPressed: () {
+                                                openGoogleMapsLocation(buildingLocText);
+                                              },
+                                            )
+                                          : null,
                                     );
                                   },
                                 ),

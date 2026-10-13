@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../Constants/myColors.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../Controllers/pendingTaskProviderNew.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 import '../../modalClass/activityModel.dart';
@@ -1138,9 +1139,14 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               child: InkWell(
                 onTap: () {
                   // Handle building location click - could open map or show more details
-                  print('Building location clicked: ${task.location}');
+                  final loc = task.buildingLocation.isNotEmpty ? task.buildingLocation : task.location;
+                  if (isGoogleMapsUrl(loc)) {
+                    openGoogleMapsLocation(loc);
+                  } else {
+                    print('Building location clicked: $loc');
+                  }
                 },
-                child: _buildDetailItem('Building Location', _getSafeString(task.location), isClickable: true),
+                child: _buildDetailItem('Building Location', _getSafeString(task.buildingLocation.isNotEmpty ? task.buildingLocation : task.location), isClickable: true),
               ),
             ),
             Expanded(child: _buildDetailItem('Street Name', _getSafeString(task.streetName))),
@@ -1253,9 +1259,14 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               child: InkWell(
                 onTap: () {
                   // Handle building location click - could open map or show more details
-                  print('Building location clicked: ${task.location}');
+                  final loc = task.buildingLocation.isNotEmpty ? task.buildingLocation : task.location;
+                  if (isGoogleMapsUrl(loc)) {
+                    openGoogleMapsLocation(loc);
+                  } else {
+                    print('Building location clicked: $loc');
+                  }
                 },
-                child: _buildDetailItem('Building Location', _getSafeString(task.location), isClickable: true),
+                child: _buildDetailItem('Building Location', _getSafeString(task.buildingLocation.isNotEmpty ? task.buildingLocation : task.location), isClickable: true),
               ),
             ),
             Expanded(child: _buildDetailItem('Street Name', _getSafeString(task.streetName))),

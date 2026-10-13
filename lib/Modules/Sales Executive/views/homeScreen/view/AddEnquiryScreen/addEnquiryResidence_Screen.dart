@@ -37,6 +37,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../GoogleMapLocation/locationPicker.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
@@ -1147,7 +1148,31 @@ class _AddEnquiryResidence_ScreenState
                                       0)
                               ? LatLng(provider.enquiryBuildingLocationLatitude,
                                   provider.enquiryBuildingLocationLongitude)
-                              : null,
+                              : parseLatLngFromUrlOrText(
+                                  provider.enquiryCustomerBuildingLocationCt.text),
+                      initialAddress:
+                          provider.enquiryCustomerBuildingLocationCt.text,
+                      onLocationPicked:
+                          (LatLng location, String address, String streetName) {
+                        print("jnvdjnvidinvi $address");
+                        provider.pickLocationLatAndLong(location, address);
+                        provider.enquiryCustomerStreetCt.text = streetName;
+                        Navigator.pop(context);
+                      },
+                    ),
+                    context);
+              },
+              onMapPressed: () {
+                callNext(
+                    DetailedMapScreen(
+                      initialLocation:
+                          (provider.enquiryBuildingLocationLatitude != 0 &&
+                                  provider.enquiryBuildingLocationLongitude !=
+                                      0)
+                              ? LatLng(provider.enquiryBuildingLocationLatitude,
+                                  provider.enquiryBuildingLocationLongitude)
+                              : parseLatLngFromUrlOrText(
+                                  provider.enquiryCustomerBuildingLocationCt.text),
                       initialAddress:
                           provider.enquiryCustomerBuildingLocationCt.text,
                       onLocationPicked:

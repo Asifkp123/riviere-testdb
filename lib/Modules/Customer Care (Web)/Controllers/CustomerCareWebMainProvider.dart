@@ -31,6 +31,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/myColors.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../../Models/ComplaintTypeModel.dart';
 import '../../../Models/callBackModel.dart';
 import '../../../Models/newProductModel.dart';
@@ -2764,6 +2765,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       buildingsList.clear();
       buildingNumberController.clear();
     }
+    if (building.buildingLocation.isNotEmpty) {
+      customerBuildingLocation.text = building.buildingLocation;
+    }
+    if (building.latitude != 0 && building.longitude != 0) {
+      enquiryBuildingLocationLatitude = building.latitude.toString();
+      enquiryBuildingLocationLongitude = building.longitude.toString();
+    } else if (building.buildingLocation.isNotEmpty) {
+      final parsed = parseLatLngFromUrlOrText(building.buildingLocation);
+      if (parsed != null) {
+        enquiryBuildingLocationLatitude = parsed.latitude.toString();
+        enquiryBuildingLocationLongitude = parsed.longitude.toString();
+      }
+    }
     notifyListeners();
   }
 
@@ -5284,6 +5298,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ASSIGNED_STAFF_NAME"] = selectedAgents.isNotEmpty
           ? selectedAgents.map((a) => a.agentName).toList()
           : selectedExecutive.map((a) => a.agentName).toList();
+      if ((enquiryBuildingLocationLatitude == null || enquiryBuildingLocationLatitude!.isEmpty) &&
+          customerBuildingLocation.text.isNotEmpty) {
+        final parsed = parseLatLngFromUrlOrText(customerBuildingLocation.text);
+        if (parsed != null) {
+          enquiryBuildingLocationLatitude = parsed.latitude.toString();
+          enquiryBuildingLocationLongitude = parsed.longitude.toString();
+        }
+      }
       map["LATITUDE"] = enquiryBuildingLocationLatitude ?? "";
       map["LONGITUDE"] = enquiryBuildingLocationLongitude ?? "";
       map["CURRENT_SUPPLIER_ID"] =
@@ -6258,6 +6280,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .format(selectedDeliveryDate ?? DateTime.now());
       map["DELIVERY_DAYS"] = selectedDeliveryDays;
 
+      if ((enquiryBuildingLocationLatitude == null || enquiryBuildingLocationLatitude!.isEmpty) &&
+          customerBuildingLocation.text.isNotEmpty) {
+        final parsed = parseLatLngFromUrlOrText(customerBuildingLocation.text);
+        if (parsed != null) {
+          enquiryBuildingLocationLatitude = parsed.latitude.toString();
+          enquiryBuildingLocationLongitude = parsed.longitude.toString();
+        }
+      }
       map["LATITUDE"] = enquiryBuildingLocationLatitude ?? "";
       map["LONGITUDE"] = enquiryBuildingLocationLongitude ?? "";
       map["BUILDING_LOCATION"] = customerBuildingLocation.text.trim();
@@ -27925,12 +27955,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final editLat = double.tryParse(data["LATITUDE"]?.toString() ?? "");
       final editLng = double.tryParse(data["LONGITUDE"]?.toString() ?? "");
+      final mapPro = Provider.of<MapProvider>(context, listen: false);
+      final buildingLocText = customerBuildingLocation.text.trim();
+
       if (editLat != null && editLng != null && editLat != 0.0 && editLng != 0.0) {
-        final mapPro = Provider.of<MapProvider>(context, listen: false);
         mapPro.setLocationAndAddress(
           LatLng(editLat, editLng),
-          data["BUILDING_LOCATION"] ?? "",
+          buildingLocText,
         );
+      } else {
+        final parsed = parseLatLngFromUrlOrText(buildingLocText);
+        if (parsed != null) {
+          enquiryBuildingLocationLatitude = parsed.latitude.toString();
+          enquiryBuildingLocationLongitude = parsed.longitude.toString();
+          mapPro.setLocationAndAddress(parsed, buildingLocText);
+        } else if (isGoogleMapsUrl(buildingLocText)) {
+          mapPro.setSkipAutoLocation(true);
+          mapPro.setSelectedAddress(buildingLocText);
+        }
       }
       streetNameController.text = data["STREET_NAME"] ?? "";
       mainRoadController.text = data["MAIN_ROAD"] ?? "";
@@ -28638,6 +28680,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
       map["BUILDING_LOCATION_LOWERCASE"] =
           customerBuildingLocation.text.toLowerCase().trim();
+      if ((enquiryBuildingLocationLatitude == null || enquiryBuildingLocationLatitude!.isEmpty) &&
+          customerBuildingLocation.text.isNotEmpty) {
+        final parsed = parseLatLngFromUrlOrText(customerBuildingLocation.text);
+        if (parsed != null) {
+          enquiryBuildingLocationLatitude = parsed.latitude.toString();
+          enquiryBuildingLocationLongitude = parsed.longitude.toString();
+        }
+      }
+      map["LATITUDE"] = enquiryBuildingLocationLatitude ?? "";
+      map["LONGITUDE"] = enquiryBuildingLocationLongitude ?? "";
       map["BUILDING_NAME"] = buildingNameController.text;
       map["BUILDING_NAME_LOWERCASE"] =
           buildingNameController.text.toLowerCase().trim();

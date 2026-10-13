@@ -4,10 +4,12 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../Constants/fontSize.dart';
 import '../Constants/myColors.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 
 class LocationTextfield_Widget extends StatelessWidget {
   final TextEditingController? controller;
   final VoidCallback? onPressed;
+  final VoidCallback? onMapPressed;
   final bool? readOnly;
   final String? Function(String?) validator;
   final FocusNode? focusNode;
@@ -16,6 +18,7 @@ class LocationTextfield_Widget extends StatelessWidget {
     super.key,
     this.controller,
     this.onPressed,
+    this.onMapPressed,
     this.readOnly = false,
     required this.validator,
     this.focusNode,
@@ -23,16 +26,27 @@ class LocationTextfield_Widget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = controller?.text.trim() ?? '';
+    final isMapLink = isGoogleMapsUrl(text);
+
     return TextFormField(
       focusNode: focusNode,
-      onTap:onPressed,
+      onTap: () {
+        if (isMapLink) {
+          openGoogleMapsLocation(text);
+        } else if (onPressed != null) {
+          onPressed!();
+        }
+      },
       readOnly: readOnly!,
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(),
-      style: GoogleFonts.poppins(textStyle:  TextStyle(
-        fontSize: font14,
-        color:black0000,
-      ),),
+      style: GoogleFonts.poppins(
+        textStyle: TextStyle(
+          fontSize: font14,
+          color: black0000,
+        ),
+      ),
       decoration: InputDecoration(
         filled: true,
         fillColor: whiteFFFF,
@@ -44,7 +58,6 @@ class LocationTextfield_Widget extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: whiteFFFF),
         ),
-        // errorBorder:InputBorder.none,
         disabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: whiteFFFF),
@@ -53,9 +66,28 @@ class LocationTextfield_Widget extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: whiteFFFF),
         ),
-        suffixIcon: IconButton(
-          icon: Image.asset('assets/mapButton.png',scale: 3.5,),
-          onPressed: onPressed,
+        suffixIcon: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (isMapLink)
+              IconButton(
+                icon: const Icon(
+                  Icons.open_in_new,
+                  color: Color(0xFF3F9DD1),
+                  size: 20,
+                ),
+                tooltip: "Open link in Google Maps",
+                onPressed: () => openGoogleMapsLocation(text),
+              ),
+            IconButton(
+              icon: Image.asset(
+                'assets/mapButton.png',
+                scale: 3.5,
+              ),
+              tooltip: "Pick location on map",
+              onPressed: onMapPressed ?? onPressed,
+            ),
+          ],
         ),
       ),
       validator: validator,
