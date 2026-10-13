@@ -1023,21 +1023,10 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                         valRead.clearDateFilters();
                                         valRead.resetActiveCusFilter();
                                         valRead.refreshCustomers();
-
                                         valRead.isActiveCustomerFilterBool =
                                             false;
-                                        // val.fetchInitialCustomers();
-                                        valRead.fetchInitialCustomersReport(
-                                            queryText:
-                                                valRead.searchCustomerCtrl.text,
-                                            toDate: valRead.selectedToDate,
-                                            fromDate: valRead.selectedFromDate,
-                                            regionQuery:
-                                                valRead.selectedCustomerRegion,
-                                            routeNumber:
-                                                valRead.selectedCustomerRoute,
-                                            statusQuery: valRead
-                                                .selectedStatusForFilterActiveCustomer);
+                                        valRead.hasCustomerFilterApplied =
+                                            false;
                                         callNext(
                                             ActiveCustomersScreen(), context);
                                       },
