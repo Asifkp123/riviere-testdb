@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 
 import '../../../../../Constants/myColors.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 
 
 class DetailedMapScreenSalesManager extends StatefulWidget {
@@ -61,16 +62,16 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
   }
 
   Future<void> _initMapLocation() async {
-    if (widget.initialLocation != null) {
+    final bool hasValidInitialLocation = widget.initialLocation != null &&
+        (widget.initialLocation!.latitude != 0 || widget.initialLocation!.longitude != 0);
+    final bool hasInitialAddress = widget.initialAddress != null && widget.initialAddress!.trim().isNotEmpty;
+
+    if (hasValidInitialLocation) {
       await _updateSelectedLocation(widget.initialLocation!);
       _mapControllerSalesManager?.animateCamera(CameraUpdate.newLatLngZoom(widget.initialLocation!, 16));
-    } else if (widget.initialAddress != null && widget.initialAddress!.trim().isNotEmpty) {
+    } else if (hasInitialAddress) {
       final text = widget.initialAddress!.trim();
-      final isMapUrl = text.contains("maps.app.goo.gl") ||
-                       text.contains("goo.gl/maps") ||
-                       text.contains("google.com/maps") ||
-                       text.contains("maps.google.com");
-      if (isMapUrl) {
+      if (isGoogleMapsUrl(text)) {
         if (mounted) setState(() => _isLoading = true);
         try {
           final latLng = await _extractLocationFromUrl(text);
@@ -78,10 +79,19 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
             await _updateSelectedLocation(latLng);
             _mapControllerSalesManager?.animateCamera(CameraUpdate.newLatLngZoom(latLng, 16));
           } else {
-            await _getCurrentLocation();
+            // NEVER use device current GPS location fallback when a Google Maps link is provided
+            print("⚠️ Extraction returned null, opening Google Maps link directly without device location fallback");
+            await openGoogleMapsLocation(text);
+            if (mounted && Navigator.canPop(context)) {
+              Navigator.of(context).pop();
+            }
           }
         } catch (e) {
-          await _getCurrentLocation();
+          print("Error in _initMapLocation for maps URL: $e");
+          await openGoogleMapsLocation(text);
+          if (mounted && Navigator.canPop(context)) {
+            Navigator.of(context).pop();
+          }
         } finally {
           if (mounted) setState(() => _isLoading = false);
         }
@@ -94,20 +104,40 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
   }
 
   Future<LatLng?> _extractLocationFromUrl(String urlString) async {
+    LatLng? directCoords = parseLatLngFromUrlOrText(urlString);
+    if (directCoords != null) return directCoords;
+
     try {
-      String formattedUrl = urlString;
-      if (!formattedUrl.startsWith("http://") && !formattedUrl.startsWith("https://")) {
-        formattedUrl = "https://" + formattedUrl;
-      }
+      String formattedUrl = formatMapsUrl(urlString);
       String finalUrl = formattedUrl;
-      if (formattedUrl.contains("maps.app.goo.gl") || formattedUrl.contains("goo.gl/maps")) {
+      String bodyText = "";
+
+      if (isGoogleMapsUrl(formattedUrl)) {
         try {
           final request = http.Request('GET', Uri.parse(formattedUrl))..followRedirects = false;
           final response = await http.Client().send(request);
           final redirectUrl = response.headers['location'];
-          if (redirectUrl != null) {
+          if (redirectUrl != null && redirectUrl.isNotEmpty) {
             finalUrl = redirectUrl;
+            LatLng? fromHeader = parseLatLngFromUrlOrText(redirectUrl);
+            if (fromHeader != null) return fromHeader;
           }
+        } catch (_) {}
+
+        try {
+          final response = await http.get(
+            Uri.parse(formattedUrl),
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+            },
+          );
+          if (response.request?.url != null) {
+            finalUrl = response.request!.url.toString();
+          }
+          if (response.headers['location'] != null) {
+            finalUrl = response.headers['location']!;
+          }
+          bodyText = response.body;
         } catch (e) {
           try {
             final proxyUrl = "https://api.allorigins.win/get?url=${Uri.encodeComponent(formattedUrl)}";
@@ -116,21 +146,23 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
               final data = jsonDecode(response.body);
               final redirectUrl = data['status']?['url'];
               if (redirectUrl != null) {
-                finalUrl = redirectUrl;
+                finalUrl = redirectUrl.toString();
               }
+              bodyText = data['contents']?.toString() ?? "";
             }
           } catch (_) {}
         }
       }
-      final decodedUrl = Uri.decodeFull(finalUrl).replaceAll('+', ' ');
-      final regExpCoords = RegExp(r'(-?\d+\.\d+),\s*(-?\d+\.\d+)');
-      final matchCoords = regExpCoords.firstMatch(decodedUrl);
-      if (matchCoords != null) {
-        final lat = double.tryParse(matchCoords.group(1) ?? '');
-        final lng = double.tryParse(matchCoords.group(2) ?? '');
-        if (lat != null && lng != null) {
-          return LatLng(lat, lng);
-        }
+
+      final targetsToCheck = [
+        Uri.decodeFull(finalUrl).replaceAll('+', ' '),
+        Uri.decodeFull(bodyText).replaceAll('+', ' '),
+        finalUrl,
+      ];
+
+      for (String target in targetsToCheck) {
+        final coords = parseLatLngFromUrlOrText(target);
+        if (coords != null) return coords;
       }
     } catch (e) {
       print("Error extracting location from URL: $e");

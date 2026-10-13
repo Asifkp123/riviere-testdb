@@ -22291,6 +22291,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           mapPro.selectedLocation!.longitude != 0.0) {
         updatedData['SHIFTED_STREET_LAT'] = mapPro.selectedLocation!.latitude;
         updatedData['SHIFTED_STREET_LONG'] = mapPro.selectedLocation!.longitude;
+      } else if (isGoogleMapsUrl(addr)) {
+        final parsed = parseLatLngFromUrlOrText(addr);
+        if (parsed != null) {
+          updatedData['SHIFTED_STREET_LAT'] = parsed.latitude;
+          updatedData['SHIFTED_STREET_LONG'] = parsed.longitude;
+        }
       }
 
       final salesExPro =
