@@ -36454,12 +36454,14 @@ page             : $page
 ''');
 
     final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+    final bool isCancelStatus = (statusQuery?.trim().toLowerCase() == 'cancel') ||
+        (customerStatus?.trim().toLowerCase() == 'cancel');
 
     print('🚦 SEARCH ROUTE DECISION → '
-        'hasQueryText=$hasQueryText → '
-        '${hasQueryText ? "ALGOLIA" : "FIRESTORE"}');
+        'isCancelStatus=$isCancelStatus, hasQueryText=$hasQueryText → '
+        '${isCancelStatus ? "FIRESTORE (CANCEL)" : (hasQueryText ? "ALGOLIA" : "FIRESTORE")}');
 
-    if (useBigQueryForCustomerSearch) {
+    if (!isCancelStatus && useBigQueryForCustomerSearch) {
       print('🚀 ENTERING BIGQUERY CUSTOMER SEARCH');
       customerFirebaseIndex = '';
       final bqResults = await _searchAllCustomersWithBigQuery(
@@ -36502,7 +36504,7 @@ page             : $page
       return bqResults;
     }
 
-    if (hasQueryText) {
+    if (!isCancelStatus && hasQueryText) {
       print('🚀 ENTERING ALGOLIA SEARCH');
       return _searchAllCustomersWithAlgolia(
         fromWhere: fromWhere,
@@ -37008,7 +37010,11 @@ $st
     if (mappedStatusQuery != null &&
         mappedStatusQuery != "Status" &&
         mappedStatusQuery.trim().isNotEmpty) {
-      if (data['CUSTOMER_STATUS'] != mappedStatusQuery) return false;
+      if (mappedStatusQuery == 'CANCEL') {
+        if (data['STATUS'] != 'CANCEL' || data['CUSTOMER_STATUS'] != 'INACTIVE') return false;
+      } else {
+        if (data['CUSTOMER_STATUS'] != mappedStatusQuery) return false;
+      }
     }
     if (dsrBottlesQuery != null && dsrBottlesQuery.trim().isNotEmpty) {
       if (data['DSR_BOTTLES']?.toString() != dsrBottlesQuery) return false;
@@ -37032,7 +37038,11 @@ $st
       }
     }
     if (customerStatus?.isNotEmpty ?? false) {
-      if (data['CUSTOMER_STATUS'] != customerStatus) return false;
+      if (customerStatus!.trim().toUpperCase() == 'CANCEL') {
+        if (data['STATUS'] != 'CANCEL' || data['CUSTOMER_STATUS'] != 'INACTIVE') return false;
+      } else {
+        if (data['CUSTOMER_STATUS'] != customerStatus) return false;
+      }
     }
     if (section?.trim().isNotEmpty ?? false) {
       if (data['SECTION'] != section) return false;
@@ -37225,6 +37235,7 @@ $st
     String? customerLocation,
     String? staffTypeQuery,
     String? section,
+    bool withOrderBy = true,
   }) {
     String? mappedStatusQuery = statusQuery;
     if (statusQuery != null) {
@@ -37236,6 +37247,8 @@ $st
       } else if (trimmed.toLowerCase() == 'onvacation' ||
           trimmed.toLowerCase() == 'vacation') {
         mappedStatusQuery = 'VACATION';
+      } else if (trimmed.toLowerCase() == 'cancel') {
+        mappedStatusQuery = 'CANCEL';
       }
     }
     String? mappedCustomerTypeQuery = customerTypeQuery;
@@ -37313,7 +37326,12 @@ $st
     if (mappedStatusQuery != null &&
         mappedStatusQuery != "Status" &&
         mappedStatusQuery.trim().isNotEmpty) {
-      ref = ref.where('CUSTOMER_STATUS', isEqualTo: mappedStatusQuery);
+      if (mappedStatusQuery == 'CANCEL') {
+        ref = ref.where('STATUS', isEqualTo: 'CANCEL');
+        ref = ref.where('CUSTOMER_STATUS', isEqualTo: 'INACTIVE');
+      } else {
+        ref = ref.where('CUSTOMER_STATUS', isEqualTo: mappedStatusQuery);
+      }
     }
     if (dsrBottlesQuery != null && dsrBottlesQuery.trim().isNotEmpty) {
       final n = num.tryParse(dsrBottlesQuery);
@@ -37343,7 +37361,12 @@ $st
       if (price != null) ref = ref.where('CUSTOMER_PRICE', isEqualTo: price);
     }
     if (customerStatus?.isNotEmpty ?? false) {
-      ref = ref.where('CUSTOMER_STATUS', isEqualTo: customerStatus);
+      if (customerStatus!.trim().toUpperCase() == 'CANCEL') {
+        ref = ref.where('STATUS', isEqualTo: 'CANCEL');
+        ref = ref.where('CUSTOMER_STATUS', isEqualTo: 'INACTIVE');
+      } else {
+        ref = ref.where('CUSTOMER_STATUS', isEqualTo: customerStatus);
+      }
     }
     if (section?.trim().isNotEmpty ?? false) {
       ref = ref.where('SECTION', isEqualTo: section);
