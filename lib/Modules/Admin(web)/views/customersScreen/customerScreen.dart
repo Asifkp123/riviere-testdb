@@ -185,6 +185,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
             'Active',
             'InActive',
             'onVacation',
+            'Cancel',
           ],
           serviceDays: const [
             'Sunday',
