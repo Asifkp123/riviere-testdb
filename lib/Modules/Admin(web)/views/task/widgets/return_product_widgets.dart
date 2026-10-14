@@ -909,15 +909,6 @@ class ReturnProductCardItem extends StatelessWidget {
     final bookingDateStr = _getCardBookingDateTime(task);
     final returnDateStr = _getCardReturnDate(task);
 
-    final acceptedStaffStr = task.assignedTo.isNotEmpty &&
-            task.assignedTo != '-' &&
-            task.assignedTo != 'null'
-        ? (task.assignedStaffName.isNotEmpty
-            ? '${task.assignedTo} (${task.assignedStaffName.join(', ')})'
-            : task.assignedTo)
-        : (task.assignedStaffName.isNotEmpty
-            ? task.assignedStaffName.join(', ')
-            : '');
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1104,25 +1095,6 @@ class ReturnProductCardItem extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     'Accepted Date: ${task.acknowledgedAt}',
-                    style: GoogleFonts.poppins(
-                      color: grey5454,
-                      fontWeight: FontWeight.w400,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            if (acceptedStaffStr.isNotEmpty) ...[
-              const SizedBox(height: 3),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.person_outline,
-                      size: 13, color: grey5454),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Assigned To: $acceptedStaffStr',
                     style: GoogleFonts.poppins(
                       color: grey5454,
                       fontWeight: FontWeight.w400,
