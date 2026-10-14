@@ -368,7 +368,8 @@ class RaiseTicketModelAdmin {
       if (rawStatus.isEmpty) rawStatus = 'PENDING';
 
       // Ticket ID normalization
-      String idVal = (map['DOC_ID'] ??
+      String idVal = (map['TICKET_ID'] ??
+              map['DOC_ID'] ??
               map['ID'] ??
               map['CUSTOMER_CARE_ID'] ??
               map['CUSTOMER_LOGS_ID'] ??
@@ -378,6 +379,7 @@ class RaiseTicketModelAdmin {
           .trim();
 
       String orderNum = (map['ORDER_NUMBER'] ??
+              map['TICKET_ID'] ??
               map['COMPLAINT_ID'] ??
               idVal)
           .toString()
