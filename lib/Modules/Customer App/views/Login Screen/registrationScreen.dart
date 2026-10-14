@@ -580,17 +580,17 @@ class RegistrationscreenForCA extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 16),
-                Consumer<LoginProvider>(builder: (context12, provider, child) {
-                  return DeliveryDaySelectionButton_WidgetForCustomer(
-                      provider: provider);
-                }),
-                Consumer<LoginProvider>(
-                  builder: (context, provider, child) {
-                    return SelectedDeliveryDaysChips_WidgetForCustomer(
-                        provider: provider);
-                  },
-                ),
-                const SizedBox(height: 10),
+                // Consumer<LoginProvider>(builder: (context12, provider, child) {
+                //   return DeliveryDaySelectionButton_WidgetForCustomer(
+                //       provider: provider);
+                // }),
+                // Consumer<LoginProvider>(
+                //   builder: (context, provider, child) {
+                //     return SelectedDeliveryDaysChips_WidgetForCustomer(
+                //         provider: provider);
+                //   },
+                // ),
+                // const SizedBox(height: 10),
                 // Floor & Room Number — side by side
                 Row(
                   children: [
@@ -656,6 +656,14 @@ class RegistrationscreenForCA extends StatelessWidget {
                         onPressed: () {
                           callNext(
                             DetailedMapScreen(
+                              initialLocation: (logPro.buildingLocationLatitude != 0.0 &&
+                                      logPro.buildingLocationLongitude != 0.0)
+                                  ? LatLng(logPro.buildingLocationLatitude,
+                                      logPro.buildingLocationLongitude)
+                                  : null,
+                              initialAddress: logPro.buildingLocationController.text.isNotEmpty
+                                  ? logPro.buildingLocationController.text
+                                  : null,
                               onLocationPicked: (LatLng location,
                                   String address, String streetName) {
                                 logPro.pickBuildingLocation(
@@ -751,17 +759,17 @@ class RegistrationscreenForCA extends StatelessWidget {
                               onPressed: () {
                                 if (logPro.registerLoad) return;
                                 if (formKey.currentState!.validate()) {
-                                  if (logPro.selectedDeliveryDays.isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        backgroundColor: Colors.red,
-                                        content: Text(
-                                            "Please select at least one delivery day."),
-                                        duration: Duration(milliseconds: 2000),
-                                      ),
-                                    );
-                                    return;
-                                  }
+                                  // if (logPro.selectedDeliveryDays.isEmpty) {
+                                  //   ScaffoldMessenger.of(context).showSnackBar(
+                                  //     const SnackBar(
+                                  //       backgroundColor: Colors.red,
+                                  //       content: Text(
+                                  //           "Please select at least one delivery day."),
+                                  //       duration: Duration(milliseconds: 2000),
+                                  //     ),
+                                  //   );
+                                  //   return;
+                                  // }
                                   logPro.otpController.clear();
                                   logPro.registerCustomer(context);
                                   callNext(Getotpscreen(), context);
@@ -831,11 +839,65 @@ class RegistrationscreenForCA extends StatelessWidget {
   }
 }
 
-class EditSubscribedCustomer extends StatelessWidget {
-  String isNewRegistered;
-  EditSubscribedCustomer({super.key, required this.isNewRegistered});
+class EditSubscribedCustomer extends StatefulWidget {
+  final String isNewRegistered;
+  const EditSubscribedCustomer({super.key, required this.isNewRegistered});
 
+  @override
+  State<EditSubscribedCustomer> createState() => _EditSubscribedCustomerState();
+}
+
+class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
   final formKey = GlobalKey<FormState>();
+
+  void _showShiftLocationSnackBar() {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        backgroundColor: Colors.orange,
+        content: Text(
+          "Please use Shift Location if any changes are needed in the address.",
+        ),
+        duration: Duration(seconds: 3),
+      ),
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final provider = Provider.of<LoginProvider>(context, listen: false);
+      final custPro = Provider.of<CustomerProvider>(context, listen: false);
+
+      // Initial load if not already set
+      if (provider.enquiryCustomerDeliveryDayCt.text.isEmpty &&
+          custPro.customer.serviceDay != '_') {
+        provider.enquiryCustomerDeliveryDayCt.text =
+            custPro.customer.serviceDay;
+        provider.setSelectedDeliveryDays();
+      }
+
+      if (provider.deliveryDayList.isEmpty) {
+        provider.fetchDeliveryDays();
+      }
+
+      if (custPro.regionModelList.isEmpty && !custPro.isLoadingRegions) {
+        custPro.getAllRegions();
+      }
+
+      if (custPro.selectedRegionId.isEmpty) {
+        String reg = custPro.customer.regionId.isNotEmpty &&
+                custPro.customer.regionId != '_'
+            ? custPro.customer.regionId
+            : custPro.customer.region;
+        if (reg.isNotEmpty && reg != '_') {
+          custPro.setSelectedRegion(reg);
+        }
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -844,17 +906,6 @@ class EditSubscribedCustomer extends StatelessWidget {
 
     final provider = Provider.of<LoginProvider>(context, listen: false);
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
-
-    // Initial load if not already set
-    if (provider.enquiryCustomerDeliveryDayCt.text.isEmpty &&
-        custPro.customer.serviceDay != '_') {
-      provider.enquiryCustomerDeliveryDayCt.text = custPro.customer.serviceDay;
-      provider.setSelectedDeliveryDays();
-    }
-
-    if (provider.deliveryDayList.isEmpty) {
-      provider.fetchDeliveryDays();
-    }
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -910,7 +961,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Name', required: true),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
-                  readOnly: isNewRegistered == 'FALSE',
+                  readOnly: widget.isNewRegistered == 'FALSE',
                   controller: provider.customerNameController,
                   keyboardType: TextInputType.name,
                   validator: (value) {
@@ -930,7 +981,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                   builder: (context, logPro, _) {
                     return IntlPhoneField(
                       key: Key(logPro.primaryCountryCodeISO),
-                      // readOnly: isNewRegistered == 'FALSE',
+                      // readOnly: widget.isNewRegistered == 'FALSE',
                       controller: logPro.mobileNumberController,
                       initialCountryCode: logPro.primaryCountryCodeISO,
                       languageCode: 'en',
@@ -1035,7 +1086,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                   builder: (context, logPro, _) {
                     return IntlPhoneField(
                       key: Key(logPro.whatsAppCountryCodeISO),
-                      readOnly: isNewRegistered == 'FALSE',
+                      readOnly: widget.isNewRegistered == 'FALSE',
                       controller: logPro.whatsappNumberController,
                       initialCountryCode: logPro.whatsAppCountryCodeISO,
                       languageCode: 'en',
@@ -1130,7 +1181,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                   builder: (context, logPro, _) {
                     return IntlPhoneField(
                       key: Key(logPro.secondaryCountryCodeISO),
-                      readOnly: isNewRegistered == 'FALSE',
+                      readOnly: widget.isNewRegistered == 'FALSE',
                       controller: logPro.secondaryNumberController,
                       initialCountryCode: logPro.secondaryCountryCodeISO,
                       languageCode: 'en',
@@ -1221,7 +1272,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                             IntlPhoneField(
                               key: Key(
                                   '${index}_${logPro.additionalCountryCodesISO[index]}'),
-                              // readOnly: isNewRegistered == 'FALSE',
+                              // readOnly: widget.isNewRegistered == 'FALSE',
                               controller:
                                   logPro.additionalPhoneControllers[index],
                               initialCountryCode:
@@ -1283,7 +1334,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Email', required: true),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
-                  //readOnly: isNewRegistered == 'FALSE',
+                  //readOnly: widget.isNewRegistered == 'FALSE',
                   controller: provider.customerEmailController,
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
@@ -1306,28 +1357,31 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const SizedBox(height: 6),
                 Consumer<CustomerProvider>(
                   builder: (context, custPro, _) {
-                    return _OutlinedDropdown(
-                      value: custPro.selectedRegionId.isEmpty
-                          ? null
-                          : custPro.selectedRegionId,
-                      items: custPro.regionModelList.map((region) {
-                        return DropdownMenuItem(
-                          value: region.regionId,
-                          child: Text(
-                            region.regionName,
-                            style: GoogleFonts.poppins(fontSize: font14),
-                          ),
-                        );
-                      }).toList(),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please select an Emirate';
-                        }
-                        return null;
-                      },
-                      onChanged: (value) {
-                        custPro.setSelectedRegion(value!);
-                      },
+                    return InkWell(
+                      onTap: _showShiftLocationSnackBar,
+                      child: IgnorePointer(
+                        child: _OutlinedDropdown(
+                          value: custPro.selectedRegionId.isEmpty
+                              ? null
+                              : custPro.selectedRegionId,
+                          items: custPro.regionModelList.map((region) {
+                            return DropdownMenuItem(
+                              value: region.regionId,
+                              child: Text(
+                                region.regionName,
+                                style: GoogleFonts.poppins(fontSize: font14),
+                              ),
+                            );
+                          }).toList(),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please select an Emirate';
+                            }
+                            return null;
+                          },
+                          onChanged: null,
+                        ),
+                      ),
                     );
                   },
                 ),
@@ -1336,7 +1390,9 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Location', required: true),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
+                  readOnly: true,
                   controller: provider.customerLocationCt,
+                  onTap: _showShiftLocationSnackBar,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Please enter your Location';
@@ -1352,7 +1408,9 @@ class EditSubscribedCustomer extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
+                  readOnly: true,
                   controller: provider.buildingNameController,
+                  onTap: _showShiftLocationSnackBar,
                   validator: (value) {
                     if ((value == null || value.trim().isEmpty) &&
                         provider.buildingNumberController.text.trim().isEmpty) {
@@ -1369,7 +1427,9 @@ class EditSubscribedCustomer extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
+                  readOnly: true,
                   controller: provider.buildingNumberController,
+                  onTap: _showShiftLocationSnackBar,
                   validator: (value) {
                     if ((value == null || value.trim().isEmpty) &&
                         provider.buildingNameController.text.trim().isEmpty) {
@@ -1380,17 +1440,17 @@ class EditSubscribedCustomer extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                Consumer<LoginProvider>(builder: (context12, provider, child) {
-                  return DeliveryDaySelectionButton_WidgetForCustomer(
-                      provider: provider);
-                }),
-                Consumer<LoginProvider>(
-                  builder: (context, provider, child) {
-                    return SelectedDeliveryDaysChips_WidgetForCustomer(
-                        provider: provider);
-                  },
-                ),
-                const SizedBox(height: 10),
+                // Consumer<LoginProvider>(builder: (context12, provider, child) {
+                //   return DeliveryDaySelectionButton_WidgetForCustomer(
+                //       provider: provider);
+                // }),
+                // Consumer<LoginProvider>(
+                //   builder: (context, provider, child) {
+                //     return SelectedDeliveryDaysChips_WidgetForCustomer(
+                //         provider: provider);
+                //   },
+                // ),
+                // const SizedBox(height: 10),
 
                 // Floor & Room Number
                 Row(
@@ -1402,8 +1462,9 @@ class EditSubscribedCustomer extends StatelessWidget {
                           const _FieldLabel(label: 'Floor', required: false),
                           const SizedBox(height: 6),
                           _OutlinedTextField(
-                            readOnly: isNewRegistered == 'FALSE',
+                            readOnly: true,
                             controller: provider.floorController,
+                            onTap: _showShiftLocationSnackBar,
                             // keyboardType: TextInputType.number,
                             // validator: (value) {
                             //   if (value == null || value.isEmpty) {
@@ -1424,8 +1485,9 @@ class EditSubscribedCustomer extends StatelessWidget {
                               label: 'Room Number', required: false),
                           const SizedBox(height: 6),
                           _OutlinedTextField(
-                            readOnly: isNewRegistered == 'FALSE',
+                            readOnly: true,
                             controller: provider.roomNumberController,
+                            onTap: _showShiftLocationSnackBar,
                             // keyboardType: TextInputType.number,
                             // validator: (value) {
                             //   if (value == null || value.isEmpty) {
@@ -1446,35 +1508,48 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const SizedBox(height: 6),
                 Consumer<LoginProvider>(
                   builder: (context, logPro, _) {
-                    return Container(
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xffE7E7E7)),
-                      ),
-                      child: LocationTextfield_Widget(
-                        controller: logPro.buildingLocationController,
-                        readOnly: true,
-                        onPressed: isNewRegistered == 'FALSE'
-                            ? null
-                            : () {
-                                callNext(
-                                  DetailedMapScreen(
-                                    onLocationPicked: (LatLng location,
-                                        String address, String streetName) {
-                                      logPro.pickBuildingLocation(
-                                        location.latitude,
-                                        location.longitude,
-                                        address,
-                                      );
-                                      Navigator.pop(context);
-                                    },
-                                  ),
-                                  context,
-                                );
-                              },
-                        validator: (_) => null,
+                    return InkWell(
+                      onTap: _showShiftLocationSnackBar,
+                      child: Container(
+                        height: 50,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xffE7E7E7)),
+                        ),
+                        child: IgnorePointer(
+                          child: LocationTextfield_Widget(
+                            controller: logPro.buildingLocationController,
+                            readOnly: true,
+                            onPressed: widget.isNewRegistered == 'FALSE'
+                                ? null
+                                : () {
+                                    callNext(
+                                      DetailedMapScreen(
+                                        initialLocation: (logPro.buildingLocationLatitude != 0.0 &&
+                                                logPro.buildingLocationLongitude != 0.0)
+                                            ? LatLng(logPro.buildingLocationLatitude,
+                                                logPro.buildingLocationLongitude)
+                                            : null,
+                                        initialAddress: logPro.buildingLocationController.text.isNotEmpty
+                                            ? logPro.buildingLocationController.text
+                                            : null,
+                                        onLocationPicked: (LatLng location,
+                                            String address, String streetName) {
+                                          logPro.pickBuildingLocation(
+                                            location.latitude,
+                                            location.longitude,
+                                            address,
+                                          );
+                                          Navigator.pop(context);
+                                        },
+                                      ),
+                                      context,
+                                    );
+                                  },
+                            validator: (_) => null,
+                          ),
+                        ),
                       ),
                     );
                   },
@@ -1485,7 +1560,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Street Name', required: false),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
-                  readOnly: isNewRegistered == 'FALSE',
+                  readOnly: widget.isNewRegistered == 'FALSE',
                   controller: provider.streetNameController,
                   validator: (_) => null,
                 ),
@@ -1495,7 +1570,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Main Road', required: false),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
-                  readOnly: isNewRegistered == 'FALSE',
+                  readOnly: widget.isNewRegistered == 'FALSE',
                   controller: provider.mainRoadController,
                   validator: (_) => null,
                 ),
@@ -1505,7 +1580,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Landmark', required: false),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
-                  readOnly: isNewRegistered == 'FALSE',
+                  readOnly: widget.isNewRegistered == 'FALSE',
                   controller: provider.landmarkController,
                   validator: (_) => null,
                 ),
@@ -1557,17 +1632,17 @@ class EditSubscribedCustomer extends StatelessWidget {
                             child: ElevatedButton(
                               onPressed: () {
                                 if (formKey.currentState!.validate()) {
-                                  if (logPro.selectedDeliveryDays.isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        backgroundColor: Colors.red,
-                                        content: Text(
-                                            "Please select at least one delivery day."),
-                                        duration: Duration(milliseconds: 2000),
-                                      ),
-                                    );
-                                    return;
-                                  }
+                                  // if (logPro.selectedDeliveryDays.isEmpty) {
+                                  //   ScaffoldMessenger.of(context).showSnackBar(
+                                  //     const SnackBar(
+                                  //       backgroundColor: Colors.red,
+                                  //       content: Text(
+                                  //           "Please select at least one delivery day."),
+                                  //       duration: Duration(milliseconds: 2000),
+                                  //     ),
+                                  //   );
+                                  //   return;
+                                  // }
                                   logPro.editCustomer(context);
                                 }
                               },
@@ -1643,6 +1718,7 @@ class _OutlinedTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final String? hintText;
   final bool readOnly;
+  final VoidCallback? onTap;
 
   const _OutlinedTextField({
     this.controller,
@@ -1652,6 +1728,7 @@ class _OutlinedTextField extends StatelessWidget {
     this.onChanged,
     this.hintText,
     this.readOnly = false,
+    this.onTap,
   });
 
   @override
@@ -1663,6 +1740,7 @@ class _OutlinedTextField extends StatelessWidget {
       inputFormatters: inputFormatters,
       validator: validator,
       onChanged: onChanged,
+      onTap: onTap,
       style: GoogleFonts.poppins(
         fontSize: font14,
         color: black0000,
@@ -1703,20 +1781,23 @@ class _OutlinedDropdown extends StatelessWidget {
   final String? value;
   final List<DropdownMenuItem<String>> items;
   final String? Function(String?)? validator;
-  final ValueChanged<String?> onChanged;
+  final ValueChanged<String?>? onChanged;
 
   const _OutlinedDropdown({
     this.value,
     required this.items,
     this.validator,
-    required this.onChanged,
+    this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bool hasMatchingItem =
+        value != null && items.any((item) => item.value == value);
+    final String? effectiveValue = hasMatchingItem ? value : null;
+
     return DropdownButtonFormField<String>(
-      // initialValue: value,
-      // initialValue: value,
+      value: effectiveValue,
       items: items,
       validator: validator,
       onChanged: onChanged,
@@ -1839,6 +1920,9 @@ class CustomDropdownFormField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
+    final bool hasMatchingItem =
+        value != null && items.any((item) => item.value == value);
+    final String? effectiveValue = hasMatchingItem ? value : null;
 
     return Container(
       height: 60,
@@ -1850,7 +1934,7 @@ class CustomDropdownFormField extends StatelessWidget {
         color: whiteFFFF,
       ),
       child: DropdownButtonFormField<String>(
-        // initialValue: value,
+        value: effectiveValue,
         items: items,
         validator: validator,
         onChanged: onChanged,

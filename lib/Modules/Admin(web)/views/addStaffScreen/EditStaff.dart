@@ -3,14 +3,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:multi_select_flutter/chip_display/multi_select_chip_display.dart';
-import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
-import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextField.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/admin_permissions_dialog.dart';
+import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/head_cashier_region_selection.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -53,6 +51,17 @@ class _StaffEditPageState extends State<StaffEditPage> {
       if (adminProvider.selectedRegion.isEmpty && widget.staffRegion.isNotEmpty) {
         adminProvider.setStaffRegion(widget.staffRegion);
         adminProvider.updateRegionForAddCustomer(widget.staffRegion);
+      }
+
+      if (widget.staffJobRole.toLowerCase() == "head cashier" && widget.staffRegion.isNotEmpty) {
+        final regions = widget.staffRegion
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+        if (adminProvider.selectedHeadCashierRegions.isEmpty && regions.isNotEmpty) {
+          adminProvider.setHeadCashierRegions(regions);
+        }
       }
 
       // Initialize routes ONLY on first load
@@ -235,6 +244,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                             (context, categoryProvider, child) {
                                           return DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
+                                              dropdownColor: Colors.white,
                                               value: value.jobRollModelList.map((e) => e.jobRollTitle).contains(categoryProvider.selectedJobRole) ? categoryProvider.selectedJobRole : null,
                                               hint: const Text("Select JobRole",
                                                   style: TextStyle(
@@ -310,6 +320,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           ),
                                           child: DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
+                                              dropdownColor: Colors.white,
                                               value: v.selectedCustomerCareType.isNotEmpty
                                                   ? v.selectedCustomerCareType
                                                   : null,
@@ -439,6 +450,12 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           ),
                                           child: Consumer<AdminProvider>(
                                             builder: (context, categoryProvider, child) {
+                                              if (categoryProvider.selectedJobRole.toLowerCase() == "head cashier") {
+                                                return HeadCashierRegionMultiSelect(
+                                                  enabled: categoryProvider.regionEditable,
+                                                );
+                                              }
+
                                               // Ensure region names are unique
                                               final regionNames = categoryProvider.regionModelList
                                                   .map((region) => region.regionName)
@@ -452,6 +469,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
 
                                               return DropdownButtonHideUnderline(
                                                 child: DropdownButton<String>(
+                                                  dropdownColor: Colors.white,
                                                   value: currentValue,
                                                   hint: const Text(
                                                     "Select Region",
@@ -1373,6 +1391,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           ),
                                           child: DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
+                                              dropdownColor: Colors.white,
                                               value: staffValue.selectedSection.isNotEmpty
                                                   ? staffValue.selectedSection
                                                   : null,
@@ -1444,7 +1463,10 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           (isCustomerCare && staffValue.staffPasswordController.text.isEmpty) ||
                                           (!isCustomerCare&& staffValue.staffPhoneNumberController.text.isEmpty) ||
                                           (!isCustomerCare&&staffValue.staffWhatsappController.text.isEmpty) ||
-                                          (!isRegionNotRequired && staffValue.selectedRegion.isEmpty) ||
+                                          (!isRegionNotRequired &&
+                                              (staffValue.selectedJobRole.toLowerCase() == "head cashier"
+                                                  ? staffValue.selectedHeadCashierRegions.isEmpty
+                                                  : staffValue.selectedRegion.isEmpty)) ||
                                           staffValue.selectedEmployeeType.isEmpty ||
                                           (staffValue.selectedJobRole.toLowerCase() == "customer care" &&
                                               staffValue.selectedCustomerCareType.isEmpty);
@@ -1460,45 +1482,78 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                   }
 
                                   try {
-                                    if (staffValue.selectedJobRole.toLowerCase() == "admin") {
-                                      staffValue.isStaffLoading = false;
-                                      staffValue.notifyListeners();
-                                      if (staffValue.adminPermissions.isEmpty) {
-                                        staffValue.initAdminPermissions();
-                                      }
-                                      if (!context.mounted) return;
-                                      showDialog(
-                                        context: context,
-                                        barrierDismissible: false,
-                                        builder: (dialogCtx) => AdminPermissionsDialog(
-                                          onSave: () async {
-                                            try {
-                                              staffValue.isStaffLoading = true;
-                                              staffValue.notifyListeners();
+                                      final selectedRole = staffValue.selectedJobRole.toLowerCase();
+                                      if (selectedRole == "admin" || selectedRole == "head cashier") {
+                                        staffValue.isStaffLoading = false;
+                                        staffValue.notifyListeners();
+                                        if (staffValue.adminPermissions.isEmpty) {
+                                          if (selectedRole == "head cashier") {
+                                            staffValue.initHeadCashierPermissions();
+                                          } else {
+                                            staffValue.initAdminPermissions();
+                                          }
+                                        }
+                                        if (!context.mounted) return;
+                                        showDialog(
+                                          context: context,
+                                          barrierDismissible: false,
+                                          builder: (dialogCtx) => selectedRole == "head cashier"
+                                              ? HeadCashierPermissionsDialog(
+                                                  onSave: () async {
+                                                    try {
+                                                      staffValue.isStaffLoading = true;
+                                                      staffValue.notifyListeners();
 
-                                              await staffValue.editStaffDetails(context, widget.staffId);
+                                                      await staffValue.editStaffDetails(context, widget.staffId);
 
-                                              if (context.mounted) {
-                                                Navigator.of(context).pop();
-                                                Navigator.of(context).pop();
-                                              }
-                                            } catch (e) {
-                                              if (context.mounted) {
-                                                ScaffoldMessenger.of(context).showSnackBar(
-                                                  SnackBar(
-                                                    content: Text('Error updating staff details: $e'),
-                                                    backgroundColor: Colors.red,
-                                                  ),
-                                                );
-                                              }
-                                            } finally {
-                                              staffValue.isStaffLoading = false;
-                                              staffValue.notifyListeners();
-                                            }
-                                          },
-                                        ),
-                                      );
-                                    } else {
+                                                      if (context.mounted) {
+                                                        Navigator.of(context).pop();
+                                                        Navigator.of(context).pop();
+                                                      }
+                                                    } catch (e) {
+                                                      if (context.mounted) {
+                                                        ScaffoldMessenger.of(context).showSnackBar(
+                                                          SnackBar(
+                                                            content: Text('Error updating staff details: $e'),
+                                                            backgroundColor: Colors.red,
+                                                          ),
+                                                        );
+                                                      }
+                                                    } finally {
+                                                      staffValue.isStaffLoading = false;
+                                                      staffValue.notifyListeners();
+                                                    }
+                                                  },
+                                                )
+                                              : AdminPermissionsDialog(
+                                                  onSave: () async {
+                                                    try {
+                                                      staffValue.isStaffLoading = true;
+                                                      staffValue.notifyListeners();
+
+                                                      await staffValue.editStaffDetails(context, widget.staffId);
+
+                                                      if (context.mounted) {
+                                                        Navigator.of(context).pop();
+                                                        Navigator.of(context).pop();
+                                                      }
+                                                    } catch (e) {
+                                                      if (context.mounted) {
+                                                        ScaffoldMessenger.of(context).showSnackBar(
+                                                          SnackBar(
+                                                            content: Text('Error updating staff details: $e'),
+                                                            backgroundColor: Colors.red,
+                                                          ),
+                                                        );
+                                                      }
+                                                    } finally {
+                                                      staffValue.isStaffLoading = false;
+                                                      staffValue.notifyListeners();
+                                                    }
+                                                  },
+                                                ),
+                                        );
+                                      } else {
                                       staffValue.isStaffLoading = true;
                                       staffValue.notifyListeners();
 
@@ -1602,7 +1657,7 @@ void showDeactivationDialog(
       ),
       content: Text(
         isCurrentlyDeactivated
-            ? "Do you want to activate this satff?"
+            ? "Do you want to activate this staff?"
             : "Are you sure you want to deactivate this staff?",
         style: GoogleFonts.poppins(color: Colors.black),
       ),

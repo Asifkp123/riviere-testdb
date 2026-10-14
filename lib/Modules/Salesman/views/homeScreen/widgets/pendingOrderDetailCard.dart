@@ -158,6 +158,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                       .clearSaleDetailsControllers(customerDetailsModel!);
                 }
                 salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.resetSalesSummaryValues();
                 salesmanPro.clearReturnControllers();
                 salesmanPro.clearLostControllers();
                 salesmanPro.clearCancelAgreement();
@@ -564,6 +565,7 @@ class _PendingOrderDetailForDriverState
                 salesmanPro.toggleDismiss();
                 // List<String>? staffRouteId = prefs.getStringList('routeId');
                 salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.resetSalesSummaryValues();
                 salesmanPro.clearReturnControllers();
                 salesmanPro.clearLostControllers();
                 salesmanPro.clearCancelAgreement();
@@ -575,6 +577,7 @@ class _PendingOrderDetailForDriverState
                   salesmanPro
                       .clearSaleDetailsControllers(customerDetailsModel!);
                 }
+                salesmanPro.resetSalesSummaryValues();
                 if (customerDetailsModel != null) {
                   salesmanPro.getCustomerCoupons(customerDetailsModel.region,
                       customerId: customerDetailsModel.customerId);
@@ -814,11 +817,25 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
+
+    bool isSalesExecutive = fromWhere == 'SALES_EXECUTIVE' ||
+        fromWhere == 'Sales Executive' ||
+        userDesignation == 'Sales Executive';
+
+    bool isOrderAssignedToRoute = customerData.assignedRoute.trim().isNotEmpty &&
+        customerData.assignedRoute.trim() != 'None' &&
+        customerData.assignedRoute.trim() != 'Unassigned';
+
     return Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
         builder: (context12, salesmanPro, salesmanHomePro, child) {
       return InkWell(
         onTap: () async {
           if (fromWhere == 'BRANCH_MANAGER') {
+            return;
+          }
+
+          if (isSalesExecutive && isOrderAssignedToRoute) {
+            _showReadOnlyOrderDetailsDialog(context, customerData);
             return;
           }
 
@@ -854,6 +871,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
           try {
             salesmanPro.toggleDismiss();
             salesmanPro.clearExtraAgreementControllers();
+            salesmanPro.resetSalesSummaryValues();
             salesmanPro.clearReturnControllers();
             salesmanPro.clearLostControllers();
             salesmanPro.clearCancelAgreement();
@@ -870,6 +888,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               return;
             }
             salesmanPro.clearSaleDetailsControllers(customerDetailsModel);
+            salesmanPro.resetSalesSummaryValues();
             salesmanPro.getCustomerCoupons(customerDetailsModel.region,
                 customerId: customerDetailsModel.customerId);
             final prefs = await SharedPreferences.getInstance();
@@ -966,7 +985,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   ),
 
                   const Spacer(),
-                  fromWhere == 'BRANCH_MANAGER'
+                  fromWhere == 'BRANCH_MANAGER' ||
+                          (isSalesExecutive && isOrderAssignedToRoute)
                       ? const SizedBox()
                       : customerData.deliveryTime.isNotEmpty
                           ? EditDeliveryTimeButton(
@@ -1063,7 +1083,9 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                         )
                       : const SizedBox.shrink()),
               
-              if (customerData.paymentMode.toUpperCase() == "BANK TRANSFER")
+              if (customerData.paymentMode.trim().toUpperCase().contains("BANK TRANSFER") ||
+                  customerData.paymentMode.trim().toUpperCase().contains("PAYMENT LINK") ||
+                  customerData.paymentMode.trim().toUpperCase().contains("PAYMENT_LINK"))
                 Column(
                   children: [
                     sizedBoxHT5,
@@ -1073,7 +1095,10 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: "Bank Transfer Status",
+                              text: customerData.paymentMode.trim().toUpperCase().contains("PAYMENT LINK") ||
+                                      customerData.paymentMode.trim().toUpperCase().contains("PAYMENT_LINK")
+                                  ? "Payment Link Status"
+                                  : "Bank Transfer Status",
                               fontSize: font14,
                               fontweight: wt500,
                               color: Colors.black,
@@ -1102,6 +1127,36 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                           ],
                         ),
                       ),
+                    if (customerData.referenceCode.isNotEmpty) ...[
+                      sizedBoxHT5,
+                      Align(
+                          alignment: Alignment.topLeft,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(
+                                text: "Reference Code",
+                                fontSize: font14,
+                                fontweight: wt500,
+                                color: Colors.black,
+                              ),
+                              Text_Widget(
+                                text: " : ",
+                                fontSize: font14,
+                                fontweight: wt500,
+                                color: Colors.black,
+                              ),
+                              Expanded(
+                                child: Text_Widget(
+                                  text: customerData.referenceCode,
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ],
+                          )),
+                    ],
                   ],
                 ),
                       
@@ -1135,47 +1190,97 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                           ],
                         )
                       : const SizedBox.shrink()),
+              if (customerData.customerMessage != '' &&
+                  customerData.customerMessage != null)
+                const SizedBox.shrink(),
+              if (isSalesExecutive && isOrderAssignedToRoute)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.shade50,
+                      borderRadius: BorderRadius.circular(10),
+                      border:
+                          Border.all(color: Colors.amber.shade300, width: 0.8),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.lock_outline,
+                            size: 14, color: Colors.amber.shade900),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            "Assigned to Route: ${customerData.assignedRoute.isNotEmpty ? customerData.assignedRoute : customerData.route} (Read Only)",
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.amber.shade900,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              // if (isSalesExecutive &&
+              //     (customerData.acknowledgmentStatus == 'ACCEPTED' ||
+              //         customerData.acknowledgedBy.isNotEmpty))
+              //   Padding(
+              //     padding: const EdgeInsets.only(top: 6.0),
+              //     child: Container(
+              //       width: double.infinity,
+              //       padding: const EdgeInsets.symmetric(
+              //           horizontal: 10, vertical: 8),
+              //       decoration: BoxDecoration(
+              //         color: const Color(0xFFE8F5E9),
+              //         borderRadius: BorderRadius.circular(10),
+              //         border:
+              //             Border.all(color: Colors.green.shade400, width: 0.8),
+              //       ),
+              //       child: Row(
+              //         children: [
+              //           Icon(Icons.check_circle,
+              //               size: 16, color: Colors.green.shade700),
+              //           const SizedBox(width: 8),
+              //           Expanded(
+              //             child: Column(
+              //               crossAxisAlignment: CrossAxisAlignment.start,
+              //               children: [
+              //                 Text(
+              //                   "Accepted by: ${customerData.acknowledgedBy.isNotEmpty ? customerData.acknowledgedBy : 'Route Staff'}",
+              //                   style: TextStyle(
+              //                     fontSize: 12,
+              //                     fontWeight: FontWeight.w600,
+              //                     color: Colors.green.shade900,
+              //                   ),
+              //                 ),
+              //                 if (customerData.acknowledgedAt != null)
+              //                   Text(
+              //                     "Accepted time: ${DateFormat('dd-MM-yyyy hh:mm a').format(customerData.acknowledgedAt!)}",
+              //                     style: TextStyle(
+              //                       fontSize: 11,
+              //                       fontWeight: FontWeight.w400,
+              //                       color: Colors.green.shade800,
+              //                     ),
+              //                   ),
+              //               ],
+              //             ),
+              //           ),
+              //         ],
+              //       ),
+              //     ),
+              //   ),
               if (customerData.acknowledgmentStatus == 'PENDING' &&
-                  fromWhere != 'BRANCH_MANAGER')
+                  fromWhere != 'BRANCH_MANAGER' &&
+                  !(isSalesExecutive && isOrderAssignedToRoute))
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                   child: Row(
                     children: [
-                      // Expanded(
-                      //   child: ElevatedButton(
-                      //     onPressed: () {
-                      //       showDialog(
-                      //         context: context,
-                      //         builder: (context) => AlertDialog(
-                      //           title: const Text("Reject Task"),
-                      //           content: const Text("Are you sure you want to reject this task?"),
-                      //           actions: [
-                      //             TextButton(
-                      //               onPressed: () => Navigator.pop(context),
-                      //               child: const Text("Cancel"),
-                      //             ),
-                      //             TextButton(
-                      //               onPressed: () {
-                      //                 Navigator.pop(context);
-                      //                 salesmanPro.updatePhoneOrderAcknowledgmentStatus(
-                      //                     customerData.phoneOrderId, 'REJECTED', context);
-                      //               },
-                      //               child: const Text("Reject", style: TextStyle(color: Colors.red)),
-                      //             ),
-                      //           ],
-                      //         ),
-                      //       );
-                      //     },
-                      //     style: ElevatedButton.styleFrom(
-                      //       backgroundColor: Colors.red,
-                      //       shape: RoundedRectangleBorder(
-                      //         borderRadius: BorderRadius.circular(10),
-                      //       ),
-                      //     ),
-                      //     child: const Text("Reject", style: TextStyle(color: Colors.white)),
-                      //   ),
-                      // ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: ElevatedButton(
@@ -1214,6 +1319,11 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
     });
   }
 
+  void _showReadOnlyOrderDetailsDialog(
+      BuildContext context, SalesManPhoneOrderModel order) {
+    showReadOnlyOrderDetailsDialog(context, order);
+  }
+
   void _showAcceptTaskDialog(BuildContext context,
       SalesManPhoneOrderModel phoneOrder, SalesManProvider sPro) {
     showDialog(
@@ -1223,7 +1333,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
           int index = salesmanPro.saleManPhoneOrdersList
               .indexWhere((e) => e.phoneOrderId == phoneOrder.phoneOrderId);
           SalesManPhoneOrderModel latestOrder = index != -1
-              ? salesmanPro.saleManPhoneOrdersList[index]
+              ? salesmanPro.saleManPhoneOrdersList[index] as SalesManPhoneOrderModel
               : phoneOrder;
 
           return Dialog(
@@ -1533,6 +1643,342 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+void showReadOnlyOrderDetailsDialog(
+    BuildContext context, SalesManPhoneOrderModel order) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (context) {
+      return ReadOnlyOrderDetailsBottomSheet(order: order);
+    },
+  );
+}
+
+class ReadOnlyOrderDetailsBottomSheet extends StatefulWidget {
+  final SalesManPhoneOrderModel order;
+  const ReadOnlyOrderDetailsBottomSheet({super.key, required this.order});
+
+  @override
+  State<ReadOnlyOrderDetailsBottomSheet> createState() =>
+      _ReadOnlyOrderDetailsBottomSheetState();
+}
+
+class _ReadOnlyOrderDetailsBottomSheetState
+    extends State<ReadOnlyOrderDetailsBottomSheet> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final salesmanPro =
+          Provider.of<SalesManProvider>(context, listen: false);
+      salesmanPro.fetchPhoneOrderProducts(widget.order.phoneOrderId);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final order = widget.order;
+    final salesHomePro =
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+    final currentTabUpper = salesHomePro.currentTabPhoneOrder.toUpperCase();
+    final statusUpper = order.phoneOrderStatus.toUpperCase();
+
+    final isCancelled = statusUpper == 'CANCELLED' ||
+        statusUpper == 'CANCELED' ||
+        currentTabUpper == 'CANCELLED';
+    final isRescheduled =
+        statusUpper == 'RESCHEDULED' || currentTabUpper == 'RESCHEDULED';
+    final isCompleted =
+        statusUpper == 'COMPLETED' || currentTabUpper == 'COMPLETED';
+
+    return Consumer<SalesManProvider>(
+      builder: (context, salesmanPro, child) {
+        return SafeArea(
+          child: Container(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.85,
+            ),
+            decoration: const BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(24),
+                topRight: Radius.circular(24),
+              ),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                        text: 'Order Details',
+                        fontSize: 18,
+                        fontweight: wt600,
+                        color: Colors.black,
+                      ),
+                      Container(
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text_Widget(
+                          text: order.phoneOrderStatus,
+                          fontSize: 12,
+                          fontweight: wt600,
+                          color: blue3F9D,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.shade50,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.amber.shade300),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.lock_outline,
+                            size: 16, color: Colors.amber.shade900),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            "Assigned to Route: ${order.assignedRoute.isNotEmpty ? order.assignedRoute : order.route} (Read Only)",
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.amber.shade900,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  _buildReadOnlySectionTitle("Customer Details"),
+                  _buildReadOnlyDetailItem("Customer Name", order.customerName),
+                  _buildReadOnlyDetailItem("Customer ID", order.customerId),
+                  _buildReadOnlyDetailItem("Phone Number", order.customerPhone),
+                  _buildReadOnlyDetailItem("Category", order.customerCategory),
+                  if (order.customerCode.isNotEmpty)
+                    _buildReadOnlyDetailItem("Customer Code", order.customerCode),
+          
+                  const Divider(height: 24),
+          
+                  _buildReadOnlySectionTitle("Delivery & Location"),
+                  _buildReadOnlyDetailItem(
+                      "Building",
+                      "${order.buildingName} ${order.buildingNumber}".trim()),
+                  _buildReadOnlyDetailItem(
+                      "Floor / Room",
+                      "Floor: ${order.floor}, Room: ${order.roomNumber}".trim()),
+                  if (order.location.isNotEmpty)
+                    _buildReadOnlyDetailItem("Location", order.location),
+                  _buildReadOnlyDetailItem(
+                      "Delivery Time",
+                      order.deliveryTime.isNotEmpty
+                          ? order.deliveryTime
+                          : "Not set"),
+          
+                  const Divider(height: 24),
+          
+                  _buildReadOnlySectionTitle("Order Summary"),
+                  if (salesmanPro.phoneOrderProductsLoading)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8.0),
+                      child: Center(
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: blue3F9D,
+                          ),
+                        ),
+                      ),
+                    )
+                  else ...[
+                    Builder(
+                      builder: (context) {
+                        final isCompleted = order.phoneOrderStatus.toUpperCase() == 'COMPLETED';
+                        final int fiveGallonCount = isCompleted
+                            ? (salesmanPro.orderedFiveGallonBottles > 0
+                                ? salesmanPro.orderedFiveGallonBottles
+                                : order.fiveGallonBottle)
+                            : (order.fiveGallonBottle > 0
+                                ? order.fiveGallonBottle
+                                : salesmanPro.orderedFiveGallonBottles);
+                        final bool hasFiveGallonInList = salesmanPro
+                            .phoneOrderProductsList
+                            .any((p) =>
+                                p.category.toLowerCase().contains("five gallon") ||
+                                p.name.toLowerCase().contains("five gallon"));
+          
+                        final List<Widget> summaryItems = [];
+          
+                        if (!hasFiveGallonInList && fiveGallonCount > 0) {
+                          summaryItems.add(_buildReadOnlyDetailItem(
+                              "Five Gallon Bottles", "$fiveGallonCount Bottles"));
+                        }
+          
+                        for (final product in salesmanPro.phoneOrderProductsList) {
+                          String label = product.name.isNotEmpty
+                              ? product.name
+                              : product.category;
+                          String qtyString =
+                              "${product.quantity} ${product.quantity == 1 ? 'item' : 'items'}";
+                          if (product.totalPrice > 0) {
+                            qtyString +=
+                                " (${product.totalPrice.toStringAsFixed(2)} AED)";
+                          }
+                          summaryItems.add(_buildReadOnlyDetailItem(label, qtyString));
+                        }
+          
+                        if (summaryItems.isEmpty) {
+                          summaryItems.add(_buildReadOnlyDetailItem(
+                              "Five Gallon Bottles", "${order.fiveGallonBottle} Bottles"));
+                        }
+          
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: summaryItems,
+                        );
+                      },
+                    ),
+                  ],
+                  if (order.paymentMode.isNotEmpty && !isCancelled && !isRescheduled)
+                    _buildReadOnlyDetailItem("Payment Mode", order.paymentMode),
+                  if (order.bankTransferStatus.isNotEmpty && !isCancelled && !isRescheduled && !isCompleted)
+                    _buildReadOnlyDetailItem(
+                        "Payment Status", order.bankTransferStatus),
+          
+                  if (isCancelled ||
+                      order.cancelReason.isNotEmpty ||
+                      order.cancelledByName.isNotEmpty) ...[
+                    const Divider(height: 24),
+                    _buildReadOnlySectionTitle("Cancellation Details"),
+                    if (order.cancelReason.isNotEmpty)
+                      _buildReadOnlyDetailItem(
+                          "Cancelled Reason", order.cancelReason),
+                    if (order.cancelledByName.isNotEmpty)
+                      _buildReadOnlyDetailItem(
+                          "Cancelled By", order.cancelledByName),
+                  ],
+          
+                  if (order.customerMessage.isNotEmpty) ...[
+                    const Divider(height: 24),
+                    _buildReadOnlySectionTitle("Customer Message"),
+                    Text(
+                      order.customerMessage,
+                      style: const TextStyle(
+                          fontSize: 13, color: Colors.blueAccent),
+                    ),
+                  ],
+          
+                  if (order.acknowledgmentStatus == 'ACCEPTED' ||
+                      order.acknowledgedBy.isNotEmpty) ...[
+                    const Divider(height: 24),
+                    _buildReadOnlySectionTitle("Task Acknowledgment"),
+                    _buildReadOnlyDetailItem(
+                        "Accepted By",
+                        order.acknowledgedBy.isNotEmpty
+                            ? order.acknowledgedBy
+                            : "Route Staff"),
+                    if (order.acknowledgedAt != null)
+                      _buildReadOnlyDetailItem(
+                          "Accepted Time",
+                          DateFormat('dd-MM-yyyy hh:mm a')
+                              .format(order.acknowledgedAt!)),
+                  ],
+          
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: PrimaryButton_Widget(
+                      text: "Close",
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildReadOnlySectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: blue3F9D,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReadOnlyDetailItem(String label, String value) {
+    if (value.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 130,
+            child: Text(
+              label,
+              style: const TextStyle(
+                  fontSize: 13,
+                  color: Colors.grey,
+                  fontWeight: FontWeight.w400),
+            ),
+          ),
+          const Text(" :  ",
+              style: TextStyle(fontSize: 13, color: Colors.grey)),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                  fontSize: 13,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1856,6 +2302,7 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
               case "Pending":
                 salesmanPro.toggleDismiss();
                 salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.resetSalesSummaryValues();
                 salesmanPro.clearReturnControllers();
                 salesmanPro.clearLostControllers();
                 salesmanPro.clearCancelAgreement();

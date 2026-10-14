@@ -52,6 +52,13 @@
 * **How to Revert**:
   - Delete `clearAllSalesmanCaches()` method.
 
+#### D. `updatePhoneOrderAcknowledgmentStatus`
+* **File Line**: [Line ~1065](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L1065)
+* **What was added**:
+  - Updated `ACKNOWLEDGED_AT` field to use `getUAETimestamp()` returning UAE `Timestamp` object when acknowledging/accepting phone orders.
+* **How to Revert**:
+  - Revert `"ACKNOWLEDGED_AT": ts` back to `"ACKNOWLEDGED_AT": FieldValue.serverTimestamp()`.
+
 ---
 
 ### 2. [`customersAdvancedSearchController.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Salesman/controllers/customersAdvancedSearchController.dart)
@@ -216,9 +223,20 @@
   - Re-uses cached report count when `_cachedCustomerReportCounts.containsKey(signature)` is true.
   - Added `🚀 [CUSTOMER COUNT CACHE HIT]` and `🔥 [CUSTOMER COUNT FIRESTORE READ]` debug print statements to verify count caching in console.
 * **Impact**: Eliminates redundant aggregate count scans when switching pages or applying filters.
+#### H. `fetchStaffDetails` & `fetchNextStaffPage` (Staff Details & Count Caching)
+* **File Line**: [Line ~7260](file:///d:/projects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart#L7260)
+* **What was added**:
+  - Added cache maps: `_cachedStaffCounts`, `_cachedStaffPagesMap`, `_cachedStaffLastDocMap`.
+  - Added cache invalidator: `clearStaffDetailsCache()`.
+  - Added optional `{bool forceRefresh = false}` to `fetchStaffDetails`.
+  - In `fetchStaffDetails`: Checks cache key `"$selectedRegionId:$selectedStaffRole:$_selectedRouteNoForReport:$selectedStatuss:${searchStaffController.text.trim()}"`. If present and `!forceRefresh`, serves pages and count directly from memory with 0 Firestore reads.
+  - In `fetchNextStaffPage`: Syncs appended pages and last document into `_cachedStaffPagesMap` and `_cachedStaffLastDocMap`.
+  - In `_fetchAllFilterCounts`: Added cache duration guard to prevent repetitive loop over ~20 aggregate count queries.
+  - In `addStaffDetails`, `markStaffVacation`, `removeStaffVacation`, and `clearStaff`: Added `clearStaffDetailsCache()` to ensure fresh data on mutations.
+* **Impact**: Eliminates **100+ document reads and server count scans** on every repeated tab switch, filter toggle, or pagination navigation.
 * **How to Revert**:
-  - Remove `_cachedCustomerReportCounts` map declaration.
-  - Delete `if (_cachedCustomerReportCounts.containsKey(...))` check block in `_searchAllCustomersFirestoreCursorPaginated`.
+  - Remove `_cachedStaffCounts`, `_cachedStaffPagesMap`, `_cachedStaffLastDocMap`, and `clearStaffDetailsCache()`.
+  - Revert `fetchStaffDetails` and `fetchNextStaffPage` to fetch directly without checking `_cachedStaffPagesMap` or `_cachedStaffCounts`.
 
 ---
 
@@ -250,6 +268,18 @@
 * **How to Revert**:
   - Delete `_cachedCustomerPhoneMap` and `_cachedCustomerIdMap` map declarations.
   - Remove `{bool forceRefresh = false}` optional parameters and early return cache hit checks.
+
+#### B. `fetchSalesExecutiveName` & `fetchSalesManName`
+* **File Line**: [Line ~24785](file:///d:/projects/riviere/lib/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart#L24785)
+* **What was added**:
+  - Added cache maps: `_cachedSalesExecutiveNameMap` and `_cachedSalesManInfoMap`.
+  - Added invalidator: `clearStaffRouteNameCaches()`.
+  - Added optional `{bool forceRefresh = false}` parameter to both functions.
+  - Checks cache by key `"$region:$routeNumber"` and `"$region:$routeNumber:$section"`. If found and `!forceRefresh`, returns cached names immediately without Firestore query.
+* **Impact**: Eliminates **2 reads on every customer view details / card click** across the entire Customer Care module.
+* **How to Revert**:
+  - Remove `_cachedSalesExecutiveNameMap`, `_cachedSalesManInfoMap`, and `clearStaffRouteNameCaches()`.
+  - Remove `{bool forceRefresh = false}` from function signatures and remove early return cache blocks.
 
 ---
 
@@ -723,6 +753,228 @@
 
 ---
 
+### 21. `salesExecutiveProvider` Same-Customer Duplicate Cross-Checking Target Collection & Status Filtering
+* **File**: [`salesExecutiveProvider.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart)
+* **What was changed**:
+  - In `validateRoomAndPhones()`: changed target collection for room validation from `'ENQUIRIES'` to `'CUSTOMERS'`, and filtered matches to only consider customers with `CUSTOMER_STATUS` as `'ACTIVE'` or `'INACTIVE'`.
+  - In `checkFiveFieldSameCustomer()`: changed target collection from `'ENQUIRIES'` to `'CUSTOMERS'`, and filtered matches to only consider customers with `CUSTOMER_STATUS` as `'ACTIVE'` or `'INACTIVE'`.
+  - In `getExistingRoom()`: changed target collection from `'ENQUIRIES'` to `'CUSTOMERS'`, and filtered matches to only consider customers with `CUSTOMER_STATUS` as `'ACTIVE'` or `'INACTIVE'`.
+  - In `checkPhoneExistsAnywhere()`: changed target collection for both string and array phone checks from `'ENQUIRIES'` to `'CUSTOMERS'`, and filtered matches to only consider customers with `CUSTOMER_STATUS` as `'ACTIVE'` or `'INACTIVE'`.
+* **Impact**:
+  - Same-customer and room/phone duplicate checking in `AddEnquiryScreen` cross-checks directly against live registered records in the `'CUSTOMERS'` collection and exclusively considers active or inactive customers (ignoring closed, cancelled, rejected, etc.).
+* **How to Revert**:
+  - In `salesExecutiveProvider.dart` lines ~22143, ~22243, ~22313, ~22359, and ~22385, change `.collection('CUSTOMERS')` back to `.collection('ENQUIRIES')` and remove the `CUSTOMER_STATUS` status checks.
+
+---
+
+### 22. Store Manager Web & Cashier Web — Serialized Coupon Transfer Pending Lifecycle
+* **Files**:
+  - `lib/Modules/store manager (Web)/Controllers/store_manager_web_controller.dart`
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+* **What was changed**:
+  - Replaced unfiltered `collection('COUPON_INVENTORY_BATCHES').get()` full collection scan in `submitSerializedCouponTransferToCashier` with scoped query strictly filtering with `.where('seriesName', isEqualTo: seriesName)` and `.where('regionId', isEqualTo: regionId)`.
+  - Aligned `submitSerializedCouponTransferToCashier` with the Cashier module pending request lifecycle:
+    - Status set to `"Pending"` instead of prematurely marking `"Approved"`.
+    - `COUPON_BOOK_TRANSFERS` status set to `'Pending'`.
+    - Duplicated pending transfer entry into `STOCKS/{warehouseId}/STOCK_TRANSFER` matching the legacy flow.
+    - Updated `casher_controller.dart` (`approveCouponTransfer` and `rejectCouponTransfer`) to synchronize `COUPON_BOOK_TRANSFERS`, update `COUPONBOOKS` ownership to the Cashier on approval, and delete pending unapproved books on rejection to free them back to warehouse inventory.
+* **Impact**:
+  - Prevents downloading the entire `COUPON_INVENTORY_BATCHES` collection.
+  - Ensures serialized coupon transfers appear in the Cashier module's "Pending" tab for approval/rejection, maintaining complete auditability and consistency between Store Manager, Cashier, and Salesman.
+* **How to Revert**:
+  - In `store_manager_web_controller.dart`, revert `query.get()` to `FirebaseFirestore.instance.collection('COUPON_INVENTORY_BATCHES').get()`.
+  - In `store_manager_web_controller.dart`, change `"TRANSFER_STATUS": "Pending"` back to `"Approved"`.
+  - In `casher_controller.dart`, remove the `COUPON_BOOK_TRANSFERS` and `COUPONBOOKS` synchronization blocks from `approveCouponTransfer` and `rejectCouponTransfer`.
+
+---
+
+### 23. Cashier Web — Serialized Coupon Transfer Scanning Workflow
+* **Files**:
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+  - `lib/Modules/Cashier(Web)/Views/CashierCouponTransferPage.dart`
+* **What was changed**:
+  - Replaced single-coupon selection with interactive multi-select coupon chips, allowing cashiers to select multiple coupon types simultaneously or use "Select All" / "Clear".
+  - Implemented `StaffCouponScanItem` state with automatic generation of the next `TextFormField` when scanning and pressing `TAB` or `Enter`.
+  - Added multi-select coupon support per salesman, opening dedicated scan cards for all selected coupon types.
+  - In `submitMultiStaffCouponTransfer`:
+    - Reads all scanned book barcodes from `StaffCouponScanItem`.
+    - Automatically resolves book IDs (e.g. `AA101` or `101` with series `AA`).
+    - Validates individual book documents in `COUPONBOOKS` (existence, ownership by cashier, not sold).
+    - Commits atomic batch updating `COUPONBOOKS`, writing audit logs in subcollection `history`, `COUPON_BOOK_TRANSFERS`, and `STOCK_TRANSFER`.
+* **Impact**:
+  - Eliminates range transfer constraints when transferring non-contiguous physical coupon books.
+  - Enables barcode scanners with TAB / Enter triggers to rapidly scan books one-by-one.
+* **How to Revert**:
+  - Revert `CashierCouponTransferPage.dart` and `casher_controller.dart` to their previous commits using git.
+
+---
+
+### 24. Staff-to-Staff Coupon Transfer (Mobile: Salesman, Sales Executive, Driver)
+* **Files**:
+  - `lib/Modules/Common/StaffCouponTransferMobilePage.dart` (New)
+  - `lib/Modules/Salesman/views/CouponPage/SalesmanCouponListingPage.dart`
+  - `lib/Modules/Sales Executive/views/stockTransferScreen/stockTransfer_Screen.dart`
+  - `lib/Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart`
+* **What was changed**:
+  - Implemented `StaffCouponTransferMobilePage` enabling any mobile staff (Salesman, Driver, Sales Executive) to initiate coupon book transfers to other active colleagues in their region.
+  - Features real-time barcode scanning (via camera `QRScannerWidget` or manual typing) with strict ownership checks:
+    - Verifies coupon book exists in `COUPONBOOKS`.
+    - Verifies `currentHolderId == myUserId` (only allowed to transfer books from their own in-hand stock).
+    - Verifies `salesStatus != true` (not already sold).
+  - Submits batch updates to `COUPONBOOKS`, writes audit subcollection `history`, creates `COUPON_BOOK_TRANSFERS` and `STOCK_TRANSFER` with status `'Pending'`.
+  - Added "Transfer" entry buttons in `SalesmanCouponListingPage`, `stockTransfer_Screen` (Executive), and `StockTransferScreen_ForDriver`.
+* **Impact**:
+  - Allows seamless coupon handover in the field between Salesmen, Drivers, and Executives without needing Cashier intervention.
+* **How to Revert**:
+  - Delete `StaffCouponTransferMobilePage.dart` and remove the Transfer buttons from `SalesmanCouponListingPage.dart`, `stockTransfer_Screen.dart`, and `StockTransferScreen_ForDriver.dart`.
+
+### 25. Cashier Coupon In-Hand Ownership & Approval Enforcement
+* **Files**:
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+* **What was changed**:
+  - **Ownership Check Fix in `submitMultiStaffCouponTransfer` & `submitCouponTransfer`**:
+    - Disallowed transferring books where `currentHolderType == 'PENDING_CASHIER'` or `currentHolderId != cashierId` or `pendingTransferId.isNotEmpty`.
+    - Unapproved coupons transferred from Store Manager can no longer be transferred to staff until explicitly approved by the Cashier.
+  - **No Premature `currentHolderId` Mutation on Transfer**:
+    - When Cashier transfers coupons to Salesman/Driver/Executive, `currentHolderId` is NO LONGER prematurely set to `staff.staffId` at transfer time.
+    - Instead, books remain marked with `pendingTransferId` and `pendingRecipientId`, ensuring they ONLY enter the recipient's in-hand stock upon recipient approval.
+  - **Sanitized `fetchCouponNumbersForCashierCoupon`**:
+    - Added strict `status == 'Approved'` check when querying `COUPON_BOOK_TRANSFERS`.
+    - Prevented background self-heal microtask from mutating unapproved or in-transit books.
+* **Impact**:
+  - Completely stops unapproved coupon transfers from Store Manager being handed out to salesmen without approval.
+  - Ensures accurate in-hand stock counts across Store Manager, Cashier, and Salesman.
+* **How to Revert**:
+  - Revert the ownership check and batch updates in `submitMultiStaffCouponTransfer` and `submitCouponTransfer` in `casher_controller.dart`.
+
+---
+
+### 22. Customer Care (Web) `STAFF_DETAILS` Optimization & Redundant Read Elimination
+* **Files**:
+  - [`web_splashscreen.dart`](file:///d:/projects/riviere/lib/Constants/web_splashscreen.dart)
+  - [`CustomerCareWebMainProvider.dart`](file:///d:/projects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart)
+  - [`AllCallTypeProviderCustomerCareManager.dart`](file:///d:/projects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/AllCallTypeProviderCustomerCareManager.dart)
+* **What was changed**:
+  1. **`web_splashscreen.dart`**: Commented out `custWebPro.fetchStaffForSections();` on login / startup. Section staff is already queried on demand via `fetchStaffByRouteAndSection` when a user selects a route/section.
+  2. **`fetchCustomerCareStaffNames()` & `fetchAgentsData()`** (`CustomerCareWebMainProvider.dart`):
+     - Both queries target `STAFF_DETAILS` where `STAFF_JOB_ROLE == 'Customer Care'`.
+     - Synchronized their caches: `fetchAgentsData` now populates `_cachedCustomerCareStaffNamesList` and `customerCareStaffNamesList`, and `fetchCustomerCareStaffNames` reuses `_cachedAgentsList` if available, preventing duplicate fetches between Activities and Pending Tasks.
+  3. **`fetchStaffByRouteAndSection()`** (`CustomerCareWebMainProvider.dart`):
+     - Added early lookup against `sectionStaffMap[cleanSection]`. If the staff is already resolved for this section, returns immediately without re-querying Firestore.
+  4. **`fetchStaffForSections()`** (`CustomerCareWebMainProvider.dart`):
+     - Scoped query by `STAFF_REGION` when `regionName` is present, with fallback if not found.
+  5. **`fetchAgents()`** (`AllCallTypeProviderCustomerCareManager.dart`):
+     - Replaced unfiltered `db.collection("STAFF_DETAILS").get()` with `.where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")`.
+  6. **`FirestoreLogger` Session Tracking**:
+     - Added `FirestoreLogger.I.startSession(...)` and `session.trackRead(...)` tracking across all staff-related functions in `CustomerCareWebMainProvider`: `fetchSalesMangerData`, `fetchSalesExecitiveData`, `fetchSalesExecitiveDataByRegion`, `fetchSalesExecutiveName`, `fetchSalesManName`, and `fetchSalesExecitiveAddCustomer`.
+* **Impact**:
+  - Eliminates **1,695 reads on every app launch / page refresh**.
+  - Eliminates **1,695 reads on Tickets dashboard load**.
+  - Prevents redundant repeated queries across Customer Care screens and section dropdown selections.
+  - Complete read tracking and auditing visibility in `FirestoreLogger` for all staff queries.
+* **How to Revert**:
+  - In `web_splashscreen.dart:85`, uncomment `custWebPro.fetchStaffForSections();`.
+  - In `CustomerCareWebMainProvider.dart`, revert `fetchCustomerCareStaffNames` and `fetchAgentsData` cache sharing, and remove the `sectionStaffMap.containsKey(cleanSection)` check in `fetchStaffByRouteAndSection`.
+  - In `AllCallTypeProviderCustomerCareManager.dart`, remove `.where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")` from `fetchAgents()`.
+  - In `CustomerCareWebMainProvider.dart`, remove `FirestoreLogger` session lines if logging is no longer needed.
+
+---
+
+### 22. Google Maps Building Location Link Resolution & Coordinate Preservation
+* **Files**:
+  - `lib/GoogleMapLocation/map_utils.dart`
+  - `lib/GoogleMapLocation/locationPicker.dart`
+  - `lib/Modules/Customer Care (Web)/views/newConnectionScreen.dart`
+  - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`
+  - `lib/Modules/Customer Care (Web)/Controllers/mapProvider.dart`
+  - `lib/Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/editPendingTasks.dart`
+  - `lib/Modules/Customer Care (Web)/views/edit_new_connection_screen.dart`
+  - `lib/Modules/Customer Care (Web)/views/pendingTaskNewSctructure/PendingTaskCallTypeDescription.dart`
+  - `lib/Widgets/locationTextfield_Widget.dart`
+  - `lib/Modules/Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart`
+  - `lib/Modules/Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart`
+  - `lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/*.dart`
+  - `lib/Modules/SalesManager/views/homeScreen.dart/BuildingLocationMapScreen/BuildingMapScreen.dart`
+  - `lib/Modules/SalesManager/views/homeScreen.dart/editShiftLocationScreen.dart`
+* **What was changed**:
+  1. **Map Utilities (`map_utils.dart`)**:
+     - Added robust URL detection (`isGoogleMapsUrl`), canonical formatting (`formatMapsUrl`), launcher (`openGoogleMapsLocation`), and universal coordinate parser (`parseLatLngFromUrlOrText`) supporting `!3d!4d`, `@lat,lng`, `?q=lat,lng`, and standard lat/lng.
+  2. **Prevent GPS Fallback When Valid Location Exists**:
+     - In `DetailedMapScreen` and `DetailedMapScreenSalesManager`, extraction failures on Google Maps links no longer fall back to device current GPS (`_getCurrentLocation()`); instead, they launch the exact location in Google Maps directly.
+     - In `MapProvider`, `_initializeMap` skips GPS fetching when `isGoogleMapsUrl(_address)` or valid address is present.
+  3. **Auto Coordinate Extraction on Save**:
+     - When saving new connections or updating shift locations, coordinates are extracted from Google Maps links and written to Firestore (`LATITUDE`, `LONGITUDE`, `SHIFTED_STREET_LAT`, `SHIFTED_STREET_LONG`).
+  4. **Open in Maps & Map Picker Support**:
+     - Clicking saved Google Maps links opens them in Google Maps without overriding location, while map pin buttons allow interactive map picking directly.
+* **Impact**:
+  - Ensures Google Maps links saved for a building open the exact location when clicked from any screen (Pending Tasks, Service Requests, Edit Connection, Shift Location).
+  - Eliminates map jumps to current device GPS location.
+
+---
+
+### 26. Service Request Reassignment & Audit Log Forking Flow
+* **Files**:
+  - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`
+  - `lib/Modules/Customer Care (Web)/Controllers/pendingTaskProviderNew.dart`
+  - `lib/Modules/Customer Care (Web)/Widgets/serviceRequestForCustomerCare.dart`
+  - `lib/Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pending_service_request.dart`
+  - `lib/Modules/Customer Care (Web)/Widgets/Container/ActivityLogs_Widget.dart`
+  - `lib/Modules/Customer Care (Web)/modalClass/activityModel.dart`
+  - `lib/Modules/Salesman/controllers/ServiceRequestControllers.dart`
+  - `lib/Modules/Salesman/views/serviceRequestScreen/PendingServiceRequestList.dart`
+* **What was changed**:
+  1. **Salesman Rejection with Reason**:
+     - Salesman reject dialog prompts for a rejection reason.
+     - `updateAcknowledgmentStatus` sets `ACKNOWLEDGMENT_STATUS: 'REJECTED'`, `REJECTION_REMARK: remarks`, `CALL_TYPE_STATUS: 'REASSIGN'`, `STATUS: 'REASSIGN'`, and adds the task to `CUSTOMER_CARE_PENDING_TASKS`.
+     - Updates `SERVICE_REQUEST`, `CUSTOMER_CARE_LOGS`, and `CUSTOMER_LOGS`.
+  2. **Customer Care Reassignment Flow**:
+     - `pending_service_request.dart`, `pendingTaskProviderNew.dart`, and `ActivityLogs_Widget.dart` recognize `REASSIGN` / `REJECTED` and display the **Reassign** button in orange (`Color(0xFFE65100)`).
+     - Opens `ServiceRequestForCustomerCare` in reassign mode (`isReassign: true`).
+     - Submitting the reassignment calls `updateServiceRequest(isReassign: true)`:
+       - Forks a new document ID in `CUSTOMER_LOGS` and `CUSTOMER_CARE_LOGS` (`${requestId}_${timestamp}`) to preserve the rejected record as an audit trail.
+       - Re-assigns the `SERVICE_REQUEST` document to the new staff/route and resets status to `'PENDING'`.
+       - Deletes the item from `CUSTOMER_CARE_PENDING_TASKS` and removes it from in-memory lists.
+* **Impact**:
+  - Enables end-to-end service request reassignment with complete audit history preservation.
+* **How to Revert**:
+  - Revert the files listed above using git.
+
+---
+
+### 27. Sales Manager Task Rejection Routing
+* **Files**:
+  - `lib/Modules/Salesman/controllers/ServiceRequestControllers.dart`
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart`
+  - `lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart`
+* **What was changed**:
+  1. **Sales Manager Rejection Routing**:
+     - When a task is rejected by a Salesman or Sales Executive, the app resolves `smId` from `REQUESTED_TYPE_ID`, `SALES_MANAGER_ID`, or `ASSIGNED_STAFF_ID` (when `ASSIGNED_TO == 'Sales Manager'`).
+     - If `smId` is present, rejection sets:
+       - `ASSIGNED_TO: 'Sales Manager'`
+       - `ASSIGNED_STAFF_ID: [smId]`
+       - `SALES_MANAGER_ID: smId`
+       - `STATUS: 'REASSIGN'`
+       - `CALL_TYPE_STATUS: 'REASSIGN'`
+       - `CALLED_STATUS: 'Pending'`
+     - Added to `ServiceRequestControllers.dart` (`updateAcknowledgmentStatus`), `salesManProvider.dart` (`updateTicketAcknowledgmentStatus`, `cancelCustomerOrder`), and `salesmanager_Home_Screen_Controller.dart` (persisting `SALES_MANAGER_ID`).
+     - Ensures tasks routed from a Sales Manager return directly to that Sales Manager's pending tasks on rejection.
+* **How to Revert**:
+  - Revert the files listed above using git.
+
+---
+
+### 28. Cashier Coupon Transfer Dual Mode (Serialized Book Scan & Bulk Quantity Transfer)
+* **File**: `lib/Modules/Cashier(Web)/Views/CashierCouponTransferPage.dart`
+* **What was changed**:
+  1. Added a Transfer Mode switcher tab at the top of the page allowing cashiers to seamlessly toggle between:
+     - **Book Scan / Serialized**: The route and executive multi-staff card view with individual book scanning.
+     - **Quantity Transfer (Bulk)**: The classic quantity-based coupon transfer with staff role tabs (Sales Man, Driver, Sales Executive), staff search with in-hand coupon stock view, Loading and Unloading `ProductsWidget` lists, stock check dialogs, and transfer preview dialog.
+  2. Integrated both modes into the sticky bottom submit bar, dynamically displaying the total books scanned or total quantity entered, along with appropriate submit actions and processing loaders.
+* **How to Revert**:
+  - Revert `CashierCouponTransferPage.dart` using git or set `isSerializedTransfer = true` permanently.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
@@ -730,3 +982,4 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
+

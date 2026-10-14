@@ -21,6 +21,8 @@ import '../../modalClass/activityModel.dart';
 import '../../modalClass/modals.dart';
 import '../../utils/rescgeduleAlert.dart';
 import 'loadMoreForPendingTask.dart'; // Changed to PaginationProviderTest
+import '../PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
+import '../../../../Constants/my_functions.dart';
 
 
 
@@ -360,9 +362,9 @@ class _PendingTaskCancelledOrdersForCCState extends State<PendingTaskNewPhoneOrd
                                 ),
                               ),
                               SizedBox(
-                                width: width / 10,
+                                width: width / 7,
                                 child: Text(
-                                  "Reschedule",
+                                  "Action",
                                   style: GoogleFonts.poppins(
                                     color: Colors.black,
                                     fontWeight: FontWeight.w500,
@@ -406,7 +408,7 @@ class _PendingTaskCancelledOrdersForCCState extends State<PendingTaskNewPhoneOrd
                                     22: FixedColumnWidth(width / 12), // Date Of Delivery
                                     23: FixedColumnWidth(width / 10), // Edit
                                     24: FixedColumnWidth(width / 10), // Edit
-                                    25: FixedColumnWidth(width / 10), // Edit
+                                    25: FixedColumnWidth(width / 7), // Action
                                     // 23: FixedColumnWidth(width / 9), // Delivery Status
                                   },
                                   children: List.generate(tValue.pendingTaskList.length, (index) {
@@ -580,62 +582,77 @@ print(" activity.calledStatus ");
 
 
                                         TableCell(
-                                          child:
-                                    activity.calledStatus == "Called" ?
-                                          Container(
+                                          child: Container(
                                             alignment: Alignment.centerLeft,
-                                            height: height / 15, // Consistent height with other cells
+                                            height: height / 15,
                                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                            child: activity.phoneOrderRescheduledDate.isNotEmpty
-                                                ? Text(
-                                              activity.phoneOrderRescheduledDate,
-                                              style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width / 135,
-                                              ),
-                                              overflow: TextOverflow.ellipsis,
-                                            )
-                                                : InkWell(
-                                              onTap: () {
-                                                showDialog(
-                                                  context: context,
-                                                  builder: (context) {
-                                                    return Reschedule_ShowDialogForTableRechedule(
-                                                      docID: activity.id,
-                                                      date: activity.phoneOrderRescheduledDate.isNotEmpty
-                                                          ? activity.phoneOrderRescheduledDate
-                                                          : DateFormat('dd-MM-yyyy').format(DateTime.now()),
-                                                      index: index,
-                                                    );
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                InkWell(
+                                                  onTap: () {
+                                                    _handleReassignPhoneOrder(activity, context);
                                                   },
-                                                );
-                                              },
-                                              child: Padding(
-                                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-                                                child: Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                                                  height: height / 25,
-                                                  decoration: BoxDecoration(
-                                                    color: const Color(0xFF2C3F9D),
-                                                    borderRadius: BorderRadius.circular(15),
-                                                  ),
-                                                  child: Row(
-                                                    mainAxisSize: MainAxisSize.min,
-                                                    children: [
-                                                      sizedBoxWT5,
-                                                      const Text_Widget(
-                                                        text: "Reschedule",
-                                                        fontSize: font12,
-                                                        fontweight: wt500,
-                                                        color: clFFFFFF,
-                                                      ),
-                                                    ],
+                                                  child: Container(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                                    decoration: BoxDecoration(
+                                                      color: const Color(0xFF2C3F9D),
+                                                      borderRadius: BorderRadius.circular(15),
+                                                    ),
+                                                    child: Text_Widget(
+                                                      text: "Reassign",
+                                                      fontSize: font11,
+                                                      fontweight: wt500,
+                                                      color: clFFFFFF,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
+                                                if (activity.calledStatus == "Called") ...[
+                                                  sizedBoxWT5,
+                                                  if (activity.phoneOrderRescheduledDate.isNotEmpty)
+                                                    Text(
+                                                      activity.phoneOrderRescheduledDate,
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: width / 135,
+                                                      ),
+                                                      overflow: TextOverflow.ellipsis,
+                                                    )
+                                                  else
+                                                    InkWell(
+                                                      onTap: () {
+                                                        showDialog(
+                                                          context: context,
+                                                          builder: (context) {
+                                                            return Reschedule_ShowDialogForTableRechedule(
+                                                              docID: activity.id,
+                                                              date: activity.phoneOrderRescheduledDate.isNotEmpty
+                                                                  ? activity.phoneOrderRescheduledDate
+                                                                  : DateFormat('dd-MM-yyyy').format(DateTime.now()),
+                                                              index: index,
+                                                            );
+                                                          },
+                                                        );
+                                                      },
+                                                      child: Container(
+                                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                                        decoration: BoxDecoration(
+                                                          border: Border.all(color: blue3F9D),
+                                                          borderRadius: BorderRadius.circular(15),
+                                                        ),
+                                                        child: Text_Widget(
+                                                          text: "Reschedule",
+                                                          fontSize: font11,
+                                                          fontweight: wt500,
+                                                          color: blue3F9D,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                ],
+                                              ],
                                             ),
-                                          ):SizedBox(),
+                                          ),
                                         ),
 
 
@@ -1292,6 +1309,47 @@ print(" activity.calledStatus ");
       onPressed: () {
         // Reset filters or reload data
       },
+    );
+  }
+
+  void _handleReassignPhoneOrder(ActivityModel activity, BuildContext context) async {
+    showLoaderDialog(context);
+    try {
+      final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      await provider.updatePhoneOrder(activity);
+      await provider.fetchPhoneOrderJobRoles();
+      await provider.getAllProducts(
+        activity.customerRegion,
+        activity.customerPrice.toString(),
+      );
+      final activityPro = Provider.of<ActivityLogsProvider>(context, listen: false);
+      activityPro.selectedCustomerRegion = activity.customerRegion;
+      activityPro.selectedCustomerID = activity.customerId;
+      activityPro.selectedCustomerRouteId = activity.customerRoute;
+    } catch (e) {
+      print("Error in _handleReassignPhoneOrder: $e");
+    } finally {
+      hideLoader(context);
+    }
+
+    final String targetId = (activity.phoneOrderId.isNotEmpty)
+        ? activity.phoneOrderId
+        : activity.id;
+
+    callNext(
+      PhoneOrderPage_CustomerCareWeb(
+        isEditDetails: false,
+        region: activity.customerRegion,
+        cusID: activity.customerId,
+        docID: targetId,
+        isEdit: true,
+        isReassign: true,
+        routeId: activity.customerRoute,
+        cusDsrBottles: activity.customerDsrBottles ?? 0,
+        routeNo: activity.customerRoute,
+        customerCode: activity.customerCode,
+      ),
+      context,
     );
   }
 }

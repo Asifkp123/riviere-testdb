@@ -1539,6 +1539,12 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
 
   Widget _buildEditCell(ActivityModel activity, double width, double height,
       BuildContext context) {
+    final bool isReassign = activity.customerStatus.toUpperCase() == 'REASSIGN' ||
+        activity.calledStatus.toUpperCase() == 'REASSIGN' ||
+        activity.otherCallStatus.toUpperCase() == 'REASSIGN' ||
+        activity.returnStatus.toUpperCase() == 'REASSIGN' ||
+        activity.acknowledgmentStatus.toUpperCase() == 'REJECTED';
+
     return SizedBox(
       width: width / 10,
       height: height / 15,
@@ -1577,6 +1583,8 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                     customerId: activity.customerId,
                     docId: activity.id,
                     routeNo: activity.customerRoute,
+                    region: activity.customerRegion,
+                    isReassign: isReassign,
                   );
                 },
               );
@@ -1586,12 +1594,12 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                 width: width / 18,
                 height: height / 26,
                 decoration: BoxDecoration(
-                  color: Colors.blueAccent,
+                  color: isReassign ? const Color(0xFFE65100) : Colors.blueAccent,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Center(
                   child: Text_Widget(
-                    text: "Edit",
+                    text: isReassign ? "Reassign" : "Edit",
                     fontSize: width / 135,
                     color: Colors.white,
                   ),

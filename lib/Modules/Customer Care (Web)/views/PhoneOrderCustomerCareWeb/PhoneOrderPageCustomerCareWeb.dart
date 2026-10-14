@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,6 +24,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatefulWidget {
   int cusDsrBottles;
   bool isEdit;
   bool isEditDetails;
+  bool isReassign;
   String? customerCode;
 
   PhoneOrderPage_CustomerCareWeb({
@@ -35,6 +37,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatefulWidget {
     required this.routeNo,
     required this.cusDsrBottles,
     required this.isEditDetails,
+    this.isReassign = false,
     this.customerCode,
   });
 
@@ -113,9 +116,11 @@ class _PhoneOrderPageCustomerCareWebState
                             ),
                           ),
                           const SizedBox(width: 20),
-                          const Expanded(
+                          Expanded(
                             child: Text_Widget(
-                              text: "PhoneOrder",
+                              text: widget.isReassign
+                                  ? "Reassign Phone Order"
+                                  : "PhoneOrder",
                               fontSize: 12,
                               fontweight: FontWeight.w600,
                               color: Colors.black,
@@ -473,7 +478,9 @@ class _PhoneOrderPageCustomerCareWebState
                               region: widget.region, from: 'phoneorder'),
                           sizedBoxHT10,
                           const PaymentType_Widget(),
-                          value.radioVal == "Bank Transfer" ||
+                          value.radioVal.trim().toUpperCase() == "BANK TRANSFER" ||
+                                  value.radioVal.trim().toUpperCase() == "PAYMENT LINK" ||
+                                  value.radioVal == "Bank Transfer" ||
                                   value.radioVal == "Payment Link"
                               ? Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -570,7 +577,10 @@ class _PhoneOrderPageCustomerCareWebState
                                               ),
                                             ),
                                           ),
-                                    if (value.radioVal == "Bank Transfer") ...[
+                                    if (value.radioVal.trim().toUpperCase() == "BANK TRANSFER" ||
+                                        value.radioVal.trim().toUpperCase() == "PAYMENT LINK" ||
+                                        value.radioVal == "Bank Transfer" ||
+                                        value.radioVal == "Payment Link") ...[
                                       const SizedBox(height: 15),
                                       Container(
                                         width: width / 3.3, // 3 items per row
@@ -649,6 +659,68 @@ class _PhoneOrderPageCustomerCareWebState
                                                               .digitsOnly,
                                                         // LengthLimitingTextInputFormatter(4), // Allow up to 9999
                                                         ],
+                                                        onChanged:
+                                                            (newValue) {}),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 10),
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      const Icon(
+                                                          Icons.pin_outlined,
+                                                          size: 17),
+                                                      sizedBoxWT10,
+                                                      Text_Widget(
+                                                        text: "Reference Code",
+                                                        fontSize: font12,
+                                                        fontweight: wt600,
+                                                        color: black1111,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  Container(
+                                                    width: width / 6,
+                                                    height: 46,
+                                                    decoration: BoxDecoration(
+                                                      border: Border.all(
+                                                          width: 1,
+                                                          color:
+                                                              Colors.black12),
+                                                      color: const Color(
+                                                          0xffF4F4F4),
+                                                      borderRadius:
+                                                          BorderRadius
+                                                              .circular(12),
+                                                    ),
+                                                    child: TextFormField(
+                                                        controller: value
+                                                            .phoneOrderReferenceCodeController,
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        textCapitalization:
+                                                            TextCapitalization.characters,
+                                                        inputFormatters: [
+                                                          UpperCaseTextFormatter(),
+                                                        ],
+                                                        style: TextStyle(
+                                                          fontSize: font14,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          color: black1111,
+                                                        ),
+                                                        decoration:
+                                                            const InputDecoration(
+                                                          border:
+                                                              InputBorder.none,
+                                                          contentPadding:
+                                                              EdgeInsets.zero,
+                                                        ),
                                                         onChanged:
                                                             (newValue) {}),
                                                   ),
@@ -860,7 +932,7 @@ class _PhoneOrderPageCustomerCareWebState
                               ? const CircularProgressIndicator(
                                   color: Colors.blue)
                               : InkWell(
-                                  onTap: () {
+                                  onTap: () async {
                                     print('phone order submit button clicked');
                                     if (_formKey.currentState!.validate()) {
                                       final selectedJobRoll = value1
@@ -917,21 +989,24 @@ class _PhoneOrderPageCustomerCareWebState
                                             backgroundColor: Colors.red,
                                           ),
                                         );
-                                      } else if ((value.radioVal ==
-                                              "Bank Transfer" ||
-                                          value.radioVal == "Payment Link") &&
+                                      } else if ((value.radioVal.trim().toUpperCase() == "BANK TRANSFER" ||
+                                              value.radioVal.trim().toUpperCase() == "PAYMENT LINK" ||
+                                              value.radioVal == "Bank Transfer" ||
+                                              value.radioVal == "Payment Link") &&
                                           value.selectedPhoneOrderImage ==
                                               null) {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                                "Please upload ${value.radioVal == 'Bank Transfer' ? 'bank transfer' : 'payment link'} document"),
+                                                "Please upload ${value.radioVal.toLowerCase().contains('bank') ? 'bank transfer' : 'payment link'} document"),
                                             backgroundColor: Colors.red,
                                           ),
                                         );
-                                      } else if (value.radioVal ==
-                                              "Bank Transfer" &&
+                                      } else if ((value.radioVal.trim().toUpperCase() == "BANK TRANSFER" ||
+                                              value.radioVal.trim().toUpperCase() == "PAYMENT LINK" ||
+                                              value.radioVal == "Bank Transfer" ||
+                                              value.radioVal == "Payment Link") &&
                                           value.phoneOrderAmountController.text
                                               .isEmpty) {
                                         ScaffoldMessenger.of(context)
@@ -939,6 +1014,21 @@ class _PhoneOrderPageCustomerCareWebState
                                           const SnackBar(
                                             content:
                                                 Text("Please enter amount"),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      } else if ((value.radioVal.trim().toUpperCase() == "BANK TRANSFER" ||
+                                              value.radioVal.trim().toUpperCase() == "PAYMENT LINK" ||
+                                              value.radioVal == "Bank Transfer" ||
+                                              value.radioVal == "Payment Link") &&
+                                          value.phoneOrderReferenceCodeController.text
+                                              .trim()
+                                              .isEmpty) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content:
+                                                Text("Please enter reference code"),
                                             backgroundColor: Colors.red,
                                           ),
                                         );
@@ -969,6 +1059,62 @@ class _PhoneOrderPageCustomerCareWebState
                                           return;
                                         }
 
+                                        if (value.radioVal.trim().toUpperCase() == "BANK TRANSFER" ||
+                                            value.radioVal.trim().toUpperCase() == "PAYMENT LINK" ||
+                                            value.radioVal == "Bank Transfer" ||
+                                            value.radioVal == "Payment Link") {
+                                          final refCode = value
+                                              .phoneOrderReferenceCodeController
+                                              .text
+                                              .trim()
+                                              .toUpperCase();
+                                          showLoaderDialog(context);
+                                          try {
+                                            // final query1 =
+                                            //     await FirebaseFirestore.instance
+                                            //         .collection('PHONE_ORDERS')
+                                            //         .where('PAYMENT_TYPE',
+                                            //             isEqualTo:
+                                            //                 'BANK TRANSFER')
+                                            //         .where('REFERENCE_CODE',
+                                            //             isEqualTo: refCode)
+                                            //         .get();
+                                            final query2 =
+                                                await FirebaseFirestore.instance
+                                                    .collection('PHONE_ORDERS')
+                                                    .where('PAYMENT_TYPE',
+                                                        whereIn: ['Bank Transfer','Payment Link'])
+                                                    .where('REFERENCE_CODE',
+                                                        isEqualTo: refCode)
+                                                    .get();
+
+                                            // final allDocs = [
+                                            //   // ...query1.docs,
+                                            //   ...query2.docs
+                                            // ];
+                                            // final duplicateDocs =
+                                            //     allDocs.where((doc) {
+                                            //   if (widget.isEdit &&
+                                            //       doc.id == widget.docID) {
+                                            //     return false;
+                                            //   }
+                                            //   return true;
+                                            // }).toList();
+
+                                            hideLoader(context);
+
+                                            if (query2.docs.isNotEmpty) {
+                                              showDashboardAlert(context,
+                                                  "reference code already existed");
+                                              return;
+                                            }
+                                          } catch (e) {
+                                            hideLoader(context);
+                                            print(
+                                                "Error checking reference code: $e");
+                                          }
+                                        }
+
                                         print("isEdit ${widget.isEdit}");
                                         value.addCustomerPhoneOrder(
                                             isEditDetails: widget.isEditDetails,
@@ -979,7 +1125,8 @@ class _PhoneOrderPageCustomerCareWebState
                                             widget.cusID,
                                             context,
                                             widget.routeId,
-                                            widget.cusDsrBottles);
+                                            widget.cusDsrBottles,
+                                            isReassign: widget.isReassign);
                                       }
                                     } else {
                                       ScaffoldMessenger.of(context)
@@ -1008,7 +1155,7 @@ class _PhoneOrderPageCustomerCareWebState
                                     ),
                                     child: Center(
                                       child: Text_Widget(
-                                        text: "Submit",
+                                        text: widget.isReassign ? "Reassign" : "Submit",
                                         fontSize: font11,
                                         fontweight: wt600,
                                         color: whiteFFFF,
@@ -1184,6 +1331,90 @@ void hideLoader(BuildContext context) {
   if (Navigator.of(context, rootNavigator: true).canPop()) {
     Navigator.of(context, rootNavigator: true).pop();
   }
+}
+
+void showDashboardAlert(BuildContext context, String message) {
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          width: 360,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 10,
+                offset: Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFF0F0),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: Colors.red,
+                  size: 32,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                "Alert",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 20),
+              InkWell(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  height: 40,
+                  width: 120,
+                  decoration: BoxDecoration(
+                    color: blue3F9D,
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                  child: const Center(
+                    child: Text(
+                      "OK",
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }
 
 void showRouteSelectionNewAlert(

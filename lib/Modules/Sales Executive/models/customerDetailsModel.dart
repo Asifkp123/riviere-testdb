@@ -101,7 +101,7 @@ class CustomerDetailsModel {
   final String oneTimeCustomer;
   final String isNewCustomerEnquiry;
   final dynamic transactionImage;
-
+  final String referralCode;
   CustomerDetailsModel({
     required this.agreementID,
     required this.addedByName,
@@ -112,6 +112,7 @@ class CustomerDetailsModel {
     required this.customerPhone,
     required this.customerPhoneNumbers,
     this.transactionImage,
+    this.referralCode = '',
     this.addedById,
     this.addedByType,
     this.addedByPhone,
@@ -454,6 +455,7 @@ class CustomerDetailsModel {
     Map<String, dynamic>? petBottleProducts,
     String? orderStatus,
     String? isNewCustomerEnquiry,
+    String? referralCode,
   }) {
     return CustomerDetailsModel(
       agreementID: agreementID ?? this.agreementID,
@@ -555,6 +557,7 @@ class CustomerDetailsModel {
       petBottleProducts: petBottleProducts ?? this.petBottleProducts,
       orderStatus: orderStatus ?? this.orderStatus,
       isNewCustomerEnquiry: isNewCustomerEnquiry ?? this.isNewCustomerEnquiry,
+      referralCode: referralCode ?? this.referralCode,
     );
   }
 
@@ -737,6 +740,7 @@ class CustomerDetailsModel {
       petBottleProducts: Map.from(petBottleProducts),
       orderStatus: orderStatus,
       isNewCustomerEnquiry: isNewCustomerEnquiry,
+      referralCode: referralCode,
     );
   }
 
@@ -1127,6 +1131,7 @@ class CustomerDetailsModel {
       oneTimeCustomer: map['ONE_TIME_CUSTOMER'] ?? 'NO',
       isNewCustomerEnquiry: map['IS_NEW_CUSTOMER_ENQUIRY'] ?? 'NO',
       transactionImage: map['TRANSACTION_IMAGE'],
+      referralCode: (map['REFERRAL_CODE'] ?? '').toString(),
     );
   }
 
@@ -1242,6 +1247,7 @@ class CustomerDetailsModel {
       'ORDER_STATUS': orderStatus,
       'ONE_TIME_CUSTOMER': oneTimeCustomer,
       'IS_NEW_CUSTOMER_ENQUIRY': isNewCustomerEnquiry,
+      'REFERRAL_CODE': referralCode,
     };
   }
 }
@@ -1354,6 +1360,7 @@ class ProductsModel {
   final int facilityQty;
   String productStatus;
   int? piecesCount;
+  String taxType;
   ProductsModel({
     required this.productId,
     required this.productName,
@@ -1373,6 +1380,7 @@ class ProductsModel {
     this.facilityQty = 0,
     this.productStatus = '',
     this.piecesCount,
+    this.taxType = '',
   });
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
@@ -1396,6 +1404,7 @@ class ProductsModel {
       originalPrice: (map['ORIGINAL_PRICE'] as num? ?? 0).toDouble(),
       productStatus: map['PRODUCT_STATUS'] as String? ?? '',
       piecesCount: map['PIECES_COUNT'] != null ? (map['PIECES_COUNT'] as num).toInt() : null,
+      taxType: map['PRODUCT_VAT_CATEGORY'] as String? ?? '',
     );
   }
 

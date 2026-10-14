@@ -782,8 +782,8 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                     ),
                                     Consumer2<SalesExecutiveProvider,SalesManProvider>(
                                         builder: (context58, value1,salesmanPro, child) {
-                                          return SingleChildScrollView( // ← PUTHIYATHU: wrap cheythu
-                                              scrollDirection: Axis.horizontal, // ← PUTHIYATHU
+                                          return SingleChildScrollView(
+                                              scrollDirection: Axis.horizontal,
                                               child: Row(
                                             mainAxisAlignment: MainAxisAlignment.end,
                                             children: <Widget>[
@@ -870,7 +870,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                         // ),
                                         Text_Widget(
                                           text: item.plans=="Sale"?
-                                          '${(item.taxType == "EXCLUDING" ? item.salesCount*item.price*1.05 : item.salesCount*item.price).toStringAsFixed(2)} AED' // ← PUTHIYATHU: item.taxType check
+                                          '${(item.taxType == "EXCLUDING" ? item.salesCount*item.price*1.05 : item.salesCount*item.price).toStringAsFixed(2)} AED'
                                               :'0 AED',
                                           fontSize: font16,
                                           fontweight: wt600,

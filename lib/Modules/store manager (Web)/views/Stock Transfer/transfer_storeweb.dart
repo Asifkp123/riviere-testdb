@@ -86,7 +86,568 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteFFFF,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Consumer<StoreManagerWebProvider>(
+        builder: (context1, value1, child) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                (!executiveVisible && routeNumber == null)
+                    ? Expanded(
+                        child: SizedBox(
+                          height: 48,
+                          child: FloatingActionButton.extended(
+                            heroTag: 'stockTransferClearFab',
+                            onPressed: () {
+                              dashPro.backToPreviousScreen();
+                            },
+                            backgroundColor: whiteFFFF,
+                            elevation: 2,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                              side: const BorderSide(color: blue3F9D),
+                            ),
+                            label: Text(
+                              'Clear',
+                              style: GoogleFonts.poppins(
+                                color: blue3F9D,
+                                fontWeight: wt600,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                    : const SizedBox(),
+                if (!executiveVisible && routeNumber == null) sizedBoxWT20,
+                Expanded(
+                  child: SizedBox(
+                    height: 48,
+                    child: FloatingActionButton.extended(
+                      heroTag: 'stockTransferContinueFab',
+                      onPressed: storeManagerProvider.isValidating
+                          ? null
+                          : () async {
+                              if (dashPro.routeVisible == false) {
+                                String? currentExecutiveId = value1.selectedExecutiveId;
+                                String? currentRouteNumber = (value1.selectedRouteIdFirst != null && value1.selectedRouteIdFirst!.isNotEmpty)
+                                    ? value1.selectedRouteIdFirst
+                                    : value1.selectedRouteIdSecond;
+                                print("Current Route id: $currentRouteNumber");
+                                print(value1.selectedRouteIdSecond);
+                                print("Current Executive ID: $currentExecutiveId");
+                                print("Selected Staff Type: ${value1.staffType}");
+                                bool isSelectionValid = false;
+
+                                if (storeManagerProvider.staffType == "Sales Executive") {
+                                  isSelectionValid = storeManagerProvider.selectedExecutive != null &&
+                                      storeManagerProvider.selectedExecutive.isNotEmpty;
+                                } else if (storeManagerProvider.staffType == "Route") {
+                                  isSelectionValid = value1.selected.isNotEmpty;
+                                } else {
+                                  isSelectionValid = false;
+                                }
+                                if (!isSelectionValid) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Please select type'),
+                                      duration: Duration(seconds: 2),
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                  return;
+                                }
+                                bool yesterdayClosed = await value1.checkYesterdayStockClosed(
+                                    context,
+                                    value1.staffType,
+                                    currentRouteNumber,
+                                    currentExecutiveId
+                                );
+
+                                if (!yesterdayClosed) {
+                                  return;
+                                }
+                                final providernew = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                bool isStockValid = await providernew.validateAllStocksBeforeContinue(context);
+
+                                if (!isStockValid) {
+                                  return;
+                                }
+                                final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                final dash = Provider.of<DashboardScreenProviderForStoreManager>(
+                                    context,
+                                    listen: false);
+
+                                List<Map<String, dynamic>> loadedOthersData = value1.loadingList
+                                    .where((item) =>
+                                item.productCategory == "Others" &&
+                                    (int.tryParse(item.controller.text) ?? 0) > 0)
+                                    .map((item) => {
+                                  'productName': item.productName,
+                                  'quantity': int.tryParse(item.controller.text) ?? 0,
+                                  'productCategory': 'Others',
+                                  'productImage': item.productImage,
+                                  'ITEM_CODE': item.itemCode,
+                                })
+                                    .toList();
+
+                                List<Map<String, dynamic>> unloadedOthersData = value1.unloadedList
+                                    .where((item) =>
+                                item.productCategory == "Others" &&
+                                    (int.tryParse(item.controller.text) ?? 0) > 0)
+                                    .map((item) => {
+                                  'productName': item.productName,
+                                  'quantity': int.tryParse(item.controller.text) ?? 0,
+                                  'productCategory': 'Others',
+                                  'productImage': item.productImage,
+                                  'ITEM_CODE': item.itemCode,
+                                })
+                                    .toList();
+                                List<Map<String, dynamic>> unloadedDamageData = value1.unloadedList
+                                    .where((item) =>
+                                (item.productCategory == "Five Gallon Filled Damage Bottle" ||
+                                    item.productCategory == "Empty Gallon Damage Bottle") &&
+                                    (int.tryParse(item.controller.text) ?? 0) > 0)
+                                    .map((item) => {
+                                  'productName': item.productName,
+                                  'quantity': int.tryParse(item.controller.text) ?? 0,
+                                  'productCategory': item.productCategory,
+                                  'productId': item.productId,
+                                  'productImage': item.productImage,
+                                  'ITEM_CODE': item.itemCode,
+                                  if (item.productName == "Others" && item.additionalController != null)
+                                    'remark': item.additionalController!.text,
+                                })
+                                    .toList();
+                                List<Map<String, dynamic>> unloadedServiceCoolerData = provider.unloadedList
+                                    .where((item) =>
+                                item.subCategoryName == "Service Cooler" &&
+                                    (int.tryParse(item.controller.text) ?? 0) > 0)
+                                    .map((item) => {
+                                  'productName': item.productName,
+                                  'quantity': int.tryParse(item.controller.text) ?? 0,
+                                  'productCategory': 'Service',
+                                  'productId': item.productId,
+                                  'productImage': item.productImage,
+                                  'ITEM_CODE': item.itemCode,
+                                })
+                                    .toList();
+                                List<Map<String, dynamic>> loadedPetBottleData = value1.loadingList
+                                    .where((item) =>
+                                item.productCategory ==
+                                    "Pet Bottles" &&
+                                    (int.tryParse(item
+                                        .controller.text) ??
+                                        0) >
+                                        0)
+                                    .map((item) => {
+                                  'productName':
+                                  item.productName,
+                                  'quantity': int.tryParse(item
+                                      .controller.text) ??
+                                      0,
+                                  'productCategory':
+                                  'Pet Bottles',
+                                  'productImage': item.productImage,
+                                  'ITEM_CODE': item.itemCode,
+                                })
+                                    .toList();
+
+                                List<Map<String, dynamic>> loadedAccessoriesData = value1.loadingList.where((item) =>
+                                item.productCategory ==
+                                    "Accessories" &&
+                                    (int.tryParse(item
+                                        .controller.text) ??
+                                        0) >
+                                        0)
+                                    .map((item) => {
+                                  'productName':
+                                  item.productName,
+                                  'quantity': int.tryParse(item
+                                      .controller.text) ??
+                                      0,
+                                  'productCategory':
+                                  'Accessories',
+                                  'productImage': item.productImage,
+                                  'ITEM_CODE': item.itemCode,
+                                })
+                                    .toList();
+
+                                List<Map<String, dynamic>> unloadedPetBottleData = value1
+                                    .unloadedList
+                                    .where((item) =>
+                                item.productCategory ==
+                                    "Pet Bottles" &&
+                                    (int.tryParse(item
+                                        .controller.text) ??
+                                        0) >
+                                        0)
+                                    .map((item) => {
+                                  'productName':
+                                  item.productName,
+                                  'quantity': int.tryParse(item
+                                      .controller.text) ??
+                                      0,
+                                  'productCategory':
+                                  'Pet Bottles',
+                                  'productImage': item.productImage,
+                                  'ITEM_CODE': item.itemCode,
+                                })
+                                    .toList();
+
+                                List<Map<String, dynamic>> unloadedAccessoriesData = value1
+                                    .unloadedList
+                                    .where((item) =>
+                                item.productCategory ==
+                                    "Accessories" &&
+                                    (int.tryParse(item
+                                        .controller.text) ??
+                                        0) >
+                                        0)
+                                    .map((item) => {
+                                  'productName':
+                                  item.productName,
+                                  'quantity': int.tryParse(item
+                                      .controller.text) ??
+                                      0,
+                                  'productCategory':
+                                  'Accessories',
+                                  'productImage': item.productImage,
+                                  'ITEM_CODE': item.itemCode,
+                                })
+                                    .toList();
+
+                                Map<String, dynamic> otherProducts =
+                                provider.stockTransferData
+                                    ?.otherProducts !=
+                                    null
+                                    ? Map<String, dynamic>.from(provider
+                                    .stockTransferData!
+                                    .otherProducts
+                                as Map<String, dynamic>)
+                                    : {};
+
+                                otherProducts['LOADED'] = [
+                                  ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
+                                      .where((product) =>
+                                  product is Map &&
+                                      product['productCategory']?.toString() != 'Pet Bottles' &&
+                                      product['productCategory']?.toString() != 'Accessories' &&
+                                      product['productCategory']?.toString() != 'Others')
+                                      .toList(),
+                                  ...loadedPetBottleData,
+                                  ...loadedAccessoriesData,
+                                  ...loadedOthersData,
+                                ];
+
+                                otherProducts['UNLOADED'] = [
+                                  ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
+                                      .where((product) =>
+                                  product is Map &&
+                                      product['productCategory']?.toString() != 'Pet Bottles' &&
+                                      product['productCategory']?.toString() != 'Accessories' &&
+                                      product['productCategory']?.toString() != 'Others' &&
+                                      product['productCategory']?.toString() != 'Service' &&
+                                      product['productCategory']?.toString() !=
+                                          'Five Gallon Filled Damage Bottle' &&
+                                      product['productCategory']?.toString() !=
+                                          'Empty Gallon Damage Bottle')
+                                      .toList(),
+                                  ...unloadedPetBottleData,
+                                  ...unloadedAccessoriesData,
+                                  ...unloadedOthersData,
+                                  ...unloadedDamageData,
+                                  ...unloadedServiceCoolerData,
+                                ];
+
+                                value1.updateStockTransferData(
+                                    StockTransferClassForStoreManager(
+                                      fiveGallonBottle: int.tryParse(value1
+                                          .loadingFiveGallonBottleController
+                                          .text) ??
+                                          0,
+                                      emptyFiveGallonBottle: int.tryParse(value1
+                                          .loadedEmptyFiveGallonBottleController
+                                          .text) ??
+                                          0,
+                                      unloadedFiveGallonBottle: int.tryParse(value1
+                                          .unloadedFiveGallonBottleController
+                                          .text) ??
+                                          0,
+                                      unloadedEmptyFiveGallonBottle:
+                                      int.tryParse(value1
+                                          .unloadedEmptyFiveGallonBottleController
+                                          .text) ??
+                                          0,
+                                      otherProducts: otherProducts,
+                                    ));
+                                dash.showTransferPreviewScreen();
+                              } else {
+                                final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                String? currentExecutiveId = value1.selectedExecutiveId;
+                                String? currentRouteNumber = (value1.selectedRouteIdFirst != null && value1.selectedRouteIdFirst!.isNotEmpty)
+                                    ? value1.selectedRouteIdFirst
+                                    : value1.selectedRouteIdSecond;
+                                print("Current Route id: $currentRouteNumber");
+                                print(value1.selectedRouteIdSecond);
+                                print("Current Executive ID: $currentExecutiveId");
+                                print("Selected Staff Type: ${value1.staffType}");
+                                if (value1.staffType == null || value1.staffType.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text("Please select a staff type"),
+                                      duration: Duration(seconds: 3),
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                  return;
+                                }
+                                bool yesterdayClosed = await value1.checkYesterdayStockClosed(
+                                    context,
+                                    value1.staffType,
+                                    currentRouteNumber,
+                                    currentExecutiveId
+                                );
+                                if (!yesterdayClosed) {
+                                  return;
+                                }
+                                bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
+
+                                if (!isStockValid) {
+                                  return;
+                                }
+                                bool hasAtLeastOneCount = false;
+
+                                if ((int.tryParse(provider.loadingFiveGallonBottleController.text) ?? 0) > 0) {
+                                  hasAtLeastOneCount = true;
+                                }
+
+                                if ((int.tryParse(provider.loadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
+                                  hasAtLeastOneCount = true;
+                                }
+
+                                if ((int.tryParse(provider.unloadedFiveGallonBottleController.text) ?? 0) > 0) {
+                                  hasAtLeastOneCount = true;
+                                }
+
+                                if ((int.tryParse(provider.unloadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
+                                  hasAtLeastOneCount = true;
+                                }
+
+                                for (var item in provider.loadingList) {
+                                  if ((int.tryParse(item.controller.text) ?? 0) > 0) {
+                                    hasAtLeastOneCount = true;
+                                    break;
+                                  }
+                                }
+
+                                if (!hasAtLeastOneCount) {
+                                  for (var item in provider.unloadedList) {
+                                    if ((int.tryParse(item.controller.text) ?? 0) > 0) {
+                                      hasAtLeastOneCount = true;
+                                      break;
+                                    }
+                                  }
+                                }
+
+                                if (hasAtLeastOneCount) {
+                                  List<Map<String, dynamic>> loadedOthersData = provider.loadingList
+                                      .where((item) =>
+                                  item.productCategory == "Others" &&
+                                      (int.tryParse(item.controller.text) ?? 0) > 0)
+                                      .map((item) => {
+                                    'productName': item.productName,
+                                    'quantity': int.tryParse(item.controller.text) ?? 0,
+                                    'productCategory': 'Others',
+                                    'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
+                                  })
+                                      .toList();
+
+                                  List<Map<String, dynamic>> unloadedOthersData = provider.unloadedList
+                                      .where((item) =>
+                                  item.productCategory == "Others" &&
+                                      (int.tryParse(item.controller.text) ?? 0) > 0)
+                                      .map((item) => {
+                                    'productName': item.productName,
+                                    'quantity': int.tryParse(item.controller.text) ?? 0,
+                                    'productCategory': 'Others',
+                                    'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
+                                  })
+                                      .toList();
+                                  List<Map<String, dynamic>> unloadedServiceCoolerData = provider.unloadedList
+                                      .where((item) =>
+                                  item.subCategoryName == "Service Cooler" &&
+                                      (int.tryParse(item.controller.text) ?? 0) > 0)
+                                      .map((item) => {
+                                    'productName': item.productName,
+                                    'quantity': int.tryParse(item.controller.text) ?? 0,
+                                    'productCategory': 'Service',
+                                    'productId': item.productId,
+                                    'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
+                                  })
+                                      .toList();
+                                  List<Map<String, dynamic>> unloadedDamageData = value1.unloadedList
+                                      .where((item) =>
+                                  (item.productCategory == "Five Gallon Filled Damage Bottle" ||
+                                      item.productCategory == "Empty Gallon Damage Bottle") &&
+                                      (int.tryParse(item.controller.text) ?? 0) > 0)
+                                      .map((item) => {
+                                    'productName': item.productName,
+                                    'quantity': int.tryParse(item.controller.text) ?? 0,
+                                    'productCategory': item.productCategory,
+                                    'productId': item.productId,
+                                    'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
+                                    if (item.productName == "Others" && item.additionalController != null)
+                                      'remark': item.additionalController!.text,
+                                  })
+                                      .toList();
+
+                                  List<Map<String, dynamic>> loadedPetBottleData = provider.loadingList
+                                      .where((item) =>
+                                  item.productCategory == "Pet Bottles" &&
+                                      (int.tryParse(item.controller.text) ?? 0) > 0)
+                                      .map((item) => {
+                                    'productName': item.productName,
+                                    'quantity': int.tryParse(item.controller.text) ?? 0,
+                                    'productCategory': 'Pet Bottles',
+                                    'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
+                                  })
+                                      .toList();
+
+                                  List<Map<String, dynamic>> loadedAccessoriesData = provider.loadingList
+                                      .where((item) =>
+                                  item.productCategory == "Accessories" &&
+                                      (int.tryParse(item.controller.text) ?? 0) > 0)
+                                      .map((item) => {
+                                    'productName': item.productName,
+                                    'quantity': int.tryParse(item.controller.text) ?? 0,
+                                    'productCategory': 'Accessories',
+                                    'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
+                                  })
+                                      .toList();
+
+                                  List<Map<String, dynamic>> unloadedPetBottleData = provider.unloadedList
+                                      .where((item) =>
+                                  item.productCategory == "Pet Bottles" &&
+                                      (int.tryParse(item.controller.text) ?? 0) > 0)
+                                      .map((item) => {
+                                    'productName': item.productName,
+                                    'quantity': int.tryParse(item.controller.text) ?? 0,
+                                    'productCategory': 'Pet Bottles',
+                                    'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
+                                  })
+                                      .toList();
+                                  List<Map<String, dynamic>> unloadedAccessoriesData = provider.unloadedList
+                                      .where((item) =>
+                                  item.productCategory == "Accessories" &&
+                                      (int.tryParse(item.controller.text) ?? 0) > 0)
+                                      .map((item) => {
+                                    'productName': item.productName,
+                                    'quantity': int.tryParse(item.controller.text) ?? 0,
+                                    'productCategory': 'Accessories',
+                                    'productImage': item.productImage,
+                                    'ITEM_CODE': item.itemCode,
+                                  })
+                                      .toList();
+
+                                  Map<String, dynamic> otherProducts = provider.stockTransferData?.otherProducts != null
+                                      ? Map<String, dynamic>.from(provider.stockTransferData!.otherProducts as Map<String, dynamic>)
+                                      : {};
+
+                                  otherProducts['LOADED'] = [
+                                    ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
+                                        .where((product) =>
+                                    product is Map &&
+                                        product['productCategory']?.toString() != 'Pet Bottles' &&
+                                        product['productCategory']?.toString() != 'Accessories' &&
+                                        product['productCategory']?.toString() != 'Others')
+                                        .toList(),
+                                    ...loadedPetBottleData,
+                                    ...loadedAccessoriesData,
+                                    ...loadedOthersData,
+                                  ];
+
+                                  otherProducts['UNLOADED'] = [
+                                    ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
+                                        .where((product) =>
+                                    product is Map &&
+                                        product['productCategory']?.toString() != 'Pet Bottles' &&
+                                        product['productCategory']?.toString() != 'Accessories' &&
+                                        product['productCategory']?.toString() != 'Others' &&
+                                        product['productCategory']?.toString() != 'Service' &&
+                                        product['productCategory']?.toString() !=
+                                            'Five Gallon Filled Damage Bottle' &&
+                                        product['productCategory']?.toString() !=
+                                            'Empty Gallon Damage Bottle')
+                                        .toList(),
+                                    ...unloadedPetBottleData,
+                                    ...unloadedAccessoriesData,
+                                    ...unloadedOthersData,
+                                    ...unloadedDamageData,
+                                    ...unloadedServiceCoolerData,
+                                  ];
+
+                                  provider.updateStockTransferData(StockTransferClassForStoreManager(
+                                    fiveGallonBottle: int.tryParse(provider.loadingFiveGallonBottleController.text) ?? 0,
+                                    emptyFiveGallonBottle: int.tryParse(provider.loadedEmptyFiveGallonBottleController.text) ?? 0,
+                                    unloadedFiveGallonBottle: int.tryParse(provider.unloadedFiveGallonBottleController.text) ?? 0,
+                                    unloadedEmptyFiveGallonBottle: int.tryParse(provider.unloadedEmptyFiveGallonBottleController.text) ?? 0,
+                                    otherProducts: otherProducts,
+                                  ));
+
+                                  provider.calculateAndUpdateRemainingStock();
+                                  dashPro.showTransferPreviewScreenForRoute();
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text("Please enter at least one Stock"),
+                                      duration: Duration(seconds: 3),
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                }
+                              }
+                            },
+                      backgroundColor: blue3F9D,
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      label: storeManagerProvider.isValidating
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : Text(
+                              'Continue',
+                              style: GoogleFonts.poppins(
+                                color: whiteFFFF,
+                                fontWeight: wt600,
+                                fontSize: 14,
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 80),
         child: Consumer<StoreManagerWebProvider>(
             builder: (context1, value1, child) {
               int fieldIndex= 0;
@@ -1164,7 +1725,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 ],
                               ),
                               sizedBoxHT10,
-                              BottleInputWidget(
+                              BottleInputWidgetUnlo(
                                 controller:
                                 value1.unloadedFiveGallonBottleController,
                                 backgroundColor: redD0CA,
@@ -1175,7 +1736,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     : 'loading.....',
                                 packageImagePath:
                                 'assets/icons/package-received.png',
-                                // bottleType: "FILLED",
+                                bottleType: "FILLED",
                                 focusNode: value1.getFocusNodeUnloading(0),
                                 fieldIndex: 0,
                                 // readOnly: true,
@@ -1187,7 +1748,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 // productId:value1.fiveGallonList.first.productId  ,
                               ),
                               sizedBoxHT10,
-                              BottleInputWidget(
+                              BottleInputWidgetUnlo(
                                 controller:
                                 value1.unloadedEmptyFiveGallonBottleController,
                                 backgroundColor: redD0CA,
@@ -1198,7 +1759,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     : 'Loading...',
                                 packageImagePath:
                                 'assets/icons/package-received.png',
-                                // bottleType: "EMPTY",
+                                bottleType: "EMPTY",
                                 focusNode: value1.getFocusNodeUnloading(1),
                                 fieldIndex: 1,
                                 // readOnly: true,
@@ -2315,545 +2876,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                             ],
                           ),
                         ),
-
-                        // Continue Button
-
-                        sizedBoxHT20,
-                        // Continue Button
-                        Row(
-                          children: [
-                            (!executiveVisible && routeNumber == null)?
-                            Expanded(
-                                child: SecondaryButton_Widget(
-                                  text: 'Clear',
-                                  onPressed: () {
-                                    dashPro.backToPreviousScreen();
-                                  },
-                                )):SizedBox(),
-                            sizedBoxWT20,
-
-                            Expanded(
-                              child: dashPro.routeVisible == false
-                                  ? storeManagerProvider.isValidating
-                                  ? Center(child: CircularProgressIndicator())
-                                  :  PrimaryButton_Widget(
-                                text: 'Continue',
-                                onPressed: () async {
-
-                                  String? currentExecutiveId = value1.selectedExecutiveId;
-                                  String? currentRouteNumber = (value1.selectedRouteIdFirst != null && value1.selectedRouteIdFirst!.isNotEmpty)
-                                      ? value1.selectedRouteIdFirst
-                                      : value1.selectedRouteIdSecond;
-                                  print("Current Route id: $currentRouteNumber");
-                                  print(value1.selectedRouteIdSecond);
-                                  print("Current Executive ID: $currentExecutiveId");
-                                  print("Selected Staff Type: ${value1.staffType}");
-                                  bool isSelectionValid = false;
-
-                                  if (storeManagerProvider.staffType == "Sales Executive") {
-
-                                    isSelectionValid = storeManagerProvider.selectedExecutive != null &&
-                                        storeManagerProvider.selectedExecutive.isNotEmpty;
-                                  } else if (storeManagerProvider.staffType == "Route") {
-
-                                    isSelectionValid = value1.selected.isNotEmpty;
-                                  } else {
-                                    isSelectionValid = false;
-                                  }
-                                  if (!isSelectionValid) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('Please select type'),
-                                        duration: Duration(seconds: 2),
-                                        backgroundColor: Colors.red,
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  bool yesterdayClosed = await value1.checkYesterdayStockClosed(
-                                      context,
-                                      value1.staffType,
-                                      currentRouteNumber,
-                                      currentExecutiveId
-                                  );
-
-                                  if (!yesterdayClosed) {
-                                    return;
-                                  }
-                                  final providernew = Provider.of<StoreManagerWebProvider>(context, listen: false);
-                                  bool isStockValid = await providernew.validateAllStocksBeforeContinue(context);
-
-                                  if (!isStockValid) {
-                                    return;
-                                  }
-                                  final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-                                  final dash = Provider.of<
-                                      DashboardScreenProviderForStoreManager>(
-                                      context,
-                                      listen: false);
-
-
-                                  List<Map<String, dynamic>> loadedOthersData = value1.loadingList
-                                      .where((item) =>
-                                  item.productCategory == "Others" &&
-                                      (int.tryParse(item.controller.text) ?? 0) > 0)
-                                      .map((item) => {
-                                    'productName': item.productName,
-                                    'quantity': int.tryParse(item.controller.text) ?? 0,
-                                    'productCategory': 'Others',
-                                    'productImage': item.productImage,
-                                    'ITEM_CODE': item.itemCode,
-                                  })
-                                      .toList();
-
-                                  List<Map<String, dynamic>> unloadedOthersData = value1.unloadedList
-                                      .where((item) =>
-                                  item.productCategory == "Others" &&
-                                      (int.tryParse(item.controller.text) ?? 0) > 0)
-                                      .map((item) => {
-                                    'productName': item.productName,
-                                    'quantity': int.tryParse(item.controller.text) ?? 0,
-                                    'productCategory': 'Others',
-                                    'productImage': item.productImage,
-                                    'ITEM_CODE': item.itemCode,
-                                  })
-                                      .toList();
-                                  List<Map<String, dynamic>> unloadedDamageData = value1.unloadedList
-                                      .where((item) =>
-                                  (item.productCategory == "Five Gallon Filled Damage Bottle" ||
-                                      item.productCategory == "Empty Gallon Damage Bottle") &&
-                                      (int.tryParse(item.controller.text) ?? 0) > 0)
-                                      .map((item) => {
-                                    'productName': item.productName,
-                                    'quantity': int.tryParse(item.controller.text) ?? 0,
-                                    'productCategory': item.productCategory,
-                                    'productId': item.productId,
-                                    'productImage': item.productImage,
-                                    'ITEM_CODE': item.itemCode,
-                                    if (item.productName == "Others" && item.additionalController != null)
-                                      'remark': item.additionalController!.text,
-                                  })
-                                      .toList();
-                                  List<Map<String, dynamic>> unloadedServiceCoolerData = provider.unloadedList
-                                      .where((item) =>
-                                  item.subCategoryName == "Service Cooler" &&
-                                      (int.tryParse(item.controller.text) ?? 0) > 0)
-                                      .map((item) => {
-                                    'productName': item.productName,
-                                    'quantity': int.tryParse(item.controller.text) ?? 0,
-                                    'productCategory': 'Service',
-                                    'productId': item.productId,
-                                    'productImage': item.productImage,
-                                    'ITEM_CODE': item.itemCode,
-                                  })
-                                      .toList();
-                                  List<Map<String, dynamic>>
-                                  loadedPetBottleData = value1.loadingList
-                                      .where((item) =>
-                                  item.productCategory ==
-                                      "Pet Bottles" &&
-                                      (int.tryParse(item
-                                          .controller.text) ??
-                                          0) >
-                                          0)
-                                      .map((item) => {
-                                    'productName':
-                                    item.productName,
-                                    'quantity': int.tryParse(item
-                                        .controller.text) ??
-                                        0,
-                                    'productCategory':
-                                    'Pet Bottles',
-                                    'productImage': item.productImage,
-                                    'ITEM_CODE': item.itemCode,
-                                  })
-                                      .toList();
-
-
-                                  List<Map<String, dynamic>>loadedAccessoriesData = value1.loadingList.where((item) =>
-                                  item.productCategory ==
-                                      "Accessories" &&
-                                      (int.tryParse(item
-                                          .controller.text) ??
-                                          0) >
-                                          0)
-                                      .map((item) => {
-                                    'productName':
-                                    item.productName,
-                                    'quantity': int.tryParse(item
-                                        .controller.text) ??
-                                        0,
-                                    'productCategory':
-                                    'Accessories',
-                                    'productImage': item.productImage,
-                                    'ITEM_CODE': item.itemCode,
-                                  })
-                                      .toList();
-
-
-                                  List<Map<String, dynamic>>
-                                  unloadedPetBottleData = value1
-                                      .unloadedList
-                                      .where((item) =>
-                                  item.productCategory ==
-                                      "Pet Bottles" &&
-                                      (int.tryParse(item
-                                          .controller.text) ??
-                                          0) >
-                                          0)
-                                      .map((item) => {
-                                    'productName':
-                                    item.productName,
-                                    'quantity': int.tryParse(item
-                                        .controller.text) ??
-                                        0,
-                                    'productCategory':
-                                    'Pet Bottles',
-                                    'productImage': item.productImage,
-                                    'ITEM_CODE': item.itemCode,
-                                  })
-                                      .toList();
-
-
-                                  List<Map<String, dynamic>>
-                                  unloadedAccessoriesData = value1
-                                      .unloadedList
-                                      .where((item) =>
-                                  item.productCategory ==
-                                      "Accessories" &&
-                                      (int.tryParse(item
-                                          .controller.text) ??
-                                          0) >
-                                          0)
-                                      .map((item) => {
-                                    'productName':
-                                    item.productName,
-                                    'quantity': int.tryParse(item
-                                        .controller.text) ??
-                                        0,
-                                    'productCategory':
-                                    'Accessories',
-                                    'productImage': item.productImage,
-                                    'ITEM_CODE': item.itemCode,
-                                  })
-                                      .toList();
-
-                                  Map<String, dynamic> otherProducts =
-                                  provider.stockTransferData
-                                      ?.otherProducts !=
-                                      null
-                                      ? Map<String, dynamic>.from(provider
-                                      .stockTransferData!
-                                      .otherProducts
-                                  as Map<String, dynamic>)
-                                      : {};
-
-
-                                  otherProducts['LOADED'] = [
-                                    ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
-                                        .where((product) =>
-                                    product is Map &&
-                                        product['productCategory']?.toString() != 'Pet Bottles' &&
-                                        product['productCategory']?.toString() != 'Accessories' &&
-                                        product['productCategory']?.toString() != 'Others')
-                                        .toList(),
-                                    ...loadedPetBottleData,
-                                    ...loadedAccessoriesData,
-                                    ...loadedOthersData,
-                                  ];
-
-
-                                  otherProducts['UNLOADED'] = [
-                                    ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
-                                        .where((product) =>
-                                    product is Map &&
-                                        product['productCategory']?.toString() != 'Pet Bottles' &&
-                                        product['productCategory']?.toString() != 'Accessories' &&
-                                        product['productCategory']?.toString() != 'Others' &&
-                                        product['productCategory']?.toString() != 'Service' &&
-                                        product['productCategory']?.toString() !=
-                                            'Five Gallon Filled Damage Bottle' &&
-                                        product['productCategory']?.toString() !=
-                                            'Empty Gallon Damage Bottle')
-                                        .toList(),
-                                    ...unloadedPetBottleData,
-                                    ...unloadedAccessoriesData,
-                                    ...unloadedOthersData,
-                                    ...unloadedDamageData,
-                                    ...unloadedServiceCoolerData,
-                                  ];
-
-
-                                  value1.updateStockTransferData(
-                                      StockTransferClassForStoreManager(
-                                        fiveGallonBottle: int.tryParse(value1
-                                            .loadingFiveGallonBottleController
-                                            .text) ??
-                                            0,
-                                        emptyFiveGallonBottle: int.tryParse(value1
-                                            .loadedEmptyFiveGallonBottleController
-                                            .text) ??
-                                            0,
-                                        unloadedFiveGallonBottle: int.tryParse(value1
-                                            .unloadedFiveGallonBottleController
-                                            .text) ??
-                                            0,
-                                        unloadedEmptyFiveGallonBottle:
-                                        int.tryParse(value1
-                                            .unloadedEmptyFiveGallonBottleController
-                                            .text) ??
-                                            0,
-                                        otherProducts: otherProducts,
-                                      ));
-                                  dash.showTransferPreviewScreen();
-                                },
-                                width: width,
-                              ):
-                              storeManagerProvider.isValidating
-                                  ? Center(child: CircularProgressIndicator())
-
-                                  : PrimaryButton_Widget(
-                                text: 'Continue',
-                                onPressed: () async {
-                                  final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-                                  String? currentExecutiveId = value1.selectedExecutiveId;
-                                  String? currentRouteNumber = (value1.selectedRouteIdFirst != null && value1.selectedRouteIdFirst!.isNotEmpty)
-                                      ? value1.selectedRouteIdFirst
-                                      : value1.selectedRouteIdSecond;
-                                  print("Current Route id: $currentRouteNumber");
-                                  print(value1.selectedRouteIdSecond);
-                                  print("Current Executive ID: $currentExecutiveId");
-                                  print("Selected Staff Type: ${value1.staffType}");
-                                  if (value1.staffType == null || value1.staffType.isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text("Please select a staff type"),
-                                        duration: Duration(seconds: 3),
-                                        backgroundColor: Colors.red,
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  bool yesterdayClosed = await value1.checkYesterdayStockClosed(
-                                      context,
-                                      value1.staffType,
-                                      currentRouteNumber,
-                                      currentExecutiveId
-                                  );
-                                  if (!yesterdayClosed) {
-                                    return;
-                                  }
-                                  bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
-
-                                  if (!isStockValid) {
-                                    return;
-                                  }
-                                  bool hasAtLeastOneCount = false;
-
-                                  if ((int.tryParse(provider.loadingFiveGallonBottleController.text) ?? 0) > 0) {
-                                    hasAtLeastOneCount = true;
-                                  }
-
-                                  if ((int.tryParse(provider.loadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
-                                    hasAtLeastOneCount = true;
-                                  }
-
-
-                                  if ((int.tryParse(provider.unloadedFiveGallonBottleController.text) ?? 0) > 0) {
-                                    hasAtLeastOneCount = true;
-                                  }
-
-
-                                  if ((int.tryParse(provider.unloadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
-                                    hasAtLeastOneCount = true;
-                                  }
-
-                                  for (var item in provider.loadingList) {
-                                    if ((int.tryParse(item.controller.text) ?? 0) > 0) {
-                                      hasAtLeastOneCount = true;
-                                      break;
-                                    }
-                                  }
-
-                                  if (!hasAtLeastOneCount) {
-                                    for (var item in provider.unloadedList) {
-                                      if ((int.tryParse(item.controller.text) ?? 0) > 0) {
-                                        hasAtLeastOneCount = true;
-                                        break;
-                                      }
-                                    }
-                                  }
-
-                                  if (hasAtLeastOneCount) {
-                                    List<Map<String, dynamic>> loadedOthersData = provider.loadingList
-                                        .where((item) =>
-                                    item.productCategory == "Others" &&
-                                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                                        .map((item) => {
-                                      'productName': item.productName,
-                                      'quantity': int.tryParse(item.controller.text) ?? 0,
-                                      'productCategory': 'Others',
-                                      'productImage': item.productImage,
-                                      'ITEM_CODE': item.itemCode,
-                                    })
-                                        .toList();
-
-                                    List<Map<String, dynamic>> unloadedOthersData = provider.unloadedList
-                                        .where((item) =>
-                                    item.productCategory == "Others" &&
-                                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                                        .map((item) => {
-                                      'productName': item.productName,
-                                      'quantity': int.tryParse(item.controller.text) ?? 0,
-                                      'productCategory': 'Others',
-                                      'productImage': item.productImage,
-                                      'ITEM_CODE': item.itemCode,
-                                    })
-                                        .toList();
-                                    List<Map<String, dynamic>> unloadedServiceCoolerData = provider.unloadedList
-                                        .where((item) =>
-                                    item.subCategoryName == "Service Cooler" &&
-                                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                                        .map((item) => {
-                                      'productName': item.productName,
-                                      'quantity': int.tryParse(item.controller.text) ?? 0,
-                                      'productCategory': 'Service',
-                                      'productId': item.productId,
-                                      'productImage': item.productImage,
-                                      'ITEM_CODE': item.itemCode,
-                                    })
-                                        .toList();
-                                    List<Map<String, dynamic>> unloadedDamageData = value1.unloadedList
-                                        .where((item) =>
-                                    (item.productCategory == "Five Gallon Filled Damage Bottle" ||
-                                        item.productCategory == "Empty Gallon Damage Bottle") &&
-                                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                                        .map((item) => {
-                                      'productName': item.productName,
-                                      'quantity': int.tryParse(item.controller.text) ?? 0,
-                                      'productCategory': item.productCategory,
-                                      'productId': item.productId,
-                                      'productImage': item.productImage,
-                                      'ITEM_CODE': item.itemCode,
-                                      if (item.productName == "Others" && item.additionalController != null)
-                                        'remark': item.additionalController!.text,
-                                    })
-                                        .toList();
-
-                                    List<Map<String, dynamic>> loadedPetBottleData = provider.loadingList
-                                        .where((item) =>
-                                    item.productCategory == "Pet Bottles" &&
-                                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                                        .map((item) => {
-                                      'productName': item.productName,
-                                      'quantity': int.tryParse(item.controller.text) ?? 0,
-                                      'productCategory': 'Pet Bottles',
-                                      'productImage': item.productImage,
-                                      'ITEM_CODE': item.itemCode,
-                                    })
-                                        .toList();
-
-                                    List<Map<String, dynamic>> loadedAccessoriesData = provider.loadingList
-                                        .where((item) =>
-                                    item.productCategory == "Accessories" &&
-                                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                                        .map((item) => {
-                                      'productName': item.productName,
-                                      'quantity': int.tryParse(item.controller.text) ?? 0,
-                                      'productCategory': 'Accessories',
-                                      'productImage': item.productImage,
-                                      'ITEM_CODE': item.itemCode,
-                                    })
-                                        .toList();
-
-                                    List<Map<String, dynamic>> unloadedPetBottleData = provider.unloadedList
-                                        .where((item) =>
-                                    item.productCategory == "Pet Bottles" &&
-                                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                                        .map((item) => {
-                                      'productName': item.productName,
-                                      'quantity': int.tryParse(item.controller.text) ?? 0,
-                                      'productCategory': 'Pet Bottles',
-                                      'productImage': item.productImage,
-                                      'ITEM_CODE': item.itemCode,
-                                    })
-                                        .toList();
-                                    List<Map<String, dynamic>> unloadedAccessoriesData = provider.unloadedList
-                                        .where((item) =>
-                                    item.productCategory == "Accessories" &&
-                                        (int.tryParse(item.controller.text) ?? 0) > 0)
-                                        .map((item) => {
-                                      'productName': item.productName,
-                                      'quantity': int.tryParse(item.controller.text) ?? 0,
-                                      'productCategory': 'Accessories',
-                                      'productImage': item.productImage,
-                                      'ITEM_CODE': item.itemCode,
-                                    })
-                                        .toList();
-
-                                    Map<String, dynamic> otherProducts = provider.stockTransferData?.otherProducts != null
-                                        ? Map<String, dynamic>.from(provider.stockTransferData!.otherProducts as Map<String, dynamic>)
-                                        : {};
-
-                                    otherProducts['LOADED'] = [
-                                      ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
-                                          .where((product) =>
-                                      product is Map &&
-                                          product['productCategory']?.toString() != 'Pet Bottles' &&
-                                          product['productCategory']?.toString() != 'Accessories' &&
-                                          product['productCategory']?.toString() != 'Others')
-                                          .toList(),
-                                      ...loadedPetBottleData,
-                                      ...loadedAccessoriesData,
-                                      ...loadedOthersData,
-                                    ];
-
-                                    otherProducts['UNLOADED'] = [
-                                      ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
-                                          .where((product) =>
-                                      product is Map &&
-                                          product['productCategory']?.toString() != 'Pet Bottles' &&
-                                          product['productCategory']?.toString() != 'Accessories' &&
-                                          product['productCategory']?.toString() != 'Others' &&
-                                          product['productCategory']?.toString() != 'Service' &&
-                                          product['productCategory']?.toString() !=
-                                              'Five Gallon Filled Damage Bottle' &&
-                                          product['productCategory']?.toString() !=
-                                              'Empty Gallon Damage Bottle')
-                                          .toList(),
-                                      ...unloadedPetBottleData,
-                                      ...unloadedAccessoriesData,
-                                      ...unloadedOthersData,
-                                      ...unloadedDamageData,
-                                      ...unloadedServiceCoolerData,
-                                    ];
-
-                                    provider.updateStockTransferData(StockTransferClassForStoreManager(
-                                      fiveGallonBottle: int.tryParse(provider.loadingFiveGallonBottleController.text) ?? 0,
-                                      emptyFiveGallonBottle: int.tryParse(provider.loadedEmptyFiveGallonBottleController.text) ?? 0,
-                                      unloadedFiveGallonBottle: int.tryParse(provider.unloadedFiveGallonBottleController.text) ?? 0,
-                                      unloadedEmptyFiveGallonBottle: int.tryParse(provider.unloadedEmptyFiveGallonBottleController.text) ?? 0,
-                                      otherProducts: otherProducts,
-                                    ));
-
-                                    provider.calculateAndUpdateRemainingStock();
-                                    dashPro.showTransferPreviewScreenForRoute();
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text("Please enter at least one Stock"),
-                                        duration: Duration(seconds: 3),
-                                        backgroundColor: Colors.red,
-                                      ),
-                                    );
-                                  }
-                                },
-                                height: height / 18,
-                                width: 365,
-                              ),
-                            ),
-                          ],
-                        ),
                       ],
                     ],
                   ),
@@ -3377,6 +3399,193 @@ class BottleInputWidget extends StatelessWidget {
     );
   }
 }
+class BottleInputWidgetUnlo extends StatelessWidget {
+  final Color backgroundColor;
+  final String bottleImagePath;
+  final Color quantityBoxColor;
+  final String bottleText;
+  final double? bottleImgScale;
+  final String packageImagePath;
+  final String quantityHint;
+  final TextEditingController? controller;
+  final Function(String)? onChanged;
+  final double? imageScale;
+  final String? productId;
+  final String? bottleType;
+  final FocusNode? focusNode;
+  final int fieldIndex;
+  final Function(String)? onSubmitted; // Add onSubmitted
+  final bool readOnly;
+  const BottleInputWidgetUnlo({
+    super.key,
+    required this.backgroundColor,
+    required this.bottleImagePath,
+    required this.quantityBoxColor,
+    required this.bottleText,
+    required this.packageImagePath,
+    this.quantityHint = 'Quantity',
+    this.controller,
+    this.onChanged,
+    this.imageScale = 4.0,
+    this.bottleImgScale = 4.0,
+    this.productId,
+    this.bottleType,
+    this.focusNode,
+    required this.fieldIndex,
+    this.onSubmitted,
+    this.readOnly = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: backgroundColor,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                Image.asset(
+                  bottleImagePath,
+                  scale: 4,
+                  errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.error),
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    bottleText,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              color: quantityBoxColor,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Image.asset(
+                //   packageImagePath,
+                //   scale: imageScale,
+                //   errorBuilder: (context, error, stackTrace) =>
+                //   const Icon(Icons.error),
+                // ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 60,
+                      minHeight: 28,
+                      maxHeight: 35,
+                    ),
+                    child: TextField(
+                      readOnly: readOnly,
+                      controller: controller,
+                      focusNode: focusNode,
+                      textAlign: TextAlign.left,
+                      decoration: InputDecoration(
+                        hintText: quantityHint,
+                        hintStyle: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 14,
+                        ),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      ),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
+                      style: const TextStyle(fontSize: 14),
+                      onTap: () {
+                        if (fieldIndex != null) {
+                          bool isUnloadingSection = controller == provider.unloadedFiveGallonBottleController ||
+                              controller == provider.unloadedEmptyFiveGallonBottleController;
+
+                          if (isUnloadingSection) {
+                            provider.currentFocusIndexUnloading = fieldIndex!;
+                            provider.focusNodesUnloading[fieldIndex!].requestFocus();
+                            print('Focus set to unloading index: $fieldIndex');
+                          } else {
+                            provider.currentFocusIndex = fieldIndex!;
+                            provider.focusNodes[fieldIndex!].requestFocus();
+                            print('Focus set to loading index: $fieldIndex');
+                          }
+
+                          provider.notifyListeners();
+                        }
+                      },
+                      onSubmitted: onSubmitted,
+                      onChanged: (value) {
+                        if (onChanged != null) {
+                          onChanged!(value);
+                        }
+
+                        if (bottleType == "FILLED") {
+                          provider.markManual("FIVE_GALLON_FILLED");
+                        } else if (bottleType == "EMPTY") {
+                          provider.markManual("FIVE_GALLON_EMPTY");
+                        }
+                      },
+                    ),
+                  ),
+                ),
+                Container(
+                  width: 12,
+                  height: 37,
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller ?? TextEditingController(),
+                    builder: (context, value, child) {
+                      if (readOnly) {
+                        return const SizedBox.shrink();
+                      }
+                      return value.text.isNotEmpty
+                          ? IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 24),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: Colors.black,
+                        ),
+                        onPressed: () {
+                          controller?.clear();
+                        },
+                      )
+                          : const SizedBox.shrink();
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class ProductsWidget extends StatelessWidget {
   final Color backgroundColor;
@@ -3511,7 +3720,9 @@ class ProductsWidget extends StatelessWidget {
                         if (onChanged != null) {
                           onChanged!(value);
                         }
-
+                        if (productId != null) {
+                          provider.markManual(productId!);
+                        }
                         if (value.isNotEmpty && value.trim().isNotEmpty) {
                           if (bottleType != null) {
                             provider.checkBottleStockRealTime(bottleType!, value, context);

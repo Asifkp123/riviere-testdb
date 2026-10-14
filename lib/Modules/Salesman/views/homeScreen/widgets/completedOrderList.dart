@@ -10,9 +10,16 @@ class CompletedOrdersList extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userDesignation;
   String fromWhere;
-   CompletedOrdersList({super.key,required this.addedById,required this.addedByName
-     ,required this.addedByPhone,required this.fromWhere});
+  CompletedOrdersList({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    this.userDesignation = '',
+    required this.fromWhere,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +52,7 @@ class CompletedOrdersList extends StatelessWidget {
             shrinkWrap: true,
             itemBuilder: (context58, index) =>  CompletedOrderDetailCard(
                 DeliveredTime: "", customerData: salesmanPro.filterSaleManPhoneOrdersList[index],
-              addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,fromWhere: fromWhere,),
+              addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,fromWhere: fromWhere, userDesignation: userDesignation,),
             separatorBuilder: (context, index) => sizedBoxHT10,
             itemCount:salesmanPro.filterSaleManPhoneOrdersList.length);
       }

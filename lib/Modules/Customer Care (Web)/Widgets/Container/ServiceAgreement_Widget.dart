@@ -1,5 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -196,10 +196,34 @@ class AgreementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Use the formattedDate from the Model/Extension we created earlier
-    // If not using extension, keep your DateFormat logic here.
-    final formattedDate = DateFormat('dd-MM-yyyy  hh:mm a')
-        .format(DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis));
+    Timestamp getUAETimestamp([int? millis]) {
+      final now = (millis != null && millis > 0)
+          ? DateTime.fromMillisecondsSinceEpoch(millis).toUtc()
+          : DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+
+    Timestamp ts = getUAETimestamp(agreement.addedByDateMillis);
+    DateTime uaeDate = ts.toDate();
+
+    String addedDate = "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2, '0')}-"
+        "${uaeDate.day.toString().padLeft(2, '0')} "
+        "${uaeDate.hour.toString().padLeft(2, '0')}:"
+        "${uaeDate.minute.toString().padLeft(2, '0')}:"
+        "${uaeDate.second.toString().padLeft(2, '0')}";
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
@@ -274,7 +298,7 @@ class AgreementCard extends StatelessWidget {
           ),
           sizedBoxHT10,
           Text_Widget(
-            text: formattedDate,
+            text: addedDate,
             fontSize: font12,
             fontweight: wt400,
             color: grey5454,

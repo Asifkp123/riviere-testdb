@@ -234,22 +234,13 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                             if (widget.from == 'editProfile') {
                               loginProvider.updateCustomerData(context);
                             } else {
-                              callNext(
-                                  BottomNavigationBarForLoginCustomer(
-                                    userId: widget.customerId,
-                                    userName: widget.phoneNumber,
-                                  ),
-                                  context);
-                              ScaffoldMessenger.of(context)
-                                  .showSnackBar(const SnackBar(
-                                backgroundColor: Colors.green,
-                                content: Text("Login Success"),
-                                duration: Duration(milliseconds: 3000),
-                              ));
+                              loginProvider.userAuthorized(
+                                  widget.phoneNumber, context);
                             }
                           } else {
                             loginProvider.verifyApi(value.otpControllerCA.text,
-                                context, widget.customerId, widget.customerName, from: widget.from);
+                                context, widget.customerId, widget.customerName,
+                                from: widget.from);
                           }
                         },
                         style: ElevatedButton.styleFrom(

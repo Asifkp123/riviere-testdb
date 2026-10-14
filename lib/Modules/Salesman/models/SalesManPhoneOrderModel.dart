@@ -48,6 +48,11 @@ class SalesManPhoneOrderModel {
   String bankTransferStatus;
   dynamic transactionImage;
   String customerCode;
+  String referenceCode;
+  String acknowledgedBy;
+  DateTime? acknowledgedAt;
+  String assignedRoute;
+  String cancelledByName;
 
   SalesManPhoneOrderModel(
       this.phoneOrderId,
@@ -95,6 +100,11 @@ class SalesManPhoneOrderModel {
       this.bankTransferStatus, [
       this.transactionImage,
       this.customerCode = "",
+      this.referenceCode = "",
+      this.acknowledgedBy = "",
+      this.acknowledgedAt,
+      this.assignedRoute = "",
+      this.cancelledByName = "",
       ]);
 
   factory SalesManPhoneOrderModel.fromMap(
@@ -111,6 +121,12 @@ class SalesManPhoneOrderModel {
         map['PHONE_ORDER_RESCHEDULED_DATE_TIME'] is Timestamp) {
       rescheduledDate =
           (map['PHONE_ORDER_RESCHEDULED_DATE_TIME'] as Timestamp).toDate();
+    }
+
+    // handle acknowledgedAt
+    DateTime? acknowledgedAtDate;
+    if (map['ACKNOWLEDGED_AT'] != null && map['ACKNOWLEDGED_AT'] is Timestamp) {
+      acknowledgedAtDate = (map['ACKNOWLEDGED_AT'] as Timestamp).toDate();
     }
 
     // handle dateTime based on status
@@ -145,6 +161,28 @@ class SalesManPhoneOrderModel {
       }
     }
 
+    String reasonStr = "";
+    if (map["CANCELLATION_REASON"] != null &&
+        map["CANCELLATION_REASON"].toString().trim().isNotEmpty) {
+      reasonStr = map["CANCELLATION_REASON"].toString();
+    } else if (map["REASON"] != null &&
+        map["REASON"].toString().trim().isNotEmpty) {
+      reasonStr = map["REASON"].toString();
+    } else if (map["reason"] != null) {
+      reasonStr = map["reason"].toString();
+    }
+
+    String cancelledByNameStr = "";
+    if (map["CANCELLED_BY_NAME"] != null &&
+        map["CANCELLED_BY_NAME"].toString().trim().isNotEmpty) {
+      cancelledByNameStr = map["CANCELLED_BY_NAME"].toString();
+    } else if (map["CANCELLED_BY"] != null &&
+        map["CANCELLED_BY"].toString().trim().isNotEmpty) {
+      cancelledByNameStr = map["CANCELLED_BY"].toString();
+    } else if (map["CANCELLED_BY_USER_NAME"] != null) {
+      cancelledByNameStr = map["CANCELLED_BY_USER_NAME"].toString();
+    }
+
     return SalesManPhoneOrderModel(
       map["PHONE_ORDER_ID"] ?? "",
       map["CUSTOMER_ID"] ?? "",
@@ -167,7 +205,7 @@ class SalesManPhoneOrderModel {
       map['FIVE_GALLON_BOTTLE'] ?? 0,
       map['DSR_BOTTLES'] ?? 0,
       (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
-      map["REASON"] ?? '',
+      reasonStr,
       map["CANCELLATION_TYPE"] ?? '',
       dateTime,
       map["WHATSAPP_NUMBER"] ?? "",
@@ -191,9 +229,14 @@ class SalesManPhoneOrderModel {
       map["PET_BOTTLE_CUSTOMER"] ?? "",
       map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
       map["PAYMENT_TYPE"] is List ? (map["PAYMENT_TYPE"] as List).join(", ") : (map["PAYMENT_TYPE"]?.toString() ?? map["PAYMENT_MODE"]?.toString() ?? ""),
-      map["BANK_TRANSFER_STATUS"] ?? "",
+      map["PAYMENT_LINK_STATUS"] ?? map["BANK_TRANSFER_STATUS"] ?? "",
       transImg,
       (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
+      (map["REFERENCE_CODE"] ?? map["REF_CODE"] ?? map["referenceCode"] ?? "").toString(),
+      (map["ACKNOWLEDGED_BY"] ?? map["ACCEPTED_BY"] ?? "").toString(),
+      acknowledgedAtDate,
+      (map["ASSIGNED_ROUTE"] ?? "").toString(),
+      cancelledByNameStr,
     );
   }
 }

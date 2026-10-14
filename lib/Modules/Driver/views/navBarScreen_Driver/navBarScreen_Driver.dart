@@ -62,6 +62,22 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
       final driverProv = Provider.of<DriverProvider>(context, listen: false);
       driverProv.getStockTransferPending();
       driverProv.getDriverPendingCoupons(widget.userId);
+      final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
+      final serviceReqPro =
+          Provider.of<Servicerequestcontrollers>(context, listen: false);
+      salesManPro.fetchAssignedPendingTasks(
+        widget.userRegionId,
+        widget.userRouteNumber,
+        'DRIVER',
+        widget.userId,
+        status: "Pending",
+      );
+      serviceReqPro.fetchPendingServiceRequests(
+        widget.userRouteNumber,
+        widget.userRegionId,
+      );
+      driverProv.getStaffCouponsHome(widget.userId);
+      driverProv.fetchDriverStatus(widget.userRouteId);
     });
   }
 
@@ -110,8 +126,7 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
     ];
     final driverProvider = Provider.of<DriverProvider>(context, listen: false);
     final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
-    return Consumer<DriverProvider>(builder: (context1, value, child) {
-      return WillPopScope(
+    return WillPopScope(
         onWillPop: () async {
           final smData = await salesManPro.fetchSMSharedPrefs();
           print("C : ${smData['SM_userId']}");
@@ -149,21 +164,25 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
                   child: CircleAvatar(
                     radius: 24,
                     backgroundColor: Colors.white,
-                    child: ClipOval(
-                      child: value.currentStaffDetails != null &&
-                              value.currentStaffDetails!.staffImage.isNotEmpty
-                          ? Image.memory(
-                              base64Decode(
-                                  value.currentStaffDetails!.staffImage),
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                              height: double.infinity,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Image.asset('assets/person.png',
-                                    fit: BoxFit.cover);
-                              },
-                            )
-                          : Image.asset('assets/person.png', fit: BoxFit.cover),
+                    child: Consumer<DriverProvider>(
+                      builder: (context, driverVal, _) {
+                        return ClipOval(
+                          child: driverVal.currentStaffDetails != null &&
+                                  driverVal.currentStaffDetails!.staffImage.isNotEmpty
+                              ? Image.memory(
+                                  base64Decode(
+                                      driverVal.currentStaffDetails!.staffImage),
+                                  fit: BoxFit.cover,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Image.asset('assets/person.png',
+                                        fit: BoxFit.cover);
+                                  },
+                                )
+                              : Image.asset('assets/person.png', fit: BoxFit.cover),
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -222,50 +241,71 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
               ),
             ),
             actions: [
-              Consumer<Servicerequestcontrollers>(
-                builder: (context78, provider, child) {
-                  return IconButton(
-                    onPressed: () {
-                      provider.setCategory('Pending');
-                      SalesManProvider salesmanPro =
-                          Provider.of<SalesManProvider>(context, listen: false);
-                      DriverProvider driver =
-                          Provider.of<DriverProvider>(context, listen: false);
-                      salesmanPro.fetchAssignedPendingTasks(widget.userRegionId,
-                          widget.userRouteNumber, 'DRIVER', widget.userId);
-                      salesmanPro
-                          .fetchAssignedShiftedLocationTasks(widget.userId);
-                      provider.fetchPendingServiceRequests(
-                        widget.userRouteNumber,
+              IconButton(
+                onPressed: () async {
+                  final serviceReqPro =
+                      context.read<Servicerequestcontrollers>();
+                  final salesmanPro = context.read<SalesManProvider>();
+                  final driver = context.read<DriverProvider>();
+                  serviceReqPro.setCategory('Pending');
+                  salesmanPro.fetchAssignedPendingTasks(widget.userRegionId,
+                      widget.userRouteNumber, 'DRIVER', widget.userId);
+                  salesmanPro
+                      .fetchAssignedShiftedLocationTasks(widget.userId);
+                  serviceReqPro.fetchPendingServiceRequests(
+                    widget.userRouteNumber,
+                    widget.userRegionId,
+                  );
+                  driver.fetchBottleProductIds();
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => PendingTaskScreenForSalesMan(
+                        addedById: widget.userId,
+                        addedbyName: widget.userName,
+                        addedbyPhone: widget.userPhone,
+                        addedRoute: widget.userRouteNumber,
+                        region: widget.userRegion,
+                        regionId: widget.userRegionId,
+                        taskId: '',
+                        fromWhere: 'DRIVER',
+                        routeId: widget.userRouteId,
+                      ),
+                    ),
+                  );
+                  if (mounted) {
+                    salesmanPro.fetchAssignedPendingTasks(
                         widget.userRegionId,
-                      );
-                      driver.fetchBottleProductIds();
-                      callNext(
-                          PendingTaskScreenForSalesMan(
-                            addedById: widget.userId,
-                            addedbyName: widget.userName,
-                            addedbyPhone: widget.userPhone,
-                            addedRoute: widget.userRouteNumber,
-                            region: widget.userRegion,
-                            regionId: widget.userRegionId,
-                            taskId: '',
-                            fromWhere: 'DRIVER',
-                            routeId: widget.userRouteId,
-                          ),
-                          context);
-                    },
-                    icon: Badge.count(
+                        widget.userRouteNumber,
+                        'DRIVER',
+                        widget.userId);
+                    serviceReqPro.fetchPendingServiceRequests(
+                      widget.userRouteNumber,
+                      widget.userRegionId,
+                    );
+                  }
+                },
+                icon: StreamBuilder<int>(
+                  stream: context
+                      .read<SalesManProvider>()
+                      .getAssignedPendingTasksCountStream(
+                        widget.userRegionId,
+                        widget.userRouteNumber,
+                      ),
+                  builder: (context, snapshot) {
+                    final totalPendingCount = snapshot.data ?? 0;
+                    return Badge.count(
                       backgroundColor: Colors.red,
-                      padding: const EdgeInsets.all(1),
-                      isLabelVisible: false,
-                      count: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      isLabelVisible: totalPendingCount > 0,
+                      count: totalPendingCount,
                       child: const Icon(
                         Icons.task_outlined,
                         color: blue3F9D,
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
               InkWell(
                 onTap: () {
@@ -401,7 +441,10 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
               ),
             ],
           ),
-          body: SafeArea(child: _pages[driverProvider.selectedIndex]),
+          body: Consumer<DriverProvider>(
+            builder: (context, driverPro, _) =>
+                SafeArea(child: _pages[driverPro.selectedIndex]),
+          ),
           bottomNavigationBar: SafeArea(
             child:
                 Consumer2<ServiceAgreementProviderForSalesMan, DriverProvider>(
@@ -610,7 +653,6 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
           ),
         ),
       );
-    });
   }
 }
 

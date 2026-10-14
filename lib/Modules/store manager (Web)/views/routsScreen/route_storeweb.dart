@@ -712,10 +712,10 @@ class _RouteStorewebState extends State<RouteStoreweb> {
                       ),
                     ),
                     sizedBoxHT10,
-                    Consumer<AuthProviderForStoreOperator>(
-                        builder: (context, driver, child) {
-                      return buildWorkingDatePicker(driver);
-                    }),
+                    // Consumer<AuthProviderForStoreOperator>(
+                    //     builder: (context, driver, child) {
+                    //   return buildWorkingDatePicker(driver);
+                    // }),
                     Expanded(
                       child: TabBarView(
                         children: [

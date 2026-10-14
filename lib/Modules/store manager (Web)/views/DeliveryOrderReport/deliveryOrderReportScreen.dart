@@ -6,6 +6,8 @@ import 'package:universal_html/html.dart' as html;
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -24,6 +26,9 @@ class DeliveryOrderReportScreen extends StatefulWidget {
 }
 
 class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
+  int currentPage = 1;
+  int rowsPerPage = 10;
+
   List<String> allColumns = [
     'Route',
     'Total Load',
@@ -426,7 +431,9 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
                   ),
                   cells: [
                     DataCell(Text(
-                      rows[index][0] == 'Total' ? '' : '${index + 1}',
+                      rows[index][0] == 'Total'
+                          ? ''
+                          : '${(provider.currentDeliveryReportPage - 1) * rowsPerPage + index + 1}',
                       style: TextStyle(
                         color: const Color(0xFF545454),
                         fontSize: 14,
@@ -464,314 +471,322 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
   Widget build(BuildContext context) {
     return Consumer<StoreManagerWebProvider>(
         builder: (context44, filterProvider, child) {
+      final totalPages = filterProvider.totalDeliveryReportRoutesCount > 0
+          ? ((filterProvider.totalDeliveryReportRoutesCount / rowsPerPage).ceil() < 1
+              ? 1
+              : (filterProvider.totalDeliveryReportRoutesCount / rowsPerPage).ceil())
+          : 1;
+      final currentPg =
+          filterProvider.currentDeliveryReportPage.clamp(1, totalPages);
+
       return Scaffold(
         backgroundColor: const Color(0xFFF4F4F4),
         body: Padding(
           padding: const EdgeInsets.all(16.0),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(12),
-                      topRight: Radius.circular(12),
-                    ),
-                  ),
-                  child: Consumer<StoreManagerWebProvider>(
-                    builder: (context, filterProvider, child) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 10),
-                            child: Column(
-                              children: [
-                                Row(
-                                  children: [
-                                    SizedBox(
-                                      width: 200,
-                                      child: _buildDateRangeFieldCurrentReport(
-                                          'Select Date Range', context),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    const SizedBox(
-                                      width: 300,
-                                      child: RouteSelection2Widget(width: 800),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    _buildSalesExecutiveDropdown(
-                                        context, 'totalSales'),
-                                    const Spacer(),
-                                    InkWell(
-                                      onTap: () {
-                                        filterProvider.lastRouteDocument = null;
-                                        filterProvider.hasMoreRoutes = true;
-                                        filterProvider.routeDataList.clear();
-                                        filterProvider.totalRowData = null;
-
-                                        filterProvider.getDeliveryOrder(
-                                          filterProvider.fromDateDelivery ?? DateTime.now(),
-                                          filterProvider.toDateDelivery ?? DateTime.now(),
-                                        );
-                                      },
-                                      child: Container(
-                                        height: 40,
-                                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                                        decoration: BoxDecoration(
-                                          color: blue3F9D,
-                                          borderRadius: BorderRadius.circular(35),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.black.withOpacity(0.05),
-                                              blurRadius: 4,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(Icons.search, color: whiteFFFF, size: 20),
-                                            sizedBoxWT8,
-                                            Text(
-                                              "Search",
-                                              style: TextStyle(
-                                                color: whiteFFFF,
-                                                fontWeight: wt600,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    InkWell(
-                                      onTap: () {
-                                        filterProvider.clearRouteFilters();
-                                      },
-                                      child: Container(
-                                        width: 40,
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: blue3F9D,
-                                        ),
-                                        child: Icon(
-                                          Icons.replay,
-                                          size: 25,
-                                          color: whiteFFFF,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    // const Spacer(),
-                                    Consumer<StoreManagerWebProvider>(
-                                        builder: (context, storeManagerPro, _) {
-                                      return InkWell(
-                                        onTap: () {
-                                           final regionId = storeManagerPro.currentStaffDetails?.staffRegionId ?? '';
-                                           final fromDate = storeManagerPro.fromDateDelivery ?? DateTime.now();
-                                           final toDate = storeManagerPro.toDateDelivery ?? DateTime.now();
-                                           final fromStr = "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
-                                           final toStr = "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
-
-                                           // String downloadUrl = "http://192.168.0.167:8080/api/delivery-order-report/excel-direct?regionId=$regionId&fromDate=$fromStr&toDate=$toStr";
-                                           String downloadUrl =
-                                               "$backendUrl/api/delivery-order-report/excel-direct?regionId=$regionId&fromDate=$fromStr&toDate=$toStr";
-                                           if (storeManagerPro.selectedForStock.isNotEmpty) {
-                                             downloadUrl += "&selectedRoute=${Uri.encodeComponent(storeManagerPro.selectedForStock)}";
-                                           }
-                                           if (storeManagerPro.selectedSalesExecutiveIds.isNotEmpty) {
-                                             downloadUrl += "&executiveIds=${storeManagerPro.selectedSalesExecutiveIds.join(',')}";
-                                           }
-
-                                           html.window.open(downloadUrl, '_blank');
-                                         },
-                                        child: Container(
-                                          height: 40,
-                                          width: 40,
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                            color: whiteFFFF,
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: const Color(0xFF000000)
-                                                    .withOpacity(0.2),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1,
-                                              ),
-                                            ],
-                                          ),
-                                          child: Image.asset(
-                                            "assets/icons/excel.png",
-                                            scale: 5,
-                                          ),
-                                        ),
-                                      );
-                                    }),
-                                    // sizedBoxWT10,
-                                    // Consumer<StoreManagerWebProvider>(
-                                    // builder: (context,storeManagerPro,_) {
-                                    //     return InkWell(
-                                    //       onTap: () async {
-                                    //         await storeManagerPro.getDeliveryOrderForExport( storeManagerPro.fromDateDelivery??DateTime.now(),storeManagerPro.toDateDelivery??DateTime.now());
-                                    //
-                                    //         await storeManagerPro.generateDeliveryReportPdf();
-                                    //       },
-                                    //       child: Container(
-                                    //         height: 40,
-                                    //         width: 40,
-                                    //         decoration: BoxDecoration(
-                                    //           borderRadius: BorderRadius.circular(8),
-                                    //           color: whiteFFFF,
-                                    //           boxShadow: [
-                                    //             BoxShadow(
-                                    //               color: const Color(0xFF000000).withOpacity(0.2),
-                                    //               offset: const Offset(0, 4),
-                                    //               blurRadius: 4,
-                                    //               spreadRadius: -1,
-                                    //             ),
-                                    //           ],
-                                    //         ),
-                                    //         child: Image.asset(
-                                    //           "assets/icons/pdf.png",
-                                    //           scale: 5,
-                                    //         ),
-                                    //       ),
-                                    //     );
-                                    //   }
-                                    // ),
-                                    sizedBoxWT10,
-                                    ElevatedButton(
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: blue3F9D,
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 14),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                        ),
-                                      ),
-                                      onPressed: () {
-                                        filterProvider.clearProductsFilters();
-                                        filterProvider.fetchSalesExecutives();
-
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                const ProductsReportScreen(),
-                                          ),
-                                        );
-                                      },
-                                      child: Text(
-                                        "Products",
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Container(
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(12),
+                            topRight: Radius.circular(12),
                           ),
-                          // Padding(
-                          //   padding: const EdgeInsets.symmetric(horizontal: 16),
-                          //   child: _buildDataTable(
-                          //     filterProvider.routeDataList,
-                          //     filterProvider.totalRowData,
-                          //     context,
-                          //   ),
-                          // ),
-                          if (filterProvider.isLoadingTable)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 40),
-                              child: Center(child: CircularProgressIndicator()),
-                            )
-                          else ...[
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              child: _buildDataTable(
-                                filterProvider.routeDataList,
-                                filterProvider.totalRowData,
-                                context,
-                              ),
-                            ),
-                            if (filterProvider.hasMoreRoutes)
-                              Container(
-                                padding: const EdgeInsets.all(16),
-                                child: Center(
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: blue3F9D,
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 32, vertical: 12),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                    ),
-                                    onPressed: filterProvider.isLoadingMore
-                                        ? null
-                                        : () {
-                                            filterProvider.loadMoreRoutesTable();
-                                          },
-                                    child: filterProvider.isLoadingMore
-                                        ? const Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              SizedBox(
-                                                width: 16,
-                                                height: 16,
-                                                child: CircularProgressIndicator(
-                                                  strokeWidth: 2,
-                                                  valueColor:
-                                                      AlwaysStoppedAnimation<
-                                                          Color>(Colors.white),
-                                                ),
+                        ),
+                        child: Consumer<StoreManagerWebProvider>(
+                          builder: (context, filterProvider, child) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 10),
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        children: [
+                                          SizedBox(
+                                            width: 200,
+                                            child: _buildDateRangeFieldCurrentReport(
+                                                'Select Date Range', context),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          const SizedBox(
+                                            width: 300,
+                                            child: RouteSelection2Widget(width: 800),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          _buildSalesExecutiveDropdown(
+                                              context, 'totalSales'),
+                                          const Spacer(),
+                                          InkWell(
+                                            onTap: () {
+                                              filterProvider.lastRouteDocument = null;
+                                              filterProvider.hasMoreRoutes = true;
+                                              filterProvider.routeDataList.clear();
+                                              filterProvider.totalRowData = null;
+
+                                              filterProvider.getDeliveryOrder(
+                                                filterProvider.fromDateDelivery ?? DateTime.now(),
+                                                filterProvider.toDateDelivery ?? DateTime.now(),
+                                                limit: rowsPerPage,
+                                              );
+                                            },
+                                            child: Container(
+                                              height: 40,
+                                              padding: const EdgeInsets.symmetric(horizontal: 24),
+                                              decoration: BoxDecoration(
+                                                color: blue3F9D,
+                                                borderRadius: BorderRadius.circular(35),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.black.withOpacity(0.05),
+                                                    blurRadius: 4,
+                                                    offset: const Offset(0, 2),
+                                                  ),
+                                                ],
                                               ),
-                                              SizedBox(width: 8),
-                                              Text(
-                                                "Loading...",
-                                                style: TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(Icons.search, color: whiteFFFF, size: 20),
+                                                  sizedBoxWT8,
+                                                  Text(
+                                                    "Search",
+                                                    style: TextStyle(
+                                                      color: whiteFFFF,
+                                                      fontWeight: wt600,
+                                                      fontSize: 14,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                            ],
-                                          )
-                                        : const Text(
-                                            "Load More Routes",
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w600,
                                             ),
                                           ),
+                                          const SizedBox(width: 10),
+                                          InkWell(
+                                            onTap: () {
+                                              filterProvider.clearRouteFilters();
+                                            },
+                                            child: Container(
+                                              width: 40,
+                                              height: 40,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: blue3F9D,
+                                              ),
+                                              child: Icon(
+                                                Icons.replay,
+                                                size: 25,
+                                                color: whiteFFFF,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Consumer<StoreManagerWebProvider>(
+                                              builder: (context, storeManagerPro, _) {
+                                            return InkWell(
+                                              onTap: () async {
+                                                final regionId = storeManagerPro.currentStaffDetails?.staffRegionId ?? '';
+                                                final fromDate = storeManagerPro.fromDateDelivery ?? DateTime.now();
+                                                final toDate = storeManagerPro.toDateDelivery ?? DateTime.now();
+                                                final fromStr = "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+                                                final toStr = "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+
+                                                final bool isRouteFilterActive =
+                                                    storeManagerPro.selectedForStock.isNotEmpty;
+                                                final bool isExecutiveFilterActive =
+                                                    storeManagerPro.selectedSalesExecutiveIds.isNotEmpty;
+
+                                                if (!isRouteFilterActive &&
+                                                    !isExecutiveFilterActive &&
+                                                    storeManagerPro.salesExecutiveIds.isEmpty) {
+                                                  await storeManagerPro.fetchSalesExecutives();
+                                                }
+
+                                                String downloadUrl =
+                                                    "$backendUrl/api/delivery-order-report/excel-direct?regionId=$regionId&fromDate=$fromStr&toDate=$toStr";
+                                                if (isRouteFilterActive) {
+                                                  downloadUrl += "&selectedRoute=${Uri.encodeComponent(storeManagerPro.selectedForStock)}";
+                                                }
+                                                if (isExecutiveFilterActive) {
+                                                  downloadUrl += "&executiveIds=${storeManagerPro.selectedSalesExecutiveIds.join(',')}";
+                                                } else if (!isRouteFilterActive) {
+                                                  if (storeManagerPro.salesExecutiveIds.isNotEmpty) {
+                                                    downloadUrl += "&executiveIds=${storeManagerPro.salesExecutiveIds.join(',')}&showAllRoutes=true";
+                                                  }
+                                                }
+
+                                                html.window.open(downloadUrl, '_blank');
+                                              },
+                                              child: Container(
+                                                height: 40,
+                                                width: 40,
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  color: whiteFFFF,
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: const Color(0xFF000000)
+                                                          .withOpacity(0.2),
+                                                      offset: const Offset(0, 4),
+                                                      blurRadius: 4,
+                                                      spreadRadius: -1,
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: Image.asset(
+                                                  "assets/icons/excel.png",
+                                                  scale: 5,
+                                                ),
+                                              ),
+                                            );
+                                          }),
+                                          sizedBoxWT10,
+                                          ElevatedButton(
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: blue3F9D,
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 10, vertical: 14),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                            ),
+                                            onPressed: () {
+                                              filterProvider.clearProductsFilters();
+                                              filterProvider.fetchSalesExecutives();
+
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      const ProductsReportScreen(),
+                                                ),
+                                              );
+                                            },
+                                            child: Text(
+                                              "Products",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ),
-                          ],
-                        ],
-                      );
-                    },
+                                if (filterProvider.isLoadingTable)
+                                  const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 40),
+                                    child: Center(child: CircularProgressIndicator()),
+                                  )
+                                else ...[
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                                    child: _buildDataTable(
+                                      filterProvider.routeDataList,
+                                      filterProvider.totalRowData,
+                                      context,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 35),
+              ),
+              if (filterProvider.routeDataList.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                _buildPaginationRow(currentPg, totalPages),
               ],
-            ),
+            ],
           ),
         ),
       );
+    });
+  }
+
+  Widget _buildPaginationRow(int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        Provider.of<StoreManagerWebProvider>(context, listen: false)
+            .fetchDeliveryOrderAtPage(page, limit: rowsPerPage);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [10, 20, 50, 100].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (!mounted) return;
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        Provider.of<StoreManagerWebProvider>(context, listen: false)
+            .fetchDeliveryOrderAtPage(1, limit: newValue);
+      }
     });
   }
 }
@@ -843,6 +858,10 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
               final parentValue =
                   Provider.of<StoreManagerWebProvider>(context, listen: false);
               parentValue.routeController = fieldTextEditingController;
+              if (parentValue.selectedForStock.isEmpty &&
+                  fieldTextEditingController.text.isNotEmpty) {
+                fieldTextEditingController.clear();
+              }
 
               return TextField(
                 textAlign: TextAlign.left,
@@ -855,6 +874,8 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
                     provider.lastRouteDocument = null;
                     provider.hasMoreRoutes = true;
                     fieldFocusNode.unfocus();
+                  } else {
+                    provider.selectType(v);
                   }
                 },
                 onTap: () {
@@ -1035,6 +1056,10 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
               final parentValue =
                   Provider.of<StoreManagerWebProvider>(context, listen: false);
               parentValue.routeController = fieldTextEditingController;
+              if (parentValue.selectedForStock.isEmpty &&
+                  fieldTextEditingController.text.isNotEmpty) {
+                fieldTextEditingController.clear();
+              }
 
               return TextField(
                 textAlign: TextAlign.left,
@@ -1046,13 +1071,9 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                     fieldTextEditingController.clear();
                     provider.lastRouteDocument = null;
                     provider.hasMoreRoutes = true;
-                    provider.productDataList.clear();
-                    provider.productTotalRow = null;
-
-                    provider.getProductsReport(
-                        provider.fromDateProducts ?? DateTime.now(),
-                        provider.toDateProducts ?? DateTime.now());
                     fieldFocusNode.unfocus();
+                  } else {
+                    provider.selectType(v);
                   }
                 },
                 onTap: () {
@@ -1087,13 +1108,7 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                             fieldTextEditingController.clear();
                             provider.lastRouteDocument = null;
                             provider.hasMoreRoutes = true;
-                            provider.productDataList.clear();
-                            provider.productTotalRow = null;
                             fieldFocusNode.unfocus();
-
-                            provider.getProductsReport(
-                                provider.fromDateProducts ?? DateTime.now(),
-                                provider.toDateProducts ?? DateTime.now());
                           },
                           child: const Icon(Icons.clear,
                               size: 19, color: grey5454),
@@ -1113,7 +1128,6 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 startDate = provider.fromDateProducts!;
                 endDate = provider.toDateProducts!;
               } else {
-                // 🔥 Default to TODAY if no date selected
                 final today = DateTime.now();
                 startDate = DateTime(today.year, today.month, today.day);
                 endDate = startDate;
@@ -1121,13 +1135,8 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 provider.toDateProducts = endDate;
               }
 
-              // 🔥 Reset pagination when filter changes
               provider.lastRouteDocument = null;
               provider.hasMoreRoutes = true;
-              provider.productDataList.clear();
-              provider.productTotalRow = null;
-
-              provider.getProductsReport(startDate, endDate);
 
               FocusScope.of(context).unfocus();
             },
@@ -1660,8 +1669,6 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                         dateProvider.fromDateProducts = start;
                         dateProvider.toDateProducts = end;
                         dateProvider.notifyListeners();
-
-                        dateProvider.getProductsReport(start!, end!);
                       } else {
                         if (pickedRange != null &&
                             pickedRange!.startDate != null) {
@@ -1674,9 +1681,6 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                           dateProvider.fromDateProducts = selectedStart;
                           dateProvider.toDateProducts = selectedEnd;
                           dateProvider.notifyListeners();
-
-                          dateProvider.getProductsReport(
-                              selectedStart, selectedEnd);
                         }
                       }
                     },
@@ -1739,13 +1743,7 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                       dateProvider.toDateProducts = DateTime.now();
                       dateProvider.lastRouteDocument = null;
                       dateProvider.hasMoreRoutes = true;
-
-                      dateProvider.productDataList.clear();
-                      dateProvider.productTotalRow = null;
-
-                      dateProvider.getProductsReport(
-                          dateProvider.fromDateProducts ?? DateTime.now(),
-                          dateProvider.toDateProducts ?? DateTime.now());
+                      dateProvider.notifyListeners();
                     },
                     child:
                         const Icon(Icons.clear, size: 20, color: Colors.grey),
@@ -1759,8 +1757,16 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
   );
 }
 
-class ProductsReportScreen extends StatelessWidget {
+class ProductsReportScreen extends StatefulWidget {
   const ProductsReportScreen({super.key});
+
+  @override
+  State<ProductsReportScreen> createState() => _ProductsReportScreenState();
+}
+
+class _ProductsReportScreenState extends State<ProductsReportScreen> {
+  int currentPage = 1;
+  int rowsPerPage = 10;
 
   Widget _buildDataTable(
     List<Map<String, dynamic>> productDataList,
@@ -1778,14 +1784,7 @@ class ProductsReportScreen extends StatelessWidget {
 
     List<Map<String, dynamic>> filteredProductData = productDataList;
 
-    if (provider.selectedRouteForCurrentReport != null &&
-        provider.selectedRouteForCurrentReport!.isNotEmpty &&
-        provider.selectedRouteForCurrentReport != 'No assigned routes') {
-      filteredProductData = productDataList.where((product) {
-        String routeName = product['routeName']?.toString() ?? '';
-        return routeName == provider.selectedRouteForCurrentReport;
-      }).toList();
-    }
+
 
     bool isExecutiveFilterActive =
         provider.selectedSalesExecutiveIds.isNotEmpty;
@@ -1970,7 +1969,9 @@ class ProductsReportScreen extends StatelessWidget {
                   ),
                   cells: [
                     DataCell(Text(
-                      rows[index][0] == 'Total' ? '' : '${index + 1}',
+                      rows[index][0] == 'Total'
+                          ? ''
+                          : '${(provider.currentProductsReportPage - 1) * rowsPerPage + index + 1}',
                       style: TextStyle(
                         color: const Color(0xFF545454),
                         fontSize: 14,
@@ -2003,6 +2004,14 @@ class ProductsReportScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<StoreManagerWebProvider>(
         builder: (context11, value11, child) {
+      final totalPages = value11.totalProductsReportRoutesCount > 0
+          ? ((value11.totalProductsReportRoutesCount / rowsPerPage).ceil() < 1
+              ? 1
+              : (value11.totalProductsReportRoutesCount / rowsPerPage).ceil())
+          : 1;
+      final currentPg =
+          value11.currentProductsReportPage.clamp(1, totalPages);
+
       return Scaffold(
         appBar: Appbar_Widget(
           title: 'Products',
@@ -2015,199 +2024,273 @@ class ProductsReportScreen extends StatelessWidget {
         backgroundColor: const Color(0xFFF4F4F4),
         body: Padding(
           padding: const EdgeInsets.all(16.0),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(12),
-                      topRight: Radius.circular(12),
-                    ),
-                  ),
-                  child: Consumer<StoreManagerWebProvider>(
-                    builder: (context, provider, child) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 10),
-                            child: Column(
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Container(
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(12),
+                            topRight: Radius.circular(12),
+                          ),
+                        ),
+                        child: Consumer<StoreManagerWebProvider>(
+                          builder: (context, provider, child) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Row(
-                                  children: [
-                                    SizedBox(
-                                      width: 200,
-                                      child: _buildDateRangeFieldProductsReport(
-                                          'Select Date Range', context),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    const SizedBox(
-                                      width: 300,
-                                      child: RouteSelectionWidget(width: 800),
-                                    ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 10),
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        children: [
+                                          SizedBox(
+                                            width: 200,
+                                            child: _buildDateRangeFieldProductsReport(
+                                                'Select Date Range', context),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          const SizedBox(
+                                            width: 300,
+                                            child: RouteSelectionWidget(width: 800),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          _buildProductMultiSelectDropdown(context),
+                                          const SizedBox(width: 10),
+                                          _buildSalesExecutiveDropdown(
+                                              context, 'products'),
+                                          const Spacer(),
+                                          InkWell(
+                                            onTap: () {
+                                              provider.lastRouteDocument = null;
+                                              provider.hasMoreRoutes = true;
+                                              provider.productDataList.clear();
+                                              provider.productTotalRow = null;
 
-                                    const SizedBox(width: 10),
-                                    _buildProductMultiSelectDropdown(context),
-
-                                    const SizedBox(width: 10),
-                                    _buildSalesExecutiveDropdown(
-                                        context, 'products'),
-
-                                    Spacer(),
-                                    Consumer<StoreManagerWebProvider>(
-                                        builder: (context, storeManagerPro, _) {
-                                      return InkWell(
-                                        onTap: () async {
-                                          await storeManagerPro
-                                              .getProductsReportForExport(
-                                                  storeManagerPro
-                                                          .fromDateProducts ??
-                                                      DateTime.now(),
-                                                  storeManagerPro
-                                                          .toDateProducts ??
-                                                      DateTime.now());
-                                          await storeManagerPro
-                                              .generateProductsReportExcel();
-                                        },
-                                        child: Container(
-                                          height: 40,
-                                          width: 40,
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                            color: whiteFFFF,
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: const Color(0xFF000000)
-                                                    .withOpacity(0.2),
-                                                offset: const Offset(0, 4),
-                                                blurRadius: 4,
-                                                spreadRadius: -1,
+                                              provider.getProductsReport(
+                                                provider.fromDateProducts ?? DateTime.now(),
+                                                provider.toDateProducts ?? DateTime.now(),
+                                                limit: rowsPerPage,
+                                              );
+                                            },
+                                            child: Container(
+                                              height: 40,
+                                              padding: const EdgeInsets.symmetric(horizontal: 24),
+                                              decoration: BoxDecoration(
+                                                color: blue3F9D,
+                                                borderRadius: BorderRadius.circular(35),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.black.withOpacity(0.05),
+                                                    blurRadius: 4,
+                                                    offset: const Offset(0, 2),
+                                                  ),
+                                                ],
                                               ),
-                                            ],
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(Icons.search, color: whiteFFFF, size: 20),
+                                                  sizedBoxWT8,
+                                                  Text(
+                                                    "Search",
+                                                    style: TextStyle(
+                                                      color: whiteFFFF,
+                                                      fontWeight: wt600,
+                                                      fontSize: 14,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
                                           ),
-                                          child: Image.asset(
-                                            "assets/icons/excel.png",
-                                            scale: 5,
+                                          const SizedBox(width: 10),
+                                          InkWell(
+                                            onTap: () {
+                                              provider.clearProductsFilters();
+                                            },
+                                            child: Container(
+                                              width: 40,
+                                              height: 40,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: blue3F9D,
+                                              ),
+                                              child: Icon(
+                                                Icons.replay,
+                                                size: 25,
+                                                color: whiteFFFF,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      );
-                                    }),
-                                    // sizedBoxWT10,
-                                    // Consumer<StoreManagerWebProvider>(
-                                    //     builder: (context,storeManagerPro,_) {
-                                    //       return InkWell(
-                                    //         onTap: () async {
-                                    //           await storeManagerPro.getProductsReportForExport( storeManagerPro.fromDateProducts??DateTime.now(),storeManagerPro.toDateProducts??DateTime.now(),);
-                                    //           await storeManagerPro.generateProductsReportPdf();
-                                    //         },
-                                    //         child: Container(
-                                    //           height: 40,
-                                    //           width: 40,
-                                    //           decoration: BoxDecoration(
-                                    //             borderRadius: BorderRadius.circular(8),
-                                    //             color: whiteFFFF,
-                                    //             boxShadow: [
-                                    //               BoxShadow(
-                                    //                 color: const Color(0xFF000000).withOpacity(0.2),
-                                    //                 offset: const Offset(0, 4),
-                                    //                 blurRadius: 4,
-                                    //                 spreadRadius: -1,
-                                    //               ),
-                                    //             ],
-                                    //           ),
-                                    //           child: Image.asset(
-                                    //             "assets/icons/pdf.png",
-                                    //             scale: 5,
-                                    //           ),
-                                    //         ),
-                                    //       );
-                                    //     }
-                                    // ),
-                                  ],
+                                          const SizedBox(width: 10),
+                                          Consumer<StoreManagerWebProvider>(
+                                              builder: (context, storeManagerPro, _) {
+                                            return InkWell(
+                                              onTap: () async {
+                                                final bool isRouteFilterActive =
+                                                    storeManagerPro.selectedForStock.isNotEmpty ||
+                                                        (storeManagerPro.selectedRouteForCurrentReport != null &&
+                                                            storeManagerPro.selectedRouteForCurrentReport!.isNotEmpty &&
+                                                            storeManagerPro.selectedRouteForCurrentReport != 'No assigned routes');
+                                                final bool isExecutiveFilterActive =
+                                                    storeManagerPro.selectedSalesExecutiveIds.isNotEmpty;
+
+                                                if (!isRouteFilterActive &&
+                                                    !isExecutiveFilterActive &&
+                                                    storeManagerPro.salesExecutiveIds.isEmpty) {
+                                                  await storeManagerPro.fetchSalesExecutives();
+                                                }
+
+                                                await storeManagerPro
+                                                    .getProductsReportForExport(
+                                                        storeManagerPro
+                                                                .fromDateProducts ??
+                                                            DateTime.now(),
+                                                        storeManagerPro
+                                                                .toDateProducts ??
+                                                            DateTime.now());
+                                                await storeManagerPro
+                                                    .generateProductsReportExcel();
+                                              },
+                                              child: Container(
+                                                height: 40,
+                                                width: 40,
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  color: whiteFFFF,
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: const Color(0xFF000000)
+                                                          .withOpacity(0.2),
+                                                      offset: const Offset(0, 4),
+                                                      blurRadius: 4,
+                                                      spreadRadius: -1,
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: Image.asset(
+                                                  "assets/icons/excel.png",
+                                                  scale: 5,
+                                                ),
+                                              ),
+                                            );
+                                          }),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: _buildDataTable(
-                              provider.productDataList ?? [],
-                              provider.productTotalRow,
-                              context,
-                            ),
-                          ),
-                          if (provider.hasMoreRoutes &&
-                              !provider.isLoadingTable)
-                            Container(
-                              padding: const EdgeInsets.all(16),
-                              child: Center(
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: blue3F9D,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 32, vertical: 12),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
+                                if (provider.isLoadingTable)
+                                  const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 40),
+                                    child: Center(child: CircularProgressIndicator()),
+                                  )
+                                else ...[
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                                    child: _buildDataTable(
+                                      provider.productDataList ?? [],
+                                      provider.productTotalRow,
+                                      context,
                                     ),
                                   ),
-                                  onPressed: provider.isLoadingMore
-                                      ? null
-                                      : () {
-                                          provider.loadMoreProductsRoutes();
-                                        },
-                                  child: provider.isLoadingMore
-                                      ? const Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            SizedBox(
-                                              width: 16,
-                                              height: 16,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                valueColor:
-                                                    AlwaysStoppedAnimation<
-                                                        Color>(Colors.white),
-                                              ),
-                                            ),
-                                            SizedBox(width: 8),
-                                            Text(
-                                              "Loading...",
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ],
-                                        )
-                                      : const Text(
-                                          "Load More Routes",
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                ),
-                              ),
-                            ),
-                          if (provider.isLoadingTable)
-                            const Center(child: CircularProgressIndicator()),
-                        ],
-                      );
-                    },
+                                  const SizedBox(height: 16),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 35),
+              ),
+              if (value11.productDataList.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                _buildPaginationRow(currentPg, totalPages),
               ],
-            ),
+            ],
           ),
         ),
       );
+    });
+  }
+
+  Widget _buildPaginationRow(int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        Provider.of<StoreManagerWebProvider>(context, listen: false)
+            .fetchProductsReportAtPage(page, limit: rowsPerPage);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [10, 20, 50, 100].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (!mounted) return;
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        Provider.of<StoreManagerWebProvider>(context, listen: false)
+            .fetchProductsReportAtPage(1, limit: newValue);
+      }
     });
   }
 }
@@ -2493,7 +2576,7 @@ void _showSalesExecutiveFilterDialog(
             ),
             content: SizedBox(
               width: 300,
-              child: names.isEmpty
+              child: (names.isEmpty || ids.isEmpty)
                   ? const Center(
                       child: Text(
                         'No executives available.',
@@ -2503,7 +2586,7 @@ void _showSalesExecutiveFilterDialog(
                     )
                   : ListView.builder(
                       shrinkWrap: true,
-                      itemCount: names.length,
+                      itemCount: names.length < ids.length ? names.length : ids.length,
                       itemBuilder: (_, index) {
                         final id = ids[index];
                         final name = names[index];
@@ -2562,12 +2645,8 @@ void _showSalesExecutiveFilterDialog(
                   ),
                 ),
                 onPressed: () {
-                  if (from == 'totalSales') {
-                    provider.selectedSalesExecutiveIds = tempSelected;
-                    provider.notifyListeners();
-                  } else {
-                    provider.updateSelectedSalesExecutives(tempSelected, from);
-                  }
+                  provider.selectedSalesExecutiveIds = tempSelected;
+                  provider.notifyListeners();
                   Navigator.pop(ctx);
                 },
                 child:

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
@@ -68,6 +69,7 @@ class ActivityModel {
   List<SelectedProduct> productModel;
   bool urgentOrder;
   String phoneOrderDeliveryDate;
+  String phoneOrderId;
   String calledStatus;
   String calledBy;
   String calledDate;
@@ -98,10 +100,15 @@ class ActivityModel {
   String attentingBy;
   String cancelledOrderStatus;
   String bankTransferStatus = "";
+  String paymentLinkStatus = "";
+  String referenceCode = "";
+  int bankTransferAmount = 0;
+  int paymentLinkAmount = 0;
+  String phoneOrderDeliveryTime = "-";
   String assignedRoute;
   String returnStatus;
   final Map<String, dynamic>?
-      productReturnData; // {fiveGallonBottle: {quantity: X}, products: {productId: {quantity: Y}}}
+  productReturnData; // {fiveGallonBottle: {quantity: X}, products: {productId: {quantity: Y}}}
   String otherCallStatus;
   Uint8List? transactionImage;
   DateTime? returnDate;
@@ -109,7 +116,7 @@ class ActivityModel {
   String remarks;
   String selectedChannel; // Call, WhatsApp, Mail, App, Other
   final Map<String, dynamic>?
-      orderedProductsList; // ORDERED_PRODUCTS from database
+  orderedProductsList; // ORDERED_PRODUCTS from database
   String buildingNumber;
   String buildingLocation;
   String email;
@@ -136,6 +143,7 @@ class ActivityModel {
   String acknowledgedAt;
 
   String get com => completedBy;
+  String get acknowledgedStaffName => acknowledgedBy;
   String acknowledgmentStatus;
   String? rejectionRemark;
   String customerCareCompletionRemark;
@@ -143,6 +151,7 @@ class ActivityModel {
   String cancelledById;
   String rescheduledByName;
   String rescheduledById;
+  String rescheduledReason = "-";
   String orderNumber;
   String shiftedLocation;
   List<dynamic>? shiftingDelivery;
@@ -150,159 +159,189 @@ class ActivityModel {
   String statusActionDateTime = "-";
   String stringEffective = "-";
   String customerCode = "";
+  String section = "-";
 
-  
-
+  String ticketId = "";
+  // String phoneOrderId = "";
+  String serviceRequestId = "";
   ActivityModel(
-    this.sl,
-    this.id,
-    this.callType,
-    this.complaintBrief,
-    this.createdAt,
-    this.customerId,
-    this.customerMessage,
-    this.customerName,
-    this.customerWhatsapp,
-    this.customerPhoneNumber,
-    this.customerRegion,
-    this.customerRoute,
-    this.date,
-    this.forwardedById,
-    this.agentName,
-    this.issue,
-    this.role,
-    this.time,
-    this.customerBuildingName,
-    this.customerCategory,
-    this.customerDeliveryDay,
-    this.customerFloorNo,
-    this.customerRoomNo,
-    this.vacationFromDate,
-    this.vacationToDate,
-    this.vacationToDate_dateTime,
-    this.assignedTo,
-    this.assignedStaffName,
-    this.deliveryDays,
-    this.deliveryDay,
-    this.dsrShift,
-    this.landMark,
-    this.shiftedDate,
-    this.shiftedBuildingName,
-    this.shiftedBuildingNumber,
-    this.shiftedFloor,
-    this.shiftedLandmark,
-    this.shiftedRoomNo,
-    this.shiftedStreet,
-    this.shiftedRegion,
-    this.shiftedRoute,
-    this.dsrBottles,
-    this.location,
-    this.streetName,
-    this.mainRoad,
-    this.fiveGallon,
-    this.minidispenser,
-    this.bottleRack,
-    this.hotcoolDispenser,
-    this.deliveryDate,
-    this.customerStatus,
-    this.customerNextDeliveryDate,
-    this.photo,
-    this.paymentType,
-    this.requiredBottles,
-    this.newRegion,
-    this.newRoute,
-    this.newCustomerCategory,
-    this.newBuildingName,
-    this.newCustomerName,
-    this.productModel,
-    this.urgentOrder,
-    this.phoneOrderDeliveryDate,
-    this.calledStatus,
-    this.calledBy,
-    this.calledDate,
-    this.calledTime,
-    this.subIssue,
-    this.subDetailIssue,
-    this.mainIssue,
-    this.createdDateTime,
-    this.phoneOrderDeliveryStatus,
-    this.phoneOrderTransactionStatus,
-    this.customerMainPhoneNumber,
-    this.shiftingLocation,
-    this.cancellationReason,
-    this.shiftedLocLat,
-    this.shiftedLocLong,
-    this.shiftedStatus,
-    this.addedByRegion,
-    this.addedByRoute,
-    this.addedByCustomerType,
-    this.addedByCustomerName,
-    this.addedByBuildingName,
-    this.addedByBuildingNumber,
-    this.vacationStatus,
-    this.complaintStatus,
-    this.phoneOrderRescheduledDate,
-    this.rescheduledDate,
-    this.customerDsrBottles,
-    this.attentingBy,
-    this.cancelledOrderStatus,
-    this.assignedRoute,
-    this.returnStatus,
-    this.productReturnData,
-    this.otherCallStatus,
-    this.transactionImage,
-    this.returnDate,
-    this.effectiveDate,
-    this.remarks,
-    this.selectedChannel,
-    this.orderedProductsList,
-    this.buildingNumber,
-    this.buildingLocation,
-    this.email,
-    this.customerPrice,
-    this.dndStatus,
-    this.currentSupplier,
-    this.addedCustomerDsr,
-    this.addedCustomerID,
-    this.addedCustomerMobileNumber,
-    this.addedCustomerFloorNumber,
-    this.addedCustomerRoomNumber,
-    this.addedCustomerDeliveryDay,
-    this.weeklyConsumption,
-    this.addedCustomerBuildingLocation,
-    this.addedAdminType,
-    this.creditLimit,
-    this.paymentTerm,
-    this.paymentMode,
-    this.creditCustomer,
-    this.completedBy,
-    this.completedById,
-    this.acknowledgmentStatus,
-    this.rejectionRemark,
-    this.deliveryTime,
-    this.customerCareCompletionRemark,
-    this.cancelledByName,
-    [this.acknowledgedBy = "-", this.acknowledgedAt = "-",
-      this.cancelledById = "-", this.rescheduledByName = "-",
-      this.rescheduledById = "-", this.orderNumber = "-",
-      this.shiftedLocation = "-", this.shiftingDelivery = const [],
-      this.statusActionDateTime = "-"]
-  );
+      this.sl,
+      this.id,
+      this.callType,
+      this.complaintBrief,
+      this.createdAt,
+      this.customerId,
+      this.customerMessage,
+      this.customerName,
+      this.customerWhatsapp,
+      this.customerPhoneNumber,
+      this.customerRegion,
+      this.customerRoute,
+      this.date,
+      this.forwardedById,
+      this.agentName,
+      this.issue,
+      this.role,
+      this.time,
+      this.customerBuildingName,
+      this.customerCategory,
+      this.customerDeliveryDay,
+      this.customerFloorNo,
+      this.customerRoomNo,
+      this.vacationFromDate,
+      this.vacationToDate,
+      this.vacationToDate_dateTime,
+      this.assignedTo,
+      this.assignedStaffName,
+      this.deliveryDays,
+      this.deliveryDay,
+      this.dsrShift,
+      this.landMark,
+      this.shiftedDate,
+      this.shiftedBuildingName,
+      this.shiftedBuildingNumber,
+      this.shiftedFloor,
+      this.shiftedLandmark,
+      this.shiftedRoomNo,
+      this.shiftedStreet,
+      this.shiftedRegion,
+      this.shiftedRoute,
+      this.dsrBottles,
+      this.location,
+      this.streetName,
+      this.mainRoad,
+      this.fiveGallon,
+      this.minidispenser,
+      this.bottleRack,
+      this.hotcoolDispenser,
+      this.deliveryDate,
+      this.customerStatus,
+      this.customerNextDeliveryDate,
+      this.photo,
+      this.paymentType,
+      this.requiredBottles,
+      this.newRegion,
+      this.newRoute,
+      this.newCustomerCategory,
+      this.newBuildingName,
+      this.newCustomerName,
+      this.productModel,
+      this.urgentOrder,
+      this.phoneOrderDeliveryDate,
+      this.phoneOrderId,
+      this.calledStatus,
+      this.calledBy,
+      this.calledDate,
+      this.calledTime,
+      this.subIssue,
+      this.subDetailIssue,
+      this.mainIssue,
+      this.createdDateTime,
+      this.phoneOrderDeliveryStatus,
+      this.phoneOrderTransactionStatus,
+      this.customerMainPhoneNumber,
+      this.shiftingLocation,
+      this.cancellationReason,
+      this.shiftedLocLat,
+      this.shiftedLocLong,
+      this.shiftedStatus,
+      this.addedByRegion,
+      this.addedByRoute,
+      this.addedByCustomerType,
+      this.addedByCustomerName,
+      this.addedByBuildingName,
+      this.addedByBuildingNumber,
+      this.vacationStatus,
+      this.complaintStatus,
+      this.phoneOrderRescheduledDate,
+      this.rescheduledDate,
+      this.customerDsrBottles,
+      this.attentingBy,
+      this.cancelledOrderStatus,
+      this.assignedRoute,
+      this.returnStatus,
+      this.productReturnData,
+      this.otherCallStatus,
+      this.transactionImage,
+      this.returnDate,
+      this.effectiveDate,
+      this.remarks,
+      this.selectedChannel,
+      this.orderedProductsList,
+      this.buildingNumber,
+      this.buildingLocation,
+      this.email,
+      this.customerPrice,
+      this.dndStatus,
+      this.currentSupplier,
+      this.addedCustomerDsr,
+      this.addedCustomerID,
+      this.addedCustomerMobileNumber,
+      this.addedCustomerFloorNumber,
+      this.addedCustomerRoomNumber,
+      this.addedCustomerDeliveryDay,
+      this.weeklyConsumption,
+      this.addedCustomerBuildingLocation,
+      this.addedAdminType,
+      this.creditLimit,
+      this.paymentTerm,
+      this.paymentMode,
+      this.creditCustomer,
+      this.completedBy,
+      this.completedById,
+      this.acknowledgmentStatus,
+      this.rejectionRemark,
+      this.deliveryTime,
+      this.customerCareCompletionRemark,
+      this.cancelledByName,
+      [this.acknowledgedBy = "-", this.acknowledgedAt = "-",
+        this.cancelledById = "-", this.rescheduledByName = "-",
+        this.rescheduledById = "-", this.orderNumber = "-",
+        this.shiftedLocation = "-", this.shiftingDelivery = const [],
+        this.statusActionDateTime = "-"]
+      );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map,
       {int sl = 1, String? docId}) {
-    String orderNumber = map["ORDER_NUMBER"]?.toString() ?? "-";
+    String? rawOrderNum;
+    for (var key in [
+      "ORDER_NUMBER",
+      "ORDER_ID",
+      "orderId",
+      "orderNumber",
+      "PHONE_ORDER_ID",
+      "ORDER_NO",
+      "order_id",
+      "order_number"
+    ]) {
+      if (map[key] != null &&
+          map[key].toString().trim().isNotEmpty &&
+          map[key].toString().trim() != "-" &&
+          map[key].toString().trim().toLowerCase() != "null") {
+        rawOrderNum = map[key].toString().trim();
+        break;
+      }
+    }
+    String orderNumber = rawOrderNum ?? "-";
     String shiftedLocation = map["SHIFTED_LOCATION"]?.toString() ?? "-";
     List<dynamic> shiftingDelivery = map["SHIFTING_DELIVERY"] is List
         ? map["SHIFTING_DELIVERY"]
         : (map["SHIFTING_DELIVERY"] != null ? [map["SHIFTING_DELIVERY"]] : []);
     // Debug logging for all fields
 
-    //doc id
-    // String idValue = map["ID"]?.toString() ?? docId ?? "-";
-
-    String idValue =
-        map["DOC_ID"]?.toString() ?? map["ID"]?.toString() ?? docId ?? "-";
+    String? rawId;
+    for (var key in ["DOC_ID", "ID", "PHONE_ORDER_ID", "CUSTOMER_CARE_ID", "CUSTOMER_LOGS_ID"]) {
+      if (map[key] != null &&
+          map[key].toString().trim().isNotEmpty &&
+          map[key].toString().trim() != "-") {
+        rawId = map[key].toString().trim();
+        break;
+      }
+    }
+    String idValue = rawId ??
+        (docId != null && docId.trim().isNotEmpty && docId.trim() != "-"
+            ? docId.trim()
+            : "-");
 
 
     // Handle CREATED_AT (with ADDED_DATE / DATE fallback)
@@ -401,9 +440,9 @@ class ActivityModel {
     }
 
     DateTime effectiveDate = parseDateTime(map["EFFECTIVE_DATE"]);
-   String newDate = DateFormat('dd MMMM yyyy  hh:mm a').format(effectiveDate);
-   print(newDate);
-   print("newDate");
+    String newDate = DateFormat('dd MMMM yyyy  hh:mm a').format(effectiveDate);
+    print(newDate);
+    print("newDate");
     // if (effectiveDate.year == 1970) {
     //   effectiveDate = createdAtDateTime;
     // }
@@ -476,7 +515,7 @@ class ActivityModel {
       } else if (map["VACATION_NEXT_DELIVERY_DATE"] is String) {
         try {
           DateTime parsedDate =
-              DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
+          DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
           formattedNextDeliveryDate =
               DateFormat('dd-MM-yyyy').format(parsedDate);
         } catch (e) {
@@ -486,35 +525,64 @@ class ActivityModel {
     }
     // Handle SCHEDULED DATE
     String phoneScheduledDate = "";
-    if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null &&
-        map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
+    if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
       if (map["PHONE_ORDER_RESCHEDULED_DATE"] is Timestamp) {
         phoneScheduledDate = DateFormat('dd-MM-yyyy').format(
             (map["PHONE_ORDER_RESCHEDULED_DATE"] as Timestamp).toDate());
       } else if (map["PHONE_ORDER_RESCHEDULED_DATE"] is String) {
-        try {
-          DateTime parsedDate =
-              DateTime.parse(map["PHONE_ORDER_RESCHEDULED_DATE"]);
-          phoneScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-        } catch (e) {
-          phoneScheduledDate = map["PHONE_ORDER_RESCHEDULED_DATE"];
+        String str = (map["PHONE_ORDER_RESCHEDULED_DATE"] as String).trim();
+        if (str.isNotEmpty && str != "-" && str != "null") {
+          DateTime? parsed = DateTime.tryParse(str);
+          if (parsed != null) {
+            phoneScheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
+          } else {
+            try {
+              DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
+              phoneScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
+            } catch (_) {
+              try {
+                DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
+                phoneScheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+              } catch (_) {
+                phoneScheduledDate = str;
+              }
+            }
+          }
         }
       }
     }
 
     String reScheduledDate = "";
-    if (map["RESCHEDULED_DATE"] != null &&
-        map["RESCHEDULED_DATE"] != null) {
-      if (map["RESCHEDULED_DATE"] is Timestamp) {
-        reScheduledDate = DateFormat('dd-MM-yyyy').format(
-            (map["RESCHEDULED_DATE"] as Timestamp).toDate());
-      } else if (map["RESCHEDULED_DATE"] is String) {
-        try {
-          DateTime parsedDate =
-          DateTime.parse(map["RESCHEDULED_DATE"]);
-          reScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-        } catch (e) {
-          reScheduledDate = map["RESCHEDULED_DATE"];
+    dynamic rawRescheduledVal = map["PHONE_ORDER_RESCHEDULED_DATE"] ??
+        map["RESCHEDULED_BY_DATE"] ??
+        map["RESCHEDULED_DATE"] ??
+        map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] ??
+        map["RescheduledByDate"] ??
+        map["PHONE_ORDER_SCHEDULED_DATE"];
+    if (rawRescheduledVal != null) {
+      if (rawRescheduledVal is Timestamp) {
+        reScheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal.toDate());
+      } else if (rawRescheduledVal is DateTime) {
+        reScheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal);
+      } else if (rawRescheduledVal is String) {
+        String str = rawRescheduledVal.trim();
+        if (str.isNotEmpty && str != "-" && str != "null" && str != "N/A") {
+          DateTime? parsed = DateTime.tryParse(str);
+          if (parsed != null) {
+            reScheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
+          } else {
+            try {
+              DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
+              reScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
+            } catch (_) {
+              try {
+                DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
+                reScheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+              } catch (_) {
+                reScheduledDate = str;
+              }
+            }
+          }
         }
       }
     }
@@ -537,7 +605,7 @@ class ActivityModel {
     List<SelectedProduct> selectedProductsForCC = [];
     if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
       Map<String, dynamic> productsMap =
-          Map<String, dynamic>.from(map["PRODUCTS"]);
+      Map<String, dynamic>.from(map["PRODUCTS"]);
       productsMap.forEach((productId, productData) {
         if (productData is Map) {
           selectedProductsForCC.add(
@@ -561,7 +629,7 @@ class ActivityModel {
     // Handle COUPONS - Add coupons to productModel so they appear in phone order cards
     if (map["COUPONS"] != null && map["COUPONS"] is Map) {
       Map<String, dynamic> couponsMap =
-          Map<String, dynamic>.from(map["COUPONS"]);
+      Map<String, dynamic>.from(map["COUPONS"]);
       couponsMap.forEach((couponId, couponData) {
         if (couponData is Map) {
           // Convert coupon data to SelectedProduct format
@@ -572,8 +640,8 @@ class ActivityModel {
             'QUANTITY': couponData['QUANTITY'] ?? 0,
             'COUPON_ID': couponData['COUPON_ID'] ?? couponId,
             'OFFER_PRICE':
-                (couponData['OFFER_PRICE'] ?? couponData['PRICE'] ?? 0)
-                    .toString(),
+            (couponData['OFFER_PRICE'] ?? couponData['PRICE'] ?? 0)
+                .toString(),
           };
           selectedProductsForCC.add(
             SelectedProduct.fromMap(couponId, couponProductData),
@@ -588,8 +656,29 @@ class ActivityModel {
 
     // Handle DELIVERY_DATE
     String deliveryDate = "-";
-    if (map["DELIVERY_DATE"] != null) {
-      deliveryDate = map["DELIVERY_DATE"]?.toString() ?? "-";
+    dynamic rawDeliveryDateObj = map["DELIVERY_DATE"] ?? map["DELIVARY_DATE"] ?? map["DATE"];
+    if (rawDeliveryDateObj != null) {
+      if (rawDeliveryDateObj is Timestamp) {
+        deliveryDate = DateFormat('dd-MM-yyyy')
+            .format(rawDeliveryDateObj.toDate());
+      } else if (rawDeliveryDateObj is DateTime) {
+        deliveryDate = DateFormat('dd-MM-yyyy').format(rawDeliveryDateObj);
+      } else if (rawDeliveryDateObj is String) {
+        String rawStr = rawDeliveryDateObj.trim();
+        if (rawStr.isNotEmpty && rawStr != "-") {
+          DateTime? parsed = DateTime.tryParse(rawStr);
+          if (parsed != null) {
+            deliveryDate = DateFormat('dd-MM-yyyy').format(parsed);
+          } else {
+            try {
+              DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(rawStr);
+              deliveryDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
+            } catch (_) {
+              deliveryDate = rawStr;
+            }
+          }
+        }
+      }
     }
 
     // Handle URGENT_ORDER
@@ -597,52 +686,116 @@ class ActivityModel {
 
     // Handle image
     Uint8List? imageBytes;
-    if (map["image"] != null) {
+    dynamic rawImage = map["TRANSACTION_IMAGE"] ??
+        map["DOCUMENT_IMAGE"] ??
+        map["image"] ??
+        map["photo"] ??
+        map["TRANSACTION_IMAGE_BYTES"] ??
+        map["DOCUMENT_IMAGE_BYTES"];
+    if (rawImage != null) {
       try {
-        if (map["image"] is Blob) {
-          imageBytes = (map["image"] as Blob).bytes;
+        if (rawImage is Blob) {
+          imageBytes = rawImage.bytes;
+        } else if (rawImage is Uint8List) {
+          imageBytes = rawImage;
+        } else if (rawImage is List<int>) {
+          imageBytes = Uint8List.fromList(rawImage);
+        } else if (rawImage is List) {
+          imageBytes = Uint8List.fromList(List<int>.from(rawImage));
+        } else if (rawImage is Map && rawImage.containsKey('data')) {
+          final dataList = rawImage['data'];
+          if (dataList is List) {
+            imageBytes = Uint8List.fromList(List<int>.from(dataList));
+          }
+        } else if (rawImage is String && rawImage.trim().isNotEmpty) {
+          try {
+            String base64Str = rawImage.trim();
+            if (base64Str.contains(',')) {
+              base64Str = base64Str.split(',').last;
+            }
+            imageBytes = base64Decode(base64Str);
+          } catch (_) {}
+        }
+
+        if (imageBytes != null && imageBytes.isNotEmpty) {
+          // If bytes start with ASCII base64 string instead of JPEG (0xFF) / PNG (0x89) header, decode utf8 -> base64
+          if (imageBytes[0] != 0xFF && imageBytes[0] != 0x89) {
+            try {
+              String str = utf8.decode(imageBytes).trim();
+              if (str.contains(',')) {
+                str = str.split(',').last;
+              }
+              imageBytes = base64Decode(str);
+            } catch (_) {}
+          }
         }
       } catch (e) {
         print("Error handling image data: $e");
       }
     }
 
-    // Handle image
-    Uint8List? transactionBytes;
-    if (map["TRANSACTION_IMAGE"] != null) {
-      try {
-        if (map["TRANSACTION_IMAGE"] is Blob) {
-          transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
-        }
-      } catch (e) {
-        print("Error handling image data: $e");
-      }
-    }
+    Uint8List? transactionBytes = imageBytes;
+    Uint8List? transactionImage = imageBytes;
 
-    Uint8List? transactionImage;
-    if (map["TRANSACTION_IMAGE"] != null) {
-      try {
-        if (map["TRANSACTION_IMAGE"] is Blob) {
-          transactionImage = (map["TRANSACTION_IMAGE"] as Blob).bytes;
-        }
-      } catch (e) {
-        print("Error handling image data: $e");
-      }
-    }
-// Handle PHONE_ORDER_DELIVERY_DATE
+    // DELIVERY_DATE kept exactly as stored in DB, e.g. "06/10/26"
     String phoneOrderDeliveryDate = "-";
+    final rawDeliveryDate = map["DELIVERY_DATE"] ?? map["DELIVARY_DATE"] ?? map["DATE"];
+    if (rawDeliveryDate is Timestamp) {
+      phoneOrderDeliveryDate =
+          DateFormat('dd/MM/yy').format(rawDeliveryDate.toDate());
+    } else if (rawDeliveryDate is DateTime) {
+      phoneOrderDeliveryDate = DateFormat('dd/MM/yy').format(rawDeliveryDate);
+    } else if (rawDeliveryDate != null &&
+        rawDeliveryDate.toString().trim().isNotEmpty &&
+        rawDeliveryDate.toString().trim() != "null") {
+      phoneOrderDeliveryDate = rawDeliveryDate.toString().trim();
+    }
 
-    if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
-      if (map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {
-        phoneOrderDeliveryDate = DateFormat('dd-MM-yyyy')
-            .format((map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate());
-      } else if (map["PHONE_ORDER_DELIVERY_DATE"] is String) {
-        try {
-          DateTime parsedDate =
-              DateTime.parse(map["PHONE_ORDER_DELIVERY_DATE"]);
-          phoneOrderDeliveryDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-        } catch (e) {
-          phoneOrderDeliveryDate = map["PHONE_ORDER_DELIVERY_DATE"];
+    // DELIVERY_TIME parsing with support for alternate keys (PHONE_ORDER_DELIVERY_TIME, TIME_SLOT, etc.) and timestamps
+    String phoneOrderDeliveryTime = "-";
+    final rawPhoneDelTime = map["DELIVERY_TIME"] ??
+        map["PHONE_ORDER_DELIVERY_TIME"] ??
+        map["DELIVERY_TIME_SLOT"] ??
+        map["TIME_SLOT"] ??
+        map["DELIVERY_SLOT"] ??
+        map["PREFERED_DELIVERY_TIME"] ??
+        map["PREFERRED_DELIVERY_TIME"] ??
+        map["PREFERED_TIME"] ??
+        map["PREFERRED_TIME"] ??
+        map["SLOT"];
+    if (rawPhoneDelTime != null &&
+        rawPhoneDelTime.toString().trim().isNotEmpty &&
+        rawPhoneDelTime.toString().trim() != "-" &&
+        rawPhoneDelTime.toString().trim() != "null" &&
+        rawPhoneDelTime.toString().trim() != "N/A") {
+      if (rawPhoneDelTime is Timestamp) {
+        phoneOrderDeliveryTime = DateFormat('hh:mm a').format(rawPhoneDelTime.toDate());
+      } else if (rawPhoneDelTime is DateTime) {
+        phoneOrderDeliveryTime = DateFormat('hh:mm a').format(rawPhoneDelTime);
+      } else if (rawPhoneDelTime is String) {
+        String rawStr = rawPhoneDelTime.trim();
+        if (rawStr.isNotEmpty && rawStr != "-" && rawStr != "null" && rawStr != "N/A") {
+          DateTime? parsed = DateTime.tryParse(rawStr);
+          if (parsed != null) {
+            phoneOrderDeliveryTime = DateFormat('hh:mm a').format(parsed);
+          } else {
+            try {
+              DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(rawStr);
+              phoneOrderDeliveryTime = DateFormat('hh:mm a').format(parsedTime);
+            } catch (_) {
+              try {
+                DateTime parsedSimple = DateFormat('HH:mm:ss').parse(rawStr);
+                phoneOrderDeliveryTime = DateFormat('hh:mm a').format(parsedSimple);
+              } catch (_) {
+                try {
+                  DateTime parsedHM = DateFormat('HH:mm').parse(rawStr);
+                  phoneOrderDeliveryTime = DateFormat('hh:mm a').format(parsedHM);
+                } catch (_) {
+                  phoneOrderDeliveryTime = rawStr;
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -655,12 +808,12 @@ class ActivityModel {
       if (productReturnData!['fiveGallonBottle'] != null &&
           productReturnData!['fiveGallonBottle'] is Map) {
         productReturnData!['fiveGallonBottle'] =
-            Map<String, dynamic>.from(productReturnData!['fiveGallonBottle']);
+        Map<String, dynamic>.from(productReturnData!['fiveGallonBottle']);
       }
       if (productReturnData!['products'] != null &&
           productReturnData!['products'] is Map) {
         productReturnData!['products'] =
-            Map<String, dynamic>.from(productReturnData!['products']);
+        Map<String, dynamic>.from(productReturnData!['products']);
       }
     }
 
@@ -707,10 +860,10 @@ class ActivityModel {
         "-";
     double shiftLocLat = (map["SHIFTED_STREET_LAT"] is num)
         ? (map["SHIFTED_STREET_LAT"] as num).toDouble()
-        : 0.0;
+        : (double.tryParse(map["SHIFTED_STREET_LAT"]?.toString() ?? "0") ?? 0.0);
     double shiftLocLong = (map["SHIFTED_STREET_LONG"] is num)
         ? (map["SHIFTED_STREET_LONG"] as num).toDouble()
-        : 0.0;
+        : (double.tryParse(map["SHIFTED_STREET_LONG"]?.toString() ?? "0") ?? 0.0);
     String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
     String addedByRoute = map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-";
     String addedByCustomerType =
@@ -722,13 +875,60 @@ class ActivityModel {
     String addedByBuildingNumber =
         map["ADDED_BY_BUILDING_NUMBER"]?.toString() ?? "-";
     int addedByDsr = map["ADDED_BY_DSR"] ?? 0;
-    String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
+    String? rawCompletedBy;
+    for (var key in [
+      "COMPLETED_BY_NAME",
+      "COMPLETED_BY",
+      "COMPLETED_STAFF_NAME",
+      "COMPLETED_STAFF"
+    ]) {
+      if (map[key] != null &&
+          map[key].toString().trim().isNotEmpty &&
+          map[key].toString().trim() != "-" &&
+          map[key].toString().trim().toLowerCase() != "null") {
+        rawCompletedBy = map[key].toString().trim();
+        break;
+      }
+    }
+    String completedBy = rawCompletedBy ?? "";
     String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
-    String acknowledgedBy = map["ACKNOWLEDGED_BY"]?.toString() ?? "-";
+
+    String? rawAckBy;
+    for (var key in [
+      "ACKNOWLEDGED_BY",
+      "ACKNOWLEDGED_STAFF_NAME",
+      "ACCEPTED_BY",
+      "ACCEPTED_STAFF",
+      "ACCEPTED_STAFF_NAME",
+      "ACKNOWLEDGED_BY_NAME",
+      "ACKNOWLEDGED_STAFF",
+      "ACK_BY",
+      "ACK_STAFF",
+      "ATTENDED_BY",
+      "ATTENDED_BY_NAME",
+      "ATTENDING_BY",
+      "REJECTED_BY",
+      "REJECTED_BY_NAME",
+      "REJECTED_STAFF_NAME",
+    ]) {
+      if (map[key] != null &&
+          map[key].toString().trim().isNotEmpty &&
+          map[key].toString().trim() != "-" &&
+          map[key].toString().trim().toLowerCase() != "null") {
+        rawAckBy = map[key].toString().trim();
+        break;
+      }
+    }
+    String acknowledgedBy = rawAckBy ?? "-";
 
     // Handle ACKNOWLEDGED_AT
     String acknowledgedAt = "-";
-    dynamic rawAcknowledgedAt = map["ACKNOWLEDGED_AT"];
+    dynamic rawAcknowledgedAt = map["ACKNOWLEDGED_AT"] ??
+        map["ACKNOWLEDGED_DATE"] ??
+        map["ACCEPTED_DATE"] ??
+        map["ACCEPTED_AT"] ??
+        map["ATTENDED_DATE"] ??
+        map["ATTENDED_AT"];
     if (rawAcknowledgedAt != null) {
       if (rawAcknowledgedAt is Timestamp) {
         acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
@@ -749,27 +949,77 @@ class ActivityModel {
       }
     }
 
-    String acknowledgmentStatus = map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "";
+    String acknowledgmentStatus = (map["ACKNOWLEDGMENT_STATUS"] ??
+            map["ACKNOWLEDGEMENT_STATUS"] ??
+            map["ACK_STATUS"])
+            ?.toString() ??
+        "";
     String? rejectionRemark = map['REJECTION_REMARK']?.toString();
     String deliveryTime = "-";
-    if (map["COMPLETED_BY_DATE"] != null) {
+    final rawDelTime = map["DELIVERY_TIME"] ??
+        map["PHONE_ORDER_DELIVERY_TIME"] ??
+        map["DELIVERY_TIME_SLOT"] ??
+        map["TIME_SLOT"] ??
+        map["DELIVERY_SLOT"] ??
+        map["PREFERED_DELIVERY_TIME"] ??
+        map["PREFERRED_DELIVERY_TIME"] ??
+        map["PREFERED_TIME"] ??
+        map["PREFERRED_TIME"] ??
+        map["SLOT"] ??
+        map["TIME"];
+    if (rawDelTime != null &&
+        rawDelTime.toString().trim().isNotEmpty &&
+        rawDelTime.toString().trim() != "-" &&
+        rawDelTime.toString().trim() != "null" &&
+        rawDelTime.toString().trim() != "N/A") {
+      if (rawDelTime is Timestamp) {
+        deliveryTime = DateFormat('hh:mm a')
+            .format((rawDelTime as Timestamp).toDate());
+      } else if (rawDelTime is DateTime) {
+        deliveryTime = DateFormat('hh:mm a').format(rawDelTime as DateTime);
+      } else if (rawDelTime is String) {
+        String rawStr = (rawDelTime as String).trim();
+        if (rawStr.isNotEmpty && rawStr != "-" && rawStr != "null" && rawStr != "N/A") {
+          DateTime? parsed = DateTime.tryParse(rawStr);
+          if (parsed != null) {
+            deliveryTime = DateFormat('hh:mm a').format(parsed);
+          } else {
+            try {
+              DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(rawStr);
+              deliveryTime = DateFormat('hh:mm a').format(parsedTime);
+            } catch (_) {
+              try {
+                DateTime parsedSimple = DateFormat('HH:mm:ss').parse(rawStr);
+                deliveryTime = DateFormat('hh:mm a').format(parsedSimple);
+              } catch (_) {
+                try {
+                  DateTime parsedHM = DateFormat('HH:mm').parse(rawStr);
+                  deliveryTime = DateFormat('hh:mm a').format(parsedHM);
+                } catch (_) {
+                  deliveryTime = rawStr;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    if ((deliveryTime == "-" || deliveryTime.isEmpty) && map["COMPLETED_BY_DATE"] != null) {
       if (map["COMPLETED_BY_DATE"] is Timestamp) {
         try {
           DateTime completedDateTime = (map["COMPLETED_BY_DATE"] as Timestamp).toDate();
           deliveryTime = DateFormat('hh:mm a').format(completedDateTime);
         } catch (e) {
-          deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+          deliveryTime = "-";
         }
       } else if (map["COMPLETED_BY_DATE"] is String) {
         try {
           DateTime parsedDate = DateTime.parse(map["COMPLETED_BY_DATE"]);
           deliveryTime = DateFormat('hh:mm a').format(parsedDate);
         } catch (e) {
-          deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+          deliveryTime = "-";
         }
       }
-    } else {
-      deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
     }
 
     String statusActionDateTime = "-";
@@ -799,7 +1049,12 @@ class ActivityModel {
     String pDeliveryStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
     String cOrderStatus = map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
     String cStatus;
-    if ((ct == "PHONEORDER") &&
+    bool isPhoneOrder = ct == "PHONEORDER" ||
+        ct == "PHONE_ORDER" ||
+        ct == "PHONE ORDER" ||
+        ct == "PHONEORDERS" ||
+        ct == "PHONE_ORDERS";
+    if (isPhoneOrder &&
         (pDeliveryStatus.toUpperCase() == "CANCELLED" ||
             pDeliveryStatus.toUpperCase() == "RESCHEDULED")) {
       cStatus = cOrderStatus != "-"
@@ -818,11 +1073,16 @@ class ActivityModel {
         finalStatus = map["CALL_TYPE_STATUS"]?.toString() ?? "PENDING";
         break;
       case 'PHONEORDER':
-        finalStatus = pDeliveryStatus == "-"
+      case 'PHONE_ORDER':
+      case 'PHONE ORDER':
+      case 'PHONEORDERS':
+      case 'PHONE_ORDERS':
+        final pStatusUpper = pDeliveryStatus.toUpperCase().trim();
+        finalStatus = (pStatusUpper == "-" || pStatusUpper.isEmpty)
             ? "Pending"
-            : (pDeliveryStatus.toUpperCase() == "CANCELLED"
+            : (pStatusUpper == "CANCELLED" || pStatusUpper == "CANCELED"
                 ? "Cancelled"
-                : (pDeliveryStatus.toUpperCase() == "RESCHEDULED"
+                : (pStatusUpper == "RESCHEDULED" || pStatusUpper == "RESCHEDULE"
                     ? "Rescheduled"
                     : "Delivered"));
         break;
@@ -845,7 +1105,7 @@ class ActivityModel {
       case 'NEW_CONNECTION':
       case 'SERVICE_REQUEST':
       case 'NEW CUSTOMER':
-        finalStatus = map["CUSTOMER_STATUS"]?.toString() ?? "-";
+        finalStatus = (map["STATUS"] ?? map["CALL_TYPE_STATUS"] ?? map["CUSTOMER_STATUS"] ?? map["CALLED_STATUS"])?.toString() ?? "-";
         break;
       case 'CANCELLED_ORDER':
         finalStatus = cOrderStatus;
@@ -865,7 +1125,11 @@ class ActivityModel {
         statusActionDateTime = "${map["CALLED_DATE"]} ${map["CALLED_TIME"]}";
       }
     } else if (statusLower == "rescheduled") {
-      if (map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] != null) {
+      if (map["RESCHEDULED_BY_DATE"] != null) {
+        statusActionDateTime = formatActionDateTime(map["RESCHEDULED_BY_DATE"]);
+      } else if (map["RescheduledByDate"] != null) {
+        statusActionDateTime = formatActionDateTime(map["RescheduledByDate"]);
+      } else if (map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] != null) {
         statusActionDateTime = formatActionDateTime(map["PHONE_ORDER_RESCHEDULED_DATE_TIME"]);
       } else if (map["RESCHEDULED_DATE"] != null) {
         statusActionDateTime = formatActionDateTime(map["RESCHEDULED_DATE"]);
@@ -879,6 +1143,16 @@ class ActivityModel {
     } else if (statusLower == "pending") {
       if (rawCreatedAt != null) {
         statusActionDateTime = formatActionDateTime(rawCreatedAt);
+      }
+    }
+
+    if (statusActionDateTime == "-") {
+      if (map["RESCHEDULED_BY_DATE"] != null) {
+        statusActionDateTime = formatActionDateTime(map["RESCHEDULED_BY_DATE"]);
+      } else if (map["RescheduledByDate"] != null) {
+        statusActionDateTime = formatActionDateTime(map["RescheduledByDate"]);
+      } else if (map["CANCELLED_DATE"] != null) {
+        statusActionDateTime = formatActionDateTime(map["CANCELLED_DATE"]);
       }
     }
 
@@ -900,7 +1174,7 @@ class ActivityModel {
     }
 
     List<String> assignedStaffNames =
-        parseStaffList(map["ASSIGNED_STAFF_NAME"]);
+    parseStaffList(map["ASSIGNED_STAFF_NAME"]);
     if (assignedStaffNames.isEmpty) {
       assignedStaffNames = parseStaffList(map["ASSIGNED_STAFF_NAMES"] ??
           map["ASSIGNED_STAFF"] ??
@@ -908,7 +1182,9 @@ class ActivityModel {
           map["TECHNICIAN_NAME"] ??
           map["SERVICED_USER_NAME"] ??
           map["IN_PROGRESS_USER_NAME"] ??
-          map["SPARE_REQUESTED_BY"]);
+          map["SPARE_REQUESTED_BY"] ??
+          map["ASSIGNED_BY"] ??
+          map["REQUESTED_TYPE_NAME"]);
     }
 
     String assignedToVal = map["ASSIGNED_TO"]?.toString() ??
@@ -990,10 +1266,10 @@ class ActivityModel {
       bottleRack.toString(),
       hotcoolDispenser.toString(),
       deliveryDate,
-      map["CUSTOMER_STATUS"]?.toString() ?? "-",
+      (map["STATUS"] ?? map["CALL_TYPE_STATUS"] ?? map["CUSTOMER_STATUS"] ?? map["CALLED_STATUS"])?.toString() ?? "-",
       formattedNextDeliveryDate,
       imageBytes,
-      map["PAYMENT_TYPE"]?.toString() ?? "-",
+      (map["PAYMENT_METHOD"] ?? map["PAYMENT_TYPE"] ?? map["paymentType"] ?? map["PAYMENT_MODE"])?.toString() ?? "-",
       int.tryParse(map["REQUIRED_BOTTLES"]?.toString() ?? "0") ?? 0,
       map["NEW_REGION"]?.toString() ?? "-",
       map["NEW_ROUTE"]?.toString() ?? "-",
@@ -1003,6 +1279,7 @@ class ActivityModel {
       selectedProductsForCC,
       isUrgentOrder,
       phoneOrderDeliveryDate,
+      map["PHONE_ORDER_ID"]?.toString() ?? "-",
       calledStatus,
       calledBy,
       calledDate,
@@ -1057,14 +1334,19 @@ class ActivityModel {
       map["ADDED_BY_SERVICE_DAY"] is List
           ? map["ADDED_BY_SERVICE_DAY"]
           : (map["ADDED_BY_SERVICE_DAY"] != null
-              ? [map["ADDED_BY_SERVICE_DAY"]]
-              : []),
+          ? [map["ADDED_BY_SERVICE_DAY"]]
+          : []),
       map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
       map["ADDED_BY_BUILDING_LOCATION"]?.toString() ?? "-",
-      map["ADDED_ADMIN_TYPE"]?.toString() ?? "-",
+      (map["ADDED_ADMIN_TYPE"] ??
+              map["ADDED_BY_STAFF_TYPE"] ??
+              map["STAFF_TYPE"] ??
+              map["ADDED_STAFF_TYPE"])
+              ?.toString() ??
+          "-",
       map["CREDIT_LIMIT"]?.toString() ?? "-",
       map["PAYMENT_TERM"]?.toString() ?? "-",
-      map["PAYMENT_MODE"]?.toString() ?? "-",
+      (map["PAYMENT_METHOD"] ?? map["PAYMENT_MODE"] ?? map["PAYMENT_TYPE"])?.toString() ?? "-",
       map["CREDIT_CUSTOMER"]?.toString() ?? "x-",
       completedBy,
       completedById,
@@ -1090,9 +1372,70 @@ class ActivityModel {
           map["ASSIGNED_EXECUTIVE_STAFF"]);
     }
     activity.assignedExecutiveStaffName = executiveStaffNames;
-    activity.customerCode =
-        (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
+    activity.customerCode = (map["CUSTOMER_CODE"] ??
+        map["customer_code"] ??
+        map["customerCode"] ??
+        map["CUST_CODE"] ??
+        map["CODE"])
+        ?.toString()
+        .trim() ??
+        "";
     activity.bankTransferStatus = map["BANK_TRANSFER_STATUS"]?.toString() ?? "";
+    activity.paymentLinkStatus = map["PAYMENT_LINK_STATUS"]?.toString() ?? "";
+    activity.referenceCode = (map["REFERENCE_CODE"] ??
+        map["REF_CODE"] ??
+        map["referenceCode"])
+        ?.toString() ??
+        "";
+    if (activity.orderNumber == "-" || activity.orderNumber.isEmpty) {
+      if (activity.phoneOrderId.isNotEmpty && activity.phoneOrderId != "-") {
+        activity.orderNumber = activity.phoneOrderId;
+      }
+    }
+    activity.bankTransferAmount = int.tryParse(
+        (map["BANK_TRANSFER_AMOUNT"] ?? map["AMOUNT"] ?? map["bankTransferAmount"] ?? 0)
+            .toString()) ??
+        0;
+    if (activity.photo == null && activity.transactionImage != null) { activity.photo = activity.transactionImage; }
+    if (activity.transactionImage == null && activity.photo != null) { activity.transactionImage = activity.photo; }
+    activity.paymentLinkAmount = int.tryParse(
+        (map["PAYMENT_LINK_AMOUNT"] ?? map["paymentLinkAmount"] ?? 0)
+            .toString()) ??
+        0;
+    activity.section = map["SECTION"]?.toString() ?? "-";
+    if (activity.rejectionRemark == null || activity.rejectionRemark!.isEmpty || activity.rejectionRemark == "null") {
+      activity.rejectionRemark = (map["REJECTION_REMARK"] ?? map["REJECTION_REASON"])?.toString();
+    }
+    // Ensure cross-fallback between phoneOrderDeliveryTime and deliveryTime
+    String finalDeliveryTime = (deliveryTime != "-" && deliveryTime.isNotEmpty && deliveryTime != "null")
+        ? deliveryTime
+        : ((phoneOrderDeliveryTime != "-" && phoneOrderDeliveryTime.isNotEmpty && phoneOrderDeliveryTime != "null")
+            ? phoneOrderDeliveryTime
+            : "-");
+    activity.deliveryTime = finalDeliveryTime;
+    activity.phoneOrderDeliveryTime = finalDeliveryTime;
+    activity.ticketId = (map["TICKET_ID"] ?? "").toString().trim();
+    activity.phoneOrderId = (map["PHONE_ORDER_ID"] ?? map["ORDER_ID"] ?? docId ?? "").toString().trim();
+    activity.serviceRequestId = (map["SERVICE_REQUEST_ID"] ?? "").toString().trim();
+    activity.rescheduledReason = (map["RESCHEDULED_REMARK"] ??
+        map["RESCHEDULED_MESSAGE"] ??
+        map["RESCHEDULE_REASON"] ??
+        map["RESCHEDULED_REASON"] ??
+        map["RESCHEDULE_REMARK"] ??
+        map["RESCHEDULED_REMARKS"] ??
+        ((finalStatus.toUpperCase() == "RESCHEDULED" ||
+                pDeliveryStatus.toUpperCase() == "RESCHEDULED" ||
+                calledStatus.toUpperCase() == "RESCHEDULED" ||
+                reScheduledDate != "-")
+            ? (map["REMARKS"] ?? map["REMARK"] ?? map["remark"])
+            : null))
+        ?.toString()
+        .trim() ??
+        "-";
+    if (activity.rescheduledReason.isEmpty || activity.rescheduledReason == "null") {
+      activity.rescheduledReason = "-";
+    }
+
     return activity;
   }
 
@@ -1133,6 +1476,35 @@ class ActivityModel {
     return '-';
   }
 
+  bool get hasCustomerCode {
+    final code = customerCode.trim();
+    return code.isNotEmpty && code != '-' && code.toLowerCase() != 'null';
+  }
+
+  /// Returns Customer Code if available, otherwise falls back to Customer ID or addedCustomerID
+  String get displayCustomerCodeOrId {
+    if (hasCustomerCode) {
+      return customerCode.trim();
+    }
+    final id = customerId.trim();
+    if (id.isNotEmpty && id != '-' && id.toLowerCase() != 'null') {
+      return id;
+    }
+    final addedId = addedCustomerID.trim();
+    if (addedId.isNotEmpty && addedId != '-' && addedId.toLowerCase() != 'null') {
+      return addedId;
+    }
+    if (this.id.isNotEmpty && this.id != '-' && this.id.toLowerCase() != 'null') {
+      return this.id;
+    }
+    return '-';
+  }
+
+  /// Label for the displayed code/ID:
+  /// - If customerCode exists -> 'Customer Code'
+  /// - If customerCode is null/empty -> 'Customer ID'
+  String get customerCodeOrIdLabel => hasCustomerCode ? 'Customer Code' : 'Customer ID';
+
   @override
   String toString() {
     return 'ActivityModel(s'
@@ -1146,7 +1518,7 @@ class ActivityModel {
         ' streetName: $streetName, mainRoad: $mainRoad, fiveGallon: $fiveGallon, minidispenser: $minidispenser, bottleRack: $bottleRack,'
         ' hotcoolDispenser: $hotcoolDispenser, deliveryDate: $deliveryDate, customerStatus: $customerStatus, customerNextDeliveryDate: $customerNextDeliveryDate,'
         ' photo: $photo, paymentType: $paymentType, requiredBottles: $requiredBottles, newRegion: $newRegion, newRoute: $newRoute, newCustomerCategory: $newCustomerCategory, '
-        'newBuildingName: $newBuildingName, newCustomerName: $newCustomerName, productModel: $productModel, urgentOrder: $urgentOrder, phoneOrderDeliveryDate: $phoneOrderDeliveryDate, calledStatus: $calledStatus, calledBy: $calledBy, calledDate: $calledDate,'
+        'newBuildingName: $newBuildingName, newCustomerName: $newCustomerName, productModel: $productModel, urgentOrder: $urgentOrder, phoneOrderDeliveryDate: $phoneOrderDeliveryDate, phoneOrderDeliveryTime: $phoneOrderDeliveryTime, calledStatus: $calledStatus, calledBy: $calledBy, calledDate: $calledDate,'
         ' calledTime: $calledTime, subIssue: $subIssue, subDetailIssue: $subDetailIssue, mainIssue: $mainIssue, createdDateTime: $createdDateTime, phoneOrderDeliveryStatus: $phoneOrderDeliveryStatus, phoneOrderTransactionStatus: $phoneOrderTransactionStatus,'
         ' customerMainPhoneNumber: $customerMainPhoneNumber, shiftingLocation: $shiftingLocation, cancellationReason: $cancellationReason, shiftedLocLat: $shiftedLocLat, shiftedLocLong: $shiftedLocLong, shiftedStatus: $shiftedStatus, addedByRegion: $addedByRegion, addedByRoute: $addedByRoute,'
         ' addedByCustomerType: $addedByCustomerType, addedByCustomerName: $addedByCustomerName, addedByBuildingName: $addedByBuildingName, vacationStatus: $vacationStatus, complaintStatus: $complaintStatus, rescheduledDate: $phoneOrderRescheduledDate, customerDsrBottles: $customerDsrBottles, attentingBy: $attentingBy, cancelledOrderStatus: $cancelledOrderStatus, assignedRoute: $assignedRoute, returnStatus: $returnStatus, productReturnData: $productReturnData, otherCallStatus: $otherCallStatus, transactionImage: $transactionImage, returnDate: $returnDate, acknowledgedBy: $acknowledgedBy, completedBy: $completedBy, remarks: $remarks)';
@@ -1163,12 +1535,14 @@ class ActivityModel {
         return status == "-" || status == "PENDING"
             ? "Pending"
             : status == "ATTENDING"
-                ? "Attending"
-                : status == "CANCELLED"
-                    ? "Cancelled"
-                    : status == "RESCHEDULED"
-                        ? "Rescheduled"
-                        : "Delivered";
+            ? "Attending"
+            : status == "CANCELLED"
+            ? "Cancelled"
+            : status == "RESCHEDULED"
+            ? "Rescheduled"
+            : status == "REASSIGN"
+                            ? "Reassign"
+                            : "Delivered";
       case 'SHIFT_LOCATION':
         return (shiftedStatus == "-" || shiftedStatus.trim().isEmpty) ? otherCallStatus : shiftedStatus;
       case 'MARK VACATION':

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryCamp_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryResidence_Screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -44,6 +45,7 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
     "Watchman",
     "Corporate Customer",
     "Shop",
+    "Camp Customer",
   ];
 
   final List<String> demoImage = [
@@ -51,6 +53,7 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
     'assets/icons/watchman.png',
     'assets/icons/corporate.png',
     'assets/icons/shop.png',
+    'assets/icons/person.png',
   ];
 
   @override
@@ -197,6 +200,41 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
                               ),
                             ],
                           ),
+                          sizedBoxHT10,
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    value.fetchWaterPriceByRegion();
+                                    value.clearAddEnquiryControllersForCategory();
+                                    value.clearAddEnquiryControllersForCategory();
+                                    value.updateIndex(customerCategoryList[4]);
+                                    value.setSelectedCategory(customerCategoryList[4]);
+                                  },
+                                  child: ButtonContainer(
+                                    iconColor: value.selectedCustomerCategory == customerCategoryList[4]
+                                        ? whiteFFFF
+                                        : grey5454,
+                                    textColor: value.selectedCustomerCategory == customerCategoryList[4]
+                                        ? whiteFFFF
+                                        : grey5454,
+                                    iconImage: demoImage[4],
+                                    buttonName: customerCategoryList[4],
+                                    backgroundColor: value.selectedCustomerCategory == customerCategoryList[4]
+                                        ? blue8ED0
+                                        : whiteFFFF,
+                                  ),
+                                ),
+                              ),
+                              sizedBoxWT10,
+                              const Expanded(
+                                flex: 2,
+                                child: SizedBox.shrink(),
+                              ),
+                            ],
+                          ),
                         ],
                       );
                     },
@@ -267,26 +305,47 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
                                     callType: '',
                                     isFromCustReq: false,
                                   )
-                                : AddEnquiryShop_Screen(
-                                    formKey: formKey,
-                                    userId: userId,
-                                    userName: userName,
-                                    userPhone: userPhone,
-                                    customerPhone: ',',
-                                    region: region,
-                                    regionId: regionId,
-                                    fromWhere: fromWhere,
-                                    enquiryId: enquiryId,
-                                    loginUserType: 'SALESMAN',
-                                    route: route,
-                                    from: fromWhere,
-                                    taskId: taskId,
-                                    isFromTask: false,
-                                    customerId: '',
-                                    logId: '',
-                                    callType: '',
-                                    isFromCustReq: false,
-                                  );
+                                : value.currentIndexName == "Camp Customer"
+                                    ? AddEnquiryCamp_Screen(
+                                        formKey: formKey,
+                                        userId: userId,
+                                        userName: userName,
+                                        userPhone: userPhone,
+                                        customerPhone: ',',
+                                        region: region,
+                                        regionId: regionId,
+                                        fromWhere: fromWhere,
+                                        enquiryId: enquiryId,
+                                        loginUserType: 'SALESMAN',
+                                        route: route,
+                                        from: fromWhere,
+                                        taskId: taskId,
+                                        isFromTask: false,
+                                        customerId: '',
+                                        logId: '',
+                                        callType: '',
+                                        isFromCustReq: false,
+                                      )
+                                    : AddEnquiryShop_Screen(
+                                        formKey: formKey,
+                                        userId: userId,
+                                        userName: userName,
+                                        userPhone: userPhone,
+                                        customerPhone: ',',
+                                        region: region,
+                                        regionId: regionId,
+                                        fromWhere: fromWhere,
+                                        enquiryId: enquiryId,
+                                        loginUserType: 'SALESMAN',
+                                        route: route,
+                                        from: fromWhere,
+                                        taskId: taskId,
+                                        isFromTask: false,
+                                        customerId: '',
+                                        logId: '',
+                                        callType: '',
+                                        isFromCustReq: false,
+                                      );
                   },
                 ),
               ],

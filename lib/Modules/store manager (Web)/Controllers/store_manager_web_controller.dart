@@ -17,10 +17,13 @@ import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/modalClass/coupenModel.dart';
+import 'dart:math' as math;
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:universal_html/html.dart' as html;
+import '../modal/coupon_inventory_batch_model.dart';
+import '../modal/coupon_book_model.dart';
 
 import '../../../Constants/myColors.dart';
 import '../../../Models/allStoreDetailsModel.dart';
@@ -33,7 +36,98 @@ import '../modal/modalClass.dart';
 import '../modal/vendorModel.dart';
 import 'authProviderForStoreManager.dart';
 import '../../../../utils/api_urls.dart';
-// import 'dart:html' as html;
+class CouponBookRange {
+  final TextEditingController startController;
+  final TextEditingController endController;
+  final FocusNode startFocusNode;
+  final FocusNode endFocusNode;
+
+  CouponBookRange({
+    TextEditingController? startController,
+    TextEditingController? endController,
+    FocusNode? startFocusNode,
+    FocusNode? endFocusNode,
+  })  : startController = startController ?? TextEditingController(),
+        endController = endController ?? TextEditingController(),
+        startFocusNode = startFocusNode ?? FocusNode(),
+        endFocusNode = endFocusNode ?? FocusNode();
+
+  void dispose() {
+    startController.dispose();
+    endController.dispose();
+    startFocusNode.dispose();
+    endFocusNode.dispose();
+  }
+}
+
+class SerializedBookRange {
+  final TextEditingController startController;
+  final TextEditingController endController;
+  final FocusNode startFocusNode;
+  final FocusNode endFocusNode;
+
+  SerializedBookRange({
+    TextEditingController? startController,
+    TextEditingController? endController,
+    FocusNode? startFocusNode,
+    FocusNode? endFocusNode,
+  })  : startController = startController ?? TextEditingController(),
+        endController = endController ?? TextEditingController(),
+        startFocusNode = startFocusNode ?? FocusNode(),
+        endFocusNode = endFocusNode ?? FocusNode();
+
+  void dispose() {
+    startController.dispose();
+    endController.dispose();
+    startFocusNode.dispose();
+    endFocusNode.dispose();
+  }
+}
+
+class SerializedTransferEntry {
+  CouponModel? coupon;
+  final List<SerializedBookRange> ranges;
+
+  SerializedTransferEntry({
+    this.coupon,
+    List<SerializedBookRange>? ranges,
+    TextEditingController? startController,
+    TextEditingController? endController,
+    FocusNode? startFocusNode,
+    FocusNode? endFocusNode,
+  }) : ranges = ranges ?? [
+          SerializedBookRange(
+            startController: startController,
+            endController: endController,
+            startFocusNode: startFocusNode,
+            endFocusNode: endFocusNode,
+          ),
+        ];
+
+  TextEditingController get startController => ranges.first.startController;
+  TextEditingController get endController => ranges.first.endController;
+  FocusNode get startFocusNode => ranges.first.startFocusNode;
+  FocusNode get endFocusNode => ranges.first.endFocusNode;
+
+  SerializedBookRange addRange() {
+    final newRange = SerializedBookRange();
+    ranges.add(newRange);
+    return newRange;
+  }
+
+  void removeRange(int index) {
+    if (ranges.length > 1 && index >= 0 && index < ranges.length) {
+      final removed = ranges.removeAt(index);
+      removed.dispose();
+    }
+  }
+
+  void dispose() {
+    for (var r in ranges) {
+      r.dispose();
+    }
+  }
+}
 
 class StoreManagerWebProvider with ChangeNotifier {
   StoreManagerWebProvider() {
@@ -995,8 +1089,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 // for home screen routes ...
   Future<List<String>> getRouteNumbersByRegion(String regionName) async {
+    if (regionName.isEmpty || regionName == "All") {
+      return [];
+    }
     try {
-      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("ROUTES")
           .where("REGION_NAME", isEqualTo: regionName)
           .get();
@@ -1005,8 +1102,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       List<String> routes = [];
       for (var doc in querySnapshot.docs) {
-        String routeNo = doc['ROUTE_NO'] ?? "";
-        routes.add(routeNo);
+        String routeNo = (doc.data() as Map<String, dynamic>)['ROUTE_NO']?.toString() ?? "";
+        if (routeNo.isNotEmpty) {
+          routes.add(routeNo);
+        }
       }
       return routes;
     } catch (e) {
@@ -1016,18 +1115,21 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   Future<List<String>> getRouteNumbersByRegionId(String regionId) async {
+    if (regionId.isEmpty || regionId == "All") {
+      return [];
+    }
     try {
-      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("ROUTES")
           .where("REGION_ID", isEqualTo: regionId)
           .get();
 
-      print("Found ${querySnapshot.docs.length} routes for region $regionId");
-
       List<String> routes = [];
       for (var doc in querySnapshot.docs) {
-        String routeNo = doc['ROUTE_NO'] ?? "";
-        routes.add(routeNo);
+        String routeNo = (doc.data() as Map<String, dynamic>)['ROUTE_NO']?.toString() ?? "";
+        if (routeNo.isNotEmpty) {
+          routes.add(routeNo);
+        }
       }
       return routes;
     } catch (e) {
@@ -1041,11 +1143,27 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   List<String> assignedRoutes = [];
 
-  Future<void> loadRoutesForRegion(String regionName) async {
-    assignedRoutes = await getRouteNumbersByRegion(regionName);
+  Future<void> loadRoutesForRegion(String regionName, {String? regionId}) async {
+    if ((regionId == null || regionId.isEmpty || regionId == 'All') &&
+        (regionName.isEmpty || regionName == 'All')) {
+      assignedRoutes = [];
+      notifyListeners();
+      return;
+    }
+
+    List<String> routes = [];
+    if (regionId != null && regionId.isNotEmpty && regionId != "All") {
+      routes = await getRouteNumbersByRegionId(regionId);
+    }
+    if (routes.isEmpty && regionName.isNotEmpty && regionName != "All") {
+      routes = await getRouteNumbersByRegion(regionName);
+    }
+
+    Set<String> uniqueRoutes = routes.where((r) => r.trim().isNotEmpty).toSet();
+    assignedRoutes = uniqueRoutes.toList()..sort();
 
     if (assignedRoutes.isEmpty) {
-      assignedRoutes = ['No routes found for your region'];
+      assignedRoutes = ['No assigned routes'];
     }
 
     notifyListeners();
@@ -1183,7 +1301,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     productTotalRow = null;
     selectedProductFilters = [];
     selectedSalesExecutiveIds = [];
-    salesExecutiveIds = [];
     notifyListeners();
 
     // 🔥 Fetch fresh data (today)
@@ -2836,11 +2953,21 @@ class StoreManagerWebProvider with ChangeNotifier {
   DateTime? toDateProducts;
 
   int currentDeliveryReportPage = 1;
+  int totalDeliveryReportRoutesCount = 0;
+  int deliveryReportLimit = 10;
 
-  Future<void> getDeliveryOrder(DateTime fromDate, DateTime toDate) async {
+  int currentProductsReportPage = 1;
+  int totalProductsReportRoutesCount = 0;
+  int productsReportLimit = 10;
+
+  Future<void> getDeliveryOrder(DateTime fromDate, DateTime toDate, {int page = 1, int? limit}) async {
     isLoadingTable = true;
     lastRouteDocument = null;
-    currentDeliveryReportPage = 1;
+    currentDeliveryReportPage = page;
+    if (limit != null) {
+      deliveryReportLimit = limit;
+    }
+    final int effectiveLimit = limit ?? deliveryReportLimit;
     hasMoreRoutes = true;
     fromDateDelivery = fromDate;
     toDateDelivery = toDate;
@@ -2869,7 +2996,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       const String nodeBackendBaseUrl =
           "https://riviere-clound-functions-286707382981.us-central1.run.app";
 
-      String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=1&limit=10";
+      String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=$page&limit=$effectiveLimit";
       if (selectedForStock.isNotEmpty) {
         queryParams += "&selectedRoute=${Uri.encodeComponent(selectedForStock)}";
       }
@@ -2878,7 +3005,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       final url = Uri.parse("$nodeBackendBaseUrl/api/delivery-order-report/data?$queryParams");
-      debugPrint("🚀 Fetching Delivery Order Report Page 1 from backend: $url");
+      debugPrint("🚀 Fetching Delivery Order Report Page $page with limit $effectiveLimit from backend: $url");
 
       final response = await http.get(url);
 
@@ -2888,7 +3015,28 @@ class StoreManagerWebProvider with ChangeNotifier {
           routeDataList = List<Map<String, dynamic>>.from(decoded['routeDataList'] ?? []);
           totalRowData = Map<String, dynamic>.from(decoded['totalRowData'] ?? {});
           hasMoreRoutes = decoded['hasMore'] ?? false;
-          debugPrint("✅ Report page 1 loaded. Loaded routes: ${routeDataList.length}, hasMore: $hasMoreRoutes");
+
+          int totalFromBackend = 0;
+          if (decoded['totalRoutes'] != null) {
+            totalFromBackend = (decoded['totalRoutes'] as num).toInt();
+          } else if (decoded['totalCount'] != null) {
+            totalFromBackend = (decoded['totalCount'] as num).toInt();
+          } else if (decoded['totalDocCount'] != null) {
+            totalFromBackend = (decoded['totalDocCount'] as num).toInt();
+          } else if (decoded['total'] != null) {
+            totalFromBackend = (decoded['total'] as num).toInt();
+          }
+
+          if (totalFromBackend > 0) {
+            totalDeliveryReportRoutesCount = totalFromBackend;
+          } else {
+            if (hasMoreRoutes) {
+              totalDeliveryReportRoutesCount = (page * effectiveLimit) + 1;
+            } else {
+              totalDeliveryReportRoutesCount = (page - 1) * effectiveLimit + routeDataList.length;
+            }
+          }
+          debugPrint("✅ Report page $page loaded. Loaded routes: ${routeDataList.length}, totalCount: $totalDeliveryReportRoutesCount, hasMore: $hasMoreRoutes");
         }
       } else {
         debugPrint("❌ Backend API Error ${response.statusCode}: ${response.body}");
@@ -2899,6 +3047,18 @@ class StoreManagerWebProvider with ChangeNotifier {
       isLoadingTable = false;
       notifyListeners();
     }
+  }
+
+  Future<void> fetchDeliveryOrderAtPage(int page, {int? limit}) async {
+    final fromDate = fromDateDelivery ?? DateTime.now();
+    final toDate = toDateDelivery ?? DateTime.now();
+    await getDeliveryOrder(fromDate, toDate, page: page, limit: limit ?? deliveryReportLimit);
+  }
+
+  Future<void> fetchProductsReportAtPage(int page, {int? limit}) async {
+    final fromDate = fromDateProducts ?? DateTime.now();
+    final toDate = toDateProducts ?? DateTime.now();
+    await getProductsReport(fromDate, toDate, page: page, limit: limit ?? productsReportLimit);
   }
 
   Map<String, dynamic>? exportTotalRowData;
@@ -3460,16 +3620,25 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> getProductsReport(
     DateTime fromDate,
-    DateTime toDate,
-  ) async {
+    DateTime toDate, {
+    int page = 1,
+    int? limit,
+  }) async {
     isLoadingTable = true;
     lastRouteDocument = null;
+    currentProductsReportPage = page;
+    if (limit != null) {
+      productsReportLimit = limit;
+    }
+    final int effectiveLimit = limit ?? productsReportLimit;
     hasMoreRoutes = true;
+    fromDateProducts = fromDate;
+    toDateProducts = toDate;
     notifyListeners();
 
     try {
       print(
-          "Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
+          "Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate, page: $page");
       productDataList.clear();
       productTotalRow = null;
       productNames.clear();
@@ -3492,21 +3661,36 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionId)
           .orderBy('ROUTE_NO');
 
+      List<QueryDocumentSnapshot> pageRouteDocs = [];
+
       if (selectedForStock.isNotEmpty) {
-        //  IF FILTERED → NO PAGINATION
-        routesQuery =
-            routesQuery.where('ROUTE_NO', isEqualTo: selectedForStock);
+        // IF FILTERED → NO PAGINATION
+        final filteredRoutesSnap =
+            await routesQuery.where('ROUTE_NO', isEqualTo: selectedForStock).get();
+        pageRouteDocs = filteredRoutesSnap.docs;
+        totalProductsReportRoutesCount = pageRouteDocs.length;
+        hasMoreRoutes = false;
       } else {
-        //  ONLY paginate when NO filter
-        routesQuery = routesQuery.limit(10);
+        final allRoutesSnap = await routesQuery.get();
+        totalProductsReportRoutesCount = allRoutesSnap.docs.length;
+        int startIndex = (page - 1) * effectiveLimit;
+        if (startIndex < allRoutesSnap.docs.length) {
+          int endIndex = startIndex + effectiveLimit;
+          if (endIndex > allRoutesSnap.docs.length) {
+            endIndex = allRoutesSnap.docs.length;
+          }
+          pageRouteDocs = allRoutesSnap.docs.sublist(startIndex, endIndex);
+        }
+        hasMoreRoutes = (startIndex + effectiveLimit) < allRoutesSnap.docs.length;
+      }
+
+      if (pageRouteDocs.isNotEmpty) {
+        lastRouteDocument = pageRouteDocs.last;
       }
 
       // Fetch all data in parallel
       final futures = await Future.wait([
-        // [0] Routes
-        routesQuery.get(),
-
-        // [1] STOCK_TRANSFER - Loaded
+        // [0] STOCK_TRANSFER - Loaded
         FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where("REGION_ID", isEqualTo: regionId)
@@ -3516,15 +3700,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
             .get(),
 
-        // [2] STOCK_TRANSFER - Unloaded
-        // FirebaseFirestore.instance
-        //     .collection('STOCK_TRANSFER')
-        //     .where("REGION_ID", isEqualTo: regionId)
-        //     .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-        //     .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        //     .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-        //     .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        //     .get(),
+        // [1] SERVICE_AGREEMENTS (RETURN)
         FirebaseFirestore.instance
             .collection('SERVICE_AGREEMENTS')
             .where("REGION_ID", isEqualTo: regionId)
@@ -3533,7 +3709,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .get(),
 
-        // [3] BILLS
+        // [2] BILLS
         FirebaseFirestore.instance
             .collection('BILLS')
             .where("REGION_ID", isEqualTo: regionId)
@@ -3543,17 +3719,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       ]);
 
       // Cast snapshots once
-      final routesSnapshot = futures[0];
-      final loadedSnapshot = futures[1];
-      // final unloadedSnapshot = futures[2];
-      final returnAgreementsSnapshot = futures[2];
-      final billsSnapshot = futures[3];
-
-      // Update pagination state
-      hasMoreRoutes = routesSnapshot.docs.isNotEmpty;
-      if (hasMoreRoutes) {
-        lastRouteDocument = routesSnapshot.docs.last;
-      }
+      final loadedSnapshot = futures[0];
+      final returnAgreementsSnapshot = futures[1];
+      final billsSnapshot = futures[2];
 
       // Collect unique product names
       final uniqueProducts = <String>{};
@@ -3585,33 +3753,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // From unloaded transfers (with filtering)
-      // for (final doc in unloadedSnapshot.docs) {
-      //   final data = doc.data() as Map<String, dynamic>;
-      //
-      //   if (selectedSalesExecutiveIds.isNotEmpty) {
-      //     final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-      //     if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-      //   }
-      //   // Filter by designation
-      //   // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-      //   // if (designation == 'SALES EXECUTIVE') continue;
-      //
-      //   final otherProducts = data['OTHER_PRODUCTS'];
-      //   if (otherProducts is List) {
-      //     for (final product in otherProducts) {
-      //       final category = product['productCategory']?.toString() ?? '';
-      //       if (category == 'Accessories' ||
-      //           category == 'Others' ||
-      //           category == 'Pet Bottles') {
-      //         final productName = product['productName']?.toString() ?? '';
-      //         if (productName.isNotEmpty) {
-      //           uniqueProducts.add(productName);
-      //         }
-      //       }
-      //     }
-      //   }
-      // }
       // From SERVICE_AGREEMENTS returns — PRODUCTS is a Map
       for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -3669,7 +3810,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Initialize route data map
       final routeDataMap = <String, Map<String, dynamic>>{};
 
-      for (final doc in routesSnapshot.docs) {
+      for (final doc in pageRouteDocs) {
         final data = doc.data() as Map<String, dynamic>;
         final routeNumber = data['ROUTE_NO']?.toString() ?? '';
 
@@ -3915,6 +4056,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   List<Map<String, dynamic>> exportProductDataList = [];
+  List<Map<String, dynamic>> exportExecutiveProductDataList = [];
   Map<String, dynamic>? exportProductTotalRow;
   bool isLoadingExcel = false;
   Future<void> getProductsReportForExport(
@@ -3929,6 +4071,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       print(
           "Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
       exportProductDataList.clear();
+      exportExecutiveProductDataList.clear();
       exportProductTotalRow = null;
 
       if (currentStaffDetails?.staffRegionId == null) {
@@ -3936,6 +4079,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         isLoadingExcel = false;
         notifyListeners();
         return;
+      }
+
+      if (salesExecutiveIds.isEmpty) {
+        await fetchSalesExecutives();
       }
 
       final regionId = currentStaffDetails!.staffRegionId;
@@ -3990,14 +4137,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Collect unique product names
       final uniqueProducts = <String>{};
 
-      // From loaded transfers (with filtering)
+      // From loaded transfers
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
           for (final product in otherProducts) {
@@ -4017,11 +4159,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       // From SERVICE_AGREEMENTS returns
       for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
@@ -4042,14 +4179,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // From bills (with filtering)
+      // From bills
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
@@ -4066,7 +4198,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // Initialize route data map
       final routeDataMap = <String, Map<String, dynamic>>{};
-
       for (final doc in routesSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final routeNumber = data['ROUTE_NO']?.toString() ?? '';
@@ -4074,6 +4205,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (routeNumber.isEmpty) continue;
 
         routeDataMap[routeNumber] = {
+          'rowType': 'route',
           'routeName': routeNumber,
           ...{for (var p in productNames) 'issued_$p': 0},
           ...{for (var p in productNames) 'return_$p': 0},
@@ -4095,17 +4227,40 @@ class StoreManagerWebProvider with ChangeNotifier {
         };
       }
 
-      // Process loaded transfers (with filtering)
+      // Initialize executive data map
+      final executiveDataMap = <String, Map<String, dynamic>>{};
+      for (int i = 0; i < salesExecutiveIds.length; i++) {
+        final id = salesExecutiveIds[i];
+        final name = i < salesExecutiveNames.length ? salesExecutiveNames[i] : id;
+        executiveDataMap[id] = {
+          'rowType': 'executive',
+          'executiveId': id,
+          'routeName': name,
+          ...{for (var p in productNames) 'issued_$p': 0},
+          ...{for (var p in productNames) 'return_$p': 0},
+          ...Map.fromIterable(
+            productNames,
+            key: (p) => 'sales_$p',
+            value: (p) => 0,
+          ),
+          ...Map.fromIterable(
+            productNames,
+            key: (p) => 'facility_$p',
+            value: (p) => 0,
+          ),
+          ...Map.fromIterable(
+            productNames,
+            key: (p) => 'amount_$p',
+            value: (p) => 0.0,
+          ),
+        };
+      }
+
+      // Process loaded transfers
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-          continue;
+        final execId = data['TRANSFER_TO_EXECUTIVE_ID']?.toString();
 
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
@@ -4119,8 +4274,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
               if (productName.isNotEmpty) {
                 final key = 'issued_$productName';
-                routeDataMap[routeNumber]![key] =
-                    (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+                if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+                  routeDataMap[routeNumber]![key] =
+                      (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+                }
+                if (execId != null && executiveDataMap.containsKey(execId)) {
+                  executiveDataMap[execId]![key] =
+                      (executiveDataMap[execId]![key] as int? ?? 0) + quantity;
+                }
               }
             }
           }
@@ -4130,94 +4291,95 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process SERVICE_AGREEMENTS returns
       for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
+        final isSalesExec = data['ADDED_BY_DESIGNATION']?.toString().toUpperCase() == 'SALES EXECUTIVE' ||
+            data['ADDED_BY_TYPE']?.toString() == 'Sales Executive';
+        final execId = data['ADDED_BY_ID']?.toString() ?? data['ADDED_BY']?.toString() ?? '';
         final routeNumber = data['ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-          continue;
 
-        final products = data['PRODUCTS'];
-        if (products is Map) {
-          for (final productEntry in products.values) {
-            final agreementType =
-                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
-            if (agreementType != 'RETURN') continue;
+        final Map<String, dynamic>? target = (isSalesExec && execId.isNotEmpty && executiveDataMap.containsKey(execId))
+            ? executiveDataMap[execId]
+            : (routeNumber != null && routeDataMap.containsKey(routeNumber) ? routeDataMap[routeNumber] : null);
 
-            final category = productEntry['CATEGORY']?.toString() ?? '';
-            if (category == 'Accessories' ||
-                category == 'Others' ||
-                category == 'Pet Bottles') {
-              final productName = productEntry['NAME']?.toString() ?? '';
-              final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
+        if (target != null) {
+          final products = data['PRODUCTS'];
+          if (products is Map) {
+            for (final productEntry in products.values) {
+              final agreementType =
+                  productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+              if (agreementType != 'RETURN') continue;
 
-              if (productName.isNotEmpty &&
-                  productNames.contains(productName)) {
-                final key = 'return_$productName';
-                routeDataMap[routeNumber]![key] =
-                    (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+              final category = productEntry['CATEGORY']?.toString() ?? '';
+              if (category == 'Accessories' ||
+                  category == 'Others' ||
+                  category == 'Pet Bottles') {
+                final productName = productEntry['NAME']?.toString() ?? '';
+                final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
+
+                if (productName.isNotEmpty &&
+                    productNames.contains(productName)) {
+                  final key = 'return_$productName';
+                  target[key] =
+                      (target[key] as int? ?? 0) + quantity;
+                }
               }
             }
           }
         }
       }
 
-      // Process bills (with filtering)
+      // Process bills
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
+        final isSalesExec = data['ADDED_BY_DESIGNATION']?.toString().toUpperCase() == 'SALES EXECUTIVE' ||
+            data['ADDED_BY_TYPE']?.toString() == 'Sales Executive';
+        final execId = data['ADDED_BY_ID']?.toString() ?? data['ADDED_BY']?.toString() ?? '';
         final routeNumber = data['ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-          continue;
 
-        final products = data['PRODUCTS'];
-        if (products is Map) {
-          for (final productEntry in products.values) {
-            final plan = productEntry['PLAN']?.toString() ?? '';
-            final name = productEntry['NAME']?.toString() ?? '';
-            final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
-            final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)
-                    ?.toDouble() ??
-                0.0;
-            final int foc = (productEntry['FOC_QUANTITY'] ?? 0).toInt();
+        final Map<String, dynamic>? target = (isSalesExec && execId.isNotEmpty && executiveDataMap.containsKey(execId))
+            ? executiveDataMap[execId]
+            : (routeNumber != null && routeDataMap.containsKey(routeNumber) ? routeDataMap[routeNumber] : null);
 
-            if (name.isEmpty || !productNames.contains(name)) continue;
+        if (target != null) {
+          final products = data['PRODUCTS'];
+          if (products is Map) {
+            for (final productEntry in products.values) {
+              final plan = productEntry['PLAN']?.toString() ?? '';
+              final name = productEntry['NAME']?.toString() ?? '';
+              final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
+              final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)
+                      ?.toDouble() ??
+                  0.0;
+              final int foc = (productEntry['FOC_QUANTITY'] ?? 0).toInt();
 
-            if (plan == "Sale") {
-              routeDataMap[routeNumber]!['sales_$name'] =
-                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) +
-                      quantity;
-              routeDataMap[routeNumber]!['amount_$name'] =
-                  (routeDataMap[routeNumber]!['amount_$name'] as double? ??
-                          0.0) +
-                      amount;
-              routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
-                      foc;
-            } else if (plan == "Facility") {
-              routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
-                      (quantity + foc);
-            } else {
-              //  Any other plan → treat like normal + FOC to facility
-              routeDataMap[routeNumber]!['sales_$name'] =
-                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) +
-                      quantity;
+              if (name.isEmpty || !productNames.contains(name)) continue;
 
-              routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
-                      foc;
-
-              routeDataMap[routeNumber]!['amount_$name'] =
-                  (routeDataMap[routeNumber]!['amount_$name'] as double? ??
-                          0.0) +
-                      amount;
+              if (plan == "Sale") {
+                target['sales_$name'] =
+                    (target['sales_$name'] as int? ?? 0) +
+                        quantity;
+                target['amount_$name'] =
+                    (target['amount_$name'] as double? ??
+                            0.0) +
+                        amount;
+                target['facility_$name'] =
+                    (target['facility_$name'] as int? ?? 0) +
+                        foc;
+              } else if (plan == "Facility") {
+                target['facility_$name'] =
+                    (target['facility_$name'] as int? ?? 0) +
+                        (quantity + foc);
+              } else {
+                target['sales_$name'] =
+                    (target['sales_$name'] as int? ?? 0) +
+                        quantity;
+                target['facility_$name'] =
+                    (target['facility_$name'] as int? ?? 0) +
+                        foc;
+                target['amount_$name'] =
+                    (target['amount_$name'] as double? ??
+                            0.0) +
+                        amount;
+              }
             }
           }
         }
@@ -4250,6 +4412,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       exportProductDataList = routeDataMap.values.toList();
+      exportExecutiveProductDataList = executiveDataMap.values.toList();
       exportProductTotalRow = totals;
       print(
           "Products report fetched. Routes: ${productDataList.length}, Products: ${productNames.length}");
@@ -4417,24 +4580,60 @@ class StoreManagerWebProvider with ChangeNotifier {
     var excel = excelLib.Excel.createExcel();
     excelLib.Sheet sheet = excel['Sheet1'];
 
-    // 1. Filter exportProductDataList based on UI filters
-    List<Map<String, dynamic>> filteredRouteData = exportProductDataList;
-    if (selectedRouteForCurrentReport != null &&
-        selectedRouteForCurrentReport!.isNotEmpty &&
-        selectedRouteForCurrentReport != 'No assigned routes') {
-      filteredRouteData = exportProductDataList.where((route) {
+    final String activeRoute = (selectedRouteForCurrentReport != null &&
+            selectedRouteForCurrentReport!.isNotEmpty &&
+            selectedRouteForCurrentReport != 'No assigned routes')
+        ? selectedRouteForCurrentReport!
+        : (selectedForStock.isNotEmpty && selectedForStock != 'No assigned routes'
+            ? selectedForStock
+            : '');
+    final bool isRouteActive = activeRoute.isNotEmpty;
+    final bool isExecActive = selectedSalesExecutiveIds.isNotEmpty;
+
+    // Filter routes
+    List<Map<String, dynamic>> routeRows = exportProductDataList;
+    if (isRouteActive) {
+      routeRows = routeRows.where((route) {
         String routeName = route['routeName']?.toString() ?? '';
-        return routeName == selectedRouteForCurrentReport;
+        return routeName == activeRoute;
       }).toList();
     }
 
-    bool isExecutiveFilterActive = selectedSalesExecutiveIds.isNotEmpty;
-    if (isExecutiveFilterActive) {
-      filteredRouteData = filteredRouteData.where((route) {
-        String routeName = route['routeName']?.toString() ?? '';
-        return selectedSalesExecutiveIds
-            .any((id) => executiveRoutesMap[id]?.contains(routeName) ?? false);
+    // Filter executives
+    List<Map<String, dynamic>> execRows = exportExecutiveProductDataList;
+    if (isExecActive) {
+      execRows = execRows.where((exec) {
+        String id = exec['executiveId']?.toString() ?? '';
+        return selectedSalesExecutiveIds.contains(id);
       }).toList();
+    }
+
+    // Determine row visibility matching DeliveryOrderReportScreen:
+    // When route filter is active and executive filter is not: show ONLY routes, hide executive data.
+    // When executive filter is active and route filter is not: show ONLY executives.
+    // When both are active: show filtered routes AND selected executives.
+    // When neither is active: show all routes AND all executives.
+    final bool showRoutes = isRouteActive || !isExecActive;
+    final bool showExecutives = isExecActive || !isRouteActive;
+
+    List<Map<String, dynamic>> combinedRows = [];
+    if (showRoutes) {
+      combinedRows.addAll(routeRows);
+    }
+    if (showExecutives) {
+      combinedRows.addAll(execRows);
+    }
+
+    // Determine the header for the column (mirroring DeliveryOrderReportScreen's logic)
+    String firstColumnHeader = 'Route';
+    if (isRouteActive && isExecActive) {
+      firstColumnHeader = 'Route/Executive';
+    } else if (isExecActive) {
+      firstColumnHeader = 'Executive';
+    } else if (!isRouteActive && !isExecActive) {
+      firstColumnHeader = 'Route/Executive';
+    } else {
+      firstColumnHeader = 'Route';
     }
 
     // 2. Filter display products based on UI filters
@@ -4449,11 +4648,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       return;
     }
 
-    // 3. Define headers matching UI columns exactly
+    // 3. Define headers matching DeliveryOrderReportScreen layout
     List<String> headers = [
       'SL',
-      'Route',
-      if (isExecutiveFilterActive) 'Executive',
+      firstColumnHeader,
     ];
 
     for (final product in displayProducts) {
@@ -4490,42 +4688,29 @@ class StoreManagerWebProvider with ChangeNotifier {
       );
     }
 
-    // 4. Populate rows matching UI row content
-    for (int index = 0; index < filteredRouteData.length; index++) {
-      var route = filteredRouteData[index];
-      String routeName = route['routeName']?.toString() ?? '';
+    // 4. Populate rows matching DeliveryOrderReportScreen row content
+    for (int index = 0; index < combinedRows.length; index++) {
+      var rowData = combinedRows[index];
+      String name = rowData['routeName']?.toString() ?? '';
 
       List<dynamic> row = [
         index + 1, // SL
-        routeName, // Route
+        name,      // Route or Executive name
       ];
-
-      if (isExecutiveFilterActive) {
-        List<String> matchedNames = [];
-        for (String id in selectedSalesExecutiveIds) {
-          if (executiveRoutesMap[id]?.contains(routeName) ?? false) {
-            int idx = salesExecutiveIds.indexOf(id);
-            if (idx != -1 && idx < salesExecutiveNames.length) {
-              matchedNames.add(salesExecutiveNames[idx]);
-            }
-          }
-        }
-        row.add(matchedNames.join(', '));
-      }
 
       for (final product in displayProducts) {
         if (product == 'Service Cooler') {
           row.addAll([
-            route['issued_$product'] ?? 0,
-            route['return_$product'] ?? 0,
+            rowData['issued_$product'] ?? 0,
+            rowData['return_$product'] ?? 0,
           ]);
         } else {
           row.addAll([
-            route['issued_$product'] ?? 0,
-            route['return_$product'] ?? 0,
-            route['sales_$product'] ?? 0,
-            route['facility_$product'] ?? 0,
-            route['amount_$product'] ?? 0.0,
+            rowData['issued_$product'] ?? 0,
+            rowData['return_$product'] ?? 0,
+            rowData['sales_$product'] ?? 0,
+            rowData['facility_$product'] ?? 0,
+            rowData['amount_$product'] ?? 0.0,
           ]);
         }
       }
@@ -4533,8 +4718,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       sheet.appendRow(row);
     }
 
-    // 5. Populate total row matching UI total row layout
-    if (filteredRouteData.isNotEmpty) {
+    // 5. Populate total row
+    if (combinedRows.isNotEmpty) {
       int totalRowIndex = sheet.maxRows;
 
       Map<String, dynamic> calculatedTotalRow = {'routeName': 'Total'};
@@ -4546,12 +4731,12 @@ class StoreManagerWebProvider with ChangeNotifier {
         int facility = 0;
         double amount = 0.0;
 
-        for (var routeData in filteredRouteData) {
-          issuedTotal += routeData['issued_$product'] as int? ?? 0;
-          returnTotal += routeData['return_$product'] as int? ?? 0;
-          sales += routeData['sales_$product'] as int? ?? 0;
-          facility += routeData['facility_$product'] as int? ?? 0;
-          amount += (routeData['amount_$product'] as num? ?? 0.0).toDouble();
+        for (var rowData in combinedRows) {
+          issuedTotal += rowData['issued_$product'] as int? ?? 0;
+          returnTotal += rowData['return_$product'] as int? ?? 0;
+          sales += rowData['sales_$product'] as int? ?? 0;
+          facility += rowData['facility_$product'] as int? ?? 0;
+          amount += (rowData['amount_$product'] as num? ?? 0.0).toDouble();
         }
 
         calculatedTotalRow['issued_$product'] = issuedTotal;
@@ -4563,8 +4748,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       List<dynamic> totalRow = [
         '', // SL column empty for total row
-        'Total', // Route column shows 'Total'
-        if (isExecutiveFilterActive) '', // Executive column empty
+        'Total', // Column shows 'Total'
       ];
 
       for (final product in displayProducts) {
@@ -4633,57 +4817,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> loadMoreRoutesTable() async {
     if (isLoadingMore || !hasMoreRoutes) return;
-    isLoadingMore = true;
-    notifyListeners();
-
-    try {
-      final fromDate = fromDateDelivery ?? DateTime.now();
-      final toDate = toDateDelivery ?? DateTime.now();
-      final regionId = currentStaffDetails?.staffRegionId ?? '';
-      final fromStr =
-          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
-      final toStr =
-          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
-
-      final nextPage = currentDeliveryReportPage + 1;
-      // const String nodeBackendBaseUrl = "http://192.168.29.79:8080";
-      // const String nodeBackendBaseUrl = "http://192.168.0.167:8080";
-      const String nodeBackendBaseUrl =
-          "https://riviere-clound-functions-286707382981.us-central1.run.app";
-      String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=$nextPage&limit=10";
-      if (selectedForStock.isNotEmpty) {
-        queryParams += "&selectedRoute=${Uri.encodeComponent(selectedForStock)}";
-      }
-      if (selectedSalesExecutiveIds.isNotEmpty) {
-        queryParams += "&executiveIds=${selectedSalesExecutiveIds.join(',')}";
-      }
-
-      final url = Uri.parse("$nodeBackendBaseUrl/api/delivery-order-report/data?$queryParams");
-      debugPrint("🚀 Loading Delivery Order Report Page $nextPage from backend: $url");
-
-      final response = await http.get(url);
-
-      if (response.statusCode == 200) {
-        final decoded = json.decode(response.body);
-        if (decoded['success'] == true || decoded['routeDataList'] != null) {
-          final newRoutes = List<Map<String, dynamic>>.from(decoded['routeDataList'] ?? []);
-          routeDataList.addAll(newRoutes);
-          if (decoded['totalRowData'] != null) {
-            totalRowData = Map<String, dynamic>.from(decoded['totalRowData']);
-          }
-          currentDeliveryReportPage = nextPage;
-          hasMoreRoutes = decoded['hasMore'] ?? false;
-          debugPrint("✅ Report page $nextPage loaded. Total routes: ${routeDataList.length}, hasMore: $hasMoreRoutes");
-        }
-      } else {
-        debugPrint("❌ Backend API Error on loadMore: ${response.statusCode}");
-      }
-    } catch (e) {
-      debugPrint("❌ Error loading more routes from backend: $e");
-    } finally {
-      isLoadingMore = false;
-      notifyListeners();
-    }
+    await fetchDeliveryOrderAtPage(currentDeliveryReportPage + 1);
   }
 
 
@@ -5733,7 +5867,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   Map<String, RegionPrice> _extractRegionalPrices(Map<String, dynamic> data) {
-    Map<String, dynamic> regionsMap = data["REGIONAL_PRICES"] ?? {};
+    Map<String, dynamic> regionsMap =
+        data["REGIONAL_PRICES"] ?? data["PRODUCT_PRICE"] ?? {};
     Map<String, RegionPrice> regionalPrices = {};
 
     for (String regionName in regionsMap.keys) {
@@ -5822,20 +5957,27 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   void selectTypee(String regionName) {
-    selectedRegion = regionName;
-
-    if (regionName.isEmpty) {
+    if (regionName.isEmpty || regionName == 'All') {
+      selectedRegion = '';
       selectedRegionId = '';
+      assignedRoutes = [];
     } else {
+      selectedRegion = regionName;
       // Find the index of the selected region name
       int index = regionNames.indexOf(regionName);
-      if (index != -1) {
+      if (index != -1 && index < regionIds.length) {
         // Get the corresponding ID
         selectedRegionId = regionIds[index];
       } else {
         selectedRegionId = '';
       }
+      loadRoutesForRegion(regionName, regionId: selectedRegionId);
     }
+
+    selectedRouteForCurrentReport = '';
+    _selectedRoute = '';
+    _selected = '';
+    routeController.clear();
 
     notifyListeners();
   }
@@ -7191,6 +7333,11 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<List<String>> executiveRow = [];
   List<List<String>> wareHouseRow = [];
 
+  List<List<String>> allInventoryRowsMaster = [];
+  List<List<String>> allRouteRowsMaster = [];
+  List<List<String>> allExecutiveRowsMaster = [];
+  List<List<String>> allWareHouseRowsMaster = [];
+
   // Inventory ...........
 
   DocumentSnapshot? lastInventoryReportDoc;
@@ -7441,6 +7588,101 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// firestore last docs
   List<DocumentSnapshot> inventoryLastDocs = [];
 
+  static String formatCouponRangeString(dynamic coupon, [Map<String, dynamic>? docData]) {
+    docData ??= const {};
+    List<String> ranges = [];
+
+    if (coupon is Map) {
+      String defaultSeries = (coupon['SERIES_NAME'] ??
+              coupon['seriesName'] ??
+              coupon['serialNumber'] ??
+              coupon['SERIAL_NUMBER'] ??
+              docData['SERIES_NAME'] ??
+              docData['seriesName'] ??
+              '')
+          .toString()
+          .trim();
+
+      // 1. Multiple book ranges if present
+      if (coupon['BOOK_RANGES'] is List && (coupon['BOOK_RANGES'] as List).isNotEmpty) {
+        for (var r in (coupon['BOOK_RANGES'] as List)) {
+          if (r is Map) {
+            var sSerial = r['START_SERIAL'] ?? r['startSerial'];
+            var eSerial = r['END_SERIAL'] ?? r['endSerial'];
+            if (sSerial != null && eSerial != null && sSerial.toString().trim().isNotEmpty && eSerial.toString().trim().isNotEmpty) {
+              ranges.add("Serial: $sSerial - $eSerial");
+            } else {
+              var sb = r['START_BOOK'] ?? r['startBook'];
+              var eb = r['END_BOOK'] ?? r['endBook'];
+              var ser = (r['SERIES_NAME'] ?? r['seriesName'] ?? defaultSeries).toString().trim();
+              if (sb != null && eb != null) {
+                String sStr = sb.toString().trim();
+                String eStr = eb.toString().trim();
+                bool sHasSer = RegExp(r'^[A-Za-z]').hasMatch(sStr);
+                String serPrefix = (!sHasSer && ser.isNotEmpty) ? "$ser " : "";
+                ranges.add("Book: $serPrefix$sStr - $serPrefix$eStr");
+              }
+            }
+          }
+        }
+      }
+
+      // 2. Single start/end book
+      if (ranges.isEmpty) {
+        var startBook = coupon['START_BOOK'] ??
+            coupon['startBook'] ??
+            coupon['startBookNumber'] ??
+            coupon['START_BOOK_NUMBER'] ??
+            docData['START_BOOK_NUMBER'] ??
+            docData['START_BOOK'];
+        var endBook = coupon['END_BOOK'] ??
+            coupon['endBook'] ??
+            coupon['endBookNumber'] ??
+            coupon['END_BOOK_NUMBER'] ??
+            docData['END_BOOK_NUMBER'] ??
+            docData['END_BOOK'];
+
+        if (startBook != null && endBook != null && startBook.toString().trim().isNotEmpty && endBook.toString().trim().isNotEmpty) {
+          String sStr = startBook.toString().trim();
+          String eStr = endBook.toString().trim();
+          bool sHasSer = RegExp(r'^[A-Za-z]').hasMatch(sStr);
+          String serPrefix = (!sHasSer && defaultSeries.isNotEmpty) ? "$defaultSeries " : "";
+          ranges.add("Book: $serPrefix$sStr - $serPrefix$eStr");
+        }
+      }
+
+      // 3. Serial start / end numbers
+      if (ranges.isEmpty) {
+        var startSerial = coupon['START_SERIAL'] ?? coupon['startSerial'];
+        var endSerial = coupon['END_SERIAL'] ?? coupon['endSerial'];
+        if (startSerial != null && endSerial != null && startSerial.toString().trim().isNotEmpty && endSerial.toString().trim().isNotEmpty) {
+          ranges.add("Serial: $startSerial - $endSerial");
+        }
+      }
+
+      // 4. Book IDs
+      if (ranges.isEmpty) {
+        var bookIds = coupon['bookIds'] ?? docData['bookIds'];
+        if (bookIds is List && bookIds.isNotEmpty) {
+          if (bookIds.length == 1) {
+            ranges.add("Book: ${bookIds.first}");
+          } else {
+            ranges.add("Book: ${bookIds.first} - ${bookIds.last}");
+          }
+        }
+      }
+
+      // 5. Leaf range if available
+      var firstLeaf = coupon['FIRST_LEAF'] ?? coupon['firstLeaf'] ?? docData['FIRST_LEAF'];
+      var lastLeaf = coupon['LAST_LEAF'] ?? coupon['lastLeaf'] ?? docData['LAST_LEAF'];
+      if (firstLeaf != null && lastLeaf != null && firstLeaf.toString().trim().isNotEmpty && lastLeaf.toString().trim().isNotEmpty) {
+        ranges.add("Leaf: $firstLeaf - $lastLeaf");
+      }
+    }
+
+    return ranges.join(';;;');
+  }
+
   /// ===============================
   /// MAIN FUNCTION
   /// ===============================
@@ -7448,6 +7690,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<List<List<String>>> getInventoryInOutReports(
     String status, {
     int? page,
+    int? limit,
     String? productId,
     DateTime? fromDate,
     DateTime? toDate,
@@ -7457,71 +7700,54 @@ class StoreManagerWebProvider with ChangeNotifier {
       isLoadingInventoryReports = true;
       notifyListeners();
 
-      if (isInitial) {
+      if (limit != null) {
+        perPageLimit = limit;
+      }
+      final int effectiveLimit = limit ?? perPageLimit;
+      final int targetPage = page ?? 1;
+
+      if (isInitial || allInventoryRowsMaster.isEmpty || targetPage == 1) {
         currentPage = 1;
-        inventoryPageCache.clear();
-        inventoryLastDocs.clear();
-        hasMoreInventoryReports = true;
-        lastInventoryReportDoc = null;
         inventoryInRows.clear();
         inventoryOutRows.clear();
-      }
+        allInventoryRowsMaster.clear();
 
-      if (!hasMoreInventoryReports) {
-        return [];
-      }
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
+        DateTime now = DateTime.now();
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
-      DateTime now = DateTime.now();
+        DateTime queryFrom = fromDate ?? now;
+        DateTime queryTo = toDate ?? now;
 
-      DateTime queryFrom = fromDate ?? now;
-      DateTime queryTo = toDate ?? now;
+        DateTime queryFromDay = DateTime(queryFrom.year, queryFrom.month, queryFrom.day);
+        DateTime queryToDay = DateTime(queryTo.year, queryTo.month, queryTo.day, 23, 59, 59);
 
-      DateTime queryFromDay = DateTime(queryFrom.year, queryFrom.month, queryFrom.day);
-      DateTime queryToDay = DateTime(queryTo.year, queryTo.month, queryTo.day, 23, 59, 59);
+        Query baseQuery = db
+            .collection('STOCK_TRANSFER')
+            .where('INVENTORY_STATUS', isEqualTo: status)
+            .where('REGION_ID', isEqualTo: staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryFromDay))
+            .where('ADDED_DATE', isLessThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryToDay))
+            .orderBy('ADDED_DATE', descending: true);
 
-      Query baseQuery = db
-          .collection('STOCK_TRANSFER')
-          .where('INVENTORY_STATUS', isEqualTo: status)
-          .where('REGION_ID', isEqualTo: staffRegionId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryFromDay))
-          .where('ADDED_DATE', isLessThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryToDay))
-          .orderBy('ADDED_DATE', descending: true)
-          .limit(perPageLimit);
-
-      Query currentQuery = baseQuery;
-      if (lastInventoryReportDoc != null) {
-        currentQuery = baseQuery.startAfterDocument(lastInventoryReportDoc!);
-      }
-
-      String? selectedProductType;
-      if (productId != null && productId != 'All') {
-        try {
-          final product = allProducts.firstWhere((e) => e.productId == productId);
-          String productName = product.productName.toLowerCase();
-          if (productName.contains('empty') && productName.contains('gallon')) {
-            selectedProductType = 'EMPTY_BOTTLE';
-          } else if (productName.contains('filled') && productName.contains('gallon')) {
-            selectedProductType = 'FILLED_BOTTLE';
-          }
-        } catch (_) {}
-      }
-
-      List<List<String>> rows = [];
-      int docIndex = isInitial ? 0 : (status == 'Inventory In' ? inventoryInRows.length : inventoryOutRows.length);
-      bool stopFetch = false;
-
-      while (!stopFetch) {
-        QuerySnapshot querySnapshot = await currentQuery.get();
-        final docs = querySnapshot.docs;
-
-        if (docs.isEmpty) {
-          hasMoreInventoryReports = false;
-          break;
+        String? selectedProductType;
+        if (productId != null && productId != 'All') {
+          try {
+            final product = allProducts.firstWhere((e) => e.productId == productId);
+            String productName = product.productName.toLowerCase();
+            if (productName.contains('empty') && productName.contains('gallon')) {
+              selectedProductType = 'EMPTY_BOTTLE';
+            } else if (productName.contains('filled') && productName.contains('gallon')) {
+              selectedProductType = 'FILLED_BOTTLE';
+            }
+          } catch (_) {}
         }
 
-        lastInventoryReportDoc = docs.last;
+        QuerySnapshot querySnapshot = await baseQuery.get();
+        final docs = querySnapshot.docs;
+
+        List<List<String>> allRows = [];
+        int docIndex = 0;
 
         for (var doc in docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -7544,6 +7770,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               ? 'Purchase - ($purchaseFrom)'
               : unitName;
 
+          String regionName = (data['REGION_NAME'] ?? data['REGION'] ?? data['STAFF_REGION'] ?? data['TRANSFER_TO_REGION_NAME'] ?? data['REGION_ID'] ?? '').toString().trim();
+
           int emptyBottles = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
           int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
 
@@ -7551,12 +7779,12 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           if (emptyBottles > 0 && (productId == null || productId == 'All' || selectedProductType == 'EMPTY_BOTTLE')) {
             String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
-            tempRows.add([dateStr, timeStr, particulars, itemCode, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', '']);
+            tempRows.add([dateStr, timeStr, regionName, particulars, itemCode, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', '']);
           }
 
           if (filledBottles > 0 && (productId == null || productId == 'All' || selectedProductType == 'FILLED_BOTTLE')) {
             String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
-            tempRows.add([dateStr, timeStr, particulars, itemCode, 'Filled 5 Gallon Bottle', filledBottles.toString(), '0', '']);
+            tempRows.add([dateStr, timeStr, regionName, particulars, itemCode, 'Filled 5 Gallon Bottle', filledBottles.toString(), '0', '']);
           }
 
           if (data['OTHER_PRODUCTS'] != null) {
@@ -7570,6 +7798,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   tempRows.add([
                     dateStr,
                     timeStr,
+                    regionName,
                     particulars,
                     itemCode,
                     product['productName'] ?? 'Unknown Product',
@@ -7582,23 +7811,34 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }
 
-          // Coupons only for Inventory In and when no product/All is selected
-          if (status == 'Inventory In' && (productId == null || productId == 'All') && data['COUPONS'] != null) {
+          // Coupons for Inventory In / OUT and when no product/All is selected (or specific coupon selected)
+          if ((status == 'Inventory In' || status == 'OUT') && data['COUPONS'] != null) {
             List<dynamic> coupons = data['COUPONS'];
             for (var coupon in coupons) {
-              int qty = coupon['quantity'] ?? 0;
-              if (qty > 0) {
-                String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
-                tempRows.add([
-                  dateStr,
-                  timeStr,
-                  particulars,
-                  itemCode,
-                  coupon['couponName'] ?? 'Unknown Coupon',
-                  qty.toString(),
-                  '0',
-                  '',
-                ]);
+              String currentCouponId = (coupon['couponId'] ?? coupon['COUPON_ID'] ?? coupon['docId'] ?? '').toString();
+              String currentCouponName = (coupon['couponName'] ?? coupon['name'] ?? '').toString();
+              if (productId == null ||
+                  productId == 'All' ||
+                  productId == currentCouponId ||
+                  productId == currentCouponName) {
+                int qty = coupon['quantity'] ?? 0;
+                if (qty > 0) {
+                  String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+                  String couponName = currentCouponName.isNotEmpty ? currentCouponName : 'Unknown Coupon';
+                  String rangeStr = formatCouponRangeString(coupon, data);
+                  String displayProduct = rangeStr.isNotEmpty ? "$couponName|||$rangeStr" : couponName;
+                  tempRows.add([
+                    dateStr,
+                    timeStr,
+                    regionName,
+                    particulars,
+                    itemCode,
+                    displayProduct,
+                    qty.toString(),
+                    '0',
+                    '',
+                  ]);
+                }
               }
             }
           }
@@ -7606,36 +7846,27 @@ class StoreManagerWebProvider with ChangeNotifier {
           for (var row in tempRows) {
             docIndex++;
             row[row.length - 1] = docIndex.toString();
-            rows.add(row);
-          }
-
-          if (rows.length >= perPageLimit) {
-            stopFetch = true;
-            break;
+            allRows.add(row);
           }
         }
 
-        if (!stopFetch && lastInventoryReportDoc != null) {
-          currentQuery = baseQuery.startAfterDocument(lastInventoryReportDoc!);
-        }
+        allInventoryRowsMaster = List.from(allRows);
+        totalPageStoremanager = (allRows.length / effectiveLimit).ceil();
+        if (totalPageStoremanager < 1) totalPageStoremanager = 1;
       }
 
+      currentPage = targetPage.clamp(1, totalPageStoremanager > 0 ? totalPageStoremanager : 1);
+      final startIndex = (currentPage - 1) * effectiveLimit;
+      final pagedRows = allInventoryRowsMaster.skip(startIndex).take(effectiveLimit).toList();
+
       if (status == 'Inventory In') {
-        if (isInitial) {
-          inventoryInRows = List.from(rows);
-        } else {
-          inventoryInRows.addAll(rows);
-        }
+        inventoryInRows = List.from(pagedRows);
       } else {
-        if (isInitial) {
-          inventoryOutRows = List.from(rows);
-        } else {
-          inventoryOutRows.addAll(rows);
-        }
+        inventoryOutRows = List.from(pagedRows);
       }
 
       notifyListeners();
-      return rows;
+      return pagedRows;
     } catch (e) {
       print("ERROR : $e");
       return [];
@@ -7972,6 +8203,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<List<List<String>>> getRouteTransferReports({
     int? page,
+    int? limit,
     String? productId,
     String? route,
     DateTime? fromDate,
@@ -7982,77 +8214,58 @@ class StoreManagerWebProvider with ChangeNotifier {
       isLoadingRouteReports = true;
       notifyListeners();
 
-      if (isRefresh) {
+      if (limit != null) {
+        pageSizeRoute = limit;
+      }
+      final int effectiveLimit = limit ?? pageSizeRoute;
+      final int targetPage = page ?? 1;
+
+      if (isRefresh || allRouteRowsMaster.isEmpty || targetPage == 1) {
         currentPageRoute = 1;
-        routePageCache.clear();
-        routeLastDocs.clear();
-        routeLastDoc = null;
-        hasMoreRouteDocs = true;
         routeRows.clear();
         filteredRouteRows.clear();
-      }
+        allRouteRowsMaster.clear();
 
-      if (!hasMoreRouteDocs) {
-        return [];
-      }
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
+        final firstDate = fromDate != null 
+            ? "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00"
+            : "${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')} 00:00:00";
 
-      final firstDate = fromDate != null 
-          ? "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00"
-          : "${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')} 00:00:00";
+        final endDate = toDate != null
+            ? "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59"
+            : "${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')} 23:59:59";
 
-      final endDate = toDate != null
-          ? "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59"
-          : "${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')} 23:59:59";
+        Query query = FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_TO', isEqualTo: "Route")
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('REGION_ID', isEqualTo: staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
 
-      Query query = FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_TO', isEqualTo: "Route")
-          .where('TRANSFER_STATUS', isEqualTo: "Approved")
-          .where('REGION_ID', isEqualTo: staffRegionId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
-
-      if (route != null && route.isNotEmpty) {
-        query = query.where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: route);
-      }
-
-      query = query.orderBy('ADDED_DATE', descending: true);
-
-      String? selectedProductType;
-      if (productId != null && productId != 'All') {
-        try {
-          final product = allProducts.firstWhere((e) => e.productId == productId);
-          String productName = product.productName.toLowerCase();
-          if (productName.contains('empty') && productName.contains('gallon')) {
-            selectedProductType = 'EMPTY_BOTTLE';
-          } else if (productName.contains('filled') && productName.contains('gallon')) {
-            selectedProductType = 'FILLED_BOTTLE';
-          }
-        } catch (_) {}
-      }
-
-      List docs = [];
-      bool stopFetch = false;
-      DocumentSnapshot? currentLastDoc = routeLastDoc;
-
-      while (!stopFetch) {
-        Query currentQuery = query.limit(pageSizeRoute);
-        if (currentLastDoc != null) {
-          currentQuery = currentQuery.startAfterDocument(currentLastDoc);
+        if (route != null && route.isNotEmpty) {
+          query = query.where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: route);
         }
 
-        QuerySnapshot snapshot = await currentQuery.get();
-        if (snapshot.docs.isEmpty) {
-          hasMoreRouteDocs = false;
-          break;
+        query = query.orderBy('ADDED_DATE', descending: true);
+
+        String? selectedProductType;
+        if (productId != null && productId != 'All') {
+          try {
+            final product = allProducts.firstWhere((e) => e.productId == productId);
+            String productName = product.productName.toLowerCase();
+            if (productName.contains('empty') && productName.contains('gallon')) {
+              selectedProductType = 'EMPTY_BOTTLE';
+            } else if (productName.contains('filled') && productName.contains('gallon')) {
+              selectedProductType = 'FILLED_BOTTLE';
+            }
+          } catch (_) {}
         }
 
-        currentLastDoc = snapshot.docs.last;
-        routeLastDoc = currentLastDoc;
-
+        QuerySnapshot snapshot = await query.get();
+        List docs = [];
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           bool matched = false;
@@ -8073,49 +8286,57 @@ class StoreManagerWebProvider with ChangeNotifier {
                 break;
               }
             }
+            if (!matched && data['COUPONS'] != null) {
+              List<dynamic> coupons = data['COUPONS'];
+              for (var coupon in coupons) {
+                if (coupon['couponId'] == productId ||
+                    coupon['COUPON_ID'] == productId ||
+                    coupon['couponName'] == productId) {
+                  matched = true;
+                  break;
+                }
+              }
+            }
           }
 
           if (matched) {
             docs.add(data);
-            if (docs.length >= pageSizeRoute) {
-              stopFetch = true;
-              break;
-            }
           }
         }
 
-        if (!stopFetch && currentLastDoc != null) {
-          currentLastDoc = currentLastDoc;
-        } else {
-          break;
+        final params = {
+          "docs": docs,
+          "page": 1,
+          "pageSize": 1,
+          "productId": productId,
+          "allProducts": allProducts.map((p) => {"id": p.productId, "name": p.productName, "itemCode": p.itemCode}).toList(),
+        };
+
+        List<List<String>> allRows = _processRouteReports(params);
+        for (int i = 0; i < allRows.length; i++) {
+          allRows[i][allRows[i].length - 1] = (i + 1).toString();
         }
+
+        allRouteRowsMaster = List.from(allRows);
+        totalPageRoute = (allRows.length / effectiveLimit).ceil();
+        if (totalPageRoute < 1) totalPageRoute = 1;
       }
 
-      final params = {
-        "docs": docs,
-        "page": isRefresh ? 1 : currentPageRoute,
-        "pageSize": pageSizeRoute,
-        "productId": productId,
-        "allProducts": allProducts.map((p) => {"id": p.productId, "name": p.productName, "itemCode": p.itemCode}).toList(),
-      };
+      currentPageRoute = targetPage.clamp(1, totalPageRoute > 0 ? totalPageRoute : 1);
+      final startIndex = (currentPageRoute - 1) * effectiveLimit;
+      final pagedRows = allRouteRowsMaster.skip(startIndex).take(effectiveLimit).toList();
 
-      final rows = await compute(_processRouteReports, params);
-
-      if (isRefresh) {
-        routeRows = List.from(rows);
-        filteredRouteRows = List.from(rows);
-      } else {
-        routeRows.addAll(rows);
-        filteredRouteRows.addAll(rows);
-      }
+      routeRows = List.from(pagedRows);
+      filteredRouteRows = List.from(pagedRows);
 
       notifyListeners();
-      return rows;
+      return pagedRows;
     } catch (e) {
       print('Error fetching route reports: $e');
       return [];
     } finally {
       isLoadingRouteReports = false;
+      notifyListeners();
     }
   }
 
@@ -8185,6 +8406,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
           ? data['ADDED_BY_NAME'].toString().trim()
           : '-';
+      String approvedStaffName = (data['APPROVED_BY_NAME'] != null && data['APPROVED_BY_NAME'].toString().trim().isNotEmpty)
+          ? data['APPROVED_BY_NAME'].toString().trim()
+          : '-';
+      String regionName = (data['REGION_NAME'] ?? data['REGION'] ?? data['STAFF_REGION'] ?? data['TRANSFER_TO_REGION_NAME'] ?? data['REGION_ID'] ?? '').toString().trim();
 
       String routeNumber = '';
 
@@ -8219,7 +8444,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           formattedTime,
           requestedStaffType,
           requestedStaffName,
+          approvedStaffName,
           approvedDateTimeStr,
+          regionName,
           routeNumber,
           itemCode,
           "Filled 5 Gallon Bottle",
@@ -8243,7 +8470,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           formattedTime,
           requestedStaffType,
           requestedStaffName,
+          approvedStaffName,
           approvedDateTimeStr,
+          regionName,
           routeNumber,
           itemCode,
           "Empty 5 Gallon Bottle",
@@ -8279,7 +8508,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             formattedTime,
             requestedStaffType,
             requestedStaffName,
+            approvedStaffName,
             approvedDateTimeStr,
+            regionName,
             routeNumber,
             itemCode,
             productName,
@@ -8288,6 +8519,45 @@ class StoreManagerWebProvider with ChangeNotifier {
             "0",
             docIndex.toString()
           ]);
+        }
+      }
+
+      /// =========================
+      /// COUPONS
+      /// =========================
+      if (data['COUPONS'] != null) {
+        List<dynamic> coupons = data['COUPONS'];
+        for (var coupon in coupons) {
+          int quantity = coupon['quantity'] ?? 0;
+          if (quantity > 0) {
+            String couponName = coupon['couponName'] ?? coupon['name'] ?? 'Unknown Coupon';
+            String couponId = (coupon['couponId'] ?? '').toString();
+            if (selectedProductName != null &&
+                selectedProductName != couponName &&
+                selectedProductName != couponId) {
+              continue;
+            }
+            String couponTransferType = coupon['transferType'] ?? transferType;
+            String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+            String rangeStr = formatCouponRangeString(coupon, data);
+            String displayProduct = rangeStr.isNotEmpty ? "$couponName|||$rangeStr" : couponName;
+            rows.add([
+              formattedDate,
+              formattedTime,
+              requestedStaffType,
+              requestedStaffName,
+              approvedStaffName,
+              approvedDateTimeStr,
+              regionName,
+              routeNumber,
+              itemCode,
+              displayProduct,
+              couponTransferType == 'LOADED' ? quantity.toString() : '0',
+              couponTransferType == 'UNLOADED' ? quantity.toString() : '0',
+              "0",
+              docIndex.toString()
+            ]);
+          }
         }
       }
     }
@@ -8655,6 +8925,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<List<List<String>>> getExecutiveTransferReports({
     int? page,
+    int? limit,
     String? productId,
     String? executive,
     DateTime? fromDate,
@@ -8665,230 +8936,226 @@ class StoreManagerWebProvider with ChangeNotifier {
       isLoadingExecutiveReports = true;
       notifyListeners();
 
-      if (isInitial) {
-        executiveCurrentPage = 1;
-        executivePageCache.clear();
-        executiveLastDocs.clear();
-        executiveLastDoc = null;
-        hasMoreExecutiveDocs = true;
+      if (limit != null) {
+        pageSizeExecutive = limit;
+      }
+      final int effectiveLimit = limit ?? pageSizeExecutive;
+      final int targetPage = page ?? 1;
+
+      if (isInitial || allExecutiveRowsMaster.isEmpty || targetPage == 1) {
+        currentPageExecutive = 1;
         executiveRow.clear();
         filteredExecutiveRows.clear();
-      }
+        allExecutiveRowsMaster.clear();
 
-      if (!hasMoreExecutiveDocs) {
-        return [];
-      }
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
+        DateTime now = DateTime.now();
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
-      DateTime now = DateTime.now();
+        DateTime queryFrom = fromDate ?? now;
+        DateTime queryTo = toDate ?? now;
 
-      DateTime queryFrom = fromDate ?? now;
-      DateTime queryTo = toDate ?? now;
+        DateTime queryFromDay = DateTime(queryFrom.year, queryFrom.month, queryFrom.day);
+        DateTime queryToDay = DateTime(queryTo.year, queryTo.month, queryTo.day, 23, 59, 59);
 
-      DateTime queryFromDay = DateTime(queryFrom.year, queryFrom.month, queryFrom.day);
-      DateTime queryToDay = DateTime(queryTo.year, queryTo.month, queryTo.day, 23, 59, 59);
+        Query query = FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_TO', isEqualTo: "Sales Executive")
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('REGION_ID', isEqualTo: staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryFromDay))
+            .where('ADDED_DATE', isLessThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryToDay));
 
-      Query query = FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_TO', isEqualTo: "Sales Executive")
-          .where('TRANSFER_STATUS', isEqualTo: "Approved")
-          .where('REGION_ID', isEqualTo: staffRegionId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryFromDay))
-          .where('ADDED_DATE', isLessThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryToDay));
-
-      if (executive != null && executive.isNotEmpty) {
-        query = query.where('APPROVED_BY_NAME', isEqualTo: executive);
-      }
-
-      query = query.orderBy('ADDED_DATE', descending: true);
-
-      String? selectedProductType;
-      if (productId != null && productId != 'All') {
-        try {
-          final product = allProducts.firstWhere((e) => e.productId == productId);
-          String productName = product.productName.toLowerCase();
-          if (productName.contains('empty') && productName.contains('gallon')) {
-            selectedProductType = 'EMPTY_BOTTLE';
-          } else if (productName.contains('filled') && productName.contains('gallon')) {
-            selectedProductType = 'FILLED_BOTTLE';
-          }
-        } catch (_) {}
-      }
-
-      List<QueryDocumentSnapshot> matchedDocs = [];
-      bool stopFetch = false;
-      DocumentSnapshot? currentLastDoc = executiveLastDoc;
-
-      while (!stopFetch) {
-        Query currentQuery = query.limit(pageSizeExecutive);
-        if (currentLastDoc != null) {
-          currentQuery = currentQuery.startAfterDocument(currentLastDoc);
+        if (executive != null && executive.isNotEmpty) {
+          query = query.where('APPROVED_BY_NAME', isEqualTo: executive);
         }
 
-        QuerySnapshot snapshot = await currentQuery.get();
-        if (snapshot.docs.isEmpty) {
-          hasMoreExecutiveDocs = false;
-          break;
+        query = query.orderBy('ADDED_DATE', descending: true);
+
+        String? selectedProductType;
+        if (productId != null && productId != 'All') {
+          try {
+            final product = allProducts.firstWhere((e) => e.productId == productId);
+            String productName = product.productName.toLowerCase();
+            if (productName.contains('empty') && productName.contains('gallon')) {
+              selectedProductType = 'EMPTY_BOTTLE';
+            } else if (productName.contains('filled') && productName.contains('gallon')) {
+              selectedProductType = 'FILLED_BOTTLE';
+            }
+          } catch (_) {}
         }
 
-        currentLastDoc = snapshot.docs.last;
-        executiveLastDoc = currentLastDoc;
+        QuerySnapshot snapshot = await query.get();
+        List<List<String>> allRows = [];
+        int docIndex = 0;
 
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          bool matched = false;
 
-          if (productId == null || productId == 'All') {
-            matched = true;
-          } else if (selectedProductType == 'EMPTY_BOTTLE') {
-            int empty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-            if (empty > 0) matched = true;
-          } else if (selectedProductType == 'FILLED_BOTTLE') {
-            int filled = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-            if (filled > 0) matched = true;
-          } else {
-            List<dynamic> products = data['OTHER_PRODUCTS'] ?? [];
-            for (var product in products) {
-              if (product['productId'] == productId) {
-                matched = true;
-                break;
-              }
+          DateTime addedDate = data['ADDED_DATE'] is Timestamp
+              ? (data['ADDED_DATE'] as Timestamp).toDate()
+              : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? DateTime.now().toString()) ?? DateTime.now();
+
+          DateTime? approvedDate;
+          final rawApproved = data['APPROVED_DATE'];
+          if (rawApproved != null && rawApproved != '') {
+            if (rawApproved is String) {
+              approvedDate = DateTime.tryParse(rawApproved);
+            } else if (rawApproved is Timestamp) {
+              approvedDate = rawApproved.toDate();
             }
           }
 
-          if (matched) {
-            matchedDocs.add(doc);
-            if (matchedDocs.length >= pageSizeExecutive) {
-              stopFetch = true;
-              break;
+          final timeFormatter = DateFormat('hh:mm a');
+          String formattedDate = DateFormat('dd/MM/yyyy').format(addedDate);
+          String formattedTime = timeFormatter.format(addedDate);
+          String approvedDateTimeStr = approvedDate != null 
+              ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
+              : '';
+          String requestedStaffType = (data['ADDED_BY_TYPE'] != null && data['ADDED_BY_TYPE'].toString().trim().isNotEmpty)
+              ? data['ADDED_BY_TYPE'].toString().trim()
+              : '-';
+          String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
+              ? data['ADDED_BY_NAME'].toString().trim()
+              : '-';
+          String approvedStaffName = (data['APPROVED_BY_NAME'] != null && data['APPROVED_BY_NAME'].toString().trim().isNotEmpty)
+              ? data['APPROVED_BY_NAME'].toString().trim()
+              : '-';
+          String regionName = (data['REGION_NAME'] ?? data['REGION'] ?? data['STAFF_REGION'] ?? data['TRANSFER_TO_REGION_NAME'] ?? data['REGION_ID'] ?? '').toString().trim();
+          String executiveName = data['TRANSFER_TO_STAFF_NAME'] ?? data['EXECUTIVE_NAME'] ?? data['APPROVED_BY_NAME'] ?? data['STAFF_NAME'] ?? '';
+          String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
+
+          int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+          int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+
+          List<List<String>> tempRows = [];
+
+          if (productId == null || productId == 'All' || selectedProductType == 'FILLED_BOTTLE') {
+            if (loadedFiveGallonBottle > 0) {
+              String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
+              tempRows.add([
+                formattedDate,
+                formattedTime,
+                requestedStaffType,
+                requestedStaffName,
+                approvedStaffName,
+                approvedDateTimeStr,
+                regionName,
+                executiveName,
+                itemCode,
+                "Filled 5 Gallon Bottle",
+                transferType.toUpperCase() == 'LOADED' ? loadedFiveGallonBottle.toString() : '0',
+                transferType.toUpperCase() == 'UNLOADED' ? loadedFiveGallonBottle.toString() : '0',
+                ''
+              ]);
             }
           }
+
+          if (productId == null || productId == 'All' || selectedProductType == 'EMPTY_BOTTLE') {
+            if (emptyFiveGallonBottle > 0) {
+              String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
+              tempRows.add([
+                formattedDate,
+                formattedTime,
+                requestedStaffType,
+                requestedStaffName,
+                approvedStaffName,
+                approvedDateTimeStr,
+                regionName,
+                executiveName,
+                itemCode,
+                "Empty 5 Gallon Bottle",
+                transferType.toUpperCase() == 'LOADED' ? emptyFiveGallonBottle.toString() : '0',
+                transferType.toUpperCase() == 'UNLOADED' ? emptyFiveGallonBottle.toString() : '0',
+                ''
+              ]);
+            }
+          }
+
+          List otherProducts = data['OTHER_PRODUCTS'] ?? [];
+          for (var product in otherProducts) {
+            String productID = product['productId'] ?? '';
+            if (productId != null && productId != 'All' && productId != productID) {
+              continue;
+            }
+            int quantity = product['quantity'] ?? 0;
+            String pTransferType = product['transferType'] ?? transferType;
+            String productName = product['productName'] ?? '';
+
+            if (quantity > 0) {
+              String itemCode = product['ITEM_CODE'] ?? product['itemCode'] ?? '';
+              tempRows.add([
+                formattedDate,
+                formattedTime,
+                requestedStaffType,
+                requestedStaffName,
+                approvedStaffName,
+                approvedDateTimeStr,
+                regionName,
+                executiveName,
+                itemCode,
+                productName,
+                pTransferType.toUpperCase() == 'LOADED' ? quantity.toString() : '0',
+                pTransferType.toUpperCase() == 'UNLOADED' ? quantity.toString() : '0',
+                ''
+              ]);
+            }
+          }
+
+          List coupons = data['COUPONS'] ?? [];
+          for (var coupon in coupons) {
+            String couponId = (coupon['couponId'] ?? coupon['COUPON_ID'] ?? '').toString();
+            String couponName = (coupon['couponName'] ?? coupon['name'] ?? '').toString();
+            if (productId != null && productId != 'All' && productId != couponId && productId != couponName) {
+              continue;
+            }
+            int quantity = coupon['quantity'] ?? 0;
+            String pTransferType = coupon['transferType'] ?? transferType;
+
+            String rangeStr = formatCouponRangeString(coupon, data);
+            String displayProduct = rangeStr.isNotEmpty ? "$couponName|||$rangeStr" : (couponName.isNotEmpty ? couponName : 'Unknown Coupon');
+
+            if (quantity > 0) {
+              String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+              tempRows.add([
+                formattedDate,
+                formattedTime,
+                requestedStaffType,
+                requestedStaffName,
+                approvedStaffName,
+                approvedDateTimeStr,
+                regionName,
+                executiveName,
+                itemCode,
+                displayProduct,
+                pTransferType.toUpperCase() == 'LOADED' ? quantity.toString() : '0',
+                pTransferType.toUpperCase() == 'UNLOADED' ? quantity.toString() : '0',
+                ''
+              ]);
+            }
+          }
+
+          for (var row in tempRows) {
+            docIndex++;
+            row[row.length - 1] = docIndex.toString();
+            allRows.add(row);
+          }
         }
 
-        if (!stopFetch && currentLastDoc != null) {
-          currentLastDoc = currentLastDoc;
-        } else {
-          break;
-        }
+        allExecutiveRowsMaster = List.from(allRows);
+        totalPageExecutive = (allRows.length / effectiveLimit).ceil();
+        if (totalPageExecutive < 1) totalPageExecutive = 1;
       }
 
-      List<List<String>> rows = [];
-      int docIndex = isInitial ? 0 : executiveRow.length;
+      currentPageExecutive = targetPage.clamp(1, totalPageExecutive > 0 ? totalPageExecutive : 1);
+      final startIndex = (currentPageExecutive - 1) * effectiveLimit;
+      final pagedRows = allExecutiveRowsMaster.skip(startIndex).take(effectiveLimit).toList();
 
-      for (var doc in matchedDocs) {
-        docIndex++;
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-        DateTime addedDate = data['ADDED_DATE'] is Timestamp
-            ? (data['ADDED_DATE'] as Timestamp).toDate()
-            : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? DateTime.now().toString()) ?? DateTime.now();
-
-        DateTime? approvedDate;
-        final rawApproved = data['APPROVED_DATE'];
-        if (rawApproved != null && rawApproved != '') {
-          if (rawApproved is String) {
-            approvedDate = DateTime.tryParse(rawApproved);
-          } else if (rawApproved is Timestamp) {
-            approvedDate = rawApproved.toDate();
-          }
-        }
-
-        final timeFormatter = DateFormat('hh:mm a');
-        String formattedDate = DateFormat('dd/MM/yyyy').format(addedDate);
-        String formattedTime = timeFormatter.format(addedDate);
-        String approvedDateTimeStr = approvedDate != null 
-            ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
-            : '';
-        String requestedStaffType = (data['ADDED_BY_TYPE'] != null && data['ADDED_BY_TYPE'].toString().trim().isNotEmpty)
-            ? data['ADDED_BY_TYPE'].toString().trim()
-            : '-';
-        String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
-            ? data['ADDED_BY_NAME'].toString().trim()
-            : '-';
-        String executiveName = data['APPROVED_BY_NAME'] ?? '';
-        String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
-
-        int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-        int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-
-        if (productId == null || selectedProductType == 'FILLED_BOTTLE') {
-          if (loadedFiveGallonBottle > 0) {
-            String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
-            rows.add([
-              formattedDate,
-              formattedTime,
-              requestedStaffType,
-              requestedStaffName,
-              approvedDateTimeStr,
-              executiveName,
-              itemCode,
-              "Filled 5 Gallon Bottle",
-              transferType.toUpperCase() == 'LOADED' ? loadedFiveGallonBottle.toString() : '0',
-              transferType.toUpperCase() == 'UNLOADED' ? loadedFiveGallonBottle.toString() : '0',
-              docIndex.toString()
-            ]);
-          }
-        }
-
-        if (productId == null || selectedProductType == 'EMPTY_BOTTLE') {
-          if (emptyFiveGallonBottle > 0) {
-            String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
-            rows.add([
-              formattedDate,
-              formattedTime,
-              requestedStaffType,
-              requestedStaffName,
-              approvedDateTimeStr,
-              executiveName,
-              itemCode,
-              "Empty 5 Gallon Bottle",
-              transferType.toUpperCase() == 'LOADED' ? emptyFiveGallonBottle.toString() : '0',
-              transferType.toUpperCase() == 'UNLOADED' ? emptyFiveGallonBottle.toString() : '0',
-              docIndex.toString()
-            ]);
-          }
-        }
-
-        List otherProducts = data['OTHER_PRODUCTS'] ?? [];
-        for (var product in otherProducts) {
-          String productID = product['productId'] ?? '';
-          if (productId != null && productId != productID) {
-            continue;
-          }
-          int quantity = product['quantity'] ?? 0;
-          String pTransferType = product['transferType'] ?? transferType;
-          String productName = product['productName'] ?? '';
-
-          if (quantity > 0) {
-            String itemCode = product['ITEM_CODE'] ?? product['itemCode'] ?? '';
-            rows.add([
-              formattedDate,
-              formattedTime,
-              requestedStaffType,
-              requestedStaffName,
-              approvedDateTimeStr,
-              executiveName,
-              itemCode,
-              productName,
-              pTransferType.toUpperCase() == 'LOADED' ? quantity.toString() : '0',
-              pTransferType.toUpperCase() == 'UNLOADED' ? quantity.toString() : '0',
-              docIndex.toString()
-            ]);
-          }
-        }
-      }
-
-      if (isInitial) {
-        executiveRow = List.from(rows);
-        filteredExecutiveRows = List.from(rows);
-      } else {
-        executiveRow.addAll(rows);
-        filteredExecutiveRows.addAll(rows);
-      }
+      executiveRow = List.from(pagedRows);
+      filteredExecutiveRows = List.from(pagedRows);
 
       notifyListeners();
-      return rows;
+      return pagedRows;
     } catch (e) {
       print(
         'Error in getExecutiveTransferReports: $e',
@@ -9015,6 +9282,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   DocumentSnapshot? wareHouseLastDoc;
 
   Future<List<List<String>>> getWareHouseTransferReports({
+    int? page,
+    int? limit,
     String? productId,
     DateTime? fromDate,
     DateTime? toDate,
@@ -9027,202 +9296,223 @@ class StoreManagerWebProvider with ChangeNotifier {
       isLoadingWareHouseReports = true;
       notifyListeners();
 
-      if (isInitial) {
-        wareHouseLastDoc = null;
-        hasMoreWareHouseReports = true;
+      if (limit != null) {
+        pageSize = limit;
+      }
+      final int effectiveLimit = limit ?? pageSize;
+      final int targetPage = page ?? 1;
+
+      if (isInitial || allWareHouseRowsMaster.isEmpty || targetPage == 1) {
+        currentPageWareHouse = 1;
         wareHouseRow.clear();
-      }
+        allWareHouseRowsMaster.clear();
 
-      if (!hasMoreWareHouseReports) {
-        return [];
-      }
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
+        bool isFiveGallonBottleProduct = false;
+        bool isFilledBottle = false;
+        bool isEmptyBottle = false;
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
-      bool isFiveGallonBottleProduct = false;
-      bool isFilledBottle = false;
-      bool isEmptyBottle = false;
-
-      if (productId != null) {
-        String productName = '';
-        try {
-          final selectedProduct = allProducts.firstWhere(
-            (product) => product.productId == productId,
-          );
-          productName = selectedProduct.productName.toLowerCase();
-        } catch (e) {
-          productName = '';
-        }
-
-        isFiveGallonBottleProduct = productName.contains("five gallon") ||
-            productName.contains("5 gallon") ||
-            productName.contains("5-gallon");
-
-        isFilledBottle = productName.contains("filled");
-        isEmptyBottle = productName.contains("empty");
-      }
-
-      DateTime day = DateTime.now();
-      String queryFromDate = fromDate != null
-          ? "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00"
-          : "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
-
-      String queryToDate = toDate != null
-          ? "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59"
-          : "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
-
-      Query query = FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
-          .where('TRANSFER_STATUS', isEqualTo: "Approved")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
-          .where("TYPE", isEqualTo: 'wareHouse')
-          .orderBy('ADDED_DATE', descending: true);
-
-      Query currentQuery = query.limit(perPageLimit);
-      if (wareHouseLastDoc != null) {
-        currentQuery = currentQuery.startAfterDocument(wareHouseLastDoc!);
-      }
-
-      QuerySnapshot stockTransferSnapshot = await currentQuery.get();
-      if (stockTransferSnapshot.docs.isEmpty) {
-        hasMoreWareHouseReports = false;
-        return [];
-      }
-
-      wareHouseLastDoc = stockTransferSnapshot.docs.last;
-      List combinedDocs = stockTransferSnapshot.docs;
-      List<List<String>> newRows = [];
-      int docIndex = isInitial ? 0 : wareHouseRow.length;
-
-      for (var doc in combinedDocs) {
-        docIndex++;
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-        DateTime addedDate = data['ADDED_DATE'] is Timestamp
-            ? (data['ADDED_DATE'] as Timestamp).toDate()
-            : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? DateTime.now().toString()) ?? DateTime.now();
-
-        DateTime? approvedDate;
-        final rawApproved = data['APPROVED_DATE'];
-        if (rawApproved != null && rawApproved != '') {
-          if (rawApproved is String) {
-            approvedDate = DateTime.tryParse(rawApproved);
-          } else if (rawApproved is Timestamp) {
-            approvedDate = rawApproved.toDate();
-          }
-        }
-
-        String transferTo = data['TRANSFER_TO'] ?? '';
-        final timeFormatter = DateFormat('hh:mm a');
-        String formattedDate = DateFormat('dd/MM/yyyy').format(addedDate);
-        String formattedTime = timeFormatter.format(addedDate);
-        String approvedDateTimeStr = approvedDate != null 
-            ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
-            : '';
-
-        int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-        int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-
-        if (productId == null || isFiveGallonBottleProduct) {
-          if (loadedFiveGallonBottle > 0 && ((!isFilledBottle && !isEmptyBottle) || isFilledBottle)) {
-            String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
-            newRows.add([
-              formattedDate,
-              formattedTime,
-              approvedDateTimeStr,
-              transferTo,
-              itemCode,
-              "Filled 5 Gallon Bottle",
-              loadedFiveGallonBottle.toString(),
-              '0',
-              '0',
-              docIndex.toString()
-            ]);
+        if (productId != null && productId != 'All') {
+          String productName = '';
+          try {
+            final selectedProduct = allProducts.firstWhere(
+              (product) => product.productId == productId,
+            );
+            productName = selectedProduct.productName.toLowerCase();
+          } catch (e) {
+            productName = '';
           }
 
-          if (emptyFiveGallonBottle > 0 && ((!isFilledBottle && !isEmptyBottle) || isEmptyBottle)) {
-            String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
-            newRows.add([
-              formattedDate,
-              formattedTime,
-              approvedDateTimeStr,
-              transferTo,
-              itemCode,
-              "Empty 5 Gallon Bottle",
-              emptyFiveGallonBottle.toString(),
-              '0',
-              '0',
-              docIndex.toString()
-            ]);
-          }
+          isFiveGallonBottleProduct = productName.contains("five gallon") ||
+              productName.contains("5 gallon") ||
+              productName.contains("5-gallon");
+
+          isFilledBottle = productName.contains("filled");
+          isEmptyBottle = productName.contains("empty");
         }
 
-        if (!isFiveGallonBottleProduct || productId == null) {
-          List otherProducts = data['OTHER_PRODUCTS'] ?? [];
-          for (var product in otherProducts) {
-            String productID = product['productId'] ?? '';
-            if (productId != null && productId != productID) {
-              continue;
+        DateTime day = DateTime.now();
+        String queryFromDate = fromDate != null
+            ? "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00"
+            : "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+
+        String queryToDate = toDate != null
+            ? "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59"
+            : "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
+
+        Query query = FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
+            .where("TYPE", isEqualTo: 'wareHouse');
+
+        if (staffRegionId != null && staffRegionId.isNotEmpty) {
+          query = query.where('REGION_ID', isEqualTo: staffRegionId);
+        }
+
+        query = query.orderBy('ADDED_DATE', descending: true);
+
+        QuerySnapshot stockTransferSnapshot = await query.get();
+        List combinedDocs = stockTransferSnapshot.docs;
+        List<List<String>> allRows = [];
+        int docIndex = 0;
+
+        for (var doc in combinedDocs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          DateTime addedDate = data['ADDED_DATE'] is Timestamp
+              ? (data['ADDED_DATE'] as Timestamp).toDate()
+              : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? DateTime.now().toString()) ?? DateTime.now();
+
+          DateTime? approvedDate;
+          final rawApproved = data['APPROVED_DATE'];
+          if (rawApproved != null && rawApproved != '') {
+            if (rawApproved is String) {
+              approvedDate = DateTime.tryParse(rawApproved);
+            } else if (rawApproved is Timestamp) {
+              approvedDate = rawApproved.toDate();
             }
+          }
 
-            int quantity = product['quantity'] ?? 0;
-            String transferType = product['transferType'] ?? '';
-            String productName = product['productName'] ?? '';
+          String transferTo = data['TRANSFER_TO'] ?? '';
+          final timeFormatter = DateFormat('hh:mm a');
+          String formattedDate = DateFormat('dd/MM/yyyy').format(addedDate);
+          String formattedTime = timeFormatter.format(addedDate);
+          String approvedDateTimeStr = approvedDate != null 
+              ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
+              : '';
 
-            if (quantity > 0) {
-              String itemCode = product['ITEM_CODE'] ?? product['itemCode'] ?? '';
-              newRows.add([
+          String regionName = (data['REGION_NAME'] ?? data['REGION'] ?? data['STAFF_REGION'] ?? data['TRANSFER_TO_REGION_NAME'] ?? data['REGION_ID'] ?? '').toString().trim();
+
+          int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+          int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+
+          List<List<String>> tempRows = [];
+
+          if (productId == null || productId == 'All' || isFiveGallonBottleProduct) {
+            if (loadedFiveGallonBottle > 0 && ((!isFilledBottle && !isEmptyBottle) || isFilledBottle)) {
+              String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
+              tempRows.add([
                 formattedDate,
                 formattedTime,
                 approvedDateTimeStr,
+                regionName,
                 transferTo,
                 itemCode,
-                productName,
-                transferType == 'LOADED' ? quantity.toString() : '0',
-                transferType == 'UNLOADED' ? quantity.toString() : '0',
-                "0",
-                docIndex.toString()
+                "Filled 5 Gallon Bottle",
+                loadedFiveGallonBottle.toString(),
+                '0',
+                '0',
+                ''
               ]);
             }
-          }
-        }
 
-        // Show coupons in Warehouse report
-        if (data['COUPONS'] != null) {
-          List coupons = data['COUPONS'];
-          String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
-          for (var coupon in coupons) {
-            String couponName = coupon['couponName'] ?? 'Unknown Coupon';
-            String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
-            int quantity = coupon['quantity'] ?? 0;
-            if (productId != null && productId != 'All' && productId != couponName) {
-              continue;
-            }
-            if (quantity > 0) {
-              newRows.add([
+            if (emptyFiveGallonBottle > 0 && ((!isFilledBottle && !isEmptyBottle) || isEmptyBottle)) {
+              String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
+              tempRows.add([
                 formattedDate,
                 formattedTime,
                 approvedDateTimeStr,
+                regionName,
                 transferTo,
                 itemCode,
-                couponName,
-                transferType == 'LOADED' ? quantity.toString() : '0',
-                transferType == 'UNLOADED' ? quantity.toString() : '0',
-                "0",
-                docIndex.toString()
+                "Empty 5 Gallon Bottle",
+                emptyFiveGallonBottle.toString(),
+                '0',
+                '0',
+                ''
               ]);
             }
           }
+
+          if (!isFiveGallonBottleProduct || productId == null || productId == 'All') {
+            List otherProducts = data['OTHER_PRODUCTS'] ?? [];
+            for (var product in otherProducts) {
+              String productID = product['productId'] ?? '';
+              if (productId != null && productId != 'All' && productId != productID) {
+                continue;
+              }
+
+              int quantity = product['quantity'] ?? 0;
+              String transferType = product['transferType'] ?? '';
+              String productName = product['productName'] ?? '';
+
+              if (quantity > 0) {
+                String itemCode = product['ITEM_CODE'] ?? product['itemCode'] ?? '';
+                tempRows.add([
+                  formattedDate,
+                  formattedTime,
+                  approvedDateTimeStr,
+                  regionName,
+                  transferTo,
+                  itemCode,
+                  productName,
+                  transferType == 'LOADED' ? quantity.toString() : '0',
+                  transferType == 'UNLOADED' ? quantity.toString() : '0',
+                  "0",
+                  ''
+                ]);
+              }
+            }
+          }
+
+          // Show coupons in Warehouse report
+          if (data['COUPONS'] != null) {
+            List coupons = data['COUPONS'] is List ? data['COUPONS'] : [];
+            String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
+            for (var coupon in coupons) {
+              if (coupon is! Map) continue;
+              String couponName = coupon['couponName'] ?? coupon['COUPON_NAME'] ?? coupon['name'] ?? 'Unknown Coupon';
+              String couponId = coupon['couponId'] ?? coupon['COUPON_ID'] ?? '';
+              String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+              int quantity = coupon['quantity'] ?? coupon['QUANTITY'] ?? 0;
+              if (quantity <= 0) {
+                final bookCount = coupon['bookCount'] ?? coupon['BOOK_COUNT'] ?? 0;
+                if (bookCount is num) quantity = bookCount.toInt();
+              }
+              if (productId != null && productId != 'All' && productId != couponName && productId != couponId) {
+                continue;
+              }
+              String rangeStr = formatCouponRangeString(coupon, data);
+              String displayProduct = rangeStr.isNotEmpty ? "$couponName|||$rangeStr" : couponName;
+              if (quantity > 0) {
+                tempRows.add([
+                  formattedDate,
+                  formattedTime,
+                  approvedDateTimeStr,
+                  regionName,
+                  transferTo,
+                  itemCode,
+                  displayProduct,
+                  transferType == 'LOADED' ? quantity.toString() : '0',
+                  transferType == 'UNLOADED' ? quantity.toString() : '0',
+                  "0",
+                  ''
+                ]);
+              }
+            }
+          }
+
+          for (var row in tempRows) {
+            docIndex++;
+            row[row.length - 1] = docIndex.toString();
+            allRows.add(row);
+          }
         }
+
+        allWareHouseRowsMaster = List.from(allRows);
+        totalPageWareHouse = (allRows.length / effectiveLimit).ceil();
+        if (totalPageWareHouse < 1) totalPageWareHouse = 1;
       }
 
-      if (isInitial) {
-        wareHouseRow = List.from(newRows);
-      } else {
-        wareHouseRow.addAll(newRows);
-      }
+      currentPageWareHouse = targetPage.clamp(1, totalPageWareHouse > 0 ? totalPageWareHouse : 1);
+      final startIndex = (currentPageWareHouse - 1) * effectiveLimit;
+      final pagedRows = allWareHouseRowsMaster.skip(startIndex).take(effectiveLimit).toList();
+
+      wareHouseRow = List.from(pagedRows);
 
       notifyListeners();
       return wareHouseRow;
@@ -9683,9 +9973,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
           Map<String, dynamic> productMap = doc.data() as Map<String, dynamic>;
+          Map<String, RegionPrice> regionalPrices =
+              _extractRegionalPrices(productMap);
+
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
-            productMap["DOC_ID"] ?? "",
+            productMap["DOC_ID"] ?? doc.id,
             productMap['PRODUCT_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -9696,7 +9989,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             productMap['ADDED_TIME'] != null
                 ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                 : DateTime.now(),
-            {},
+            regionalPrices,
+            productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '',
           );
 
           allProducts.add(product);
@@ -9708,22 +10002,41 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (couponData.docs.isNotEmpty) {
         for (var doc in couponData.docs) {
           Map<String, dynamic> couponMap = doc.data() as Map<String, dynamic>;
-          String couponName = couponMap['NAME'] ?? '';
+          String couponName = (couponMap['COUPON_NAME'] ??
+                  couponMap['NAME'] ??
+                  couponMap['DESCRIPTION'] ??
+                  '')
+              .toString()
+              .trim();
+          String couponId =
+              (couponMap['COUPON_ID'] ?? doc.id).toString().trim();
+          String couponRegion = (couponMap['REGION'] ?? couponMap['REGION_NAME'] ?? '').toString().trim();
+          String couponRegionId = (couponMap['REGION_ID'] ?? '').toString().trim();
+
           if (couponName.isNotEmpty) {
-            bool exists = allProducts.any((p) => p.productName == couponName);
+            bool exists = allProducts.any((p) => p.productId == couponId);
             if (!exists) {
+              Map<String, RegionPrice> couponRegionalPrices = {};
+              if (couponRegion.isNotEmpty) {
+                couponRegionalPrices[couponRegion] = RegionPrice(
+                  price: (couponMap['COUPON_PRICE'] ?? 0).toDouble(),
+                  offerPrice: 0,
+                  offPrice: 0,
+                );
+              }
               ProductClass couponProduct = ProductClass(
-                couponName,
+                couponId.isNotEmpty ? couponId : couponName,
                 doc.id,
                 couponName,
                 'Coupons',
                 'Coupons',
                 couponMap['COUPON_IMAGE'] ?? '',
                 couponMap['DESCRIPTION'] ?? '',
-                '',
-                '',
+                couponRegionId,
+                couponRegion,
                 DateTime.now(),
-                {},
+                couponRegionalPrices,
+                couponMap['ITEM_CODE'] ?? couponMap['itemCode'] ?? '',
               );
               allProducts.add(couponProduct);
             }
@@ -9768,7 +10081,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> addInventory(
     BuildContext context,
-  ) async {
+  )
+  async {
     setLoadingForStock(true);
     print("starting...........................");
     try {
@@ -9828,25 +10142,83 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      if (selectedUnit == "Purchase" ||
-          selectedUnit == "Production Unit DXB" ||
-          selectedUnit == "Production Unit AUH" ||
-          selectedUnit == "Production Unit Al Ain") {
+      if (selectedUnit != null && selectedUnit!.isNotEmpty) {
+        print("Processing coupons for selectedUnit: $selectedUnit, regionCoupons count: ${regionCoupons.length}");
         for (var coupon in regionCoupons) {
-          String quantity =
-              couponQuantityControllers[coupon.couponId]?.text ?? "";
-          if (quantity.isNotEmpty && quantity.trim().isNotEmpty) {
-            try {
-              int quantityToAdd = int.parse(quantity.trim());
-              if (quantityToAdd > 0) {
-                couponList.add({
-                  "couponId": coupon.couponId,
-                  "couponName": coupon.name,
-                  "quantity": quantityToAdd,
-                  "ITEM_CODE": coupon.itemCode,
-                });
-                print("Added coupon: ${coupon.name} - $quantityToAdd");
+          final ranges = getCouponRanges(coupon.couponId);
+          final String sName = (coupon.serialNumber.isNotEmpty
+                  ? coupon.serialNumber
+                  : 'DEFAULT')
+              .toUpperCase()
+              .trim();
+          final int lCount = coupon.leafCount > 0 ? coupon.leafCount : 11;
+
+          List<Map<String, dynamic>> validRangesData = [];
+          int totalCalculatedQty = 0;
+
+          for (var r in ranges) {
+            final s = int.tryParse(r.startController.text.trim());
+            final e = int.tryParse(r.endController.text.trim());
+            if (s != null && e != null && e >= s) {
+              final rangeQty = (e - s) + 1;
+              totalCalculatedQty += rangeQty;
+              validRangesData.add({
+                "START_BOOK": s,
+                "END_BOOK": e,
+                "QUANTITY": rangeQty,
+                "START_SERIAL": "$sName$s",
+                "END_SERIAL": "$sName$e",
+              });
+
+              print("Creating coupon inventory batch: Series $sName, Books $s-$e ($lCount leafs)");
+              // Create serialized inventory batch in COUPON_INVENTORY_BATCHES
+              final batchSuccess = await addCouponInventoryBatch(
+                seriesName: sName,
+                couponId: coupon.couponId,
+                couponName: coupon.name,
+                startBook: s,
+                endBook: e,
+                leafCount: lCount,
+                regionId: currentStaffDetails?.staffRegionId ?? coupon.regionId,
+                regionName: currentStaffDetails?.staffRegion ?? coupon.region,
+                context: context,
+              );
+
+              if (!batchSuccess) {
+                print("Blocking inventory flow: Overlap detected or batch creation failed for ${coupon.name}.");
+                return;
               }
+            }
+          }
+
+          String manualQtyText =
+              couponQuantityControllers[coupon.couponId]?.text.trim() ?? "";
+          int quantityToAdd = 0;
+          if (validRangesData.isNotEmpty) {
+            quantityToAdd = totalCalculatedQty;
+          } else if (manualQtyText.isNotEmpty) {
+            quantityToAdd = int.tryParse(manualQtyText) ?? 0;
+          }
+
+          if (quantityToAdd > 0) {
+            try {
+              Map<String, dynamic> couponItemData = {
+                "couponId": coupon.couponId,
+                "couponName": coupon.name,
+                "quantity": quantityToAdd,
+                "ITEM_CODE": coupon.itemCode,
+              };
+
+              if (validRangesData.isNotEmpty) {
+                couponItemData["START_BOOK"] = validRangesData.first["START_BOOK"];
+                couponItemData["END_BOOK"] = validRangesData.last["END_BOOK"];
+                couponItemData["START_SERIAL"] = validRangesData.first["START_SERIAL"];
+                couponItemData["END_SERIAL"] = validRangesData.last["END_SERIAL"];
+                couponItemData["BOOK_RANGES"] = validRangesData;
+              }
+
+              couponList.add(couponItemData);
+              print("Added coupon: ${coupon.name} - $quantityToAdd (Ranges: ${validRangesData.length})");
             } catch (e) {
               print("Error parsing coupon quantity: $e");
             }
@@ -10056,6 +10428,13 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         await Future.wait(productUpdateFutures);
+        if (couponList.isNotEmpty) {
+          await _updateRegionCouponStocks(
+            warehouseId: warehouseId,
+            couponList: couponList,
+            addedDate: addedDate,
+          );
+        }
         if (filledFiveGallonCount > 0) {
           await FirebaseFirestore.instance
               .collection("STOCKS")
@@ -10180,7 +10559,136 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Loading state reset to false");
     }
   }
+  Future<void> _updateRegionCouponStocks({
+    required String warehouseId,
+    required List<Map<String, dynamic>> couponList,
+    required String addedDate,
+  }) async {
+    final db = FirebaseFirestore.instance;
 
+    // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
+    final String today = addedDate.substring(0, 10);
+    // String today = '2026-10-12';
+    // one doc per region warehouse per day: COUPON_STOCKS/{warehouseId}_{date}
+    final String todayDocId = '${warehouseId}_$today';
+    final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
+
+    // Firestore number -> int (null safe)
+    int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+
+    // INVENTORY_STATUS == "OUT" -> qty goes to unloaded, else inventory_in
+    final bool isOut =
+        selectedCategory.toString().trim().toUpperCase() == 'OUT';
+
+    // same coupon twice in one submit -> sum quantity
+    final Map<String, Map<String, dynamic>> agg = {};
+    for (final c in couponList) {
+      final e = agg.putIfAbsent(
+        c['couponId'] as String,
+            () => {
+          'couponId': c['couponId'],
+          'couponName': c['couponName'],
+          'ITEM_CODE': c['ITEM_CODE'],
+          'qty': 0,
+        },
+      );
+      e['qty'] = (e['qty'] as int) + (c['quantity'] as int);
+    }
+
+    // ---- latest previous day doc of this warehouse (yesterday) ----
+    final prevSnap = await db
+        .collection('COUPON_STOCKS')
+        .where(FieldPath.documentId, isGreaterThan: '${warehouseId}_')
+        .where(FieldPath.documentId, isLessThan: todayDocId)
+        .orderBy(FieldPath.documentId, descending: true)
+        .limit(1)
+        .get();
+
+    final Map prevCoupons = (prevSnap.docs.isNotEmpty &&
+        prevSnap.docs.first.data()['COUPONS'] is Map)
+        ? prevSnap.docs.first.data()['COUPONS'] as Map
+        : {};
+    print('REGION COUPON_STOCKS warehouse=$warehouseId today=$today '
+        'status=$selectedCategory isOut=$isOut '
+        'yesterdayDoc=${prevSnap.docs.isNotEmpty ? prevSnap.docs.first.id : "NONE"}');
+
+    await db.runTransaction((tx) async {
+      final snap = await tx.get(todayRef);
+      final Map todayCoupons = (snap.exists && snap.data()?['COUPONS'] is Map)
+          ? snap.data()!['COUPONS'] as Map
+          : {};
+      print('  todayDoc=$todayDocId exists=${snap.exists}');
+
+      final Map<String, dynamic> couponsMap = agg.map((id, e) {
+        final int qty = e['qty'] as int;
+
+        // this submit counts
+        final int i = isOut ? 0 : qty; // inventory in
+        final int u = isOut ? qty : 0; // unloaded (OUT)
+        final int l = 0; // loaded = 0 here (cashier give time update later)
+
+        final dynamic t = todayCoupons[id];
+        final dynamic y = prevCoupons[id];
+        final bool inToday = t is Map;
+
+        final Map ym = y is Map ? y : const {};
+        final int yC = n(ym['current']); // yesterday closing current
+
+        // base: today's running current, else yesterday closing current
+        final Map tm = inToday ? t : const {};
+        final int base = inToday ? n(tm['current']) : yC;
+
+        // TODAY counts only
+        final int tI = n(tm['inventory_in']) + i;
+        final int tU = n(tm['unloaded']) + u;
+        final int tL = n(tm['loaded']) + l; // stays 0 / keep old
+
+        // inventory_in - unloaded - loaded (on top of base)
+        final int current = base + i - u - l;
+
+        // set only when newly created in today's doc, else keep old
+        final int todayCurrent =
+        (inToday && tm.containsKey('today_current'))
+            ? n(tm['today_current'])
+            : current;
+        final int yesterdayCurrent =
+        (inToday && tm.containsKey('yesterday_current'))
+            ? n(tm['yesterday_current'])
+            : yC;
+
+        print('  [REGION] coupon=$id inTodayDoc=$inToday inventory_in=$tI '
+            'unloaded=$tU loaded=$tL current = $base + $i - $u - $l = $current '
+            'today_current=$todayCurrent yesterday_current=$yesterdayCurrent');
+
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'inventory_in': tI,
+          'loaded': tL,
+          'unloaded': tU,
+          'current': current,
+          'today_current': todayCurrent,
+          'yesterday_current': yesterdayCurrent,
+        });
+      });
+
+      final Map<String, dynamic> data = {
+        'COUPONS': couponsMap,
+        'STOCK_DATE': today,
+        "UNIT_NAME": selectedUnit,
+        "UNIT_ID": selectedUnitId,
+        "REGION_NAME": currentStaffDetails?.staffRegion,
+        "REGION_ID": currentStaffDetails?.staffRegionId,
+        "INVENTORY_STATUS": selectedCategory,
+      };
+
+      // merge: creates today's doc if missing, keeps other coupons if exists
+      tx.set(todayRef, data, SetOptions(merge: true));
+    });
+
+    print('REGION COUPON_STOCKS updated doc=$todayDocId');
+  }
   /// for filled and empty gallon fetching is eny position and eny id .....
 
   String? findProductIdByName(
@@ -12281,6 +12789,29 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// add Stock transfer.....
 
   bool isLoadingStock = false;
+
+
+
+  Map<String, Map<String, bool>> unloadedStockStatusMap = {};
+
+  void _initStockStatus(String productKey) {
+    unloadedStockStatusMap.putIfAbsent(
+      productKey,
+          () => {"IS_MANUAL": false, "IS_CURRENT_STOCK": false},
+    );
+  }
+
+  void markManual(String productKey) {
+    _initStockStatus(productKey);
+    unloadedStockStatusMap[productKey]!["IS_MANUAL"] = true;
+    notifyListeners();
+  }
+
+  void markCurrentStock(String productKey) {
+    _initStockStatus(productKey);
+    unloadedStockStatusMap[productKey]!["IS_CURRENT_STOCK"] = true;
+    notifyListeners();
+  }
   Future<void> addStockTranferStoreManager() async {
     print("Selected Route: $selectedRoute");
     print("Selected Route ID: $selectedRouteIdFirst");
@@ -12424,6 +12955,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             'transferType': 'UNLOADED',
             'transferId': transferId,
             'ITEM_CODE': product.itemCode,
+            'IS_MANUAL': unloadedStockStatusMap[product.productId]?["IS_MANUAL"] ?? false,
+            'IS_CURRENT_STOCK': unloadedStockStatusMap[product.productId]?["IS_CURRENT_STOCK"] ?? false,
           };
 
           if (product.productName == 'Others' &&
@@ -12465,6 +12998,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                     'transferType': 'UNLOADED',
                     'transferId': transferId,
                     'ITEM_CODE': product['ITEM_CODE'] ?? product['itemCode'] ?? '',
+                    'IS_MANUAL': unloadedStockStatusMap[productId]?["IS_MANUAL"] ?? false,
+                    'IS_CURRENT_STOCK': unloadedStockStatusMap[productId]?["IS_CURRENT_STOCK"] ?? false,
                   };
 
                   if (product['productName'] == 'Others' &&
@@ -12611,6 +13146,10 @@ class StoreManagerWebProvider with ChangeNotifier {
             "TRANSFER_TO_EXECUTIVE_ID": selectedExecutiveId,
           if (staffType == 'Route') "TRANSFER_TO_ROUTE_NUMBER": currentRoute,
           if (staffType == 'Route') "TRANSFER_TO_ROUTE_ID": currentRouteId,
+          "IS_MANUAL_FILLED_FIVE_GALLON": unloadedStockStatusMap["FIVE_GALLON_FILLED"]?["IS_MANUAL"] ?? false,
+          "IS_CURRENT_STOCK_FILLED_FIVE_GALLON": unloadedStockStatusMap["FIVE_GALLON_FILLED"]?["IS_CURRENT_STOCK"] ?? false,
+          "IS_MANUAL_EMPTY_FIVE_GALLON": unloadedStockStatusMap["FIVE_GALLON_EMPTY"]?["IS_MANUAL"] ?? false,
+          "IS_CURRENT_STOCK_EMPTY_FIVE_GALLON": unloadedStockStatusMap["FIVE_GALLON_EMPTY"]?["IS_CURRENT_STOCK"] ?? false,
         };
 
         batch.set(unloadedTransferRef, unloadedDataMap);
@@ -12647,7 +13186,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             regionId: currentStaffDetails?.staffRegionId,
           );
         }
-
+        unloadedStockStatusMap.clear();
         clearSelection();
         if (staffType == 'Sales Executive') {
           await pendingStatusAddExe(selectedExecutiveId, selectedExecutive);
@@ -15170,251 +15709,33 @@ class StoreManagerWebProvider with ChangeNotifier {
     });
   }
 
-  int totalPageStoremanager = 0;
+  int totalPageStoremanager = 1;
   int perPageLimit = 10;
   Future<void> calculateTotalPagesInventory(
     String status, {
+    int? limit,
     String? productId,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-
-      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
-
-      DateTime now = DateTime.now();
-
-      DateTime queryFrom = fromDate != null
-          ? DateTime(
-              fromDate.year,
-              fromDate.month,
-              fromDate.day,
-            )
-          : DateTime(
-              now.year,
-              now.month,
-              now.day,
-            );
-
-      DateTime queryTo = toDate != null
-          ? DateTime(
-              toDate.year,
-              toDate.month,
-              toDate.day,
-              23,
-              59,
-              59,
-            )
-          : DateTime(
-              now.year,
-              now.month,
-              now.day,
-              23,
-              59,
-              59,
-            );
-
-      final String from = DateFormat(
-        'yyyy-MM-dd HH:mm:ss',
-      ).format(queryFrom);
-
-      final String to = DateFormat(
-        'yyyy-MM-dd HH:mm:ss',
-      ).format(queryTo);
-
-      /// =====================================
-      /// GET ALL DOCS
-      /// =====================================
-
-      final querySnapshot = await db
-          .collection('STOCK_TRANSFER')
-          .where(
-            'INVENTORY_STATUS',
-            isEqualTo: status,
-          )
-          .where(
-            'REGION_ID',
-            isEqualTo: staffRegionId,
-          )
-          .where(
-            'ADDED_DATE',
-            isGreaterThanOrEqualTo: from,
-          )
-          .where(
-            'ADDED_DATE',
-            isLessThanOrEqualTo: to,
-          )
-          .get();
-
-      /// =====================================
-      /// PRODUCT FILTER TYPE
-      /// =====================================
-
-      String? selectedProductName;
-
-      String? selectedProductType;
-
-      if (productId != null) {
-        try {
-          final product = allProducts.firstWhere(
-            (e) => e.productId == productId,
-          );
-
-          selectedProductName = product.productName;
-
-          if (selectedProductName.toLowerCase().contains('empty') &&
-              selectedProductName.toLowerCase().contains('gallon')) {
-            selectedProductType = 'EMPTY_BOTTLE';
-          } else if (selectedProductName.toLowerCase().contains('filled') &&
-              selectedProductName.toLowerCase().contains('gallon')) {
-            selectedProductType = 'FILLED_BOTTLE';
-          }
-        } catch (_) {}
-      }
-
-      /// =====================================
-      /// COUNT ONLY MATCHING DOCS
-      /// =====================================
-
-      int validDocs = 0;
-
-      for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> data = doc.data();
-
-        bool hasVisibleData = false;
-
-        int empty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-
-        int filled = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-
-        /// EMPTY BOTTLE
-
-        if (empty > 0) {
-          if (productId == null) {
-            hasVisibleData = true;
-          } else if (selectedProductType == 'EMPTY_BOTTLE') {
-            hasVisibleData = true;
-          }
-        }
-
-        /// FILLED BOTTLE
-
-        if (filled > 0) {
-          if (productId == null) {
-            hasVisibleData = true;
-          } else if (selectedProductType == 'FILLED_BOTTLE') {
-            hasVisibleData = true;
-          }
-        }
-
-        /// OTHER PRODUCTS
-
-        List products = data['OTHER_PRODUCTS'] ?? [];
-
-        for (var product in products) {
-          String currentProductId = product['productId'] ?? '';
-
-          if (productId == null || productId == currentProductId) {
-            hasVisibleData = true;
-
-            break;
-          }
-        }
-
-        if (hasVisibleData) {
-          validDocs++;
-        }
-      }
-
-      /// =====================================
-      /// TOTAL PAGE
-      /// =====================================
-
-      totalPageStoremanager = (validDocs / perPageLimit).ceil();
-
-      print(
-        'VALID DOCS : $validDocs',
-      );
-
-      print(
-        'TOTAL PAGES : $totalPageStoremanager',
-      );
-
+    final int effectiveLimit = limit ?? perPageLimit;
+    if (allInventoryRowsMaster.isNotEmpty) {
+      totalPageStoremanager = (allInventoryRowsMaster.length / effectiveLimit).ceil();
+      if (totalPageStoremanager < 1) totalPageStoremanager = 1;
       notifyListeners();
-    } catch (e) {
-      print(
-        'ERROR calculateTotalPagesInventory: $e',
-      );
     }
   }
 
   Future<void> goToNextPageForInventoryReports() async {
     if (currentPage < totalPageStoremanager) {
-      currentPage++;
-
-      switch (selectedFilter) {
-        case 'Inventory In':
-          await getInventoryInOutReports(
-            'Inventory In',
-            page: currentPage,
-            productId: selectedProductInventoryIn,
-            fromDate: fromDateCurrentReportInventoryIn,
-            toDate: toDateCurrentReportInventoryIn,
-          );
-          break;
-        case 'Inventory Out':
-          await getInventoryInOutReports(
-            'OUT',
-            page: currentPage,
-            productId: selectedProductInventoryOut,
-            fromDate: fromDateCurrentReportInventoryOut,
-            toDate: toDateCurrentReportInventoryOut,
-          );
-          break;
-      }
-
-      notifyListeners();
+      await jumpToPageForInventoryReports(currentPage + 1);
     }
   }
 
   Future<void> goToPreviousPageForInventoryReports() async {
-    if (currentPage <= 1) return;
-
-    currentPage--;
-
-    /// SAFE ACCESS
-    if (currentPage == 1) {
-      lastInventoryReportDoc = null;
-    } else if (inventoryLastDocs.length >= currentPage - 1) {
-      lastInventoryReportDoc = inventoryLastDocs[currentPage - 2];
-    } else {
-      lastInventoryReportDoc = null;
+    if (currentPage > 1) {
+      await jumpToPageForInventoryReports(currentPage - 1);
     }
-
-    switch (selectedFilter) {
-      case 'Inventory In':
-        await getInventoryInOutReports(
-          'Inventory In',
-          page: currentPage,
-          productId: selectedProductInventoryIn,
-          fromDate: fromDateCurrentReportInventoryIn,
-          toDate: toDateCurrentReportInventoryIn,
-        );
-        break;
-
-      case 'Inventory Out':
-        await getInventoryInOutReports(
-          'OUT',
-          page: currentPage,
-          productId: selectedProductInventoryOut,
-          fromDate: fromDateCurrentReportInventoryOut,
-          toDate: toDateCurrentReportInventoryOut,
-        );
-        break;
-    }
-
-    notifyListeners();
   }
 
   Future<void> jumpToPageForInventoryReports(int targetPage) async {
@@ -15422,42 +15743,63 @@ class StoreManagerWebProvider with ChangeNotifier {
       return;
     }
 
-    /// already loaded page
-    if (inventoryPageCache.containsKey(targetPage)) {
-      currentPage = targetPage;
-
-      await getInventoryInOutReports(
-        selectedFilter == 'Inventory In' ? 'Inventory In' : 'OUT',
-        page: targetPage,
-        productId: selectedFilter == "Inventory In"
-            ? selectedProductInventoryIn
-            : selectedProductInventoryOut,
-      );
-
-      notifyListeners();
-      return;
-    }
-
-    /// sequential fetch required
-    int startPage = currentPage;
-
-    for (int i = startPage + 1; i <= targetPage; i++) {
-      await getInventoryInOutReports(
-        selectedFilter == 'Inventory In' ? 'Inventory In' : 'OUT',
-        page: i,
-        productId: selectedFilter == "Inventory In"
-            ? selectedProductInventoryIn
-            : selectedProductInventoryOut,
-        fromDate: selectedFilter == 'Inventory In'
-            ? fromDateCurrentReportInventoryIn
-            : fromDateCurrentReportInventoryOut,
-        toDate: selectedFilter == 'Inventory Out'
-            ? toDateCurrentReportInventoryIn
-            : toDateCurrentReportInventoryOut,
-      );
-    }
-
     currentPage = targetPage;
+    final int effectiveLimit = perPageLimit;
+    final int startIndex = (currentPage - 1) * effectiveLimit;
+    final pagedRows = allInventoryRowsMaster.skip(startIndex).take(effectiveLimit).toList();
+
+    if (selectedFilter == 'Inventory In') {
+      inventoryInRows = List.from(pagedRows);
+    } else {
+      inventoryOutRows = List.from(pagedRows);
+    }
+
+    notifyListeners();
+  }
+
+  void setReportRowsPerPage(int limit) {
+    perPageLimit = limit;
+    pageSizeRoute = limit;
+    pageSizeExecutive = limit;
+    pageSize = limit;
+
+    if (allInventoryRowsMaster.isNotEmpty) {
+      totalPageStoremanager = (allInventoryRowsMaster.length / perPageLimit).ceil();
+      if (totalPageStoremanager < 1) totalPageStoremanager = 1;
+      currentPage = 1;
+      final pagedRows = allInventoryRowsMaster.take(perPageLimit).toList();
+      if (selectedFilter == 'Inventory In') {
+        inventoryInRows = List.from(pagedRows);
+      } else {
+        inventoryOutRows = List.from(pagedRows);
+      }
+    }
+
+    if (allRouteRowsMaster.isNotEmpty) {
+      totalPageRoute = (allRouteRowsMaster.length / pageSizeRoute).ceil();
+      if (totalPageRoute < 1) totalPageRoute = 1;
+      currentPageRoute = 1;
+      final pagedRows = allRouteRowsMaster.take(pageSizeRoute).toList();
+      routeRows = List.from(pagedRows);
+      filteredRouteRows = List.from(pagedRows);
+    }
+
+    if (allExecutiveRowsMaster.isNotEmpty) {
+      totalPageExecutive = (allExecutiveRowsMaster.length / pageSizeExecutive).ceil();
+      if (totalPageExecutive < 1) totalPageExecutive = 1;
+      currentPageExecutive = 1;
+      final pagedRows = allExecutiveRowsMaster.take(pageSizeExecutive).toList();
+      executiveRow = List.from(pagedRows);
+      filteredExecutiveRows = List.from(pagedRows);
+    }
+
+    if (allWareHouseRowsMaster.isNotEmpty) {
+      totalPageWareHouse = (allWareHouseRowsMaster.length / pageSize).ceil();
+      if (totalPageWareHouse < 1) totalPageWareHouse = 1;
+      currentPageWareHouse = 1;
+      final pagedRows = allWareHouseRowsMaster.take(pageSize).toList();
+      wareHouseRow = List.from(pagedRows);
+    }
 
     notifyListeners();
   }
@@ -15470,292 +15812,84 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> jumpToWareHousePage(int pageNumber) async {
+    if (pageNumber < 1 || pageNumber > totalPageWareHouse) return;
+
+    currentPageWareHouse = pageNumber;
+    final int effectiveLimit = pageSize;
+    final int startIndex = (currentPageWareHouse - 1) * effectiveLimit;
+    final pagedRows = allWareHouseRowsMaster.skip(startIndex).take(effectiveLimit).toList();
+
+    wareHouseRow = List.from(pagedRows);
+    notifyListeners();
+  }
+
   void goToNextPageForWareHouseReports() {
     if (currentPageWareHouse < totalPageWareHouse) {
-      currentPageWareHouse++;
-      notifyListeners();
-      getWareHouseTransferReports(isNextPage: true);
+      jumpToWareHousePage(currentPageWareHouse + 1);
     }
   }
 
   void goToPreviousPageForWareHouseReports() {
     if (currentPageWareHouse > 1) {
-      currentPageWareHouse--;
-      notifyListeners();
-      getWareHouseTransferReports(isPreviousPage: true);
+      jumpToWareHousePage(currentPageWareHouse - 1);
     }
   }
 
   bool isWareHousePaginationReady = false;
   int pageSize = 10;
-  Future<void> calculateTotalPagesWareHouseReports() async {
-    try {
-      final now = DateTime.now();
-      final firstDate =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
-      final endDate =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
-      Query query = FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('ADDED_BY_TYPE', isEqualTo: 'Store Manager')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where('TRANSFER_STATUS', isEqualTo: "Approved")
-          .where('TYPE', isEqualTo: 'wareHouse');
-
-      AggregateQuerySnapshot countSnapshot = await query.count().get();
-      int? totalDocs = countSnapshot.count;
-
-      totalPageWareHouse = (totalDocs! / pageSize).ceil();
+  Future<void> calculateTotalPagesWareHouseReports({int? limit}) async {
+    final int effectiveLimit = limit ?? pageSize;
+    if (allWareHouseRowsMaster.isNotEmpty) {
+      totalPageWareHouse = (allWareHouseRowsMaster.length / effectiveLimit).ceil();
+      if (totalPageWareHouse < 1) totalPageWareHouse = 1;
       isWareHousePaginationReady = true;
-      print(
-          '🏷️ Total warehouse docs: $totalDocs → Pages: $totalPageWareHouse');
-
       notifyListeners();
-    } catch (e) {
-      print('❌ Error counting warehouse reports: $e');
     }
   }
 
   int currentPageRoute = 1;
-  int totalPageRoute = 1; // update this after each fetch
+  int totalPageRoute = 1;
 
   Future<void> jumpToRoutePage(int pageNumber) async {
-    if (pageNumber == currentPageRoute) return;
-
     if (pageNumber < 1 || pageNumber > totalPageRoute) return;
 
     currentPageRoute = pageNumber;
+    final int effectiveLimit = pageSizeRoute;
+    final int startIndex = (currentPageRoute - 1) * effectiveLimit;
+    final pagedRows = allRouteRowsMaster.skip(startIndex).take(effectiveLimit).toList();
 
+    routeRows = List.from(pagedRows);
+    filteredRouteRows = List.from(pagedRows);
     notifyListeners();
-
-    /// preload missing previous pages
-    for (int i = 1; i < pageNumber; i++) {
-      if (!routeLastDocs.containsKey(i)) {
-        await getRouteTransferReports(
-            page: i,
-            route: selectedRoute,
-            productId: selectedRouteProduct,
-            fromDate: fromDateCurrentReportRoute ?? DateTime.now(),
-            toDate: toDateCurrentReportRoute ?? DateTime.now());
-      }
-    }
-
-    /// load requested page
-    await getRouteTransferReports(
-        page: pageNumber,
-        route: selectedRoute,
-        productId: selectedRouteProduct,
-        fromDate: fromDateCurrentReportRoute ?? DateTime.now(),
-        toDate: toDateCurrentReportRoute ?? DateTime.now());
   }
 
-  void goToNextPageForRouteReports(int page) {
+  void goToNextPageForRouteReports([int? page]) {
     if (currentPageRoute < totalPageRoute) {
-      currentPageRoute++;
-      getRouteTransferReports(
-          page: page,
-          route: selectedRoute,
-          productId: selectedRouteProduct,
-          fromDate: fromDateCurrentReportRoute ?? DateTime.now(),
-          toDate: toDateCurrentReportRoute ?? DateTime.now());
-      notifyListeners();
+      jumpToRoutePage(currentPageRoute + 1);
     }
   }
 
-  void goToPreviousPageForRouteReports(int page) {
+  void goToPreviousPageForRouteReports([int? page]) {
     if (currentPageRoute > 1) {
-      currentPageRoute--;
-      getRouteTransferReports(
-          page: page,
-          route: selectedRoute,
-          productId: selectedRouteProduct,
-          fromDate: fromDateCurrentReportRoute ?? DateTime.now(),
-          toDate: toDateCurrentReportRoute ?? DateTime.now());
-      notifyListeners();
+      jumpToRoutePage(currentPageRoute - 1);
     }
   }
 
   bool isRoutePaginationReady = false;
 
   Future<void> calculateTotalPagesRouteReports({
+    int? limit,
     DateTime? fromDate,
     DateTime? toDate,
     String? route,
     String? productId,
   }) async {
-    try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-
-      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
-
-      final firstDate =
-          "${fromDate?.year}-${fromDate?.month.toString().padLeft(2, '0')}-${fromDate?.day.toString().padLeft(2, '0')} 00:00:00";
-
-      final endDate =
-          "${toDate?.year}-${toDate?.month.toString().padLeft(2, '0')}-${toDate?.day.toString().padLeft(2, '0')} 23:59:59";
-
-      /// =========================================
-      /// BASE QUERY
-      /// =========================================
-
-      Query query = FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where(
-            'TRANSFER_STATUS',
-            isEqualTo: "Approved",
-          )
-          .where(
-            'REGION_ID',
-            isEqualTo: staffRegionId,
-          )
-          .where(
-            'TRANSFER_TO',
-            isEqualTo: 'Route',
-          );
-
-      if (fromDate != null) {
-        query = query.where(
-          'ADDED_DATE',
-          isGreaterThanOrEqualTo: firstDate,
-        );
-      }
-
-      if (toDate != null) {
-        query = query.where(
-          'ADDED_DATE',
-          isLessThanOrEqualTo: endDate,
-        );
-      }
-
-      if (route != null && route.isNotEmpty) {
-        query = query.where(
-          'TRANSFER_TO_ROUTE_NUMBER',
-          isEqualTo: route,
-        );
-      }
-
-      /// =========================================
-      /// GET ALL DOCS
-      /// =========================================
-
-      QuerySnapshot snapshot = await query.get();
-
-      /// =========================================
-      /// PRODUCT FILTER TYPE
-      /// =========================================
-
-      String? selectedProductType;
-
-      if (productId != null && productId != 'All') {
-        try {
-          final product = allProducts.firstWhere(
-            (e) => e.productId == productId,
-          );
-
-          String productName = product.productName.toLowerCase();
-
-          if (productName.contains('empty') && productName.contains('gallon')) {
-            selectedProductType = 'EMPTY_BOTTLE';
-          } else if (productName.contains('filled') &&
-              productName.contains('gallon')) {
-            selectedProductType = 'FILLED_BOTTLE';
-          }
-        } catch (_) {}
-      }
-
-      /// =========================================
-      /// COUNT ONLY MATCHING DOCS
-      /// =========================================
-
-      int validDocs = 0;
-
-      for (var doc in snapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-        bool matched = false;
-
-        /// =====================================
-        /// NO FILTER
-        /// =====================================
-
-        if (productId == null || productId == 'All') {
-          matched = true;
-        }
-
-        /// =====================================
-        /// EMPTY BOTTLE
-        /// =====================================
-
-        else if (selectedProductType == 'EMPTY_BOTTLE') {
-          int empty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-
-          if (empty > 0) {
-            matched = true;
-          }
-        }
-
-        /// =====================================
-        /// FILLED BOTTLE
-        /// =====================================
-
-        else if (selectedProductType == 'FILLED_BOTTLE') {
-          int filled = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-
-          if (filled > 0) {
-            matched = true;
-          }
-        }
-
-        /// =====================================
-        /// OTHER PRODUCTS
-        /// =====================================
-
-        else {
-          List<dynamic> products = data['OTHER_PRODUCTS'] ?? [];
-
-          for (var product in products) {
-            String currentProductId = product['productId'] ?? '';
-
-            if (currentProductId == productId) {
-              matched = true;
-
-              break;
-            }
-          }
-        }
-
-        /// =====================================
-        /// COUNT
-        /// =====================================
-
-        if (matched) {
-          validDocs++;
-        }
-      }
-
-      /// =========================================
-      /// TOTAL PAGE
-      /// =========================================
-
-      totalPageRoute = (validDocs / pageSizeRoute).ceil();
-
+    final int effectiveLimit = limit ?? pageSizeRoute;
+    if (allRouteRowsMaster.isNotEmpty) {
+      totalPageRoute = (allRouteRowsMaster.length / effectiveLimit).ceil();
+      if (totalPageRoute < 1) totalPageRoute = 1;
       isRoutePaginationReady = true;
-
-      print(
-        '📦 VALID DOCS: $validDocs → Pages: $totalPageRoute',
-      );
-
-      notifyListeners();
-    } catch (e, stack) {
-      print(
-        '❌ Error counting Route Transfer Reports: $e',
-      );
-
-      print(stack);
-
-      isRoutePaginationReady = true;
-
       notifyListeners();
     }
   }
@@ -15766,330 +15900,45 @@ class StoreManagerWebProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    /// ===============================
-    /// VALIDATION
-    /// ===============================
-
-    if (targetPage == currentPageExecutive) {
-      return;
-    }
-
     if (targetPage < 1 || targetPage > totalPageExecutive) {
       return;
     }
 
-    /// ===============================
-    /// PAGE ALREADY IN CACHE
-    /// ===============================
-
-    if (executivePageCache.containsKey(targetPage)) {
-      currentPageExecutive = targetPage;
-
-      await getExecutiveTransferReports(
-        page: targetPage,
-        executive: selectedExecutiveForCurrentReport,
-        productId: selectedSalesExecutiveProduct,
-        fromDate: fromDateExecutiveReport,
-        toDate: toDateExecutiveReport,
-      );
-
-      notifyListeners();
-
-      return;
-    }
-
-    /// ===============================
-    /// FETCH MISSING PAGES
-    /// ===============================
-
-    int startPage = currentPageExecutive;
-
-    for (int i = startPage + 1; i <= targetPage; i++) {
-      await getExecutiveTransferReports(
-        page: i,
-        executive: selectedExecutiveForCurrentReport,
-        productId: selectedSalesExecutiveProduct,
-        fromDate: fromDateExecutiveReport,
-        toDate: toDateExecutiveReport,
-      );
-    }
-
     currentPageExecutive = targetPage;
+    final int effectiveLimit = pageSizeExecutive;
+    final int startIndex = (currentPageExecutive - 1) * effectiveLimit;
+    final pagedRows = allExecutiveRowsMaster.skip(startIndex).take(effectiveLimit).toList();
+
+    executiveRow = List.from(pagedRows);
+    filteredExecutiveRows = List.from(pagedRows);
 
     notifyListeners();
   }
 
   void goToNextPageForExecutiveReports() {
     if (currentPageExecutive < totalPageExecutive) {
-      currentPageExecutive++;
-      getExecutiveTransferReports(
-        page: currentPageExecutive,
-        executive: selectedExecutiveForCurrentReport,
-        productId: selectedSalesExecutiveProduct,
-        fromDate: fromDateExecutiveReport,
-        toDate: toDateExecutiveReport,
-      );
-      notifyListeners();
+      jumpToExecutivePage(currentPageExecutive + 1);
     }
   }
 
   void goToPreviousPageForExecutiveReports() {
     if (currentPageExecutive > 1) {
-      currentPageExecutive--;
-      getExecutiveTransferReports(
-        page: currentPageExecutive,
-        executive: selectedExecutiveForCurrentReport,
-        productId: selectedSalesExecutiveProduct,
-        fromDate: fromDateExecutiveReport,
-        toDate: toDateExecutiveReport,
-      );
-      notifyListeners();
+      jumpToExecutivePage(currentPageExecutive - 1);
     }
   }
 
-// Calculate total pages for executive reports
-//   Future<void> calculateTotalPagesExecutiveReports() async {
-//     SharedPreferences prefs = await SharedPreferences.getInstance();
-//     String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
-//     try {
-//       final now = DateTime.now();
-//       final firstDate =
-//           "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
-//       final endDate =
-//           "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
-//       Query query = FirebaseFirestore.instance
-//           .collection('STOCK_TRANSFER')
-//           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-//           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-//           .where('REGION_ID', isEqualTo: staffRegionId)
-//           .where('TRANSFER_TO', isEqualTo: 'Sales Executive');
-//
-//       AggregateQuerySnapshot countSnapshot = await query.count().get();
-//
-//       final int? totalDocs = countSnapshot.count;
-//       totalPageExecutive = (totalDocs! / pageSizeExecutive).ceil();
-//       isExecutivePaginationReady = true;
-//
-//       print(
-//           '📦 Total Executive Transfer docs: $totalDocs → Pages: $totalPageExecutive');
-//
-//       notifyListeners();
-//     } catch (e, stack) {
-//       print('❌ Error counting Executive Transfer Reports: $e');
-//       print(stack);
-//
-//       isExecutivePaginationReady = true;
-//       notifyListeners();
-//     }
-//   }
   Future<void> calculateTotalPagesExecutiveReports({
+    int? limit,
     String? productId,
     String? executive,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-
-      String? staffRegionId = selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId');
-
-      DateTime now = DateTime.now();
-
-      /// ===============================
-      /// DATE RANGE
-      /// ===============================
-
-      DateTime queryFrom = fromDate != null
-          ? DateTime(
-              fromDate.year,
-              fromDate.month,
-              fromDate.day,
-            )
-          : DateTime(
-              now.year,
-              now.month,
-              now.day,
-            );
-
-      DateTime queryTo = toDate != null
-          ? DateTime(
-              toDate.year,
-              toDate.month,
-              toDate.day,
-              23,
-              59,
-              59,
-            )
-          : DateTime(
-              now.year,
-              now.month,
-              now.day,
-              23,
-              59,
-              59,
-            );
-
-      /// ===============================
-      /// QUERY
-      /// ===============================
-
-      Query query = FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where(
-            'TRANSFER_TO',
-            isEqualTo: 'Sales Executive',
-          )
-          .where(
-            'TRANSFER_STATUS',
-            isEqualTo: 'Approved',
-          )
-          .where(
-            'REGION_ID',
-            isEqualTo: staffRegionId,
-          )
-          .where(
-            'ADDED_DATE',
-            isGreaterThanOrEqualTo: DateFormat(
-              'yyyy-MM-dd HH:mm:ss',
-            ).format(queryFrom),
-          )
-          .where(
-            'ADDED_DATE',
-            isLessThanOrEqualTo: DateFormat(
-              'yyyy-MM-dd HH:mm:ss',
-            ).format(queryTo),
-          );
-
-      if (executive != null && executive.isNotEmpty) {
-        query = query.where(
-          'APPROVED_BY_NAME',
-          isEqualTo: executive,
-        );
-      }
-
-      /// ===============================
-      /// GET ALL DOCS
-      /// ===============================
-
-      QuerySnapshot snapshot = await query.get();
-
-      /// ===============================
-      /// PRODUCT FILTER TYPE
-      /// ===============================
-
-      String? selectedProductName;
-
-      String? selectedProductType;
-
-      if (productId != null && productId != 'All') {
-        try {
-          final product = allProducts.firstWhere(
-            (e) => e.productId == productId,
-          );
-
-          selectedProductName = product.productName;
-
-          if (selectedProductName.toLowerCase().contains('empty') &&
-              selectedProductName.toLowerCase().contains('gallon')) {
-            selectedProductType = 'EMPTY_BOTTLE';
-          } else if (selectedProductName.toLowerCase().contains('filled') &&
-              selectedProductName.toLowerCase().contains('gallon')) {
-            selectedProductType = 'FILLED_BOTTLE';
-          }
-        } catch (_) {}
-      }
-
-      /// ===============================
-      /// COUNT VALID DOCS
-      /// ===============================
-
-      int validDocs = 0;
-
-      for (var doc in snapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-        bool hasMatchingData = false;
-
-        int filled = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-
-        int empty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-
-        /// ===========================
-        /// FILLED BOTTLE
-        /// ===========================
-
-        if (filled > 0) {
-          if (productId == null ||
-              productId == 'All' ||
-              selectedProductType == 'FILLED_BOTTLE') {
-            hasMatchingData = true;
-          }
-        }
-
-        /// ===========================
-        /// EMPTY BOTTLE
-        /// ===========================
-
-        if (empty > 0) {
-          if (productId == null ||
-              productId == 'All' ||
-              selectedProductType == 'EMPTY_BOTTLE') {
-            hasMatchingData = true;
-          }
-        }
-
-        /// ===========================
-        /// OTHER PRODUCTS
-        /// ===========================
-
-        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
-
-        for (var product in otherProducts) {
-          String currentProductId = product['productId'] ?? '';
-
-          if (productId == null ||
-              productId == 'All' ||
-              productId == currentProductId) {
-            hasMatchingData = true;
-
-            break;
-          }
-        }
-
-        /// ===========================
-        /// VALID DOC COUNT
-        /// ===========================
-
-        if (hasMatchingData) {
-          validDocs++;
-        }
-      }
-
-      /// ===============================
-      /// TOTAL PAGE
-      /// ===============================
-
-      totalPageExecutive = (validDocs / pageSizeExecutive).ceil();
-
+    final int effectiveLimit = limit ?? pageSizeExecutive;
+    if (allExecutiveRowsMaster.isNotEmpty) {
+      totalPageExecutive = (allExecutiveRowsMaster.length / effectiveLimit).ceil();
+      if (totalPageExecutive < 1) totalPageExecutive = 1;
       isExecutivePaginationReady = true;
-
-      print(
-        'Executive Valid Docs: '
-        '$validDocs '
-        'Pages: '
-        '$totalPageExecutive',
-      );
-
-      notifyListeners();
-    } catch (e, stack) {
-      print(
-        'Error calculateTotalPagesExecutiveReports: $e',
-      );
-
-      print(stack);
-
-      isExecutivePaginationReady = true;
-
       notifyListeners();
     }
   }
@@ -16906,9 +16755,11 @@ class StoreManagerWebProvider with ChangeNotifier {
               if (productName.contains("Filled")) {
                 totalFilledCount += stock;
                 unloadedFiveGallonBottleController.text = stock.toString();
+                markCurrentStock("FIVE_GALLON_FILLED");
               } else if (productName.contains("Empty")) {
                 totalEmptyCountt += stock;
                 unloadedEmptyFiveGallonBottleController.text = stock.toString();
+                markCurrentStock("FIVE_GALLON_EMPTY");
               }
               break;
 
@@ -17119,6 +16970,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (unloadedItem.productId == product.productId) {
         unloadedItem.controller.text = product.stock.toString();
         unloadedItem.quantity = product.stock;
+        markCurrentStock(product.productId);
         break;
       }
     }
@@ -17667,7 +17519,121 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<CouponModel> regionCoupons = [];
   List<CouponModel> couponTransferList = [];
   Map<String, TextEditingController> couponQuantityControllers = {};
+  Map<String, TextEditingController> couponStartBookControllers = {};
+  Map<String, TextEditingController> couponEndBookControllers = {};
+  Map<String, FocusNode> couponStartBookFocusNodes = {};
+  Map<String, FocusNode> couponEndBookFocusNodes = {};
+  Map<String, bool> couponExpandedState = {};
+  Map<String, List<CouponBookRange>> couponBookRanges = {};
+  bool expandAllCoupons = false;
   bool isFetchingCoupons = false;
+
+  FocusNode getCouponStartFocusNode(String couponId) {
+    return couponStartBookFocusNodes.putIfAbsent(couponId, () => FocusNode());
+  }
+
+  FocusNode getCouponEndFocusNode(String couponId) {
+    return couponEndBookFocusNodes.putIfAbsent(couponId, () => FocusNode());
+  }
+
+  List<CouponBookRange> getCouponRanges(String couponId) {
+    if (!couponBookRanges.containsKey(couponId) ||
+        couponBookRanges[couponId]!.isEmpty) {
+      final existingStart =
+          couponStartBookControllers[couponId] ?? TextEditingController();
+      final existingEnd =
+          couponEndBookControllers[couponId] ?? TextEditingController();
+      final existingStartFocus = getCouponStartFocusNode(couponId);
+      final existingEndFocus = getCouponEndFocusNode(couponId);
+
+      couponStartBookControllers[couponId] = existingStart;
+      couponEndBookControllers[couponId] = existingEnd;
+
+      couponBookRanges[couponId] = [
+        CouponBookRange(
+          startController: existingStart,
+          endController: existingEnd,
+          startFocusNode: existingStartFocus,
+          endFocusNode: existingEndFocus,
+        )
+      ];
+    }
+    return couponBookRanges[couponId]!;
+  }
+
+  void addCouponRangeRow(String couponId) {
+    final ranges = getCouponRanges(couponId);
+    ranges.add(CouponBookRange());
+    notifyListeners();
+  }
+
+  void removeCouponRangeRow(String couponId, int index) {
+    final ranges = getCouponRanges(couponId);
+    if (ranges.length > 1 && index >= 0 && index < ranges.length) {
+      final removed = ranges.removeAt(index);
+      removed.dispose();
+      updateCouponRange(couponId);
+      notifyListeners();
+    }
+  }
+
+  void clearCouponRanges(String couponId) {
+    final ranges = getCouponRanges(couponId);
+    for (int i = 1; i < ranges.length; i++) {
+      ranges[i].dispose();
+    }
+    ranges.length = 1;
+    ranges[0].startController.clear();
+    ranges[0].endController.clear();
+    couponQuantityControllers[couponId]?.clear();
+    updateCouponRange(couponId);
+    notifyListeners();
+  }
+
+  void toggleExpandAllCoupons() {
+    expandAllCoupons = !expandAllCoupons;
+    for (var key in couponExpandedState.keys) {
+      couponExpandedState[key] = expandAllCoupons;
+    }
+    notifyListeners();
+  }
+
+  void setCouponExpanded(String couponId, bool expanded) {
+    couponExpandedState[couponId] = expanded;
+    notifyListeners();
+  }
+
+  void toggleCouponExpanded(String couponId) {
+    couponExpandedState[couponId] = !(couponExpandedState[couponId] ?? expandAllCoupons);
+    notifyListeners();
+  }
+
+  void updateCouponRange(String couponId) {
+    final ranges = getCouponRanges(couponId);
+    int totalBooks = 0;
+    bool hasAnyValidRange = false;
+
+    for (var r in ranges) {
+      final start = int.tryParse(r.startController.text.trim());
+      final end = int.tryParse(r.endController.text.trim());
+      if (start != null && end != null && end >= start) {
+        totalBooks += (end - start) + 1;
+        hasAnyValidRange = true;
+      }
+    }
+
+    if (hasAnyValidRange) {
+      couponQuantityControllers[couponId]?.text = totalBooks.toString();
+    } else {
+      if (ranges.every((r) =>
+          r.startController.text.trim().isEmpty &&
+          r.endController.text.trim().isEmpty)) {
+        couponQuantityControllers[couponId]?.clear();
+      }
+    }
+    notifyListeners();
+  }
+
   Future<void> fetchRegionCoupons() async {
     try {
       isFetchingCoupons = true;
@@ -17700,6 +17666,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (var coupon in regionCoupons) {
         if (!couponQuantityControllers.containsKey(coupon.couponId)) {
           couponQuantityControllers[coupon.couponId] = TextEditingController();
+        }
+        if (!couponStartBookControllers.containsKey(coupon.couponId)) {
+          couponStartBookControllers[coupon.couponId] = TextEditingController();
+        }
+        if (!couponEndBookControllers.containsKey(coupon.couponId)) {
+          couponEndBookControllers[coupon.couponId] = TextEditingController();
         }
       }
 
@@ -18038,6 +18010,15 @@ class StoreManagerWebProvider with ChangeNotifier {
         "COUPONS": couponList,
       });
 
+      // NEW: cashier coupon stock update
+      await _updateCashierCouponStocks(
+        cashierId: selectedCashier!.staffId,
+        couponList: couponList,
+        addedDate: addedDate,
+        addedDateMillis: ts.millisecondsSinceEpoch,
+        documentId: documentId,
+      );
+
       selectedCashier = null;
       couponQuantityControllers.forEach((key, controller) {
         controller.clear();
@@ -18065,7 +18046,226 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
   }
+  Future<void> _updateCashierCouponStocks({
+    required String cashierId,
+    required List<Map<String, dynamic>> couponList,
+    required String addedDate,
+    required int addedDateMillis,
+    required String documentId,
+  })
+  async {
+    final db = FirebaseFirestore.instance;
 
+    // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
+    final String today = addedDate.substring(0, 10);
+
+    // one doc per cashier per day: COUPON_STOCKS/{cashierId}_{date}
+    final String todayDocId = '${cashierId}_$today';
+    final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
+
+    // Firestore number -> int (null safe)
+    int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+
+    // store manager only loads -> loaded = quantity, unloaded = 0
+    final Map<String, Map<String, dynamic>> agg = {};
+    for (final c in couponList) {
+      final e = agg.putIfAbsent(
+        c['couponId'] as String,
+            () => {
+          'couponId': c['couponId'],
+          'couponName': c['couponName'],
+          'ITEM_CODE': c['ITEM_CODE'],
+          'loaded': 0,
+          'unloaded': 0,
+        },
+      );
+      e['loaded'] = (e['loaded'] as int) + (c['quantity'] as int);
+    }
+
+    // ---- latest previous day doc of this cashier (yesterday) ----
+    final prevSnap = await db
+        .collection('COUPON_STOCKS')
+        .where(FieldPath.documentId, isGreaterThan: '${cashierId}_')
+        .where(FieldPath.documentId, isLessThan: todayDocId)
+        .orderBy(FieldPath.documentId, descending: true)
+        .limit(1)
+        .get();
+
+    final Map prevCoupons = (prevSnap.docs.isNotEmpty &&
+        prevSnap.docs.first.data()['COUPONS'] is Map)
+        ? prevSnap.docs.first.data()['COUPONS'] as Map
+        : {};
+    print('CASHIER COUPON_STOCKS cashier=$cashierId today=$today '
+        'yesterdayDoc=${prevSnap.docs.isNotEmpty ? prevSnap.docs.first.id : "NONE"}');
+
+    // ================= REGION SIDE =================
+    // region docs: INVENTORY_STATUS = Inventory In + same REGION_ID
+    final regionQuery = await db
+        .collection('COUPON_STOCKS')
+        .where('INVENTORY_STATUS', isEqualTo: 'Inventory In')
+        .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
+        .get();
+
+    // LAST region doc = highest STOCK_DATE. this existing doc is updated.
+    QueryDocumentSnapshot<Map<String, dynamic>>? regionLastDoc;
+    String regionLastDate = '';
+    for (final d in regionQuery.docs) {
+      final String sd = (d.data()['STOCK_DATE'] ?? '').toString();
+      if (regionLastDoc == null || sd.compareTo(regionLastDate) > 0) {
+        regionLastDoc = d;
+        regionLastDate = sd;
+      }
+    }
+    final DocumentReference<Map<String, dynamic>>? regionRef =
+        regionLastDoc?.reference;
+    print('REGION COUPON_STOCKS found=${regionQuery.docs.length} '
+        'lastDoc=${regionLastDoc?.id ?? "NONE"}');
+    // ===============================================
+
+    await db.runTransaction((tx) async {
+      // all reads first
+      final snap = await tx.get(todayRef);
+      final regionSnap = regionRef != null ? await tx.get(regionRef) : null;
+
+      final Map todayCoupons = (snap.exists && snap.data()?['COUPONS'] is Map)
+          ? snap.data()!['COUPONS'] as Map
+          : {};
+      final Map regionCoupons = (regionSnap != null &&
+          regionSnap.exists &&
+          regionSnap.data()?['COUPONS'] is Map)
+          ? regionSnap.data()!['COUPONS'] as Map
+          : {};
+      print('  todayDoc=$todayDocId exists=${snap.exists}');
+      print('  regionDoc=${regionRef?.id} exists=${regionSnap?.exists}');
+
+      final Map<String, dynamic> couponsMap = agg.map((id, e) {
+        final int l = e['loaded'] as int; // this submit loaded
+        final int u = e['unloaded'] as int; // this submit unloaded (0)
+
+        final dynamic t = todayCoupons[id];
+        final dynamic y = prevCoupons[id];
+        final bool inToday = t is Map;
+
+        final Map ym = y is Map ? y : const {};
+        final int yC = n(ym['current']); // yesterday closing current
+
+        // base: today's running current, else yesterday closing current
+        final Map tm = inToday ? t : const {};
+        final int base = inToday ? n(tm['current']) : yC;
+
+        // loaded / unloaded = TODAY counts only
+        final int tL = n(tm['loaded']) + l;
+        final int tU = n(tm['unloaded']) + u;
+
+        final int current = base + l - u;
+
+        // set only when newly created in today's doc, else keep old
+        final int todayCurrent =
+        (inToday && tm.containsKey('today_current'))
+            ? n(tm['today_current'])
+            : current;
+        final int yesterdayCurrent =
+        (inToday && tm.containsKey('yesterday_current'))
+            ? n(tm['yesterday_current'])
+            : yC;
+
+        print('  [CASHIER] coupon=$id inTodayDoc=$inToday loaded=$tL '
+            'unloaded=$tU current = $base + $l - $u = $current '
+            'today_current=$todayCurrent yesterday_current=$yesterdayCurrent');
+
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'loaded': tL,
+          'unloaded': tU,
+          'current': current,
+          'today_current': todayCurrent,
+          'yesterday_current': yesterdayCurrent,
+        });
+      });
+
+      // pending map: cashier not approved yet. no calculation.
+      final Map<String, dynamic> pendingMap = agg.map((id, e) {
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'stock': 0,
+          'status': 'Pending',
+        });
+      });
+
+      // ---- REGION: update LAST existing doc only ----
+      // loaded += transfer qty, current = current - transfer qty
+      // inventory_in / unloaded / today_current / yesterday_current untouched
+      final Map<String, dynamic> regionCouponsMap = agg.map((id, e) {
+        final int l = e['loaded'] as int; // transfer to cashier
+
+        final dynamic rt = regionCoupons[id];
+        if (rt is Map) {
+          final int rLoaded = n(rt['loaded']) + l;
+          final int rCurrent = n(rt['current']) - l;
+          print('  [REGION] coupon=$id loaded=$rLoaded '
+              'current = ${n(rt['current'])} - $l = $rCurrent');
+          return MapEntry(id, {
+            'loaded': rLoaded,
+            'current': rCurrent,
+          });
+        }
+
+        // coupon not in region doc yet -> add full entry
+        final int rCurrent = 0 - l;
+        print('  [REGION] coupon=$id NEW in region doc loaded=$l '
+            'current=$rCurrent');
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'inventory_in': 0,
+          'loaded': l,
+          'unloaded': 0,
+          'current': rCurrent,
+          'today_current': rCurrent,
+          'yesterday_current': 0,
+        });
+      });
+
+      final Map<String, dynamic> data = {
+        'ID': documentId,
+        'TRANSFER_TYPE': 'COUPON_TRANSFER',
+        'TRANSFER_STATUS': 'Pending',
+        'ADDED_BY': currentStaffDetails?.staffId,
+        'ADDED_BY_NAME': currentStaffDetails?.staffName,
+        'ADDED_BY_TYPE': currentStaffDetails?.staffJobRole,
+        'ADDED_DATE': addedDate,
+        'ADDED_DATE_MILLIS': addedDateMillis,
+        'APPROVED_BY': '',
+        'APPROVED_DATE': '',
+        'REGION_ID': currentStaffDetails?.staffRegionId,
+        'REGION_NAME': currentStaffDetails?.staffRegion,
+        'TRANSFER_TO_CASHIER_ID': selectedCashier!.staffId,
+        'TRANSFER_TO_CASHIER_NAME': selectedCashier!.staffName,
+        'COUPONS': couponsMap,
+        'PENDING_COUPONS': pendingMap,
+        'STOCK_DATE': today,
+      };
+
+      tx.set(todayRef, data, SetOptions(merge: true));
+
+      // region: only if last doc exists. never create new region doc.
+      if (regionRef != null && regionSnap != null && regionSnap.exists) {
+        tx.set(
+          regionRef,
+          {'COUPONS': regionCouponsMap},
+          SetOptions(merge: true),
+        );
+      }
+    });
+
+    print('CASHIER COUPON_STOCKS updated doc=$todayDocId');
+    print('REGION COUPON_STOCKS updated doc=${regionRef?.id}');
+  }
   void clearCouponTransferData() {
     selectedCashier = null;
     couponQuantityControllers.forEach((key, controller) {
@@ -18428,13 +18628,86 @@ class StoreManagerWebProvider with ChangeNotifier {
           'time': item['time'],
           'particular': item['particular'], // This is usually the Cashier Name
           'staffId': item['staffId'],
-          'coupons': <String, dynamic>{}
+          'coupons': <String, dynamic>{},
+          'bookRanges': <String, List<String>>{},
+          'couponRanges': <String, List<String>>{},
+          'bookDetails': <String, List<Map<String, dynamic>>>{},
         };
       }
 
+      String couponId = (item['couponId'] ?? '').toString();
+      int count = (item['count'] as num?)?.toInt() ?? 0;
+
       // Add the specific coupon count to the 'coupons' map inside this group
       // Key is the CouponID, Value is the Count
-      groupedMap[key]!['coupons'][item['couponId']] = item['count'] ?? 0;
+      groupedMap[key]!['coupons'][couponId] =
+          (groupedMap[key]!['coupons'][couponId] ?? 0) + count;
+
+      if (item['startBook'] != null && item['endBook'] != null) {
+        String series = (item['seriesName'] ?? '').toString().trim();
+        var sBook = item['startBook'];
+        var eBook = item['endBook'];
+
+        String bookRangeStr = series.isNotEmpty
+            ? "Book: $series $sBook - $series $eBook"
+            : "Book: $sBook - $eBook";
+
+        groupedMap[key]!['bookRanges'] ??= <String, List<String>>{};
+        groupedMap[key]!['bookRanges'][couponId] ??= <String>[];
+        if (!groupedMap[key]!['bookRanges'][couponId]!.contains(bookRangeStr)) {
+          groupedMap[key]!['bookRanges'][couponId]!.add(bookRangeStr);
+        }
+
+        // Coupon / Leaf Number Range
+        String? couponRangeStr;
+        if (item['firstLeaf'] != null &&
+            item['lastLeaf'] != null &&
+            item['firstLeaf'].toString().isNotEmpty &&
+            item['lastLeaf'].toString().isNotEmpty) {
+          couponRangeStr = "Leaf: ${item['firstLeaf']} - ${item['lastLeaf']}";
+        } else {
+          int? sb = int.tryParse(sBook.toString());
+          int? eb = int.tryParse(eBook.toString());
+          if (sb != null && eb != null) {
+            int leafCount = 11;
+            final matchCoupon = reportCouponList.firstWhere(
+              (c) => c['couponId'] == couponId,
+              orElse: () => {},
+            );
+            if (matchCoupon['leafCount'] != null) {
+              leafCount =
+                  int.tryParse(matchCoupon['leafCount'].toString()) ?? 11;
+            }
+            if (leafCount > 0) {
+              int firstLeafNum = (sb * leafCount) - leafCount + 1;
+              int lastLeafNum = eb * leafCount;
+              couponRangeStr = series.isNotEmpty
+                  ? "Leaf: $series$firstLeafNum - $series$lastLeafNum"
+                  : "Leaf: $firstLeafNum - $lastLeafNum";
+            }
+          }
+        }
+
+        if (couponRangeStr != null) {
+          groupedMap[key]!['couponRanges'] ??= <String, List<String>>{};
+          groupedMap[key]!['couponRanges'][couponId] ??= <String>[];
+          if (!groupedMap[key]!['couponRanges'][couponId]!
+              .contains(couponRangeStr)) {
+            groupedMap[key]!['couponRanges'][couponId]!.add(couponRangeStr);
+          }
+        }
+
+        groupedMap[key]!['bookDetails'] ??= <String, List<Map<String, dynamic>>>{};
+        groupedMap[key]!['bookDetails'][couponId] ??= <Map<String, dynamic>>[];
+        groupedMap[key]!['bookDetails'][couponId]!.add({
+          'startBook': sBook,
+          'endBook': eBook,
+          'seriesName': series,
+          'firstLeaf': item['firstLeaf'],
+          'lastLeaf': item['lastLeaf'],
+          'count': count,
+        });
+      }
     }
 
     // STEP 3: ASSIGN GROUPED RESULT
@@ -18477,8 +18750,113 @@ class StoreManagerWebProvider with ChangeNotifier {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         List coupons = data['COUPONS'] ?? [];
 
+        Map<String, dynamic>? cbtData;
+        bool checkedCbt = false;
+
         for (var coupon in coupons) {
           couponIds.add(coupon['couponId']);
+
+          var startBook = coupon['START_BOOK'] ??
+              coupon['startBookNumber'] ??
+              coupon['startBook'] ??
+              coupon['START_BOOK_NUMBER'] ??
+              data['START_BOOK'] ??
+              data['startBookNumber'] ??
+              data['startBook'];
+          var endBook = coupon['END_BOOK'] ??
+              coupon['endBookNumber'] ??
+              coupon['endBook'] ??
+              coupon['END_BOOK_NUMBER'] ??
+              data['END_BOOK'] ??
+              data['endBookNumber'] ??
+              data['endBook'];
+          var seriesName = coupon['SERIES_NAME'] ??
+              coupon['seriesName'] ??
+              coupon['serialNumber'] ??
+              coupon['SERIAL_NUMBER'] ??
+              data['SERIES_NAME'] ??
+              data['seriesName'] ??
+              data['serialNumber'] ??
+              '';
+          var firstLeaf = coupon['FIRST_LEAF'] ??
+              coupon['firstLeaf'] ??
+              coupon['START_COUPON'] ??
+              coupon['startCoupon'] ??
+              coupon['firstLeafNumber'];
+          var lastLeaf = coupon['LAST_LEAF'] ??
+              coupon['lastLeaf'] ??
+              coupon['END_COUPON'] ??
+              coupon['endCoupon'] ??
+              coupon['lastLeafNumber'];
+
+          if ((startBook == null || endBook == null) && !checkedCbt) {
+            checkedCbt = true;
+            try {
+              var cbtDoc = await db
+                  .collection('COUPON_BOOK_TRANSFERS')
+                  .doc(doc.id)
+                  .get();
+              if (!cbtDoc.exists &&
+                  data['TRANSFER_ID'] != null &&
+                  data['TRANSFER_ID'].toString().isNotEmpty) {
+                cbtDoc = await db
+                    .collection('COUPON_BOOK_TRANSFERS')
+                    .doc(data['TRANSFER_ID'].toString())
+                    .get();
+              }
+              if (!cbtDoc.exists &&
+                  data['ID'] != null &&
+                  data['ID'].toString().isNotEmpty) {
+                cbtDoc = await db
+                    .collection('COUPON_BOOK_TRANSFERS')
+                    .doc(data['ID'].toString())
+                    .get();
+              }
+              if (cbtDoc.exists) {
+                cbtData = cbtDoc.data() as Map<String, dynamic>?;
+              }
+            } catch (e) {
+              // ignore
+            }
+          }
+
+          if (startBook == null && cbtData != null) {
+            startBook = cbtData['startBook'] ??
+                cbtData['startBookNumber'] ??
+                cbtData['START_BOOK'] ??
+                cbtData['START_BOOK_NUMBER'] ??
+                (cbtData['transferDetails'] is Map
+                    ? (cbtData['transferDetails']['startBook'] ??
+                        cbtData['transferDetails']['startBookNumber'])
+                    : null);
+          }
+          if (endBook == null && cbtData != null) {
+            endBook = cbtData['endBook'] ??
+                cbtData['endBookNumber'] ??
+                cbtData['END_BOOK'] ??
+                cbtData['END_BOOK_NUMBER'] ??
+                (cbtData['transferDetails'] is Map
+                    ? (cbtData['transferDetails']['endBook'] ??
+                        cbtData['transferDetails']['endBookNumber'])
+                    : null);
+          }
+          if ((seriesName == null || seriesName.isEmpty) && cbtData != null) {
+            seriesName = cbtData['seriesName'] ??
+                cbtData['SERIES_NAME'] ??
+                (cbtData['transferDetails'] is Map
+                    ? cbtData['transferDetails']['seriesName']
+                    : '');
+          }
+          if (firstLeaf == null &&
+              cbtData != null &&
+              cbtData['transferDetails'] is Map) {
+            firstLeaf = cbtData['transferDetails']['firstLeaf'];
+          }
+          if (lastLeaf == null &&
+              cbtData != null &&
+              cbtData['transferDetails'] is Map) {
+            lastLeaf = cbtData['transferDetails']['lastLeaf'];
+          }
 
           allReportData.add({
             'date': (data['ADDED_DATE']) ?? '',
@@ -18493,6 +18871,11 @@ class StoreManagerWebProvider with ChangeNotifier {
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
             'couponName': coupon['couponName'],
+            'startBook': startBook,
+            'endBook': endBook,
+            'seriesName': seriesName,
+            'firstLeaf': firstLeaf,
+            'lastLeaf': lastLeaf,
           });
         }
       }
@@ -18517,6 +18900,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               'couponId': couponDoc.id,
               'name': couponData['NAME'] ?? '',
               'itemCode': couponData['ITEM_CODE'] ?? couponData['itemCode'] ?? '',
+              'leafCount': couponData['LEAF_COUNT'] ?? couponData['leafCount'] ?? 11,
             });
           }
         }
@@ -19268,4 +19652,1057 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  // ===================== COUPON INVENTORY BATCH & RANGE MANAGEMENT =====================
+
+  List<CouponInventoryBatchModel> couponBatchesList = [];
+  bool isLoadingCouponBatches = false;
+
+  Future<void> fetchCouponInventoryBatches(String regionId) async {
+    try {
+      isLoadingCouponBatches = true;
+      notifyListeners();
+
+      final snapshot = await FirebaseFirestore.instance
+          .collection('COUPON_INVENTORY_BATCHES')
+          .where('regionId', isEqualTo: regionId)
+          .orderBy('createdAt', descending: true)
+          .get();
+
+      couponBatchesList = snapshot.docs
+          .map((doc) => CouponInventoryBatchModel.fromFirestore(doc))
+          .toList();
+    } catch (e) {
+      debugPrint("Error fetching coupon inventory batches: $e");
+    } finally {
+      isLoadingCouponBatches = false;
+      notifyListeners();
+    }
+  }
+
+  Future<Map<String, dynamic>> checkCouponInventoryOverlap({
+    required String seriesName,
+    required int startBook,
+    required int endBook,
+    String? regionId,
+    String? regionName,
+  }) async {
+    try {
+      final targetSeries = seriesName.toUpperCase().trim();
+      final targetRegionId = (regionId ?? '').trim();
+      final targetRegionName = (regionName ?? '').trim();
+
+      if (endBook < startBook) {
+        return {
+          'hasOverlap': true,
+          'isInvalidRange': true,
+          'seriesName': targetSeries,
+          'regionName': targetRegionName,
+          'startBook': startBook,
+          'endBook': endBook,
+          'message':
+              'Start Book ($startBook) cannot be greater than End Book ($endBook).',
+        };
+      }
+
+      final conflictQuery = await FirebaseFirestore.instance
+          .collection('COUPON_INVENTORY_BATCHES')
+          .get();
+
+      for (var doc in conflictQuery.docs) {
+        final existing = doc.data();
+        final docSeries = (existing['seriesName'] ??
+                existing['SERIES_NAME'] ??
+                existing['series'] ??
+                '')
+            .toString()
+            .toUpperCase()
+            .trim();
+
+        final batchId = doc.id.toUpperCase();
+        final bool isSameSeries = (targetSeries.isNotEmpty &&
+                docSeries == targetSeries) ||
+            (targetSeries.isNotEmpty &&
+                batchId.startsWith('BATCH_${targetSeries}_'));
+
+        if (!isSameSeries && targetSeries.isNotEmpty && docSeries.isNotEmpty) {
+          continue;
+        }
+
+        // Region verification
+        final docRegionId = (existing['regionId'] ??
+                existing['REGION_ID'] ??
+                '')
+            .toString()
+            .trim();
+        final docRegionName = (existing['regionName'] ??
+                existing['REGION_NAME'] ??
+                '')
+            .toString()
+            .trim();
+
+        // If target region is specified, only check conflicts within the same region
+        if (targetRegionId.isNotEmpty &&
+            docRegionId.isNotEmpty &&
+            docRegionId != targetRegionId) {
+          continue;
+        }
+
+        final int existingStart = (existing['startBook'] ??
+                existing['START_BOOK'] ??
+                0) is int
+            ? (existing['startBook'] ?? existing['START_BOOK'])
+            : int.tryParse((existing['startBook'] ??
+                        existing['START_BOOK'] ??
+                        '0')
+                    .toString()) ??
+                0;
+        final int existingEnd = (existing['endBook'] ??
+                existing['END_BOOK'] ??
+                0) is int
+            ? (existing['endBook'] ?? existing['END_BOOK'])
+            : int.tryParse((existing['endBook'] ??
+                        existing['END_BOOK'] ??
+                        '0')
+                    .toString()) ??
+                0;
+
+        if (existingStart <= 0 || existingEnd <= 0) continue;
+
+        if (existingStart <= endBook && existingEnd >= startBook) {
+          final int overlapStart = math.max(existingStart, startBook);
+          final int overlapEnd = math.min(existingEnd, endBook);
+          final String resolvedRegion = docRegionName.isNotEmpty
+              ? docRegionName
+              : (targetRegionName.isNotEmpty ? targetRegionName : '');
+
+          return {
+            'hasOverlap': true,
+            'isInvalidRange': false,
+            'seriesName': targetSeries.isNotEmpty ? targetSeries : docSeries,
+            'regionId': docRegionId.isNotEmpty ? docRegionId : targetRegionId,
+            'regionName': resolvedRegion,
+            'batchId': doc.id,
+            'existingStart': existingStart,
+            'existingEnd': existingEnd,
+            'overlapStart': overlapStart,
+            'overlapEnd': overlapEnd,
+            'suggestedStart': existingEnd + 1,
+            'message':
+                'Series ${targetSeries.isNotEmpty ? targetSeries : docSeries} books [$overlapStart to $overlapEnd] already exist${resolvedRegion.isNotEmpty ? " in Region $resolvedRegion" : ""} (Batch: $existingStart to $existingEnd).',
+          };
+        }
+      }
+      return {'hasOverlap': false};
+    } catch (e) {
+      debugPrint('Error checking coupon inventory overlap: $e');
+      return {'hasOverlap': false, 'error': e.toString()};
+    }
+  }
+
+  Future<void> showCouponCollisionDialog(
+    BuildContext context,
+    Map<String, dynamic> result,
+  ) async {
+    final bool isInvalid = result['isInvalidRange'] == true;
+    final int overlapStart = result['overlapStart'] ?? 0;
+    final int overlapEnd = result['overlapEnd'] ?? 0;
+    final int existingStart = result['existingStart'] ?? 0;
+    final int existingEnd = result['existingEnd'] ?? 0;
+    final int suggestedStart = result['suggestedStart'] ?? 0;
+    final String message = result['message'] ?? 'Book range conflicts with existing inventory.';
+
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+        contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                isInvalid ? Icons.error_outline : Icons.warning_amber_rounded,
+                color: Colors.red.shade700,
+                size: 26,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isInvalid ? 'Invalid Range' : 'Coupon Range Conflict',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.red.shade800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    isInvalid
+                        ? 'Check start and end book numbers'
+                        : 'Books already registered in inventory',
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isInvalid) ...[
+              Text(
+                message,
+                style: const TextStyle(fontSize: 14, color: Colors.black87),
+              ),
+            ] else ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF9FAFB),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: Column(
+                  children: [
+                    _buildCollisionRow(
+                      'Conflicting Books',
+                      'Book $overlapStart to $overlapEnd',
+                      valueColor: Colors.red.shade700,
+                      isBold: true,
+                    ),
+                    const Divider(height: 14),
+                    _buildCollisionRow(
+                      'Existing Batch',
+                      'Book $existingStart to $existingEnd',
+                      valueColor: Colors.grey.shade700,
+                    ),
+                  ],
+                ),
+              ),
+              if (suggestedStart > 0) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.blue.shade100),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.lightbulb_outline, size: 18, color: Colors.blue.shade700),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Suggested Next Available: Book $suggestedStart',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.blue.shade900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ],
+        ),
+        actions: [
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red.shade700,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text(
+                'Change Range',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCollisionRow(
+    String label,
+    String value, {
+    Color? valueColor,
+    bool isBold = false,
+    bool isBadge = false,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+        ),
+        if (isBadge)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade100,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: Colors.blue.shade900,
+              ),
+            ),
+          )
+        else
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+              color: valueColor ?? Colors.black87,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Future<bool> addCouponInventoryBatch({
+    required String seriesName,
+    required String couponId,
+    required String couponName,
+    required int startBook,
+    required int endBook,
+    required int leafCount,
+    required String regionId,
+    required String regionName,
+    required BuildContext context,
+  }) async {
+    try {
+      final overlapResult = await checkCouponInventoryOverlap(
+        seriesName: seriesName,
+        startBook: startBook,
+        endBook: endBook,
+        regionId: regionId,
+        regionName: regionName,
+      );
+
+      if (overlapResult['hasOverlap'] == true) {
+        if (context.mounted) {
+          await showCouponCollisionDialog(context, overlapResult);
+        }
+        return false;
+      }
+
+      final int firstLeafNumeric = (startBook * leafCount) - leafCount + 1;
+      final int lastLeafNumeric = endBook * leafCount;
+      final String firstLeafNumber =
+          "${seriesName.toUpperCase().trim()}$firstLeafNumeric";
+      final String lastLeafNumber =
+          "${seriesName.toUpperCase().trim()}$lastLeafNumeric";
+      final int totalBooks = endBook - startBook + 1;
+
+      final String batchId =
+          "BATCH_${seriesName.toUpperCase().trim()}_${startBook}_$endBook";
+      final batchModel = CouponInventoryBatchModel(
+        batchId: batchId,
+        seriesName: seriesName.toUpperCase().trim(),
+        couponId: couponId,
+        couponName: couponName,
+        startBook: startBook,
+        endBook: endBook,
+        totalBooks: totalBooks,
+        availableStartBook: startBook,
+        leafCount: leafCount,
+        firstLeafNumber: firstLeafNumber,
+        lastLeafNumber: lastLeafNumber,
+        regionId: regionId,
+        regionName: regionName,
+        addedById: currentStaffDetails?.staffId ?? '',
+        addedByName: currentStaffDetails?.staffName ?? '',
+        createdAt: DateTime.now(),
+      );
+
+      await FirebaseFirestore.instance
+          .collection('COUPON_INVENTORY_BATCHES')
+          .doc(batchId)
+          .set(batchModel.toMap());
+
+      await fetchCouponInventoryBatches(regionId);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+                "Successfully added $totalBooks books ($firstLeafNumber to $lastLeafNumber) to inventory!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+      return true;
+    } catch (e) {
+      debugPrint("Error in addCouponInventoryBatch: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red),
+        );
+      }
+      return false;
+    }
+  }
+
+  // Serialized Coupon Transfer State
+  TextEditingController transferStartBookController = TextEditingController();
+  TextEditingController transferEndBookController = TextEditingController();
+  CouponModel? selectedTransferCoupon;
+  List<SerializedTransferEntry> serializedTransferEntries = [];
+
+  List<SerializedTransferEntry> getSerializedTransferEntries() {
+    if (serializedTransferEntries.isEmpty) {
+      serializedTransferEntries = [
+        SerializedTransferEntry(
+          coupon: selectedTransferCoupon,
+          startController: transferStartBookController,
+          endController: transferEndBookController,
+        ),
+      ];
+    }
+    return serializedTransferEntries;
+  }
+
+  void addSerializedTransferEntry() {
+    getSerializedTransferEntries().add(SerializedTransferEntry());
+    notifyListeners();
+  }
+
+  void removeSerializedTransferEntry(int index) {
+    if (serializedTransferEntries.length > 1 &&
+        index >= 0 &&
+        index < serializedTransferEntries.length) {
+      final removed = serializedTransferEntries.removeAt(index);
+      if (removed.startController != transferStartBookController) {
+        removed.dispose();
+      }
+      notifyListeners();
+    }
+  }
+
+  void clearSerializedTransferEntries() {
+    if (serializedTransferEntries.isEmpty) {
+      clearSerializedTransferFields();
+      return;
+    }
+    for (int i = 1; i < serializedTransferEntries.length; i++) {
+      serializedTransferEntries[i].dispose();
+    }
+    if (serializedTransferEntries.length > 1) {
+      serializedTransferEntries.removeRange(1, serializedTransferEntries.length);
+    }
+    final first = serializedTransferEntries[0];
+    for (int r = 1; r < first.ranges.length; r++) {
+      first.ranges[r].dispose();
+    }
+    if (first.ranges.length > 1) {
+      first.ranges.removeRange(1, first.ranges.length);
+    }
+    first.coupon = null;
+    first.startController.clear();
+    first.endController.clear();
+    clearSerializedTransferFields();
+    notifyListeners();
+  }
+
+  void selectTransferCoupon(CouponModel? coupon) {
+    selectedTransferCoupon = coupon;
+    if (serializedTransferEntries.isNotEmpty) {
+      serializedTransferEntries[0].coupon = coupon;
+    }
+    notifyListeners();
+  }
+
+  void clearSerializedTransferFields() {
+    transferStartBookController.clear();
+    transferEndBookController.clear();
+    selectedTransferCoupon = null;
+    notifyListeners();
+  }
+
+  Future<void> showWarehouseValidationDialog({
+    required BuildContext context,
+    required String title,
+    required String message,
+    String? inventoryName,
+    String? subDetail,
+    required Color iconColor,
+    required IconData icon,
+    required Color iconBgColor,
+  }) async {
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: whiteFFFF,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        contentPadding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
+        content: SizedBox(
+          width: 460,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    height: 42,
+                    width: 42,
+                    decoration: BoxDecoration(
+                      color: iconBgColor,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, color: iconColor, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: black1111,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (inventoryName != null && inventoryName.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: blueDBF3.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: blueADE6.withValues(alpha: 0.4)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.inventory_2_outlined, size: 16, color: blue3F9D),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          inventoryName,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: blue3F9D,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+              Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: black1111,
+                  fontWeight: FontWeight.w400,
+                  height: 1.45,
+                ),
+              ),
+              if (subDetail != null && subDetail.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: whiteF7F7,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: whiteE6E6),
+                  ),
+                  child: Text(
+                    subDetail,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: grey5454,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              Align(
+                alignment: Alignment.centerRight,
+                child: InkWell(
+                  onTap: () => Navigator.pop(ctx),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: blue3F9D,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Text(
+                      'OK',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<bool> submitSerializedCouponTransferToCashier(BuildContext context) async {
+    try {
+      if (selectedCashier == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Please select a cashier"), backgroundColor: Colors.red),
+        );
+        return false;
+      }
+
+      final entries = getSerializedTransferEntries();
+      if (entries.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Please add at least one coupon transfer"), backgroundColor: Colors.red),
+        );
+        return false;
+      }
+
+      // 1. Validate all entries & ranges
+      for (int i = 0; i < entries.length; i++) {
+        final entry = entries[i];
+        if (entry.coupon == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Please select a coupon series for item #${i + 1}"), backgroundColor: Colors.red),
+          );
+          return false;
+        }
+
+        for (int r = 0; r < entry.ranges.length; r++) {
+          final range = entry.ranges[r];
+          final s = int.tryParse(range.startController.text.trim());
+          final e = int.tryParse(range.endController.text.trim());
+          if (s == null || e == null || s <= 0 || e < s) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text("Please enter a valid start and end book range for ${entry.coupon!.name} (${entry.ranges.length > 1 ? "Range #${r + 1}" : "Item #${i + 1}"})"), backgroundColor: Colors.red),
+            );
+            return false;
+          }
+
+          final totalBooks = e - s + 1;
+          if (totalBooks > 500) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text("Maximum 500 books per range can be transferred (${entry.coupon!.name}${entry.ranges.length > 1 ? ", Range #${r + 1}" : ""})"), backgroundColor: Colors.orange),
+            );
+            return false;
+          }
+        }
+
+        // Check for overlapping ranges within the same series
+        for (int r1 = 0; r1 < entry.ranges.length; r1++) {
+          final s1 = int.parse(entry.ranges[r1].startController.text.trim());
+          final e1 = int.parse(entry.ranges[r1].endController.text.trim());
+          for (int r2 = r1 + 1; r2 < entry.ranges.length; r2++) {
+            final s2 = int.parse(entry.ranges[r2].startController.text.trim());
+            final e2 = int.parse(entry.ranges[r2].endController.text.trim());
+            if (s1 <= e2 && s2 <= e1) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text("Overlapping ranges found in ${entry.coupon!.name} (Range #${r1 + 1} and Range #${r2 + 1})"),
+                  backgroundColor: Colors.red,
+                ),
+              );
+              return false;
+            }
+          }
+        }
+      }
+
+      final regionId = currentStaffDetails?.staffRegionId ?? '';
+      final regionName = currentStaffDetails?.staffRegion ?? '';
+
+      // 2. Fetch warehouse inventory batches for validation
+      QuerySnapshot inventorySnapshot;
+      try {
+        Query<Map<String, dynamic>> query = FirebaseFirestore.instance.collection('COUPON_INVENTORY_BATCHES');
+        if (regionId.isNotEmpty) {
+          query = query.where('regionId', isEqualTo: regionId);
+        }
+        inventorySnapshot = await query.get();
+      } catch (e) {
+        debugPrint("Error fetching warehouse inventory batches: $e");
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Error checking warehouse inventory: $e"), backgroundColor: Colors.red),
+          );
+        }
+        return false;
+      }
+
+      // 3. Check warehouse inventory & already issued status for every entry and range
+      for (int i = 0; i < entries.length; i++) {
+        final entry = entries[i];
+        final coupon = entry.coupon!;
+        final seriesName = coupon.serialNumber.trim().toUpperCase().isNotEmpty
+            ? coupon.serialNumber.trim().toUpperCase()
+            : coupon.name.split(' ').first.toUpperCase();
+
+        // Warehouse matching batches
+        final matchingBatches = inventorySnapshot.docs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final docSeries = (data['seriesName'] ?? data['SERIES_NAME'] ?? data['series'] ?? '')
+              .toString()
+              .toUpperCase()
+              .trim();
+          final batchId = doc.id.toUpperCase();
+          final bool isSameSeries = (seriesName.isNotEmpty && docSeries == seriesName) ||
+              (seriesName.isNotEmpty && batchId.startsWith('BATCH_${seriesName}_'));
+          if (!isSameSeries) return false;
+
+          final docRegionId = (data['regionId'] ?? data['REGION_ID'] ?? '').toString().trim();
+          if (regionId.isNotEmpty && docRegionId.isNotEmpty && docRegionId != regionId) {
+            return false;
+          }
+          return true;
+        }).toList();
+
+        if (matchingBatches.isEmpty) {
+          if (context.mounted) {
+            await showWarehouseValidationDialog(
+              context: context,
+              title: 'No Warehouse Inventory',
+              inventoryName: '${coupon.name} (Series: $seriesName)',
+              message: 'There are NO inventory batches in warehouse inventory for this coupon series!',
+              subDetail: 'Please inward/add stock for this coupon series under "Add Stock / Inward Stock" before transferring books to a cashier.',
+              icon: Icons.inventory_2_outlined,
+              iconColor: Colors.red,
+              iconBgColor: const Color(0xFFFFEBEE),
+            );
+          }
+          return false;
+        }
+
+        for (int r = 0; r < entry.ranges.length; r++) {
+          final range = entry.ranges[r];
+          final startBook = int.parse(range.startController.text.trim());
+          final endBook = int.parse(range.endController.text.trim());
+
+          // Check if every book in [startBook, endBook] is covered by at least one warehouse batch
+          final List<int> missingBooks = [];
+          for (int b = startBook; b <= endBook; b++) {
+            final bool isCovered = matchingBatches.any((doc) {
+              final data = doc.data() as Map<String, dynamic>;
+              final int batchStart = (data['startBook'] ?? data['START_BOOK'] ?? 0) is int
+                  ? (data['startBook'] ?? data['START_BOOK'] ?? 0)
+                  : int.tryParse((data['startBook'] ?? data['START_BOOK'] ?? '0').toString()) ?? 0;
+              final int batchEnd = (data['endBook'] ?? data['END_BOOK'] ?? 0) is int
+                  ? (data['endBook'] ?? data['END_BOOK'] ?? 0)
+                  : int.tryParse((data['endBook'] ?? data['END_BOOK'] ?? '0').toString()) ?? 0;
+              return b >= batchStart && b <= batchEnd;
+            });
+            if (!isCovered) {
+              missingBooks.add(b);
+            }
+          }
+
+          if (missingBooks.isNotEmpty) {
+            if (context.mounted) {
+              await showWarehouseValidationDialog(
+                context: context,
+                title: 'Books Not In Warehouse',
+                inventoryName: '${coupon.name} (Series: $seriesName)',
+                message: 'The requested range ($seriesName$startBook to $seriesName$endBook) contains books that do NOT exist in warehouse inventory!',
+                subDetail: 'Missing ${missingBooks.length} book(s): e.g., Book $seriesName${missingBooks.first}${missingBooks.length > 1 ? " to $seriesName${missingBooks.last}" : ""}',
+                icon: Icons.warning_amber_rounded,
+                iconColor: const Color(0xFFE65100),
+                iconBgColor: const Color(0xFFFFF3E0),
+              );
+            }
+            return false;
+          }
+
+          // Check if any book in this range has already been transferred / created in couponbooks
+          final existingCheck = await FirebaseFirestore.instance
+              .collection('COUPONBOOKS')
+              .where('seriesname', isEqualTo: seriesName)
+              .where('bookNumber', isGreaterThanOrEqualTo: startBook)
+              .where('bookNumber', isLessThanOrEqualTo: endBook)
+              .limit(1)
+              .get();
+
+          if (existingCheck.docs.isNotEmpty) {
+            final existingDoc = existingCheck.docs.first.data();
+            final conflictNum = existingDoc['bookNumber'] ?? startBook;
+            if (context.mounted) {
+              await showWarehouseValidationDialog(
+                context: context,
+                title: 'Books Already Issued',
+                inventoryName: '${coupon.name} (Series: $seriesName)',
+                message: 'Book $seriesName$conflictNum (in range $startBook - $endBook) has already been transferred to cashier ${existingDoc['currentHolderName'] ?? ''}!',
+                subDetail: 'Each coupon book can only be issued once. Please verify the book range and try again.',
+                icon: Icons.error_outline,
+                iconColor: Colors.red,
+                iconBgColor: const Color(0xFFFFEBEE),
+              );
+            }
+            return false;
+          }
+        }
+      }
+
+      // 4. All validations passed! Write all coupon books and transfers in Firestore batch
+      setCouponTransferSubmitting(true);
+
+      final transferId = DateTime.now().millisecondsSinceEpoch.toString();
+      final batch = FirebaseFirestore.instance.batch();
+      final List<Map<String, dynamic>> stockTransferCoupons = [];
+      int grandTotalBooks = 0;
+      int subTransferIdx = 0;
+
+      for (int i = 0; i < entries.length; i++) {
+        final entry = entries[i];
+        final coupon = entry.coupon!;
+        final seriesName = coupon.serialNumber.trim().toUpperCase().isNotEmpty
+            ? coupon.serialNumber.trim().toUpperCase()
+            : coupon.name.split(' ').first.toUpperCase();
+        final leafCount = coupon.leafCount > 0 ? coupon.leafCount : 11;
+        final couponBookPrice = coupon.couponPrice.toDouble();
+        final leafPrice = leafCount > 0 ? (couponBookPrice / leafCount) : 0.0;
+
+        for (int r = 0; r < entry.ranges.length; r++) {
+          final range = entry.ranges[r];
+          final startBook = int.parse(range.startController.text.trim());
+          final endBook = int.parse(range.endController.text.trim());
+          final totalBooks = endBook - startBook + 1;
+          grandTotalBooks += totalBooks;
+
+          final List<String> bookIds = [];
+          for (int b = startBook; b <= endBook; b++) {
+            final bookId = "$seriesName$b";
+            bookIds.add(bookId);
+
+            final int firstLeafNumeric = (b * leafCount) - leafCount + 1;
+            final int lastLeafNumeric = b * leafCount;
+            final String firstLeafNumber = "$seriesName$firstLeafNumeric";
+            final String lastLeafNumber = "$seriesName$lastLeafNumeric";
+            final List<String> leafNumbers = List.generate(
+              leafCount,
+              (k) => "$seriesName${firstLeafNumeric + k}",
+            );
+
+            final bookDocRef = FirebaseFirestore.instance.collection('COUPONBOOKS').doc(bookId);
+            final bookModel = CouponBookModel(
+              bookId: bookId,
+              bookNumber: b,
+              seriesName: seriesName,
+              couponId: coupon.couponId,
+              couponName: coupon.name,
+              totalLeafCount: leafCount,
+              useCount: 0,
+              pendingCount: leafCount,
+              useCompleted: false,
+              leafNumbers: leafNumbers,
+              firstLeafNumber: firstLeafNumber,
+              lastLeafNumber: lastLeafNumber,
+              regionId: regionId,
+              regionName: regionName,
+              couponBookPrice: couponBookPrice,
+              leafPrice: leafPrice,
+              salesStatus: false,
+              currentHolderType: 'PENDING_CASHIER',
+              currentHolderId: '',
+              currentHolderName: selectedCashier!.staffName,
+              createdAt: DateTime.now(),
+            );
+
+            batch.set(bookDocRef, bookModel.toMap());
+
+            // History subcollection
+            final historyDocRef = bookDocRef.collection('history').doc();
+            batch.set(historyDocRef, {
+              'id': historyDocRef.id,
+              'action': 'TRANSFER_REQUESTED_TO_CASHIER',
+              'fromHolderType': 'WAREHOUSE',
+              'fromHolderId': currentStaffDetails?.staffId ?? '',
+              'fromHolderName': currentStaffDetails?.staffName ?? '',
+              'toHolderType': 'CASHIER',
+              'toHolderId': selectedCashier!.staffId,
+              'toHolderName': selectedCashier!.staffName,
+              'performedById': currentStaffDetails?.staffId ?? '',
+              'performedByName': currentStaffDetails?.staffName ?? '',
+              'timestamp': FieldValue.serverTimestamp(),
+            });
+          }
+
+          // Sub-transfer model in COUPON_BOOK_TRANSFERS
+          final subTransferId = "${transferId}_$subTransferIdx";
+          subTransferIdx++;
+          final transferDocRef = FirebaseFirestore.instance.collection('COUPON_BOOK_TRANSFERS').doc(subTransferId);
+          final transferModel = CouponBookTransferModel(
+            id: subTransferId,
+            transferDetails: {
+              'transferId': transferId,
+              'seriesName': seriesName,
+              'couponName': coupon.name,
+              'startBook': startBook,
+              'endBook': endBook,
+              'totalBooks': totalBooks,
+              'firstLeaf': "$seriesName${(startBook * leafCount) - leafCount + 1}",
+              'lastLeaf': "$seriesName${endBook * leafCount}",
+            },
+            fromHolderType: 'WAREHOUSE',
+            fromHolderId: currentStaffDetails?.staffId ?? '',
+            toHolderType: 'CASHIER',
+            toHolderId: selectedCashier!.staffId,
+            seriesName: seriesName,
+            couponId: coupon.couponId,
+            startBook: startBook,
+            endBook: endBook,
+            totalBooks: totalBooks,
+            bookIds: bookIds,
+            status: 'Pending',
+            createdAt: DateTime.now(),
+          );
+          batch.set(transferDocRef, transferModel.toMap());
+
+          stockTransferCoupons.add({
+            "couponId": coupon.couponId,
+            "couponName": coupon.name,
+            "quantity": totalBooks,
+            "ITEM_CODE": coupon.itemCode,
+            "START_BOOK": startBook,
+            "END_BOOK": endBook,
+            "SERIES_NAME": seriesName,
+            "FIRST_LEAF": "$seriesName${(startBook * leafCount) - leafCount + 1}",
+            "LAST_LEAF": "$seriesName${endBook * leafCount}",
+          });
+        }
+      }
+
+      // UAE Timestamp matching old flow
+      final nowUtc = DateTime.now().toUtc();
+      final uaeDate = DateTime(
+        nowUtc.year,
+        nowUtc.month,
+        nowUtc.day,
+        nowUtc.hour + 4,
+        nowUtc.minute,
+        nowUtc.second,
+      );
+      final String addedDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')} "
+          "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
+      final int addedMillis = uaeDate.millisecondsSinceEpoch;
+
+      final stockTransferData = {
+        "ID": transferId,
+        "ADDED_DATE": addedDate,
+        "ADDED_DATE_MILLIS": addedMillis,
+        "ADDED_BY": currentStaffDetails?.staffId,
+        "ADDED_BY_NAME": currentStaffDetails?.staffName,
+        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+        "TRANSFER_TYPE": "COUPON_TRANSFER",
+        "APPROVED_BY": "",
+        "APPROVED_DATE": "",
+        "TRANSFER_STATUS": "Pending",
+        "TRANSFER_TO_CASHIER_ID": selectedCashier!.staffId,
+        "TRANSFER_TO_CASHIER_NAME": selectedCashier!.staffName,
+        "REGION_ID": regionId,
+        "REGION_NAME": regionName,
+        "COUPONS": stockTransferCoupons,
+      };
+
+      // Set in top-level STOCK_TRANSFER for Cashier Pending view & reports
+      final stockTransferRef = FirebaseFirestore.instance.collection('STOCK_TRANSFER').doc(transferId);
+      batch.set(stockTransferRef, stockTransferData);
+
+      // Also set in warehouse STOCKS/{warehouseId}/STOCK_TRANSFER subcollection
+      try {
+        final warehouseQuery = await FirebaseFirestore.instance
+            .collection("STOCKS")
+            .where("TYPE", isEqualTo: "WAREHOUSE")
+            .where("REGION_ID", isEqualTo: regionId)
+            .limit(1)
+            .get();
+
+        if (warehouseQuery.docs.isNotEmpty) {
+          final warehouseId = warehouseQuery.docs.first.id;
+          final whStockTransferRef = FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(warehouseId)
+              .collection("STOCK_TRANSFER")
+              .doc(transferId);
+          batch.set(whStockTransferRef, stockTransferData);
+        }
+      } catch (e) {
+        debugPrint("Error locating warehouse for subcollection copy: $e");
+      }
+
+      await batch.commit();
+
+      clearSerializedTransferEntries();
+      clearCashierSelection();
+      setCouponTransferSubmitting(false);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Coupon transfer for $grandTotalBooks books (${entries.length} coupon ${entries.length == 1 ? "series" : "items"}) sent to Cashier (${selectedCashier?.staffName ?? ''}) successfully!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+      return true;
+    } catch (e) {
+      setCouponTransferSubmitting(false);
+      debugPrint("Error in submitSerializedCouponTransferToCashier: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red),
+        );
+      }
+      return false;
+    }
+  }
 }
+
+

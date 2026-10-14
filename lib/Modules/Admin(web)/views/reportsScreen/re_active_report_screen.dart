@@ -266,9 +266,7 @@ class _ReActiveReportScreenState extends State<ReActiveReportScreen> {
                 children: [
                   // HEADER
                   ReportHeaderWidget(
-                    title: isBranchManager
-                        ? "Re-Active Report (${widget.branchRegion ?? ''})"
-                        : "Re-Active Report",
+                    title: "Re-Active Report",
                     isSidebarVisible: sidebarProvider.isReportSidebarVisible,
                     onToggleSidebar: () {
                       sidebarProvider.toggleReportSidebarVisibility();

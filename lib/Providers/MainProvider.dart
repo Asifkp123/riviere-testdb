@@ -3509,6 +3509,13 @@ class MainProvider with ChangeNotifier {
             return 0.0;
           }
 
+          String safeString(dynamic value) {
+            if (value == null) return '';
+            if (value is String) return value;
+            if (value is List) return value.join(', ');
+            return value.toString();
+          }
+
           serviceAgreementsBySalesManager
               .add(ServiceAgreementModelForSalesmanager(
             agreementId: map["AGREEMENT_ID"] ?? '',
@@ -3542,6 +3549,7 @@ class MainProvider with ChangeNotifier {
             trn: map['TRN_NUMBER'] ?? '',
             focBottles: safeInt(map["FOC_BOTTLES"]),
             addedById: map['ADDED_BY_ID'] ?? '',
+            customerCode: safeString(map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"]),
           ));
         }
 
@@ -3798,6 +3806,7 @@ class MainProvider with ChangeNotifier {
             trn: safeString(map['TRN_NUMBER']),
             focBottles: safeInt(map["FOC_BOTTLES"]),
             addedById: map['ADDED_BY_ID'] ?? '',
+            customerCode: safeString(map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"]),
           ));
         }
 

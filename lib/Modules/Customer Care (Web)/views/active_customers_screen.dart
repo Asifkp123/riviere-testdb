@@ -21,14 +21,31 @@ import '../../Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 import '../Controllers/pendingTasksProvider.dart';
 import '../Widgets/appbarWidget/navigation_row_widget.dart';
 
-class ActiveCustomersScreen extends StatelessWidget {
+class ActiveCustomersScreen extends StatefulWidget {
+  const ActiveCustomersScreen({super.key});
+
+  @override
+  State<ActiveCustomersScreen> createState() => _ActiveCustomersScreenState();
+}
+
+class _ActiveCustomersScreenState extends State<ActiveCustomersScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      provider.refreshCustomers();
+      provider.hasCustomerFilterApplied = false;
+      if (provider.regionModelList.isEmpty) {
+        provider.getRegionsForAdmin();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<CustomerCareWebMainProvider>(context);
-
-    // Initialize both regions and routes when screen builds
-
-    print(provider.customerList.length);
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
     double baseFontSize = (screenWidth / 1920) * 14;
@@ -131,6 +148,16 @@ class ActiveCustomersScreen extends StatelessWidget {
                                   width: width / 6,
                                   child: TextField(
                                     controller: provider.searchCustomerCtrl,
+                                    onSubmitted: (value) {
+                                      provider.fetchInitialCustomersReport(
+                                          queryText: provider.searchCustomerCtrl.text,
+                                          toDate: provider.selectedToDate,
+                                          fromDate: provider.selectedFromDate,
+                                          regionQuery: provider.selectedCustomerRegion,
+                                          routeNumber: provider.selectedCustomerRoute,
+                                          statusQuery: provider
+                                              .selectedStatusForFilterActiveCustomer);
+                                    },
                                     // onChanged: (value) {
                                     //   provider.setSearchQuery(value);
                                     // },
@@ -493,13 +520,8 @@ class ActiveCustomersScreen extends StatelessWidget {
                           width: 160,
                           child: Consumer<CustomerCareWebMainProvider>(
                             builder: (context, categoryProvider, child) {
-                              categoryProvider.getRoutesByRegion(context,
-                                  categoryProvider.selectedCustomerRegion);
-                              List<String> filteredRoutes = categoryProvider
-                                      .selectedCustomerRegion.isNotEmpty
-                                  ? categoryProvider.getRoutesByRegion(context,
-                                      categoryProvider.selectedCustomerRegion)
-                                  : [];
+                              List<String> filteredRoutes =
+                                  categoryProvider.routesForCustomerCareRegion;
 
                               return DropdownButtonHideUnderline(
                                 child: DropdownButton<String>(
@@ -507,7 +529,11 @@ class ActiveCustomersScreen extends StatelessWidget {
                                           .selectedCustomerRoute.isNotEmpty
                                       ? categoryProvider.selectedCustomerRoute
                                       : null,
-                                  hint: const Text("Select Route"),
+                                  hint: Text(
+                                    categoryProvider.isLoadingRoutesCC
+                                        ? "Loading..."
+                                        : "Select Route",
+                                  ),
                                   style: TextStyle(
                                       color: categoryProvider
                                               .selectedCustomerRoute.isNotEmpty
@@ -568,6 +594,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                                   'ACTIVE',
                                   'VACATION',
                                   'INACTIVE',
+                                  'CANCELLED',
                                 ].map((status) {
                                   return DropdownMenuItem<String>(
                                     value: status,
@@ -580,6 +607,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                                     'ACTIVE',
                                     'VACATION',
                                     'INACTIVE',
+                                    'CANCELLED',
                                   ].map((item) {
                                     return Container(
                                       alignment: Alignment.centerLeft,
@@ -654,14 +682,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                             provider.clearDateFilters();
                             provider.resetActiveCusFilter();
                             provider.refreshCustomers();
-                            provider.fetchInitialCustomersReport(
-                                queryText: provider.searchCustomerCtrl.text,
-                                toDate: provider.selectedToDate,
-                                fromDate: provider.selectedFromDate,
-                                regionQuery: provider.selectedCustomerRegion,
-                                routeNumber: provider.selectedCustomerRoute,
-                                statusQuery: provider
-                                    .selectedStatusForFilterActiveCustomer);
+                            provider.hasCustomerFilterApplied = false;
                           },
                           child: Container(
                             width: 40,
@@ -1058,6 +1079,18 @@ class ActiveCustomersScreen extends StatelessWidget {
                         backgroundColor: blueF3FF,
                         textColor: blue3F9D,
                       ),
+                      sizedBoxWT5,
+                      buildCountBox(
+                        height: height,
+                        width: width,
+                        title: "Cancel",
+                        value: (categoryProvider.customerCounts['CANCEL'] ??
+                                categoryProvider.customerCounts['CANCELLED'])
+                                ?.toString() ??
+                            '0',
+                        backgroundColor: blueF3FF,
+                        textColor: blue3F9D,
+                      ),
                       const Spacer(),
                       Consumer2<PendingTasksProvider,
                           CustomerCareWebMainProvider>(
@@ -1066,7 +1099,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                             return InkWell(
                               onTap: () {
                                 print("Downloading...");
-                                customerPro.exportCustomerReportExcel(context,customerPro.filterCustomersReportList);
+                                customerPro.downloadCustomerReportExcelBigQuery(context);
                               },
                               child: Container(
                                 height: height / 16.5,
@@ -1121,29 +1154,42 @@ class ActiveCustomersScreen extends StatelessWidget {
                           color: blue0DED,
                         ),
                       )
-                    : provider.filterCustomersReportList.isEmpty
-                        ? const Center(child: Text("No customers found"))
-                        // : _buildActiveCustomerTable(provider.getFilteredCustomers(provider.customerList), context),
-                        : _buildActiveCustomerTable(
-                            provider.filterCustomersReportList, context),
-              ),
-              Align(
-                child: Consumer<CustomerCareWebMainProvider>(
-                    builder: (context, va, child) {
-                  return Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: va.isLoadingCustomers
-                          ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                color: blue0DED,
-                                // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                    : !provider.hasCustomerFilterApplied
+                        ? const Center(
+                            child: Text(
+                              "Apply filters",
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: grey9B9B,
+                                fontWeight: FontWeight.w500,
                               ),
-                            )
-                          : PaginationCustomerCareWidget());
-                }),
+                            ),
+                          )
+                        : provider.filterCustomersReportList.isEmpty
+                            ? const Center(child: Text("No customers found"))
+                            // : _buildActiveCustomerTable(provider.getFilteredCustomers(provider.customerList), context),
+                            : _buildActiveCustomerTable(
+                                provider.filterCustomersReportList, context),
               ),
+              if (provider.hasCustomerFilterApplied &&
+                  provider.filterCustomersReportList.isNotEmpty)
+                Align(
+                  child: Consumer<CustomerCareWebMainProvider>(
+                      builder: (context, va, child) {
+                    return Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: va.isLoadingCustomers
+                            ? const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  color: blue0DED,
+                                  // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                                ),
+                              )
+                            : const PaginationCustomerCareWidget());
+                  }),
+                ),
               // Container(
               //   padding: EdgeInsets.symmetric(vertical: 8.0),
               //   color: Colors.blueGrey[50],
@@ -1183,23 +1229,37 @@ class ActiveCustomersScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
+    final validCustomers = customers.where((c) =>
+        c.customerName.trim().isNotEmpty ||
+        c.customerCode.trim().isNotEmpty ||
+        c.customerId.trim().isNotEmpty ||
+        c.customerPhone.trim().isNotEmpty).toList();
+
+    if (validCustomers.isEmpty) {
+      return const Center(
+        child: Text(
+          "No customers found",
+          style: TextStyle(fontSize: 14, color: grey9B9B),
+        ),
+      );
+    }
+
     final headings = [
       "SL.No",
       "Region",
       "Route",
+      "Customer Code / ID",
       "Customer Name",
-      "Customer ID",
-      "Joined Date",
-      "Mobile Number",
+      "Phone Number",
       "Service Day",
-      "DSR Bottles",
-      "Address",
+      "Location",
       "Building Name",
-      "Floor Number",
-      "Room Number",
-      "Date Of Enquiry",
-      "Follow Up Date",
-      "Customer Status",
+      "Building Number",
+      "Floor",
+      "Room",
+      "Joined Date",
+      "Status",
+      "Inactive Date",
     ];
 
     return Column(
@@ -1218,54 +1278,54 @@ class ActiveCustomersScreen extends StatelessWidget {
                 ),
                 columnWidths: {
                   for (int i = 0; i < headings.length; i++)
-                    i: i == 4
+                    i: (i == 3 || i == 4)
                         ? const FixedColumnWidth(200)
-                        : const FixedColumnWidth(150),
+                        : (i == 6
+                            ? const FixedColumnWidth(280)
+                            : (i == 0
+                                ? const FixedColumnWidth(80)
+                                : const FixedColumnWidth(150))),
                 },
                 children: [
                   _buildTableRow(headings,
                       isHeading: true, width: width, height: height),
-                  ...List.generate(customers.length, (index) {
-                    final customer = customers[index];
+                  ...List.generate(validCustomers.length, (index) {
+                    final customer = validCustomers[index];
 
-                    final formattedJoinedDate = customer.addedDate != null
-                        ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
-                            "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
-                            "${customer.addedDate!.year}"
+                    final joinedDateVal =
+                        customer.joinedDate ?? customer.addedDate;
+                    final formattedJoinedDate = joinedDateVal != null
+                        ? "${joinedDateVal.day.toString().padLeft(2, '0')}/"
+                            "${joinedDateVal.month.toString().padLeft(2, '0')}/"
+                            "${joinedDateVal.year}"
                         : "";
 
-                    final formattedFollowUpDate = customer.followUpDate != null
-                        ? "${customer.followUpDate!.day.toString().padLeft(2, '0')}/"
-                            "${customer.followUpDate!.month.toString().padLeft(2, '0')}/"
-                            "${customer.followUpDate!.year}"
-                        : "";
-
-                    final formattedEnquiryDate = customer.enquiryDate != null
-                        ? "${customer.enquiryDate!.day.toString().padLeft(2, '0')}/"
-                            "${customer.enquiryDate!.month.toString().padLeft(2, '0')}/"
-                            "${customer.enquiryDate!.year}"
+                    final formattedInactiveDate = customer.inactiveDate != null
+                        ? "${customer.inactiveDate!.day.toString().padLeft(2, '0')}/"
+                            "${customer.inactiveDate!.month.toString().padLeft(2, '0')}/"
+                            "${customer.inactiveDate!.year}"
                         : "";
 
                     final List<String> rowData = [
-                      customer.serialNo.toString(),
+                      customer.serialNo != null
+                          ? customer.serialNo.toString()
+                          : "${index + 1}",
                       customer.region,
                       customer.route,
-                      customer.customerName,
                       customer.customerCode.isNotEmpty
                           ? customer.customerCode
                           : customer.customerId,
-                      formattedJoinedDate,
+                      customer.customerName,
                       customer.customerPhone,
-                      customer.serviceDay.join(','),
-                      // "Monday",
-                      customer.dsrBottles.toString(),
+                      _formatShortDays(customer.serviceDay),
                       customer.location,
                       customer.buildingName,
+                      customer.buildingNumber,
                       customer.floor,
                       customer.roomNumber,
-                      formattedEnquiryDate,
-                      formattedFollowUpDate,
+                      formattedJoinedDate,
                       customer.customerStatus,
+                      formattedInactiveDate,
                     ];
 
                     return _buildTableRow(rowData,
@@ -1294,12 +1354,12 @@ class ActiveCustomersScreen extends StatelessWidget {
   }) {
     return Container(
       height: height / 15,
-      width: width / 5,
+      width: width / 6.8,
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(8),
       ),
-      padding: const EdgeInsets.all(5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1309,7 +1369,7 @@ class ActiveCustomersScreen extends StatelessWidget {
             fontSize: width / 138,
             fontweight: FontWeight.w500,
           ),
-          SizedBox(width: width / 80), // replaces sizedBoxWT15
+          SizedBox(width: width / 120),
           Text_Widget(
             text: value,
             fontSize: width / 98,
@@ -1321,13 +1381,37 @@ class ActiveCustomersScreen extends StatelessWidget {
     );
   }
 
+  String _formatShortDays(List<dynamic> days) {
+    if (days.isEmpty) return "";
+    final Map<String, String> dayMap = {
+      'MONDAY': 'Mon',
+      'TUESDAY': 'Tue',
+      'WEDNESDAY': 'Wed',
+      'THURSDAY': 'Thu',
+      'FRIDAY': 'Fri',
+      'SATURDAY': 'Sat',
+      'SUNDAY': 'Sun',
+    };
+    return days.where((d) => d != null && d.toString().trim().isNotEmpty).map((d) {
+      final str = d.toString().trim();
+      final upper = str.toUpperCase();
+      if (dayMap.containsKey(upper)) {
+        return dayMap[upper]!;
+      }
+      if (str.length > 3) {
+        return "${str.substring(0, 1).toUpperCase()}${str.substring(1, 3).toLowerCase()}";
+      }
+      return str;
+    }).join(', ');
+  }
+
   TableRow _buildTableRow(List<String> cells,
       {required bool isHeading,
       bool isOddRow = false,
       CustomerReportModel? customer,
       required double width,
       required double height}) {
-    List<String> status = ["ACTIVE", 'INACTIVE', "VACATION"];
+    List<String> status = ["ACTIVE", 'INACTIVE', "VACATION", "CANCELLED", "CANCEL"];
     return TableRow(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.only(
@@ -1339,8 +1423,11 @@ class ActiveCustomersScreen extends StatelessWidget {
                 : const Radius.circular(0)),
         color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
       ),
-      children: cells.map((cell) {
-        Widget content = status.contains(cell)
+      children: cells.asMap().entries.map((entry) {
+        final colIndex = entry.key;
+        final cell = entry.value;
+        final upperCell = cell.toUpperCase();
+        Widget content = (!isHeading && status.contains(upperCell))
             ? Container(
                 alignment: Alignment.center,
                 height: height / 15,
@@ -1348,11 +1435,13 @@ class ActiveCustomersScreen extends StatelessWidget {
                   width: width / 18,
                   height: height / 26,
                   decoration: BoxDecoration(
-                    color: cell == "ACTIVE"
+                    color: upperCell == "ACTIVE"
                         ? webFC7
-                        : cell == "VACATION"
+                        : upperCell == "VACATION"
                             ? yellowFF00
-                            : webBC8,
+                            : (upperCell == "CANCELLED" || upperCell == "CANCEL")
+                                ? const Color(0xFFFFCDD2)
+                                : webBC8,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
@@ -1364,7 +1453,9 @@ class ActiveCustomersScreen extends StatelessWidget {
                       style: GoogleFonts.poppins(
                         fontWeight: wt500,
                         fontSize: font12,
-                        color: black1111,
+                        color: (upperCell == "CANCELLED" || upperCell == "CANCEL")
+                            ? const Color(0xFFC62828)
+                            : black1111,
                       ),
                     ),
                   ),
@@ -1377,8 +1468,10 @@ class ActiveCustomersScreen extends StatelessWidget {
                 child: Text(
                   cell,
                   textAlign: TextAlign.center,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
+                  softWrap: isHeading ? false : (colIndex == 6),
+                  overflow: (!isHeading && colIndex == 6)
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
                     fontWeight: wt500,
                     fontSize: font12,

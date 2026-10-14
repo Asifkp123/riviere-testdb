@@ -904,6 +904,8 @@ class _CashierCouponTransferReportPageState
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: DataTable(
+              dataRowMinHeight: 48,
+              dataRowMaxHeight: 120,
               headingRowColor: MaterialStateProperty.all(
                 Color(0xFFF7F7F7),
               ),
@@ -1011,12 +1013,19 @@ class _CashierCouponTransferReportPageState
                             reportItem['coupons'][couponId] != null) {
                           count = reportItem['coupons'][couponId].toString();
                         }
+
+                        List<String> bookRanges = [];
+                        if (reportItem['bookRanges'] != null &&
+                            reportItem['bookRanges'][couponId] != null) {
+                          bookRanges = List<String>.from(reportItem['bookRanges'][couponId]);
+                        }
+
                         return DataCell(
                           Center(
                             child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 4,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
                               ),
                               decoration: BoxDecoration(
                                 color: count != '0'
@@ -1024,17 +1033,47 @@ class _CashierCouponTransferReportPageState
                                     : Colors.transparent,
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: Text(
-                                count,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 13,
-                                  fontWeight: count != '0'
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: count != '0'
-                                      ? Colors.purple.shade700
-                                      : Colors.grey,
-                                ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    count,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 13,
+                                      fontWeight: count != '0'
+                                          ? FontWeight.bold
+                                          : FontWeight.normal,
+                                      color: count != '0'
+                                          ? Colors.purple.shade700
+                                          : Colors.grey,
+                                    ),
+                                  ),
+                                  if (bookRanges.isNotEmpty && count != '0') ...[
+                                    const SizedBox(height: 3),
+                                    ...bookRanges.map((range) => Padding(
+                                      padding: const EdgeInsets.only(top: 1),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.purple.shade100.withOpacity(0.6),
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: Text(
+                                          range,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.purple.shade900,
+                                          ),
+                                        ),
+                                      ),
+                                    )),
+                                  ],
+                                ],
                               ),
                             ),
                           ),
@@ -1160,8 +1199,16 @@ class _CashierCouponTransferReportPageState
             reportItem['coupons'][couponId] != null) {
           count = reportItem['coupons'][couponId].toString();
         }
+        List<String> bookRanges = [];
+        if (reportItem['bookRanges'] != null &&
+            reportItem['bookRanges'][couponId] != null) {
+          bookRanges = List<String>.from(reportItem['bookRanges'][couponId]);
+        }
+        String rangeHtml = (bookRanges.isNotEmpty && count != '0')
+            ? '<br><span style="font-size: 11px; color: #4a148c; font-weight: normal;">${bookRanges.join("<br>")}</span>'
+            : '';
         final countBg = count != '0' ? 'background-color: #f3e5f5; font-weight: bold; color: #7b1fa2;' : 'color: #9e9e9e;';
-        sb.write('      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: center; $countBg">$count</td>\n');
+        sb.write('      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: center; $countBg">$count$rangeHtml</td>\n');
       }
       sb.write('    </tr>\n');
     }
@@ -1230,7 +1277,15 @@ class _CashierCouponTransferReportPageState
             reportItem['coupons'][couponId] != null) {
           count = reportItem['coupons'][couponId].toString();
         }
-        tsvSb.write('\t$count');
+        List<String> bookRanges = [];
+        if (reportItem['bookRanges'] != null &&
+            reportItem['bookRanges'][couponId] != null) {
+          bookRanges = List<String>.from(reportItem['bookRanges'][couponId]);
+        }
+        String cellTsv = (bookRanges.isNotEmpty && count != '0')
+            ? '$count (${bookRanges.join(", ")})'
+            : count;
+        tsvSb.write('\t$cellTsv');
       }
       tsvSb.writeln();
     }

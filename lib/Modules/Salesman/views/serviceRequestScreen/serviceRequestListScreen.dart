@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -3361,6 +3362,9 @@ void showRescheduleDialog(
       Provider.of<Servicerequestcontrollers>(context, listen: false);
   DateTime selectedDate = DateTime.now();
   final TextEditingController remarkController = TextEditingController();
+  String? selectedReason;
+
+  sPro.fetchRescheduleRemarks();
 
   showDialog(
     context: context,
@@ -3370,132 +3374,265 @@ void showRescheduleDialog(
           return Dialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Reschedule Task",
-                    style: GoogleFonts.poppins(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF101828),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    "Select a new date and provide any additional context for the rescheduling.",
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: const Color(0xFF667085),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    "New Date",
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF344054),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  InkWell(
-                    onTap: () async {
-                      final DateTime? picked = await showDatePicker(
-                        context: context,
-                        initialDate: selectedDate,
-                        firstDate: DateTime.now(),
-                        lastDate: DateTime.now().add(const Duration(days: 365)),
-                      );
-                      if (picked != null) {
-                        setState(() {
-                          selectedDate = picked;
-                        });
-                      }
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEFF4FF),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFD0D5DD)),
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Reschedule Task",
+                      style: GoogleFonts.poppins(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF101828),
                       ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.calendar_today_outlined,
-                              color: Color(0xFF0061A4), size: 20),
-                          const SizedBox(width: 12),
-                          Text(
-                            "Select Date: ${DateFormat('dd-MM-yyyy').format(selectedDate)}",
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              color: const Color(0xFF101828),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      "Select a new date and provide any additional context for the rescheduling.",
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: const Color(0xFF667085),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      "New Date",
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF344054),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    InkWell(
+                      onTap: () async {
+                        final DateTime? picked = await showDatePicker(
+                          context: context,
+                          initialDate: selectedDate,
+                          firstDate: DateTime.now(),
+                          lastDate: DateTime.now().add(const Duration(days: 365)),
+                        );
+                        if (picked != null) {
+                          setState(() {
+                            selectedDate = picked;
+                          });
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEFF4FF),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFD0D5DD)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.calendar_today_outlined,
+                                color: Color(0xFF0061A4), size: 20),
+                            const SizedBox(width: 12),
+                            Text(
+                              "Select Date: ${DateFormat('dd-MM-yyyy').format(selectedDate)}",
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                color: const Color(0xFF101828),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Text(
+                          "Remark",
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF344054),
+                          ),
+                        ),
+                        const Text(
+                          " *",
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Consumer<SalesManProvider>(
+                      builder: (context, salesmanPro, child) {
+                        if (salesmanPro.isRescheduleRemarksLoading &&
+                            salesmanPro.rescheduleRemarkOptions.isEmpty) {
+                          return const Center(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              child: SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            ),
+                          );
+                        }
+                        final reasons = salesmanPro.rescheduleRemarkOptions;
+                        return Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFD0D5DD)),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              isExpanded: true,
+                              itemHeight: null,
+                              value: (selectedReason != null &&
+                                      reasons.contains(selectedReason))
+                                  ? selectedReason
+                                  : null,
+                              hint: Text(
+                                "Select a reason...",
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  color: const Color(0xFF98A2B3),
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: Color(0xFF667085),
+                              ),
+                              selectedItemBuilder: (BuildContext context) {
+                                return reasons.map((String reason) {
+                                  return Container(
+                                    alignment: Alignment.centerLeft,
+                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    child: Text(
+                                      reason,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        color: const Color(0xFF101828),
+                                      ),
+                                      softWrap: true,
+                                    ),
+                                  );
+                                }).toList();
+                              },
+                              items: reasons.map((String reason) {
+                                return DropdownMenuItem<String>(
+                                  value: reason,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                    child: Text(
+                                      reason,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        color: const Color(0xFF101828),
+                                      ),
+                                      softWrap: true,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (String? newValue) {
+                                setState(() {
+                                  selectedReason = newValue;
+                                  if (selectedReason?.toLowerCase() != "other") {
+                                    remarkController.clear();
+                                  }
+                                });
+                              },
                             ),
                           ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    "Remark",
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF344054),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: remarkController,
-                    maxLines: 4,
-                    decoration: InputDecoration(
-                      hintText: "Add a reason for rescheduling...",
-                      hintStyle: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: const Color(0xFF98A2B3),
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: Color(0xFFD0D5DD)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: Color(0xFFD0D5DD)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(
-                          "Cancel",
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF475467),
+                    if (selectedReason?.toLowerCase() == "other") ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: remarkController,
+                        maxLines: 3,
+                        decoration: InputDecoration(
+                          hintText: "Type your reason...",
+                          hintStyle: GoogleFonts.poppins(
+                            fontSize: 14,
+                            color: const Color(0xFF98A2B3),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide:
+                                const BorderSide(color: Color(0xFFD0D5DD)),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide:
+                                const BorderSide(color: Color(0xFFD0D5DD)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide:
+                                const BorderSide(color: Color(0xFF0061A4)),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 16),
-                      SizedBox(
-                        width: 160,
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            if (remarkController.text.isNotEmpty) {
+                    ],
+                    const SizedBox(height: 32),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text(
+                            "Cancel",
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFF475467),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        SizedBox(
+                          width: 160,
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              String finalRemark = "";
+                              if (selectedReason == null ||
+                                  selectedReason!.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Please select a remark"),
+                                  ),
+                                );
+                                return;
+                              }
+                              if (selectedReason!.toLowerCase() == "other") {
+                                if (remarkController.text.trim().isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text("Please enter the reason"),
+                                    ),
+                                  );
+                                  return;
+                                }
+                                finalRemark = remarkController.text.trim();
+                              } else {
+                                finalRemark = selectedReason!;
+                              }
+
                               final messenger = ScaffoldMessenger.of(context);
                               final navigator = Navigator.of(context);
 
                               try {
-                                await sPro.rescheduleTicketTask(taskId,
-                                    selectedDate, remarkController.text);
+                                await sPro.rescheduleTicketTask(
+                                    taskId, selectedDate, finalRemark);
 
                                 // Refresh both lists using the passed parameters
                                 await sPro.fetchAssignedPendingTasks(
@@ -3526,33 +3663,29 @@ void showRescheduleDialog(
                                   ),
                                 );
                               }
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text("Please enter a remark")),
-                              );
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF0061A4),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8)),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            elevation: 0,
-                          ),
-                          child: Text(
-                            "Reschedule",
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white,
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF0061A4),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 12),
+                              elevation: 0,
+                            ),
+                            child: Text(
+                              "Reschedule",
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -3622,12 +3755,11 @@ CustomerDetailsModel _updateCustomerDetailsWithTicket(
     remarks: myTicketModelSm.remarks?.isNotEmpty == true
         ? myTicketModelSm.remarks
         : null,
-    latitude: myTicketModelSm.latitude != null && myTicketModelSm.latitude! > 0
+    latitude: (myTicketModelSm.latitude != null && myTicketModelSm.latitude! > 0)
         ? myTicketModelSm.latitude
-        : null,
-    longitude:
-        myTicketModelSm.longitude != null && myTicketModelSm.longitude! > 0
-            ? myTicketModelSm.longitude
-            : null,
+        : parseLatLngFromUrlOrText(myTicketModelSm.buildingLocation)?.latitude,
+    longitude: (myTicketModelSm.longitude != null && myTicketModelSm.longitude! > 0)
+        ? myTicketModelSm.longitude
+        : parseLatLngFromUrlOrText(myTicketModelSm.buildingLocation)?.longitude,
   );
 }

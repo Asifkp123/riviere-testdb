@@ -3445,20 +3445,17 @@ class BottleInputWidgetUnlo extends StatelessWidget {
                         FilteringTextInputFormatter.digitsOnly,
                       ],
                       style: const TextStyle(fontSize: 14),
-                      // onChanged: (value) {
-                      //   if (onChanged != null) {
-                      //     onChanged!(value);
-                      //   }
-                      //
-                      //   if (value.isNotEmpty && value.trim().isNotEmpty) {
-                      //     if (bottleType != null) {
-                      //       provider.checkBottleStockRealTime(bottleType!, value, context);
-                      //     }
-                      //     else if (productId != null) {
-                      //       provider.checkProductStockRealTime(productId!, bottleText, value, context);
-                      //     }
-                      //   }
-                      // },
+                      onChanged: (value) {
+                        if (onChanged != null) {
+                          onChanged!(value);
+                        }
+
+                        if (bottleType == "FILLED") {
+                          provider.markManual("FIVE_GALLON_FILLED");
+                        } else if (bottleType == "EMPTY") {
+                          provider.markManual("FIVE_GALLON_EMPTY");
+                        }
+                      },
                     ),
                   ),
                 ),
@@ -3607,20 +3604,15 @@ class ProductsWidgetUnlo extends StatelessWidget {
                         FilteringTextInputFormatter.digitsOnly,
                       ],
                       style: const TextStyle(fontSize: 14),
-                      // onChanged: (value) {
-                      //   if (onChanged != null) {
-                      //     onChanged!(value);
-                      //   }
-                      //
-                      //   if (value.isNotEmpty && value.trim().isNotEmpty) {
-                      //     if (bottleType != null) {
-                      //       provider.checkBottleStockRealTime(bottleType!, value, context);
-                      //     }
-                      //     else if (productId != null) {
-                      //       provider.checkProductStockRealTime(productId!, bottleText, value, context);
-                      //     }
-                      //   }
-                      // },
+                      onChanged: (value) {
+                        if (onChanged != null) {
+                          onChanged!(value);
+                        }
+
+                        if (productId != null) {
+                          provider.markManual(productId!);
+                        }
+                      },
                     ),
                   ),
                 ),

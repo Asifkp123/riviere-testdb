@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
@@ -45,6 +46,62 @@ class StaffDetailsPage extends StatelessWidget {
       staffProvider.updateSection(staffSection);
       staffProvider.loadStaffForEditing(staffId);
     });
+    Widget _buildStaffImage(String imageStr) {
+      if (imageStr.isEmpty) {
+        return Icon(
+          size: 55,
+          Icons.person,
+          color: greyEAED,
+        );
+      }
+      String finalUrl = imageStr;
+      if (kIsWeb && finalUrl.startsWith('http') && !finalUrl.contains('cors-anywhere')) {
+        finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
+      }
+      if (finalUrl.startsWith('http')) {
+        return Image.network(
+          finalUrl,
+          width: 120,
+          height: 120,
+          fit: BoxFit.cover,
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return const Center(
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            );
+          },
+          errorBuilder: (context, error, stackTrace) => Icon(
+            size: 55,
+            Icons.person,
+            color: greyEAED,
+          ),
+        );
+      }
+      try {
+        return Image.memory(
+          base64Decode(imageStr),
+          width: 120,
+          height: 120,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => Icon(
+            size: 55,
+            Icons.person,
+            color: greyEAED,
+          ),
+        );
+      } catch (_) {
+        return Icon(
+          size: 55,
+          Icons.person,
+          color: greyEAED,
+        );
+      }
+    }
+
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: AppBar(
@@ -67,6 +124,10 @@ class StaffDetailsPage extends StatelessWidget {
                 children: [
                   Consumer<AdminProvider>(
                     builder: (context, staffValue, child) {
+                      final displayImage = (staffValue.staffImageUrl != null &&
+                              staffValue.staffImageUrl!.isNotEmpty)
+                          ? staffValue.staffImageUrl!
+                          : staffImage;
                       final isCustomerCare = [
                         "customer care",
                         "customer care manager",
@@ -75,6 +136,8 @@ class StaffDetailsPage extends StatelessWidget {
                         "customer care",
                         "customer care manager",
                       ].contains(staffJobRole.toLowerCase());
+                      final isHeadCashier = staffJobRole.toLowerCase() == "head cashier" || staffValue.selectedJobRole.toLowerCase() == "head cashier";
+                      final isAdmin = staffJobRole.toLowerCase() == "admin" || staffValue.selectedJobRole.toLowerCase() == "admin";
                       return Column(
                         children: [
                           //  image profile container
@@ -86,35 +149,8 @@ class StaffDetailsPage extends StatelessWidget {
                             height: 120,
                             width: 120,
                             child: Center(
-                                child: staffImage.isNotEmpty
-                                    ? Image.memory(
-                                        base64Decode(staffImage),
-                                        width: 120,
-                                        height: 120,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                Icon(
-                                          Icons.person,
-                                          size: 55,
-                                          color: greyEAED,
-                                        ),
-                                      )
-
-                                    // ClipRRect(
-                                    //         borderRadius: BorderRadius.circular(30),
-                                    //         child: Image.network(
-                                    //           "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$staffImage",
-                                    //           width: 120,
-                                    //           height: 120,
-                                    //           fit: BoxFit.cover,
-                                    //         ),
-                                    //       )
-                                    : Icon(
-                                        size: 55,
-                                        Icons.person,
-                                        color: greyEAED,
-                                      )),
+                              child: _buildStaffImage(displayImage),
+                            ),
                           ),
                           SizedBox(height: 15),
                           InkWell(
@@ -189,6 +225,7 @@ class StaffDetailsPage extends StatelessWidget {
                                               child) {
                                             return DropdownButtonHideUnderline(
                                               child: DropdownButton<String>(
+                                                dropdownColor: Colors.white,
                                                 value: value.jobRollModelList
                                                         .map((e) =>
                                                             e.jobRollTitle)
@@ -268,6 +305,21 @@ class StaffDetailsPage extends StatelessWidget {
                                       child: Consumer<AdminProvider>(
                                         builder:
                                             (context, categoryProvider, child) {
+                                          if (isHeadCashier) {
+                                            final displayRegions = staffValue.selectedHeadCashierRegions.isNotEmpty
+                                                ? staffValue.selectedHeadCashierRegions.join(', ')
+                                                : (staffRegion.isNotEmpty ? staffRegion : 'No Region Assigned');
+                                            return Container(
+                                              alignment: Alignment.centerLeft,
+                                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                                              child: Text(
+                                                displayRegions,
+                                                style: const TextStyle(fontSize: 16, color: Colors.black),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            );
+                                          }
+
                                           // Find the selected region in the list
                                           String? validSelectedRegion;
                                           if (categoryProvider
@@ -289,6 +341,7 @@ class StaffDetailsPage extends StatelessWidget {
 
                                           return DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
+                                              dropdownColor: Colors.white,
                                               value: validSelectedRegion,
                                               hint: Text("Select Region",
                                                   style: TextStyle(
@@ -564,6 +617,7 @@ class StaffDetailsPage extends StatelessWidget {
                                         ),
                                         child: DropdownButtonHideUnderline(
                                           child: DropdownButton<String>(
+                                            dropdownColor: Colors.white,
                                             value: staffSection.isNotEmpty
                                                 ? staffSection
                                                 : null,
@@ -607,11 +661,14 @@ class StaffDetailsPage extends StatelessWidget {
                                             final currentRoutes = adminProvider
                                                 .selectedRoutes
                                                 .join(",");
+                                            final currentRegion = isHeadCashier && adminProvider.selectedHeadCashierRegions.isNotEmpty
+                                                ? adminProvider.selectedHeadCashierRegions.join(", ")
+                                                : staffRegion;
                                             callNext(
                                                 StaffEditPage(
                                                   staffImage: staffImage,
                                                   staffRoute: currentRoutes,
-                                                  staffRegion: staffRegion,
+                                                  staffRegion: currentRegion,
                                                   staffJobRole: staffJobRole,
                                                   staffId: staffId,
                                                 ),
@@ -731,9 +788,7 @@ class StaffDetailsPage extends StatelessWidget {
                               Expanded(child: SizedBox()),
                             ],
                           ),
-                          if (staffJobRole.toLowerCase() == "admin" ||
-                              staffValue.selectedJobRole.toLowerCase() ==
-                                  "admin") ...[
+                          if (isAdmin || isHeadCashier) ...[
                             const SizedBox(height: 20),
                             Container(
                               width: double.infinity,
@@ -748,11 +803,11 @@ class StaffDetailsPage extends StatelessWidget {
                                 children: [
                                   Row(
                                     children: [
-                                      const Icon(Icons.admin_panel_settings,
+                                      Icon(isHeadCashier ? Icons.point_of_sale : Icons.admin_panel_settings,
                                           color: blue3F9D, size: 22),
                                       const SizedBox(width: 8),
                                       Text(
-                                        "Admin Permissions",
+                                        isHeadCashier ? "Head Cashier Permissions" : "Admin Permissions",
                                         style: GoogleFonts.poppins(
                                           fontSize: 16,
                                           fontWeight: wt600,
@@ -775,6 +830,10 @@ class StaffDetailsPage extends StatelessWidget {
                                         );
                                       }
 
+                                      final modulesList = isHeadCashier
+                                          ? headCashierPermissionModules
+                                          : adminPermissionModules;
+
                                       final modulesWithPerms = <Widget>[];
                                       perms.forEach((modKey, actionsMap) {
                                         final activeActions = actionsMap.entries
@@ -783,17 +842,16 @@ class StaffDetailsPage extends StatelessWidget {
                                             .toList();
 
                                         if (activeActions.isNotEmpty) {
-                                          final modTitle =
-                                              adminPermissionModules
-                                                  .firstWhere(
-                                                    (m) => m.key == modKey,
-                                                    orElse: () =>
-                                                        PermissionModule(
-                                                            key: modKey,
-                                                            title: modKey,
-                                                            actions: []),
-                                                  )
-                                                  .title;
+                                          final modTitle = modulesList
+                                              .firstWhere(
+                                                (m) => m.key == modKey,
+                                                orElse: () => PermissionModule(
+                                                  key: modKey,
+                                                  title: getActionLabel(modKey),
+                                                  actions: [],
+                                                ),
+                                              )
+                                              .title;
 
                                           modulesWithPerms.add(
                                             Padding(

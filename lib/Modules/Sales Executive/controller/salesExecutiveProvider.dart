@@ -26,6 +26,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
 import '../../../Services/PrefsHelper.dart';
@@ -38,6 +39,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../SalesManager/modalClass/discountProductModelClass.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
 import 'package:riviere/Modules/Salesman/models/selectedCoupon_model.dart';
+import 'package:riviere/Modules/Salesman/models/CouponListModel.dart';
 import '../../Salesman/models/ticketPendingModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../../store manager (Web)/modal/modalClass.dart';
@@ -1904,11 +1906,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       final selectedId = await PrefsHelper.getSelectedId();
 
-      if (selectedId == null) {
-        log("No selectedId found");
-        return true;
-      }
-
       // Get STOCKS doc where TYPE_ID == selectedId
       final stocksQuery = await FirebaseFirestore.instance
           .collection('STOCKS')
@@ -2126,7 +2123,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
+            child: const Text(
               'OK',
               style: TextStyle(fontWeight: FontWeight.bold, color: cl000000),
             ),
@@ -2322,6 +2319,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     } finally {
       session.end();
+      notifyListeners();
     }
   }
 
@@ -2783,6 +2781,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   TextEditingController enquiryCustomerDesignationCt = TextEditingController();
   TextEditingController enquiryCustomerStaffPhoneCt = TextEditingController();
   TextEditingController enquiryCustomerLandmarkCt = TextEditingController();
+  TextEditingController enquiryCustomerReferralCodeCt = TextEditingController();
   TextEditingController enquiryCustomerMainRoadCt = TextEditingController();
   TextEditingController enquiryCustomerStreetCt = TextEditingController();
   TextEditingController enquiryCustomerFloorCt = TextEditingController();
@@ -3199,7 +3198,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         "mainIssue": notificationTitle,
       };
 
-      final String endpoint =
+      const String endpoint =
           "$backendUrl/api/notifications/send-phone-order";
       print(
           "🚀 [sendEnquiryNotificationToSalesManager] Posting to backend: $payload");
@@ -3232,6 +3231,33 @@ class SalesExecutiveProvider with ChangeNotifier {
     String? staffType,
   })
   async {
+    if (customerPhoneControllers.isEmpty ||
+        customerPhoneControllers[0].text.trim().isEmpty) {
+      isEnquiryLoaderOff();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter Primary Mobile Number'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    if (isSameAsMobile) {
+      enquiryCustomerWhatsappCt.text =
+          customerPhoneControllers[0].text.trim();
+    }
+    if (enquiryCustomerWhatsappCt.text.trim().isEmpty) {
+      isEnquiryLoaderOff();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter WhatsApp number'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
     isEnquiryLoaderOn();
     try {
       log("Document Id : $docId");
@@ -3397,6 +3423,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
 
       enquiryMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
+      enquiryMap["REFERRAL_CODE"] = enquiryCustomerReferralCodeCt.text;
+
       enquiryMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim())
@@ -3594,8 +3622,8 @@ class SalesExecutiveProvider with ChangeNotifier {
                   data["ADDED_BY_DATE_MILLIS"] ??
                       DateTime.now().millisecondsSinceEpoch;
               enquiryMap["ADDED_BY_DSR"] = data["ADDED_BY_DSR"] ?? 0;
-              if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
-                  loginJobRole?.trim().toLowerCase() != "sales manager") {
+              if (loginJobRole.trim().toLowerCase() != "salesmanager" &&
+                  loginJobRole.trim().toLowerCase() != "sales manager") {
                 enquiryMap["ADDED_BY_ID"] = data["ADDED_BY_ID"] ?? "";
                 enquiryMap["ADDED_BY_NAME"] = data["ADDED_BY_NAME"] ?? "";
                 enquiryMap["ADDED_BY_PHONE"] = data["ADDED_BY_PHONE"] ?? "";
@@ -3631,8 +3659,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         double currentPrice =
             double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
         if (addedType != "Continue") {
-          if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
-              loginJobRole?.trim().toLowerCase() != "sales manager") {
+          if (loginJobRole.trim().toLowerCase() != "salesmanager" &&
+              loginJobRole.trim().toLowerCase() != "sales manager") {
             if (existingEnquiryData == null ||
                 existingEnquiryData["ADDED_BY_ID"] == null ||
                 existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
@@ -3692,8 +3720,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           } else {
             enquiryMap["ADDED_DATE"] = existingEnquiryData["ADDED_DATE"];
           }
-          if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
-              loginJobRole?.trim().toLowerCase() != "sales manager") {
+          if (loginJobRole.trim().toLowerCase() != "salesmanager" &&
+              loginJobRole.trim().toLowerCase() != "sales manager") {
             if (existingEnquiryData == null ||
                 existingEnquiryData["ADDED_BY_ID"] == null ||
                 existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
@@ -3906,8 +3934,8 @@ class SalesExecutiveProvider with ChangeNotifier {
                 .set({
               ...enquiryMap,
               "ADDED_DATE": now,
-              if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
-                  loginJobRole?.trim().toLowerCase() != "sales manager") ...{
+              if (loginJobRole.trim().toLowerCase() != "salesmanager" &&
+                  loginJobRole.trim().toLowerCase() != "sales manager") ...{
                 "ADDED_BY_ID": loginUserId,
                 "ADDED_BY_NAME": loginUserName,
                 "ADDED_BY_PHONE": loginPhoneNumber,
@@ -3984,8 +4012,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
 
-      if (addedType == "Continue") {
-        print("entered to from continue .. ");
+      if (addedType == "Continue" || isExistingCustomer) {
+        print("entered to from continue / existing customer .. ");
         recentlyAdded = "YES";
         print("🟢 [2] recentlyAdded set");
 
@@ -4001,11 +4029,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["CUSTOMER_ID"] = customerId;
         log("🟢 [6] CUSTOMER_ID set => '$customerId'");
 
-        if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
-            loginJobRole?.trim().toLowerCase() != "sales manager") {
+        if (loginJobRole.trim().toLowerCase() != "salesmanager" &&
+            loginJobRole.trim().toLowerCase() != "sales manager") {
           customerMap["ADDED_DATE"] = DateTime.now();
           print("🟢 [7] ADDED_DATE set");
-
+          print("ffffffffffffffffffffffffffffff5");
           customerMap["ADDED_BY_ID"] = loginUserId ?? "";
           print("🟢 [8] ADDED_BY_ID => $loginUserId");
 
@@ -4119,6 +4147,22 @@ class SalesExecutiveProvider with ChangeNotifier {
           phoneNumbers.first,
           customerId.toLowerCase(),
         ];
+
+        // 🟢 Generate unique customer code from backend atomically when making a sale OR creating an existing customer
+        if (addedType == "Continue" || isExistingCustomer) {
+          String? generatedCustomerCode = await generateCustomerCodeFromBackend(
+            customerId: customerId,
+            enquiryId: docId,
+            regionId: regionId,
+          );
+          if (generatedCustomerCode != null && generatedCustomerCode.isNotEmpty) {
+            customerMap["CUSTOMER_CODE"] = generatedCustomerCode;
+            customerMap["customerCode"] = generatedCustomerCode;
+            enquiryMap["CUSTOMER_CODE"] = generatedCustomerCode;
+            enquiryMap["customerCode"] = generatedCustomerCode;
+          }
+        }
+
         print("🚨 [56] BEFORE FIRESTORE SAVE | customerId='$customerId'");
         print("🚨 [56] BEFORE FIRESTORE SAVE | dddddddd='$docId'");
         final queryCc = await db.collection("CUSTOMERS").doc(docId).get();
@@ -4733,7 +4777,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap["PRODUCTS"] = productsMap;
       discountRequestMap["DOC_ID"] = docId;
       discountRequestMap["ENQUIRY_ID"] = docId;
-      discountRequestMap["CUSTOMER_ID"] = customerId!;
+      discountRequestMap["CUSTOMER_ID"] = customerId;
       String customerCodeVal = "";
       if (customerId.isNotEmpty) {
         final custDoc = await db.collection("CUSTOMERS").doc(customerId).get();
@@ -4786,7 +4830,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap['SEARCHABLE_FIELD'] = generateSearchKeywords(
         enquiryCustomerNameCt.text.toLowerCase(),
         phoneNumbers.first,
-        customerId!.toLowerCase(),
+        customerId.toLowerCase(),
       );
 
       if (isSameAsMobile) {
@@ -4953,6 +4997,33 @@ class SalesExecutiveProvider with ChangeNotifier {
       {String logId = "",
       String? staffType})
   async {
+    if (customerPhoneControllers.isEmpty ||
+        customerPhoneControllers[0].text.trim().isEmpty) {
+      isEnquiryLoaderOff();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter Primary Mobile Number'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    if (isSameAsMobile) {
+      enquiryCustomerWhatsappCt.text =
+          customerPhoneControllers[0].text.trim();
+    }
+    if (enquiryCustomerWhatsappCt.text.trim().isEmpty) {
+      isEnquiryLoaderOff();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter WhatsApp number'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'addEnquiryForExistingCustomer',
       customTag: 'doc-$docId',
@@ -5023,6 +5094,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["CUSTOMER_ID"] = customerId;
         if (fromWhere == "NEW") {
           customerMap["ADDED_DATE"] = DateTime.now();
+          print("ffffffffffffffffffffffffffffff1");
           customerMap["ADDED_BY_ID"] = ""; //its not show in referrals
           customerMap["ADDED_BY_NAME"] = userName;
           customerMap["ADDED_BY_PHONE"] = userPhone;
@@ -5053,7 +5125,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap['SEARCHABLE_FIELD'] = generateSearchKeywords(
           enquiryCustomerNameCt.text.toLowerCase(),
           phoneNumbers.first,
-          customerId!.toLowerCase(),
+          customerId.toLowerCase(),
         );
         customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
         customerMap["BACHELOR"] = isBachelor ? "YES" : "NO";
@@ -5173,16 +5245,35 @@ class SalesExecutiveProvider with ChangeNotifier {
           }
         }
         customerMap["PRODUCT_NAMES"] = productNamesList.toSet().toList();
+
+        // 🟢 Generate unique customer code from backend atomically for existing customer on save
+        String? generatedCustomerCode = await generateCustomerCodeFromBackend(
+          customerId: customerId,
+          enquiryId: docId,
+          regionId: regionId,
+        );
+        if (generatedCustomerCode != null && generatedCustomerCode.isNotEmpty) {
+          customerMap["CUSTOMER_CODE"] = generatedCustomerCode;
+          customerMap["customerCode"] = generatedCustomerCode;
+        }
+
         await db
             .collection("CUSTOMERS")
             .doc(customerId)
             .set(customerMap, SetOptions(merge: true));
 
+        await db
+            .collection("ENQUIRIES")
+            .doc(enquiryId)
+            .set(customerMap, SetOptions(merge: true));
+
         print("✅ CUSTOMERS ADD/UPDATE SUCCESS");
         print("✅ Collection : CUSTOMERS");
         print("✅ Document ID: $customerId");
+        print("✅ CUSTOMER_CODE: ${customerMap["CUSTOMER_CODE"]}");
         print("========================================");
         session.trackWrite("CUSTOMERS", customerId);
+        session.trackWrite("ENQUIRIES", enquiryId);
         print('customerId is snackbar  $customerId');
         await db
             .collection("SERVICE_AGREEMENTS")
@@ -5440,6 +5531,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       enquiryMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
+      enquiryMap["REFERRAL_CODE"] = enquiryCustomerReferralCodeCt.text;
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim())
           .toList();
@@ -5573,7 +5665,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["CUSTOMER_STATUS"] = "ACTIVE";
         customerMap["CUSTOMER_ID"] = customerId;
         customerMap["ADDED_DATE"] = DateTime.now();
-
+        print("ffffffffffffffffffffffffffffff2");
         customerMap["ADDED_BY_ID"] = userId;
         customerMap["ADDED_BY_NAME"] = userName;
         customerMap["ADDED_BY_PHONE"] = userPhone;
@@ -5877,7 +5969,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerPhoneCt.text = customerDetails.customerPhone;
     enquiryCustomerEmailCt.text = customerDetails.email;
     enquiryCustomerWhatsappCt.text = customerDetails.whatsappNumber;
-
+    enquiryCustomerReferralCodeCt.text = customerDetails.referralCode;
+    print("EDIT referral = '${customerDetails.referralCode}'");
     String loc = customerDetails.location.trim();
     String bLoc = customerDetails.buildingLocation.trim();
     if (loc.isEmpty && bLoc.isNotEmpty) loc = bLoc;
@@ -5971,6 +6064,27 @@ class SalesExecutiveProvider with ChangeNotifier {
     currentIndexName = customerDetails.classification;
     enquiryBuildingLocationLatitude = customerDetails.latitude;
     enquiryBuildingLocationLongitude = customerDetails.longitude;
+    if ((enquiryBuildingLocationLatitude == 0 ||
+            enquiryBuildingLocationLongitude == 0) &&
+        customerDetails.buildingId.isNotEmpty) {
+      final found = buildingsList.where(
+        (b) => b.buildingId == customerDetails.buildingId,
+      );
+      if (found.isNotEmpty &&
+          found.first.latitude != 0 &&
+          found.first.longitude != 0) {
+        enquiryBuildingLocationLatitude = found.first.latitude;
+        enquiryBuildingLocationLongitude = found.first.longitude;
+      }
+    }
+    if (enquiryBuildingLocationLatitude == 0 ||
+        enquiryBuildingLocationLongitude == 0) {
+      final parsed = parseLatLngFromUrlOrText(enquiryCustomerBuildingLocationCt.text);
+      if (parsed != null) {
+        enquiryBuildingLocationLatitude = parsed.latitude;
+        enquiryBuildingLocationLongitude = parsed.longitude;
+      }
+    }
     selectedRoute = customerDetails.route;
     int routeIndex = newRoutesListForSE.indexWhere((route) =>
         route.toString().trim().toLowerCase() ==
@@ -6056,7 +6170,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             petBottleList[petIndex].salesCount = 0;
             petBottleList[petIndex].focCount = value.focCount;
             petBottleList[petIndex].focController.text =
-                value.focCount?.toString() ?? "";
+                value.focCount.toString() ?? "";
 
             petBottleList[petIndex].plans = value.plans;
             petBottleList[petIndex].price = value.price;
@@ -6077,7 +6191,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 value.focCount.toString();
             accessoriesList[accIndex].focCount = value.focCount;
             accessoriesList[accIndex].focController.text =
-                value.focCount?.toString() ?? "";
+                value.focCount.toString() ?? "";
             accessoriesList[accIndex].plans = value.plans;
             accessoriesList[accIndex].price = value.price;
             accessoriesList[accIndex].priceController.text =
@@ -6109,7 +6223,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           petBottleList[petIndex].focCount = value.focCount;
           print("🟠 set focCount: ${value.focCount} to petIndex: $petIndex");
           petBottleList[petIndex].focController.text =
-              value.focCount?.toString() ?? "";
+              value.focCount.toString() ?? "";
           petBottleList[petIndex].approvalStatus = value.approvalStatus;
           petBottleList[petIndex].focApprovalStatus = value.focApprovalStatus;
           petBottleList[petIndex].plans = value.plans;
@@ -6135,7 +6249,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           accessoriesList[accIndex].salesCount = 0;
           accessoriesList[petIndex].focCount = value.focCount;
           accessoriesList[petIndex].focController.text =
-              value.focCount?.toString() ?? "";
+              value.focCount.toString() ?? "";
           accessoriesList[accIndex].plans = value.plans;
           accessoriesList[accIndex].productSaleQuantity.text = "0";
         }
@@ -6242,6 +6356,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerNameCt.clear();
     enquiryCustomerPhoneCt.clear();
     enquiryCustomerEmailCt.clear();
+    enquiryCustomerReferralCodeCt.clear();
+    print("CLR-A clearAddEnquiryControllers -> referral = '${enquiryCustomerReferralCodeCt.text}'");
     enquiryCustomerFOCBottleCt.clear();
     enquiryCustomerMarketingFOCBottleCt.clear();
     enquiryCustomerWhatsappCt.clear();
@@ -6368,6 +6484,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerStaffPhoneCt.clear();
     enquiryCustomerLandmarkCt.clear();
     enquiryCustomerMainRoadCt.clear();
+
+    enquiryCustomerReferralCodeCt.clear();
+    print("CLR-A clearAddEnquiryControllers -> referral = '${enquiryCustomerReferralCodeCt.text}'");
     enquiryCustomerStreetCt.clear();
     enquiryCustomerFloorCt.clear();
     enquiryCustomerRoomNumberCt.clear();
@@ -6488,6 +6607,43 @@ class SalesExecutiveProvider with ChangeNotifier {
     };
   }
 
+  /// Calls backend API to generate unique Customer Code atomically inside Firestore transaction.
+  Future<String?> generateCustomerCodeFromBackend({
+    required String customerId,
+    String? enquiryId,
+    String? regionId,
+  }) async {
+    try {
+      debugPrint("🟢 [CUSTOMER_CODE] Requesting customer code: customerId=$customerId, enquiryId=$enquiryId, regionId=$regionId from $backendUrl/api/customer-code/generate");
+      final response = await http.post(
+        Uri.parse('$backendUrl/api/customer-code/generate'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'customerId': customerId,
+          if (enquiryId != null && enquiryId.isNotEmpty) 'enquiryId': enquiryId,
+          if (regionId != null && regionId.isNotEmpty) 'regionId': regionId,
+          'updateCustomer': true,
+        }),
+      );
+
+      debugPrint("🟢 [CUSTOMER_CODE] Response Status: ${response.statusCode} | Body: ${response.body}");
+
+      if (response.statusCode == 200) {
+        final responseData = jsonDecode(response.body);
+        if (responseData['success'] == true && responseData['data'] != null) {
+          final code = responseData['data']['customerCode']?.toString();
+          debugPrint("🟢 [CUSTOMER_CODE] Successfully allocated Customer Code: $code");
+          return code;
+        }
+      } else {
+        debugPrint("❌ [CUSTOMER_CODE] Backend returned non-200 status: ${response.statusCode}");
+      }
+    } catch (e) {
+      debugPrint("❌ [CUSTOMER_CODE] Error calling generateCustomerCodeFromBackend: $e");
+    }
+    return null;
+  }
+
   Future<void> addNewCustomerFromEnquiriesList(
       String enquiryId, String customerId) async {
     final session = FirestoreLogger.I.startSession(
@@ -6500,11 +6656,24 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.trackRead("ENQUIRIES", enquiryId);
       if (snapshot.exists && snapshot.data() != null) {
         Map<String, dynamic> data = snapshot.data()!;
+        String? enqRegionId = data["REGION_ID"]?.toString() ?? data["regionId"]?.toString();
+
+        // 🟢 Generate unique customer code from backend atomically only when making a sale
+        String? generatedCustomerCode = await generateCustomerCodeFromBackend(
+          customerId: customerId,
+          enquiryId: enquiryId,
+          regionId: enqRegionId,
+        );
         DateTime now = DateTime.now();
         data["ADDED_DATE"] = FieldValue.serverTimestamp();
         data["ADDED_BY_DATE_MILLIS"] = now.millisecondsSinceEpoch;
         data["NEW_REGISTERED"] = "FALSE";
         data["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
+
+        if (generatedCustomerCode != null && generatedCustomerCode.isNotEmpty) {
+          data["CUSTOMER_CODE"] = generatedCustomerCode;
+          data["customerCode"] = generatedCustomerCode;
+        }
 
         data["LAST_SERVICE_DATE"] = DateTime.now();
         data["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
@@ -6563,7 +6732,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   addEnquiryFromContinue(
-      String key, String customerId, BuildContext context) async {
+      String key, String customerId, BuildContext context)
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addEnquiryFromContinue',
       customTag: 'key-$key-cust-$customerId',
@@ -6652,6 +6822,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus,
           'PLAN': petBottle.plans,
           'CATEGORY': petBottle.productCategory,
+          'PRODUCT_VAT_CATEGORY': petBottle.taxType.isNotEmpty ? petBottle.taxType : customerVatType,
         };
         productsMap[petBottle.productName] = data;
 
@@ -6671,6 +6842,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           'PLAN': accessories.plans,
           'CATEGORY': accessories.productCategory,
           'RETURN_PRODUCT_ID': accessories.returnProductId,
+          'PRODUCT_VAT_CATEGORY': accessories.taxType.isNotEmpty ? accessories.taxType : customerVatType,
         };
       }
 
@@ -6776,6 +6948,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       log("Customer ddddddddddddoc id $finalCustomerDocId");
+      print("P1 enquiryMap has ADDED_BY_ID? ${enquiryMap.containsKey("ADDED_BY_ID")}");
+      print("P1 enquiryMap ADDED_BY_ID value = ${enquiryMap["ADDED_BY_ID"]}");
+      print("P1 finalCustomerDocId = $finalCustomerDocId");
+      print("P1 oldAdminType = $oldAdminType");
+      print("P1 old CUSTOMERS ADDED_BY_ID = ${oldData?["ADDED_BY_ID"]}");
       if (oldAdminType == "Customer Care") {
         print(oldAdminType);
         await db
@@ -6804,7 +6981,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           session.trackWrite(
               "CUSTOMERS/$finalCustomerDocId/COUPONS", entry.key);
         }
-        log("Adding coupons to CUSTOMERS/${finalCustomerDocId}/COUPONS subcollection ${couponMap}");
+        log("Adding coupons to CUSTOMERS/$finalCustomerDocId/COUPONS subcollection $couponMap");
         for (final c in selectedCoupons.where((c) => c.isCustomerCoupon)) {
           log("Adding coupon if ${c.couponId} to customer $finalCustomerDocId with stock ${c.currentStock - c.redeemedCount} and redeemed count ${c.redeemedCount}");
           db
@@ -6839,7 +7016,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         session.trackWrite("CUSTOMER_LOGS", key);
 
         // Add coupons to COUPONS subcollection
-        log("Adding coupons to CUSTOMERS/${finalCustomerDocId}/COUPONS subcollection ${couponMap}");
+        log("Adding coupons to CUSTOMERS/$finalCustomerDocId/COUPONS subcollection $couponMap");
         for (var entry in couponMap.entries) {
           await db
               .collection("CUSTOMERS")
@@ -6864,8 +7041,45 @@ class SalesExecutiveProvider with ChangeNotifier {
               "CUSTOMERS/$finalCustomerDocId/COUPONS", c.couponId);
         }
       }
+// ===== REFERRAL:
+      try {
+        final enqSnap = await db.collection("ENQUIRIES").doc(key).get();
+        final String refCode =
+        (enqSnap.data()?["REFERRAL_CODE"] ?? "").toString().trim();
+        print("REF code from ENQUIRIES = '$refCode'");
 
+        if (refCode.isNotEmpty) {
+          final staffSnap = await db
+              .collection("STAFF_DETAILS")
+              .where("STAFF_EMPLOYEE_ID", isEqualTo: refCode)
+              .limit(1)
+              .get();
+          print("REF docs found = ${staffSnap.docs.length}");
+
+          if (staffSnap.docs.isNotEmpty) {
+            final sd = staffSnap.docs.first.data();
+            final String refStaffId =
+            (sd["STAFF_ID"] ?? staffSnap.docs.first.id).toString();
+            print("REF staffId = '$refStaffId'");
+
+            await db.collection("CUSTOMERS").doc(finalCustomerDocId).set({
+              "ADDED_BY_ID": refStaffId,
+              "REFERRAL_CODE": refCode,
+              "ADDED_BY_NAME": (sd["STAFF_NAME"] ?? "").toString(),
+            }, SetOptions(merge: true));
+            session.trackWrite("CUSTOMERS", finalCustomerDocId);
+          }
+        }
+      } catch (e) {
+        print("Referral error: $e");
+      }
+// ===== END =====
       print(enquiryMap);
+      final afterSnap =
+      await db.collection("CUSTOMERS").doc(finalCustomerDocId).get();
+      print("P2 DB CUSTOMERS ADDED_BY_ID after save = ${afterSnap.data()?["ADDED_BY_ID"]}");
+      print("P2 DB CUSTOMERS ADDED_BY_NAME after save = ${afterSnap.data()?["ADDED_BY_NAME"]}");
+      print("P2 DB CUSTOMERS ADDED_ADMIN_TYPE = ${afterSnap.data()?["ADDED_ADMIN_TYPE"]}");
       print(customerId);
       print("customerId123444");
       filterEnquiriesList.removeWhere((element) => element.enquiryId == key);
@@ -6880,7 +7094,23 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.end();
     }
   }
-
+  Future<String> getReferralStaffId() async {
+    final code = enquiryCustomerReferralCodeCt.text.trim();
+    if (code.isEmpty) return "";
+    try {
+      final snap = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_EMPLOYEE_ID", isEqualTo: code)
+          .limit(1)
+          .get();
+      if (snap.docs.isEmpty) return "";
+      final d = snap.docs.first.data();
+      return (d["STAFF_ID"] ?? snap.docs.first.id).toString();
+    } catch (e) {
+      print("Referral fetch error: $e");
+      return "";
+    }
+  }
   addExistingCustomerProducts(
       String key, String customerId, BuildContext context,
       {bool isFromTask = false}) async {
@@ -6903,6 +7133,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["TOTAL_AMOUNT"] = 0;
       enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       enquiryMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
+      enquiryMap["REFERRAL_CODE"] = enquiryCustomerReferralCodeCt.text;
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim())
           .toList();
@@ -7023,7 +7254,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       String taskId,
       List<SelectedCouponModel> selectedCoupons, // <-- new
       String enquiryId,
-      BuildContext context) async {
+      BuildContext context)
+  async {
     print("enquiryToBillsFromContinue called ${selectedCoupons.length}");
     print("enquiryToBillsFromContinue called11111111111");
 
@@ -7080,8 +7312,13 @@ class SalesExecutiveProvider with ChangeNotifier {
         'AGREEMENT_TYPE': "NEW",
         'PRODUCT_ID': petBottle.productId,
         'NAME': petBottle.productName,
+        // 'PRICE': petBottle.isSelected
+        //     ? petBottle.price
+        //     : (petBottle.price > 0 ? petBottle.price : petBottle.editedPrice),
         'PRICE': petBottle.isSelected
-            ? petBottle.price
+            ? ((petBottle.taxType.isNotEmpty ? petBottle.taxType : customerData.customerTaxCategory) != "INCLUDING" && petBottle.salesCount > 0
+            ? petBottle.price * petBottle.salesCount * 1.05
+            : petBottle.price)
             : (petBottle.price > 0 ? petBottle.price : petBottle.editedPrice),
         'ORIGINAL_PRICE': petBottle.editedPrice,
         'IMAGE_URL': petBottle.productImage,
@@ -7129,7 +7366,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         'PRODUCT_ID': accessories.productId,
         'NAME': accessories.productName,
         'IMAGE_URL': accessories.productImage,
-        'PRICE': accessories.price,
+        // 'PRICE': accessories.price,
+        'PRICE': ((accessories.taxType.isNotEmpty ? accessories.taxType : customerData.customerTaxCategory) != "INCLUDING" && accessories.salesCount > 0)
+            ? accessories.price * accessories.salesCount * 1.05
+            : accessories.price,
         'QUANTITY': accessories.salesCount,
         'PLAN': accessories.plans,
         'CATEGORY': accessories.productCategory,
@@ -7165,7 +7405,10 @@ class SalesExecutiveProvider with ChangeNotifier {
             'PRODUCT_ID': pd['PRODUCT_ID'] ?? '',
             'NAME': productName,
             'IMAGE_URL': '',
-            'PRICE': itemPrice,
+            // 'PRICE': itemPrice,
+            'PRICE': customerData.customerTaxCategory == "INCLUDING"
+                ? itemPrice
+                : itemPrice * itemQty * 1.05,
             'QUANTITY': itemQty,
             'PLAN': "Sale",
             'CATEGORY': pd['CATEGORY'] ?? '',
@@ -7439,6 +7682,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       0,
       (sum, c) => sum + c.redeemedCount,
     );
+
     salesMap.addAll({
       'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
           customerData.customerTaxCategory == "INCLUDING"
@@ -7458,7 +7702,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       // "ADDED_BY_DESIGNATION_NEW": (customerData.addedByType != null && customerData.addedByType!.isNotEmpty)
       //     ? customerData.addedByType!.toUpperCase()
       //     : (loginJobRole ?? "n").toUpperCase(),
-      if (loginJobRole!.toUpperCase() == "SALES EXECUTIVE" &&
+      if (loginJobRole.toUpperCase() == "SALES EXECUTIVE" &&
           customerData.addedByType != null &&
           customerData.addedByType!.toUpperCase() == "CUSTOMER CARE")
         "EXECUTIVE_CUSTOMER_CARE_SALE": "YES",
@@ -7535,8 +7779,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     serviceAgreementMap.remove("STATUS");
 
     // Add only if value exists and is valid
-    if (approvedMarketingFocBottles != null &&
-        approvedMarketingFocBottles > 0) {
+    if (approvedMarketingFocBottles > 0) {
       serviceAgreementMap["EXTRA_APPROVED_MFOC_COUNT"] =
           approvedMarketingFocBottles;
     }
@@ -7694,9 +7937,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         return raw?.toString() ?? '';
       }
 
-      final String? userId = readSafePref('userId');
-      final String? userName = readSafePref('userName');
-      final String? phoneNumber = readSafePref('phoneNumber');
+      final String userId = readSafePref('userId');
+      final String userName = readSafePref('userName');
+      final String phoneNumber = readSafePref('phoneNumber');
 
       print("🔍 [DEBUG] Fetching doc from CUSTOMER_LOGS for taskId: $taskId");
       final docSnapshot =
@@ -8342,10 +8585,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   }) async {
     try {
       log("--- DEBUG(API): Role: $loginJobRole | Route: $route | User: $loginUserId ---");
-
-      if (loginJobRole == null || regionId == null) {
-        throw Exception("Missing required user data");
-      }
 
       final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
 
@@ -9043,7 +9282,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<BuildingModel> buildingsList = [];
   List<BuildingModel> filteredBuildingsList = [];
   bool isBuildingLoading = false;
-  Map<String, List<BuildingModel>> _cachedBuildingsMap = {};
+  final Map<String, List<BuildingModel>> _cachedBuildingsMap = {};
 
   Future<void> fetchBuildings(
     String region,
@@ -9409,12 +9648,26 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     // 🔥 Auto fetch LOCATION safely
     if (buildingId.isNotEmpty) {
-      final matchedBuilding = buildingsList.firstWhere(
+      final matchedBuilding = buildingsList.firstWhereOrNull(
         (b) => b.buildingId == buildingId,
-        // orElse: () => null,
       );
 
-      enquiryCustomerLocationCt.text = matchedBuilding.location;
+      if (matchedBuilding != null) {
+        enquiryCustomerLocationCt.text = matchedBuilding.location;
+        if (matchedBuilding.buildingLocation.isNotEmpty) {
+          enquiryCustomerBuildingLocationCt.text = matchedBuilding.buildingLocation;
+        }
+        if (matchedBuilding.latitude != 0 && matchedBuilding.longitude != 0) {
+          enquiryBuildingLocationLatitude = matchedBuilding.latitude;
+          enquiryBuildingLocationLongitude = matchedBuilding.longitude;
+        } else if (matchedBuilding.buildingLocation.isNotEmpty) {
+          final parsed = parseLatLngFromUrlOrText(matchedBuilding.buildingLocation);
+          if (parsed != null) {
+            enquiryBuildingLocationLatitude = parsed.latitude;
+            enquiryBuildingLocationLongitude = parsed.longitude;
+          }
+        }
+      }
     } else {
       // New building → no existing location
       // enquiryCustomerLocationCt.clear();
@@ -9556,6 +9809,19 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryCustomerBuildingNameCt.text = matchedBuilding.buildingName;
       enquiryCustomerBuildingNumberCt.text = matchedBuilding.buildingNumber;
       enquiryCustomerLocationCt.text = matchedBuilding.location ?? '';
+      if (matchedBuilding.buildingLocation.isNotEmpty) {
+        enquiryCustomerBuildingLocationCt.text = matchedBuilding.buildingLocation;
+      }
+      if (matchedBuilding.latitude != 0 && matchedBuilding.longitude != 0) {
+        enquiryBuildingLocationLatitude = matchedBuilding.latitude;
+        enquiryBuildingLocationLongitude = matchedBuilding.longitude;
+      } else if (matchedBuilding.buildingLocation.isNotEmpty) {
+        final parsed = parseLatLngFromUrlOrText(matchedBuilding.buildingLocation);
+        if (parsed != null) {
+          enquiryBuildingLocationLatitude = parsed.latitude;
+          enquiryBuildingLocationLongitude = parsed.longitude;
+        }
+      }
     } else {
       print("elsecoming not clear.......................");
     }
@@ -9689,10 +9955,12 @@ class SalesExecutiveProvider with ChangeNotifier {
         _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
     print("📋 _customerVatType            : '$_customerVatType'");
     print("📋 isExcluding (VAT applies?)  : $isExcluding");
+    // petBottleTotalAmount = isExcluding
+    //     ? (petBottleTaxable * 1.05) + petBottleDeposit
+    //     : petBottleTaxable + petBottleDeposit;
     petBottleTotalAmount = isExcluding
         ? (petBottleTaxable * 1.05) + petBottleDeposit
-        : petBottleTaxable + petBottleDeposit;
-
+        : petBottleTaxable + petBottleDeposit + (petAccessoriesExcludingAmount * 0.05);
     double couponsTotal = manualCouponList
         .where((c) => c.isSelected!)
         .fold(0.0, (sum, c) => sum + c.price);
@@ -9707,7 +9975,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         .fold(
             0.0,
             (sum, c) =>
-                sum + ((c.couponPrice as num).toDouble() * c.selectedQuantity));
+                sum + ((c.couponPrice).toDouble() * c.selectedQuantity));
 
     saleGrandTotalAmount = fiveGallonTotal +
         petBottleTotal +
@@ -9743,8 +10011,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     //   vatValue = 0;
     // }
 
-    saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
-
+    // saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
+    saleGrandTotalAmount = taxableTotal + petAccessoriesIncludingAmount + vatValue + depositTotal;
     print('$couponDiscount JKFKERJFNREF ');
     // ----------------------------------------
 // ✅ POSITIVE ONLY GRAND TOTAL
@@ -10018,8 +10286,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       print(location.locationName);
     }
     print("locationList");
-    print(enquiryCustomerLocationCt.text.trim().toLowerCase() +
-        "frim the controller");
+    print("${enquiryCustomerLocationCt.text.trim().toLowerCase()}frim the controller");
     print("enquiryCustomerLocationCt.text.trim().toLowerCase()");
     final location = enquiryCustomerLocationCt.text.trim().toLowerCase();
     return locationList.any((e) =>
@@ -11041,7 +11308,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<CustomerDetailsModel?> getCustomerDetailsFromCustomers(
-      String customerId) async {
+      String customerId)
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerDetailsFromCustomers',
       customTag: customerId,
@@ -11553,8 +11821,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       functionName: 'fetchPriceApprovalStatus',
       customTag: customerId,
     );
-    print("customer id " + customerId);
-    print("customeaaaaaaaaaaaaaaaaaaaaaaaaaar id " + customerId);
+    print("customer id $customerId");
+    print("customeaaaaaaaaaaaaaaaaaaaaaaaaaar id $customerId");
     // Cancel previous subscription if exists
     priceApprovalSubscription?.cancel();
 
@@ -16979,6 +17247,37 @@ class SalesExecutiveProvider with ChangeNotifier {
         await db.collection('SERIAL_NUMBER').doc(docId).set(firebaseData);
         print(
             'Uploaded: ${serialData.productName} - ${serialData.serialNumber}');
+
+        // Update couponbooks document if this is a coupon book sale
+        if (serialData.productCategory == "COUPON") {
+          try {
+            final bookId = serialData.serialNumber.trim().toUpperCase();
+            final bookRef = db.collection('COUPONBOOKS').doc(bookId);
+            final bookSnap = await bookRef.get();
+            if (bookSnap.exists) {
+              await bookRef.update({
+                'salesStatus': true,
+                'status': 'SOLD',
+                'customerId': customerId ?? '',
+                'customerName': customerName ?? '',
+                'customerPhone': customerPhone ?? '',
+                'soldDate': FieldValue.serverTimestamp(),
+                'soldBySalesmanId': userId ?? '',
+                'billId': docId,
+              });
+              await bookRef.collection('history').add({
+                'transferType': 'SALE_TO_CUSTOMER',
+                'customerId': customerId ?? '',
+                'customerName': customerName ?? '',
+                'salesmanId': userId ?? '',
+                'billId': docId,
+                'timestamp': FieldValue.serverTimestamp(),
+              });
+            }
+          } catch (e) {
+            print("Error updating couponbooks status on sale: $e");
+          }
+        }
       }
 
       _localSerialNumbers.clear();
@@ -17057,6 +17356,34 @@ class SalesExecutiveProvider with ChangeNotifier {
         await db.collection('SERIAL_NUMBER').doc(docId).set(firebaseData);
         print(
             'Uploaded: ${serialData.productName} - ${serialData.serialNumber}');
+
+        try {
+          final bookId = serialData.serialNumber.trim().toUpperCase();
+          final bookRef = db.collection('COUPONBOOKS').doc(bookId);
+          final bookSnap = await bookRef.get();
+          if (bookSnap.exists) {
+            await bookRef.update({
+              'salesStatus': true,
+              'status': 'SOLD',
+              'customerId': customerId ?? '',
+              'customerName': customerName ?? '',
+              'customerPhone': customerPhone ?? '',
+              'soldDate': FieldValue.serverTimestamp(),
+              'soldBySalesmanId': userId ?? '',
+              'billId': docId,
+            });
+            await bookRef.collection('history').add({
+              'transferType': 'SALE_TO_CUSTOMER',
+              'customerId': customerId ?? '',
+              'customerName': customerName ?? '',
+              'salesmanId': userId ?? '',
+              'billId': docId,
+              'timestamp': FieldValue.serverTimestamp(),
+            });
+          }
+        } catch (e) {
+          print("Error updating COUPONBOOKS status on sale in addScannedCouponToDb: $e");
+        }
       }
       _selectedCouponForQR.clear();
       _localSerialNumbers
@@ -17065,6 +17392,470 @@ class SalesExecutiveProvider with ChangeNotifier {
       // print('All coupon serial numbers uploaded successfully! $docId');
     } catch (error) {
       print('Error uploading serial numbers to Firebase: $error');
+    }
+  }
+
+  // ===================== COUPON BOOK SALE SCANNING =====================
+
+  final List<Map<String, dynamic>> _scannedSaleCouponBooks = [];
+  List<Map<String, dynamic>> get scannedSaleCouponBooks => _scannedSaleCouponBooks;
+
+  void clearScannedCouponBooksForSale() {
+    _scannedSaleCouponBooks.clear();
+    notifyListeners();
+  }
+
+  /// Scans and adds a serialized coupon book for sale to the customer.
+  /// Validates:
+  /// 1. Book exists in COUPONBOOKS.
+  /// 2. Book is held by current staff (currentHolderId == staffId).
+  /// 3. Book is not already sold.
+  /// 4. Book is not already in the current order.
+  /// Increments quantity in [salesmanPro.couponsDataList] and updates totals.
+  Future<Map<String, dynamic>> scanAndAddCouponBookForSale({
+    required String rawCode,
+    required String staffId,
+    required CustomerDetailsModel customerData,
+    required String fromWhere,
+    required SalesManProvider salesmanPro,
+    required BuildContext context,
+  }) async {
+    final trimmedCode = rawCode.trim().toUpperCase();
+    if (trimmedCode.isEmpty) {
+      throw 'Please enter or scan a coupon book barcode';
+    }
+
+    if (_scannedSaleCouponBooks.any((b) => b['bookId'] == trimmedCode)) {
+      throw 'Coupon Book $trimmedCode is already scanned for this order!';
+    }
+
+    final bookDoc = await db.collection('COUPONBOOKS').doc(trimmedCode).get();
+    if (!bookDoc.exists) {
+      throw 'Coupon Book $trimmedCode not found in system!';
+    }
+
+    final bookData = bookDoc.data()!;
+    if (bookData['salesStatus'] == true || bookData['status'] == 'SOLD') {
+      throw 'Coupon Book $trimmedCode has already been sold!';
+    }
+
+    final currentHolderId = bookData['currentHolderId']?.toString() ?? '';
+    if (staffId.isNotEmpty && currentHolderId.isNotEmpty && currentHolderId != staffId) {
+      throw 'Coupon Book $trimmedCode is currently assigned to another staff ($currentHolderId), not you!';
+    }
+
+    final couponId = bookData['couponId']?.toString() ?? '';
+    final seriesName = bookData['seriesName']?.toString() ?? '';
+
+    CouponDetailsModel? matchingCoupon;
+    for (var c in salesmanPro.couponsDataList) {
+      if (couponId.isNotEmpty && c.couponId == couponId) {
+        matchingCoupon = c;
+        break;
+      }
+    }
+    if (matchingCoupon == null && seriesName.isNotEmpty) {
+      for (var c in salesmanPro.couponsDataList) {
+        if (c.serialNumber == seriesName) {
+          matchingCoupon = c;
+          break;
+        }
+      }
+    }
+
+    if (matchingCoupon == null) {
+      throw 'No matching coupon master found for book $trimmedCode!';
+    }
+
+    if (!matchingCoupon.isSelected) {
+      salesmanPro.selectCoupon(matchingCoupon.couponId);
+    } else {
+      matchingCoupon.selectedQuantity += 1;
+      salesmanPro.getCouponController(matchingCoupon.couponId).text =
+          matchingCoupon.selectedQuantity.toString();
+      final idx = salesmanPro.selectedCustomerCoupons
+          .indexWhere((c) => c.couponId == matchingCoupon!.couponId);
+      if (idx != -1) {
+        final existing = salesmanPro.selectedCustomerCoupons[idx];
+        salesmanPro.selectedCustomerCoupons[idx] = CouponPurchaseModel(
+          id: existing.id,
+          couponId: existing.couponId,
+          couponName: existing.couponName,
+          price: existing.price,
+          leafCount: existing.leafCount,
+          leafCalculationPrice: existing.leafCalculationPrice,
+          usedLeafCount: existing.usedLeafCount,
+          isCustomerCoupon: existing.isCustomerCoupon,
+          totalLeaf: existing.totalLeaf,
+          currentStock: existing.currentStock,
+          selectedQuantity: matchingCoupon.selectedQuantity,
+        );
+      }
+    }
+
+    salesmanPro.salesDetailsGrandTotalSum(customerData);
+    salesmanPro.clearPaymentSelections();
+    salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
+
+    final bookItem = {
+      'bookId': trimmedCode,
+      'bookNumber': bookData['bookNumber'] ?? 0,
+      'seriesName': seriesName,
+      'couponId': matchingCoupon.couponId,
+      'couponName': matchingCoupon.couponName,
+      'totalLeafCount': bookData['totalLeafCount'] ?? 11,
+      'couponBookPrice': matchingCoupon.couponPrice,
+    };
+
+    _scannedSaleCouponBooks.add(bookItem);
+    notifyListeners();
+    return bookItem;
+  }
+
+  void removeScannedCouponBookForSale({
+    required Map<String, dynamic> bookItem,
+    required CustomerDetailsModel customerData,
+    required String fromWhere,
+    required SalesManProvider salesmanPro,
+    required BuildContext context,
+  }) {
+    _scannedSaleCouponBooks.remove(bookItem);
+
+    final couponId = bookItem['couponId']?.toString() ?? '';
+    final matchingIndex = salesmanPro.couponsDataList.indexWhere((c) => c.couponId == couponId);
+
+    if (matchingIndex != -1) {
+      final matchingCoupon = salesmanPro.couponsDataList[matchingIndex];
+      if (matchingCoupon.isSelected) {
+        if (matchingCoupon.selectedQuantity > 1) {
+          matchingCoupon.selectedQuantity -= 1;
+          salesmanPro.getCouponController(couponId).text =
+              matchingCoupon.selectedQuantity.toString();
+          final idx = salesmanPro.selectedCustomerCoupons
+              .indexWhere((c) => c.couponId == couponId);
+          if (idx != -1) {
+            final existing = salesmanPro.selectedCustomerCoupons[idx];
+            salesmanPro.selectedCustomerCoupons[idx] = CouponPurchaseModel(
+              id: existing.id,
+              couponId: existing.couponId,
+              couponName: existing.couponName,
+              price: existing.price,
+              leafCount: existing.leafCount,
+              leafCalculationPrice: existing.leafCalculationPrice,
+              usedLeafCount: existing.usedLeafCount,
+              isCustomerCoupon: existing.isCustomerCoupon,
+              totalLeaf: existing.totalLeaf,
+              currentStock: existing.currentStock,
+              selectedQuantity: matchingCoupon.selectedQuantity,
+            );
+          }
+        } else {
+          salesmanPro.selectCoupon(couponId);
+        }
+
+        salesmanPro.salesDetailsGrandTotalSum(customerData);
+        salesmanPro.clearPaymentSelections();
+        salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
+      }
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> finalizeScannedCouponBooksSale({
+    required String billId,
+    required String customerId,
+    required String customerName,
+    required String customerPhone,
+    required String salesmanId,
+  }) async {
+    if (_scannedSaleCouponBooks.isEmpty) return;
+    final booksToFinalize = List<Map<String, dynamic>>.from(_scannedSaleCouponBooks);
+    _scannedSaleCouponBooks.clear();
+    notifyListeners();
+
+    for (final b in booksToFinalize) {
+      final bookId = b['bookId'] as String;
+      final bookRef = db.collection('COUPONBOOKS').doc(bookId);
+      await bookRef.update({
+        'salesStatus': true,
+        'status': 'SOLD',
+        'customerId': customerId,
+        'customerName': customerName,
+        'customerPhone': customerPhone,
+        'soldDate': FieldValue.serverTimestamp(),
+        'soldBySalesmanId': salesmanId,
+        'billId': billId,
+      });
+
+      await bookRef.collection('history').add({
+        'action': 'SOLD_TO_CUSTOMER',
+        'customerId': customerId,
+        'customerName': customerName,
+        'salesmanId': salesmanId,
+        'billId': billId,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+    }
+  }
+
+  // ===================== COUPON LEAF VERIFICATION & BURNING =====================
+
+  final List<Map<String, dynamic>> _scannedRedeemedLeafs = [];
+  List<Map<String, dynamic>> get scannedRedeemedLeafs => _scannedRedeemedLeafs;
+
+  void addScannedRedeemedLeaf(Map<String, dynamic> leaf) {
+    _scannedRedeemedLeafs.add(leaf);
+    notifyListeners();
+  }
+
+  void removeScannedRedeemedLeaf(Map<String, dynamic> leaf) {
+    _scannedRedeemedLeafs.remove(leaf);
+    notifyListeners();
+  }
+
+  void clearScannedRedeemedLeafs() {
+    _scannedRedeemedLeafs.clear();
+    notifyListeners();
+  }
+
+  /// Full leaf redemption orchestrator:
+  /// 1. Verifies the scanned leaf barcode against couponbooks in Firestore.
+  /// 2. Adds or increments the coupon in [salesmanPro.selectedCoupons].
+  /// 3. Recalculates grand total and payment balances.
+  /// 4. Records the leaf into [_scannedRedeemedLeafs] and notifies listeners.
+  Future<Map<String, dynamic>> scanAndRedeemCouponLeaf({
+    required String rawCode,
+    required CustomerDetailsModel customerData,
+    required String fromWhere,
+    required SalesManProvider salesmanPro,
+    required BuildContext context,
+  }) async {
+    final leafItem = await verifyCouponLeafBarcode(
+      rawCode: rawCode,
+      alreadyScannedLeafs: _scannedRedeemedLeafs,
+      expectedCustomerId: customerData.customerId,
+    );
+
+    final couponId = leafItem['couponId'] as String;
+    final existingIdx = salesmanPro.selectedCoupons.indexWhere((c) => c.couponId == couponId);
+    final leafPrice = (leafItem['pricePerLeaf'] is num && (leafItem['pricePerLeaf'] as num) > 0)
+        ? (leafItem['pricePerLeaf'] as num).toDouble()
+        : customerData.customerPrice.toDouble();
+
+    if (existingIdx != -1) {
+      salesmanPro.selectedCoupons[existingIdx].redeemedCount++;
+    } else {
+      salesmanPro.selectedCoupons.add(
+        SelectedCouponModel(
+          couponId: couponId,
+          couponName: leafItem['couponName'] as String,
+          leafCount: leafItem['leafCount'] as int,
+          leafPrice: leafPrice,
+          redeemedCount: 1,
+          isCustomerCoupon: true,
+          currentStock: 0,
+          totalLeaf: leafItem['leafCount'] as int,
+        ),
+      );
+    }
+
+    salesmanPro.salesDetailsGrandTotalSum(customerData);
+    salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
+
+    _scannedRedeemedLeafs.add(leafItem);
+    notifyListeners();
+
+    return leafItem;
+  }
+
+  /// Removes a scanned leaf from the redemption list and synchronizes selectedCoupons & totals
+  void removeScannedCouponLeaf({
+    required Map<String, dynamic> leaf,
+    required CustomerDetailsModel customerData,
+    required String fromWhere,
+    required SalesManProvider salesmanPro,
+    required BuildContext context,
+  }) {
+    _scannedRedeemedLeafs.remove(leaf);
+
+    final idx = salesmanPro.selectedCoupons.indexWhere((c) => c.couponId == leaf['couponId']);
+    if (idx != -1) {
+      if (salesmanPro.selectedCoupons[idx].redeemedCount > 1) {
+        salesmanPro.selectedCoupons[idx].redeemedCount--;
+      } else {
+        salesmanPro.selectedCoupons.removeAt(idx);
+      }
+      salesmanPro.salesDetailsGrandTotalSum(customerData);
+      salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
+    }
+
+    notifyListeners();
+  }
+
+  /// Burns all current scanned leaves in Firestore, clears the in-memory state, and notifies listeners
+  Future<void> burnAllCurrentScannedLeafs({
+    required String billId,
+    required String customerId,
+    required String customerName,
+  }) async {
+    if (_scannedRedeemedLeafs.isEmpty) return;
+    final leavesToBurn = List<Map<String, dynamic>>.from(_scannedRedeemedLeafs);
+    _scannedRedeemedLeafs.clear();
+    notifyListeners();
+
+    await burnScannedCouponLeafs(
+      leafList: leavesToBurn,
+      billId: billId,
+      customerId: customerId,
+      customerName: customerName,
+    );
+  }
+
+  /// Validates a scanned leaf barcode against coupon_series and couponbooks,
+  /// deriving the parent book number via continuous numbering (N = floor((X-1)/L) + 1).
+  Future<Map<String, dynamic>> verifyCouponLeafBarcode({
+    required String rawCode,
+    List<Map<String, dynamic>>? alreadyScannedLeafs,
+    String? expectedCustomerId,
+  }) async {
+    final listToCheck = alreadyScannedLeafs ?? _scannedRedeemedLeafs;
+    final trimmedCode = rawCode.trim().toUpperCase();
+    if (trimmedCode.isEmpty) {
+      throw 'Please enter or scan a barcode';
+    }
+
+    final match = RegExp(r'^([A-Z]+)(\d+)$').firstMatch(trimmedCode);
+    if (match == null) {
+      throw 'Invalid barcode format. Expected format: AA379523';
+    }
+
+    final series = match.group(1)!;
+    final leafNumber = int.tryParse(match.group(2)!);
+    if (leafNumber == null || leafNumber <= 0) {
+      throw 'Invalid numeric leaf number in barcode';
+    }
+
+    if (listToCheck.any((l) => l['leafBarcode'] == trimmedCode)) {
+      throw 'Leaf $trimmedCode is already scanned for this order!';
+    }
+
+    // Direct indexed lookup in COUPONBOOKS by 'leafnumbers' (the schema field defined in CouponBookModel)
+    final querySnap = await db
+        .collection('COUPONBOOKS')
+        .where('leafnumbers', arrayContains: trimmedCode)
+        .limit(1)
+        .get();
+
+    if (querySnap.docs.isEmpty) {
+      throw 'Coupon Leaf "$trimmedCode" does not belong to any valid Coupon Book in the system!';
+    }
+
+    final bookDoc = querySnap.docs.first;
+    final String parentBookId = bookDoc.id;
+    final bookData = bookDoc.data();
+
+    // Check customer ownership
+    final bookCustomerId = (bookData['customerId'] ?? bookData['customerid'] ?? '').toString().trim();
+    if (expectedCustomerId != null && expectedCustomerId.trim().isNotEmpty) {
+      if (bookCustomerId.isNotEmpty && bookCustomerId != expectedCustomerId.trim()) {
+        final assignedCustName = bookData['customerName'] ?? bookData['customername'] ?? bookCustomerId;
+        throw 'This coupon belongs to customer "$assignedCustName" ($bookCustomerId), not the currently selected customer!';
+      }
+    }
+
+    int leafCount = (bookData['totalLeafCount'] ?? bookData['total leaf count'] ?? bookData['totalleafcount'] as num?)?.toInt() ?? 0;
+    int leafIndex = 0;
+    final leafList = (bookData['leafNumbers'] ?? bookData['leafnumbers']) as List<dynamic>?;
+    if (leafList != null) {
+      final idx = leafList.indexOf(trimmedCode);
+      if (idx != -1) {
+        leafIndex = idx + 1;
+      }
+      if (leafCount <= 0) {
+        leafCount = leafList.length;
+      }
+    }
+
+    final isSold = (bookData['salesStatus'] == true) || (bookData['salesstatus'] == true) || (bookData['status'] == 'SOLD');
+    if (!isSold) {
+      throw 'Coupon Book "$parentBookId" has not been sold to a customer yet!';
+    }
+
+    final redeemedLeafs = (bookData['redeemedLeafs'] ?? bookData['redeemedleafs']) as Map<String, dynamic>? ?? {};
+    if (redeemedLeafs.containsKey(trimmedCode)) {
+      throw 'Leaf "$trimmedCode" was already redeemed! Cannot use again.';
+    }
+
+    return {
+      'leafBarcode': trimmedCode,
+      'bookId': parentBookId,
+      'leafIndex': leafIndex,
+      'series': series,
+      'couponName': bookData['couponName'] ?? 'Coupon',
+      'couponId': bookData['couponId'] ?? trimmedCode,
+      'leafCount': leafCount,
+      'pricePerLeaf': bookData['pricePerLeaf'] ?? (bookData['leafPrice'] ?? 0.0),
+    };
+  }
+
+  /// Burns redeemed coupon leaves in Firestore:
+  /// Updates parent couponbooks document, creates a leaf record, and writes an audit log to coupon_redemptions.
+  Future<void> burnScannedCouponLeafs({
+    required List<Map<String, dynamic>> leafList,
+    required String billId,
+    required String customerId,
+    required String customerName,
+  }) async {
+    if (leafList.isEmpty) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final salesmanId = prefs.getString('userId') ?? '';
+
+      for (final leaf in leafList) {
+        final bookId = leaf['bookId'] as String;
+        final leafBarcode = leaf['leafBarcode'] as String;
+        final leafIndex = leaf['leafIndex'] ?? 1;
+
+        final bookRef = db.collection('COUPONBOOKS').doc(bookId);
+        await bookRef.update({
+          'redeemedLeafs.$leafBarcode': {
+            'redeemedAt': FieldValue.serverTimestamp(),
+            'billId': billId,
+            'customerId': customerId,
+            'customerName': customerName,
+            'salesmanId': salesmanId,
+            'leafIndex': leafIndex,
+          },
+          'totalLeavesRedeemed': FieldValue.increment(1),
+          'usedLeafCount': FieldValue.increment(1),
+        });
+
+        await bookRef.collection('leafs').doc(leafBarcode).set({
+          'leafId': leafBarcode,
+          'bookId': bookId,
+          'status': 'USED',
+          'redeemedAt': FieldValue.serverTimestamp(),
+          'billId': billId,
+          'customerId': customerId,
+          'customerName': customerName,
+          'salesmanId': salesmanId,
+          'leafIndex': leafIndex,
+        }, SetOptions(merge: true));
+
+        await db.collection('coupon_redemptions').doc(leafBarcode).set({
+          'leafBarcode': leafBarcode,
+          'bookId': bookId,
+          'leafIndex': leafIndex,
+          'billId': billId,
+          'customerId': customerId,
+          'customerName': customerName,
+          'salesmanId': salesmanId,
+          'redeemedAt': FieldValue.serverTimestamp(),
+        });
+      }
+    } catch (e) {
+      debugPrint("Error burning scanned coupon leafs: $e");
     }
   }
 
@@ -22058,30 +22849,36 @@ class SalesExecutiveProvider with ChangeNotifier {
         print("🔍 Checking room in Firestore...");
 
         final q = await FirebaseFirestore.instance
-            .collection('ENQUIRIES')
+            .collection('CUSTOMERS')
             .where('LOCATION', isEqualTo: location)
             .where('ROUTE_NUMBER', isEqualTo: route)
             .where('BUILDING_NAME', isEqualTo: building)
             .where('FLOOR', isEqualTo: floor)
             .where('ROOM_NUMBER', isEqualTo: room)
             .get();
-        session.trackRead('ENQUIRIES', 'query-room-validation', q.docs.length);
+        session.trackRead('CUSTOMERS', 'query-room-validation', q.docs.length);
 
         if (q.docs.isNotEmpty) {
-          if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
-            for (final doc in q.docs) {
-              final data = doc.data() as Map<String, dynamic>?;
-              final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
-              if (docEnquiryId != currentEnquiryId) {
+          for (final doc in q.docs) {
+            final data = doc.data() as Map<String, dynamic>?;
+            final status = data?['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+            if (status != 'ACTIVE' && status != 'INACTIVE') {
+              continue; // Only consider ACTIVE or INACTIVE customers
+            }
+
+            final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+            final docCustomerId = data?['CUSTOMER_ID'] ?? doc.id;
+            if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+              if (docEnquiryId != currentEnquiryId && docCustomerId != currentEnquiryId && doc.id != currentEnquiryId) {
                 roomExistsInDb = true;
-                matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? docEnquiryId;
+                matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
                 break;
               }
+            } else {
+              roomExistsInDb = true;
+              matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
+              break;
             }
-          } else {
-            roomExistsInDb = true;
-            final data = q.docs.first.data() as Map<String, dynamic>?;
-            matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? q.docs.first.id;
           }
         }
         print("🚪 Room exists in DB: $roomExistsInDb");
@@ -22158,7 +22955,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     final q = await FirebaseFirestore.instance
-        .collection('ENQUIRIES')
+        .collection('CUSTOMERS')
         .where('LOCATION', isEqualTo: location)
         .where('BUILDING_NAME', isEqualTo: building)
         .where('BUILDING_NUMBER', isEqualTo: buildingNumber)
@@ -22168,20 +22965,26 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     bool matchFound = false;
     if (q.docs.isNotEmpty) {
-      if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
-        for (final doc in q.docs) {
-          final data = doc.data() as Map<String, dynamic>?;
-          final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
-          if (docEnquiryId != currentEnquiryId) {
+      for (final doc in q.docs) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final status = data?['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+        if (status != 'ACTIVE' && status != 'INACTIVE') {
+          continue; // Only consider ACTIVE or INACTIVE customers
+        }
+
+        final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+        final docCustomerId = data?['CUSTOMER_ID'] ?? doc.id;
+        if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+          if (docEnquiryId != currentEnquiryId && docCustomerId != currentEnquiryId && doc.id != currentEnquiryId) {
             matchFound = true;
-            matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? docEnquiryId;
+            matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
             break;
           }
+        } else {
+          matchFound = true;
+          matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
+          break;
         }
-      } else {
-        matchFound = true;
-        final data = q.docs.first.data() as Map<String, dynamic>?;
-        matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? q.docs.first.id;
       }
     }
 
@@ -22228,19 +23031,24 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
     try {
       final querySnapshot = await FirebaseFirestore.instance
-          .collection('ENQUIRIES')
+          .collection('CUSTOMERS')
           .where('LOCATION', isEqualTo: location)
           .where('ROUTE_NUMBER', isEqualTo: route)
           .where('BUILDING_NAME', isEqualTo: building)
           .where('FLOOR', isEqualTo: floor)
           .where('ROOM_NUMBER', isEqualTo: room)
-          .limit(1)
           .get();
       session.trackRead(
-          'ENQUIRIES', 'query-existing-room', querySnapshot.docs.length);
+          'CUSTOMERS', 'query-existing-room', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
-        return querySnapshot.docs.first;
+        for (final doc in querySnapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>?;
+          final status = data?['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+          if (status == 'ACTIVE' || status == 'INACTIVE') {
+            return doc;
+          }
+        }
       }
       return null;
     } catch (e) {
@@ -22274,55 +23082,65 @@ class SalesExecutiveProvider with ChangeNotifier {
       // 1️⃣ Check STRING fields
       for (final field in stringFields) {
         final q = await firestore
-            .collection('ENQUIRIES')
+            .collection('CUSTOMERS')
             .where(field, isEqualTo: normalizedPhone)
             .get();
         session.trackRead(
-            'ENQUIRIES', 'query-$field-$normalizedPhone', q.docs.length);
+            'CUSTOMERS', 'query-$field-$normalizedPhone', q.docs.length);
 
         if (q.docs.isNotEmpty) {
-          if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
-            for (final doc in q.docs) {
-              final data = doc.data() as Map<String, dynamic>?;
-              final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
-              if (docEnquiryId != currentEnquiryId) {
-                matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? docEnquiryId;
+          for (final doc in q.docs) {
+            final data = doc.data() as Map<String, dynamic>?;
+            final status = data?['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+            if (status != 'ACTIVE' && status != 'INACTIVE') {
+              continue; // Only consider ACTIVE or INACTIVE customers
+            }
+
+            final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+            final docCustomerId = data?['CUSTOMER_ID'] ?? doc.id;
+            if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+              if (docEnquiryId != currentEnquiryId && docCustomerId != currentEnquiryId && doc.id != currentEnquiryId) {
+                matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
                 return true; // 🔥 FOUND on another document
               }
+            } else {
+              matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
+              return true; // 🔥 FOUND
             }
-          } else {
-            final data = q.docs.first.data() as Map<String, dynamic>?;
-            matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? q.docs.first.id;
-            return true; // 🔥 FOUND
           }
         }
       }
 
       // 2️⃣ Check ARRAY field
       final arrayQuery = await firestore
-          .collection('ENQUIRIES')
+          .collection('CUSTOMERS')
           .where(
             'CUSTOMER_PHONE_NUMBERS',
             arrayContains: normalizedPhone,
           )
           .get();
       session.trackRead(
-          'ENQUIRIES', 'query-array-$normalizedPhone', arrayQuery.docs.length);
+          'CUSTOMERS', 'query-array-$normalizedPhone', arrayQuery.docs.length);
 
       if (arrayQuery.docs.isNotEmpty) {
-        if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
-          for (final doc in arrayQuery.docs) {
-            final data = doc.data() as Map<String, dynamic>?;
-            final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
-            if (docEnquiryId != currentEnquiryId) {
-              matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? docEnquiryId;
+        for (final doc in arrayQuery.docs) {
+          final data = doc.data() as Map<String, dynamic>?;
+          final status = data?['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+          if (status != 'ACTIVE' && status != 'INACTIVE') {
+            continue; // Only consider ACTIVE or INACTIVE customers
+          }
+
+          final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+          final docCustomerId = data?['CUSTOMER_ID'] ?? doc.id;
+          if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+            if (docEnquiryId != currentEnquiryId && docCustomerId != currentEnquiryId && doc.id != currentEnquiryId) {
+              matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
               return true; // 🔥 FOUND on another document
             }
+          } else {
+            matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
+            return true; // 🔥 FOUND
           }
-        } else {
-          final data = arrayQuery.docs.first.data() as Map<String, dynamic>?;
-          matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? arrayQuery.docs.first.id;
-          return true; // 🔥 FOUND
         }
       }
 
@@ -24220,8 +25038,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else {
         print("DEBUG: fetchDeliveriesCount context is null!");
       }
-      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0, 0);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      final startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       Query<Map<String, dynamic>> query = db
           .collection("BILLS")
@@ -24303,10 +25123,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       date.year,
       date.month,
       date.day,
-      00,
-      00,
-      00,
-      001,
     );
     cancelledDeliveryFromDate = DateFormat('dd-MM-yyyy').format(date);
     if (cancelledFromDate != null && cancelledToDate != null) {
@@ -24333,10 +25149,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       date.year,
       date.month,
       date.day,
-      23,
-      59,
-      59,
-      999,
     );
     cancelledDeliveryToDate = DateFormat('dd-MM-yyyy').format(date);
     if (cancelledFromDate != null && cancelledToDate != null) {
@@ -24369,13 +25181,20 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
 
     try {
+      DateTime from = cancelledFromDate ?? DateTime.now();
+      DateTime to = cancelledToDate ?? DateTime.now();
+      final fromDateStr =
+          "${from.year}-${from.month.toString().padLeft(2, '0')}-${from.day.toString().padLeft(2, '0')} 00:00:00";
+      final toDateStr =
+          "${to.year}-${to.month.toString().padLeft(2, '0')}-${to.day.toString().padLeft(2, '0')} 23:59:59";
+
       Query<Map<String, dynamic>> query = db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("RESPONSE_STATUS", isEqualTo: status)
           .where("CANCELLATION_TYPE", isEqualTo: 'Unavailable')
-          .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledFromDate)
-          .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledToDate);
+          .where('CANCELLED_DATE', isGreaterThanOrEqualTo: fromDateStr)
+          .where('CANCELLED_DATE', isLessThanOrEqualTo: toDateStr);
 
       if (selectedRouteForCancelledFilter != null &&
           selectedRouteForCancelledFilter!.isNotEmpty &&
@@ -24404,12 +25223,12 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (cancelQuery.docs.isNotEmpty) {
         cancelledDeliveriesList.clear();
         for (var element in cancelQuery.docs) {
-          final data = element.data() as Map<String, dynamic>;
+          final data = element.data();
           print("DOC: ${data['BILL_ID']} | TYPE=${data['CANCELLATION_TYPE']} | DATE=${data['CANCELLED_DATE']} | CUSTOMER=${data['CUSTOMER_NAME']}");
           try {
             cancelledDeliveriesList.add(
               CancelDeliveryModel.fromMap(
-                  element.data() as Map<String, dynamic>),
+                  element.data()),
             );
           } catch (e) {
             debugPrint("$e  wwwwwwwwwwwwwwwwwwwww");
@@ -24475,10 +25294,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       } catch (_) {}
     }
-    cancelledFromDate = DateTime(now.year, now.month, now.day, 0, 0, 0, 1);
+    cancelledFromDate = DateTime(now.year, now.month, now.day);
     cancelledDeliveryFromDate = DateFormat('dd-MM-yyyy').format(now);
 
-    cancelledToDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+    cancelledToDate = DateTime(now.year, now.month, now.day);
     cancelledDeliveryToDate = DateFormat('dd-MM-yyyy').format(now);
 
     final prefs = await SharedPreferences.getInstance();
@@ -24545,7 +25364,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       }, SetOptions(merge: true));
       session.trackWrite("CUSTOMERS/$customerId/DSR_REMARKS", dsrDocId);
 
-      log("Customer remarks added successfully ${customerId}");
+      log("Customer remarks added successfully $customerId");
       cancelledDeliveriesList.removeWhere((e) => e.billId == billId);
       cancelledDeliveriesCount--;
       notifyListeners();
@@ -26664,6 +27483,65 @@ class SalesExecutiveProvider with ChangeNotifier {
         print(
             "[approveExecutiveCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentExecutiveId=$currentExecutiveId");
 
+        // Finalize COUPON_BOOK_TRANSFERS and COUPONBOOKS on approval
+        try {
+          final cbtDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc(transfer.id)
+              .get();
+          if (cbtDoc.exists) {
+            final cbtData = cbtDoc.data()!;
+            final bIds = cbtData['bookIds'];
+            final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+                (transfer.type == 'UNLOADING') ||
+                (cbtData['toHolderRole'] == 'Cashier') ||
+                (cbtData['toHolderType'] == 'CASHIER');
+            final cbtBatch = FirebaseFirestore.instance.batch();
+            cbtBatch.update(cbtDoc.reference, {
+              'status': 'Approved',
+              'approvedBy': currentExecutiveId,
+              'approvedAt': FieldValue.serverTimestamp(),
+            });
+            if (bIds is List) {
+              for (var bId in bIds) {
+                if (bId != null) {
+                  final bRef = FirebaseFirestore.instance
+                      .collection('COUPONBOOKS')
+                      .doc(bId.toString());
+                  if (isUnload) {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': cbtData['toHolderId'] ?? transfer.addedBy,
+                      'currentHolderName': cbtData['toHolderName'] ?? transfer.addedByName ?? 'Cashier',
+                      'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
+                      'currentHolderType': 'CASHIER',
+                      'status': 'WITH_CASHIER',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  } else {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': currentExecutiveId,
+                      'currentHolderName': transfer.transferToStaffName ?? '',
+                      'currentHolderRole': 'Sales Executive',
+                      'currentHolderType': 'SALES_EXECUTIVE',
+                      'status': 'WITH_STAFF',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  }
+                }
+              }
+            }
+            await cbtBatch.commit();
+          }
+        } catch (e) {
+          debugPrint("Error finalizing COUPONBOOKS on executive approval: $e");
+        }
+
         Navigator.of(context).pop();
         executiveCouponPendingList.removeWhere((t) => t.id == transfer.id);
         transfer.transferStatus = 'Approved';
@@ -26781,6 +27659,65 @@ class SalesExecutiveProvider with ChangeNotifier {
       }, SetOptions(merge: true));
       session.trackWrite(
           "STOCKS/$currentExecutiveId/STOCK_TRANSFER", transfer.id);
+
+      // Revert COUPON_BOOK_TRANSFERS and COUPONBOOKS
+      try {
+        final cbtDoc = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .doc(transfer.id)
+            .get();
+        if (cbtDoc.exists) {
+          final cbtData = cbtDoc.data()!;
+          final bIds = cbtData['bookIds'];
+          final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+              (transfer.type == 'UNLOADING') ||
+              (cbtData['toHolderRole'] == 'Cashier') ||
+              (cbtData['toHolderType'] == 'CASHIER');
+          final cbtBatch = FirebaseFirestore.instance.batch();
+          cbtBatch.update(cbtDoc.reference, {
+            'status': 'Rejected',
+            'rejectedBy': currentExecutiveId,
+            'rejectedAt': FieldValue.serverTimestamp(),
+          });
+          if (bIds is List) {
+            for (var bId in bIds) {
+              if (bId != null) {
+                final bRef = FirebaseFirestore.instance
+                    .collection('COUPONBOOKS')
+                    .doc(bId.toString());
+                if (isUnload) {
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': currentExecutiveId,
+                    'currentHolderName': transfer.transferToStaffName ?? '',
+                    'currentHolderRole': 'Sales Executive',
+                    'currentHolderType': 'SALES_EXECUTIVE',
+                    'status': 'WITH_STAFF',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                } else {
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': transfer.addedBy,
+                    'currentHolderName': transfer.addedByName ?? 'Cashier',
+                    'currentHolderRole': 'Cashier',
+                    'currentHolderType': 'CASHIER',
+                    'status': 'WITH_CASHIER',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                }
+              }
+            }
+          }
+          await cbtBatch.commit();
+        }
+      } catch (e) {
+        debugPrint("Error reverting COUPONBOOKS on executive rejection: $e");
+      }
 
       Navigator.of(context).pop();
 
@@ -26953,6 +27890,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
             'couponName': coupon['couponName'],
+            'transferId': doc.id,
+            'couponData': Map<String, dynamic>.from(coupon),
           });
         }
       }
@@ -27159,7 +28098,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customTag: 'product-$productId-staff-$selectedId',
     );
     try {
-      print("checkPetBottleStock........." + selectedId);
+      print("checkPetBottleStock.........$selectedId");
 
       final stockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
@@ -27499,7 +28438,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
-          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          Map<String, dynamic> map = element.data();
           salesByOnlineList.add(SalesReportModelForSe.fromMap(map));
         }
         filterSalesByOnlineList = List.from(salesByOnlineList);

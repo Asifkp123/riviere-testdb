@@ -41,6 +41,7 @@ import '../Models/myOrdersModel.dart';
 import '../Models/subScribedCustomerRegion.dart';
 import '../Models/subscribedCustomerModel.dart';
 import '../Models/vacationModel.dart';
+import 'subscriberController.dart';
 import '../views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
 import '../views/SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
@@ -1606,6 +1607,15 @@ class CustomerProvider extends ChangeNotifier {
           regionController.text = regionModelList
               .firstWhere((r) => r.regionId == selectedRegionId)
               .regionName;
+        } else if (regionController.text.isNotEmpty &&
+            regionModelList.any((r) =>
+                r.regionName.toLowerCase() ==
+                regionController.text.toLowerCase())) {
+          final matched = regionModelList.firstWhere((r) =>
+              r.regionName.toLowerCase() ==
+              regionController.text.toLowerCase());
+          selectedRegionId = matched.regionId;
+          regionController.text = matched.regionName;
         }
       }
     } catch (e) {
@@ -1618,8 +1628,18 @@ class CustomerProvider extends ChangeNotifier {
 
   void setSelectedRegion(String regionId) {
     selectedRegionId = regionId;
-    regionController.text =
-        regionModelList.firstWhere((r) => r.regionId == regionId).regionName;
+    if (regionModelList.any((r) => r.regionId == regionId)) {
+      regionController.text =
+          regionModelList.firstWhere((r) => r.regionId == regionId).regionName;
+    } else if (regionModelList.any(
+        (r) => r.regionName.toLowerCase() == regionId.toLowerCase())) {
+      final matched = regionModelList.firstWhere(
+          (r) => r.regionName.toLowerCase() == regionId.toLowerCase());
+      selectedRegionId = matched.regionId;
+      regionController.text = matched.regionName;
+    } else {
+      regionController.text = regionId != '_' ? regionId : '';
+    }
 
     notifyListeners();
   }
@@ -1694,6 +1714,167 @@ class CustomerProvider extends ChangeNotifier {
       debugPrint('Failed to fetch customer: $e');
     }
     notifyListeners();
+  }
+
+  List<SubscribedCustomerModel> accountsListForSwitching = [];
+  bool isSwitchingAccount = false;
+
+  Future<List<SubscribedCustomerModel>> fetchAccountsForSwitching() async {
+    List<SubscribedCustomerModel> accounts = [];
+    Set<String> seenIds = {};
+
+    String waNumber = '';
+    if (_customer.whatsApp.isNotEmpty && _customer.whatsApp != '_') {
+      waNumber = _customer.whatsApp.trim();
+    } else {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? prefWA = prefs.getString('whatsAppNumber');
+      if (prefWA != null && prefWA.isNotEmpty && prefWA != '_') {
+        waNumber = prefWA.trim();
+      } else {
+        String? prefPhone = prefs.getString('customerPhone');
+        if (prefPhone != null && prefPhone.isNotEmpty && prefPhone != '_') {
+          waNumber = prefPhone.trim();
+        }
+      }
+    }
+
+    if (waNumber.isNotEmpty) {
+      try {
+        final snapWA = await db
+            .collection('CUSTOMERS')
+            .where('WHATSAPP_NUMBER', isEqualTo: waNumber)
+            .get();
+        for (var doc in snapWA.docs) {
+          if (!seenIds.contains(doc.id)) {
+            seenIds.add(doc.id);
+            accounts.add(SubscribedCustomerModel.fromMap(doc.data() as Map<String, dynamic>));
+          }
+        }
+      } catch (e) {
+        debugPrint("Error querying WHATSAPP_NUMBER: $e");
+      }
+    }
+
+    accountsListForSwitching = accounts;
+    notifyListeners();
+    return accounts;
+  }
+
+  Future<void> switchAccountTo(
+      BuildContext context, SubscribedCustomerModel targetCustomer,
+      {bool isFromLogin = false}) async {
+    isSwitchingAccount = true;
+    notifyListeners();
+
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString('customerId', targetCustomer.customerId);
+      await prefs.setString('customerPhone', targetCustomer.phone);
+      await prefs.setString('customerName', targetCustomer.name);
+      await prefs.setString('region', targetCustomer.region);
+      await prefs.setString('registerType', targetCustomer.newRegistered);
+      await prefs.setString('whatsAppNumber', targetCustomer.whatsApp);
+      await prefs.setString('regionId', targetCustomer.regionId);
+      await prefs.setString('buildingLocation', targetCustomer.buildingLocation);
+      await prefs.setString('routeNo', targetCustomer.route);
+      await prefs.setString('CUSTOMER_PHONE', targetCustomer.phone);
+
+      String routeId = '';
+      try {
+        final routeSnapshot = await db
+            .collection('ROUTES')
+            .where('ROUTE_NO', isEqualTo: targetCustomer.route)
+            .get();
+        if (routeSnapshot.docs.isNotEmpty) {
+          routeId = routeSnapshot.docs.first.data()['ROUTE_ID'] ?? '';
+        }
+      } catch (e) {
+        debugPrint('Error fetching ROUTE_ID for switched account: $e');
+      }
+      await prefs.setString('routeId', routeId);
+
+      // Migrate guest cart items to the selected customer's ID if any
+      String? guestId = prefs.getString('guestId');
+      if (guestId != null && guestId.isNotEmpty) {
+        try {
+          final cartSnapshot = await db
+              .collection('CART')
+              .where('CUSTOMER_ID', isEqualTo: guestId)
+              .get();
+          if (cartSnapshot.docs.isNotEmpty) {
+            final WriteBatch cartBatch = db.batch();
+            for (final doc in cartSnapshot.docs) {
+              cartBatch.update(doc.reference,
+                  {'CUSTOMER_ID': targetCustomer.customerId});
+            }
+            await cartBatch.commit();
+          }
+        } catch (e) {
+          debugPrint('Error migrating guest cart: $e');
+        }
+      }
+
+      _customer = targetCustomer;
+      photoUrlController.text = targetCustomer.customerImage;
+      await fetchCustDetails(targetCustomer.customerId);
+      calculateNextDay(days: _customer.serviceDay);
+      fetchAllCartProducts();
+      loadInHandProductData(targetCustomer.customerId);
+      fetchCartProducts();
+      fetchBanners();
+      fetchCoupons();
+      fetchWaterPriceByRegion();
+      fetchTotalStock();
+
+      isSwitchingAccount = false;
+      notifyListeners();
+
+      if (context.mounted) {
+        final subPro = Provider.of<SubscriberProvider>(context, listen: false);
+        subPro.updateSubscriberAppBottomBarIndex(3);
+
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => BottomNavigationBarForSubscriberCustomer(
+              customerId: targetCustomer.customerId,
+              registerType: targetCustomer.newRegistered,
+              customerName: targetCustomer.name,
+              buildingLocation: targetCustomer.buildingLocation,
+              regionName: targetCustomer.region,
+            ),
+          ),
+          (route) => false,
+        );
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: const Color(0xff2C3E50),
+            content: Text(
+              isFromLogin
+                  ? "Account selected successfully"
+                  : "Switched account to ${targetCustomer.name} (${targetCustomer.location.isNotEmpty && targetCustomer.location != '_' ? targetCustomer.location : targetCustomer.buildingName})",
+              style: const TextStyle(color: Colors.white),
+            ),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      isSwitchingAccount = false;
+      notifyListeners();
+      debugPrint("Error switching account: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.red,
+            content: Text("Failed to switch account: $e"),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    }
   }
 
   Future<bool> _showConfirmationDialog(

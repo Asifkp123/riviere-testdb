@@ -54,65 +54,175 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
               builder: (context58, value, child) {
             String selectedCategory =
                 value.selectedRouteCategoryForMissingOrExcessAdjust;
+            final isMissing = selectedCategory == "Missing";
+            final fromDate = isMissing ? value.missingFromDate : value.excessFromDate;
+            final toDate = isMissing ? value.missingToDate : value.excessToDate;
+            final dateText = (fromDate.isNotEmpty && toDate.isNotEmpty)
+                ? "$fromDate - $toDate"
+                : "Select Date Range";
 
             return Column(
               children: [
-                CustomToggleSwitchForRoute(
-                  categories: const ['Missing', 'Excess'],
-                  selectedCategory: selectedCategory,
-                  onCategorySelected: (category) {
-                    if (category == "Missing" && value.isLoadingMissing) return;
-                    if (category == "Excess" && value.isLoadingExcess) return;
-                    if (category == "Missing") {
-                      value.resetShortageToDefault();
-                    }
-                    value.setRouteCategoryForMissingOrExcessAdjust(category);
-                    DateTime firstDate;
-                    DateTime endDate;
-                    if (value.missingFromDateTime != null && value.missingToDateTime != null) {
-                      firstDate = value.missingFromDateTime!;
-                      endDate = value.missingToDateTime!;
-                    } else {
-                      DateTime day = DateTime.now();
-                      firstDate = DateTime(day.year, day.month, day.day);
-                      endDate = firstDate.add(
-                          const Duration(hours: 23, seconds: 59, minutes: 59));
-                    }
-                    String routeNumber = value.selectedRouteForMiss.isNotEmpty
-                        ? value.selectedRouteForMiss
-                        : 'All';
-                    if (from == "route") {
-                      if (category == "Excess") {
-                        value.fetchExcessProducts(
-                            firstDate, endDate, routeId, routeNumber);
-                      } else {
-                        value.fetchMissingProducts(
-                            firstDate, endDate, routeId, routeNumber, "Pending");
-                      }
-                    } else if (from == "home") {
-                      if (category == "Excess") {
-                        value.fetchExcessProductsRegion(
-                            firstDate, endDate, regionId, routeNumber);
-                      } else {
-                        value.fetchMissingProductsRegion(
-                            firstDate, endDate, regionId, routeNumber, "Pending");
-                      }
-                    } else if (from == "admin") {
-                      if (category == "Excess") {
-                        value.fetchExcessProducts(
-                            firstDate, endDate, routeId, routeNumber);
-                      } else {
-                        value.fetchMissingProducts(
-                            firstDate, endDate, routeId, routeNumber, "Pending");
-                      }
-                    }
-                  },
-                  onToggleIndexChanged: (index) {
-                    value.setPageIndex;
-                  },
+                Row(
+                  children: [
+                    Expanded(
+                      child: CustomToggleSwitchForRoute(
+                        categories: const ['Missing', 'Excess'],
+                        selectedCategory: selectedCategory,
+                        onCategorySelected: (category) {
+                          if (category == "Missing" && value.isLoadingMissing) return;
+                          if (category == "Excess" && value.isLoadingExcess) return;
+                          if (category == "Missing") {
+                            value.resetShortageToDefault();
+                          }
+                          value.setRouteCategoryForMissingOrExcessAdjust(category);
+                          DateTime firstDate;
+                          DateTime endDate;
+                          if (value.missingFromDateTime != null && value.missingToDateTime != null) {
+                            firstDate = value.missingFromDateTime!;
+                            endDate = value.missingToDateTime!;
+                          } else {
+                            DateTime day = DateTime.now();
+                            firstDate = DateTime(day.year, day.month, day.day);
+                            endDate = firstDate.add(
+                                const Duration(hours: 23, seconds: 59, minutes: 59));
+                          }
+                          String routeNumber = value.selectedRouteForMiss.isNotEmpty
+                              ? value.selectedRouteForMiss
+                              : 'All';
+                          if (from == "route") {
+                            if (category == "Excess") {
+                              value.fetchExcessProducts(
+                                  firstDate, endDate, routeId, routeNumber);
+                            } else {
+                              value.fetchMissingProducts(
+                                  firstDate, endDate, routeId, routeNumber, "Pending");
+                            }
+                          } else if (from == "home") {
+                            if (category == "Excess") {
+                              value.fetchExcessProductsRegion(
+                                  firstDate, endDate, regionId, routeNumber);
+                            } else {
+                              value.fetchMissingProductsRegion(
+                                  firstDate, endDate, regionId, routeNumber, "Pending");
+                            }
+                          } else if (from == "admin") {
+                            if (category == "Excess") {
+                              value.fetchExcessProducts(
+                                  firstDate, endDate, routeId, routeNumber);
+                            } else {
+                              value.fetchMissingProducts(
+                                  firstDate, endDate, routeId, routeNumber, "Pending");
+                            }
+                          }
+                        },
+                        onToggleIndexChanged: (index) {
+                          value.setPageIndex;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    InkWell(
+                      onTap: () {
+                        _showDateRangePickerDialog(
+                          context,
+                          value,
+                          selectedCategory,
+                          (DateTime start, DateTime end) {
+                            String routeNumber = value.selectedRouteForMiss.isNotEmpty
+                                ? value.selectedRouteForMiss
+                                : 'All';
+                            if (from == "route") {
+                              if (selectedCategory == "Missing") {
+                                value.fetchMissingCounts(start, end, routeId, "All");
+                                value.fetchMissingProducts(
+                                  start,
+                                  end,
+                                  routeId,
+                                  routeNumber,
+                                  value.selectedShortageSubTab,
+                                );
+                              } else {
+                                value.fetchExcessProducts(
+                                  start,
+                                  end,
+                                  routeId,
+                                  routeNumber,
+                                );
+                              }
+                            } else if (from == "home") {
+                              if (selectedCategory == "Missing") {
+                                value.fetchMissingCountsRegion(start, end, regionId, "All");
+                                value.fetchMissingProductsRegion(
+                                  start,
+                                  end,
+                                  regionId,
+                                  routeNumber,
+                                  value.selectedShortageSubTab,
+                                );
+                              } else {
+                                value.fetchExcessProductsRegion(
+                                  start,
+                                  end,
+                                  regionId,
+                                  routeNumber,
+                                );
+                              }
+                            } else if (from == "admin") {
+                              if (selectedCategory == "Missing") {
+                                value.fetchMissingProducts(
+                                  start,
+                                  end,
+                                  routeId,
+                                  routeNumber,
+                                  value.selectedShortageSubTab,
+                                );
+                              } else {
+                                value.fetchExcessProducts(
+                                  start,
+                                  end,
+                                  routeId,
+                                  routeNumber,
+                                );
+                              }
+                            }
+                          },
+                        );
+                      },
+                      child: Container(
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 10),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteFFFF,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text_Widget(
+                              text: dateText,
+                              fontSize: font13,
+                              fontweight: wt400,
+                              color: (fromDate.isNotEmpty && toDate.isNotEmpty)
+                                  ? black0000
+                                  : grey5454,
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.calendar_month_outlined,
+                              color: violet3F9D,
+                              size: 20,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                sizedBoxHT15,
-                Consumer<BranchManagerProvider>(
+                if (from != "route") ...[
+                  sizedBoxHT15,
+                  Consumer<BranchManagerProvider>(
                   builder: (context32, salesManagerPro, child) {
                     bool isFiltered = salesManagerPro.selectedRouteForMiss != "All" ||
                         salesManagerPro.missingFromDateTime != null;
@@ -334,6 +444,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                     );
                   },
                 ),
+                ],
                 _getContentForSelectedCategoryForMissingOrExcess(
                     value.selectedRouteCategoryForMissingOrExcessAdjust,
                     routeId,
@@ -378,285 +489,171 @@ class MissingAdjustmentAndExcessTabBarGM extends StatelessWidget {
               builder: (context58, value, child) {
             String selectedCategory =
                 value.selectedRouteCategoryForMissingOrExcessAdjust;
+            final isMissing = selectedCategory == "Missing";
+            final fromDate = isMissing ? value.missingFromDate : value.excessFromDate;
+            final toDate = isMissing ? value.missingToDate : value.excessToDate;
+            final dateText = (fromDate.isNotEmpty && toDate.isNotEmpty)
+                ? "$fromDate - $toDate"
+                : "Select Date Range";
 
             return Column(
               children: [
-                CustomToggleSwitchForRoute(
-                  categories: const ['Missing', 'Excess'],
-                  selectedCategory: selectedCategory,
-                  onCategorySelected: (category) {
-                    if (category == "Missing" && value.isLoadingMissing) return;
-                    if (category == "Excess" && value.isLoadingExcess) return;
-                    if (category == "Missing") {
-                      value.resetShortageToDefault();
-                    }
-                    value.setRouteCategoryForMissingOrExcessAdjust(category);
-                    DateTime firstDate;
-                    DateTime endDate;
-                    if (value.missingFromDateTime != null && value.missingToDateTime != null) {
-                      firstDate = value.missingFromDateTime!;
-                      endDate = value.missingToDateTime!;
-                    } else {
-                      DateTime day = DateTime.now();
-                      firstDate = DateTime(day.year, day.month, day.day);
-                      endDate = firstDate.add(
-                          const Duration(hours: 23, seconds: 59, minutes: 59));
-                    }
-                    String routeNumber = value.selectedRouteForMiss.isNotEmpty
-                        ? value.selectedRouteForMiss
-                        : 'All';
-                    if (from == "route") {
-                      if (category == "Excess") {
-                        value.fetchExcessProducts(
-                            firstDate, endDate, routeId, routeNumber);
-                      } else {
-                        value.fetchMissingProducts(
-                            firstDate, endDate, routeId, routeNumber, "Pending");
-                      }
-                    } else if (from == "home") {
-                      if (category == "Excess") {
-                        value.fetchExcessProductsRegion(
-                            firstDate, endDate, regionId, routeNumber);
-                      } else {
-                        value.fetchMissingProductsRegion(
-                            firstDate, endDate, regionId, routeNumber, "Pending");
-                      }
-                    } else if (from == "admin") {
-                      if (category == "Excess") {
-                        value.fetchExcessProducts(
-                            firstDate, endDate, routeId, routeNumber);
-                      } else {
-                        value.fetchMissingProducts(
-                            firstDate, endDate, routeId, routeNumber, "Pending");
-                      }
-                    }
-                  },
-                  onToggleIndexChanged: (index) {
-                    value.setPageIndex;
-                  },
-                ),
-                sizedBoxHT15,
-                Consumer<BranchManagerProvider>(
-                  builder: (context32, salesManagerPro, child) {
-                    bool isFiltered = salesManagerPro.selectedRouteForMiss != "All" ||
-                        salesManagerPro.missingFromDateTime != null;
-                    return Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            height: 50,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 15, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: Colors.white),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: TypeAheadField<RoutesForSalesManagerModel>(
-                              builder: (context, controller, focusNode) {
-                                controller.text =
-                                    salesManagerPro.selectedRouteForMiss.isNotEmpty
-                                        ? salesManagerPro.selectedRouteForMiss
-                                        : '';
-                                return TextField(
-                                  controller: controller,
-                                  focusNode: focusNode,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    color: Colors.black,
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: "Route",
-                                    hintStyle: GoogleFonts.poppins(
-                                      height: 1.4,
-                                      fontSize: 14,
-                                      color: Colors.black,
-                                    ),
-                                    border: InputBorder.none,
-                                    contentPadding:
-                                        const EdgeInsets.symmetric(vertical: 8),
-                                    suffixIcon: const Icon(
-                                        Icons.keyboard_arrow_down), // Dropdown icon
-                                  ),
-                                  onTap: () {
-                                    if (controller.text ==
-                                        salesManagerPro.selectedRoute) {
-                                      controller.clear();
-                                    }
-                                  },
+                Row(
+                  children: [
+                    Expanded(
+                      child: CustomToggleSwitchForRoute(
+                        categories: const ['Missing', 'Excess'],
+                        selectedCategory: selectedCategory,
+                        onCategorySelected: (category) {
+                          if (category == "Missing" && value.isLoadingMissing) return;
+                          if (category == "Excess" && value.isLoadingExcess) return;
+                          if (category == "Missing") {
+                            value.resetShortageToDefault();
+                          }
+                          value.setRouteCategoryForMissingOrExcessAdjust(category);
+                          DateTime firstDate;
+                          DateTime endDate;
+                          if (value.missingFromDateTime != null && value.missingToDateTime != null) {
+                            firstDate = value.missingFromDateTime!;
+                            endDate = value.missingToDateTime!;
+                          } else {
+                            DateTime day = DateTime.now();
+                            firstDate = DateTime(day.year, day.month, day.day);
+                            endDate = firstDate.add(
+                                const Duration(hours: 23, seconds: 59, minutes: 59));
+                          }
+                          String routeNumber = value.selectedRouteForMiss.isNotEmpty
+                              ? value.selectedRouteForMiss
+                              : 'All';
+                          if (from == "route") {
+                            if (category == "Excess") {
+                              value.fetchExcessProducts(
+                                  firstDate, endDate, routeId, routeNumber);
+                            } else {
+                              value.fetchMissingProducts(
+                                  firstDate, endDate, routeId, routeNumber, "Pending");
+                            }
+                          } else if (from == "home") {
+                            if (category == "Excess") {
+                              value.fetchExcessProductsRegion(
+                                  firstDate, endDate, regionId, routeNumber);
+                            } else {
+                              value.fetchMissingProductsRegion(
+                                  firstDate, endDate, regionId, routeNumber, "Pending");
+                            }
+                          } else if (from == "admin") {
+                            if (category == "Excess") {
+                              value.fetchExcessProducts(
+                                  firstDate, endDate, routeId, routeNumber);
+                            } else {
+                              value.fetchMissingProducts(
+                                  firstDate, endDate, routeId, routeNumber, "Pending");
+                            }
+                          }
+                        },
+                        onToggleIndexChanged: (index) {
+                          value.setPageIndex;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    InkWell(
+                      onTap: () {
+                        _showDateRangePickerDialog(
+                          context,
+                          value,
+                          selectedCategory,
+                          (DateTime start, DateTime end) {
+                            String routeNumber = value.selectedRouteForMiss.isNotEmpty
+                                ? value.selectedRouteForMiss
+                                : 'All';
+                            if (from == "route") {
+                              if (selectedCategory == "Missing") {
+                                value.fetchMissingCounts(start, end, routeId, "All");
+                                value.fetchMissingProducts(
+                                  start,
+                                  end,
+                                  routeId,
+                                  routeNumber,
+                                  value.selectedShortageSubTab,
                                 );
-                              },
-                              constraints: const BoxConstraints(maxHeight: 200),
-                              decorationBuilder: (context, child) {
-                                return Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.1),
-                                        spreadRadius: 1,
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: child,
+                              } else {
+                                value.fetchExcessProducts(
+                                  start,
+                                  end,
+                                  routeId,
+                                  routeNumber,
                                 );
-                              },
-                              suggestionsCallback: (pattern) async {
-                                return salesManagerPro.salesManagerRoutes
-                                    .where((route) => route.routeName
-                                        .toLowerCase()
-                                        .contains(pattern.toLowerCase()))
-                                    .toList();
-                              },
-                              itemBuilder:
-                                  (context, RoutesForSalesManagerModel suggestion) {
-                                return ListTile(
-                                  title: Text(
-                                    suggestion.routeName,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: "Poppins",
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                );
-                              },
-                              onSelected: (RoutesForSalesManagerModel suggestion) {
-                                // Update the selected route
-                                salesManagerPro
-                                    .selectRouteNumber(suggestion.routeName);
-                                DateTime firstDate;
-                                DateTime endDate;
-                                if (salesManagerPro.missingFromDateTime != null && salesManagerPro.missingToDateTime != null) {
-                                  firstDate = salesManagerPro.missingFromDateTime!;
-                                  endDate = salesManagerPro.missingToDateTime!;
-                                } else {
-                                  DateTime day = DateTime.now();
-                                  firstDate = DateTime(day.year, day.month, day.day);
-                                  endDate = firstDate.add(const Duration(
-                                      hours: 23, minutes: 59, seconds: 59));
-                                }
-
-                                if (from == "route") {
-                                  if (value
-                                          .selectedRouteCategoryForMissingOrExcessAdjust ==
-                                      "Missing") {
-                                    salesManagerPro.fetchMissingProducts(
-                                      firstDate,
-                                      endDate,
-                                      routeId,
-                                      suggestion.routeName,
-                                      "Pending",
-                                    );
-                                  } else {
-                                    salesManagerPro.fetchExcessProducts(
-                                      firstDate,
-                                      endDate,
-                                      routeId,
-                                      suggestion.routeName,
-                                    );
-                                  }
-                                } else if (from == "home") {
-                                  if (value
-                                          .selectedRouteCategoryForMissingOrExcessAdjust ==
-                                      "Missing") {
-                                    salesManagerPro.fetchMissingProductsRegion(
-                                      firstDate,
-                                      endDate,
-                                      regionId,
-                                      suggestion.routeName,
-                                      "Pending",
-                                    );
-                                  } else {
-                                    salesManagerPro.fetchExcessProductsRegion(
-                                      firstDate,
-                                      endDate,
-                                      regionId,
-                                      suggestion.routeName,
-                                    );
-                                  }
-                                }
-
-                                // Close the suggestions after selection to prevent re-selection
-                                FocusScope.of(context).unfocus();
-                              },
-                              emptyBuilder: (context) => const Padding(
-                                padding: EdgeInsets.all(8.0),
-                                child: Text(
-                                  'No routes found',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: "Poppins",
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ),
-                              // Disable multiple selections explicitly
-                              hideOnEmpty: true,
-                              hideOnError: true,
-                              hideOnLoading: true,
-                            ),
-                          ),
-                        ),
-                        if (isFiltered) ...[
-                          const SizedBox(width: 10),
-                          InkWell(
-                            onTap: () {
-                              salesManagerPro.clearMissingControllers();
-                              salesManagerPro.clearExcessControllers();
-                              
-                              DateTime day = DateTime.now();
-                              DateTime firstDate = DateTime(day.year, day.month, day.day);
-                              DateTime endDate = firstDate.add(
-                                  const Duration(hours: 23, seconds: 59, minutes: 59));
-                              
-                              String category = salesManagerPro.selectedRouteCategoryForMissingOrExcessAdjust;
-                              String subTab = salesManagerPro.selectedShortageSubTab;
-                              
-                              if (from == "route") {
-                                if (category == "Missing") {
-                                  salesManagerPro.fetchMissingCounts(firstDate, endDate, routeId, "All");
-                                  salesManagerPro.fetchMissingProducts(firstDate, endDate, routeId, "All", subTab);
-                                } else {
-                                  salesManagerPro.fetchExcessProducts(firstDate, endDate, routeId, "All");
-                                }
-                              } else if (from == "home") {
-                                if (category == "Missing") {
-                                  salesManagerPro.fetchMissingCountsRegion(firstDate, endDate, regionId, "All");
-                                  salesManagerPro.fetchMissingProductsRegion(firstDate, endDate, regionId, "All", subTab);
-                                } else {
-                                  salesManagerPro.fetchExcessProductsRegion(firstDate, endDate, regionId, "All");
-                                }
-                              } else if (from == "admin") {
-                                if (category == "Missing") {
-                                  salesManagerPro.fetchMissingProducts(firstDate, endDate, routeId, "All", subTab);
-                                } else {
-                                  salesManagerPro.fetchExcessProducts(firstDate, endDate, routeId, "All");
-                                }
                               }
-                            },
-                            child: Container(
-                              height: 50,
-                              width: 50,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: blue3F9D,
-                              ),
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                Icons.replay,
-                                size: 24,
-                                color: whiteFFFF,
-                              ),
+                            } else if (from == "home") {
+                              if (selectedCategory == "Missing") {
+                                value.fetchMissingCountsRegion(start, end, regionId, "All");
+                                value.fetchMissingProductsRegion(
+                                  start,
+                                  end,
+                                  regionId,
+                                  routeNumber,
+                                  value.selectedShortageSubTab,
+                                );
+                              } else {
+                                value.fetchExcessProductsRegion(
+                                  start,
+                                  end,
+                                  regionId,
+                                  routeNumber,
+                                );
+                              }
+                            } else if (from == "admin") {
+                              if (selectedCategory == "Missing") {
+                                value.fetchMissingProducts(
+                                  start,
+                                  end,
+                                  routeId,
+                                  routeNumber,
+                                  value.selectedShortageSubTab,
+                                );
+                              } else {
+                                value.fetchExcessProducts(
+                                  start,
+                                  end,
+                                  routeId,
+                                  routeNumber,
+                                );
+                              }
+                            }
+                          },
+                        );
+                      },
+                      child: Container(
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 10),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteFFFF,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text_Widget(
+                              text: dateText,
+                              fontSize: font13,
+                              fontweight: wt400,
+                              color: (fromDate.isNotEmpty && toDate.isNotEmpty)
+                                  ? black0000
+                                  : grey5454,
                             ),
-                          ),
-                        ],
-                      ],
-                    );
-                  },
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.calendar_month_outlined,
+                              color: violet3F9D,
+                              size: 20,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 _getContentForSelectedCategoryForMissingOrExcess(
                     value.selectedRouteCategoryForMissingOrExcessAdjust,
@@ -697,47 +694,117 @@ class MissingAdjustmentAndExcessTabBarGmHome extends StatelessWidget {
               builder: (context58, value, child) {
             String selectedCategory =
                 value.selectedRouteCategoryForMissingOrExcessAdjust;
+            final isMissing = selectedCategory == "Missing";
+            final fromDate = isMissing ? value.missingFromDate : value.excessFromDate;
+            final toDate = isMissing ? value.missingToDate : value.excessToDate;
+            final dateText = (fromDate.isNotEmpty && toDate.isNotEmpty)
+                ? "$fromDate - $toDate"
+                : "Select Date Range";
 
             return Column(
               children: [
-                CustomToggleSwitchForRoute(
-                  categories: const ['Missing', 'Excess'],
-                  selectedCategory: selectedCategory,
-                  onCategorySelected: (category) {
-                    if (category == "Missing" && value.isLoadingMissing) return;
-                    if (category == "Excess" && value.isLoadingExcess) return;
+                Row(
+                  children: [
+                    Expanded(
+                      child: CustomToggleSwitchForRoute(
+                        categories: const ['Missing', 'Excess'],
+                        selectedCategory: selectedCategory,
+                        onCategorySelected: (category) {
+                          if (category == "Missing" && value.isLoadingMissing) return;
+                          if (category == "Excess" && value.isLoadingExcess) return;
 
-                    DateTime firstDate;
-                    DateTime endDate;
-                    if (value.missingFromDateTime != null && value.missingToDateTime != null) {
-                      firstDate = value.missingFromDateTime!;
-                      endDate = value.missingToDateTime!;
-                    } else {
-                      DateTime day = DateTime.now();
-                      firstDate = DateTime(day.year, day.month, day.day);
-                      endDate = firstDate.add(
-                          const Duration(hours: 23, seconds: 59, minutes: 59));
-                    }
-                    String routeNumber = value.selectedRouteForMiss.isNotEmpty
-                        ? value.selectedRouteForMiss
-                        : 'All';
+                          DateTime firstDate;
+                          DateTime endDate;
+                          if (value.missingFromDateTime != null && value.missingToDateTime != null) {
+                            firstDate = value.missingFromDateTime!;
+                            endDate = value.missingToDateTime!;
+                          } else {
+                            DateTime day = DateTime.now();
+                            firstDate = DateTime(day.year, day.month, day.day);
+                            endDate = firstDate.add(
+                                const Duration(hours: 23, seconds: 59, minutes: 59));
+                          }
+                          String routeNumber = value.selectedRouteForMiss.isNotEmpty
+                              ? value.selectedRouteForMiss
+                              : 'All';
 
-                    if (category == "Missing") {
-                      value.resetShortageToDefault();
-                      value.setRouteCategoryForMissingOrExcessAdjust(category);
-                      value.fetchMissingProductsGmHome(
-                          firstDate, endDate, routeNumber, 'Pending');
-                      value.fetchMissingCountsGM(firstDate, endDate, 'All');
-                    } else if (category == "Excess") {
-                      value.setRouteCategoryForMissingOrExcessAdjust(category);
+                          if (category == "Missing") {
+                            value.resetShortageToDefault();
+                            value.setRouteCategoryForMissingOrExcessAdjust(category);
+                            value.fetchMissingProductsGmHome(
+                                firstDate, endDate, routeNumber, 'Pending');
+                            value.fetchMissingCountsGM(firstDate, endDate, 'All');
+                          } else if (category == "Excess") {
+                            value.setRouteCategoryForMissingOrExcessAdjust(category);
 
-                      value.fetchExcessProductsGmHome(
-                          firstDate, endDate, routeNumber);
-                    }
-                  },
-                  onToggleIndexChanged: (index) {
-                    value.setPageIndex;
-                  },
+                            value.fetchExcessProductsGmHome(
+                                firstDate, endDate, routeNumber);
+                          }
+                        },
+                        onToggleIndexChanged: (index) {
+                          value.setPageIndex;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    InkWell(
+                      onTap: () {
+                        _showDateRangePickerDialog(
+                          context,
+                          value,
+                          selectedCategory,
+                          (DateTime start, DateTime end) {
+                            String routeNumber = value.selectedRouteForMiss.isNotEmpty
+                                ? value.selectedRouteForMiss
+                                : 'All';
+                            if (selectedCategory == "Missing") {
+                              value.fetchMissingCountsGM(start, end, "All");
+                              value.fetchMissingProductsGmHome(
+                                start,
+                                end,
+                                routeNumber,
+                                value.selectedShortageSubTab,
+                              );
+                            } else {
+                              value.fetchExcessProductsGmHome(
+                                start,
+                                end,
+                                routeNumber,
+                              );
+                            }
+                          },
+                        );
+                      },
+                      child: Container(
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 10),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteFFFF,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text_Widget(
+                              text: dateText,
+                              fontSize: font13,
+                              fontweight: wt400,
+                              color: (fromDate.isNotEmpty && toDate.isNotEmpty)
+                                  ? black0000
+                                  : grey5454,
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.calendar_month_outlined,
+                              color: violet3F9D,
+                              size: 20,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 sizedBoxHT15,
                 Consumer<BranchManagerProvider>(
@@ -971,75 +1038,7 @@ Widget missingViewScreen(
   return Expanded(
     child: Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: 9,
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: width/5,
-                child: Consumer<BranchManagerProvider>(
-                    builder: (context44, salesManagerPro, child) {
-                  return InkWell(
-                    onTap: () {
-                      _showDateRangePickerDialog(
-                        context,
-                        salesManagerPro,
-                        "Missing",
-                        (DateTime start, DateTime end) {
-                          if (from == "route") {
-                            salesManagerPro.fetchMissingProducts(
-                              start,
-                              end,
-                              routeId,
-                              salesManagerPro.selectedRouteForMiss,
-                              salesManagerPro.selectedShortageSubTab,
-                            );
-                          } else if (from == "home") {
-                            salesManagerPro.fetchMissingProductsRegion(
-                              start,
-                              end,
-                              regionId,
-                              salesManagerPro.selectedRouteForMiss,
-                              salesManagerPro.selectedShortageSubTab,
-                            );
-                          }
-                        },
-                      );
-                    },
-                    child: Container(
-                      height: height / 17.5,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text_Widget(
-                              text: salesManagerPro.missingFromDate.isNotEmpty &&
-                                      salesManagerPro.missingToDate.isNotEmpty
-                                  ? "${salesManagerPro.missingFromDate} - ${salesManagerPro.missingToDate}"
-                                  : "Select Date Range",
-                              fontSize: font13),
-                          const SizedBox(
-                            width: 7,
-                          ),
-                          const Icon(
-                            Icons.calendar_month_outlined,
-                            color: violet3F9D,
-                          )
-                        ],
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ],
-          ),
-        ),
+        const SizedBox(height: 10),
         if (selectedCategory == "Missing") ...[
           const SizedBox(height: 5),
           Consumer<BranchManagerProvider>(builder: (context59, sales, child) {
@@ -1259,63 +1258,7 @@ Widget missingViewScreenGM(
   return Expanded(
     child: Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: 9,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Consumer<BranchManagerProvider>(
-                    builder: (context44, salesManagerPro, child) {
-                  return InkWell(
-                    onTap: () {
-                      _showDateRangePickerDialog(
-                        context,
-                        salesManagerPro,
-                        "Missing",
-                        (DateTime start, DateTime end) {
-                          salesManagerPro.fetchMissingProductsGmHome(
-                            start,
-                            end,
-                            salesManagerPro.selectedRouteForMiss,
-                            "Pending",
-                          );
-                        },
-                      );
-                    },
-                    child: Container(
-                      height: height / 17.5,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text_Widget(
-                              text: salesManagerPro.missingFromDate.isNotEmpty &&
-                                      salesManagerPro.missingToDate.isNotEmpty
-                                  ? "${salesManagerPro.missingFromDate} - ${salesManagerPro.missingToDate}"
-                                  : "Select Date Range",
-                              fontSize: font13),
-                          const SizedBox(
-                            width: 7,
-                          ),
-                          const Icon(
-                            Icons.calendar_month_outlined,
-                            color: violet3F9D,
-                          )
-                        ],
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ],
-          ),
-        ),
+        const SizedBox(height: 10),
         if (selectedCategory == "Missing") ...[
           const SizedBox(height: 5),
           Consumer<BranchManagerProvider>(builder: (context59, sales, child) {
@@ -1509,74 +1452,7 @@ Widget excessViewScreen(
         builder: (context88, salesManagerPro, child) {
       return Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: 9,
-            ),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: width/5,
-                  child: Consumer<BranchManagerProvider>(
-                      builder: (context44, salesManagerPro, child) {
-                    return InkWell(
-                      onTap: () {
-                        _showDateRangePickerDialog(
-                          context,
-                          salesManagerPro,
-                          "Excess",
-                          (DateTime start, DateTime end) {
-                            if (from == "route") {
-                              salesManagerPro.fetchExcessProducts(
-                                start,
-                                end,
-                                routeId,
-                                salesManagerPro.selectedRouteForMiss,
-                              );
-                            } else {
-                              salesManagerPro.fetchExcessProductsRegion(
-                                start,
-                                end,
-                                regionId,
-                                salesManagerPro.selectedRouteForMiss,
-                              );
-                            }
-                          },
-                        );
-                      },
-                      child: Container(
-                        height: height / 17.5,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text_Widget(
-                                text: salesManagerPro.excessFromDate.isNotEmpty &&
-                                        salesManagerPro.excessToDate.isNotEmpty
-                                    ? "${salesManagerPro.excessFromDate} - ${salesManagerPro.excessToDate}"
-                                    : "Select Date Range",
-                                fontSize: font13),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            const Icon(
-                              Icons.calendar_month_outlined,
-                              color: violet3F9D,
-                            )
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ],
-            ),
-          ),
-          sizedBoxHT5,
+          const SizedBox(height: 10),
           Expanded(
             child: salesManagerPro.excessProductsList.isNotEmpty
                 ? ListView.separated(
@@ -1707,63 +1583,7 @@ Widget excessViewScreenGM(
         builder: (context88, salesManagerPro, child) {
       return Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: 9,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Consumer<BranchManagerProvider>(
-                      builder: (context44, salesManagerPro, child) {
-                    return InkWell(
-                      onTap: () {
-                        _showDateRangePickerDialog(
-                          context,
-                          salesManagerPro,
-                          "Excess",
-                          (DateTime start, DateTime end) {
-                            salesManagerPro.fetchExcessProductsGmHome(
-                              start,
-                              end,
-                              salesManagerPro.selectedRouteForMiss,
-                            );
-                          },
-                        );
-                      },
-                      child: Container(
-                        height: height / 17.5,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text_Widget(
-                                text: salesManagerPro.excessFromDate.isNotEmpty &&
-                                        salesManagerPro.excessToDate.isNotEmpty
-                                    ? "${salesManagerPro.excessFromDate} - ${salesManagerPro.excessToDate}"
-                                    : "Select Date Range",
-                                fontSize: font13),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            const Icon(
-                              Icons.calendar_month_outlined,
-                              color: violet3F9D,
-                            )
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ],
-            ),
-          ),
-          sizedBoxHT5,
+          const SizedBox(height: 10),
           Expanded(
             child: salesManagerPro.excessProductsList.isNotEmpty
                 ? ListView.separated(

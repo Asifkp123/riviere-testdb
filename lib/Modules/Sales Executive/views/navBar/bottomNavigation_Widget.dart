@@ -13,7 +13,6 @@ import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/report
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransfer_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Driver/Provider/Driver_provider.dart';
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../Salesman/controllers/salesManProvider.dart';
@@ -23,13 +22,12 @@ import '../../../Salesman/views/serviceRequestScreen/serviceRequestListScreen.da
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../customers_Screen.dart';
 import '../homeScreen/home_Screen.dart';
-import '../homeScreen/view/TaskScreenForSe/taskScreenForSe.dart';
 import '../notifications/notification_main_screen.dart';
 import '../vehicleStatusScreen/vehicleStatus_Screen.dart';
 
-class BottomNavigation extends StatelessWidget {
-  String userId, userName, userPhone, region, regionId;
-  BottomNavigation({
+class BottomNavigation extends StatefulWidget {
+  final String userId, userName, userPhone, region, regionId;
+  const BottomNavigation({
     super.key,
     required this.userId,
     required this.userName,
@@ -37,8 +35,40 @@ class BottomNavigation extends StatelessWidget {
     required this.region,
     required this.regionId,
   });
+
+  @override
+  State<BottomNavigation> createState() => _BottomNavigationState();
+}
+
+class _BottomNavigationState extends State<BottomNavigation> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
+      final serviceReqPro =
+          Provider.of<Servicerequestcontrollers>(context, listen: false);
+      salesManPro.fetchAssignedPendingTasks(
+        widget.regionId,
+        '',
+        'SE',
+        widget.userId,
+        status: "Pending",
+      );
+      serviceReqPro.fetchPendingServiceRequests(
+        '',
+        widget.regionId,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    String userId = widget.userId;
+    String userName = widget.userName;
+    String userPhone = widget.userPhone;
+    String region = widget.region;
+    String regionId = widget.regionId;
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
     final isWeb = width > 600;
@@ -80,15 +110,14 @@ class BottomNavigation extends StatelessWidget {
       VehicleStatusScreen(userId: userId, region: region, regionId: regionId),
     ];
 
-    return Consumer<SalesExecutiveProvider>(
-        builder: (context23, provider, child) {
-      return WillPopScope(
-        onWillPop: () async {
-          final now = DateTime.now();
-          if (provider.lastPressed == null ||
-              now.difference(provider.lastPressed!) >
-                  const Duration(seconds: 3)) {
-            provider.lastPressed = now;
+    return WillPopScope(
+      onWillPop: () async {
+        final provider = context.read<SalesExecutiveProvider>();
+        final now = DateTime.now();
+        if (provider.lastPressed == null ||
+            now.difference(provider.lastPressed!) >
+                const Duration(seconds: 3)) {
+          provider.lastPressed = now;
 
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -179,131 +208,148 @@ class BottomNavigation extends StatelessWidget {
                     ],
                   ),
                   actions: [
-                    Consumer<Servicerequestcontrollers>(
-                      builder: (context78, provider, child) {
-                        return IconButton(
-                          onPressed: () async {
-                            /// old
-                            // SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
-                            // salesmanPro.fetchAssignedPendingTickets(widget.regionId,widget.route);
-                            // provider.fetchPendingServiceRequests(widget.route);
-                            // provider.fetchReturnProductTask(widget.regionId,widget.route);
-                            // callNext(Servicerequestlistscreen(
-                            //   addedById: widget.userId,
-                            //   addedbyName: widget.userName,
-                            //   addedbyPhone: widget.userPhone,
-                            //   addedRoute: widget.route,
-                            // ), context);
-                            /// yasar commented
-                            // sePro.fetchAssignedPendingTicketsForSe(regionId,userId);
-                            // callNext(TaskScreenForSe(), context);
-
-                            SalesExecutiveProvider saleExPro =
-                                Provider.of<SalesExecutiveProvider>(context,
-                                    listen: false);
-                            DriverProvider driver = Provider.of<DriverProvider>(
-                                context,
+                    IconButton(
+                      onPressed: () async {
+                        SalesExecutiveProvider saleExPro =
+                            Provider.of<SalesExecutiveProvider>(context,
                                 listen: false);
-                            await saleExPro.fetchDeliveriesCount(
-                                regionId, 'PENDING');
-                            SalesManProvider salesmanPro =
-                                Provider.of<SalesManProvider>(context,
-                                    listen: false);
-                            salesmanPro.fetchAssignedPendingTasks(
-                                regionId, '', 'SALES_EXECUTIVE', userId);
-                            salesmanPro
-                                .fetchAssignedShiftedLocationTasks(userId);
-                            driver.fetchBottleProductIds();
-                            provider.setCategory('Pending');
+                        SalesManProvider salesmanPro =
+                            Provider.of<SalesManProvider>(context,
+                                listen: false);
+                        Servicerequestcontrollers serviceReqPro =
+                            Provider.of<Servicerequestcontrollers>(context,
+                                listen: false);
+                        DriverProvider driver = Provider.of<DriverProvider>(
+                            context,
+                            listen: false);
+                        await saleExPro.fetchDeliveriesCount(
+                            regionId, 'PENDING');
+                        salesmanPro.fetchAssignedPendingTasks(
+                            regionId, '', 'SE', userId);
+                        salesmanPro
+                            .fetchAssignedShiftedLocationTasks(userId);
+                        driver.fetchBottleProductIds();
+                        serviceReqPro.setCategory('Pending');
+                        serviceReqPro.fetchPendingServiceRequests(
+                          '',
+                          regionId,
+                        );
 
-                            // provider.fetchPendingServiceRequests(route);
-                            // provider.fetchReturnProductTask(regionId,route);
-                            callNext(
-                                PendingTaskScreenForSalesMan(
-                                  addedById: userId,
-                                  addedbyName: userName,
-                                  addedbyPhone: userPhone,
-                                  addedRoute: '',
-                                  region: region,
-                                  regionId: regionId,
-                                  taskId: '',
-                                  fromWhere: 'SE',
-                                  routeId: '',
-                                ),
-                                context);
-                          },
-                          icon: Badge.count(
-                            backgroundColor: Colors.red,
-                            padding: const EdgeInsets.all(1),
-                            isLabelVisible: false,
-                            count: 0,
-                            child: const Icon(
-                              Icons.task_outlined,
-                              color:
-                                  blue3F9D, // Ensure blue3F9D is defined in your project
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => PendingTaskScreenForSalesMan(
+                              addedById: userId,
+                              addedbyName: userName,
+                              addedbyPhone: userPhone,
+                              addedRoute: '',
+                              region: region,
+                              regionId: regionId,
+                              taskId: '',
+                              fromWhere: 'SE',
+                              routeId: '',
                             ),
                           ),
                         );
+                        if (mounted) {
+                          salesmanPro.fetchAssignedPendingTasks(
+                              regionId, '', 'SE', userId);
+                          serviceReqPro.fetchPendingServiceRequests(
+                            '',
+                            regionId,
+                          );
+                        }
                       },
-                    ),
-                    StreamBuilder<int>(
-                        stream: provider
-                            .getUnreadNotificationsCountForSalesExecutive(
-                                regionId, provider.homeSelectedRoute, userId),
+                      icon: StreamBuilder<int>(
+                        stream: context
+                            .read<SalesManProvider>()
+                            .getAssignedPendingTasksCountStream(
+                              regionId,
+                              '',
+                              userId: userId,
+                              fromWhere: 'SE',
+                            ),
                         initialData: 0,
-                        builder: (context47, snapshot) {
-                          int notViewedCount = snapshot.data ?? 0;
-                          return IconButton(
-                            onPressed: () {
-                              callNext(
-                                  NotificationforSalesExecutive(
-                                    regionId: regionId,
-                                    route: provider.homeSelectedRoute,
-                                    userId: userId,
-                                    forSalesman: false,
+                        builder: (context, snapshot) {
+                          int totalPendingCount = snapshot.data ?? 0;
+                          return Badge.count(
+                            backgroundColor: Colors.red,
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            isLabelVisible: totalPendingCount > 0,
+                            count: totalPendingCount,
+                            child: const Icon(
+                              Icons.task_outlined,
+                              color: blue3F9D,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    Consumer<SalesExecutiveProvider>(
+                      builder: (context, saleExProvider, child) {
+                        return StreamBuilder<int>(
+                          stream: saleExProvider
+                              .getUnreadNotificationsCountForSalesExecutive(
+                                  regionId,
+                                  saleExProvider.homeSelectedRoute,
+                                  userId),
+                          initialData: 0,
+                          builder: (context47, snapshot) {
+                            int notViewedCount = snapshot.data ?? 0;
+                            return IconButton(
+                              onPressed: () {
+                                callNext(
+                                    NotificationforSalesExecutive(
+                                      regionId: regionId,
+                                      route: saleExProvider.homeSelectedRoute,
+                                      userId: userId,
+                                      forSalesman: false,
+                                    ),
+                                    context);
+                              },
+                              icon: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  const Icon(
+                                    Icons.notifications_outlined,
+                                    color:
+                                        blue3F9D, // Replace with your blue color
+                                    size: 24,
                                   ),
-                                  context);
-                            },
-                            icon: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                const Icon(
-                                  Icons.notifications_outlined,
-                                  color:
-                                      blue3F9D, // Replace with your blue color
-                                  size: 24,
-                                ),
-                                if (notViewedCount > 0)
-                                  Positioned(
-                                    right: -2,
-                                    top: -4,
-                                    child: Container(
-                                      padding: const EdgeInsets.all(2),
-                                      decoration: const BoxDecoration(
-                                        color: Colors.red,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      constraints: const BoxConstraints(
-                                        minWidth: 17,
-                                        minHeight: 17,
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          notViewedCount.toString(),
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.bold,
+                                  if (notViewedCount > 0)
+                                    Positioned(
+                                      right: -2,
+                                      top: -4,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(2),
+                                        decoration: const BoxDecoration(
+                                          color: Colors.red,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        constraints: const BoxConstraints(
+                                          minWidth: 17,
+                                          minHeight: 17,
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            notViewedCount.toString(),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 9,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                            textAlign: TextAlign.center,
                                           ),
-                                          textAlign: TextAlign.center,
                                         ),
                                       ),
                                     ),
-                                  ),
-                              ],
-                            ),
-                          );
-                        }),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
                     IconButton(
                       onPressed: () {
                         callNext(Information_Screen(), context);
@@ -341,7 +387,7 @@ class BottomNavigation extends StatelessWidget {
                                         onTap: () {
                                           value.selectRouteHome(index);
                                           if (mainProvider.selectedIndex == 0) {
-                                            provider.datePickerController.text =
+                                            value.datePickerController.text =
                                                 DateFormat('dd-MM-yyyy')
                                                     .format(DateTime.now());
                                             mainPro.updateTabHome('Enquiries');
@@ -474,7 +520,7 @@ class BottomNavigation extends StatelessWidget {
                               saleExPro.clearCalenderController();
                               // saleExPro.fetchNotificationForSalesExecutive(
                               //     regionId, saleExPro.homeSelectedRoute);
-                              provider.datePickerController.text =
+                              saleExPro.datePickerController.text =
                                   DateFormat('dd-MM-yyyy')
                                       .format(DateTime.now());
                               DateTime day = DateTime.now();
@@ -652,7 +698,7 @@ class BottomNavigation extends StatelessWidget {
                                     scale: 2.5,
                                   ),
                                 ),
-                                if (provider.stockTransferList.length > 0)
+                                if (saleExPro.stockTransferList.length > 0)
                                   Positioned(
                                     right: -2,
                                     top: -4,
@@ -668,7 +714,7 @@ class BottomNavigation extends StatelessWidget {
                                       ),
                                       child: Center(
                                         child: Text(
-                                          provider.stockTransferList.length
+                                          saleExPro.stockTransferList.length
                                               .toString(),
                                           style: const TextStyle(
                                             color: Colors.white,
@@ -707,6 +753,5 @@ class BottomNavigation extends StatelessWidget {
           ),
         ),
       );
-    });
   }
 }

@@ -72,7 +72,154 @@ class wareHouseTransferScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteFFFF,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Consumer<StoreManagerWebProvider>(
+        builder: (context1, value1, child) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 48,
+                    child: FloatingActionButton.extended(
+                      heroTag: 'warehouseClearFab',
+                      onPressed: () {
+                        providerDash.backToPreviousScreen();
+                      },
+                      backgroundColor: whiteFFFF,
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                        side: const BorderSide(color: blue3F9D),
+                      ),
+                      label: Text(
+                        'Clear',
+                        style: GoogleFonts.poppins(
+                          color: blue3F9D,
+                          fontWeight: wt600,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                sizedBoxWT20,
+                Expanded(
+                  child: SizedBox(
+                    height: 48,
+                    child: FloatingActionButton.extended(
+                      heroTag: 'warehouseContinueFab',
+                      onPressed: value1.isValidating
+                          ? null
+                          : () async {
+                              final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                              final dashPro = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
+                              bool isStockValid = await provider.validateAllStocksBeforeContinueWareHouse(context);
+
+                              if (!isStockValid) {
+                                return;
+                              }
+                              String? errorMessage;
+
+                              // Check if selectedRegion is empty
+                              if (provider.selectedRegion.isEmpty) {
+                                errorMessage = 'Please select a Warehouse';
+                              } else {
+                                // Check if at least one controller has a value
+                                bool hasAtLeastOneValue = false;
+
+                                // Check loading controllers
+                                if (provider.loadedFiveGallonBottleWareHouseController.text.isNotEmpty ||
+                                    provider.loadedEmptyFiveGallonBottleWareHouseController.text.isNotEmpty) {
+                                  hasAtLeastOneValue = true;
+                                }
+
+                                // Check unloading controllers
+                                if (provider.unloadedFiveGallonBottleWareHouseController.text.isNotEmpty ||
+                                    provider.unloadedEmptyFiveGallonBottleWareHouseController.text.isNotEmpty) {
+                                  hasAtLeastOneValue = true;
+                                }
+
+                                // Check warehouseLoadedList controllers
+                                for (var item in provider.warehouseLoadedList) {
+                                  if (item.controller.text.isNotEmpty) {
+                                    hasAtLeastOneValue = true;
+                                    break;
+                                  }
+                                }
+                                for (var item in provider.warehouseUnloadedList) {
+                                  if (item.controller.text.isNotEmpty) {
+                                    hasAtLeastOneValue = true;
+                                    break;
+                                  }
+                                }
+
+                                // Check warehouseUnloadedList controllers
+                                for (var item in provider.warehouseUnloadedList) {
+                                  if (item.controller.text.isNotEmpty) {
+                                    hasAtLeastOneValue = true;
+                                    break;
+                                  }
+                                }
+                                // Check coupon controllers
+                                if (!hasAtLeastOneValue) {
+                                  for (var controller in provider.couponQuantityControllers.values) {
+                                    if (controller.text.isNotEmpty) {
+                                      hasAtLeastOneValue = true;
+                                      break;
+                                    }
+                                  }
+                                }
+                                if (!hasAtLeastOneValue) {
+                                  errorMessage = 'Please enter at least one quantity';
+                                }
+                              }
+
+                              // If there's an error, show a SnackBar and prevent submission
+                              if (errorMessage != null) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(errorMessage),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                return;
+                              }
+                              dashPro.showTransferPreviewWareHouseScreen();
+                            },
+                      backgroundColor: blue3F9D,
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      label: value1.isValidating
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : Text(
+                              'Continue',
+                              style: GoogleFonts.poppins(
+                                color: whiteFFFF,
+                                fontWeight: wt600,
+                                fontSize: 14,
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 80),
         child: Consumer<StoreManagerWebProvider>(
             builder: (context1,value1,child) {
               List<LoadedClassStoreManager> petBottlesLoadingList = value1.warehouseLoadedList
@@ -578,131 +725,7 @@ class wareHouseTransferScreen extends StatelessWidget {
                         ),
 
 
-                        // Continue Button
 
-                        sizedBoxHT20,
-                        // Continue Button
-                        Row(
-                          children: [
-                            Expanded(
-                                child: SecondaryButton_Widget(
-                                  text: 'Clear',
-                                  onPressed: () {
-                                    providerDash.backToPreviousScreen();
-                                  },
-                                )),
-                            sizedBoxWT20,
-                            Expanded(
-                              child: PrimaryButton_Widget(
-                                text: 'Continue',
-                                onPressed: () async{
-                                  final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-                                  final dashPro = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
-                                  bool isStockValid = await provider.validateAllStocksBeforeContinueWareHouse(context);
-
-                                  if (!isStockValid) {
-                                    return;
-                                  }
-                                  String? errorMessage;
-
-                                  // Check if selectedRegion is empty
-                                  if (provider.selectedRegion.isEmpty) {
-                                    errorMessage = 'Please select a Warehouse';
-                                  } else {
-                                    // Check if at least one controller has a value
-                                    bool hasAtLeastOneValue = false;
-
-                                    // Check loading controllers
-                                    if (provider.loadedFiveGallonBottleWareHouseController.text.isNotEmpty ||
-                                        provider.loadedEmptyFiveGallonBottleWareHouseController.text.isNotEmpty) {
-                                      hasAtLeastOneValue = true;
-                                    }
-
-                                    // Check unloading controllers
-                                    if (provider.unloadedFiveGallonBottleWareHouseController.text.isNotEmpty ||
-                                        provider.unloadedEmptyFiveGallonBottleWareHouseController.text.isNotEmpty) {
-                                      hasAtLeastOneValue = true;
-                                    }
-
-                                    // Check warehouseLoadedList controllers
-                                    for (var item in provider.warehouseLoadedList) {
-                                      if (item.controller.text.isNotEmpty) {
-                                        hasAtLeastOneValue = true;
-                                        break;
-                                      }
-                                    }
-                                    for (var item in provider.warehouseUnloadedList) {
-                                      if (item.controller.text.isNotEmpty) {
-                                        hasAtLeastOneValue = true;
-                                        break;
-                                      }
-                                    }
-
-                                    // Check warehouseUnloadedList controllers
-                                    for (var item in provider.warehouseUnloadedList) {
-                                      if (item.controller.text.isNotEmpty) {
-                                        hasAtLeastOneValue = true;
-                                        break;
-                                      }
-                                    }
-// Check coupon controllers
-                                    if (!hasAtLeastOneValue) {
-                                      for (var controller in provider.couponQuantityControllers.values) {
-                                        if (controller.text.isNotEmpty) {
-                                          hasAtLeastOneValue = true;
-                                          break;
-                                        }
-                                      }
-                                    }
-                                    if (!hasAtLeastOneValue) {
-                                      errorMessage = 'Please enter at least one quantity';
-                                    }
-                                  }
-
-                                  // If there's an error, show a SnackBar and prevent submission
-                                  if (errorMessage != null) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(errorMessage),
-                                        backgroundColor: Colors.red,
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  dashPro.showTransferPreviewWareHouseScreen();
-                                  // showDialog(
-                                  //   context: context,
-                                  //   builder: (BuildContext context) {
-                                  //     return AlertBox_ProcessCompletedStoreMnager(
-                                  //       fromStoreManagerInventory: false,
-                                  //       fromStoreManagerStockTransfer: false,
-                                  //       stockTransferScreenForDriver: false,
-                                  //       stockTransfer3ForStoreOperator: false,
-                                  //       stockTransferScreenForSalesExecutive: false,
-                                  //       stockTransferScreenForStoreManagerWeb: false,
-                                  //       stockInventoryTransferScreenForStoreManagerWeb: true,
-                                  //       onConfirm: () {
-                                  //         provider.addStockTranferStoreManagerWareHouse();
-                                  //         Navigator.pop(context);
-                                  //         // callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
-                                  //       },
-                                  //       onCancel: () {
-                                  //         Navigator.pop(context);
-                                  //       },
-                                  //     );
-                                  //   },
-                                  // );
-                                  // callNext(WareHouseTransferPreviewStoreManager(), context);
-                                },
-
-                                width: width,
-
-                              ),
-                            ),
-
-
-                          ],
-                        ),
                       ],
                     ],
                   ),

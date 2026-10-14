@@ -476,6 +476,7 @@ class PhoneOrderScreen extends StatelessWidget {
           addedByPhone: addedByPhone,
           addedById: addedById,
           addedByName: addedByName,
+          userDesignation: userDesignation,
           fromWhere: fromWhere,
         );
       case "Completed":
@@ -483,6 +484,7 @@ class PhoneOrderScreen extends StatelessWidget {
           addedByPhone: addedByPhone,
           addedById: addedById,
           addedByName: addedByName,
+          userDesignation: userDesignation,
           fromWhere: fromWhere,
         );
       default:
@@ -892,6 +894,7 @@ class PhoneOrderScreenGM extends StatelessWidget {
           addedByPhone: addedByPhone,
           addedById: addedById,
           addedByName: addedByName,
+          userDesignation: userDesignation,
           fromWhere: fromWhere,
         );
       case "Completed":
@@ -899,6 +902,7 @@ class PhoneOrderScreenGM extends StatelessWidget {
           addedByPhone: addedByPhone,
           addedById: addedById,
           addedByName: addedByName,
+          userDesignation: userDesignation,
           fromWhere: fromWhere,
         );
       default:

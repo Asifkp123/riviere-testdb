@@ -3721,7 +3721,8 @@ class CombinedPdfExport {
     required String agreementType,
     required bool showInvoice,
     bool showDeliveryNote = false,
-  }) async {
+  })
+  async {
     final mergedPdf = pw.Document();
     final logoImage = await InvoicePdfExport._loadLogoImage();
     final backImageBytes = await rootBundle.load('assets/invoice_backside.png');
@@ -13296,7 +13297,7 @@ class _PdfItem {
   final int quantity;
   final double amount;
   final String uom;
-
+  final String taxType;
   _PdfItem({
     required this.itemName,
     required this.saleType,
@@ -13304,6 +13305,7 @@ class _PdfItem {
     required this.quantity,
     required this.amount,
     required this.uom,
+    this.taxType = '',
   });
 }
 
@@ -13373,6 +13375,7 @@ List<_PdfItem> _getPdfTableItems(
         uom: (item.piecesCount != null && item.piecesCount! > 0)
             ? "${item.piecesCount} PCS"
             : "1 PCS",
+        taxType: item.taxType,
       ),
     );
   }
@@ -13468,6 +13471,7 @@ List<_PdfItem> _getPdfTableItems(
           uom: (item.piecesCount != null && item.piecesCount! > 0)
               ? "${item.piecesCount} PCS"
               : "1 PCS",
+          taxType: item.taxType,
         ),
       );
     }
@@ -13490,8 +13494,13 @@ pw.Widget _buildInvoicePdfPage({
   for (var item in tableItems) {
     double quantity = item.quantity.toDouble();
     double rate = item.price;
+    // double unitPrice =
+    //     customerData.customerTaxCategory == "INCLUDING" ? rate / 1.05 : rate;
     double unitPrice =
-        customerData.customerTaxCategory == "INCLUDING" ? rate / 1.05 : rate;
+    (customerData.customerTaxCategory == "INCLUDING" &&
+        item.taxType != "EXCLUDING")
+        ? rate / 1.05
+        : rate;
     double grossAmount = quantity * unitPrice;
     double vatAmount = grossAmount * 0.05;
     subtotal += grossAmount;
@@ -13929,10 +13938,15 @@ pw.Widget _buildInvoicePdfPage({
                 var item = entry.value;
                 double quantity = item.quantity.toDouble();
                 double rate = item.price;
+                // double unitPrice =
+                //     customerData.customerTaxCategory == "INCLUDING"
+                //         ? rate / 1.05
+                //         : rate;
                 double unitPrice =
-                    customerData.customerTaxCategory == "INCLUDING"
-                        ? rate / 1.05
-                        : rate;
+                (customerData.customerTaxCategory == "INCLUDING" &&
+                    item.taxType != "EXCLUDING")
+                    ? rate / 1.05
+                    : rate;
                 double grossAmount = quantity * unitPrice;
                 double vatPercentage = 5.0;
                 double vatAmount = grossAmount * 0.05;

@@ -29,6 +29,8 @@ class SubscribedCustomerModel {
   final bool isSameAsMobile;
   final String newRegistered;
   final String customerCode;
+  final double latitude;
+  final double longitude;
 
   const SubscribedCustomerModel({
     this.name = '_',
@@ -59,6 +61,8 @@ class SubscribedCustomerModel {
     this.isSameAsMobile = false,
     this.newRegistered = 'FALSE',
     this.customerCode = '',
+    this.latitude = 0.0,
+    this.longitude = 0.0,
   });
 
   factory SubscribedCustomerModel.fromMap(Map<String, dynamic> map) {
@@ -112,6 +116,12 @@ class SubscribedCustomerModel {
       isSameAsMobile:  isSameAsMobile,
       newRegistered: map['NEW_REGISTERED']?.toString() ?? 'FALSE',
       customerCode: map['CUSTOMER_CODE']?.toString() ?? '_',
+      latitude: (map['LATITUDE'] is num)
+          ? (map['LATITUDE'] as num).toDouble()
+          : (double.tryParse(map['LATITUDE']?.toString() ?? '0.0') ?? 0.0),
+      longitude: (map['LONGITUDE'] is num)
+          ? (map['LONGITUDE'] as num).toDouble()
+          : (double.tryParse(map['LONGITUDE']?.toString() ?? '0.0') ?? 0.0),
     );
   }
 

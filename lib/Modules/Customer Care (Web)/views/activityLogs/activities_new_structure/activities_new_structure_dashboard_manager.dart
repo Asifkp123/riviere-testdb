@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -2466,6 +2469,19 @@ class TaskListItemManager extends StatelessWidget {
                         : task.agentName,
                     iconColor: Colors.red,
                   ),
+                  if ((task.callType.toLowerCase() == 'phone orders' ||
+                          task.callType.toUpperCase() == 'PHONE ORDER' ||
+                          task.callType.toUpperCase() == 'PHONEORDER' ||
+                          task.callType.toUpperCase() == 'PHONE_ORDER' ||
+                          task.callType.toUpperCase() == 'PHONE_ORDERS' ||
+                          task.callType.toUpperCase() == 'PHONEORDERS') &&
+                      (task.paymentType.trim().toUpperCase() == 'BANK TRANSFER' ||
+                          task.paymentType.trim().toUpperCase() == 'BANKTRANSFER' ||
+                          task.paymentType.trim().toUpperCase() == 'PAYMENT LINK' ||
+                          task.paymentType.trim().toUpperCase() == 'PAYMENTLINK') &&
+                      task.referenceCode.isNotEmpty)
+                    _buildInfoField(
+                        Icons.pin_outlined, "Ref Code", task.referenceCode),
                 ],
               ),
             ],
@@ -2597,46 +2613,90 @@ class TaskListItemManager extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            if (task.acknowledgedAt != '-' && task.acknowledgedAt.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.check_circle_outline,
-                        size: 13, color: Colors.green[600]),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Accepted Date: ${task.acknowledgedAt}',
-                      style: GoogleFonts.poppins(
-                        color: Colors.green[700],
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+            if (task.acknowledgedAt != '-' && task.acknowledgedAt.isNotEmpty) ...[
+              if (task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.cancel_outlined,
+                          size: 13, color: Colors.red[600]),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Rejected Date: ${task.acknowledgedAt}',
+                        style: GoogleFonts.poppins(
+                          color: Colors.red[700],
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            if (task.acknowledgedBy != '-' && task.acknowledgedBy.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.person_outline,
-                        size: 13, color: Colors.blue[600]),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Accepted Staff: ${task.acknowledgedBy}',
-                      style: GoogleFonts.poppins(
-                        color: Colors.blue[700],
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+                    ],
+                  ),
+                )
+              else if (task.acknowledgmentStatus.trim().toUpperCase() == 'ACCEPTED')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.check_circle_outline,
+                          size: 13, color: Colors.green[600]),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Accepted Date: ${task.acknowledgedAt}',
+                        style: GoogleFonts.poppins(
+                          color: Colors.green[700],
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+            ],
+            if (task.acknowledgedBy != '-' && task.acknowledgedBy.isNotEmpty) ...[
+              if (task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.person_off_outlined,
+                          size: 13, color: Colors.red[600]),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Rejected Staff: ${task.acknowledgedBy}',
+                        style: GoogleFonts.poppins(
+                          color: Colors.red[700],
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else if (task.acknowledgmentStatus.trim().toUpperCase() == 'ACCEPTED')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.person_outline,
+                          size: 13, color: Colors.blue[600]),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Accepted Staff: ${task.acknowledgedBy}',
+                        style: GoogleFonts.poppins(
+                          color: Colors.blue[700],
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -2839,6 +2899,18 @@ Widget _buildStatusDisplay(ActivityModel task) {
       status = task.customerStatus;
   }
 
+  if (task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'REASSIGN' ||
+      task.otherCallStatus.trim().toUpperCase() == 'REASSIGN' ||
+      task.customerStatus.trim().toUpperCase() == 'REASSIGN' ||
+      task.calledStatus.trim().toUpperCase() == 'REASSIGN' ||
+      task.correspondedStatus.trim().toUpperCase() == 'REASSIGN') {
+    status = 'REASSIGN';
+  }
+
+  if (status.trim().toUpperCase() == 'REASSIGNED') {
+    status = 'ASSIGNED';
+  }
+
   switch (status.trim().toUpperCase()) {
     case 'PENDING':
       backgroundColor = const Color(0xFFFFCC80);
@@ -2848,6 +2920,12 @@ Widget _buildStatusDisplay(ActivityModel task) {
         height: 15,
         width: 15,
       );
+      break;
+
+    case 'REASSIGN':
+      backgroundColor = const Color(0xFFE65100);
+      textColor = Colors.white;
+      icon = Icons.replay;
       break;
 
     case 'ATTENDING':
@@ -3193,53 +3271,103 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                             ),
                             const SizedBox(height: 10),
                             if (task.acknowledgedAt != '-' &&
-                                task.acknowledgedAt.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.check_circle_outline,
-                                        size: 13, color: Colors.green[600]),
-                                    const SizedBox(width: 4),
-                                    Flexible(
-                                      child: Text(
-                                        'Accepted Date & Time: ${task.acknowledgedAt}',
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.green[700],
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w500,
+                                task.acknowledgedAt.isNotEmpty) ...[
+                              if (task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED')
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.cancel_outlined,
+                                          size: 13, color: Colors.red[600]),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          'Rejected Date & Time: ${task.acknowledgedAt}',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.red[700],
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
+                                )
+                              else if (task.acknowledgmentStatus.trim().toUpperCase() == 'ACCEPTED')
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.check_circle_outline,
+                                          size: 13, color: Colors.green[600]),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          'Accepted Date & Time: ${task.acknowledgedAt}',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.green[700],
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
+                            ],
                             if (task.acknowledgedBy != '-' &&
-                                task.acknowledgedBy.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.person_outline,
-                                        size: 13, color: Colors.blue[600]),
-                                    const SizedBox(width: 4),
-                                    Flexible(
-                                      child: Text(
-                                        'Accepted Staff: ${task.acknowledgedBy}',
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.blue[700],
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w500,
+                                task.acknowledgedBy.isNotEmpty) ...[
+                              if (task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED')
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.person_off_outlined,
+                                          size: 13, color: Colors.red[600]),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          'Rejected Staff: ${task.acknowledgedBy}',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.red[700],
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
+                                )
+                              else if (task.acknowledgmentStatus.trim().toUpperCase() == 'ACCEPTED')
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.person_outline,
+                                          size: 13, color: Colors.blue[600]),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          'Accepted Staff: ${task.acknowledgedBy}',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.blue[700],
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
+                            ],
                             _buildStatusDisplay(task),
                           ],
                         ),
@@ -3614,7 +3742,6 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
   Widget _buildCallTypeDetailsCard(
       ActivityModel activity, BuildContext context) {
     String callType = getActivityType(activity.callType);
-
     // Return different detail cards based on call type
     switch (callType) {
       case 'Phone Orders':
@@ -3864,6 +3991,12 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
             Expanded(
                 child:
                     _buildDetailItem('Rescheduled Date', task.rescheduledDate)),
+            Expanded(
+                child:
+                    _buildDetailItem('Rescheduled reason', _getSafeString(task.rescheduledReason))),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         )
       ],
@@ -4011,10 +4144,15 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                     Consumer<CustomerCareWebMainProvider>(
                       builder: (context, carePro, _) {
                         WidgetsBinding.instance.addPostFrameCallback((_) {
+                          final targetPhoneOrderId =
+                              activity.phoneOrderId.isNotEmpty &&
+                                      activity.phoneOrderId != '-'
+                                  ? activity.phoneOrderId
+                                  : activity.id;
                           if (carePro.lastFetchedBillPhoneOrderId !=
-                                  activity.id &&
+                                  targetPhoneOrderId &&
                               !carePro.isBillsLoading) {
-                            carePro.fetchBillsByPhoneOrderId(activity.id);
+                            carePro.fetchBillsByPhoneOrderId(targetPhoneOrderId);
                           }
                         });
 
@@ -4136,7 +4274,7 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                                     activity.phoneOrderDeliveryDate)),
                             const SizedBox(height: 16),
                             _buildDetailItem(
-                                'Delivery Time', activity.deliveryTime),
+                                'Delivery Time', _getPhoneOrderDeliveryTime(activity)),
                             const SizedBox(height: 16),
                             _buildDetailItem('Urgent Order',
                                 activity.urgentOrder ? 'Yes' : 'No'),
@@ -4170,6 +4308,152 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                             const SizedBox(height: 16),
                             _buildDetailItem(
                                 'Payment Type', activity.paymentType),
+                            if ((activity.paymentType.trim().toUpperCase() == 'BANK TRANSFER' ||
+                                     activity.paymentType.trim().toUpperCase() == 'PAYMENT LINK' ||
+                                    activity.paymentType.trim().toUpperCase() == 'BANKTRANSFER') &&
+                                activity.referenceCode.isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              _buildDetailItem(
+                                  'Reference Code', activity.referenceCode),
+                            ],
+                            const SizedBox(height: 16),
+                            InkWell(
+                              onTap: () async {
+                                final cachedImg =
+                                    activity.photo ?? activity.transactionImage;
+                                if (cachedImg != null && cachedImg.isNotEmpty) {
+                                  _showImageViewer(context, cachedImg, activity.id);
+                                  return;
+                                }
+
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (context) => const Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                );
+                                try {
+                                  DocumentSnapshot<Map<String, dynamic>>? doc;
+                                  String targetId = activity.id.trim();
+                                  if (targetId != "-" && targetId.isNotEmpty) {
+                                    final docRef = await FirebaseFirestore.instance
+                                        .collection('PHONE_ORDERS')
+                                        .doc(targetId)
+                                        .get();
+                                    if (docRef.exists) {
+                                      doc = docRef;
+                                    }
+                                  }
+
+                                  if (doc == null || !doc.exists) {
+                                    if (activity.orderNumber.isNotEmpty &&
+                                        activity.orderNumber != "-") {
+                                      final querySnap = await FirebaseFirestore.instance
+                                          .collection('PHONE_ORDERS')
+                                          .where('ORDER_NUMBER',
+                                              isEqualTo: activity.orderNumber)
+                                          .limit(1)
+                                          .get();
+                                      if (querySnap.docs.isNotEmpty) {
+                                        doc = querySnap.docs.first;
+                                      }
+                                    }
+                                  }
+
+                                  if (context.mounted) {
+                                    Navigator.pop(context);
+                                  }
+                                  if (doc != null && doc.exists && doc.data() != null) {
+                                    final data = doc.data()!;
+                                    dynamic rawImg = data['TRANSACTION_IMAGE'] ??
+                                        data['DOCUMENT_IMAGE'] ??
+                                        data['image'] ??
+                                        data['photo'];
+                                    Uint8List? fetchedBytes;
+                                    if (rawImg is Blob) {
+                                      fetchedBytes = rawImg.bytes;
+                                    } else if (rawImg is Uint8List) {
+                                      fetchedBytes = rawImg;
+                                    } else if (rawImg is List) {
+                                      fetchedBytes = Uint8List.fromList(
+                                          List<int>.from(rawImg));
+                                    } else if (rawImg is String &&
+                                        rawImg.trim().isNotEmpty) {
+                                      try {
+                                        String base64Str = rawImg.trim();
+                                        if (base64Str.contains(',')) {
+                                          base64Str = base64Str.split(',').last;
+                                        }
+                                        fetchedBytes = base64Decode(base64Str);
+                                      } catch (_) {}
+                                    }
+                                    if (fetchedBytes != null &&
+                                        fetchedBytes.isNotEmpty) {
+                                      if (fetchedBytes[0] != 0xFF &&
+                                          fetchedBytes[0] != 0x89) {
+                                        try {
+                                          String str =
+                                              utf8.decode(fetchedBytes).trim();
+                                          if (str.contains(',')) {
+                                            str = str.split(',').last;
+                                          }
+                                          fetchedBytes = base64Decode(str);
+                                        } catch (_) {}
+                                      }
+                                    }
+                                    if (fetchedBytes != null &&
+                                        context.mounted) {
+                                      activity.photo = fetchedBytes;
+                                      activity.transactionImage = fetchedBytes;
+                                      _showImageViewer(
+                                          context, fetchedBytes, activity.id);
+                                      return;
+                                    }
+                                  }
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                          content: Text('No image available')),
+                                    );
+                                  }
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    Navigator.pop(context);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                          content: Text('Error loading image: $e')),
+                                    );
+                                  }
+                                }
+                              },
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
+                                    color: Color(0xffDBF3FF)),
+                                height: 41,
+                                width: 140,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    SvgPicture.asset(
+                                      'assets/web/icons/blueImageIcon.svg',
+                                      width: 18,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      'View Image',
+                                      style: GoogleFonts.poppins(
+                                        color: const Color(0xff2C3F9D),
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                             const SizedBox(height: 16),
                             _buildAssignedToSection(activity),
                             const SizedBox(height: 16),
@@ -4474,6 +4758,49 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
     } catch (e) {
       return dateString;
     }
+  }
+
+  // Helper method to format/fallback delivery time for phone orders
+  String _getPhoneOrderDeliveryTime(ActivityModel activity) {
+    String timeToFormat = "";
+    if (activity.deliveryTime.isNotEmpty &&
+        activity.deliveryTime != "-" &&
+        activity.deliveryTime != "null" &&
+        activity.deliveryTime != "N/A") {
+      timeToFormat = activity.deliveryTime;
+    } else if (activity.phoneOrderDeliveryTime.isNotEmpty &&
+        activity.phoneOrderDeliveryTime != "-" &&
+        activity.phoneOrderDeliveryTime != "null" &&
+        activity.phoneOrderDeliveryTime != "N/A") {
+      timeToFormat = activity.phoneOrderDeliveryTime;
+    } else if (activity.time.isNotEmpty &&
+        activity.time != "-" &&
+        activity.time != "null" &&
+        activity.time != "N/A") {
+      timeToFormat = activity.time;
+    }
+
+    if (timeToFormat.isEmpty) return "-";
+
+    String trimmed = timeToFormat.trim();
+    DateTime? parsed = DateTime.tryParse(trimmed);
+    if (parsed != null) {
+      return DateFormat('hh:mm a').format(parsed);
+    }
+    try {
+      DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(trimmed);
+      return DateFormat('hh:mm a').format(parsedTime);
+    } catch (_) {}
+    try {
+      DateTime parsedSimple = DateFormat('HH:mm:ss').parse(trimmed);
+      return DateFormat('hh:mm a').format(parsedSimple);
+    } catch (_) {}
+    try {
+      DateTime parsedHourMin = DateFormat('HH:mm').parse(trimmed);
+      return DateFormat('hh:mm a').format(parsedHourMin);
+    } catch (_) {}
+
+    return trimmed;
   }
 
   Widget _buildTicketDetailsCard(ActivityModel activity, BuildContext context) {
@@ -6630,66 +6957,91 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
   // Image viewer method
   void _showImageViewer(
       BuildContext context, Uint8List imageBytes, String ticketId) {
+    Uint8List decodedBytes = imageBytes;
+    if (decodedBytes.isNotEmpty &&
+        decodedBytes[0] != 0xFF &&
+        decodedBytes[0] != 0x89) {
+      try {
+        String str = utf8.decode(decodedBytes).trim();
+        if (str.contains(',')) {
+          str = str.split(',').last;
+        }
+        decodedBytes = base64Decode(str);
+      } catch (_) {}
+    }
+
+    final double dialogWidth = MediaQuery.of(context).size.width * 0.75;
+    final double dialogHeight = MediaQuery.of(context).size.height * 0.8;
+
     showDialog(
       context: context,
       barrierDismissible: true,
       builder: (BuildContext context) {
         return Dialog(
           backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(20),
           child: Container(
+            width: dialogWidth < 500 ? 500 : dialogWidth,
+            height: dialogHeight < 500 ? 500 : dialogHeight,
             constraints: BoxConstraints(
               maxWidth: MediaQuery.of(context).size.width * 0.9,
               maxHeight: MediaQuery.of(context).size.height * 0.9,
             ),
+            decoration: BoxDecoration(
+              color: Colors.black,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.5),
+                  blurRadius: 15,
+                  spreadRadius: 3,
+                ),
+              ],
+            ),
             child: Stack(
               children: [
-                // Image container
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.3),
-                        blurRadius: 10,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                // Image container with standard scale
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Center(
                     child: InteractiveViewer(
                       panEnabled: true,
                       boundaryMargin: const EdgeInsets.all(20),
-                      minScale: 0.5,
+                      minScale: 0.8,
                       maxScale: 4.0,
-                      child: Image.memory(
-                        imageBytes,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            width: 400,
-                            height: 300,
-                            color: Colors.grey[200],
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.error_outline,
-                                  size: 64,
-                                  color: Colors.grey[400],
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'Failed to load image',
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.grey[600],
-                                    fontSize: 16,
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: double.infinity,
+                        child: Image.memory(
+                          decodedBytes,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.medium,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              width: 400,
+                              height: 300,
+                              color: Colors.grey[900],
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.error_outline,
+                                    size: 64,
+                                    color: Colors.grey[400],
                                   ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    'Failed to load image',
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.grey[300],
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -6697,12 +7049,12 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
 
                 // Close button
                 Positioned(
-                  top: 10,
-                  right: 10,
+                  top: 12,
+                  right: 12,
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.black.withOpacity(0.7),
-                      borderRadius: BorderRadius.circular(20),
+                      shape: BoxShape.circle,
                     ),
                     child: IconButton(
                       icon: const Icon(
@@ -6717,11 +7069,11 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
 
                 // Ticket ID overlay
                 Positioned(
-                  bottom: 10,
-                  left: 10,
+                  bottom: 12,
+                  left: 12,
                   child: Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: Colors.black.withOpacity(0.7),
                       borderRadius: BorderRadius.circular(16),
@@ -6730,7 +7082,7 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                       'Ticket ID: $ticketId',
                       style: GoogleFonts.poppins(
                         color: Colors.white,
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

@@ -1680,18 +1680,18 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 .isNotEmpty) {
                                                               await Future.wait(
                                                                   [
-                                                                value.fetchRoutes(
-                                                                    context,
-                                                                    firstRegion),
+                                                                // value.fetchRoutes(
+                                                                //     context,
+                                                                //     firstRegion),
                                                                 value.fetchFiveGallonBottlePrice(
                                                                     firstRegion),
-                                                                value
-                                                                    .getBuldingNameByLocationCCForNew(
-                                                                        firstRegion,
-                                                                        '',
-                                                                        '',
-                                                                        filterByRoute:
-                                                                            false),
+                                                                // value
+                                                                //     .getBuldingNameByLocationCCForNew(
+                                                                //         firstRegion,
+                                                                //         '',
+                                                                //         '',
+                                                                //         filterByRoute:
+                                                                //             false),
                                                               ]);
                                                             }
 

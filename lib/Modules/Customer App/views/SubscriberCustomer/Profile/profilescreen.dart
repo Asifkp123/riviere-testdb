@@ -1,15 +1,15 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
-import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/serviceAgreementSub.dart';
-import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/service_request_for_customer.dart';
-import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/shiftloc_customer.dart';
-import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/youAreOnVactionScreen.dart';
-import 'package:riviere/Modules/Customer%20App/widget/profile_info_card.dart';
+import '../../../Customer Controller/CustomerApp Controller.dart';
+import 'serviceAgreementSub.dart';
+import 'service_request_for_customer.dart';
+import 'shiftloc_customer.dart';
+import 'youAreOnVactionScreen.dart';
+import '../../../widget/profile_info_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -29,6 +29,7 @@ import 'cancel_delivery_customer.dart';
 import 'complaintRegistrationScreen.dart';
 import 'markVacationScreen.dart';
 import 'return_product_page.dart';
+import 'switchAccountScreen.dart';
 
 class ProfilescreenSubscriber extends StatelessWidget {
   String customerId;
@@ -177,7 +178,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     val.isExpandedsub
-                                        ? SizedBox()
+                                        ? const SizedBox()
                                         : Align(
                                             alignment: Alignment.topRight,
                                             child: Consumer2<CustomerProvider,
@@ -187,8 +188,15 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               return InkWell(
                                                 onTap: () async {
                                                   custPro.setSelectedRegion(
-                                                      custPro
-                                                          .customer.regionId);
+                                                      custPro.customer.regionId
+                                                                  .isNotEmpty &&
+                                                              custPro.customer
+                                                                      .regionId !=
+                                                                  '_'
+                                                          ? custPro.customer
+                                                              .regionId
+                                                          : custPro
+                                                              .customer.region);
                                                   logPro.fetchToEditCustomer(
                                                       custPro.customer);
                                                   callNext(
@@ -201,8 +209,8 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                 },
                                                 child: Container(
                                                   width: width / 3.0,
-                                                  padding: EdgeInsets.symmetric(
-                                                      horizontal: 15,
+                                                  padding: const EdgeInsets.symmetric(
+                                                      horizontal: 12,
                                                       vertical: 6),
                                                   decoration: BoxDecoration(
                                                       borderRadius:
@@ -211,8 +219,8 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                       border: Border.all(
                                                           color: Colors
                                                               .grey.shade300),
-                                                      color: Color(0xffF8FAFC)),
-                                                  child: Row(
+                                                      color: const Color(0xffF8FAFC)),
+                                                  child:Row(
                                                     mainAxisAlignment:
                                                         MainAxisAlignment
                                                             .center,
@@ -221,12 +229,12 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                         Icons.edit_outlined,
                                                         color:
                                                             Color(0xff334155),
-                                                        size: 17,
+                                                        size: 16,
                                                       ),
                                                       sizedBoxWT5,
                                                       const Text_Widget(
                                                         text: "Edit Profile",
-                                                        fontSize: 16,
+                                                        fontSize: 14,
                                                         fontweight:
                                                             FontWeight.w500,
                                                         color:
@@ -238,7 +246,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               );
                                             }),
                                           ),
-                                    sizedBoxHT35,
+                                    const SizedBox(height: 35),
                                     Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
@@ -251,17 +259,17 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                         ),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                          text: val.customer.phone,
+                                          text: val.customer.countryCode.isNotEmpty && val.customer.countryCode != '_' ? "${val.customer.countryCode} ${val.customer.phone}" : val.customer.phone,
                                           fontSize: 14,
                                           fontweight: FontWeight.w400,
                                           color: black1111,
                                         ),
                                         sizedBoxHT5,
                                         Container(
-                                            padding: EdgeInsets.symmetric(
+                                            padding: const EdgeInsets.symmetric(
                                                 horizontal: 20, vertical: 5),
                                             decoration: BoxDecoration(
-                                              color: Color(0xffEBF9FF),
+                                              color: const Color(0xffEBF9FF),
                                               borderRadius:
                                                   BorderRadius.circular(16),
                                               border: Border.all(
@@ -867,35 +875,41 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     ),
                                     sizedBoxHT15,
                                     ProfileCard(
-                                      title: 'Contact Information',
-                                      icon: Icons.phone_outlined,
-                                      fields: [
-                                        ProfileField(
-                                          title: 'Phone Number',
-                                          value: val.customer.phone,
-                                        ),
-                                        ProfileField(
-                                          title: 'WhatsApp Number',
-                                          value:
-                                              '${val.customer.countryCode} ${val.customer.whatsApp}',
-                                        ),
-                                        ...List.generate(
-                                          val.customer.phoneNumbers.length,
-                                          (index) => ProfileField(
-                                            title: _getNumberTitle(index),
-                                            value: val
-                                                .customer.phoneNumbers[index],
-                                          ),
-                                        ),
-                                        ProfileField(
-                                          title: 'Email',
-                                          value: val.customer.email,
-                                        ),
-                                      ],
-                                    ),
-                                    sizedBoxHT15,
-                                    ProfileCard(
-                                      title: 'Address Information',
+                                       title: 'Contact Information',
+                                       icon: Icons.phone_outlined,
+                                       fields: [
+                                         ProfileField(
+                                           title: 'Phone Number',
+                                           value: val.customer.countryCode.isNotEmpty && val.customer.countryCode != '_' ? "${val.customer.countryCode} ${val.customer.phone}" : val.customer.phone,
+                                         ),
+                                         ProfileField(
+                                           title: 'WhatsApp Number',
+                                           value:
+                                               '${val.customer.countryCode} ${val.customer.whatsApp}',
+                                         ),
+                                         ...val.customer.phoneNumbers
+                                             .map((e) => e.toString().trim())
+                                             .where((phoneVal) =>
+                                                 phoneVal.isNotEmpty &&
+                                                 phoneVal != '_')
+                                             .toList()
+                                             .asMap()
+                                             .entries
+                                             .map(
+                                               (entry) => ProfileField(
+                                                 title: _getNumberTitle(entry.key),
+                                                 value: entry.value,
+                                               ),
+                                             ),
+                                         ProfileField(
+                                           title: 'Email',
+                                           value: val.customer.email,
+                                         ),
+                                       ],
+                                     ),
+                                     sizedBoxHT15,
+                                     ProfileCard(
+                                       title: 'Address Information',
                                       icon: Icons.location_on_outlined,
                                       fields: [
                                         ProfileField(
@@ -1098,37 +1112,86 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                         ]),
                                   );
                                 })),
-                            // Positioned(
-                            //     top: 20,
-                            //     right: 0,
-                            //     child: InkWell(
-                            //       onTap: () {
-                            //         callNext(MyWallet(), context);
-                            //       },
-                            //       child: Container(
-                            //         padding: EdgeInsets.symmetric(
-                            //             horizontal: 15, vertical: 8),
-                            //         decoration: BoxDecoration(
-                            //           color: blue2C3F,
-                            //           borderRadius: BorderRadius.circular(70),
-                            //         ),
-                            //         child: Row(
-                            //           children: [
-                            //             Icon(
-                            //               Icons.account_balance_wallet,
-                            //               color: whiteFFFF,
-                            //             ),
-                            //             sizedBoxWT5,
-                            //             Text_Widget(
-                            //               text: "My Wallet",
-                            //               fontSize: 14,
-                            //               fontweight: FontWeight.w600,
-                            //               color: whiteFFFF,
-                            //             ),
-                            //           ],
-                            //         ),
-                            //       ),
-                            //     ))
+                            Positioned(
+                              top: 24,
+                              right: 0,
+                              child: Consumer<CustomerProvider>(
+                                builder: (context3, custPro, _) {
+                                  return InkWell(
+                                    onTap: () async {
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (ctx) => const Center(
+                                          child: CircularProgressIndicator(
+                                              color: blue2C3F),
+                                        ),
+                                      );
+
+                                      final accounts = await custPro
+                                          .fetchAccountsForSwitching();
+
+                                      if (context.mounted) {
+                                        Navigator.pop(context);
+                                      }
+
+                                      if (accounts.length <= 1) {
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              backgroundColor:
+                                                  Colors.orange,
+                                              content: Text(
+                                                  "No other accounts found for this mobile number."),
+                                              duration: Duration(
+                                                  milliseconds: 2500),
+                                            ),
+                                          );
+                                        }
+                                      } else {
+                                        if (context.mounted) {
+                                          callNext(
+                                            SwitchAccountScreen(
+                                              accounts: accounts,
+                                              currentCustomerId: custPro
+                                                  .customer.customerId,
+                                            ),
+                                            context,
+                                          );
+                                        }
+                                      }
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12, vertical: 7),
+                                      decoration: BoxDecoration(
+                      color: blue95D3.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: blue95D3),
+                    ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.switch_account_outlined,
+                 
+                                            size: 16,
+                                          ),
+                                          sizedBoxWT5,
+                                          const Text_Widget(
+                                            text: "Switch Account",
+                                            fontSize: 12,
+                                            fontweight: FontWeight.w500,
+                                 
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
                           ],
                         ),
 
@@ -1516,7 +1579,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               custPro
                                                   .clearShiftingControllers();
                                               callNext(
-                                                  ShiftlocCustomer(), context);
+                                                  const ShiftlocCustomer(), context);
                                             } else if (index == 2) {
                                               if (custPro
                                                       .customer.newRegistered ==

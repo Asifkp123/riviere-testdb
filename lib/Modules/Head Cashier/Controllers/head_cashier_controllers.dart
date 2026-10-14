@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:universal_html/html.dart' as html;
 import 'package:riviere/utils/api_urls.dart';
 import 'package:riviere/Modules/Head Cashier/model/BankTransferModel.dart';
+import 'package:riviere/Modules/Head Cashier/model/PaymentLinkModel.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +40,10 @@ class HeadCashierProvider with ChangeNotifier {
   String selectedSalesmanId = '';
   double selectedSalesmanCredit = 0.0;
   String _selectedTab = 'All';
+
+  // --- Region Filter State ---
+  String? selectedRegionId;
+  String? selectedRegionName;
 
   String get selectedTab => _selectedTab;
 
@@ -286,6 +291,7 @@ class HeadCashierProvider with ChangeNotifier {
     getCreditSettlementCardTotals(
       fromDate: startCreditHeadDate,
       toDate: endCreditHeadDate,
+      regionId: selectedRegionId,
     ); // Add this line after filtering
     notifyListeners();
   }
@@ -308,13 +314,15 @@ class HeadCashierProvider with ChangeNotifier {
     selectedStaffType = ValueNotifier<String?>(null);
     _hasSearched = false;
     _staffList.clear();
-    if (regionId != null && regionId.isNotEmpty) {
-      refreshSettlements(regionId);
+    final effectiveRegion = regionId ?? selectedRegionId;
+    if (effectiveRegion != null && effectiveRegion.isNotEmpty) {
+      refreshSettlements(effectiveRegion);
     } else {
       filterSettlements();
       getCreditSettlementCardTotals(
         fromDate: startCreditHeadDate,
         toDate: endCreditHeadDate,
+        regionId: selectedRegionId,
       );
     }
   }
@@ -481,6 +489,7 @@ class HeadCashierProvider with ChangeNotifier {
       getCreditSettlementCardTotals(
         fromDate: startCreditHeadDate,
         toDate: endCreditHeadDate,
+        regionId: regionId,
       );
 
       print("✅ [HC Telemetry] getCreditSettlementReport completed: ${filteredSettlements.length} records");
@@ -513,6 +522,7 @@ class HeadCashierProvider with ChangeNotifier {
   Future<void> getCreditSettlementCardTotals({
     DateTime? fromDate,
     DateTime? toDate,
+    String? regionId,
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCreditSettlementCardTotals',
@@ -520,44 +530,44 @@ class HeadCashierProvider with ChangeNotifier {
     print("🔥 [HC Telemetry] getCreditSettlementCardTotals started");
     try {
       final prefs = await SharedPreferences.getInstance();
-      final regionId = prefs.getString('staffRegionId') ?? "Unknown"; // ↑ REGION_ID
+      final effectiveRegionId = regionId ?? selectedRegionId ?? prefs.getString('staffRegionId') ?? "Unknown";
 
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
       // Card 1
       Query creditQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+          .where('REGION_ID', isEqualTo: effectiveRegionId);
 
       // Card 2
       Query settledQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId)
+          .where('REGION_ID', isEqualTo: effectiveRegionId)
           .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
       // Today Credit
       Query todayCreditQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+          .where('REGION_ID', isEqualTo: effectiveRegionId);
 
       // cashierSettlement
       Query cashierSettlementQuery = db
           .collection("CASHIER_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+          .where('REGION_ID', isEqualTo: effectiveRegionId);
 
       // Balance queries
       Query balanceCreditQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+          .where('REGION_ID', isEqualTo: effectiveRegionId);
 
       Query balanceSettledQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId)
+          .where('REGION_ID', isEqualTo: effectiveRegionId)
           .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
       Query balanceCashierQuery = db
           .collection("CASHIER_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+          .where('REGION_ID', isEqualTo: effectiveRegionId);
 
       if (fromDate != null && toDate != null) {
         DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
@@ -616,14 +626,14 @@ class HeadCashierProvider with ChangeNotifier {
         if (isToday) {
           balanceCreditQuery = db
               .collection("CREDIT_SETTLEMENT")
-              .where('REGION_ID', isEqualTo: regionId);
+              .where('REGION_ID', isEqualTo: effectiveRegionId);
           balanceSettledQuery = db
               .collection("CREDIT_SETTLEMENT")
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: effectiveRegionId)
               .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
           balanceCashierQuery = db
               .collection("CASHIER_SETTLEMENT")
-              .where('REGION_ID', isEqualTo: regionId);
+              .where('REGION_ID', isEqualTo: effectiveRegionId);
         } else {
           balanceCreditQuery = balanceCreditQuery
               .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
@@ -655,7 +665,7 @@ class HeadCashierProvider with ChangeNotifier {
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: todayEndStr);
       }
 
-      session.trackQuery('CREDIT_SETTLEMENT', 'aggregateCards, regionId: $regionId');
+      session.trackQuery('CREDIT_SETTLEMENT', 'aggregateCards, regionId: $effectiveRegionId');
       final results = await Future.wait([
         creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
         settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
@@ -801,11 +811,12 @@ class HeadCashierProvider with ChangeNotifier {
               regionId != 'All' &&
               regionId != 'Region')
           ? regionId
-          : '';
+          : (selectedRegionId ?? '');
 
       if (effectiveRegion.isEmpty) {
         final prefs = await SharedPreferences.getInstance();
-        effectiveRegion = prefs.getString('regionId') ??
+        effectiveRegion = prefs.getString('staffRegionId') ??
+            prefs.getString('regionId') ??
             prefs.getString('region') ??
             '';
       }
@@ -1291,6 +1302,7 @@ class HeadCashierProvider with ChangeNotifier {
   }
 
   Future<void> refreshSettlements(String regionId) async {
+    selectedRegionId = regionId;
     // Reset filters (default date is today)
     setDefaultTodayDateCredit();
     _selectedRouteNo = null;
@@ -1313,12 +1325,32 @@ class HeadCashierProvider with ChangeNotifier {
     await fetchRoutes(regionId, startDate: startCreditHeadDate, endDate: endCreditHeadDate);
   }
 
+  Future<void> setRegionFilter(String regionId, String regionName) async {
+    selectedRegionId = regionId;
+    selectedRegionName = regionName;
+    _selectedRouteNo = null;
+    selectedStaffId = null;
+    _selectedStaffName = null;
+    _staffList.clear();
+    _hasSearched = false;
+    selectedStaffType = ValueNotifier<String?>(null);
+    filterSelectedStaffType = null;
+    creditSearchController.clear();
+    notifyListeners();
+
+    await fetchRoutes(regionId, startDate: startCreditHeadDate, endDate: endCreditHeadDate);
+    await getCreditSettlementReport(regionId);
+  }
+
  
   List<BankTransferModel> _bankTransfers = [];
   List<BankTransferModel> get bankTransfers => _bankTransfers;
 
   bool _isLoadingBankTransfers = false;
   bool get isLoadingBankTransfers => _isLoadingBankTransfers;
+
+  bool _hasFetchedBankTransfers = false;
+  bool get hasFetchedBankTransfers => _hasFetchedBankTransfers;
 
   int _bankTransferSelectedTab = 0;
   int get bankTransferSelectedTab => _bankTransferSelectedTab;
@@ -1401,6 +1433,123 @@ class HeadCashierProvider with ChangeNotifier {
     }
   }
 
+  BankTransferModel _parseTransferDoc(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    DateTime docDate = DateTime.now();
+    if (data['ADDED_DATE'] != null) {
+      if (data['ADDED_DATE'] is Timestamp) {
+        docDate = (data['ADDED_DATE'] as Timestamp).toDate();
+      } else {
+        docDate = DateTime.tryParse(data['ADDED_DATE'].toString()) ?? DateTime.now();
+      }
+    }
+    String refCode = (data['REFERENCE_CODE'] ?? data['PAYMENT_REFERENCE'] ?? data['REFERENCE_NO'] ?? data['referenceCode'] ?? '').toString().trim();
+    if (refCode.toLowerCase() == 'unknown' || refCode.toLowerCase() == 'null') {
+      refCode = '';
+    }
+
+    return BankTransferModel(
+      doc.id,
+      data['EMAIL']?.toString() ?? '',
+      data['STAFF_ID']?.toString() ?? '',
+      data['STAFF_NAME']?.toString() ?? '',
+      data['STAFF_PHONE']?.toString() ?? data['STAFF_PHONE_NUMBER']?.toString() ?? '',
+      data['ADDED_DATE']?.toString() ?? '',
+      data['ADDED_BY_ADMIN_TYPE']?.toString() ?? '',
+      data['DESIGNATION']?.toString() ?? '',
+      data['AUTHORITY_NAME']?.toString() ?? '',
+      data['CUSTOMER_STATUS']?.toString() ?? '',
+      data['CUSTOMER_NAME']?.toString() ?? 'Unknown',
+      data['CUSTOMER_PHONE']?.toString() ?? '',
+      data['CUSTOMER_CATEGORY']?.toString() ?? '',
+      data['CUSTOMER_CODE']?.toString() ?? '',
+      data['DSR']?.toString() ?? '',
+      data['BUILDING_NAME']?.toString() ?? '',
+      data['BUILDING_NUMBER']?.toString() ?? '',
+      docDate,
+      [],
+      data['EMAIL_ID']?.toString() ?? '',
+      data['BACHELOR']?.toString() ?? '',
+      data['EXISTING_CUSTOMER']?.toString() ?? '',
+      data['WHATSAPP_NUMBER']?.toString() ?? '',
+      data['REGION']?.toString() ?? '',
+      data['REGION_ID']?.toString() ?? '',
+      data['ROUTE_NUMBER']?.toString() ?? data['ROUTE']?.toString() ?? 'Unknown',
+      data['STREET_NAME']?.toString() ?? '',
+      data['MAIN_ROAD']?.toString() ?? '',
+      data['LANDMARK']?.toString() ?? '',
+      data['FLOOR']?.toString() ?? '',
+      data['ROOM_NUMBER']?.toString() ?? '',
+      data['DND_STATUS']?.toString() ?? '',
+      data['REMARKS']?.toString() ?? '',
+      data['DELIVERY_DAY']?.toString() ?? '',
+      data['LOCATION']?.toString() ?? '',
+      double.tryParse(data['CUSTOMER_PRICE']?.toString() ?? '0') ?? 0.0,
+      double.tryParse(data['TOTAL_PRICE']?.toString() ?? '0') ?? 0.0,
+      double.tryParse(data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ?? 0.0,
+      double.tryParse(data['CURRENT_PRIZE']?.toString() ?? '0') ?? 0.0,
+      double.tryParse(data['LATITUDE']?.toString() ?? '0') ?? 0.0,
+      double.tryParse(data['LONGITUDE']?.toString() ?? '0') ?? 0.0,
+      data['BUILDING_LOCATION']?.toString() ?? '',
+      data['CURRENT_SUPPLIER']?.toString() ?? '',
+      data['FOLLOW_UP_DATE'] != null
+          ? (data['FOLLOW_UP_DATE'] is Timestamp
+          ? (data['FOLLOW_UP_DATE'] as Timestamp).toDate()
+          : DateTime.tryParse(data['FOLLOW_UP_DATE'].toString()))
+          : null,
+      double.tryParse(data['TOTAL_AMOUNT']?.toString() ?? data['AMOUNT']?.toString() ?? '0') ?? 0.0,
+      data['CUSTOMER_ID']?.toString() ?? '',
+      data['PAYMENT_STATUS']?.toString() ?? data['PAYMENT_LINK_STATUS']?.toString() ?? data['BANK_TRANSFER_STATUS']?.toString() ?? 'PENDING',
+      data['PAYMENT_UPDATED_DATE'] != null ? (data['PAYMENT_UPDATED_DATE'] is Timestamp ? (data['PAYMENT_UPDATED_DATE'] as Timestamp).toDate() : DateTime.tryParse(data['PAYMENT_UPDATED_DATE'].toString())) : null,
+      data['PAYMENT_METHOD']?.toString() ?? '',
+      double.tryParse(data['GRAND_TOTAL']?.toString() ?? '0') ?? 0.0,
+      int.tryParse(data['DSR_BOTTLES']?.toString() ?? '0') ?? 0,
+      data['LAST_SERVICE_DATE'] != null ? (data['LAST_SERVICE_DATE'] is Timestamp ? (data['LAST_SERVICE_DATE'] as Timestamp).toDate() : DateTime.tryParse(data['LAST_SERVICE_DATE'].toString())) : null,
+      data['DUE_DATE']?.toString() ?? '',
+      data['ROUTE_ID']?.toString() ?? '',
+      data['PO_NUMBER']?.toString() ?? '',
+      data['PAYMENT_TERM']?.toString() ?? '',
+      data['ROUTE']?.toString() ?? 'Unknown',
+      data['BANK_NAME']?.toString() ?? 'Unknown',
+      refCode,
+      double.tryParse(((data['PAYMENT_TYPE']?.toString().trim().toUpperCase() == 'PAYMENT LINK' || data['PAYMENT_TYPE']?.toString().trim().toUpperCase() == 'PAYMENT_LINK') ? data['PAYMENT_LINK_AMOUNT'] : data['BANK_TRANSFER_AMOUNT'])?.toString() ?? data['PAYMENT_LINK_AMOUNT']?.toString() ?? data['BANK_TRANSFER_AMOUNT']?.toString() ?? data['TOTAL_AMOUNT']?.toString() ?? data['AMOUNT']?.toString() ?? data['GRAND_TOTAL']?.toString() ?? '0') ?? 0.0,
+      docDate,
+      ((data['PAYMENT_TYPE']?.toString().trim().toUpperCase() == 'PAYMENT LINK' || data['PAYMENT_TYPE']?.toString().trim().toUpperCase() == 'PAYMENT_LINK') ? data['PAYMENT_LINK_STATUS'] : data['BANK_TRANSFER_STATUS'])?.toString() ?? data['PAYMENT_LINK_STATUS']?.toString() ?? data['BANK_TRANSFER_STATUS']?.toString() ?? 'PENDING',
+      data['TRANSACTION_IMAGE'],
+      data['ASSIGNED_TO']?.toString() ?? '',
+      data['ADDED_BY_NAME']?.toString() ?? data['STAFF_NAME']?.toString() ?? '',
+    );
+  }
+
+  Future<List<BankTransferModel>> _fetchTransferRecords({
+    required String paymentType,
+    required DateTime? startDate,
+    required DateTime? endDate,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final regionId = prefs.getString('staffRegionId') ?? prefs.getString('regionId') ?? '';
+
+    Query query = db
+        .collection('CUSTOMER_CARE_LOGS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('PAYMENT_TYPE', isEqualTo: paymentType)
+        .where('CALL_TYPE', isEqualTo: 'PHONEORDER');
+
+    final querySnapshot = await query.get();
+
+    List<BankTransferModel> temp = [];
+    for (var doc in querySnapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      if (data['ADDED_DATE'] != null) {
+        final model = _parseTransferDoc(doc);
+        if (startDate != null && model.date.isBefore(startDate)) continue;
+        if (endDate != null && model.date.isAfter(endDate.add(const Duration(days: 1)))) continue;
+        temp.add(model);
+      }
+    }
+    return temp;
+  }
+
   Future<void> fetchBankTransfers() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBankTransfers',
@@ -1416,110 +1565,146 @@ class HeadCashierProvider with ChangeNotifier {
         _bankTransferEndDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
       }
 
-      final prefs = await SharedPreferences.getInstance();
-      final regionId = prefs.getString('staffRegionId') ?? prefs.getString('regionId') ?? '';
-
-      session.trackQuery('CUSTOMER_CARE_LOGS', 'regionId: $regionId, Bank Transfer');
-      Query query = db
-          .collection('CUSTOMER_CARE_LOGS')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('PAYMENT_TYPE', isEqualTo: 'Bank Transfer')
-          .where('CALL_TYPE', isEqualTo: 'PHONEORDER');
-
-      final querySnapshot = await query.get();
-
-      List<BankTransferModel> temp = [];
-      for (var doc in querySnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        
-        if (data['ADDED_DATE'] != null) {
-           DateTime docDate;
-           if (data['ADDED_DATE'] is Timestamp) {
-             docDate = (data['ADDED_DATE'] as Timestamp).toDate();
-           } else {
-             docDate = DateTime.parse(data['ADDED_DATE'].toString());
-           }
-           
-           if (_bankTransferStartDate != null && docDate.isBefore(_bankTransferStartDate!)) continue;
-           if (_bankTransferEndDate != null && docDate.isAfter(_bankTransferEndDate!.add(const Duration(days: 1)))) continue;
-           
-           temp.add(BankTransferModel(
-             doc.id,
-             data['EMAIL']?.toString() ?? '', // email
-             data['STAFF_ID']?.toString() ?? '', // staffId
-             data['STAFF_NAME']?.toString() ?? '', // staffName
-             data['STAFF_PHONE']?.toString() ?? data['STAFF_PHONE_NUMBER']?.toString() ?? '', // staffPhoneNumber
-             data['ADDED_DATE']?.toString() ?? '', // addedDate
-             data['ADDED_BY_ADMIN_TYPE']?.toString() ?? '', // addedByAdminType
-             data['DESIGNATION']?.toString() ?? '', // designation
-             data['AUTHORITY_NAME']?.toString() ?? '', // authorityName
-             data['CUSTOMER_STATUS']?.toString() ?? '', // customerStatus
-             data['CUSTOMER_NAME']?.toString() ?? 'Unknown', // customerName
-             data['CUSTOMER_PHONE']?.toString() ?? '', // customerPhone
-             data['CUSTOMER_CATEGORY']?.toString() ?? '', // customerCategory
-             data['CUSTOMER_CODE']?.toString() ?? '', // customerCode
-             data['DSR']?.toString() ?? '', // dsr
-             data['BUILDING_NAME']?.toString() ?? '', // buildingName
-             data['BUILDING_NUMBER']?.toString() ?? '', // buildingNumber
-             docDate, // addedTime
-             [], // fiveGallonBottle
-             data['EMAIL_ID']?.toString() ?? '', // emailId
-             data['BACHELOR']?.toString() ?? '', // bachelor
-             data['EXISTING_CUSTOMER']?.toString() ?? '', // existingCustomer
-             data['WHATSAPP_NUMBER']?.toString() ?? '', // whatsappNumber
-             data['REGION']?.toString() ?? '', // region
-             data['REGION_ID']?.toString() ?? '', // regionId
-             data['ROUTE_NUMBER']?.toString() ?? data['ROUTE']?.toString() ?? 'Unknown', // routeNumber
-             data['STREET_NAME']?.toString() ?? '', // streetName
-             data['MAIN_ROAD']?.toString() ?? '', // mainRoad
-             data['LANDMARK']?.toString() ?? '', // landMark
-             data['FLOOR']?.toString() ?? '', // floor
-             data['ROOM_NUMBER']?.toString() ?? '', // roomNumber
-             data['DND_STATUS']?.toString() ?? '', // dndStatus
-             data['REMARKS']?.toString() ?? '', // remarks
-             data['DELIVERY_DAY']?.toString() ?? '', // deliveryDay
-             data['LOCATION']?.toString() ?? '', // location
-             double.tryParse(data['CUSTOMER_PRICE']?.toString() ?? '0') ?? 0.0, // customerPrice
-             double.tryParse(data['TOTAL_PRICE']?.toString() ?? '0') ?? 0.0, // totalPrice
-             double.tryParse(data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ?? 0.0, // currentWeeklyConsumption
-             double.tryParse(data['CURRENT_PRIZE']?.toString() ?? '0') ?? 0.0, // currentPrize
-             double.tryParse(data['LATITUDE']?.toString() ?? '0') ?? 0.0, // latitude
-             double.tryParse(data['LONGITUDE']?.toString() ?? '0') ?? 0.0, // longitude
-             data['BUILDING_LOCATION']?.toString() ?? '', // buildingLocation
-             data['CURRENT_SUPPLIER']?.toString() ?? '', // currentSupplier
-             data['FOLLOW_UP_DATE'] != null ? (data['FOLLOW_UP_DATE'] is Timestamp ? (data['FOLLOW_UP_DATE'] as Timestamp).toDate() : DateTime.tryParse(data['FOLLOW_UP_DATE'].toString()) ?? docDate) : docDate, // followUpDate
-             double.tryParse(data['TOTAL_AMOUNT']?.toString() ?? data['AMOUNT']?.toString() ?? '0') ?? 0.0, // totalAmount
-             data['CUSTOMER_ID']?.toString() ?? '', // customerId
-             data['PAYMENT_STATUS']?.toString() ?? data['BANK_TRANSFER_STATUS']?.toString() ?? 'PENDING', // paymentStatus
-             data['PAYMENT_UPDATED_DATE'] != null ? (data['PAYMENT_UPDATED_DATE'] is Timestamp ? (data['PAYMENT_UPDATED_DATE'] as Timestamp).toDate() : DateTime.tryParse(data['PAYMENT_UPDATED_DATE'].toString())) : null, // paymentUpdatedDate
-             data['PAYMENT_METHOD']?.toString() ?? '', // paymenMethod
-             double.tryParse(data['GRAND_TOTAL']?.toString() ?? '0') ?? 0.0, // grandTotal
-             int.tryParse(data['DSR_BOTTLES']?.toString() ?? '0') ?? 0, // dsrBottles
-             data['LAST_SERVICE_DATE'] != null ? (data['LAST_SERVICE_DATE'] is Timestamp ? (data['LAST_SERVICE_DATE'] as Timestamp).toDate() : DateTime.tryParse(data['LAST_SERVICE_DATE'].toString())) : null, // lastServiceDate
-             data['DUE_DATE']?.toString() ?? '', // dueDate
-             data['ROUTE_ID']?.toString() ?? '', // routeId
-             data['PO_NUMBER']?.toString() ?? '', // poNumber
-             data['PAYMENT_TERM']?.toString() ?? '', // paymentTerm
-             data['ROUTE']?.toString() ?? 'Unknown', // route
-             data['BANK_NAME']?.toString() ?? 'Unknown', // bankName
-             data['PAYMENT_REFERENCE']?.toString() ?? data['REFERENCE_NO']?.toString() ?? 'Unknown', // referenceNo
-             double.tryParse(data['BANK_TRANSFER_AMOUNT']?.toString() ?? data['TOTAL_AMOUNT']?.toString() ?? data['AMOUNT']?.toString() ?? data['GRAND_TOTAL']?.toString() ?? '0') ?? 0.0, // amount
-             docDate, // date
-             data['BANK_TRANSFER_STATUS']?.toString() ?? 'PENDING', // status
-             data['TRANSACTION_IMAGE'], // transactionImage
-             data['ASSIGNED_TO']?.toString() ?? '', // assignedTo
-             data['ADDED_BY_NAME']?.toString() ?? data['STAFF_NAME']?.toString() ?? '', // addedByName
-           ));
-        }
-      }
-
-      _bankTransfers = temp;
+      session.trackQuery('CUSTOMER_CARE_LOGS', 'Bank Transfer');
+      _bankTransfers = await _fetchTransferRecords(
+        paymentType: 'Bank Transfer',
+        startDate: _bankTransferStartDate,
+        endDate: _bankTransferEndDate,
+      );
       print("✅ [HC Telemetry] fetchBankTransfers completed: ${_bankTransfers.length} records");
     } catch (e, st) {
       session.trackError(e.toString(), st);
       print("❌ [HC Telemetry] Error fetching bank transfers: $e");
     } finally {
+      _hasFetchedBankTransfers = true;
       _isLoadingBankTransfers = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  // ——————————————————————————————————————————————————————————————————————————————
+  // Payment Link Logic & State
+  // ——————————————————————————————————————————————————————————————————————————————
+  List<PaymentLinkModel> _paymentLinks = [];
+  List<PaymentLinkModel> get paymentLinks => _paymentLinks;
+
+  bool _isLoadingPaymentLinks = false;
+  bool get isLoadingPaymentLinks => _isLoadingPaymentLinks;
+
+  bool _hasFetchedPaymentLinks = false;
+  bool get hasFetchedPaymentLinks => _hasFetchedPaymentLinks;
+
+  int _paymentLinkSelectedTab = 0;
+  int get paymentLinkSelectedTab => _paymentLinkSelectedTab;
+
+  String _paymentLinkSearchQuery = '';
+  String get paymentLinkSearchQuery => _paymentLinkSearchQuery;
+
+  String? _paymentLinkSelectedRoute;
+  String? get paymentLinkSelectedRoute => _paymentLinkSelectedRoute;
+
+  DateTime? _paymentLinkStartDate;
+  DateTime? get paymentLinkStartDate => _paymentLinkStartDate;
+
+  DateTime? _paymentLinkEndDate;
+  DateTime? get paymentLinkEndDate => _paymentLinkEndDate;
+
+  void setPaymentLinkTab(int index) {
+    _paymentLinkSelectedTab = index;
+    notifyListeners();
+  }
+
+  void setPaymentLinkSearchQuery(String query) {
+    _paymentLinkSearchQuery = query.toLowerCase().trim();
+    notifyListeners();
+  }
+
+  void setPaymentLinkRoute(String? route) {
+    _paymentLinkSelectedRoute = route;
+    notifyListeners();
+  }
+
+  void setPaymentLinkDates(DateTime? start, DateTime? end) {
+    _paymentLinkStartDate = start;
+    _paymentLinkEndDate = end;
+    fetchPaymentLinks();
+  }
+
+  void clearPaymentLinkFilters() {
+    _paymentLinkSearchQuery = '';
+    _paymentLinkSelectedRoute = null;
+    _paymentLinkStartDate = null;
+    _paymentLinkEndDate = null;
+    _paymentLinkSelectedTab = 0;
+    fetchPaymentLinks();
+    notifyListeners();
+  }
+
+  List<PaymentLinkModel> get filteredPaymentLinks {
+    final statuses = ['PENDING', 'APPROVED', 'REJECTED'];
+    final status = statuses[_paymentLinkSelectedTab];
+
+    return _paymentLinks.where((e) {
+      if (e.status != status) return false;
+      if (_paymentLinkSelectedRoute != null && e.route != _paymentLinkSelectedRoute) return false;
+      if (_paymentLinkStartDate != null && e.date.isBefore(_paymentLinkStartDate!)) return false;
+      if (_paymentLinkEndDate != null &&
+          e.date.isAfter(_paymentLinkEndDate!.add(const Duration(days: 1)))) return false;
+      if (_paymentLinkSearchQuery.isNotEmpty) {
+        return e.customerName.toLowerCase().contains(_paymentLinkSearchQuery) ||
+            e.referenceNo.toLowerCase().contains(_paymentLinkSearchQuery) ||
+            e.bankName.toLowerCase().contains(_paymentLinkSearchQuery) ||
+            e.customerPhone.toLowerCase().contains(_paymentLinkSearchQuery) ||
+            e.customerId.toLowerCase().contains(_paymentLinkSearchQuery);
+      }
+      return true;
+    }).toList();
+  }
+
+  List<String> get paymentLinkRoutes {
+    final routes = _paymentLinks.map((e) => e.route).toSet().toList();
+    routes.sort();
+    return routes;
+  }
+
+  void updatePaymentLinkStatusInList(String customerId, String status) {
+    int index = _paymentLinks.indexWhere((element) => element.customerId == customerId);
+    if (index != -1) {
+      _paymentLinks[index].status = status;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchPaymentLinks() async {
+    if (_isLoadingPaymentLinks) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchPaymentLinks',
+    );
+    print("🔥 [HC Telemetry] fetchPaymentLinks started");
+    _isLoadingPaymentLinks = true;
+    notifyListeners();
+
+    try {
+      if (_paymentLinkStartDate == null && _paymentLinkEndDate == null) {
+        final now = DateTime.now();
+        _paymentLinkStartDate = DateTime(now.year, now.month, now.day);
+        _paymentLinkEndDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      }
+
+      session.trackQuery('CUSTOMER_CARE_LOGS', 'Payment Link');
+      _paymentLinks = await _fetchTransferRecords(
+        paymentType: 'Payment Link',
+        startDate: _paymentLinkStartDate,
+        endDate: _paymentLinkEndDate,
+      );
+      print("✅ [HC Telemetry] fetchPaymentLinks completed: ${_paymentLinks.length} records");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error fetching payment links: $e");
+    } finally {
+      _hasFetchedPaymentLinks = true;
+      _isLoadingPaymentLinks = false;
       notifyListeners();
       session.end();
     }

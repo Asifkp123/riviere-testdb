@@ -60,14 +60,28 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
     super.initState();
     // Initialize section when the screen loads
     context.read<SalesManProvider>().initializeSection();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
+      final serviceReqPro =
+          Provider.of<Servicerequestcontrollers>(context, listen: false);
+      salesManPro.fetchAssignedPendingTasks(
+        widget.regionId,
+        widget.route,
+        'SALESMAN',
+        widget.userId,
+        status: "Pending",
+      );
+      serviceReqPro.fetchPendingServiceRequests(
+        widget.route,
+        widget.regionId,
+      );
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     print(widget.route);
     print("widget.route");
-    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
-    DriverProvider driverProvider = Provider.of<DriverProvider>(context);
 
     final List<Widget> pages = [
       HomeScreenForSalesMan(
@@ -104,16 +118,15 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
       ),
     ];
 
-    return Consumer<SalesExecutiveProvider>(
-        builder: (context23, provider, child) {
-      return WillPopScope(
-        onWillPop: () async {
-          final now = DateTime.now();
-          if (provider.lastPressed == null ||
-              now.difference(provider.lastPressed!) >
-                  const Duration(seconds: 3)) {
-            provider.lastPressed = now;
-            ScaffoldMessenger.of(context).showSnackBar(
+    return WillPopScope(
+      onWillPop: () async {
+        final provider = context.read<SalesExecutiveProvider>();
+        final now = DateTime.now();
+        if (provider.lastPressed == null ||
+            now.difference(provider.lastPressed!) >
+                const Duration(seconds: 3)) {
+          provider.lastPressed = now;
+          ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: const Text(
                   'Press back again to exit',
@@ -326,54 +339,70 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
               ],
             ),
             actions: [
-              Consumer<Servicerequestcontrollers>(
-                builder: (context78, provider, child) {
-                  return IconButton(
-                    onPressed: () {
-                      provider.setCategory('Pending');
-                      SalesManProvider salesmanPro =
-                          Provider.of<SalesManProvider>(context, listen: false);
-                      // salesmanPro.addProduct();
-                      DriverProvider driver =
-                          Provider.of<DriverProvider>(context, listen: false);
-                      salesmanPro.fetchAssignedPendingTasks(widget.regionId,
-                          widget.route, 'SALESMAN', widget.userId);
-                      salesmanPro
-                          .fetchAssignedShiftedLocationTasks(widget.userId);
-                      provider.fetchPendingServiceRequests(
-                        widget.route,
-                        widget.regionId,
-                      );
-                      driver.fetchBottleProductIds();
-                      // provider.fetchReturnProductTask(widget.regionId,widget.route);
-                      callNext(
-                          PendingTaskScreenForSalesMan(
-                            addedById: widget.userId,
-                            addedbyName: widget.userName,
-                            addedbyPhone: widget.userPhone,
-                            addedRoute: widget.route,
-                            region: widget.region,
-                            regionId: widget.regionId,
-                            taskId: '',
-                            fromWhere: 'SM',
-                            routeId: widget.routeId,
-                          ),
-                          context);
-                    },
-                    icon: Badge.count(
-                      backgroundColor: Colors.red,
-                      padding: const EdgeInsets.all(1),
-                      isLabelVisible: false,
-                      count: 0,
-                      child: const Icon(
-                        Icons.task_outlined,
-                        color:
-                            blue3F9D, // Ensure blue3F9D is defined in your project
-                      ),
+            IconButton(
+              onPressed: () async {
+                final serviceReqPro =
+                    context.read<Servicerequestcontrollers>();
+                final salesmanPro = context.read<SalesManProvider>();
+                final driver = context.read<DriverProvider>();
+                serviceReqPro.setCategory('Pending');
+                salesmanPro.fetchAssignedPendingTasks(widget.regionId,
+                    widget.route, 'SALESMAN', widget.userId);
+                salesmanPro
+                    .fetchAssignedShiftedLocationTasks(widget.userId);
+                serviceReqPro.fetchPendingServiceRequests(
+                  widget.route,
+                  widget.regionId,
+                );
+                driver.fetchBottleProductIds();
+                // provider.fetchReturnProductTask(widget.regionId,widget.route);
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => PendingTaskScreenForSalesMan(
+                      addedById: widget.userId,
+                      addedbyName: widget.userName,
+                      addedbyPhone: widget.userPhone,
+                      addedRoute: widget.route,
+                      region: widget.region,
+                      regionId: widget.regionId,
+                      taskId: '',
+                      fromWhere: 'SM',
+                      routeId: widget.routeId,
+                    ),
+                  ),
+                );
+                if (mounted) {
+                  salesmanPro.fetchAssignedPendingTasks(widget.regionId,
+                      widget.route, 'SALESMAN', widget.userId);
+                  serviceReqPro.fetchPendingServiceRequests(
+                    widget.route,
+                    widget.regionId,
+                  );
+                }
+              },
+              icon: StreamBuilder<int>(
+                stream: context
+                    .read<SalesManProvider>()
+                    .getAssignedPendingTasksCountStream(
+                      widget.regionId,
+                      widget.route,
+                    ),
+                builder: (context, snapshot) {
+                  final totalPendingCount = snapshot.data ?? 0;
+                  return Badge.count(
+                    backgroundColor: Colors.red,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    isLabelVisible: totalPendingCount > 0,
+                    count: totalPendingCount,
+                    child: const Icon(
+                      Icons.task_outlined,
+                      color: blue3F9D,
                     ),
                   );
                 },
               ),
+            ),
               // Replaced StreamBuilder with static IconButton to prevent background query listens
               IconButton(
                 onPressed: () {
@@ -446,7 +475,9 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
               )
             ],
           ),
-          body: pages[homeProvider.selectedIndex],
+          body: Consumer<SalesmenHomescreenProvider>(
+            builder: (context, homePro, _) => pages[homePro.selectedIndex],
+          ),
           // Display the selected page
           bottomNavigationBar: SafeArea(
             child: Container(
@@ -526,6 +557,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                         // salesManPro.fetchTotalPaidCreditAmount();
                         break;
                       case 2:
+                        final driverProvider = context.read<DriverProvider>();
                         driverProvider.getDamageDataHome();
                         driverProvider.fetchDriverStatus(widget.routeId);
                         driverProvider.getStaffCoupons(widget.userId);
@@ -638,7 +670,6 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
           ),
         ),
       );
-    });
   }
 
   void _showDropdownMenu(BuildContext context, homeProvider) {

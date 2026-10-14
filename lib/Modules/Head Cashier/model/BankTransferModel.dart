@@ -46,7 +46,7 @@ class BankTransferModel {
   double longitude;
   String buildingLocation;
   String currentSupplier;
-  DateTime followUpDate;
+  DateTime? followUpDate;
   double totalAmount;
   String customerId;
   String paymentStatus;

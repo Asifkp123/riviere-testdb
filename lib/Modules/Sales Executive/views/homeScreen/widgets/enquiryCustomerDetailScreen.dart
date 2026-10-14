@@ -17,6 +17,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
@@ -60,7 +61,10 @@ class _EnquiryCustomerDetailsScreenState
   void initState() {
     super.initState();
     print("OneTimeCustomer Status: ${widget.customerData.oneTimeCustomer}");
-    print("sasasasasasa Status: ${widget.customerData.enquiryId}");
+    print("sasasasasasa StatusSSSSSSSSSSSSSSSSSSSS: ${widget.customerData.enquiryId}");
+    print("sasasasasasa Status: ${widget.fromWhere}");
+    print("sasasasasasa Status: ${widget.fromTasks}");
+    print("sasasasasasa Status: ${widget.callType}");
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       print("initState EnquiryCustomerDetailsScreen reached");
       final provider =
@@ -325,12 +329,22 @@ class _EnquiryCustomerDetailsScreenState
                                                           remarks: widget
                                                               .customerData
                                                               .remarks,
-                                                          latitude: widget
-                                                              .customerData
-                                                              .latitude,
-                                                          longitude: widget
-                                                              .customerData
-                                                              .longitude,
+                                                          latitude: (widget
+                                                                      .customerData
+                                                                      .latitude !=
+                                                                  0)
+                                                              ? widget
+                                                                  .customerData
+                                                                  .latitude
+                                                              : (parseLatLngFromUrlOrText(widget.customerData.buildingLocation)?.latitude ?? customerDetailsModel.latitude),
+                                                          longitude: (widget
+                                                                      .customerData
+                                                                      .longitude !=
+                                                                  0)
+                                                              ? widget
+                                                                  .customerData
+                                                                  .longitude
+                                                              : (parseLatLngFromUrlOrText(widget.customerData.buildingLocation)?.longitude ?? customerDetailsModel.longitude),
                                                           landMark: widget
                                                               .customerData
                                                               .landMark,
@@ -692,12 +706,31 @@ class _EnquiryCustomerDetailsScreenState
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(
-                                text: widget.customerData.buildingLocation
-                                        .isNotEmpty
-                                    ? widget.customerData.buildingLocation
-                                    : 'Nil',
-                                fontSize: font14),
+                            InkWell(
+                              onTap: () {
+                                final bLoc = widget.customerData.buildingLocation;
+                                if (isGoogleMapsUrl(bLoc)) {
+                                  openGoogleMapsLocation(bLoc);
+                                }
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text_Widget(
+                                        text: widget.customerData.buildingLocation
+                                                .isNotEmpty
+                                            ? widget.customerData.buildingLocation
+                                            : 'Nil',
+                                        fontSize: font14),
+                                  ),
+                                  if (isGoogleMapsUrl(widget.customerData.buildingLocation)) ...[
+                                    const SizedBox(width: 4),
+                                    const Icon(Icons.open_in_new, size: 14, color: Color(0xFF3F9DD1)),
+                                  ],
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                         sizedBoxHT10,

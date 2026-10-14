@@ -77,6 +77,7 @@ const blue2C3F = Color(0xff2C3F9D);
 const blue017A = Color(0xff017AE4);
 const blue32AD = Color(0xff32ADE6);
 const blueEEF8 = Color(0xffDAEEF8);
+const blue95D3 = Color(0xff95D3F7);
 const blueDDF3 = Color(0xffAFDDF3);
 const blueDBF3 = Color(0xffDBF3FF);
 const blueE9FF = Color(0xffBBE9FF);

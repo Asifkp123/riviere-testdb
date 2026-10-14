@@ -1258,7 +1258,12 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
       double rate = (item['rate'] is num)
           ? item['rate'].toDouble()
           : double.tryParse(item['rate'].toString()) ?? 0;
-      double unitPrice = widget.customerData.customerTaxCategory == "INCLUDING"
+      // double unitPrice = widget.customerData.customerTaxCategory == "INCLUDING"
+      //     ? rate / 1.05
+      //     : rate;
+      double unitPrice =
+      (widget.customerData.customerTaxCategory == "INCLUDING" &&
+          (item['taxType'] ?? '').toString() != "EXCLUDING")
           ? rate / 1.05
           : rate;
       double grossAmount = quantity * unitPrice;
@@ -1366,10 +1371,15 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                     ? item['rate'].toDouble()
                     : double.tryParse(item['rate'].toString()) ?? 0;
 
+                // double unitPrice =
+                //     widget.customerData.customerTaxCategory == "INCLUDING"
+                //         ? rate / 1.05
+                //         : rate;
                 double unitPrice =
-                    widget.customerData.customerTaxCategory == "INCLUDING"
-                        ? rate / 1.05
-                        : rate;
+                (widget.customerData.customerTaxCategory == "INCLUDING" &&
+                    (item['taxType'] ?? '').toString() != "EXCLUDING")
+                    ? rate / 1.05
+                    : rate;
                 double grossAmount = qty * unitPrice;
                 double vatPercentage = 5.0;
                 double vatAmount = grossAmount * 0.05;

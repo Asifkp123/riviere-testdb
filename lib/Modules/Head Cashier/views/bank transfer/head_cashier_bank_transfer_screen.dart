@@ -1,15 +1,13 @@
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Head Cashier/views/bank transfer/head_cashier_bank_transfer_details_screen.dart';
-import 'package:riviere/Modules/Head Cashier/model/BankTransferModel.dart';
+import 'package:riviere/Modules/Head Cashier/views/bank transfer/head_cashier_transfer_common_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Head Cashier/Controllers/head_cashier_controllers.dart';
-import 'package:riviere/Modules/Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 
   class HeadCashierBankTransferScreen extends StatefulWidget {
   const HeadCashierBankTransferScreen({super.key});
@@ -139,7 +137,7 @@ class _HeadCashierBankTransferScreenState
         const SizedBox(width: 12),
 
         // Route filter chip
-        _RouteChip(
+        TransferRouteChip(
           label: provider.bankTransferSelectedRoute ?? 'Route',
           active: provider.bankTransferSelectedRoute != null,
           routes: provider.bankTransferRoutes,
@@ -149,56 +147,12 @@ class _HeadCashierBankTransferScreenState
         // Date filter
         InkWell(
           onTap: () async {
-            PickerDateRange? pickedRange = provider.bankTransferStartDate != null && provider.bankTransferEndDate != null
-                ? PickerDateRange(provider.bankTransferStartDate!, provider.bankTransferEndDate!)
-                : null;
-
-            await showDialog(
+            await showTransferDateRangePicker(
               context: context,
-              builder: (dialogCtx) {
-                return AlertDialog(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20)),
-                  title: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text("Select Date Range",
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                  content: SizedBox(
-                    width: 320,
-                    height: 300,
-                    child: SfDateRangePicker(
-                      showNavigationArrow: true,
-                      selectionMode: DateRangePickerSelectionMode.range,
-                      initialSelectedRange: pickedRange,
-                      minDate: DateTime(2020),
-                      maxDate: DateTime.now(),
-                      onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                        pickedRange = args.value;
-                      },
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(dialogCtx),
-                      child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
-                    ),
-                    ElevatedButton(
-                      onPressed: () {
-                        if (pickedRange != null && pickedRange!.startDate != null) {
-                          Navigator.pop(dialogCtx);
-                          provider.setBankTransferDates(
-                            pickedRange!.startDate,
-                            pickedRange!.endDate ?? pickedRange!.startDate
-                          );
-                        }
-                      },
-                      child: const Text("OK"),
-                    ),
-                  ],
-                );
+              startDate: provider.bankTransferStartDate,
+              endDate: provider.bankTransferEndDate,
+              onSelected: (start, end) {
+                provider.setBankTransferDates(start, end);
               },
             );
           },
@@ -396,7 +350,7 @@ class _HeadCashierBankTransferScreenState
           ),
           child: _tableRow(
             cells: const [
-              'sl', 'Customer name', 'Code', 'Phone number', 'route',
+              'sl', 'Customer name', 'Code', 'Phone number', 'Ref Code', 'route',
               'date', 'Amount', 'status'
             ],
             isHeader: true,
@@ -428,8 +382,9 @@ class _HeadCashierBankTransferScreenState
                     e.customerName,
                     e.customerCode.isNotEmpty ? e.customerCode : e.customerId,
                     e.customerPhone,
+                    e.referenceNo.isNotEmpty ? e.referenceNo : '-',
                     e.route,
-                    DateFormat('dd MMM yyyy').format(e.date),
+                    DateFormat('dd-MM-yyyy').format(e.date),
                     'AED ${NumberFormat('#,##0.00').format(e.amount)}',
                     e.status,
                   ],
@@ -478,7 +433,7 @@ class _HeadCashierBankTransferScreenState
     required Color statusColor,
     bool isEven = false,
   }) {
-    const flexes = [1, 3, 2, 3, 2, 2, 3, 2];
+    const flexes = [1, 3, 2, 3, 3, 2, 2, 3, 2];
     return Container(
       color: isHeader
           ? Colors.transparent
@@ -489,137 +444,29 @@ class _HeadCashierBankTransferScreenState
           if (!isHeader && i == cells.length - 1) {
             return Expanded(
               flex: flexes[i],
-              child: _statusBadge(cells[i], statusColor),
+              child: TransferStatusBadge(status: cells[i], color: statusColor),
             );
           }
           return Expanded(
             flex: flexes[i],
-            child: Text(
-              cells[i],
-              style: TextStyle(
-                fontSize: isHeader ? 12 : 13,
-                fontWeight: isHeader ? FontWeight.w700 : FontWeight.w400,
-                color: isHeader ? const Color(0xFF2C4BA6) : Colors.black87,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  cells[i],
+                  style: TextStyle(
+                    fontSize: isHeader ? 12 : 13,
+                    fontWeight: isHeader ? FontWeight.w700 : FontWeight.w400,
+                    color: isHeader ? const Color(0xFF2C4BA6) : Colors.black87,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           );
         }),
-      ),
-    );
-  }
-
-  Widget _statusBadge(String status, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.4), width: 0.8),
-      ),
-      child: Text(
-        status,
-        style: TextStyle(
-            color: color, fontSize: 11, fontWeight: FontWeight.w600),
-        textAlign: TextAlign.center,
-      ),
-    );
-  }
-}
-
-// Route filter chip (DropdownButton-style popup)
-class _RouteChip extends StatelessWidget {
-  final String label;
-  final bool active;
-  final List<String> routes;
-  final ValueChanged<String> onSelected;
-
-  const _RouteChip({
-    required this.label,
-    required this.active,
-    required this.routes,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () async {
-        final RenderBox box = context.findRenderObject() as RenderBox;
-        final RenderBox overlay =
-            Overlay.of(context).context.findRenderObject() as RenderBox;
-        final Offset topLeft =
-            box.localToGlobal(Offset.zero, ancestor: overlay);
-        final result = await showMenu<String>(
-          context: context,
-          position: RelativeRect.fromLTRB(
-            topLeft.dx,
-            topLeft.dy + box.size.height + 4,
-            topLeft.dx + 160,
-            0,
-          ),
-          items: [
-            const PopupMenuItem(
-                value: '__all__', child: Text('All Routes')),
-            ...routes.map(
-                (r) => PopupMenuItem(value: r, child: Text(r))),
-          ],
-        );
-        if (result != null) onSelected(result);
-      },
-      borderRadius: BorderRadius.circular(30),
-      child: Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-        decoration: BoxDecoration(
-          color: active
-              ? const Color(0xFF2C4BA6).withValues(alpha: 0.08)
-              : Colors.white,
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(
-            color: active
-                ? const Color(0xFF2C4BA6)
-                : Colors.grey.shade300,
-            width: active ? 1.2 : 1,
-          ),
-          boxShadow: [
-            if (!active)
-              BoxShadow(
-                color: Colors.grey.withValues(alpha: 0.15),
-                blurRadius: 3,
-                offset: const Offset(0, 1),
-              ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.alt_route,
-                size: 16,
-                color: active
-                    ? const Color(0xFF2C4BA6)
-                    : Colors.grey.shade600),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight:
-                    active ? FontWeight.w600 : FontWeight.w400,
-                color: active
-                    ? const Color(0xFF2C4BA6)
-                    : Colors.grey.shade700,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Icon(Icons.keyboard_arrow_down,
-                size: 16,
-                color: active
-                    ? const Color(0xFF2C4BA6)
-                    : Colors.grey.shade500),
-          ],
-        ),
       ),
     );
   }

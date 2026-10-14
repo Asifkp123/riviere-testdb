@@ -12,6 +12,7 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import 'addEnqCorporate_Screen.dart';
+import 'addEnquiryCamp_Screen.dart';
 import 'addEnquiryResidence_Screen.dart';
 import 'addEnquiryShop_Screen.dart';
 import 'addEnquiryWatchman_Screen.dart';
@@ -62,12 +63,14 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
     "Watchman",
     "Corporate Customer",
     "Shop",
+    "Camp Customer",
   ];
   final List<String> demoImage = [
     'assets/icons/person.png',
     'assets/icons/watchman.png',
     'assets/icons/corporate.png',
     'assets/icons/shop.png',
+    'assets/icons/person.png',
   ];
 
   @override
@@ -389,6 +392,49 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                 ),
                               ],
                             ),
+                            sizedBoxHT10,
+                            Row(
+                              children: [
+                                Expanded(
+                                  flex: 3,
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      value.clearAddEnquiryControllersForCategory();
+                                      value.fetchWaterPriceByRegion(
+                                          regionName: widget.region);
+                                      value
+                                          .updateIndex(customerCategoryList[4]);
+                                      value.setSelectedCategory(
+                                          customerCategoryList[4]);
+                                    },
+                                    child: ButtonContainer(
+                                      IconColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[4]
+                                              ? whiteFFFF
+                                              : grey5454,
+                                      TextColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[4]
+                                              ? whiteFFFF
+                                              : grey5454,
+                                      IconImage: demoImage[4],
+                                      buttonName: customerCategoryList[4],
+                                      backgroundColor:
+                                          value.selectedCustomerCategory ==
+                                                  customerCategoryList[4]
+                                              ? blue8ED0
+                                              : whiteFFFF,
+                                    ),
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                const Expanded(
+                                  flex: 2,
+                                  child: SizedBox.shrink(),
+                                ),
+                              ],
+                            ),
                           ],
                         );
                       },
@@ -461,26 +507,47 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                       callType: widget.callType,
                                       isFromCustReq: widget.isFromCustReq,
                                     )
-                                  : AddEnquiryShop_Screen(
-                                      logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
-                                      formKey: formKey,
-                                      userId: widget.userId,
-                                      userName: widget.userName,
-                                      userPhone: widget.userPhone,
-                                      customerPhone: widget.customerPhone,
-                                      region: widget.region,
-                                      regionId: widget.regionId,
-                                      fromWhere: widget.fromWhere,
-                                      enquiryId: widget.enquiryId,
-                                      loginUserType: widget.userJobRole,
-                                      route: value.selectedRoute,
-                                      from: widget.fromWhere,
-                                      taskId: widget.taskId,
-                                      isFromTask: widget.isFromTask,
-                                      customerId: widget.customerId,
-                                      callType: widget.callType,
-                                      isFromCustReq: widget.isFromCustReq,
-                                    );
+                                  : value.currentIndexName == "Camp Customer"
+                                      ? AddEnquiryCamp_Screen(
+                                          logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
+                                          formKey: formKey,
+                                          userId: widget.userId,
+                                          userName: widget.userName,
+                                          userPhone: widget.userPhone,
+                                          customerPhone: widget.customerPhone,
+                                          region: widget.region,
+                                          regionId: widget.regionId,
+                                          fromWhere: widget.fromWhere,
+                                          enquiryId: widget.enquiryId,
+                                          loginUserType: widget.userJobRole,
+                                          route: value.selectedRoute,
+                                          from: widget.fromWhere,
+                                          taskId: widget.taskId,
+                                          isFromTask: widget.isFromTask,
+                                          customerId: widget.customerId,
+                                          callType: widget.callType,
+                                          isFromCustReq: widget.isFromCustReq,
+                                        )
+                                      : AddEnquiryShop_Screen(
+                                          logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
+                                          formKey: formKey,
+                                          userId: widget.userId,
+                                          userName: widget.userName,
+                                          userPhone: widget.userPhone,
+                                          customerPhone: widget.customerPhone,
+                                          region: widget.region,
+                                          regionId: widget.regionId,
+                                          fromWhere: widget.fromWhere,
+                                          enquiryId: widget.enquiryId,
+                                          loginUserType: widget.userJobRole,
+                                          route: value.selectedRoute,
+                                          from: widget.fromWhere,
+                                          taskId: widget.taskId,
+                                          isFromTask: widget.isFromTask,
+                                          customerId: widget.customerId,
+                                          callType: widget.callType,
+                                          isFromCustReq: widget.isFromCustReq,
+                                        );
                     },
                   ),
                 ],

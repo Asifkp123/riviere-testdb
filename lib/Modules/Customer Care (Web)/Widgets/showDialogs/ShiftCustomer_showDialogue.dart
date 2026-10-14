@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,28 +9,23 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/GoogleMapLocation/locationPicker.dart';
 import 'package:riviere/GoogleMapLocation/locationPickerWeb.dart';
-import '../../../Salesman/controllers/customerDetailScreenController.dart';
-import '../../Controllers/mapProvider.dart';
-import '../PaymentType_Widget.dart';
-import '../assignto_chckbox.dart';
-import '../../modalClass/activityModel.dart';
-import '../../modalClass/builidng_model.dart';
-import 'package:riviere/Widgets/showBottomSheerCustom.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import '../../../../Models/newProductModel.dart';
-import '../../../Admin(web)/controllers/admin_controllers.dart';
-import '../../../Admin(web)/models/adminModels.dart';
-import '../../Controllers/CustomerCareWebMainProvider.dart';
-import '../../Controllers/activityLogsProvider.dart';
-import '../../modalClass/Ticket.dart';
-import '../../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
-import '../AddotherProduct_DropDown.dart';
-import '../AssignCheckBoxForCustomer.dart';
-import '../route_dropdown_widget.dart';
 import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
+import 'package:riviere/Widgets/showBottomSheerCustom.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../../Models/newProductModel.dart';
+import '../../../Admin(web)/models/adminModels.dart';
+import '../../../Salesman/controllers/customerDetailScreenController.dart';
+import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../../Controllers/activityLogsProvider.dart';
+import '../../Controllers/mapProvider.dart';
+import '../../modalClass/Ticket.dart';
+import '../../modalClass/builidng_model.dart';
+import '../../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
+import '../AddotherProduct_DropDown.dart';
+import '../route_dropdown_widget.dart';
 
 class ShiftCustomer_showDialogue extends StatefulWidget {
   final String cusID;
@@ -42,7 +35,7 @@ class ShiftCustomer_showDialogue extends StatefulWidget {
   final String routeId;
   final Map<String, dynamic>? customerDetailsForExistingCustomer;
 
-  ShiftCustomer_showDialogue(
+  const ShiftCustomer_showDialogue(
       {super.key,
       required this.cusID,
       this.docId,
@@ -74,11 +67,11 @@ class _ShiftCustomer_showDialogueState
     buildingNameFocusNode = FocusNode();
     buildingNumberFocusNode = FocusNode();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider =
-          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-      provider.fetchStaffForSections();
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final provider =
+    //       Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    //   provider.fetchStaffForSections();
+    // });
 
     locationFocusNode.onKey = (FocusNode node, RawKeyEvent event) {
       if (event is RawKeyDownEvent &&
@@ -190,8 +183,8 @@ class _ShiftCustomer_showDialogueState
           final selectedRegion =
               provider.regionName.isNotEmpty ? provider.regionName : region;
           final selectedRoute =
-              provider.routeNo != null && provider.routeNo!.isNotEmpty
-                  ? provider.routeNo!
+              provider.routeNo.isNotEmpty
+                  ? provider.routeNo
                   : "";
           return AlertDialog(
             backgroundColor: whiteF7F7,
@@ -248,7 +241,7 @@ class _ShiftCustomer_showDialogueState
                     child: Theme(
                       data: Theme.of(context).copyWith(
                         textSelectionTheme: TextSelectionThemeData(
-                          selectionColor: blue8ED0.withOpacity(0.3),
+                          selectionColor: blue8ED0.withValues(alpha: 0.3),
                           selectionHandleColor: blue8ED0,
                           cursorColor: blue8ED0,
                         ),
@@ -546,11 +539,9 @@ class _ShiftCustomer_showDialogueState
                                                           context,
                                                           listen: false);
                                                   final selectedRoute =
-                                                      provider.routeNo !=
-                                                                  null &&
-                                                              provider.routeNo!
+                                                      provider.routeNo
                                                                   .isNotEmpty
-                                                          ? provider.routeNo!
+                                                          ? provider.routeNo
                                                           : "";
                                                   salesExPro.fetchLocation(
                                                       selectedRoute,
@@ -708,13 +699,11 @@ class _ShiftCustomer_showDialogueState
                                                                   .regionName
                                                               : region;
                                                       final selectedRoute =
-                                                          provider.routeNo !=
-                                                                      null &&
-                                                                  provider
-                                                                      .routeNo!
+                                                          provider
+                                                                      .routeNo
                                                                       .isNotEmpty
                                                               ? provider
-                                                                  .routeNo!
+                                                                  .routeNo
                                                               : "";
 
                                                       salesExPro.fetchLocation(
@@ -1123,15 +1112,15 @@ class _ShiftCustomer_showDialogueState
                                                                 '';
                                                             final subtitleText = [
                                                               if (sec.isNotEmpty)
-                                                                '$sec',
+                                                                sec,
                                                               if (staffName.isNotEmpty)
                                                                 'Staff: $staffName',
                                                             ].join(' | ');
                                                             return ListTile(
                                                               tileColor: isHighlighted
                                                                   ? blue8ED0
-                                                                      .withOpacity(
-                                                                          0.15)
+                                                                      .withValues(
+                                                                          alpha: 0.15)
                                                                   : null,
                                                               title: Text(option
                                                                   .buildingName),
@@ -1148,53 +1137,53 @@ class _ShiftCustomer_showDialogueState
                                                                       option),
                                                             );
                                                           }),
-                                                          const Divider(
-                                                              height: 1),
-                                                          ListTile(
-                                                            leading: const Icon(
-                                                                Icons.add,
-                                                                color:
-                                                                    blue3F9D),
-                                                            title: Text(
-                                                              "Add New Building",
-                                                              style: TextStyle(
-                                                                color: blue3F9D,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                              ),
-                                                            ),
-                                                            onTap: () {
-                                                              FocusScope.of(
-                                                                      context)
-                                                                  .unfocus();
-                                                              final salesExPro =
-                                                                  Provider.of<
-                                                                          SalesExecutiveProvider>(
-                                                                      context,
-                                                                      listen:
-                                                                          false);
-                                                              addNewBuildingBottomSheet(
-                                                                context,
-                                                                selectedRoute,
-                                                                selectedRegion,
-                                                                GlobalKey<
-                                                                    FormState>(),
-                                                                salesExPro
-                                                                    .enquiryCustomerLocationCt
-                                                                    .text
-                                                                    .trim(),
-                                                                initialName:
-                                                                    provider
-                                                                        .buildingNameShiftCustomerController
-                                                                        .text,
-                                                                initialNumber:
-                                                                    provider
-                                                                        .buildingNumberShiftCustomerController
-                                                                        .text,
-                                                              );
-                                                            },
-                                                          ),
+                                                          // const Divider(
+                                                          //     height: 1),
+                                                          // ListTile(
+                                                          //   leading: const Icon(
+                                                          //       Icons.add,
+                                                          //       color:
+                                                          //           blue3F9D),
+                                                          //   title: const Text(
+                                                          //     "Add New Building",
+                                                          //     style: TextStyle(
+                                                          //       color: blue3F9D,
+                                                          //       fontWeight:
+                                                          //           FontWeight
+                                                          //               .w600,
+                                                          //     ),
+                                                          //   ),
+                                                          //   onTap: () {
+                                                          //     FocusScope.of(
+                                                          //             context)
+                                                          //         .unfocus();
+                                                          //     final salesExPro =
+                                                          //         Provider.of<
+                                                          //                 SalesExecutiveProvider>(
+                                                          //             context,
+                                                          //             listen:
+                                                          //                 false);
+                                                          //     addNewBuildingBottomSheet(
+                                                          //       context,
+                                                          //       selectedRoute,
+                                                          //       selectedRegion,
+                                                          //       GlobalKey<
+                                                          //           FormState>(),
+                                                          //       salesExPro
+                                                          //           .enquiryCustomerLocationCt
+                                                          //           .text
+                                                          //           .trim(),
+                                                          //       initialName:
+                                                          //           provider
+                                                          //               .buildingNameShiftCustomerController
+                                                          //               .text,
+                                                          //       initialNumber:
+                                                          //           provider
+                                                          //               .buildingNumberShiftCustomerController
+                                                          //               .text,
+                                                          //     );
+                                                          //   },
+                                                          // ),
                                                         ],
                                                       );
                                                     }),
@@ -1446,7 +1435,7 @@ class _ShiftCustomer_showDialogueState
                                                                   return ListTile(
                                                                     tileColor: isHighlighted
                                                                         ? blue8ED0
-                                                                            .withOpacity(0.15)
+                                                                            .withValues(alpha: 0.15)
                                                                         : null,
                                                                     title: Text(
                                                                         option
@@ -1473,7 +1462,7 @@ class _ShiftCustomer_showDialogueState
                                                                       Icons.add,
                                                                       color:
                                                                           blue3F9D),
-                                                                  title: Text(
+                                                                  title: const Text(
                                                                     "Add New Building",
                                                                     style:
                                                                         TextStyle(
@@ -2061,7 +2050,7 @@ class _ShiftCustomer_showDialogueState
                                   borderRadius: BorderRadius.circular(16),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.04),
+                                      color: Colors.black.withValues(alpha: 0.04),
                                       blurRadius: 8,
                                       offset: const Offset(0, 2),
                                     ),
@@ -2413,7 +2402,7 @@ class _ShiftCustomer_showDialogueState
                                                                   children: [
                                                                     Text_Widget(
                                                                       text: product
-                                                                          .productName!,
+                                                                          .productName,
                                                                       fontSize:
                                                                           font12,
                                                                       fontweight:
@@ -2524,40 +2513,40 @@ class _ShiftCustomer_showDialogueState
                                                   : const Text("No Products"),
 
                                               sizedBoxHT10,
-                                         Consumer<CustomerCareWebMainProvider>(
-                                           builder: (context, p, _) {
-                                             final sec = p.sectionNo ?? p.selectedBuilding?.section ?? '';
-                                             final staff = p.sectionStaffMap[sec] ?? (p.salesmanName != '-' ? p.salesmanName : '');
-                                             if (sec.isEmpty && staff.isEmpty) return const SizedBox.shrink();
-                                             return Container(
-                                               margin: const EdgeInsets.only(bottom: 10),
-                                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                               decoration: BoxDecoration(
-                                                 color: blue8ED0.withOpacity(0.1),
-                                                 borderRadius: BorderRadius.circular(8),
-                                                 border: Border.all(color: blue8ED0.withOpacity(0.3)),
-                                               ),
-                                               child: Row(
-                                                 mainAxisSize: MainAxisSize.min,
-                                                 children: [
-                                                   const Icon(Icons.person, size: 16, color: blue3F9D),
-                                                   const SizedBox(width: 8),
-                                                   Text(
-                                                     [
-                                                       if (sec.isNotEmpty) "$sec",
-                                                       if (staff.isNotEmpty) "Staff Name: $staff",
-                                                     ].join("  |  "),
-                                                     style: const TextStyle(
-                                                       fontSize: 12,
-                                                       fontWeight: FontWeight.w600,
-                                                       color: black1111,
-                                                     ),
-                                                   ),
-                                                 ],
-                                               ),
-                                             );
-                                           },
-                                         ),
+                                        //  Consumer<CustomerCareWebMainProvider>(
+                                        //    builder: (context, p, _) {
+                                        //      final sec = p.sectionNo ?? p.selectedBuilding?.section ?? '';
+                                        //      final staff = p.sectionStaffMap[sec] ?? (p.salesmanName != '-' ? p.salesmanName : '');
+                                        //      if (sec.isEmpty && staff.isEmpty) return const SizedBox.shrink();
+                                        //      return Container(
+                                        //        margin: const EdgeInsets.only(bottom: 10),
+                                        //        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                        //        decoration: BoxDecoration(
+                                        //          color: blue8ED0.withOpacity(0.1),
+                                        //          borderRadius: BorderRadius.circular(8),
+                                        //          border: Border.all(color: blue8ED0.withOpacity(0.3)),
+                                        //        ),
+                                        //        child: Row(
+                                        //          mainAxisSize: MainAxisSize.min,
+                                        //          children: [
+                                        //            const Icon(Icons.person, size: 16, color: blue3F9D),
+                                        //            const SizedBox(width: 8),
+                                        //            Text(
+                                        //              [
+                                        //                if (sec.isNotEmpty) "$sec",
+                                        //                if (staff.isNotEmpty) "Staff Name: $staff",
+                                        //              ].join("  |  "),
+                                        //              style: const TextStyle(
+                                        //                fontSize: 12,
+                                        //                fontWeight: FontWeight.w600,
+                                        //                color: black1111,
+                                        //              ),
+                                        //            ),
+                                        //          ],
+                                        //        ),
+                                        //      );
+                                        //    },
+                                        //  ),
                                               AddOtherProductDropDown(
                                                 region: value
                                                             .regionForProductPriceChange ==
@@ -2823,9 +2812,9 @@ class _ShiftCustomer_showDialogueState
                                                 print("editing");
                                                 final currentRouteId = value10
                                                             .routeNo
-                                                            ?.isNotEmpty ==
+                                                            .isNotEmpty ==
                                                         true
-                                                    ? value10.routeNo!
+                                                    ? value10.routeNo
                                                     : routeId;
 
                                                 result = await value10
@@ -2840,9 +2829,9 @@ class _ShiftCustomer_showDialogueState
                                                 print("Adding");
                                                 final currentRouteId = value10
                                                             .routeNo
-                                                            ?.isNotEmpty ==
+                                                            .isNotEmpty ==
                                                         true
-                                                    ? value10.routeNo!
+                                                    ? value10.routeNo
                                                     : routeId;
                                                 result = await value10
                                                     .addShiftLocation(
@@ -2887,7 +2876,7 @@ class _ShiftCustomer_showDialogueState
                                               }
                                             },
                                             child: (value10
-                                                        ?.isShiftLocationLoading ??
+                                                        .isShiftLocationLoading ??
                                                     false)
                                                 ? const Center(
                                                     child:
@@ -4268,8 +4257,8 @@ Widget _buildCategory(
                           height: 36,
                           width: 36,
                           decoration: BoxDecoration(
-                              boxShadow: [
-                                const BoxShadow(
+                              boxShadow: const [
+                                BoxShadow(
                                     color: Colors.grey,
                                     blurRadius: 2,
                                     blurStyle: BlurStyle.outer)
@@ -4369,7 +4358,7 @@ Widget _buildCategoryForCoupon(
                           height: 36,
                           width: 36,
                           decoration: BoxDecoration(
-                              boxShadow: [
+                              boxShadow: const [
                                 BoxShadow(
                                     color: Colors.grey,
                                     blurRadius: 2,

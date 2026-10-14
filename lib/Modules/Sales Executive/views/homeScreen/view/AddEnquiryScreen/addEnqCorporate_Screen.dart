@@ -29,6 +29,7 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../GoogleMapLocation/locationPicker.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/showBottomSheerCustom.dart';
@@ -283,7 +284,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                             color: whiteFFFF,
                           ),
                           child: IntlPhoneField(
-                            disableLengthCheck: true,
+                            disableLengthCheck: false,
                             key: Key(provider.primaryCountryCodeISO),
                             initialCountryCode: provider.primaryCountryCodeISO,
                             languageCode: 'en',
@@ -293,7 +294,6 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                             dropdownIconPosition: IconPosition.trailing,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(15),
                             ],
                             style: GoogleFonts.poppins(
                               fontSize: font12,
@@ -301,6 +301,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                               color: black0000,
                             ),
                             decoration: const InputDecoration(
+                              counterText: '',
                               contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                               border: OutlineInputBorder(
                                 borderSide: BorderSide.none,
@@ -395,7 +396,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                 color: whiteFFFF,
                               ),
                               child: IntlPhoneField(
-                                disableLengthCheck: true,
+                                disableLengthCheck: false,
                                 key: Key("${realIndex}_${provider.alternateCountryCodesISO[realIndex - 1]}"),
                                 initialCountryCode: provider.alternateCountryCodesISO[realIndex - 1],
                                 languageCode: 'en',
@@ -405,7 +406,6 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                 dropdownIconPosition: IconPosition.trailing,
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly,
-                                  LengthLimitingTextInputFormatter(15),
                                 ],
                                 style: GoogleFonts.poppins(
                                   fontSize: font12,
@@ -413,6 +413,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                   color: black0000,
                                 ),
                                 decoration: const InputDecoration(
+                                  counterText: '',
                                   contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                                   border: OutlineInputBorder(
                                     borderSide: BorderSide.none,
@@ -497,7 +498,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                           color: whiteFFFF,
                         ),
                         child: IntlPhoneField(
-                          disableLengthCheck: true,
+                          disableLengthCheck: false,
                           key: Key(provider.whatsAppCountryCodeISO),
                           initialCountryCode: provider.whatsAppCountryCodeISO,
                           languageCode: 'en',
@@ -508,7 +509,6 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                           dropdownIconPosition: IconPosition.trailing,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(15),
                           ],
                           style: GoogleFonts.poppins(
                             fontSize: font12,
@@ -516,6 +516,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                             color: black0000,
                           ),
                           decoration: const InputDecoration(
+                            counterText: '',
                             contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                             border: OutlineInputBorder(
                               borderSide: BorderSide.none,
@@ -1029,7 +1030,22 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                 callNext(DetailedMapScreen(
                   initialLocation: (provider.enquiryBuildingLocationLatitude != 0 && provider.enquiryBuildingLocationLongitude != 0)
                       ? LatLng(provider.enquiryBuildingLocationLatitude, provider.enquiryBuildingLocationLongitude)
-                      : null,
+                      : parseLatLngFromUrlOrText(provider.enquiryCustomerBuildingLocationCt.text),
+                  initialAddress: provider.enquiryCustomerBuildingLocationCt.text,
+                  onLocationPicked:
+                      (LatLng location, String address, String streetName) {
+                    print("jnvdjnvidinvi $address");
+                    provider.pickLocationLatAndLong(location, address);
+                    provider.enquiryCustomerStreetCt.text = streetName;
+                    Navigator.pop(context);
+                  },
+                ), context);
+              },
+              onMapPressed: () {
+                callNext(DetailedMapScreen(
+                  initialLocation: (provider.enquiryBuildingLocationLatitude != 0 && provider.enquiryBuildingLocationLongitude != 0)
+                      ? LatLng(provider.enquiryBuildingLocationLatitude, provider.enquiryBuildingLocationLongitude)
+                      : parseLatLngFromUrlOrText(provider.enquiryCustomerBuildingLocationCt.text),
                   initialAddress: provider.enquiryCustomerBuildingLocationCt.text,
                   onLocationPicked:
                       (LatLng location, String address, String streetName) {
@@ -1880,6 +1896,72 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                           ],
                         ),
                       ),
+                      sizedBoxHT15,
+                      Consumer<SalesExecutiveProvider>(
+                        builder: (context, provider, child) {
+                          final bool isNewCustomer =
+                              widget.callType.trim().toUpperCase().replaceAll('_', ' ') == "NEW CUSTOMER";
+
+                          if (isNewCustomer && provider.enquiryCustomerReferralCodeCt.text.isEmpty) {
+                            provider.enquiryCustomerReferralCodeCt.text = "Company";
+                          }
+
+                          return Container(
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F8FF),
+                              borderRadius: BorderRadius.circular(14),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.blue.withOpacity(0.10),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: TextFormField(
+                              controller: provider.enquiryCustomerReferralCodeCt,
+                              validator: (value) => null,
+                              style: GoogleFonts.poppins(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF0D47A1),
+                              ),
+                              decoration: InputDecoration(
+                                labelText: "Referral Code",
+                                labelStyle: GoogleFonts.poppins(
+                                  fontSize: 13,
+                                  color: const Color(0xFF1565C0),
+                                ),
+                                prefixIcon: const Icon(
+                                  Icons.badge_outlined,
+                                  color: Color(0xFF1976D2),
+                                ),
+                                filled: true,
+                                fillColor: Colors.transparent,
+                                contentPadding:
+                                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(color: Color(0xFF90CAF9), width: 1.2),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(color: Color(0xFF1976D2), width: 2),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(color: Colors.red, width: 1.2),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(color: Colors.red, width: 2),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      sizedBoxHT15,
                     ],
                   )
                 : Column(
@@ -2486,6 +2568,106 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                     showSnackbar(context, "Please select delivery days");
                                     return;
                                     }
+                                     if (value3.customerPhoneControllers.isEmpty ||
+                                         value3.customerPhoneControllers[0].text
+                                             .trim()
+                                             .isEmpty) {
+                                       ScaffoldMessenger.of(context).showSnackBar(
+                                         const SnackBar(
+                                           content: Text(
+                                               "Please enter your Company's Primary Mobile Number"),
+                                           behavior: SnackBarBehavior.floating,
+                                           backgroundColor: Colors.red,
+                                         ),
+                                       );
+                                       return;
+                                     }
+                                     for (int i = 1;
+                                         i < value3.customerPhoneControllers.length;
+                                         i++) {
+                                       if (value3
+                                           .customerPhoneControllers[i].text
+                                           .trim()
+                                           .isEmpty) {
+                                         ScaffoldMessenger.of(context).showSnackBar(
+                                           SnackBar(
+                                             content: Text(
+                                                 "Please enter Company's Alternate Mobile Number $i"),
+                                             behavior: SnackBarBehavior.floating,
+                                             backgroundColor: Colors.red,
+                                           ),
+                                         );
+                                         return;
+                                       }
+                                     }
+                                     if (value3.isSameAsMobile) {
+                                       value3.enquiryCustomerWhatsappCt.text =
+                                           value3.customerPhoneControllers[0].text
+                                               .trim();
+                                     }
+                                     if (value3.enquiryCustomerWhatsappCt.text
+                                         .trim()
+                                         .isEmpty) {
+                                       ScaffoldMessenger.of(context).showSnackBar(
+                                         const SnackBar(
+                                           content: Text(
+                                               'Please enter WhatsApp number'),
+                                           behavior: SnackBarBehavior.floating,
+                                           backgroundColor: Colors.red,
+                                         ),
+                                       );
+                                       return;
+                                     }
+                                     if (value3.customerPhoneControllers.isEmpty ||
+                                         value3.customerPhoneControllers[0].text
+                                             .trim()
+                                             .isEmpty) {
+                                       ScaffoldMessenger.of(context).showSnackBar(
+                                         const SnackBar(
+                                           content: Text(
+                                               "Please enter your Company's Primary Mobile Number"),
+                                           behavior: SnackBarBehavior.floating,
+                                           backgroundColor: Colors.red,
+                                         ),
+                                       );
+                                       return;
+                                     }
+                                     for (int i = 1;
+                                         i < value3.customerPhoneControllers.length;
+                                         i++) {
+                                       if (value3
+                                           .customerPhoneControllers[i].text
+                                           .trim()
+                                           .isEmpty) {
+                                         ScaffoldMessenger.of(context).showSnackBar(
+                                           SnackBar(
+                                             content: Text(
+                                                 "Please enter Company's Alternate Mobile Number $i"),
+                                             behavior: SnackBarBehavior.floating,
+                                             backgroundColor: Colors.red,
+                                           ),
+                                         );
+                                         return;
+                                       }
+                                     }
+                                     if (value3.isSameAsMobile) {
+                                       value3.enquiryCustomerWhatsappCt.text =
+                                           value3.customerPhoneControllers[0].text
+                                               .trim();
+                                     }
+                                     if (value3.enquiryCustomerWhatsappCt.text
+                                         .trim()
+                                         .isEmpty) {
+                                       ScaffoldMessenger.of(context).showSnackBar(
+                                         const SnackBar(
+                                           content: Text(
+                                               'Please enter WhatsApp number'),
+                                           behavior: SnackBarBehavior.floating,
+                                           backgroundColor: Colors.red,
+                                         ),
+                                       );
+                                       return;
+                                     }
                                      if (widget.formKey.currentState!.validate()) {
                                        if (!value3.isOneTimeCustomer &&
                                            !isSalesManager &&

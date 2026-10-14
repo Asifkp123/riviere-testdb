@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -10,7 +11,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/report_section_widgets.dart';
-import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
+
 
 class InventoryReportForSMWeb extends StatefulWidget {
   final bool isFromGm;
@@ -22,11 +23,18 @@ class InventoryReportForSMWeb extends StatefulWidget {
 
 class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   final ScrollController _scrollController = ScrollController();
+  int rowsPerPage = 50;
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_scrollListener);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+      if (widget.isFromGm && provider.regionNames.isEmpty) {
+        provider.getRegion();
+      }
+      _changeRowsPerPage(rowsPerPage);
+    });
   }
 
   @override
@@ -35,66 +43,256 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
     super.dispose();
   }
 
-  void _scrollListener() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
-      _loadMoreData();
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+        });
+        _changeRowsPerPage(newValue);
+      }
+    });
+  }
+
+  void _changeRowsPerPage(int newRows) {
+    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+    provider.setReportRowsPerPage(newRows);
+    final filter = provider.selectedFilter;
+    if (filter == 'Inventory In') {
+      provider.currentPage = 1;
+      provider.calculateTotalPagesInventory(
+        'Inventory In',
+        limit: newRows,
+        productId: provider.selectedProductInventoryIn,
+        fromDate: provider.fromDateCurrentReportInventoryIn,
+        toDate: provider.toDateCurrentReportInventoryIn,
+      );
+      provider.getInventoryInOutReports(
+        "Inventory In",
+        page: 1,
+        limit: newRows,
+        productId: provider.selectedProductInventoryIn,
+        fromDate: provider.fromDateCurrentReportInventoryIn,
+        toDate: provider.toDateCurrentReportInventoryIn,
+        isInitial: true,
+      );
+    } else if (filter == 'Inventory Out') {
+      provider.currentPage = 1;
+      provider.calculateTotalPagesInventory(
+        'OUT',
+        limit: newRows,
+        productId: provider.selectedProductInventoryOut,
+        fromDate: provider.fromDateCurrentReportInventoryOut,
+        toDate: provider.toDateCurrentReportInventoryOut,
+      );
+      provider.getInventoryInOutReports(
+        "OUT",
+        page: 1,
+        limit: newRows,
+        productId: provider.selectedProductInventoryOut,
+        fromDate: provider.fromDateCurrentReportInventoryOut,
+        toDate: provider.toDateCurrentReportInventoryOut,
+        isInitial: true,
+      );
+    } else if (filter == 'Route') {
+      provider.currentPageRoute = 1;
+      provider.calculateTotalPagesRouteReports(
+        limit: newRows,
+        productId: provider.selectedRouteProduct,
+        route: provider.selectedRoute,
+        fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
+        toDate: provider.toDateCurrentReportRoute ?? DateTime.now(),
+      );
+      provider.getRouteTransferReports(
+        isRefresh: true,
+        page: 1,
+        limit: newRows,
+        productId: provider.selectedRouteProduct,
+        route: provider.selectedRoute,
+        fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
+        toDate: provider.toDateCurrentReportRoute ?? DateTime.now(),
+      );
+    } else if (filter == 'SalesExecutive') {
+      provider.currentPageExecutive = 1;
+      provider.calculateTotalPagesExecutiveReports(
+        limit: newRows,
+        productId: provider.selectedSalesExecutiveProduct,
+        executive: provider.selectedExecutiveForCurrentReport,
+        fromDate: provider.fromDateExecutiveReport,
+        toDate: provider.toDateExecutiveReport,
+      );
+      provider.getExecutiveTransferReports(
+        page: 1,
+        limit: newRows,
+        isInitial: true,
+        executive: provider.selectedExecutiveForCurrentReport,
+        productId: provider.selectedSalesExecutiveProduct,
+        fromDate: provider.fromDateExecutiveReport,
+        toDate: provider.toDateExecutiveReport,
+      );
+    } else if (filter == 'Warehouse') {
+      provider.currentPageWareHouse = 1;
+      provider.calculateTotalPagesWareHouseReports(limit: newRows);
+      provider.getWareHouseTransferReports(
+        limit: newRows,
+        productId: provider.selectedWarehouseProduct,
+        fromDate: provider.fromDateCurrentReportWareHouse,
+        toDate: provider.toDateCurrentReportWareHouse,
+        isInitial: true,
+      );
     }
   }
 
-  void _loadMoreData() {
-    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-    final filter = provider.selectedFilter;
+  void _showAllCouponRangesDialog(BuildContext context, String couponName, List<String> ranges) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF3E8FF),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.confirmation_number_outlined, color: Color(0xFF6B21A8), size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      couponName,
+                      style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600, color: black1111),
+                    ),
+                    Text(
+                      '${ranges.length} Serial / Book Ranges',
+                      style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.shade600),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          content: Container(
+            width: 450,
+            constraints: const BoxConstraints(maxHeight: 400),
+            child: SingleChildScrollView(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: ranges.map((r) => Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3E8FF),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFD8B4FE)),
+                  ),
+                  child: Text(
+                    r,
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF6B21A8),
+                    ),
+                  ),
+                )).toList(),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text('Close', style: GoogleFonts.poppins(color: blue3F9D, fontWeight: FontWeight.w600)),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
-    if (filter == 'Inventory In') {
-      if (provider.hasMoreInventoryReports && !provider.isLoadingInventoryReports) {
-        provider.getInventoryInOutReports(
-          "Inventory In",
-          isInitial: false,
-          productId: provider.selectedProductInventoryIn,
-          fromDate: provider.fromDateCurrentReportInventoryIn,
-          toDate: provider.toDateCurrentReportInventoryIn,
-        );
-      }
-    } else if (filter == 'Inventory Out') {
-      if (provider.hasMoreInventoryReports && !provider.isLoadingInventoryReports) {
-        provider.getInventoryInOutReports(
-          "OUT",
-          isInitial: false,
-          productId: provider.selectedProductInventoryOut,
-          fromDate: provider.fromDateCurrentReportInventoryOut,
-          toDate: provider.toDateCurrentReportInventoryOut,
-        );
-      }
+  Widget _buildPaginationRow(StoreManagerWebProvider provider) {
+    final filter = provider.selectedFilter;
+    int currentPg = 1;
+    int totalPgs = 1;
+    ValueChanged<int> onPageChanged = (page) {};
+
+    if (filter == 'Inventory In' || filter == 'Inventory Out') {
+      totalPgs = provider.totalPageStoremanager > 0 ? provider.totalPageStoremanager : 1;
+      currentPg = provider.currentPage.clamp(1, totalPgs);
+      onPageChanged = (page) {
+        provider.jumpToPageForInventoryReports(page);
+      };
     } else if (filter == 'Route') {
-      if (provider.hasMoreRouteDocs && !provider.isLoadingRouteReports) {
-        provider.getRouteTransferReports(
-          isRefresh: false,
-          productId: provider.selectedRouteProduct,
-          route: provider.selectedRouteForCurrentReport,
-          fromDate: provider.fromDateCurrentReportRoute,
-          toDate: provider.toDateCurrentReportRoute,
-        );
-      }
+      totalPgs = provider.totalPageRoute > 0 ? provider.totalPageRoute : 1;
+      currentPg = provider.currentPageRoute.clamp(1, totalPgs);
+      onPageChanged = (page) {
+        provider.jumpToRoutePage(page);
+      };
     } else if (filter == 'SalesExecutive') {
-      if (provider.hasMoreExecutiveDocs && !provider.isLoadingExecutiveReports) {
-        provider.getExecutiveTransferReports(
-          isInitial: false,
-          executive: provider.selectedExecutiveForCurrentReport,
-          productId: provider.selectedSalesExecutiveProduct,
-          fromDate: provider.fromDateExecutiveReport,
-          toDate: provider.toDateExecutiveReport,
-        );
-      }
+      totalPgs = provider.totalPageExecutive > 0 ? provider.totalPageExecutive : 1;
+      currentPg = provider.currentPageExecutive.clamp(1, totalPgs);
+      onPageChanged = (page) {
+        provider.jumpToExecutivePage(page);
+      };
     } else if (filter == 'Warehouse') {
-      if (provider.hasMoreWareHouseReports && !provider.isLoadingWareHouseReports) {
-        provider.getWareHouseTransferReports(
-          isInitial: false,
-          productId: provider.selectedWarehouseProduct,
-          fromDate: provider.fromDateCurrentReportWareHouse,
-          toDate: provider.toDateCurrentReportWareHouse,
-        );
-      }
+      totalPgs = provider.totalPageWareHouse > 0 ? provider.totalPageWareHouse : 1;
+      currentPg = provider.currentPageWareHouse.clamp(1, totalPgs);
+      onPageChanged = (page) {
+        provider.jumpToWareHousePage(page);
+      };
     }
+
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPgs,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: onPageChanged,
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
   }
 
   List<String> generateRoutes() {
@@ -118,67 +316,122 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
 
   ];
   List<List<String>> allRows = [];
-  List<String> inventoryInColumns = [
+  List<String> get inventoryInColumns => widget.isFromGm
+      ? [
+          'Date',
+          'Time',
+          'Region',
+          'Particulars',
+          'Item Code',
+          'Products', 
+          'Count',
+        ]
+      : [
+          'Date',
+          'Time',
+          'Particulars',
+          'Item Code',
+          'Products', 
+          'Count',
+        ];
 
-    'Date',
-    'Time',
-    'Particulars',
-    'Item Code',
-    'Products', 
-    'Count',
-    // 'Balance'
-  ];
-  List<String> inventoryOutColumns = [
+  List<String> get inventoryOutColumns => widget.isFromGm
+      ? [
+          'Date',
+          'Time',
+          'Region',
+          'Particulars',
+          'Item Code',
+          'Products', 
+          'Count',
+        ]
+      : [
+          'Date',
+          'Time',
+          'Particulars',
+          'Item Code',
+          'Products', 
+          'Count',
+        ];
 
-    'Date',
-    'Time',
-    'Particulars',
-    'Item Code',
-    'Products',
-    'Count',
-    // 'Balance'
-  ];
-  List<String> routeColumns = [
-    'Date',
-    'Time',
-    'Requested Staff Type',
-    'Requested Staff Name',
-    'Approved Date & Time',
-    'Routes',
-    'Item Code',
-    'Products',
-    'Loaded',
-    'Unloaded',
-    // 'Balance'
-  ];
+  List<String> get routeColumns => widget.isFromGm
+      ? [
+          'Date',
+          'Time',
+          'Requested Staff Type',
+          'Requested Staff Name',
+          'Approved Date & Time',
+          'Region',
+          'Routes',
+          'Item Code',
+          'Products',
+          'Loaded',
+          'Unloaded',
+          // 'Balance'
+        ]
+      : [
+          'Date',
+          'Time',
+          'Routes',
+          'Item Code',
+          'Products',
+          'Loaded',
+          'Unloaded',
+          // 'Balance'
+        ];
 
-  List<String> executiveColumns = [
-    'Date',
-    'Time',
-    'Requested Staff Type',
-    'Requested Staff Name',
-    'Approved Date & Time',
-    'Executive',
-    'Item Code',
-    'Products',
-    'Loaded',
-    'Unloaded',
-    // 'Balance'
-  ];
+  List<String> get executiveColumns => widget.isFromGm
+      ? [
+          'Date',
+          'Time',
+          'Requested Staff Type',
+          'Requested Staff Name',
+          'Approved Date & Time',
+          'Region',
+          'Executive',
+          'Item Code',
+          'Products',
+          'Loaded',
+          'Unloaded',
+          // 'Balance'
+        ]
+      : [
+          'Date',
+          'Time',
+          'Executive',
+          'Item Code',
+          'Products',
+          'Loaded',
+          'Unloaded',
+          // 'Balance'
+        ];
 
-  List<String> wareHouseColumns = [
-    'Date',
-    'Time',
-    'Approved Date & Time',
-    'Particulars',
-    'Item Code',
-    'Products',
-    'Loaded',
-    'Unloaded',
-    // 'Balance'
-  ];
+  List<String> get wareHouseColumns => widget.isFromGm
+      ? [
+          'Date',
+          'Time',
+          'Approved Date & Time',
+          'Region',
+          'Particulars',
+          'Item Code',
+          'Products',
+          'Loaded',
+          'Unloaded',
+          // 'Balance'
+        ]
+      : [
+          'Date',
+          'Time',
+          'Approved Date & Time',
+          'Particulars',
+          'Item Code',
+          'Products',
+          'Loaded',
+          'Unloaded',
+          // 'Balance'
+        ];
 
-  Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context, {bool isAllSection = false}) {
+  Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context, {bool isAllSection = false, String filter = ''}) {
     final double tableWidth = MediaQuery.of(context).size.width - 32;
     List<List<String>> sortedRows = List.from(rows);
 
@@ -207,6 +460,8 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
               ),
             ),
             child: DataTable(
+                dataRowMinHeight: 48,
+                dataRowMaxHeight: double.infinity,
                 horizontalMargin: 16,
                 columnSpacing: 24,
                 border: TableBorder.all(
@@ -276,21 +531,116 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                           ),
                         )),
                         ...List.generate(columns.length, (colIndex) {
+                          final column = columns[colIndex];
                           String cellValue = '';
 
-                          if (colIndex == 0) {
+                          if (column == 'Date') {
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 0 ? currentRow[0] : '';
-                          } else if (colIndex == 1) {
+                          } else if (column == 'Time') {
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 1 ? currentRow[1] : '';
-                          } else if (columns[colIndex] == 'Approved Date & Time' ||
-                              columns[colIndex] == 'Requested Staff Type' ||
-                              columns[colIndex] == 'Requested Staff Name') {
-                            if (isAllSection || isFirstRowOfGroup) {
-                              cellValue = rowLength > colIndex && currentRow[colIndex].trim().isNotEmpty
-                                  ? currentRow[colIndex]
-                                  : (columns[colIndex] == 'Approved Date & Time' ? '' : '-');
+                          } else if (column == 'Requested Staff Type') {
+                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 2 ? (currentRow[2].trim().isNotEmpty ? currentRow[2] : '-') : '';
+                          } else if (column == 'Requested Staff Name') {
+                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 3 ? (currentRow[3].trim().isNotEmpty ? currentRow[3] : '-') : '';
+                          } else if (column == 'Approved Staff Name') {
+                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 4 ? (currentRow[4].trim().isNotEmpty ? currentRow[4] : '-') : '';
+                          } else if (column == 'Approved Date & Time') {
+                            if (filter == 'Warehouse' || rowLength == 11) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 2 ? currentRow[2] : '';
                             } else {
-                              cellValue = '';
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 5 ? currentRow[5] : '';
+                            }
+                          } else if (column == 'Region') {
+                            if (filter == 'Inventory In' || filter == 'Inventory Out' || rowLength <= 9) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 2 ? (currentRow[2].trim().isNotEmpty ? currentRow[2] : '-') : '';
+                            } else if (filter == 'Warehouse' || rowLength == 11) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 3 ? (currentRow[3].trim().isNotEmpty ? currentRow[3] : '-') : '';
+                            } else {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 6 ? (currentRow[6].trim().isNotEmpty ? currentRow[6] : '-') : '';
+                            }
+                          } else if (column == 'Particulars') {
+                            if (filter == 'Inventory In' || filter == 'Inventory Out' || rowLength <= 9) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 3 ? currentRow[3] : '';
+                            } else if (filter == 'Warehouse' || rowLength == 11) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 4 ? currentRow[4] : '';
+                            } else if (colIndex < rowLength) {
+                              cellValue = currentRow[colIndex];
+                            }
+                          } else if (column == 'Count') {
+                            cellValue = rowLength > 6 ? currentRow[6] : '';
+                          } else if (filter == 'Warehouse' || rowLength == 11) {
+                            switch (column) {
+                              case 'Item Code':
+                                cellValue = rowLength > 5 ? currentRow[5] : '';
+                                break;
+                              case 'Products':
+                                cellValue = rowLength > 6 ? currentRow[6] : '';
+                                break;
+                              case 'Loaded':
+                                cellValue = rowLength > 7 ? currentRow[7] : '';
+                                break;
+                              case 'Unloaded':
+                                cellValue = rowLength > 8 ? currentRow[8] : '';
+                                break;
+                              default:
+                                if (colIndex < rowLength) cellValue = currentRow[colIndex];
+                                break;
+                            }
+                          } else if (filter == 'Inventory In' || filter == 'Inventory Out' || rowLength <= 9) {
+                            switch (column) {
+                              case 'Item Code':
+                                cellValue = rowLength > 4 ? currentRow[4] : '';
+                                break;
+                              case 'Products':
+                                cellValue = rowLength > 5 ? currentRow[5] : '';
+                                break;
+                              default:
+                                if (colIndex < rowLength) cellValue = currentRow[colIndex];
+                                break;
+                            }
+                          } else if (rowLength >= 12) {
+                            switch (column) {
+                              case 'Routes':
+                              case 'Executive':
+                                cellValue = rowLength > 7 ? currentRow[7] : '';
+                                break;
+                              case 'Item Code':
+                                cellValue = rowLength > 8 ? currentRow[8] : '';
+                                break;
+                              case 'Products':
+                                cellValue = rowLength > 9 ? currentRow[9] : '';
+                                break;
+                              case 'Loaded':
+                                cellValue = rowLength > 10 ? currentRow[10] : '';
+                                break;
+                              case 'Unloaded':
+                                cellValue = rowLength > 11 ? currentRow[11] : '';
+                                break;
+                              default:
+                                if (colIndex < rowLength) cellValue = currentRow[colIndex];
+                                break;
+                            }
+                          } else if (rowLength >= 11) {
+                            switch (column) {
+                              case 'Routes':
+                              case 'Executive':
+                                cellValue = rowLength > 6 ? currentRow[6] : '';
+                                break;
+                              case 'Item Code':
+                                cellValue = rowLength > 7 ? currentRow[7] : '';
+                                break;
+                              case 'Products':
+                                cellValue = rowLength > 8 ? currentRow[8] : '';
+                                break;
+                              case 'Loaded':
+                                cellValue = rowLength > 9 ? currentRow[9] : '';
+                                break;
+                              case 'Unloaded':
+                                cellValue = rowLength > 10 ? currentRow[10] : '';
+                                break;
+                              default:
+                                if (colIndex < rowLength) cellValue = currentRow[colIndex];
+                                break;
                             }
                           } else if (colIndex < rowLength) {
                             cellValue = currentRow[colIndex];
@@ -298,15 +648,97 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                             print('Debug: Column $colIndex - No data available (colIndex >= rowLength)');
                           }
 
-                          return DataCell(Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: Text(
+                          Widget cellWidget;
+                          if (cellValue.contains('|||')) {
+                            final parts = cellValue.split('|||');
+                            final name = parts[0];
+                            final ranges = parts.length > 1
+                                ? parts[1].split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList()
+                                : <String>[];
+
+                            final visibleRanges = ranges.length > 3 ? ranges.take(2).toList() : ranges;
+                            final remainingCount = ranges.length - visibleRanges.length;
+
+                            cellWidget = Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    name,
+                                    style: const TextStyle(
+                                        color: Color(0xFF545454),
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600),
+                                  ),
+                                  if (ranges.isNotEmpty) ...[
+                                    const SizedBox(height: 3),
+                                    Wrap(
+                                      spacing: 4,
+                                      runSpacing: 4,
+                                      crossAxisAlignment: WrapCrossAlignment.center,
+                                      children: [
+                                        ...visibleRanges.map((r) => Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFF3E8FF),
+                                            borderRadius: BorderRadius.circular(4),
+                                            border: Border.all(color: const Color(0xFFD8B4FE)),
+                                          ),
+                                          child: Text(
+                                            r,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w600,
+                                              color: const Color(0xFF6B21A8),
+                                            ),
+                                          ),
+                                        )),
+                                        if (remainingCount > 0)
+                                          Tooltip(
+                                            message: ranges.sublist(2).join('\n'),
+                                            preferBelow: false,
+                                            child: InkWell(
+                                              onTap: () => _showAllCouponRangesDialog(context, name, ranges),
+                                              borderRadius: BorderRadius.circular(4),
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFFEDE9FE),
+                                                  borderRadius: BorderRadius.circular(4),
+                                                  border: Border.all(color: const Color(0xFF8B5CF6)),
+                                                ),
+                                                child: Text(
+                                                  '+$remainingCount more',
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: const Color(0xFF5B21B6),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            );
+                          } else {
+                            cellWidget = Text(
                               cellValue,
                               style: const TextStyle(
                                   color: Color(0xFF545454),
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600),
-                            ),
+                            );
+                          }
+
+                          return DataCell(Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: cellWidget,
                           ));
                         }),
                       ],
@@ -320,8 +752,33 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
       );
   }
 
-  Widget _getTableForFilter(String filter, BuildContext context) {
-    final value = Provider.of<StoreManagerWebProvider>(context, listen: false);
+  Widget _getTableForFilter(String filter, BuildContext context, [StoreManagerWebProvider? provider]) {
+    final value = provider ?? Provider.of<StoreManagerWebProvider>(context);
+
+    bool isLoading = false;
+    switch (filter) {
+      case 'Inventory In':
+      case 'Inventory Out':
+        isLoading = value.isLoadingInventoryReports;
+        break;
+      case 'Route':
+        isLoading = value.isLoadingRouteReports;
+        break;
+      case 'SalesExecutive':
+        isLoading = value.isLoadingExecutiveReports;
+        break;
+      case 'Warehouse':
+        isLoading = value.isLoadingWareHouseReports;
+        break;
+    }
+
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: blue3F9D,
+        ),
+      );
+    }
 
     List<List<String>> getFilteredRows(List<List<String>> rows) {
       return rows;
@@ -329,17 +786,17 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
 
     switch (filter) {
       case 'Inventory In':
-        return _buildDataTable(inventoryInColumns, getFilteredRows(value.inventoryInRows), context, isAllSection: false);
+        return _buildDataTable(inventoryInColumns, getFilteredRows(value.inventoryInRows), context, isAllSection: false, filter: filter);
       case 'Inventory Out':
-        return _buildDataTable(inventoryOutColumns, getFilteredRows(value.inventoryOutRows), context, isAllSection: false);
+        return _buildDataTable(inventoryOutColumns, getFilteredRows(value.inventoryOutRows), context, isAllSection: false, filter: filter);
       case 'Route':
-        return _buildDataTable(routeColumns, getFilteredRows(value.filteredRouteRows), context, isAllSection: false);
+        return _buildDataTable(routeColumns, getFilteredRows(value.filteredRouteRows), context, isAllSection: false, filter: filter);
       case 'SalesExecutive':
-        return _buildDataTable(executiveColumns, getFilteredRows(value.filteredExecutiveRows), context, isAllSection: false);
+        return _buildDataTable(executiveColumns, getFilteredRows(value.filteredExecutiveRows), context, isAllSection: false, filter: filter);
       case 'Warehouse':
-        return _buildDataTable(wareHouseColumns, getFilteredRows(value.wareHouseRow), context, isAllSection: false);
+        return _buildDataTable(wareHouseColumns, getFilteredRows(value.wareHouseRow), context, isAllSection: false, filter: filter);
       default:
-        return _buildDataTable(allColumns, getFilteredRows(allRows), context, isAllSection: false);
+        return _buildDataTable(allColumns, getFilteredRows(allRows), context, isAllSection: false, filter: filter);
     }
   }
 
@@ -434,33 +891,35 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                     switch (index) {
                                       case 0: // Inventory In
                                         value.currentPage = 1;
-                                        value.getInventoryInOutReports("Inventory In",page:1,isInitial:true,);
-                                        value.calculateTotalPagesInventory('Inventory In');
+                                        value.getInventoryInOutReports("Inventory In", page: 1, limit: rowsPerPage, isInitial: true);
+                                        value.calculateTotalPagesInventory('Inventory In', limit: rowsPerPage);
                                         break;
                                       case 1: // Inventory Out
                                         value.currentPage = 1;
-                                        value.getInventoryInOutReports("OUT",page:1,isInitial:true,);
-                                        value.calculateTotalPagesInventory('OUT');
+                                        value.getInventoryInOutReports("OUT", page: 1, limit: rowsPerPage, isInitial: true);
+                                        value.calculateTotalPagesInventory('OUT', limit: rowsPerPage);
                                         break;
                                       case 2: // Route
                                         value.currentPage = 1;
-                                        value.getRouteTransferReports(isRefresh:true,page:1,fromDate: value.fromDateCurrentReportRoute??DateTime.now(),toDate: value.toDateCurrentReportRoute??DateTime.now());
-                                        value.calculateTotalPagesRouteReports(fromDate: value.fromDateCurrentReportRoute??DateTime.now(),toDate: value.toDateCurrentReportRoute??DateTime.now());
+                                        value.getRouteTransferReports(isRefresh: true, page: 1, limit: rowsPerPage, fromDate: value.fromDateCurrentReportRoute ?? DateTime.now(), toDate: value.toDateCurrentReportRoute ?? DateTime.now());
+                                        value.calculateTotalPagesRouteReports(limit: rowsPerPage, fromDate: value.fromDateCurrentReportRoute ?? DateTime.now(), toDate: value.toDateCurrentReportRoute ?? DateTime.now());
                                         break;
                                       case 3: // SalesExecutive
                                         value.calculateTotalPagesExecutiveReports(
+                                          limit: rowsPerPage,
                                           executive: value.selectedExecutiveForCurrentReport,
                                           fromDate: value.fromDateExecutiveReport,
                                           toDate: value.toDateExecutiveReport,
                                         );
                                         value.getExecutiveTransferReports(
                                           page: 1,
+                                          limit: rowsPerPage,
                                           isInitial: true,
                                         );
                                         break;
                                       case 4: // Warehouse
-                                        value.calculateTotalPagesWareHouseReports();
-                                        value.getWareHouseTransferReports();
+                                        value.calculateTotalPagesWareHouseReports(limit: rowsPerPage);
+                                        value.getWareHouseTransferReports(limit: rowsPerPage);
                                         break;
                                     }
 
@@ -536,6 +995,8 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                       child: Consumer<StoreManagerWebProvider>(
                                         builder: (context, provider, child) {
                                           return DropdownButton<String>(
+                                            dropdownColor: Colors.white,
+                                            borderRadius: BorderRadius.circular(8),
                                             isExpanded: true,
                                             value: provider.selectedRegion.isEmpty ? null : provider.selectedRegion,
                                             hint: Padding(
@@ -545,18 +1006,29 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                                 style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
                                               ),
                                             ),
-                                            items: provider.regionNames.map((region) {
-                                              return DropdownMenuItem<String>(
-                                                value: region,
+                                            items: [
+                                              const DropdownMenuItem<String>(
+                                                value: "All",
                                                 child: Padding(
-                                                  padding: const EdgeInsets.only(left: 12),
-                                                  child: Text(region),
+                                                  padding: EdgeInsets.only(left: 12),
+                                                  child: Text("All Regions"),
                                                 ),
-                                              );
-                                            }).toList(),
+                                              ),
+                                              ...provider.regionNames.map((region) {
+                                                return DropdownMenuItem<String>(
+                                                  value: region,
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.only(left: 12),
+                                                    child: Text(region),
+                                                  ),
+                                                );
+                                              }).toList(),
+                                            ],
                                             onChanged: (value) {
                                               if (value != null) {
-                                                provider.selectTypee(value);
+                                                provider.selectTypee(value == "All" ? "" : value);
+                                                provider.clearDropdownSelection();
+                                                _changeRowsPerPage(rowsPerPage);
                                               }
                                             },
                                           );
@@ -589,7 +1061,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                               // ],
                                 SizedBox(
                                   width: 200,
-                                  child: _buildDateRangeFieldCurrentReport('Select Date Range', context),
+                                  child: _buildDateRangeFieldCurrentReport('Select Period', context),
                                 ),
                               sizedBoxWT30,
 
@@ -613,12 +1085,14 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                   if (filter == 'Inventory In') {
                                     provider.currentPage = 1;
                                     provider.calculateTotalPagesInventory('Inventory In',
+                                      limit: rowsPerPage,
                                       productId: provider.selectedProductInventoryIn,
                                       fromDate: provider.fromDateCurrentReportInventoryIn,
                                       toDate: provider.toDateCurrentReportInventoryIn,
                                     );
                                     await provider.getInventoryInOutReports("Inventory In",
                                       page: 1,
+                                      limit: rowsPerPage,
                                       productId: provider.selectedProductInventoryIn,
                                       fromDate: provider.fromDateCurrentReportInventoryIn,
                                       toDate: provider.toDateCurrentReportInventoryIn,
@@ -627,20 +1101,23 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                   } else if (filter == 'Inventory Out') {
                                     provider.currentPage = 1;
                                     provider.calculateTotalPagesInventory('OUT',
+                                      limit: rowsPerPage,
                                       productId: provider.selectedProductInventoryOut,
                                       fromDate: provider.fromDateCurrentReportInventoryOut,
                                       toDate: provider.toDateCurrentReportInventoryOut,
                                     );
                                     await provider.getInventoryInOutReports("OUT",
                                       page: 1,
+                                      limit: rowsPerPage,
                                       productId: provider.selectedProductInventoryOut,
                                       fromDate: provider.fromDateCurrentReportInventoryOut,
                                       toDate: provider.toDateCurrentReportInventoryOut,
                                       isInitial: true,
                                     );
                                   } else if (filter == 'Route') {
-                                    provider.currentPage = 1;
+                                    provider.currentPageRoute = 1;
                                     provider.calculateTotalPagesRouteReports(
+                                      limit: rowsPerPage,
                                       productId: provider.selectedRouteProduct,
                                       route: provider.selectedRoute,
                                       fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
@@ -649,6 +1126,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                     await provider.getRouteTransferReports(
                                       isRefresh: true,
                                       page: 1,
+                                      limit: rowsPerPage,
                                       productId: provider.selectedRouteProduct,
                                       route: provider.selectedRoute,
                                       fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
@@ -658,7 +1136,9 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                       provider.routeWiseFilterStoreTrasnferData(provider.selectedRoute);
                                     }
                                   } else if (filter == 'SalesExecutive') {
+                                    provider.currentPageExecutive = 1;
                                     provider.calculateTotalPagesExecutiveReports(
+                                      limit: rowsPerPage,
                                       productId: provider.selectedSalesExecutiveProduct,
                                       executive: provider.selectedExecutiveForCurrentReport,
                                       fromDate: provider.fromDateExecutiveReport,
@@ -666,6 +1146,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                     );
                                     await provider.getExecutiveTransferReports(
                                       page: 1,
+                                      limit: rowsPerPage,
                                       isInitial: true,
                                       executive: provider.selectedExecutiveForCurrentReport,
                                       productId: provider.selectedSalesExecutiveProduct,
@@ -673,11 +1154,14 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                       toDate: provider.toDateExecutiveReport,
                                     );
                                   } else if (filter == 'Warehouse') {
-                                    provider.calculateTotalPagesWareHouseReports();
+                                    provider.currentPageWareHouse = 1;
+                                    provider.calculateTotalPagesWareHouseReports(limit: rowsPerPage);
                                     await provider.getWareHouseTransferReports(
+                                      limit: rowsPerPage,
                                       productId: provider.selectedWarehouseProduct,
                                       fromDate: provider.fromDateCurrentReportWareHouse,
                                       toDate: provider.toDateCurrentReportWareHouse,
+                                      isInitial: true,
                                     );
                                   }
                                 },
@@ -729,15 +1213,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                   productProvider.selectType('');
                                   productProvider.routeController?.clear();
                                   productProvider.setSelectedFilter('Inventory In');
-                                  productProvider.getInventoryInOutReports("Inventory In",page: 1,isInitial: true);
-                                  dateProvider.calculateTotalPagesInventory('Inventory In',
-                                    fromDate: dateProvider.fromDateCurrentReportInventoryIn,
-                                    toDate: dateProvider.toDateCurrentReportInventoryIn,
-                                  );
-                                  productProvider. allStoreTransferList.clear();
-                                  productProvider. allRows.clear();
-                                  productProvider. calculateTotalPages();
-                                  productProvider.applyAllFilters();
+                                  _changeRowsPerPage(rowsPerPage);
                                 },
                                 child: Container(
                                   width: 50,
@@ -798,35 +1274,13 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: _getTableForFilter(
-                            filterProvider.selectedFilter, context),
+                            filterProvider.selectedFilter, context, filterProvider),
                       ),
                     ),
-                    // Loading indicator when fetching more data
-                    Consumer<StoreManagerWebProvider>(
-                      builder: (context, provider, child) {
-                        bool isLoading = false;
-                        final filter = provider.selectedFilter;
-                        if (filter == 'Inventory In' || filter == 'Inventory Out') {
-                          isLoading = provider.isLoadingInventoryReports;
-                        } else if (filter == 'Route') {
-                          isLoading = provider.isLoadingRouteReports;
-                        } else if (filter == 'SalesExecutive') {
-                          isLoading = provider.isLoadingExecutiveReports;
-                        } else if (filter == 'Warehouse') {
-                          isLoading = provider.isLoadingWareHouseReports;
-                        }
-
-                        if (isLoading) {
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: CircularProgressIndicator(),
-                            ),
-                          );
-                        }
-                        return const SizedBox(height: 20);
-                      },
-                    ),
+                    const SizedBox(height: 10),
+                    // Pagination Footer
+                    _buildPaginationRow(filterProvider),
+                    const SizedBox(height: 10),
                   ],
                 );
               },
@@ -930,19 +1384,21 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                 }
 
                 return AlertDialog(
+                  backgroundColor: Colors.white,
+                  surfaceTintColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20)),
                   title: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        isManual ? "Enter Dates" : "Select Date Range",
+                        isManual ? "Enter Dates" : "Select Period",
                         style: const TextStyle(fontSize: 16),
                       ),
                       IconButton(
                         icon: Icon(
                           isManual ? Icons.calendar_month : Icons.edit,
-                          color: Colors.blue,
+                          color: blue3F9D,
                         ),
                         onPressed: () {
                           setDialogState(() {
@@ -951,7 +1407,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                             endError = null;
                           });
                         },
-                      ),
+                      ), 
                     ],
                   ),
                   content: SizedBox(
@@ -998,6 +1454,24 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                             ],
                           )
                         : SfDateRangePicker(
+                            backgroundColor: Colors.white,
+                            startRangeSelectionColor: blue3F9D,
+                            endRangeSelectionColor: blue3F9D,
+                            rangeSelectionColor: blue3F9D.withOpacity(0.15),
+                            todayHighlightColor: blue3F9D,
+                            selectionColor: blue3F9D,
+                            headerStyle: const DateRangePickerHeaderStyle(
+                              backgroundColor: Colors.white,
+                              textStyle: TextStyle(
+                                color: black1111,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            monthViewSettings: const DateRangePickerMonthViewSettings(
+                              viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                                backgroundColor: Colors.white,
+                              ),
+                            ),
                             selectionMode: DateRangePickerSelectionMode.range,
                             initialSelectedRange: currentFrom != null && currentTo != null
                                 ? PickerDateRange(currentFrom, currentTo)
@@ -1015,9 +1489,19 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(dialogContext),
-                      child: const Text("Cancel"),
+                      child: const Text(
+                        "Cancel",
+                        style: TextStyle(color: grey5454, fontWeight: FontWeight.w600),
+                      ),
                     ),
                     ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: blue3F9D,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
                       onPressed: () async {
                         DateTime? selectedStart;
                         DateTime? selectedEnd;
@@ -1086,7 +1570,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                           }
                         }
                       },
-                      child: const Text("OK"),
+                      child: const Text("OK", style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ],
                 );
@@ -1171,12 +1655,14 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                         if (filter == "SalesExecutive") {
                           dateProvider.clearDateFiltersExecutiveReport();
                           dateProvider.calculateTotalPagesExecutiveReports(
+                            limit: rowsPerPage,
                             executive: dateProvider.selectedExecutiveForCurrentReport,
                             fromDate: null,
                             toDate: null,
                           );
                           await dateProvider.getExecutiveTransferReports(
                             page: 1,
+                            limit: rowsPerPage,
                             isInitial: true,
                             executive: dateProvider.selectedExecutiveForCurrentReport,
                             productId: dateProvider.selectedSalesExecutiveProduct,
@@ -1185,7 +1671,9 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                           );
                         } else if (filter == "Warehouse") {
                           dateProvider.clearDateFiltersCurrentReportWareHouse();
+                          dateProvider.calculateTotalPagesWareHouseReports(limit: rowsPerPage);
                           await dateProvider.getWareHouseTransferReports(
+                            limit: rowsPerPage,
                             productId: dateProvider.selectedWarehouseProduct,
                             fromDate: null,
                             toDate: null,
@@ -1193,6 +1681,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                         } else if (filter == "Route") {
                           dateProvider.clearDateFiltersCurrentReportRoute();
                           dateProvider.calculateTotalPagesRouteReports(
+                            limit: rowsPerPage,
                             productId: dateProvider.selectedRouteProduct,
                             route: dateProvider.selectedRoute,
                             fromDate: null,
@@ -1201,6 +1690,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                           await dateProvider.getRouteTransferReports(
                             isRefresh: true,
                             page: 1,
+                            limit: rowsPerPage,
                             route: dateProvider.selectedRoute,
                             productId: dateProvider.selectedRouteProduct,
                             fromDate: null,
@@ -1209,11 +1699,13 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                         } else if (filter == "Inventory In") {
                           dateProvider.clearDateFiltersCurrentReportInventoryIn();
                           dateProvider.calculateTotalPagesInventory('Inventory In',
+                            limit: rowsPerPage,
                             fromDate: null,
                             toDate: null,
                           );
                           await dateProvider.getInventoryInOutReports(
                             page: 1,
+                            limit: rowsPerPage,
                             isInitial: true,
                             'Inventory In',
                             productId: dateProvider.selectedProductInventoryIn,
@@ -1223,11 +1715,13 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                         } else if (filter == "Inventory Out") {
                           dateProvider.clearDateFiltersCurrentReportInventoryOut();
                           dateProvider.calculateTotalPagesInventory('OUT',
+                            limit: rowsPerPage,
                             fromDate: null,
                             toDate: null,
                           );
                           await dateProvider.getInventoryInOutReports(
                             page: 1,
+                            limit: rowsPerPage,
                             isInitial: true,
                             'OUT',
                             productId: dateProvider.selectedProductInventoryOut,
@@ -1313,6 +1807,47 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                       : const Icon(Icons.search, size: 18),
                 ),
                 style: const TextStyle(fontSize: 14),
+              );
+            },
+            optionsViewBuilder: (BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  elevation: 4.0,
+                  color: Colors.white,
+                  surfaceTintColor: Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxHeight: 250,
+                      maxWidth: 300,
+                    ),
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.all(8.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+                        return InkWell(
+                          onTap: () => onSelected(option),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            child: Text(
+                              option,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
               );
             },
             onSelected: (String selection) {
@@ -1494,23 +2029,66 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
             selectedValue = 'All';
         }
 
+        // Filter products based on selected region if a region is selected
+        List<ProductClass> filteredProducts = productProvider.allProducts;
+        if (productProvider.selectedRegion.isNotEmpty && productProvider.selectedRegion != 'All') {
+          filteredProducts = productProvider.allProducts.where((p) {
+            // For coupons
+            if (p.productCategoryName == 'Coupons' || p.productCategoryId == 'Coupons') {
+              final couponRegion = p.productAddedByName; // coupon region name
+              final couponRegionId = p.productAddedBy; // coupon region id
+              if (couponRegion.isEmpty && couponRegionId.isEmpty) {
+                return true; // global coupon available across all regions
+              }
+              return couponRegion.toLowerCase() == productProvider.selectedRegion.toLowerCase() ||
+                  (productProvider.selectedRegionId.isNotEmpty && couponRegionId == productProvider.selectedRegionId) ||
+                  p.regionalPrices.containsKey(productProvider.selectedRegion);
+            }
+            // For regular products, check if regional prices contains selected region or if product has no region restrictions
+            if (p.regionalPrices.isNotEmpty) {
+              return p.regionalPrices.containsKey(productProvider.selectedRegion);
+            }
+            return true;
+          }).toList();
+        }
+
         // Get matching product name for selectedValue
         String selectedName = 'All';
         if (selectedValue != 'All') {
-          final matched = productProvider.allProducts.firstWhere(
+          final matched = filteredProducts.firstWhere(
             (p) => p.productId == selectedValue,
-            orElse: () => ProductClass('', '', '', '', '', '', '', '', '', DateTime.now(), {}),
+            orElse: () => productProvider.allProducts.firstWhere(
+              (p) => p.productId == selectedValue,
+              orElse: () => ProductClass('', '', '', '', '', '', '', '', '', DateTime.now(), {}),
+            ),
           );
           if (matched.productName.isNotEmpty) {
             selectedName = matched.productName;
+          } else {
+            for (var c in productProvider.couponTransferList) {
+              if (c.couponId == selectedValue) {
+                selectedName = c.name;
+                break;
+              }
+            }
+            if (selectedName == 'All') {
+              for (var rc in productProvider.regionCoupons) {
+                if (rc.couponId == selectedValue) {
+                  selectedName = rc.name;
+                  break;
+                }
+              }
+            }
           }
         }
 
-        // Options: 'All' + all product names
+        // Options: 'All' + all product names + coupon names
         final List<String> allOptions = [
           'All',
-          ...productProvider.allProducts.map((p) => p.productName).toSet().toList()
-        ];
+          ...filteredProducts.map((p) => p.productName),
+          ...productProvider.couponTransferList.map((c) => c.name),
+          ...productProvider.regionCoupons.map((c) => c.name),
+        ].where((name) => name.trim().isNotEmpty).toSet().toList();
 
         return Container(
           height: 50,
@@ -1520,7 +2098,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
             color: Colors.white,
           ),
           child: Autocomplete<String>(
-            key: ValueKey('${productProvider.selectedFilter}_$selectedName'),
+            key: ValueKey('${productProvider.selectedFilter}_${productProvider.selectedRegion}_$selectedName'),
             initialValue: TextEditingValue(text: selectedName == 'All' ? '' : selectedName),
             optionsBuilder: (TextEditingValue textEditingValue) {
               return allOptions.where((String option) => option
@@ -1557,16 +2135,78 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                 style: const TextStyle(fontSize: 14),
               );
             },
+            optionsViewBuilder: (BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  elevation: 4.0,
+                  color: Colors.white,
+                  surfaceTintColor: Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxHeight: 250,
+                      maxWidth: 300,
+                    ),
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.all(8.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+                        return InkWell(
+                          onTap: () => onSelected(option),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            child: Text(
+                              option,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
             onSelected: (String selection) {
-              // Find matching productId
+              // Find matching productId or couponId
               String productId = 'All';
               if (selection != 'All') {
-                final matched = productProvider.allProducts.firstWhere(
+                final matched = filteredProducts.firstWhere(
                   (p) => p.productName == selection,
-                  orElse: () => ProductClass('', '', '', '', '', '', '', '', '', DateTime.now(), {}),
+                  orElse: () => productProvider.allProducts.firstWhere(
+                    (p) => p.productName == selection,
+                    orElse: () => ProductClass('', '', '', '', '', '', '', '', '', DateTime.now(), {}),
+                  ),
                 );
                 if (matched.productId.isNotEmpty) {
                   productId = matched.productId;
+                } else {
+                  for (var c in productProvider.couponTransferList) {
+                    if (c.name == selection) {
+                      productId = c.couponId;
+                      break;
+                    }
+                  }
+                  if (productId == 'All') {
+                    for (var rc in productProvider.regionCoupons) {
+                      if (rc.name == selection) {
+                        productId = rc.couponId;
+                        break;
+                      }
+                    }
+                  }
+                  if (productId == 'All') {
+                    productId = selection;
+                  }
                 }
               }
               _handleProductSelection(productId, productProvider);
@@ -1663,15 +2303,22 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   void initState() {
     super.initState();
 
-    // Load routes only once when the widget initializes
+    // Load routes only once when the widget initializes if a region is already selected
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
         final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-        String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
-        if (userRegion.isNotEmpty) {
-          provider.loadRoutesForRegion(userRegion);
-          _routesLoaded = true;
+        String userRegion = provider.selectedRegion.isNotEmpty
+            ? provider.selectedRegion
+            : (provider.currentStaffDetails?.staffRegion ?? "");
+        String userRegionId = provider.selectedRegionId.isNotEmpty
+            ? provider.selectedRegionId
+            : (provider.currentStaffDetails?.staffRegionId ?? "");
+        if (userRegion.isNotEmpty && userRegion != 'All') {
+          provider.loadRoutesForRegion(userRegion, regionId: userRegionId);
+        } else {
+          provider.assignedRoutes = [];
         }
+        _routesLoaded = true;
       }
     });
   }
@@ -1683,14 +2330,26 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
         color: whiteFFFF,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: Colors.grey.withOpacity(0.23),
+          color: Colors.grey.withValues(alpha: 0.23),
           width: 1,          
         ),
       ),
       child: Consumer<StoreManagerWebProvider>(
         builder: (context, provider, child) {
+          final String currentRoute = provider.selectedRoute.isNotEmpty
+              ? provider.selectedRoute
+              : (provider.selectedRouteForCurrentReport ?? '');
+
           return Autocomplete<String>(
+            key: ValueKey('route_select_${provider.selectedRegion}_${provider.assignedRoutes.length}_$currentRoute'),
+            initialValue: TextEditingValue(text: currentRoute),
             optionsBuilder: (TextEditingValue textEditingValue) {
+              String userRegion = provider.selectedRegion.isNotEmpty
+                  ? provider.selectedRegion
+                  : (provider.currentStaffDetails?.staffRegion ?? "");
+              if (userRegion.isEmpty || userRegion == 'All') {
+                return ['Please select a region first'];
+              }
               if (provider.assignedRoutes.isEmpty) {
                 return ['No assigned routes'];
               }
@@ -1734,27 +2393,34 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                     fontWeight: wt500,
                     height: 0,
                   ),
-                  suffixIcon: provider.selectedForStock.isEmpty
+                  suffixIcon: (fieldTextEditingController.text.isNotEmpty || currentRoute.isNotEmpty)
                       ? GestureDetector(
-                    onTap: () => fieldFocusNode.requestFocus(),
-                    child: const Icon(
-                        Icons.keyboard_arrow_down,
-                        color: grey5454),
-                  )
-                      : GestureDetector(
                     onTap: () {
                       provider.selectType('');
+                      provider.setSelectedRoute('');
                       fieldTextEditingController.clear();
                     },
                     child: const Icon(Icons.clear,
                         size: 19, color: grey5454),
+                  )
+                      : GestureDetector(
+                    onTap: () => fieldFocusNode.requestFocus(),
+                    child: const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: grey5454),
                   ),
                 ),
                 style: TextStyle(fontWeight: wt400, fontSize: 14),
               );
             },
             onSelected: (String selection) {
-              provider.selectType(selection);
+              if (selection != 'No assigned routes' &&
+                  selection != 'No routes found for your region' &&
+                  selection != 'Please select a region first' &&
+                  selection != 'Error loading routes') {
+                provider.selectType(selection);
+                provider.setSelectedRoute(selection);
+              }
               FocusScope.of(context).unfocus();
             },
             optionsViewBuilder: (BuildContext context,

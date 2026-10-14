@@ -959,8 +959,7 @@ class _CompletedSalesDetailsScreenState
                                                   (item.productName.toLowerCase().contains("cooler") && item.productName.toLowerCase().contains("coupon"))
                                                       ? const SizedBox.shrink()
                                                       : Text_Widget(
-                                                          text:
-                                                              '${item.price * item.quantity} AED',
+                                                    text: '${(item.price * item.quantity).toStringAsFixed(2)} AED',
                                                           fontSize: font13,
                                                         )
                                                 ],
@@ -1226,8 +1225,7 @@ class _CompletedSalesDetailsScreenState
                                                   fontSize: font13,
                                                 ),
                                                 Text_Widget(
-                                                  text:
-                                                      '${item.price * item.quantity} AED',
+                                                  text: '${(item.price * item.quantity).toStringAsFixed(2)} AED',
                                                   fontSize: font13,
                                                 )
                                               ],
@@ -1401,7 +1399,11 @@ class _CompletedSalesDetailsScreenState
                                     double vatAmount = 0.0;
                                     double finalTotal =
                                         subtotalIncludingCoupon; // Default: no VAT
-
+                                    final bool hasExclProduct = widget.customerData.products.values
+                                        .any((e) => e.taxType == "EXCLUDING");
+                                    final bool custExcl =
+                                        widget.customerData.customerTaxCategory == "EXCLUDING" ||
+                                            (widget.customerData.customerTaxCategory?.isEmpty ?? true);
                                     // Calculate VAT ONLY on taxable items (excluding deposits)
                                     // Only for EXCLUDING customers (or empty/null tax category)
                                     if ((widget.customerData
@@ -1457,14 +1459,16 @@ class _CompletedSalesDetailsScreenState
                                     return Column(
                                       children: [
                                         // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
-                                        if ((widget.customerData
-                                                        .customerTaxCategory ==
-                                                    "EXCLUDING" ||
-                                                (widget
-                                                        .customerData
-                                                        .customerTaxCategory
-                                                        ?.isEmpty ??
-                                                    true)) &&
+                                        // if ((widget.customerData
+                                        //                 .customerTaxCategory ==
+                                        //             "EXCLUDING" ||
+                                        //         (widget
+                                        //                 .customerData
+                                        //                 .customerTaxCategory
+                                        //                 ?.isEmpty ??
+                                        //             true)) &&
+                                        //     taxableAmount > 0) ...[
+                                        if ((custExcl || hasExclProduct) &&
                                             taxableAmount > 0) ...[
                                           Row(
                                             mainAxisAlignment:

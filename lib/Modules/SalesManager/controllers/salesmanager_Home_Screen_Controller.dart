@@ -508,31 +508,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     try {
       QuerySnapshot snapshot1 = await db
           .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: [
-            "OTHERCALL",
-            "TICKET",
-            "SERVICE_REQUEST",
-            "NEW_CONNECTION",
-            "SHIFT_LOCATION",
-            "ENQUIRY",
-            "PHONEORDER",
-            "NEW CUSTOMER",
-            "EXISTING CUSTOMER",
-            "EXISTING_CUSTOMER",
-            "COMPLAINT",
-            "Complaint",
-            "Register Complaint",
-            "REGISTER COMPLAINT",
-          ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
-          .where("CALL_TYPE_STATUS", whereIn: [
-            "PENDING",
-            "Pending",
-          ])
           .get();
 
       session.trackRead("CUSTOMER_CARE_LOGS",
-          "CALL_TYPE=$staffId,CALL_TYPE_STATUS=$staffId,REGION_ID=$regionId",snapshot1.size);
+          "ASSIGNED_STAFF_ID=$staffId",snapshot1.size);
 
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
@@ -548,26 +528,23 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "Complaint",
             "Register Complaint",
           ])
-          .where("ADDED_BY", whereIn: ["Salesman", "Customer Care"])
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .get();
 
       session.trackRead("CUSTOMER_CARE_LOGS",
-          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId",snapshot2.size);
+          "CALL_TYPE=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId",snapshot2.size);
 
       QuerySnapshot snapshot3 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE',
               whereIn: ["LostAdjustment", "CancelAgreement", "LostAgreement"])
-          .where("ADDED_BY",
-              arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .get();
 
       session.trackRead("CUSTOMER_CARE_LOGS",
-          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId",snapshot3.size);
+          "CALL_TYPE=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId",snapshot3.size);
 
       QuerySnapshot snapshot4 = await db
           .collection("CUSTOMER_CARE_LOGS")
@@ -624,9 +601,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       QuerySnapshot snapshot7 = await db
           .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: [
-            "SHIFT_LOCATION",
-          ])
+          .where('CALL_TYPE', isEqualTo: "SHIFT_LOCATION")
           .where("ADDED_BY", isEqualTo: "CUSTOMER")
           .where("SHIFTED_REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", whereIn: [
@@ -653,10 +628,49 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
 
+      final allowedCallTypesForSm = {
+        "OTHERCALL",
+        "TICKET",
+        "SERVICE_REQUEST",
+        "NEW_CONNECTION",
+        "SHIFT_LOCATION",
+        "ENQUIRY",
+        "PHONEORDER",
+        "NEW CUSTOMER",
+        "EXISTING CUSTOMER",
+        "EXISTING_CUSTOMER",
+        "COMPLAINT",
+        "Complaint",
+        "Register Complaint",
+        "REGISTER COMPLAINT",
+      };
+      final allowedStatusesForSm = {"PENDING", "Pending", "REASSIGN"};
+
+      final filteredSnapshot1Docs = snapshot1.docs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        if (data == null) return false;
+        final callType = (data['CALL_TYPE'] ?? '').toString();
+        final status = (data['CALL_TYPE_STATUS'] ?? data['STATUS'] ?? '').toString();
+        return (allowedCallTypesForSm.contains(callType) || callType.isEmpty) &&
+            allowedStatusesForSm.contains(status);
+      }).toList();
+
+      final filteredSnapshot2Docs = snapshot2.docs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final addedBy = data?['ADDED_BY']?.toString();
+        return addedBy == "Salesman" || addedBy == "Customer Care";
+      }).toList();
+
+      final filteredSnapshot3Docs = snapshot3.docs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final addedBy = data?['ADDED_BY']?.toString();
+        return addedBy == "Salesman" || addedBy == "Sales Executive" || addedBy == "Driver";
+      }).toList();
+
       List<QueryDocumentSnapshot> allDocs = [
-        ...snapshot1.docs,
-        ...snapshot2.docs,
-        ...snapshot3.docs,
+        ...filteredSnapshot1Docs,
+        ...filteredSnapshot2Docs,
+        ...filteredSnapshot3Docs,
         ...snapshot4.docs,
         ...snapshot5.docs,
         ...snapshot6.docs,
@@ -1478,15 +1492,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       HashMap<String, Object> taskMap = HashMap();
       HashMap<String, Object> phoneMap = HashMap();
 
-      taskMap["ACKNOWLEDGED_BY"] = userName ?? "";
-      taskMap["ACKNOWLEDGED_BY_ID"] = userId ?? "";
-      taskMap["ACKNOWLEDGED_AT"] = DateTime.now();
-      taskMap["ACKNOWLEDGMENT_STATUS"] = "ACCEPTED";
+      taskMap["ASSIGNED_BY"] = userName ?? "";
+      taskMap["ASSIGNED_BY_ID"] = userId ?? "";
+      taskMap["ASSIGNED_AT"] = DateTime.now();
+      taskMap["ACKNOWLEDGMENT_STATUS"] = "PENDING";
 
-      phoneMap["ACKNOWLEDGED_BY"] = userName ?? "";
-      phoneMap["ACKNOWLEDGED_BY_ID"] = userId ?? "";
-      phoneMap["ACKNOWLEDGED_AT"] = DateTime.now();
-      phoneMap["ACKNOWLEDGMENT_STATUS"] = "ACCEPTED";
+      phoneMap["ASSIGNED_BY"] = userName ?? "";
+      phoneMap["ASSIGNED_BY_ID"] = userId ?? "";
+      phoneMap["ASSIGNED_AT"] = DateTime.now();
+      phoneMap["ACKNOWLEDGMENT_STATUS"] = "PENDING";
       // if (callType == "SHIFT_LOCATION") {
       //   taskMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
       //   taskMap["ROUTE"] = selectedRouteName ?? "";
@@ -1540,6 +1554,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         taskMap["SHIFTED_STATUS"] = 'ASSIGNED';
         taskMap["REQUESTED_DATE"] = DateTime.now();
         taskMap["CALL_TYPE_STATUS"] = 'REQUESTED';
+        taskMap["REQUESTED_TYPE_ID"] = userId ?? "";
+        taskMap["SALES_MANAGER_ID"] = userId ?? "";
 
         if (taskAssignedBySm == "Sales Executive" || isAssignedToSalesEx) {
           // ========== EXECUTIVE CASE ==========
@@ -1568,6 +1584,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       } else {
         // ========== OTHER CALL TYPES
         taskMap["REQUESTED_TYPE_ID"] = userId ?? "";
+        taskMap["SALES_MANAGER_ID"] = userId ?? "";
         taskMap["REQUESTED_REGION_ID"] = regionId ?? "";
         taskMap["REQUESTED_TYPE_NAME"] = userName ?? "";
         taskMap["REQUESTED_DATE"] = DateTime.now();
@@ -1602,20 +1619,115 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           taskMap["ASSIGNED_STAFF_ID"] = [userId ?? ""];
         }
       }
-      await docRef.set(taskMap, SetOptions(merge: true));
-      await FirebaseFirestore.instance
-          .collection('CUSTOMER_LOGS')
-          .doc(taskId)
-          .set(taskMap, SetOptions(merge: true));
-      await FirebaseFirestore.instance
-          .collection('SERVICE_REQUEST')
-          .doc(taskId)
-          .set(taskMap, SetOptions(merge: true));
-      await FirebaseFirestore.instance
-          .collection('CUSTOMER_CARE_PENDING_TASKS')
-          .doc(taskId)
-          .set(taskMap, SetOptions(merge: true));
-      await phoneRef.set(phoneMap, SetOptions(merge: true));
+      final docSnapshot = await docRef.get();
+      final Map<String, dynamic> existingData =
+          (docSnapshot.data() as Map<String, dynamic>?) ?? {};
+
+      final bool isReassign = (existingData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
+          existingData['STATUS'] == 'REASSIGN' ||
+          existingData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED');
+
+      final String origActiveLogId = (existingData['ACTIVE_LOG_ID'] != null &&
+              existingData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+          ? existingData['ACTIVE_LOG_ID'].toString()
+          : taskId;
+      final String orderNumber = (existingData['ORDER_NUMBER'] ?? '').toString();
+
+      if (isReassign) {
+        final String newLogId = "${taskId}_${DateTime.now().millisecondsSinceEpoch}";
+        final Map<String, dynamic> newTaskData = {
+          ...existingData,
+          ...taskMap,
+          'ACTIVE_LOG_ID': newLogId,
+          'DOC_ID': newLogId,
+          'ID': newLogId,
+          'STATUS': 'PENDING',
+          'CALL_TYPE_STATUS': 'REQUESTED',
+          'ACKNOWLEDGMENT_STATUS': 'PENDING',
+          if (orderNumber.isNotEmpty) 'ORDER_NUMBER': orderNumber,
+          'CREATED_AT': Timestamp.now(),
+        };
+        newTaskData.remove('REJECTION_REMARK');
+
+        // Write new active document in CUSTOMER_CARE_LOGS and CUSTOMER_LOGS
+        await FirebaseFirestore.instance
+            .collection('CUSTOMER_CARE_LOGS')
+            .doc(newLogId)
+            .set(newTaskData, SetOptions(merge: true));
+
+        await FirebaseFirestore.instance
+            .collection('CUSTOMER_LOGS')
+            .doc(newLogId)
+            .set(newTaskData, SetOptions(merge: true));
+
+        // Update the master/parent document with the pointer to newLogId
+        final Map<String, dynamic> parentUpdate = {
+          ...taskMap,
+          'ACTIVE_LOG_ID': newLogId,
+          'STATUS': 'PENDING',
+          'CALL_TYPE_STATUS': 'REQUESTED',
+        };
+        parentUpdate.remove('REJECTION_REMARK');
+
+        await FirebaseFirestore.instance
+            .collection('TICKETS')
+            .doc(taskId)
+            .set(parentUpdate, SetOptions(merge: true));
+
+        await FirebaseFirestore.instance
+            .collection('SERVICE_REQUEST')
+            .doc(taskId)
+            .set(parentUpdate, SetOptions(merge: true));
+
+        if (callType == "PHONEORDER") {
+          await phoneRef.set({
+            ...phoneMap,
+            'ACTIVE_LOG_ID': newLogId,
+          }, SetOptions(merge: true));
+        }
+
+        if (callType == "NEW_CONNECTION") {
+          final Map<String, dynamic> customerReassignUpdate = {
+            ...taskMap,
+            'ACTIVE_LOG_ID': newLogId,
+            'STATUS': 'PENDING',
+            'CALL_TYPE_STATUS': 'REQUESTED',
+            'ACKNOWLEDGMENT_STATUS': 'PENDING',
+          };
+          customerReassignUpdate.remove('REJECTION_REMARK');
+          await FirebaseFirestore.instance
+              .collection('CUSTOMERS')
+              .doc(taskId)
+              .set(customerReassignUpdate, SetOptions(merge: true));
+        }
+
+        // Delete from CUSTOMER_CARE_PENDING_TASKS because it has been reassigned
+        await FirebaseFirestore.instance
+            .collection('CUSTOMER_CARE_PENDING_TASKS')
+            .doc(taskId)
+            .delete();
+      } else {
+        await docRef.set(taskMap, SetOptions(merge: true));
+        await FirebaseFirestore.instance
+            .collection('CUSTOMER_LOGS')
+            .doc(taskId)
+            .set(taskMap, SetOptions(merge: true));
+        await FirebaseFirestore.instance
+            .collection('SERVICE_REQUEST')
+            .doc(taskId)
+            .set(taskMap, SetOptions(merge: true));
+        await FirebaseFirestore.instance
+            .collection('CUSTOMER_CARE_PENDING_TASKS')
+            .doc(taskId)
+            .set(taskMap, SetOptions(merge: true));
+        await phoneRef.set(phoneMap, SetOptions(merge: true));
+        if (callType == "NEW_CONNECTION") {
+          await FirebaseFirestore.instance
+              .collection('CUSTOMERS')
+              .doc(taskId)
+              .set(taskMap, SetOptions(merge: true));
+        }
+      }
 
       try {
         final enqSnap = await FirebaseFirestore.instance
@@ -1922,40 +2034,40 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       // Update the request status in Firestore
       await db.collection('CUSTOMER_CARE_LOGS').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
-        'ACKNOWLEDGED_BY': addedByName,
-        'ACKNOWLEDGED_BY_ID': addedById,
-        'ACKNOWLEDGED_AT': DateTime.now(),
-        'ACKNOWLEDGMENT_STATUS': 'ACCEPTED',
+        'ASSIGNED_BY': addedByName,
+        'ASSIGNED_BY_ID': addedById,
+        'ASSIGNED_AT': DateTime.now(),
+        'ACKNOWLEDGMENT_STATUS': 'PENDING',
       }, SetOptions(merge: true));
 
       session.trackUpdate("CUSTOMER_CARE_LOGS", requestId, 1);
 
       await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
-        'ACKNOWLEDGED_BY': addedByName,
-        'ACKNOWLEDGED_BY_ID': addedById,
-        'ACKNOWLEDGED_AT': DateTime.now(),
-        'ACKNOWLEDGMENT_STATUS': 'ACCEPTED',
+        'ASSIGNED_BY': addedByName,
+        'ASSIGNED_BY_ID': addedById,
+        'ASSIGNED_AT': DateTime.now(),
+        'ACKNOWLEDGMENT_STATUS': 'PENDING',
       }, SetOptions(merge: true));
 
       session.trackUpdate("CUSTOMER_CARE_PENDING_TASKS", requestId, 1);
 
       await db.collection('PHONE_ORDERS').doc("CCE_$requestId").set({
         'CUSTOMER_STATUS': 'ASSIGNED',
-        'ACKNOWLEDGED_BY': addedByName,
-        'ACKNOWLEDGED_BY_ID': addedById,
-        'ACKNOWLEDGED_AT': DateTime.now(),
-        'ACKNOWLEDGMENT_STATUS': 'ACCEPTED',
+        'ASSIGNED_BY': addedByName,
+        'ASSIGNED_BY_ID': addedById,
+        'ASSIGNED_AT': DateTime.now(),
+        'ACKNOWLEDGMENT_STATUS': 'PENDING',
       }, SetOptions(merge: true));
 
       session.trackUpdate("PHONE_ORDERS", "CCE_$requestId", 1);
 
       await db.collection('PHONE_ORDER_CUSTOMER').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
-        'ACKNOWLEDGED_BY': addedByName,
-        'ACKNOWLEDGED_BY_ID': addedById,
-        'ACKNOWLEDGED_AT': DateTime.now(),
-        'ACKNOWLEDGMENT_STATUS': 'ACCEPTED',
+        'ASSIGNED_BY': addedByName,
+        'ASSIGNED_BY_ID': addedById,
+        'ASSIGNED_AT': DateTime.now(),
+        'ACKNOWLEDGMENT_STATUS': 'PENDING',
       }, SetOptions(merge: true));
 
       session.trackUpdate("PHONE_ORDER_CUSTOMER", requestId, 1);
@@ -5372,6 +5484,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             trn: map['TRN_NUMBER'] ?? '',
             focBottles: map["FOC_BOTTLES"] ?? 0,
             addedById: map['ADDED_BY_ID'] ?? '',
+            customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? '').toString(),
           ),
         );
       }

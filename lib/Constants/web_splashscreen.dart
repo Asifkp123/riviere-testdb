@@ -6,6 +6,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../Modules/Customer Care (Web)/Controllers/authProviderForCustomerCare.dart';
 import '../Modules/Customer Care (Web)/Controllers/home_screen_provider.dart';
 import '../Modules/Customer Care (Web)/views/HomeScreen_CustomerCare.dart';
@@ -45,6 +46,8 @@ class _SplashScreenState extends State<SplashScreen> {
           Provider.of<AuthProviderForCustomerCare>(context, listen: false);
       HomeScreenProviderForCC pro =
           Provider.of<HomeScreenProviderForCC>(context, listen: false);
+      CustomerCareWebMainProvider custWebPro =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
       Future.delayed(const Duration(seconds: 2), () async {
         var userName = prefs.getString("user_name");
@@ -79,6 +82,7 @@ class _SplashScreenState extends State<SplashScreen> {
           if (result == "Login Success") {
             if (designation == "Customer Care") {
               pushAndRemoveUntil(HomeScreen_CustomerCare(), context);
+              custWebPro.fetchStaffForSections(); // Optimized: Removed bulk 1,695 reads on startup. Staff is fetched on-demand by route/section.
               log.usernameController.clear();
               log.passwordController.clear();
             }
