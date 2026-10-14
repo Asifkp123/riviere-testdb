@@ -547,6 +547,9 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                             children:List.generate(tValue.pendingTaskList.length, (index) {
                                                               var activity=tValue.pendingTaskList[index];
                                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                                              final bool isReassign = activity.customerStatus.trim().toUpperCase() == "REASSIGN" ||
+                                                                  activity.calledStatus.trim().toUpperCase() == "REASSIGN" ||
+                                                                  activity.acknowledgmentStatus.trim().toUpperCase() == "REJECTED";
                                                               return TableRow(
                                                                 decoration: BoxDecoration(
                                                                   color: colorRow,
@@ -599,14 +602,17 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                                             hideLoader(context);
                                                                           }
 
-
                                                                           Navigator.push(
                                                                             context,
                                                                             MaterialPageRoute(
-                                                                              builder: (context) =>  CustomerFormScreen(id: activity.id,from: "New Connection",isEditing: true,
+                                                                              builder: (context) =>  CustomerFormScreen(
+                                                                                  id: activity.id,
+                                                                                  from: "New Connection",
+                                                                                  isEditing: true,
+                                                                                  isReassign: isReassign,
                                                                                   existingMobileNumbers: value.fetchedMobileNumbers,
                                                                                   existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
-                                                                                  existingManualWhatsApp:value.fetchedWhatsAppNumbers),
+                                                                                  existingManualWhatsApp: value.fetchedWhatsAppNumbers),
                                                                             ),
                                                                           );
                                                                         },
@@ -614,11 +620,18 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                                           width: width/18,
                                                                           height: height/26,
                                                                           decoration: BoxDecoration(
-                                                                            color:activity.customerStatus.trim().toLowerCase() == "resolved" ?   webFC7:webBC8,
+                                                                            color: isReassign
+                                                                                ? const Color(0xFFE65100)
+                                                                                : (activity.customerStatus.trim().toLowerCase() == "resolved" ? webFC7 : webBC8),
                                                                             borderRadius: BorderRadius.circular(12),
                                                                           ),
                                                                           child: Center(
-                                                                              child: Text_Widget(text: "Edit", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                                              child: Text_Widget(
+                                                                                text: isReassign ? "Reassign" : "Edit",
+                                                                                fontSize: width/ 135,
+                                                                                color: isReassign ? Colors.white : Colors.black,
+                                                                                fontweight: FontWeight.w500,
+                                                                              )
                                                                           ),
                                                                         ),
                                                                       ),

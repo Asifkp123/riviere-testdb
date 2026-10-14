@@ -2954,14 +2954,20 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   int currentDeliveryReportPage = 1;
   int totalDeliveryReportRoutesCount = 0;
+  int deliveryReportLimit = 10;
 
   int currentProductsReportPage = 1;
   int totalProductsReportRoutesCount = 0;
+  int productsReportLimit = 10;
 
-  Future<void> getDeliveryOrder(DateTime fromDate, DateTime toDate, {int page = 1}) async {
+  Future<void> getDeliveryOrder(DateTime fromDate, DateTime toDate, {int page = 1, int? limit}) async {
     isLoadingTable = true;
     lastRouteDocument = null;
     currentDeliveryReportPage = page;
+    if (limit != null) {
+      deliveryReportLimit = limit;
+    }
+    final int effectiveLimit = limit ?? deliveryReportLimit;
     hasMoreRoutes = true;
     fromDateDelivery = fromDate;
     toDateDelivery = toDate;
@@ -2990,7 +2996,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       const String nodeBackendBaseUrl =
           "https://riviere-clound-functions-286707382981.us-central1.run.app";
 
-      String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=$page&limit=10";
+      String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=$page&limit=$effectiveLimit";
       if (selectedForStock.isNotEmpty) {
         queryParams += "&selectedRoute=${Uri.encodeComponent(selectedForStock)}";
       }
@@ -2999,7 +3005,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       final url = Uri.parse("$nodeBackendBaseUrl/api/delivery-order-report/data?$queryParams");
-      debugPrint("🚀 Fetching Delivery Order Report Page $page from backend: $url");
+      debugPrint("🚀 Fetching Delivery Order Report Page $page with limit $effectiveLimit from backend: $url");
 
       final response = await http.get(url);
 
@@ -3025,9 +3031,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             totalDeliveryReportRoutesCount = totalFromBackend;
           } else {
             if (hasMoreRoutes) {
-              totalDeliveryReportRoutesCount = (page * 10) + 1;
+              totalDeliveryReportRoutesCount = (page * effectiveLimit) + 1;
             } else {
-              totalDeliveryReportRoutesCount = (page - 1) * 10 + routeDataList.length;
+              totalDeliveryReportRoutesCount = (page - 1) * effectiveLimit + routeDataList.length;
             }
           }
           debugPrint("✅ Report page $page loaded. Loaded routes: ${routeDataList.length}, totalCount: $totalDeliveryReportRoutesCount, hasMore: $hasMoreRoutes");
@@ -3043,16 +3049,16 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchDeliveryOrderAtPage(int page) async {
+  Future<void> fetchDeliveryOrderAtPage(int page, {int? limit}) async {
     final fromDate = fromDateDelivery ?? DateTime.now();
     final toDate = toDateDelivery ?? DateTime.now();
-    await getDeliveryOrder(fromDate, toDate, page: page);
+    await getDeliveryOrder(fromDate, toDate, page: page, limit: limit ?? deliveryReportLimit);
   }
 
-  Future<void> fetchProductsReportAtPage(int page) async {
+  Future<void> fetchProductsReportAtPage(int page, {int? limit}) async {
     final fromDate = fromDateProducts ?? DateTime.now();
     final toDate = toDateProducts ?? DateTime.now();
-    await getProductsReport(fromDate, toDate, page: page);
+    await getProductsReport(fromDate, toDate, page: page, limit: limit ?? productsReportLimit);
   }
 
   Map<String, dynamic>? exportTotalRowData;
@@ -3616,10 +3622,15 @@ class StoreManagerWebProvider with ChangeNotifier {
     DateTime fromDate,
     DateTime toDate, {
     int page = 1,
+    int? limit,
   }) async {
     isLoadingTable = true;
     lastRouteDocument = null;
     currentProductsReportPage = page;
+    if (limit != null) {
+      productsReportLimit = limit;
+    }
+    final int effectiveLimit = limit ?? productsReportLimit;
     hasMoreRoutes = true;
     fromDateProducts = fromDate;
     toDateProducts = toDate;
@@ -3662,15 +3673,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       } else {
         final allRoutesSnap = await routesQuery.get();
         totalProductsReportRoutesCount = allRoutesSnap.docs.length;
-        int startIndex = (page - 1) * 10;
+        int startIndex = (page - 1) * effectiveLimit;
         if (startIndex < allRoutesSnap.docs.length) {
-          int endIndex = startIndex + 10;
+          int endIndex = startIndex + effectiveLimit;
           if (endIndex > allRoutesSnap.docs.length) {
             endIndex = allRoutesSnap.docs.length;
           }
           pageRouteDocs = allRoutesSnap.docs.sublist(startIndex, endIndex);
         }
-        hasMoreRoutes = (startIndex + 10) < allRoutesSnap.docs.length;
+        hasMoreRoutes = (startIndex + effectiveLimit) < allRoutesSnap.docs.length;
       }
 
       if (pageRouteDocs.isNotEmpty) {
@@ -10557,7 +10568,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
     final String today = addedDate.substring(0, 10);
-
+    // String today = '2026-10-12';
     // one doc per region warehouse per day: COUPON_STOCKS/{warehouseId}_{date}
     final String todayDocId = '${warehouseId}_$today';
     final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
@@ -18041,7 +18052,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     required String addedDate,
     required int addedDateMillis,
     required String documentId,
-  }) async {
+  })
+  async {
     final db = FirebaseFirestore.instance;
 
     // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
@@ -18086,12 +18098,45 @@ class StoreManagerWebProvider with ChangeNotifier {
     print('CASHIER COUPON_STOCKS cashier=$cashierId today=$today '
         'yesterdayDoc=${prevSnap.docs.isNotEmpty ? prevSnap.docs.first.id : "NONE"}');
 
+    // ================= REGION SIDE =================
+    // region docs: INVENTORY_STATUS = Inventory In + same REGION_ID
+    final regionQuery = await db
+        .collection('COUPON_STOCKS')
+        .where('INVENTORY_STATUS', isEqualTo: 'Inventory In')
+        .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
+        .get();
+
+    // LAST region doc = highest STOCK_DATE. this existing doc is updated.
+    QueryDocumentSnapshot<Map<String, dynamic>>? regionLastDoc;
+    String regionLastDate = '';
+    for (final d in regionQuery.docs) {
+      final String sd = (d.data()['STOCK_DATE'] ?? '').toString();
+      if (regionLastDoc == null || sd.compareTo(regionLastDate) > 0) {
+        regionLastDoc = d;
+        regionLastDate = sd;
+      }
+    }
+    final DocumentReference<Map<String, dynamic>>? regionRef =
+        regionLastDoc?.reference;
+    print('REGION COUPON_STOCKS found=${regionQuery.docs.length} '
+        'lastDoc=${regionLastDoc?.id ?? "NONE"}');
+    // ===============================================
+
     await db.runTransaction((tx) async {
+      // all reads first
       final snap = await tx.get(todayRef);
+      final regionSnap = regionRef != null ? await tx.get(regionRef) : null;
+
       final Map todayCoupons = (snap.exists && snap.data()?['COUPONS'] is Map)
           ? snap.data()!['COUPONS'] as Map
           : {};
+      final Map regionCoupons = (regionSnap != null &&
+          regionSnap.exists &&
+          regionSnap.data()?['COUPONS'] is Map)
+          ? regionSnap.data()!['COUPONS'] as Map
+          : {};
       print('  todayDoc=$todayDocId exists=${snap.exists}');
+      print('  regionDoc=${regionRef?.id} exists=${regionSnap?.exists}');
 
       final Map<String, dynamic> couponsMap = agg.map((id, e) {
         final int l = e['loaded'] as int; // this submit loaded
@@ -18151,6 +18196,41 @@ class StoreManagerWebProvider with ChangeNotifier {
         });
       });
 
+      // ---- REGION: update LAST existing doc only ----
+      // loaded += transfer qty, current = current - transfer qty
+      // inventory_in / unloaded / today_current / yesterday_current untouched
+      final Map<String, dynamic> regionCouponsMap = agg.map((id, e) {
+        final int l = e['loaded'] as int; // transfer to cashier
+
+        final dynamic rt = regionCoupons[id];
+        if (rt is Map) {
+          final int rLoaded = n(rt['loaded']) + l;
+          final int rCurrent = n(rt['current']) - l;
+          print('  [REGION] coupon=$id loaded=$rLoaded '
+              'current = ${n(rt['current'])} - $l = $rCurrent');
+          return MapEntry(id, {
+            'loaded': rLoaded,
+            'current': rCurrent,
+          });
+        }
+
+        // coupon not in region doc yet -> add full entry
+        final int rCurrent = 0 - l;
+        print('  [REGION] coupon=$id NEW in region doc loaded=$l '
+            'current=$rCurrent');
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'inventory_in': 0,
+          'loaded': l,
+          'unloaded': 0,
+          'current': rCurrent,
+          'today_current': rCurrent,
+          'yesterday_current': 0,
+        });
+      });
+
       final Map<String, dynamic> data = {
         'ID': documentId,
         'TRANSFER_TYPE': 'COUPON_TRANSFER',
@@ -18172,9 +18252,19 @@ class StoreManagerWebProvider with ChangeNotifier {
       };
 
       tx.set(todayRef, data, SetOptions(merge: true));
+
+      // region: only if last doc exists. never create new region doc.
+      if (regionRef != null && regionSnap != null && regionSnap.exists) {
+        tx.set(
+          regionRef,
+          {'COUPONS': regionCouponsMap},
+          SetOptions(merge: true),
+        );
+      }
     });
 
     print('CASHIER COUPON_STOCKS updated doc=$todayDocId');
+    print('REGION COUPON_STOCKS updated doc=${regionRef?.id}');
   }
   void clearCouponTransferData() {
     selectedCashier = null;

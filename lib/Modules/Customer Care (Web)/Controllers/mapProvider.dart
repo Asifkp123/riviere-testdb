@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 
 class MapProvider with ChangeNotifier {
   GoogleMapController? _mapController;
@@ -179,13 +180,17 @@ class MapProvider with ChangeNotifier {
     //    - We don't already have a selected location or address
     bool hasNoLocation = _selectedLocation == null &&
         (_address.isEmpty || _address == 'Unknown address');
+    bool hasMapsUrl = isGoogleMapsUrl(_address);
 
-    if (!_skipAutoLocation && hasNoLocation) {
+    if (!_skipAutoLocation && hasNoLocation && !hasMapsUrl) {
       debugPrint('No existing location found, fetching current GPS...');
       await getCurrentLocation();
     } else {
       debugPrint(
-          'Initialization: Skipping auto-location (Location already exists or skipped)');
+          'Initialization: Skipping auto-location (Location already exists, URL provided, or skipped)');
+      if (hasMapsUrl && _selectedLocation == null) {
+        tryExtractLocationFromUrl(_address);
+      }
       // If we have a location but map is just starting, move camera to it
       if (_selectedLocation != null) {
         // We wait a tiny bit to ensure the controller is ready
@@ -757,18 +762,12 @@ class MapProvider with ChangeNotifier {
         finalUrl,
       ];
 
-      final regExpCoords = RegExp(r'(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)');
       LatLng? extractedLatLng;
 
       for (String target in targetsToCheck) {
-        final matchCoords = regExpCoords.firstMatch(target);
-        if (matchCoords != null) {
-          final lat = double.tryParse(matchCoords.group(1) ?? '');
-          final lng = double.tryParse(matchCoords.group(2) ?? '');
-          if (lat != null && lng != null && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-            extractedLatLng = LatLng(lat, lng);
-            break;
-          }
+        extractedLatLng = parseLatLngFromUrlOrText(target);
+        if (extractedLatLng != null) {
+          break;
         }
       }
 

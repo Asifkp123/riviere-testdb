@@ -691,6 +691,8 @@ class _MyAppState extends State<MyApp> {
             //Riviere
 
             // home:SplashScreenForStoreOperator(),
+            // home:SplashScreenForStoreOperator(),
+
             // home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
             // home: StockClearPortal(),
@@ -718,8 +720,8 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
             // home: SplashScreenForBranchManager(),
-            // home: LoginScreen(),
-            // home: SplashScreenForRiviere(),
+            // home: SplashScreenForRiviere(),            // home: LoginScreen(),
+
             // home: LoopScreen(),
 
             //   home: LoginScreenForDriver(addedById:'',),

@@ -987,25 +987,220 @@ class SalesManProvider extends ChangeNotifier {
       if (fromWhere == "PHONE_ORDER") {
         saleManPhoneOrdersList
             .removeWhere((e) => e.phoneOrderId == phoneOrderId);
-        db
+
+        // Fetch existing phone order to preserve ORDER_NUMBER, ACTIVE_LOG_ID, and full details
+        final orderDoc = await db.collection("PHONE_ORDERS").doc(phoneOrderId).get();
+        final Map<String, dynamic> existingOrderData =
+            (orderDoc.data() as Map<String, dynamic>?) ?? {};
+        final String activeLogId = (existingOrderData['ACTIVE_LOG_ID'] != null &&
+                existingOrderData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+            ? existingOrderData['ACTIVE_LOG_ID'].toString()
+            : phoneOrderId;
+        final String orderNumber = (existingOrderData['ORDER_NUMBER'] ?? '').toString();
+
+        phoneOrderMap["PHONE_ORDER_STATUS"] = "REASSIGN";
+        phoneOrderMap["STATUS"] = "REASSIGN";
+        phoneOrderMap["DELIVERY_STATUS"] = "REASSIGN";
+        phoneOrderMap["CALL_TYPE_STATUS"] = "REASSIGN";
+        phoneOrderMap["ACKNOWLEDGMENT_STATUS"] = "REJECTED";
+        phoneOrderMap["CALLED_STATUS"] = "Pending";
+        phoneOrderMap["CALL_TYPE"] = "PHONEORDER";
+        phoneOrderMap["ACTIVE_LOG_ID"] = activeLogId;
+        phoneOrderMap["PHONE_ORDER_ID"] = phoneOrderId;
+        if (orderNumber.isNotEmpty) {
+          phoneOrderMap["ORDER_NUMBER"] = orderNumber;
+        }
+
+        cancelMapForCustomerCare["PHONE_ORDER_STATUS"] = "REASSIGN";
+        cancelMapForCustomerCare["STATUS"] = "REASSIGN";
+        cancelMapForCustomerCare["DELIVERY_STATUS"] = "REASSIGN";
+        cancelMapForCustomerCare["CALL_TYPE_STATUS"] = "REASSIGN";
+        cancelMapForCustomerCare["ACKNOWLEDGMENT_STATUS"] = "REJECTED";
+        cancelMapForCustomerCare["CALLED_STATUS"] = "Pending";
+        cancelMapForCustomerCare["CALL_TYPE"] = "PHONEORDER";
+        cancelMapForCustomerCare["ACTIVE_LOG_ID"] = activeLogId;
+        cancelMapForCustomerCare["PHONE_ORDER_ID"] = phoneOrderId;
+        String smId = (existingOrderData['REQUESTED_TYPE_ID'] ??
+                existingOrderData['SALES_MANAGER_ID'] ??
+                '')
+            .toString();
+        if (smId.isEmpty) {
+          if (existingOrderData['ASSIGNED_TO'] == 'Sales Manager') {
+            final staffList = existingOrderData['ASSIGNED_STAFF_ID'];
+            if (staffList is List && staffList.isNotEmpty) {
+              smId = staffList.first.toString();
+            }
+          }
+        }
+        if (smId.isNotEmpty) {
+          phoneOrderMap["ASSIGNED_TO"] = "Sales Manager";
+          phoneOrderMap["ASSIGNED_STAFF_ID"] = [smId];
+          phoneOrderMap["SALES_MANAGER_ID"] = smId;
+          cancelMapForCustomerCare["ASSIGNED_TO"] = "Sales Manager";
+          cancelMapForCustomerCare["ASSIGNED_STAFF_ID"] = [smId];
+          cancelMapForCustomerCare["SALES_MANAGER_ID"] = smId;
+        }
+        if (orderNumber.isNotEmpty) {
+          cancelMapForCustomerCare["ORDER_NUMBER"] = orderNumber;
+        }
+
+        await db
             .collection("PHONE_ORDERS")
             .doc(phoneOrderId)
             .set(phoneOrderMap, SetOptions(merge: true));
+
+        // Update the active doc in CUSTOMER_LOGS to REASSIGN (Audit Log - Option 1)
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(activeLogId)
+            .set(cancelMapForCustomerCare, SetOptions(merge: true));
+
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(activeLogId)
+            .set(phoneOrderMap, SetOptions(merge: true));
+
+        // Merge full existing order data into CUSTOMER_CARE_PENDING_TASKS so Pending Tasks screen can display it with all products/customer info
+        final pendingTaskMap = {
+          ...existingOrderData,
+          ...phoneOrderMap,
+          "DOC_ID": phoneOrderId,
+          "ID": phoneOrderId,
+          "PHONE_ORDER_ID": phoneOrderId,
+          "ACTIVE_LOG_ID": activeLogId,
+          "CALL_TYPE": "CANCELLED_ORDER",
+          "CALLED_STATUS": "Pending",
+        };
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(phoneOrderId)
+            .set(pendingTaskMap, SetOptions(merge: true));
+        updateLocalTaskStatus(phoneOrderId, 'REJECTED', remarks: finalReason);
+        notifyListeners();
+      } else if (fromWhere == "NEW_CONNECTION") {
+        ticketPendingTasks.removeWhere((e) => e.docId == phoneOrderId);
+
+        // Fetch existing customer document to preserve ORDER_NUMBER, ACTIVE_LOG_ID, and full details
+        final customerDoc =
+            await db.collection("CUSTOMERS").doc(phoneOrderId).get();
+        final Map<String, dynamic> existingCustomerData =
+            (customerDoc.data() as Map<String, dynamic>?) ?? {};
+        final String activeLogId = (existingCustomerData['ACTIVE_LOG_ID'] != null &&
+                existingCustomerData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+            ? existingCustomerData['ACTIVE_LOG_ID'].toString()
+            : phoneOrderId;
+        final String orderNumber =
+            (existingCustomerData['ORDER_NUMBER'] ?? '').toString();
+
+        final Map<String, dynamic> newConnectionMap = {
+          ...phoneOrderMap,
+          "STATUS": "REASSIGN",
+          "CUSTOMER_STATUS": "REASSIGN",
+          "CALL_TYPE_STATUS": "REASSIGN",
+          "ACKNOWLEDGMENT_STATUS": "REJECTED",
+          "CALLED_STATUS": "Pending",
+          "CALL_TYPE": "NEW_CONNECTION",
+          "ACTIVE_LOG_ID": activeLogId,
+          "DOC_ID": phoneOrderId,
+          "ID": phoneOrderId,
+          "CUSTOMER_ID": phoneOrderId,
+          "REJECTION_REMARK": finalReason,
+          "REASON": finalReason,
+          "CANCELLATION_REASON": finalReason,
+        };
+        if (orderNumber.isNotEmpty) {
+          newConnectionMap["ORDER_NUMBER"] = orderNumber;
+        }
+
+        final Map<String, dynamic> customerLogsMap = {
+          ...cancelMapForCustomerCare,
+          "STATUS": "REASSIGN",
+          "CUSTOMER_STATUS": "REASSIGN",
+          "CALL_TYPE_STATUS": "REASSIGN",
+          "ACKNOWLEDGMENT_STATUS": "REJECTED",
+          "CALLED_STATUS": "Pending",
+          "CALL_TYPE": "NEW_CONNECTION",
+          "ACTIVE_LOG_ID": activeLogId,
+          "DOC_ID": activeLogId,
+          "ID": activeLogId,
+          "CUSTOMER_ID": phoneOrderId,
+          "REJECTION_REMARK": finalReason,
+          "REASON": finalReason,
+          "CANCELLATION_REASON": finalReason,
+        };
+        if (orderNumber.isNotEmpty) {
+          customerLogsMap["ORDER_NUMBER"] = orderNumber;
+        }
+
+        String smId = (existingCustomerData['REQUESTED_TYPE_ID'] ??
+                existingCustomerData['SALES_MANAGER_ID'] ??
+                '')
+            .toString();
+        if (smId.isEmpty) {
+          if (existingCustomerData['ASSIGNED_TO'] == 'Sales Manager') {
+            final staffList = existingCustomerData['ASSIGNED_STAFF_ID'];
+            if (staffList is List && staffList.isNotEmpty) {
+              smId = staffList.first.toString();
+            }
+          }
+        }
+        if (smId.isNotEmpty) {
+          newConnectionMap["ASSIGNED_TO"] = "Sales Manager";
+          newConnectionMap["ASSIGNED_STAFF_ID"] = [smId];
+          newConnectionMap["SALES_MANAGER_ID"] = smId;
+          customerLogsMap["ASSIGNED_TO"] = "Sales Manager";
+          customerLogsMap["ASSIGNED_STAFF_ID"] = [smId];
+          customerLogsMap["SALES_MANAGER_ID"] = smId;
+        }
+
+        await db
+            .collection("CUSTOMERS")
+            .doc(phoneOrderId)
+            .set(newConnectionMap, SetOptions(merge: true));
+
+        // Update the active doc in CUSTOMER_LOGS to REASSIGN (Audit Log)
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(activeLogId)
+            .set(customerLogsMap, SetOptions(merge: true));
+
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(activeLogId)
+            .set(newConnectionMap, SetOptions(merge: true));
+
+        // Merge full existing customer data into CUSTOMER_CARE_PENDING_TASKS so Pending Tasks screen can display it with all products/customer info
+        final pendingTaskMap = {
+          ...existingCustomerData,
+          ...newConnectionMap,
+          "DOC_ID": phoneOrderId,
+          "ID": phoneOrderId,
+          "ACTIVE_LOG_ID": activeLogId,
+          "CALL_TYPE": "NEW_CONNECTION",
+          "CALLED_STATUS": "Pending",
+        };
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(phoneOrderId)
+            .set(pendingTaskMap, SetOptions(merge: true));
+
+        updateLocalTaskStatus(phoneOrderId, 'REJECTED', remarks: finalReason);
+        notifyListeners();
       } else {
         ticketPendingTasks.removeWhere((e) => e.docId == phoneOrderId);
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(phoneOrderId)
+            .set(phoneOrderMap, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(phoneOrderId)
+            .set(cancelMapForCustomerCare, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(phoneOrderId)
+            .set(phoneOrderMap, SetOptions(merge: true));
       }
-      db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(phoneOrderId)
-          .set(phoneOrderMap, SetOptions(merge: true));
-      db
-          .collection("CUSTOMER_LOGS")
-          .doc(phoneOrderId)
-          .set(cancelMapForCustomerCare, SetOptions(merge: true));
-      db
-          .collection("CUSTOMER_CARE_LOGS")
-          .doc(phoneOrderId)
-          .set(phoneOrderMap, SetOptions(merge: true));
     } else {
       print("herere11111");
       cancelMap["ORDER_TYPE"] = 'DSR';
@@ -1249,26 +1444,89 @@ class SalesManProvider extends ChangeNotifier {
       functionName: 'updateTicketAcknowledgmentStatus',
     );
     try {
-      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update({
+      final tDoc = await db.collection("TICKETS").doc(docId).get();
+      final Map<String, dynamic> existingTicketData =
+          (tDoc.data() as Map<String, dynamic>?) ?? {};
+      final String activeLogId = (existingTicketData['ACTIVE_LOG_ID'] != null &&
+              existingTicketData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+          ? existingTicketData['ACTIVE_LOG_ID'].toString()
+          : docId;
+
+      final careDoc = await db.collection("CUSTOMER_CARE_LOGS").doc(docId).get();
+      final Map<String, dynamic> existingCareData =
+          (careDoc.data() as Map<String, dynamic>?) ?? {};
+
+      String smId = (existingCareData['REQUESTED_TYPE_ID'] ??
+              existingTicketData['REQUESTED_TYPE_ID'] ??
+              existingCareData['SALES_MANAGER_ID'] ??
+              existingTicketData['SALES_MANAGER_ID'] ??
+              '')
+          .toString();
+
+      if (smId.isEmpty) {
+        if (existingCareData['ASSIGNED_TO'] == 'Sales Manager' ||
+            existingTicketData['ASSIGNED_TO'] == 'Sales Manager') {
+          final staffList = existingCareData['ASSIGNED_STAFF_ID'] ??
+              existingTicketData['ASSIGNED_STAFF_ID'];
+          if (staffList is List && staffList.isNotEmpty) {
+            smId = staffList.first.toString();
+          }
+        }
+      }
+
+      final Map<String, dynamic> updateData = {
         "ACKNOWLEDGMENT_STATUS": status,
         "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
         if (remarks != null) "REJECTION_REMARK": remarks,
-      });
+      };
+
+      if (status == "REJECTED") {
+        updateData["CALL_TYPE_STATUS"] = "REASSIGN";
+        updateData["STATUS"] = "REASSIGN";
+        updateData["CALLED_STATUS"] = "Pending";
+        if (smId.isNotEmpty) {
+          updateData["ASSIGNED_TO"] = "Sales Manager";
+          updateData["ASSIGNED_STAFF_ID"] = [smId];
+          updateData["SALES_MANAGER_ID"] = smId;
+        }
+      }
+
+      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(updateData, SetOptions(merge: true));
       session.trackUpdate('CUSTOMER_CARE_LOGS', 'doc');
 
-      final query = await db
-          .collection("CUSTOMER_LOGS")
-          .where("DOC_ID", isEqualTo: docId)
-          .get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
-      for (var doc in query.docs) {
-        await doc.reference.update({
-          "ACKNOWLEDGMENT_STATUS": status,
-          "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
-          if (remarks != null) "REJECTION_REMARK": remarks,
-        });
-        session.trackUpdate('CUSTOMER_CARE_LOGS', 'doc');
+      if (activeLogId != docId) {
+        await db.collection("CUSTOMER_CARE_LOGS").doc(activeLogId).set(updateData, SetOptions(merge: true));
       }
+
+      await db.collection("TICKETS").doc(docId).set(updateData, SetOptions(merge: true));
+
+      await db.collection("CUSTOMER_LOGS").doc(activeLogId).set(updateData, SetOptions(merge: true));
+
+      if (status == "REJECTED") {
+        final Map<String, dynamic> pendingTaskData = {
+          ...existingTicketData,
+          ...existingCareData,
+          ...updateData,
+          "DOC_ID": docId,
+          "TICKET_ID": docId,
+          "ID": docId,
+          "ACTIVE_LOG_ID": activeLogId,
+          "CALL_TYPE": (existingCareData['CALL_TYPE'] ?? existingTicketData['CALL_TYPE'] ?? "TICKET").toString(),
+          "CALLED_STATUS": "Pending",
+          "CALL_TYPE_STATUS": "REASSIGN",
+          "STATUS": "REASSIGN",
+          if (smId.isNotEmpty) ...{
+            "ASSIGNED_TO": "Sales Manager",
+            "ASSIGNED_STAFF_ID": [smId],
+            "SALES_MANAGER_ID": smId,
+          },
+        };
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(docId)
+            .set(pendingTaskData, SetOptions(merge: true));
+      }
+
       updateLocalTaskStatus(docId, status, remarks: remarks);
       notifyListeners();
     } catch (e) {
@@ -9450,8 +9708,19 @@ class SalesManProvider extends ChangeNotifier {
               ? "CASH"
               : selectedPaymentTypes.join(', '),
         }, SetOptions(merge: true));
-        await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set({
+
+        final phoneOrderDoc = await db.collection("PHONE_ORDERS").doc(phoneOrderId).get();
+        final Map<String, dynamic> existingPhoneData = (phoneOrderDoc.data() as Map<String, dynamic>?) ?? {};
+        final String activeLogId = (existingPhoneData['ACTIVE_LOG_ID'] != null &&
+                existingPhoneData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+            ? existingPhoneData['ACTIVE_LOG_ID'].toString()
+            : phoneOrderId;
+
+        await db.collection("CUSTOMER_LOGS").doc(activeLogId).set({
           "PHONE_ORDER_STATUS": "COMPLETED",
+          "STATUS": "COMPLETED",
+          "DELIVERY_STATUS": "COMPLETED",
+          "CALL_TYPE_STATUS": "COMPLETED",
           "PHONE_ORDER_PAYMENT_STATUS": "COMPLETED",
           "COMPLETED_BY_DATE": DateTime.now(),
           "COMPLETED_BY_DATE_MILLI": DateTime.now().microsecondsSinceEpoch,
@@ -9468,9 +9737,11 @@ class SalesManProvider extends ChangeNotifier {
               : selectedPaymentTypes.join(', '),
         }, SetOptions(merge: true));
 
-        await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set({
+        await db.collection("CUSTOMER_CARE_LOGS").doc(activeLogId).set({
           "CALL_TYPE_STATUS": "COMPLETED",
           "PHONE_ORDER_STATUS": "COMPLETED",
+          "STATUS": "COMPLETED",
+          "DELIVERY_STATUS": "COMPLETED",
           "PHONE_ORDER_PAYMENT_STATUS": "COMPLETED",
           "COMPLETED_BY_DATE": DateTime.now(),
           "COMPLETED_BY_DATE_MILLI": DateTime.now().microsecondsSinceEpoch,
@@ -9487,7 +9758,7 @@ class SalesManProvider extends ChangeNotifier {
               : selectedPaymentTypes.join(', '),
         }, SetOptions(merge: true));
 
-        // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set({
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).delete();
         //   "PHONE_ORDER_STATUS":"COMPLETED",
         //   "COMPLETED_BY_DATE":DateTime.now(),
         //   "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
@@ -9555,6 +9826,7 @@ class SalesManProvider extends ChangeNotifier {
       // Always set M_FOC_BOTTLES from approvedMarketingFocBottles (like FOC, no user input)
       soldMfocBottles = int.tryParse(mFocSelectedCountCT.text) ?? 0;
       // soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+      print("🔍 MFOC DEBUG: controller='${mFocSelectedCountCT.text}', approved=${customerData.approvedMarketingFocBottles}, extra=${customerData.extraRequestedMFOCCount}");
       salesMap["M_FOC_BOTTLES"] = soldMfocBottles;
 
       print(
@@ -10606,7 +10878,8 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> salesMap,
       Map<String, dynamic> userData,
       CustomerDetailsModel customerData,
-      String key) async {
+      String key)
+  async {
     // Helper: Add value only if the key does NOT already exist
     void safeAdd(String k, dynamic v) {
       if (!salesMap.containsKey(k)) {
@@ -10665,8 +10938,7 @@ class SalesManProvider extends ChangeNotifier {
       safeAdd("FILLED_FIVE_GALLON_BOTTLE", 0);
       safeAdd("FOC_BOTTLES", 0);
       // Always set M-FOC from approvedMarketingFocBottles (no user input, like FOC)
-      soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
-      safeAdd("M_FOC_BOTTLES", soldMfocBottles);
+      safeAdd("M_FOC_BOTTLES", 0);
       // Add Marketing FOC bottles if available even in else block
       if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
         safeAdd("APPROVED_MARKETING_FOC_BOTTLES",
@@ -17109,8 +17381,8 @@ class SalesManProvider extends ChangeNotifier {
     print("routeNumber123");
     try {
       // final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
-      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
-      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-bigquery");
+      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
+      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-bigquery");
       //
       final requestBody = {
         "routeId": routeId,
@@ -19561,19 +19833,39 @@ class SalesManProvider extends ChangeNotifier {
         updateData["RETURN_STATUS"] = "COMPLETED";
       }
 
-      await FirebaseFirestore.instance
+      final careDoc = await FirebaseFirestore.instance
           .collection("CUSTOMER_CARE_LOGS")
           .doc(docId)
+          .get();
+      final Map<String, dynamic> careData =
+          (careDoc.data() as Map<String, dynamic>?) ?? {};
+      final String activeLogId = (careData['ACTIVE_LOG_ID'] != null &&
+          careData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+          ? careData['ACTIVE_LOG_ID'].toString()
+          : docId;
+      await FirebaseFirestore.instance
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(activeLogId)
           .set(updateData, SetOptions(merge: true));
       session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
 
       await FirebaseFirestore.instance
           .collection("CUSTOMER_LOGS")
+          .doc(activeLogId)
+          .set(updateData, SetOptions(merge: true));
+      session.trackWrite('CUSTOMER_LOGS', 'doc');
+
+      await FirebaseFirestore.instance
+          .collection("TICKETS")
           .doc(docId)
           .set(updateData, SetOptions(merge: true));
-      session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
 
-      print("Task status updated in both collections: $docId");
+      await FirebaseFirestore.instance
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(docId)
+          .delete();
+
+      print("Task status updated: $docId");
     } catch (e) {
       print("Error updating task status: $e");
     } finally {
@@ -22185,6 +22477,13 @@ class SalesManProvider extends ChangeNotifier {
           await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
       session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
       if (careLogsDoc.exists) {
+        final Map<String, dynamic> careData =
+            (careLogsDoc.data() as Map<String, dynamic>?) ?? {};
+        final String activeLogId = (careData['ACTIVE_LOG_ID'] != null &&
+                careData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+            ? careData['ACTIVE_LOG_ID'].toString()
+            : docId;
+
         await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
           'REPLACED_BY_ID': userId,
           'CALLED_STATUS': "Completed",
@@ -22193,13 +22492,15 @@ class SalesManProvider extends ChangeNotifier {
         }, SetOptions(merge: true));
         session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
 
-        await db.collection('CUSTOMER_LOGS').doc(docId).set({
+        await db.collection('CUSTOMER_LOGS').doc(activeLogId).set({
           'REPLACED_BY_ID': userId,
           'CALLED_STATUS': "Completed",
           'CALL_TYPE_STATUS': "COMPLETED",
           'COMPLETED_DATE': DateTime.now(),
         }, SetOptions(merge: true));
         session.trackWrite('CUSTOMER_LOGS', 'doc');
+
+        await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(docId).delete();
       }
     } catch (e) {
       print('Error updating bottle count: $e');
@@ -24670,121 +24971,6 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  // Future<void> approveSalesmanCouponTransfer(
-  //   BuildContext context,
-  //   TransferModel transfer,
-  //   String currentSalesmanId,
-  // )
-  // async {
-  //   bool? confirm = await showDialog<bool>(
-  //     context: context,
-  //     builder: (BuildContext context) {
-  //       return AlertDialog(
-  //         title: const Text('Confirm Approval'),
-  //         content: const Text(
-  //             'Are you sure you want to approve this coupon transfer?'),
-  //         actions: [
-  //           TextButton(
-  //             onPressed: () => Navigator.of(context).pop(false),
-  //             child: const Text('Cancel'),
-  //           ),
-  //           TextButton(
-  //             onPressed: () => Navigator.of(context).pop(true),
-  //             child: const Text('OK'),
-  //           ),
-  //         ],
-  //       );
-  //     },
-  //   );
-  //
-  //   if (confirm != true) return;
-  //
-  //   try {
-  //     showDialog(
-  //       context: context,
-  //       barrierDismissible: false,
-  //       builder: (context) {
-  //         return Center(
-  //           child: Image.asset('assets/loading.gif', scale: 4.5),
-  //         );
-  //       },
-  //     );
-  //
-  //     await FirebaseFirestore.instance
-  //         .collection('STOCK_TRANSFER')
-  //         .doc(transfer.id)
-  //         .set({
-  //       'TRANSFER_STATUS': 'Approved',
-  //       'APPROVED_BY': currentSalesmanId,
-  //       'APPROVED_DATE': FieldValue.serverTimestamp(),
-  //     }, SetOptions(merge: true));
-  //
-  //     String cashierId = transfer.addedBy!;
-  //     await FirebaseFirestore.instance
-  //         .collection('STOCKS')
-  //         .doc(cashierId)
-  //         .collection('STOCK_TRANSFER')
-  //         .doc(transfer.id)
-  //         .set({
-  //       'TRANSFER_STATUS': 'Approved',
-  //       'APPROVED_BY': currentSalesmanId,
-  //       'APPROVED_DATE': FieldValue.serverTimestamp(),
-  //     }, SetOptions(merge: true));
-  //
-  //     await FirebaseFirestore.instance
-  //         .collection('STOCKS')
-  //         .doc(currentSalesmanId)
-  //         .collection('STOCK_TRANSFER')
-  //         .doc(transfer.id)
-  //         .set({
-  //       'TRANSFER_STATUS': 'Approved',
-  //       'APPROVED_BY': currentSalesmanId,
-  //       'APPROVED_DATE': FieldValue.serverTimestamp(),
-  //     }, SetOptions(merge: true));
-  //
-  //     final stockBatch = FirebaseFirestore.instance.batch();
-  //
-  //     await updateCashierStockForSalesman(
-  //       stockBatch,
-  //       cashierId,
-  //       transfer.regionId!,
-  //       currentSalesmanId,
-  //       transfer.coupons as List,
-  //     );
-  //
-  //     await updateSalesmanStock(
-  //       stockBatch,
-  //       currentSalesmanId,
-  //       transfer.regionId!,
-  //       transfer.coupons as List,
-  //     );
-  //
-  //     await stockBatch.commit();
-  //
-  //     Navigator.of(context).pop();
-  //
-  //     salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
-  //     transfer.transferStatus = 'Approved';
-  //     transfer.approvedBy = currentSalesmanId;
-  //     salesmanCouponApprovedList.insert(0, transfer);
-  //
-  //     notifyListeners();
-  //
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       const SnackBar(
-  //         content: Text('Coupon transfer approved successfully'),
-  //         backgroundColor: Colors.green,
-  //       ),
-  //     );
-  //   } catch (e) {
-  //     Navigator.of(context).pop();
-  //     print("Error approving transfer: $e");
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(content: Text('Error: ${e.toString()}')),
-  //     );
-  //   }
-  // }
-
 
   /// backed code sreerag commented..... for new coupon logic COUPON_STOCK
   Future<void> approveSalesmanCouponTransfer(
@@ -24859,6 +25045,63 @@ class SalesManProvider extends ChangeNotifier {
         print(
             "[approveSalesmanCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
 
+        // Finalize COUPON_BOOK_TRANSFERS and COUPONBOOKS on approval
+        try {
+          final cbtDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc(transfer.id)
+              .get();
+          if (cbtDoc.exists) {
+            final cbtData = cbtDoc.data()!;
+            final bIds = cbtData['bookIds'];
+            final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+                (transfer.type == 'UNLOADING');
+            final cbtBatch = FirebaseFirestore.instance.batch();
+            cbtBatch.update(cbtDoc.reference, {
+              'status': 'Approved',
+              'approvedBy': currentSalesmanId,
+              'approvedAt': FieldValue.serverTimestamp(),
+            });
+            if (bIds is List) {
+              for (var bId in bIds) {
+                if (bId != null) {
+                  final bRef = FirebaseFirestore.instance
+                      .collection('COUPONBOOKS')
+                      .doc(bId.toString());
+                  if (isUnload) {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': cbtData['toHolderId'] ?? transfer.addedBy,
+                      'currentHolderName': cbtData['toHolderName'] ?? transfer.addedByName ?? 'Cashier',
+                      'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
+                      'currentHolderType': 'CASHIER',
+                      'status': 'WITH_CASHIER',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  } else {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': currentSalesmanId,
+                      'currentHolderName': transfer.transferToStaffName ?? '',
+                      'currentHolderRole': 'Salesman',
+                      'currentHolderType': 'SALESMAN',
+                      'status': 'WITH_STAFF',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  }
+                }
+              }
+            }
+            await cbtBatch.commit();
+          }
+        } catch (e) {
+          debugPrint("Error finalizing COUPONBOOKS on salesman approval: $e");
+        }
+
         Navigator.of(context).pop();
 
         salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
@@ -24896,300 +25139,6 @@ class SalesManProvider extends ChangeNotifier {
       );
     }
   }
-
-
-  //   Future<void> approveSalesmanCouponTransfer(
-  //     BuildContext context,
-  //     TransferModel transfer,
-  //     String currentSalesmanId,
-  //     )
-  //   async {
-  //   print(
-  //       "[approveSalesmanCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
-  //
-  //   bool? confirm = await showDialog<bool>(
-  //     context: context,
-  //     builder: (BuildContext context) {
-  //       return AlertDialog(
-  //         title: const Text('Confirm Approval'),
-  //         content: const Text(
-  //             'Are you sure you want to approve this coupon transfer?'),
-  //         actions: [
-  //           TextButton(
-  //             onPressed: () => Navigator.of(context).pop(false),
-  //             child: const Text('Cancel'),
-  //           ),
-  //           TextButton(
-  //             onPressed: () => Navigator.of(context).pop(true),
-  //             child: const Text('OK'),
-  //           ),
-  //         ],
-  //       );
-  //     },
-  //   );
-  //
-  //   print(
-  //       "[approveSalesmanCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
-  //
-  //   if (confirm != true) {
-  //     print(
-  //         "[approveSalesmanCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
-  //     return;
-  //   }
-  //
-  //   try {
-  //     showDialog(
-  //       context: context,
-  //       barrierDismissible: false,
-  //       builder: (context) {
-  //         return Center(
-  //           child: Image.asset('assets/loading.gif', scale: 4.5),
-  //         );
-  //       },
-  //     );
-  //
-  //     print(
-  //         "[approveSalesmanCouponTransfer] STEP 3 - calling backend API transferId=${transfer.id} currentSalesmanId=$currentSalesmanId url=$backendUrl/api/approve-salesman-coupon-transfer");
-  //
-  //     final response = await http.post(
-  //       Uri.parse('$backendUrl/api/approve-salesman-coupon-transfer'),
-  //       headers: {'Content-Type': 'application/json'},
-  //       body: jsonEncode({
-  //         'transferId': transfer.id,
-  //         'currentSalesmanId': currentSalesmanId,
-  //       }),
-  //     );
-  //
-  //     print(
-  //         "[approveSalesmanCouponTransfer] STEP 4 - API response statusCode=${response.statusCode} body=${response.body}");
-  //
-  //     final responseData = jsonDecode(response.body);
-  //
-  //     if (response.statusCode == 200 && responseData['success'] == true) {
-  //       print(
-  //           "[approveSalesmanCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
-  //
-  //       Navigator.of(context).pop();
-  //
-  //       salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
-  //       transfer.transferStatus = 'Approved';
-  //       transfer.approvedBy = currentSalesmanId;
-  //       salesmanCouponApprovedList.insert(0, transfer);
-  //
-  //       notifyListeners();
-  //
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         const SnackBar(
-  //           content: Text('Coupon transfer approved successfully'),
-  //           backgroundColor: Colors.green,
-  //         ),
-  //       );
-  //     } else {
-  //       print(
-  //           "[approveSalesmanCouponTransfer] STEP 5 - BACKEND RETURNED FAILURE transferId=${transfer.id} message=${responseData['message']} error=${responseData['error']}");
-  //
-  //       Navigator.of(context).pop();
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(
-  //             content: Text(
-  //                 'Error: ${responseData['message'] ?? 'Approval failed'}')),
-  //       );
-  //     }
-  //   } catch (e) {
-  //     print(
-  //         "[approveSalesmanCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentSalesmanId=$currentSalesmanId error=$e");
-  //
-  //     Navigator.of(context).pop();
-  //     print("Error approving transfer: $e");
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(content: Text('Error: ${e.toString()}')),
-  //     );
-  //   }
-  // }
-
-
-  //   Future<void> approveSalesmanCouponTransfer(
-  //     BuildContext context,
-  //     TransferModel transfer,
-  //     String currentSalesmanId,
-  //     )
-  //   async {
-  //   print(
-  //       "[approveSalesmanCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
-  //
-  //   bool? confirm = await showDialog<bool>(
-  //     context: context,
-  //     builder: (BuildContext context) {
-  //       return AlertDialog(
-  //         title: const Text('Confirm Approval'),
-  //         content: const Text(
-  //             'Are you sure you want to approve this coupon transfer?'),
-  //         actions: [
-  //           TextButton(
-  //             onPressed: () => Navigator.of(context).pop(false),
-  //             child: const Text('Cancel'),
-  //           ),
-  //           TextButton(
-  //             onPressed: () => Navigator.of(context).pop(true),
-  //             child: const Text('OK'),
-  //           ),
-  //         ],
-  //       );
-  //     },
-  //   );
-  //
-  //   print(
-  //       "[approveSalesmanCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
-  //
-  //   if (confirm != true) {
-  //     print(
-  //         "[approveSalesmanCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
-  //     return;
-  //   }
-  //
-  //   // true only after status batch is committed (used for revert on failure)
-  //   bool statusCommitted = false;
-  //   String cashierId = '';
-  //
-  //   try {
-  //     showDialog(
-  //       context: context,
-  //       barrierDismissible: false,
-  //       builder: (context) {
-  //         return Center(
-  //           child: Image.asset('assets/loading.gif', scale: 4.5),
-  //         );
-  //       },
-  //     );
-  //
-  //     final transferSnap =
-  //     await db.collection('STOCK_TRANSFER').doc(transfer.id).get();
-  //     if (!transferSnap.exists) {
-  //       throw Exception('Transfer not found');
-  //     }
-  //     final Map<String, dynamic> tData = transferSnap.data()!;
-  //     if (tData['COUPONS'] == null) {
-  //       throw Exception('Coupons list is missing on this transfer.');
-  //     }
-  //     final List<Map<String, dynamic>> couponsData =
-  //     (tData['COUPONS'] as List)
-  //         .map((c) => Map<String, dynamic>.from(c as Map))
-  //         .toList();
-  //     cashierId = (tData['ADDED_BY'] ?? '').toString();
-  //     print(
-  //         "[approveSalesmanCouponTransfer] STEP 3 - cashierId=$cashierId couponsCount=${couponsData.length}");
-  //
-  //     // ---- STEP 4: STATUS FIRST (3 docs -> Approved), same as backend ----
-  //     final Map<String, dynamic> approvedData = {
-  //       'TRANSFER_STATUS': 'Approved',
-  //       'APPROVED_BY': currentSalesmanId,
-  //       'APPROVED_DATE': FieldValue.serverTimestamp(),
-  //     };
-  //     final statusBatch = db.batch();
-  //
-  //     // STOCK_TRANSFER/{transferId}
-  //     statusBatch.set(db.collection('STOCK_TRANSFER').doc(transfer.id),
-  //         approvedData, SetOptions(merge: true));
-  //
-  //     // STOCKS/{cashierId}/STOCK_TRANSFER/{transferId}
-  //     statusBatch.set(
-  //         db
-  //             .collection('STOCKS')
-  //             .doc(cashierId)
-  //             .collection('STOCK_TRANSFER')
-  //             .doc(transfer.id),
-  //         approvedData,
-  //         SetOptions(merge: true));
-  //
-  //     // STOCKS/{salesmanId}/STOCK_TRANSFER/{transferId}
-  //     statusBatch.set(
-  //         db
-  //             .collection('STOCKS')
-  //             .doc(currentSalesmanId)
-  //             .collection('STOCK_TRANSFER')
-  //             .doc(transfer.id),
-  //         approvedData,
-  //         SetOptions(merge: true));
-  //
-  //     final String stockDocId =
-  //         '${currentSalesmanId}_${(tData['ADDED_DATE'] ?? '').toString().substring(0, 10)}';
-  //     statusBatch.update(
-  //         db.collection('COUPON_STOCKS').doc(stockDocId), approvedData);
-  //     print(
-  //         "[approveSalesmanCouponTransfer] STEP 4 - COUPON_STOCKS doc=$stockDocId -> Approved");
-  //     await statusBatch.commit();
-  //     statusCommitted = true;
-  //     print(
-  //         "[approveSalesmanCouponTransfer] STEP 4 - status Approved committed transferId=${transfer.id}");
-  //
-  //     print(
-  //         "[approveSalesmanCouponTransfer] STEP 5 - COUPON_STOCKS + PRODUCTS STOCK done");
-  //
-  //     // ---- success: same UI update as before ----
-  //     print(
-  //         "[approveSalesmanCouponTransfer] STEP 6 - SUCCESS transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
-  //
-  //     Navigator.of(context).pop();
-  //
-  //     salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
-  //     transfer.transferStatus = 'Approved';
-  //     transfer.approvedBy = currentSalesmanId;
-  //     salesmanCouponApprovedList.insert(0, transfer);
-  //
-  //     notifyListeners();
-  //
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       const SnackBar(
-  //         content: Text('Coupon transfer approved successfully'),
-  //         backgroundColor: Colors.green,
-  //       ),
-  //     );
-  //   } catch (e) {
-  //     print(
-  //         "[approveSalesmanCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentSalesmanId=$currentSalesmanId error=$e");
-  //
-  //     // stock failed after status committed -> revert to Pending (as backend)
-  //     if (statusCommitted) {
-  //       try {
-  //         print(
-  //             "[approveSalesmanCouponTransfer] REVERT - status back to Pending transferId=${transfer.id}");
-  //         final Map<String, dynamic> pendingData = {
-  //           'TRANSFER_STATUS': 'Pending',
-  //           'APPROVED_BY': null,
-  //           'APPROVED_DATE': null,
-  //         };
-  //         final revertBatch = db.batch();
-  //         revertBatch.set(db.collection('STOCK_TRANSFER').doc(transfer.id),
-  //             pendingData, SetOptions(merge: true));
-  //         revertBatch.set(
-  //             db
-  //                 .collection('STOCKS')
-  //                 .doc(cashierId)
-  //                 .collection('STOCK_TRANSFER')
-  //                 .doc(transfer.id),
-  //             pendingData,
-  //             SetOptions(merge: true));
-  //         revertBatch.set(
-  //             db
-  //                 .collection('STOCKS')
-  //                 .doc(currentSalesmanId)
-  //                 .collection('STOCK_TRANSFER')
-  //                 .doc(transfer.id),
-  //             pendingData,
-  //             SetOptions(merge: true));
-  //         await revertBatch.commit();
-  //       } catch (re) {
-  //         print("[approveSalesmanCouponTransfer] REVERT FAILED error=$re");
-  //       }
-  //     }
-  //
-  //     Navigator.of(context).pop();
-  //     print("Error approving transfer: $e");
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(content: Text('Error: ${e.toString()}')),
-  //     );
-  //   }
-  // }
 
 
 

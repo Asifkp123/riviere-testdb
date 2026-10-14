@@ -5209,12 +5209,13 @@ Map<String, dynamic> prepareTableData(
               groupedData[key]!['vat'] += itemVat;
               groupedData[key]!['net'] += itemNet;
             } else {
+              final bool isExcludingProduct = itemTaxCategory == 'EXCLUDING';
               groupedData[key] = {
                 'item': itemName,
                 'mode': productModeOfSale,
                 'qty': qty,
-                'customerPrice': price,
-                'price': unitPrice,
+                'customerPrice': isExcludingProduct ? price / 1.05 : price,
+                'price': isExcludingProduct ? unitPrice / 1.05 : unitPrice,
                 'taxable': itemTaxable,
                 'vat': itemVat,
                 'net': itemNet,

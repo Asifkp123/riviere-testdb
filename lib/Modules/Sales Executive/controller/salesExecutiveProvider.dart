@@ -26,6 +26,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
 import '../../../Services/PrefsHelper.dart';
@@ -6076,6 +6077,14 @@ class SalesExecutiveProvider with ChangeNotifier {
         enquiryBuildingLocationLongitude = found.first.longitude;
       }
     }
+    if (enquiryBuildingLocationLatitude == 0 ||
+        enquiryBuildingLocationLongitude == 0) {
+      final parsed = parseLatLngFromUrlOrText(enquiryCustomerBuildingLocationCt.text);
+      if (parsed != null) {
+        enquiryBuildingLocationLatitude = parsed.latitude;
+        enquiryBuildingLocationLongitude = parsed.longitude;
+      }
+    }
     selectedRoute = customerDetails.route;
     int routeIndex = newRoutesListForSE.indexWhere((route) =>
         route.toString().trim().toLowerCase() ==
@@ -9639,12 +9648,26 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     // 🔥 Auto fetch LOCATION safely
     if (buildingId.isNotEmpty) {
-      final matchedBuilding = buildingsList.firstWhere(
+      final matchedBuilding = buildingsList.firstWhereOrNull(
         (b) => b.buildingId == buildingId,
-        // orElse: () => null,
       );
 
-      enquiryCustomerLocationCt.text = matchedBuilding.location;
+      if (matchedBuilding != null) {
+        enquiryCustomerLocationCt.text = matchedBuilding.location;
+        if (matchedBuilding.buildingLocation.isNotEmpty) {
+          enquiryCustomerBuildingLocationCt.text = matchedBuilding.buildingLocation;
+        }
+        if (matchedBuilding.latitude != 0 && matchedBuilding.longitude != 0) {
+          enquiryBuildingLocationLatitude = matchedBuilding.latitude;
+          enquiryBuildingLocationLongitude = matchedBuilding.longitude;
+        } else if (matchedBuilding.buildingLocation.isNotEmpty) {
+          final parsed = parseLatLngFromUrlOrText(matchedBuilding.buildingLocation);
+          if (parsed != null) {
+            enquiryBuildingLocationLatitude = parsed.latitude;
+            enquiryBuildingLocationLongitude = parsed.longitude;
+          }
+        }
+      }
     } else {
       // New building → no existing location
       // enquiryCustomerLocationCt.clear();
@@ -9786,6 +9809,19 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryCustomerBuildingNameCt.text = matchedBuilding.buildingName;
       enquiryCustomerBuildingNumberCt.text = matchedBuilding.buildingNumber;
       enquiryCustomerLocationCt.text = matchedBuilding.location ?? '';
+      if (matchedBuilding.buildingLocation.isNotEmpty) {
+        enquiryCustomerBuildingLocationCt.text = matchedBuilding.buildingLocation;
+      }
+      if (matchedBuilding.latitude != 0 && matchedBuilding.longitude != 0) {
+        enquiryBuildingLocationLatitude = matchedBuilding.latitude;
+        enquiryBuildingLocationLongitude = matchedBuilding.longitude;
+      } else if (matchedBuilding.buildingLocation.isNotEmpty) {
+        final parsed = parseLatLngFromUrlOrText(matchedBuilding.buildingLocation);
+        if (parsed != null) {
+          enquiryBuildingLocationLatitude = parsed.latitude;
+          enquiryBuildingLocationLongitude = parsed.longitude;
+        }
+      }
     } else {
       print("elsecoming not clear.......................");
     }

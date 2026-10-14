@@ -880,16 +880,86 @@
 
 ---
 
-### 23. Stock Clearance Portal: Route Customer Clearance Batch Chunking
+### 22. Google Maps Building Location Link Resolution & Coordinate Preservation
 * **Files**:
-  - [`stock_clearence_provider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/stock_clear/stock_clearence_provider.dart)
+  - `lib/GoogleMapLocation/map_utils.dart`
+  - `lib/GoogleMapLocation/locationPicker.dart`
+  - `lib/Modules/Customer Care (Web)/views/newConnectionScreen.dart`
+  - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`
+  - `lib/Modules/Customer Care (Web)/Controllers/mapProvider.dart`
+  - `lib/Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/editPendingTasks.dart`
+  - `lib/Modules/Customer Care (Web)/views/edit_new_connection_screen.dart`
+  - `lib/Modules/Customer Care (Web)/views/pendingTaskNewSctructure/PendingTaskCallTypeDescription.dart`
+  - `lib/Widgets/locationTextfield_Widget.dart`
+  - `lib/Modules/Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart`
+  - `lib/Modules/Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart`
+  - `lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/*.dart`
+  - `lib/Modules/SalesManager/views/homeScreen.dart/BuildingLocationMapScreen/BuildingMapScreen.dart`
+  - `lib/Modules/SalesManager/views/homeScreen.dart/editShiftLocationScreen.dart`
 * **What was changed**:
-  - In `executeClearance` (tabIndex == 2: Route Customer Clearance), reduced query page limit from 300 to 100, and chunked `WriteBatch` deletion commits into batches of **50 documents** in both Pass 1 and Pass 2 (automated recheck pass).
-  - In `deleteCustomerPermanently`, chunked batch commits to max 50 documents (previously 250).
+  1. **Map Utilities (`map_utils.dart`)**:
+     - Added robust URL detection (`isGoogleMapsUrl`), canonical formatting (`formatMapsUrl`), launcher (`openGoogleMapsLocation`), and universal coordinate parser (`parseLatLngFromUrlOrText`) supporting `!3d!4d`, `@lat,lng`, `?q=lat,lng`, and standard lat/lng.
+  2. **Prevent GPS Fallback When Valid Location Exists**:
+     - In `DetailedMapScreen` and `DetailedMapScreenSalesManager`, extraction failures on Google Maps links no longer fall back to device current GPS (`_getCurrentLocation()`); instead, they launch the exact location in Google Maps directly.
+     - In `MapProvider`, `_initializeMap` skips GPS fetching when `isGoogleMapsUrl(_address)` or valid address is present.
+  3. **Auto Coordinate Extraction on Save**:
+     - When saving new connections or updating shift locations, coordinates are extracted from Google Maps links and written to Firestore (`LATITUDE`, `LONGITUDE`, `SHIFTED_STREET_LAT`, `SHIFTED_STREET_LONG`).
+  4. **Open in Maps & Map Picker Support**:
+     - Clicking saved Google Maps links opens them in Google Maps without overriding location, while map pin buttons allow interactive map picking directly.
 * **Impact**:
-  - Resolves `[cloud_firestore/invalid-argument] Transaction too big. Decrease transaction size.` caused by Cloud Spanner/Firestore transaction limits when deleting large volumes of documents across heavily indexed collections (e.g. `CUSTOMERS`, `BILLS`, `SERVICE_AGREEMENTS`).
+  - Ensures Google Maps links saved for a building open the exact location when clicked from any screen (Pending Tasks, Service Requests, Edit Connection, Shift Location).
+  - Eliminates map jumps to current device GPS location.
+
+---
+
+### 26. Service Request Reassignment & Audit Log Forking Flow
+* **Files**:
+  - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`
+  - `lib/Modules/Customer Care (Web)/Controllers/pendingTaskProviderNew.dart`
+  - `lib/Modules/Customer Care (Web)/Widgets/serviceRequestForCustomerCare.dart`
+  - `lib/Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pending_service_request.dart`
+  - `lib/Modules/Customer Care (Web)/Widgets/Container/ActivityLogs_Widget.dart`
+  - `lib/Modules/Customer Care (Web)/modalClass/activityModel.dart`
+  - `lib/Modules/Salesman/controllers/ServiceRequestControllers.dart`
+  - `lib/Modules/Salesman/views/serviceRequestScreen/PendingServiceRequestList.dart`
+* **What was changed**:
+  1. **Salesman Rejection with Reason**:
+     - Salesman reject dialog prompts for a rejection reason.
+     - `updateAcknowledgmentStatus` sets `ACKNOWLEDGMENT_STATUS: 'REJECTED'`, `REJECTION_REMARK: remarks`, `CALL_TYPE_STATUS: 'REASSIGN'`, `STATUS: 'REASSIGN'`, and adds the task to `CUSTOMER_CARE_PENDING_TASKS`.
+     - Updates `SERVICE_REQUEST`, `CUSTOMER_CARE_LOGS`, and `CUSTOMER_LOGS`.
+  2. **Customer Care Reassignment Flow**:
+     - `pending_service_request.dart`, `pendingTaskProviderNew.dart`, and `ActivityLogs_Widget.dart` recognize `REASSIGN` / `REJECTED` and display the **Reassign** button in orange (`Color(0xFFE65100)`).
+     - Opens `ServiceRequestForCustomerCare` in reassign mode (`isReassign: true`).
+     - Submitting the reassignment calls `updateServiceRequest(isReassign: true)`:
+       - Forks a new document ID in `CUSTOMER_LOGS` and `CUSTOMER_CARE_LOGS` (`${requestId}_${timestamp}`) to preserve the rejected record as an audit trail.
+       - Re-assigns the `SERVICE_REQUEST` document to the new staff/route and resets status to `'PENDING'`.
+       - Deletes the item from `CUSTOMER_CARE_PENDING_TASKS` and removes it from in-memory lists.
+* **Impact**:
+  - Enables end-to-end service request reassignment with complete audit history preservation.
 * **How to Revert**:
-  - In `executeClearance`, revert `query.limit(100)` back to `query.limit(300)` and remove the `if (batchCount >= 50)` commit chunking.
+  - Revert the files listed above using git.
+
+---
+
+### 27. Sales Manager Task Rejection Routing
+* **Files**:
+  - `lib/Modules/Salesman/controllers/ServiceRequestControllers.dart`
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart`
+  - `lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart`
+* **What was changed**:
+  1. **Sales Manager Rejection Routing**:
+     - When a task is rejected by a Salesman or Sales Executive, the app resolves `smId` from `REQUESTED_TYPE_ID`, `SALES_MANAGER_ID`, or `ASSIGNED_STAFF_ID` (when `ASSIGNED_TO == 'Sales Manager'`).
+     - If `smId` is present, rejection sets:
+       - `ASSIGNED_TO: 'Sales Manager'`
+       - `ASSIGNED_STAFF_ID: [smId]`
+       - `SALES_MANAGER_ID: smId`
+       - `STATUS: 'REASSIGN'`
+       - `CALL_TYPE_STATUS: 'REASSIGN'`
+       - `CALLED_STATUS: 'Pending'`
+     - Added to `ServiceRequestControllers.dart` (`updateAcknowledgmentStatus`), `salesManProvider.dart` (`updateTicketAcknowledgmentStatus`, `cancelCustomerOrder`), and `salesmanager_Home_Screen_Controller.dart` (persisting `SALES_MANAGER_ID`).
+     - Ensures tasks routed from a Sales Manager return directly to that Sales Manager's pending tasks on rejection.
+* **How to Revert**:
+  - Revert the files listed above using git.
 
 ---
 

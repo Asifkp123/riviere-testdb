@@ -17,6 +17,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
@@ -335,8 +336,7 @@ class _EnquiryCustomerDetailsScreenState
                                                               ? widget
                                                                   .customerData
                                                                   .latitude
-                                                              : customerDetailsModel
-                                                                  .latitude,
+                                                              : (parseLatLngFromUrlOrText(widget.customerData.buildingLocation)?.latitude ?? customerDetailsModel.latitude),
                                                           longitude: (widget
                                                                       .customerData
                                                                       .longitude !=
@@ -344,8 +344,7 @@ class _EnquiryCustomerDetailsScreenState
                                                               ? widget
                                                                   .customerData
                                                                   .longitude
-                                                              : customerDetailsModel
-                                                                  .longitude,
+                                                              : (parseLatLngFromUrlOrText(widget.customerData.buildingLocation)?.longitude ?? customerDetailsModel.longitude),
                                                           landMark: widget
                                                               .customerData
                                                               .landMark,
@@ -707,12 +706,31 @@ class _EnquiryCustomerDetailsScreenState
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(
-                                text: widget.customerData.buildingLocation
-                                        .isNotEmpty
-                                    ? widget.customerData.buildingLocation
-                                    : 'Nil',
-                                fontSize: font14),
+                            InkWell(
+                              onTap: () {
+                                final bLoc = widget.customerData.buildingLocation;
+                                if (isGoogleMapsUrl(bLoc)) {
+                                  openGoogleMapsLocation(bLoc);
+                                }
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text_Widget(
+                                        text: widget.customerData.buildingLocation
+                                                .isNotEmpty
+                                            ? widget.customerData.buildingLocation
+                                            : 'Nil',
+                                        fontSize: font14),
+                                  ),
+                                  if (isGoogleMapsUrl(widget.customerData.buildingLocation)) ...[
+                                    const SizedBox(width: 4),
+                                    const Icon(Icons.open_in_new, size: 14, color: Color(0xFF3F9DD1)),
+                                  ],
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                         sizedBoxHT10,

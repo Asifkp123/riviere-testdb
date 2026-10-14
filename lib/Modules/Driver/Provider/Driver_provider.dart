@@ -4941,11 +4941,11 @@ class DriverProvider with ChangeNotifier {
     );
     try {
       print("Fetching pending stock transfers...");
-      if (!forceRefresh && stockTransferPendingSubscription != null && (loadedOnlyList.isNotEmpty || unloadedOnlyList.isNotEmpty || loadedAndUnloadedList.isNotEmpty)) {
-        print("🚀 [DRIVER PENDING STREAM ACTIVE] Reusing active pending stream data immediately");
-        notifyListeners();
-        return;
-      }
+      // if (!forceRefresh && stockTransferPendingSubscription != null && (loadedOnlyList.isNotEmpty || unloadedOnlyList.isNotEmpty || loadedAndUnloadedList.isNotEmpty)) {
+      //   print("🚀 [DRIVER PENDING STREAM ACTIVE] Reusing active pending stream data immediately");
+      //   notifyListeners();
+      //   return;
+      // }
       if (isProcessing) return;
       isProcessing = true;
 

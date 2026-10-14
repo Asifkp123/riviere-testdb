@@ -32,6 +32,7 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../GoogleMapLocation/locationPicker.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
@@ -893,7 +894,22 @@ class _AddEnquiryWatchman_ScreenState extends State<AddEnquiryWatchman_Screen> {
                 callNext(DetailedMapScreen(
                   initialLocation: (provider.enquiryBuildingLocationLatitude != 0 && provider.enquiryBuildingLocationLongitude != 0)
                       ? LatLng(provider.enquiryBuildingLocationLatitude, provider.enquiryBuildingLocationLongitude)
-                      : null,
+                      : parseLatLngFromUrlOrText(provider.enquiryCustomerBuildingLocationCt.text),
+                  initialAddress: provider.enquiryCustomerBuildingLocationCt.text,
+                  onLocationPicked:
+                      (LatLng location, String address, String streetName) {
+                    print("jnvdjnvidinvi $address");
+                    provider.pickLocationLatAndLong(location, address);
+                    provider.enquiryCustomerStreetCt.text = streetName;
+                    Navigator.pop(context);
+                  },
+                ), context);
+              },
+              onMapPressed: () {
+                callNext(DetailedMapScreen(
+                  initialLocation: (provider.enquiryBuildingLocationLatitude != 0 && provider.enquiryBuildingLocationLongitude != 0)
+                      ? LatLng(provider.enquiryBuildingLocationLatitude, provider.enquiryBuildingLocationLongitude)
+                      : parseLatLngFromUrlOrText(provider.enquiryCustomerBuildingLocationCt.text),
                   initialAddress: provider.enquiryCustomerBuildingLocationCt.text,
                   onLocationPicked:
                       (LatLng location, String address, String streetName) {
