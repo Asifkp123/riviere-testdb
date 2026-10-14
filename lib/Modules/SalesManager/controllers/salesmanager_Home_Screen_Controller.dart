@@ -1363,6 +1363,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               "routeNo": customerRoute,
               "selectedStaffIds": [],
               "targetRole": "Driver/Salesman",
+              "addedById": addedById,
               "assignedByName": addedByName,
               "callType": callType.isNotEmpty ? callType : "SERVICE_REQUEST",
               "mainIssue": callType.isNotEmpty ? callType : "SERVICE_REQUEST",
