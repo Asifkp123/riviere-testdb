@@ -1501,15 +1501,10 @@ class CustomerReportModel {
                 ? _parseNullableDate(map["ACTIVE_DATE"])
                 : _parseNullableDate(map["activeDate"] ?? map["reActiveDate"])),
         joinedDate: _parseFirstValidDate([
-          map["ADDED_BY_DATE"],
-          map["ADDED_BY_DATE_MILLIS"],
           map["CUSTOMER_JOINED_DATE"],
           map["customerJoinedDate"],
           map["JOINED_DATE"],
           map["joinedDate"],
-          map["ADDED_DATE"],
-          map["addedDate"],
-          map["ADDED_DATE_MILLIS"],
         ]),
         buildingLocation: _parseFirstNonEmptyString([map["BUILDING_LOCATION"], map["buildingLocation"]]),
         authorityName: _parseFirstNonEmptyString([map["AUTHORITY_NAME"], map["authorityName"]]),
