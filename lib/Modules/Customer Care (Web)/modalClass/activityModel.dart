@@ -161,6 +161,9 @@ class ActivityModel {
   String customerCode = "";
   String section = "-";
 
+  String ticketId = "";
+  // String phoneOrderId = "";
+  String serviceRequestId = "";
   ActivityModel(
       this.sl,
       this.id,
@@ -1411,6 +1414,9 @@ class ActivityModel {
             : "-");
     activity.deliveryTime = finalDeliveryTime;
     activity.phoneOrderDeliveryTime = finalDeliveryTime;
+    activity.ticketId = (map["TICKET_ID"] ?? "").toString().trim();
+    activity.phoneOrderId = (map["PHONE_ORDER_ID"] ?? map["ORDER_ID"] ?? docId ?? "").toString().trim();
+    activity.serviceRequestId = (map["SERVICE_REQUEST_ID"] ?? "").toString().trim();
     activity.rescheduledReason = (map["RESCHEDULED_REMARK"] ??
         map["RESCHEDULED_MESSAGE"] ??
         map["RESCHEDULE_REASON"] ??
@@ -1534,7 +1540,9 @@ class ActivityModel {
             ? "Cancelled"
             : status == "RESCHEDULED"
             ? "Rescheduled"
-            : "Delivered";
+            : status == "REASSIGN"
+                            ? "Reassign"
+                            : "Delivered";
       case 'SHIFT_LOCATION':
         return (shiftedStatus == "-" || shiftedStatus.trim().isEmpty) ? otherCallStatus : shiftedStatus;
       case 'MARK VACATION':

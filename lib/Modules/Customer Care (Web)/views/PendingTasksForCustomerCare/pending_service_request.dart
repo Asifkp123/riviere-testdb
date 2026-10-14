@@ -624,49 +624,57 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
 
                                                                   ///status
                                                                   TableCell(
-                                                                    child: InkWell(
-                                                                      onTap: () async {
-                                                                        showLoaderDialog(context);
-                                                                        try {
-                                                                          await value.fetchComplaintCategories();
-                                                                          await value.fetchServiceRequestDataToEdit(activity.id);
-                                                                        } catch (e) {
-                                                                          print("Error loading data: $e");
-                                                                        } finally {
-                                                                          hideLoader(context);
-                                                                        }
-                                                                        callNext(ServiceRequestForCustomerCare( cusID: activity.customerId,requestId: activity.id,), context);
-                                                                        print("object");
-
+                                                                    child: Builder(
+                                                                      builder: (context) {
+                                                                        final bool isReassign = activity.customerStatus.trim().toUpperCase() == "REASSIGN" ||
+                                                                            activity.calledStatus.trim().toUpperCase() == "REASSIGN" ||
+                                                                            activity.otherCallStatus.trim().toUpperCase() == "REASSIGN" ||
+                                                                            activity.acknowledgmentStatus.trim().toUpperCase() == "REJECTED";
+                                                                        final String targetId = activity.serviceRequestId.isNotEmpty
+                                                                            ? activity.serviceRequestId
+                                                                            : activity.id;
+                                                                        return InkWell(
+                                                                          onTap: () async {
+                                                                            showLoaderDialog(context);
+                                                                            try {
+                                                                              await value.fetchComplaintCategories();
+                                                                              await value.fetchServiceRequestDataToEdit(targetId);
+                                                                            } catch (e) {
+                                                                              print("Error loading data: $e");
+                                                                            } finally {
+                                                                              hideLoader(context);
+                                                                            }
+                                                                            showDialog(
+                                                                              context: context,
+                                                                              builder: (context) => ServiceRequestForCustomerCare(
+                                                                                cusID: activity.customerId,
+                                                                                requestId: targetId,
+                                                                                isReassign: isReassign,
+                                                                              ),
+                                                                            );
+                                                                          },
+                                                                          child: Container(
+                                                                            alignment: Alignment.centerLeft,
+                                                                            height: height / 15,
+                                                                            child: Container(
+                                                                              width: width / 18,
+                                                                              height: height / 26,
+                                                                              decoration: BoxDecoration(
+                                                                                color: isReassign ? const Color(0xFFE65100) : Colors.green,
+                                                                                borderRadius: BorderRadius.circular(12),
+                                                                              ),
+                                                                              child: Center(
+                                                                                child: Text_Widget(
+                                                                                  text: isReassign ? "Reassign" : "Edit",
+                                                                                  fontSize: width / 135,
+                                                                                  color: isReassign ? Colors.white : Colors.black,
+                                                                                  fontweight: FontWeight.w500,
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                        );
                                                                       },
-                                                                      child: Container(
-                                                                        alignment: Alignment
-                                                                            .centerLeft,
-                                                                        height: height /
-                                                                            15,
-                                                                        child: Container(
-                                                                          width: width /
-                                                                              18,
-                                                                          height: height /
-                                                                              26,
-                                                                          decoration: BoxDecoration(
-                                                                            color: Colors.green,
-                                                                            borderRadius: BorderRadius
-                                                                                .circular(
-                                                                                12),
-                                                                          ),
-                                                                          child: Center(
-                                                                              child: Text_Widget(
-                                                                                text:"Edit",
-                                                                                fontSize: width /
-                                                                                    135,
-                                                                                color: Colors
-                                                                                    .black,
-                                                                                fontweight: FontWeight
-                                                                                    .w500,)
-                                                                          ),
-                                                                        ),
-                                                                      ),
                                                                     ),
                                                                   ),
                                                                 ],

@@ -12,6 +12,7 @@ import '../../Transfer.dart';
 import 'RejectedStockTransfersScreen.dart';
 import 'StockTransferApprovedScreen_ForDriver.dart';
 import 'StockTransferPendingScreen_ForDriver.dart';
+import 'package:riviere/Modules/Common/StaffCouponTransferMobilePage.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -75,7 +76,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                       child: Row(
                         children: [
                           SearchBar_Widget(
-                            length: width / 1.63,
+                            length: width / 2.2,
                             label: "Search",
                             onChanged: (value) {
                               value1.searchStockTransfers(value);
@@ -106,6 +107,53 @@ class stockTransferScreenForDriver extends StatelessWidget {
                                 child: PrimaryButtonWithIcon_Widget(
                                   onPressed: () {},
                                   text: 'Transfer',
+                                ),
+                              ),
+                            ),
+                          ),
+                          sizedBoxWT5,
+                          Expanded(
+                            flex: 1,
+                            child: FittedBox(
+                              child: InkWell(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => StaffCouponTransferMobilePage(
+                                        senderId: addedById,
+                                        senderName: addedByName,
+                                        senderRole: 'Driver',
+                                        senderRegionId: userRegionId,
+                                        senderRegionName: userRegion,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  height: 40,
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF2C3F9D),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Center(
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.swap_horiz_rounded, color: Colors.white, size: 16),
+                                        SizedBox(width: 4),
+                                        Text(
+                                          'Coupon',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),

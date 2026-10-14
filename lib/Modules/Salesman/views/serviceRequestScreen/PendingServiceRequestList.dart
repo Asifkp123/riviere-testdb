@@ -637,30 +637,105 @@ class IssueCard extends StatelessWidget {
                           Expanded(
                             child: ElevatedButton(
                               onPressed: () {
+                                final remarkController = TextEditingController();
+                                bool showError = false;
                                 showDialog(
                                   context: context,
-                                  builder: (context) => AlertDialog(
-                                    title: const Text("Reject Task"),
-                                    content: const Text(
-                                        "Are you sure you want to reject this task?"),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(context),
-                                        child: const Text("Cancel"),
-                                      ),
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.pop(context);
-                                          controller.updateAcknowledgmentStatus(
-                                              request.serviceRequestId,
-                                              'REJECTED',
-                                              context);
-                                        },
-                                        child: const Text("Reject",
-                                            style:
-                                                TextStyle(color: Colors.red)),
-                                      ),
-                                    ],
+                                  builder: (ctx) => StatefulBuilder(
+                                    builder: (context, setState) {
+                                      return AlertDialog(
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(16)),
+                                        title: const Row(
+                                          children: [
+                                            Icon(Icons.warning_amber_rounded,
+                                                color: Colors.red),
+                                            SizedBox(width: 8),
+                                            Text("Reject Task",
+                                                style: TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 16)),
+                                          ],
+                                        ),
+                                        content: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            const Text(
+                                              "Please provide a reason for rejecting this service request:",
+                                              style: TextStyle(
+                                                  color: Colors.black87,
+                                                  fontSize: 13),
+                                            ),
+                                            const SizedBox(height: 12),
+                                            TextField(
+                                              controller: remarkController,
+                                              maxLines: 3,
+                                              decoration: InputDecoration(
+                                                hintText:
+                                                    "Enter rejection reason...",
+                                                hintStyle: const TextStyle(
+                                                    fontSize: 13,
+                                                    color: Colors.black38),
+                                                border: OutlineInputBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  borderSide: BorderSide(
+                                                      color: showError
+                                                          ? Colors.red
+                                                          : Colors
+                                                              .grey.shade300),
+                                                ),
+                                                errorText: showError
+                                                    ? "Reason is required"
+                                                    : null,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(context),
+                                            child: const Text("Cancel",
+                                                style: TextStyle(
+                                                    color: Colors.grey)),
+                                          ),
+                                          ElevatedButton(
+                                            onPressed: () {
+                                              if (remarkController.text
+                                                  .trim()
+                                                  .isEmpty) {
+                                                setState(
+                                                    () => showError = true);
+                                                return;
+                                              }
+                                              Navigator.pop(context);
+                                              controller
+                                                  .updateAcknowledgmentStatus(
+                                                request.serviceRequestId,
+                                                'REJECTED',
+                                                context,
+                                                remarks: remarkController.text
+                                                    .trim(),
+                                              );
+                                            },
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: Colors.red,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                            ),
+                                            child: const Text("Reject",
+                                                style: TextStyle(
+                                                    color: Colors.white)),
+                                          ),
+                                        ],
+                                      );
+                                    },
                                   ),
                                 );
                               },

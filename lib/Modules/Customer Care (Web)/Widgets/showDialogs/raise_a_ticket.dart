@@ -25,6 +25,7 @@ class raise_a_ticket extends StatelessWidget {
   final String? subOption;
   final List<String>? subOptionDetails;
   final int? bottleQuantity;
+  final bool isReassign;
   // final String from;
 
 
@@ -41,6 +42,7 @@ class raise_a_ticket extends StatelessWidget {
     this.subOption,
     this.subOptionDetails,
     this.bottleQuantity,
+    this.isReassign = false,
     // required  this.from,
   });
 
@@ -260,7 +262,7 @@ class raise_a_ticket extends StatelessWidget {
                               mainIssue: provider.chosenComplaint ?? '',
                               subIssue: provider.selectedSubOption ?? '',
                               subDetailIssue: currentSubDetailIssue,
-
+                              isReassign: isReassign,
                             );
 
                             if (result['success']) {
@@ -300,12 +302,12 @@ class raise_a_ticket extends StatelessWidget {
                           height: height / 23,
                           width: formElementWidth / 3,
                           decoration: BoxDecoration(
-                            color: blue3F9D,
+                            color: isReassign ? const Color(0xFFE65100) : blue3F9D,
                             borderRadius: BorderRadius.circular(25),
                           ),
                           child: Center(
                             child: Text_Widget(
-                              text: "Update",
+                              text: isReassign ? "Reassign" : "Update",
                               fontSize: font11,
                               fontweight: wt600,
                               color: whiteFFFF,

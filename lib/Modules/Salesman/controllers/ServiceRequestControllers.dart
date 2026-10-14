@@ -862,16 +862,114 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> updateAcknowledgmentStatus(
-      String requestId, String status, BuildContext context) async {
-         final session = FirestoreLogger.I.startSession(
+      String requestId, String status, BuildContext context,
+      {String? remarks}) async {
+    final session = FirestoreLogger.I.startSession(
         functionName: "updateAcknowledgmentStatus");
     try {
-      await db.collection("SERVICE_REQUEST").doc(requestId).update({
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getString('userId') ?? "";
+      final userName = prefs.getString('userName') ?? "";
+
+      final srDoc = await db.collection("SERVICE_REQUEST").doc(requestId).get();
+      final Map<String, dynamic> existingSrData =
+          (srDoc.data() as Map<String, dynamic>?) ?? {};
+      final String activeLogId = (existingSrData['ACTIVE_LOG_ID'] != null &&
+              existingSrData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+          ? existingSrData['ACTIVE_LOG_ID'].toString()
+          : requestId;
+
+      final careDoc =
+          await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).get();
+      final Map<String, dynamic> existingCareData =
+          (careDoc.data() as Map<String, dynamic>?) ?? {};
+
+      String smId = (existingCareData['REQUESTED_TYPE_ID'] ??
+              existingSrData['REQUESTED_TYPE_ID'] ??
+              existingCareData['SALES_MANAGER_ID'] ??
+              existingSrData['SALES_MANAGER_ID'] ??
+              '')
+          .toString();
+
+      if (smId.isEmpty) {
+        if (existingCareData['ASSIGNED_TO'] == 'Sales Manager' ||
+            existingSrData['ASSIGNED_TO'] == 'Sales Manager') {
+          final staffList = existingCareData['ASSIGNED_STAFF_ID'] ??
+              existingSrData['ASSIGNED_STAFF_ID'];
+          if (staffList is List && staffList.isNotEmpty) {
+            smId = staffList.first.toString();
+          }
+        }
+      }
+
+      final Map<String, dynamic> updateData = {
         "ACKNOWLEDGMENT_STATUS": status,
         "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userName,
+        "ACKNOWLEDGED_BY_ID": userId,
         "REQUEST_STATUS": status,
-      });
+        if (remarks != null && remarks.isNotEmpty) "REJECTION_REMARK": remarks,
+      };
+
+      if (status == "REJECTED") {
+        updateData["CALL_TYPE_STATUS"] = "REASSIGN";
+        updateData["STATUS"] = "REASSIGN";
+        updateData["CALLED_STATUS"] = "Pending";
+        if (smId.isNotEmpty) {
+          updateData["ASSIGNED_TO"] = "Sales Manager";
+          updateData["ASSIGNED_STAFF_ID"] = [smId];
+          updateData["SALES_MANAGER_ID"] = smId;
+        }
+      }
+
+      await db
+          .collection("SERVICE_REQUEST")
+          .doc(requestId)
+          .set(updateData, SetOptions(merge: true));
       session.trackUpdate('SERVICE_REQUEST', 'doc', 1);
+
+      await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(requestId)
+          .set(updateData, SetOptions(merge: true));
+      session.trackUpdate('CUSTOMER_CARE_LOGS', 'doc');
+
+      if (activeLogId != requestId) {
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(activeLogId)
+            .set(updateData, SetOptions(merge: true));
+      }
+
+      await db
+          .collection("CUSTOMER_LOGS")
+          .doc(activeLogId)
+          .set(updateData, SetOptions(merge: true));
+
+      if (status == "REJECTED") {
+        final Map<String, dynamic> pendingTaskData = {
+          ...existingSrData,
+          ...existingCareData,
+          ...updateData,
+          "DOC_ID": requestId,
+          "SERVICE_REQUEST_ID": requestId,
+          "ID": requestId,
+          "ACTIVE_LOG_ID": activeLogId,
+          "CALL_TYPE": "SERVICE_REQUEST",
+          "CALLED_STATUS": "Pending",
+          "CALL_TYPE_STATUS": "REASSIGN",
+          "STATUS": "REASSIGN",
+          if (smId.isNotEmpty) ...{
+            "ASSIGNED_TO": "Sales Manager",
+            "ASSIGNED_STAFF_ID": [smId],
+            "SALES_MANAGER_ID": smId,
+          },
+        };
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(requestId)
+            .set(pendingTaskData, SetOptions(merge: true));
+      }
 
       // Update local list
       int index = _pendingserviceRequests

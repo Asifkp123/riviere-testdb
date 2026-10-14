@@ -232,17 +232,76 @@ class Rejectedstocktransfersscreen extends StatelessWidget {
                             StockTransferContainer_Widget_Coupon(
                               title: 'Coupon Transfer',
                               items: [
-                                if (transfer.coupons != null)
+                                if (transfer.coupons != null &&
+                                    (transfer.coupons as List).isNotEmpty)
                                   ...List.generate(
                                     (transfer.coupons as List).length,
-                                        (couponIndex) {
-                                      var coupon = (transfer.coupons as List)[couponIndex];
+                                    (couponIndex) {
+                                      var coupon =
+                                          (transfer.coupons as List)[couponIndex];
+                                      List<String> books = [];
+                                      if (coupon is Map) {
+                                        if (coupon['bookIds'] is List) {
+                                          books.addAll((coupon['bookIds'] as List)
+                                              .map((e) => e.toString()));
+                                        } else if (coupon['bookNumbers'] is List) {
+                                          books.addAll((coupon['bookNumbers'] as List)
+                                              .map((e) => e.toString()));
+                                        }
+                                      }
+                                      if (books.isEmpty &&
+                                          transfer.bookIds != null &&
+                                          transfer.bookIds!.isNotEmpty) {
+                                        books.addAll(transfer.bookIds!
+                                            .map((e) => e.toString()));
+                                      }
+
+                                      String? startBook = coupon is Map
+                                          ? (coupon['startBookNumber']?.toString() ??
+                                              coupon['START_BOOK']?.toString() ??
+                                              transfer.startBookNumber)
+                                          : transfer.startBookNumber;
+                                      String? endBook = coupon is Map
+                                          ? (coupon['endBookNumber']?.toString() ??
+                                              coupon['END_BOOK']?.toString() ??
+                                              transfer.endBookNumber)
+                                          : transfer.endBookNumber;
+                                      String? series = coupon is Map
+                                          ? (coupon['serialNumber']?.toString() ??
+                                              coupon['seriesName']?.toString() ??
+                                              transfer.seriesName)
+                                          : transfer.seriesName;
+
                                       return {
-                                        'label': coupon['couponName'] ?? 'Unknown Coupon',
-                                        'count': (coupon['quantity'] ?? 0).toString(),
+                                        'label': (coupon is Map
+                                                ? coupon['couponName']
+                                                : null) ??
+                                            'Unknown Coupon',
+                                        'count': (coupon is Map
+                                                ? (coupon['quantity'] ?? 0)
+                                                : 0)
+                                            .toString(),
+                                        'bookIds': books,
+                                        'startBookNumber': startBook,
+                                        'endBookNumber': endBook,
+                                        'seriesName': series,
+                                        'transferId': transfer.id,
                                       };
                                     },
-                                  ),
+                                  )
+                                else if (transfer.bookIds != null &&
+                                    transfer.bookIds!.isNotEmpty)
+                                  {
+                                    'label': 'Coupon Book',
+                                    'count': transfer.bookIds!.length.toString(),
+                                    'bookIds': transfer.bookIds!
+                                        .map((e) => e.toString())
+                                        .toList(),
+                                    'startBookNumber': transfer.startBookNumber,
+                                    'endBookNumber': transfer.endBookNumber,
+                                    'seriesName': transfer.seriesName,
+                                    'transferId': transfer.id,
+                                  },
                               ],
                               icon: CupertinoIcons.ticket_fill,
                               color: red40000,

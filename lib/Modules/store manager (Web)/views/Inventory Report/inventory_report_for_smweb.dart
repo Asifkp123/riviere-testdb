@@ -180,6 +180,78 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
     }
   }
 
+  void _showAllCouponRangesDialog(BuildContext context, String couponName, List<String> ranges) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF3E8FF),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.confirmation_number_outlined, color: Color(0xFF6B21A8), size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      couponName,
+                      style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600, color: black1111),
+                    ),
+                    Text(
+                      '${ranges.length} Serial / Book Ranges',
+                      style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.shade600),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          content: Container(
+            width: 450,
+            constraints: const BoxConstraints(maxHeight: 400),
+            child: SingleChildScrollView(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: ranges.map((r) => Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3E8FF),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFD8B4FE)),
+                  ),
+                  child: Text(
+                    r,
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF6B21A8),
+                    ),
+                  ),
+                )).toList(),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text('Close', style: GoogleFonts.poppins(color: blue3F9D, fontWeight: FontWeight.w600)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _buildPaginationRow(StoreManagerWebProvider provider) {
     final filter = provider.selectedFilter;
     int currentPg = 1;
@@ -388,6 +460,8 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
               ),
             ),
             child: DataTable(
+                dataRowMinHeight: 48,
+                dataRowMaxHeight: double.infinity,
                 horizontalMargin: 16,
                 columnSpacing: 24,
                 border: TableBorder.all(
@@ -574,15 +648,97 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                             print('Debug: Column $colIndex - No data available (colIndex >= rowLength)');
                           }
 
-                          return DataCell(Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: Text(
+                          Widget cellWidget;
+                          if (cellValue.contains('|||')) {
+                            final parts = cellValue.split('|||');
+                            final name = parts[0];
+                            final ranges = parts.length > 1
+                                ? parts[1].split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList()
+                                : <String>[];
+
+                            final visibleRanges = ranges.length > 3 ? ranges.take(2).toList() : ranges;
+                            final remainingCount = ranges.length - visibleRanges.length;
+
+                            cellWidget = Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    name,
+                                    style: const TextStyle(
+                                        color: Color(0xFF545454),
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600),
+                                  ),
+                                  if (ranges.isNotEmpty) ...[
+                                    const SizedBox(height: 3),
+                                    Wrap(
+                                      spacing: 4,
+                                      runSpacing: 4,
+                                      crossAxisAlignment: WrapCrossAlignment.center,
+                                      children: [
+                                        ...visibleRanges.map((r) => Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFF3E8FF),
+                                            borderRadius: BorderRadius.circular(4),
+                                            border: Border.all(color: const Color(0xFFD8B4FE)),
+                                          ),
+                                          child: Text(
+                                            r,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w600,
+                                              color: const Color(0xFF6B21A8),
+                                            ),
+                                          ),
+                                        )),
+                                        if (remainingCount > 0)
+                                          Tooltip(
+                                            message: ranges.sublist(2).join('\n'),
+                                            preferBelow: false,
+                                            child: InkWell(
+                                              onTap: () => _showAllCouponRangesDialog(context, name, ranges),
+                                              borderRadius: BorderRadius.circular(4),
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFFEDE9FE),
+                                                  borderRadius: BorderRadius.circular(4),
+                                                  border: Border.all(color: const Color(0xFF8B5CF6)),
+                                                ),
+                                                child: Text(
+                                                  '+$remainingCount more',
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: const Color(0xFF5B21B6),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            );
+                          } else {
+                            cellWidget = Text(
                               cellValue,
                               style: const TextStyle(
                                   color: Color(0xFF545454),
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600),
-                            ),
+                            );
+                          }
+
+                          return DataCell(Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: cellWidget,
                           ));
                         }),
                       ],
@@ -1908,14 +2064,31 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           );
           if (matched.productName.isNotEmpty) {
             selectedName = matched.productName;
+          } else {
+            for (var c in productProvider.couponTransferList) {
+              if (c.couponId == selectedValue) {
+                selectedName = c.name;
+                break;
+              }
+            }
+            if (selectedName == 'All') {
+              for (var rc in productProvider.regionCoupons) {
+                if (rc.couponId == selectedValue) {
+                  selectedName = rc.name;
+                  break;
+                }
+              }
+            }
           }
         }
 
-        // Options: 'All' + all product names
+        // Options: 'All' + all product names + coupon names
         final List<String> allOptions = [
           'All',
-          ...filteredProducts.map((p) => p.productName).toSet().toList()
-        ];
+          ...filteredProducts.map((p) => p.productName),
+          ...productProvider.couponTransferList.map((c) => c.name),
+          ...productProvider.regionCoupons.map((c) => c.name),
+        ].where((name) => name.trim().isNotEmpty).toSet().toList();
 
         return Container(
           height: 50,
@@ -2004,7 +2177,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
               );
             },
             onSelected: (String selection) {
-              // Find matching productId
+              // Find matching productId or couponId
               String productId = 'All';
               if (selection != 'All') {
                 final matched = filteredProducts.firstWhere(
@@ -2016,6 +2189,24 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                 );
                 if (matched.productId.isNotEmpty) {
                   productId = matched.productId;
+                } else {
+                  for (var c in productProvider.couponTransferList) {
+                    if (c.name == selection) {
+                      productId = c.couponId;
+                      break;
+                    }
+                  }
+                  if (productId == 'All') {
+                    for (var rc in productProvider.regionCoupons) {
+                      if (rc.name == selection) {
+                        productId = rc.couponId;
+                        break;
+                      }
+                    }
+                  }
+                  if (productId == 'All') {
+                    productId = selection;
+                  }
                 }
               }
               _handleProductSelection(productId, productProvider);

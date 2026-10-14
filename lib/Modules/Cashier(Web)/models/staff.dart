@@ -22,20 +22,29 @@ class StaffModel {
   });
 
   factory StaffModel.fromJson(Map<String, dynamic> json) {
+    String parseString(dynamic v) {
+      if (v == null) return '';
+      if (v is List) return v.isNotEmpty ? v.first.toString() : '';
+      return v.toString();
+    }
+
+    List<String>? parseList(dynamic v) {
+      if (v == null) return null;
+      if (v is List) return v.map((e) => e.toString()).toList();
+      if (v is String && v.isNotEmpty) return [v];
+      return null;
+    }
+
     return StaffModel(
-      staffId: json['STAFF_ID'] ?? '',
-      staffName: json['STAFF_NAME'] ?? '',
-      staffJobRole: json['STAFF_JOB_ROLE'] ?? '',
-      staffJobRoleId: json['STAFF_JOB_ROLE_ID'] ?? '',
-      staffPhoneNumber: json['STAFF_PHONE_NUMBER'] ?? '',
-      staffRegionId: json['STAFF_REGION_ID'] ?? '',
-      staffRegion: json['STAFF_REGION'] ?? '',
-      staffRoute: json['STAFF_ROUTE'] != null
-          ? List<String>.from(json['STAFF_ROUTE'])
-          : null,
-      staffRouteId: json['STAFF_ROUTE_ID'] != null
-          ? List<String>.from(json['STAFF_ROUTE_ID'])
-          : null,
+      staffId: parseString(json['STAFF_ID'] ?? json['id']),
+      staffName: parseString(json['STAFF_NAME'] ?? json['name']),
+      staffJobRole: parseString(json['STAFF_JOB_ROLE'] ?? json['role']),
+      staffJobRoleId: parseString(json['STAFF_JOB_ROLE_ID']),
+      staffPhoneNumber: parseString(json['STAFF_PHONE_NUMBER'] ?? json['phone']),
+      staffRegionId: parseString(json['STAFF_REGION_ID'] ?? json['regionId']),
+      staffRegion: parseString(json['STAFF_REGION'] ?? json['region']),
+      staffRoute: parseList(json['STAFF_ROUTE']),
+      staffRouteId: parseList(json['STAFF_ROUTE_ID']),
     );
   }
 }

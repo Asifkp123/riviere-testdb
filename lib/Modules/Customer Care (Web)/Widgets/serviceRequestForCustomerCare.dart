@@ -20,8 +20,14 @@ import '../utils/ComplaintForm.dart';
 import 'AssignCheckBoxForCustomer.dart';
 
 class ServiceRequestForCustomerCare extends StatelessWidget {
-  String cusID,requestId;
-   ServiceRequestForCustomerCare({super.key,required this.cusID,required this.requestId});
+  String cusID, requestId;
+  final bool isReassign;
+  ServiceRequestForCustomerCare({
+    super.key,
+    required this.cusID,
+    required this.requestId,
+    this.isReassign = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -610,7 +616,8 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                               if (requestId != null && requestId!.isNotEmpty) {
 
                                 result = await value34.updateServiceRequest(
-                                    context, requestId!, cusID);
+                                    context, requestId!, cusID,
+                                    isReassign: isReassign);
                               } else {
 
                                 if (value34.isOutsideCooler) {
@@ -633,7 +640,11 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                                 back(context); // Close the dialog on success
                               }
                             },
-                            text:requestId != null && requestId!.isNotEmpty ? 'Update' : 'Submit',
+                            text: isReassign
+                                ? 'Reassign'
+                                : (requestId != null && requestId!.isNotEmpty
+                                    ? 'Update'
+                                    : 'Submit'),
                           ),
                         );
                       },

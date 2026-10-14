@@ -1695,7 +1695,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                     //ORDER DETAILS (5-COLUMN GRID)
                     _buildOrderDetailsSection(context),
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
-                    //DELIVERY DETAILS (FOLLOWING CUSTOMER CARE ACTIVITIES)
+                    //DELIVERED PRODUCTS (5-COLUMN GRID)
                     _buildDeliveryDetailsSection(context),
                     //CANCELLED DETAILS (IF APPLICABLE)
                     if (order.phoneOrderStatus.toLowerCase() == 'cancelled' ||
@@ -1712,8 +1712,6 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                       const Divider(color: Color(0xFFEBEBEB), height: 32),
                       _buildRescheduledDetailsSection(context),
                     ],
-                    //ORDERED PRODUCTS & PAYMENT SLIP SECTION
-                    _buildOrderedProductsSection(context),
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
                    //CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
                     _buildCustomerDetailsSection(context),
@@ -1817,84 +1815,139 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 2. ORDER DETAILS SECTION (5-COLUMN GRID)
+  List<Map<String, String>> _getOrderProductItems() {
+    final List<Map<String, String>> items = [];
+
+    if (order.fiveGallonBottle > 0) {
+      items.add({
+        'name': 'Five Gallon Bottle',
+        'quantity': order.fiveGallonBottle.toString(),
+      });
+    }
+
+    if (order.products.isNotEmpty) {
+      for (final entry in order.products.entries) {
+        final val = entry.value;
+        String name = entry.key;
+        String qty = '1';
+
+        if (val is Map) {
+          name = (val['NAME'] ?? val['PRODUCT_NAME'] ?? val['name'] ?? entry.key).toString();
+          qty = (val['QUANTITY'] ?? val['QTY'] ?? val['quantity'] ?? 1).toString();
+        } else if (val is num) {
+          qty = val.toInt().toString();
+        }
+
+        final isFiveGallonDuplicate = order.fiveGallonBottle > 0 &&
+            name.toLowerCase().contains('five gallon');
+        if (!isFiveGallonDuplicate) {
+          items.add({
+            'name': name,
+            'quantity': qty,
+          });
+        }
+      }
+    }
+
+    return items;
+  }
+
+  String _getProductsDisplay() {
+    final items = _getOrderProductItems();
+    if (items.isEmpty) return '-';
+    return items.map((e) => e['name'] ?? '-').join(', ');
+  }
+
+  String _getQuantitiesDisplay() {
+    final items = _getOrderProductItems();
+    if (items.isEmpty) {
+      return order.fiveGallonBottle > 0 ? '${order.fiveGallonBottle}' : '-';
+    }
+    int totalCount = 0;
+    for (final item in items) {
+      final q = int.tryParse(item['quantity'] ?? '') ?? 0;
+      totalCount += q;
+    }
+    if (totalCount > 0) {
+      return totalCount.toString();
+    }
+    return order.fiveGallonBottle > 0 ? '${order.fiveGallonBottle}' : '-';
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 1. PHONE ORDER DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildOrderDetailsSection(BuildContext context) {
-    final orderNum = order.orderNumber.isNotEmpty ? order.orderNumber : order.phoneOrderId;
-    final paymentMode = order.paymentType.isNotEmpty ? order.paymentType : '-';
-    final paymentStatus = order.phoneOrderPaymentStatus.isNotEmpty ? order.phoneOrderPaymentStatus : 'PENDING';
-    final deliveryDate = order.deliveryDate != null ? DateFormat('dd/MM/yyyy').format(order.deliveryDate!) : '-';
-
-    final deliveryTime = order.deliveryTime.isNotEmpty && order.deliveryTime != '-' ? order.deliveryTime : '-';
-    final urgentOrder = order.urgentOrder ? 'Yes (Urgent)' : 'No';
-    final addedType = order.creatorSource.isNotEmpty ? order.creatorSource : '-';
-    final addedBy = order.orderByName.isNotEmpty ? order.orderByName : (order.addedBy.isNotEmpty ? order.addedBy : '-');
-
-    final createdDate = DateFormat('dd/MM/yyyy hh:mm a').format(order.dateTime);
-    final assignedStaff = order.assignedStaffName.isNotEmpty
-        ? order.assignedStaffName.join(', ')
-        : (order.assignedTo.isNotEmpty ? order.assignedTo : '-');
-    final assignedRoute = order.assignedRoute.isNotEmpty
-        ? order.assignedRoute
-        : (order.route.isNotEmpty ? order.route : '-');
+    final productsDisplay = _getProductsDisplay();
+    final quantityDisplay = _getQuantitiesDisplay();
+    final deliveryDate = order.deliveryDate != null
+        ? DateFormat('dd-MM-yyyy').format(order.deliveryDate!)
+        : '-';
     final ackBy = order.acknowledgedStaffName.isNotEmpty
         ? order.acknowledgedStaffName
         : (order.acknowledgedBy.isNotEmpty ? order.acknowledgedBy : '-');
     final ackDate = _formatDateTimeString(order.acknowledgedAt);
-
-    final completedBy = order.completedByName.isNotEmpty
-        ? order.completedByName
-        : (order.completedBy.isNotEmpty ? order.completedBy : '-');
-    final completedDate = order.completedByDate != null
-        ? DateFormat('dd/MM/yyyy hh:mm a').format(order.completedByDate!)
-        : '-';
-    final refCode = order.referenceCode.isNotEmpty ? order.referenceCode : '-';
+    final paymentType = order.paymentType.isNotEmpty ? order.paymentType : '-';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Order Details',
-          style: GoogleFonts.poppins(
-            color: black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
-        const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Order Number', orderNum)),
-            Expanded(child: _buildDetailItem('Payment Mode', paymentMode)),
-            Expanded(child: _buildDetailItem('Payment Status', paymentStatus)),
-            Expanded(child: _buildDetailItem('Effective Date', deliveryDate)),
-            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
+            Text(
+              'Phone Order Details',
+              style: GoogleFonts.poppins(
+                color: black1111,
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
+              ),
+            ),
+            const Spacer(),
+            if (order.transactionImage != null && order.transactionImage!.isNotEmpty)
+              InkWell(
+                onTap: () => _showTransactionImageDialog(context, order.transactionImage!),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: blue3F9D.withOpacity(0.3)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.receipt_outlined, size: 16, color: blue3F9D),
+                      const SizedBox(width: 6),
+                      Text(
+                        'View Payment Slip',
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: wt600,
+                          color: blue3F9D,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
           ],
         ),
         const SizedBox(height: 16),
+        // Row 1: Products, Quantity, Delivery Date, Acknowledged By, Acknowledgement Date & Time
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Urgent Order', urgentOrder, valueColor: order.urgentOrder ? Colors.red : null)),
-            Expanded(child: _buildDetailItem('Added Type', addedType)),
-            Expanded(child: _buildDetailItem('Added By', addedBy)),
-            Expanded(child: _buildDetailItem('Created Date', createdDate)),
-            Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
+            Expanded(child: _buildDetailItem('Products', productsDisplay)),
+            Expanded(child: _buildDetailItem('Quantity', quantityDisplay)),
+            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
             Expanded(child: _buildDetailItem('Acknowledged By', ackBy)),
             Expanded(child: _buildDetailItem('Acknowledgement Date & Time', ackDate)),
-            Expanded(child: _buildDetailItem('Completed By', completedBy)),
-            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
           ],
         ),
         const SizedBox(height: 16),
+        // Row 2: Payment Type, empty x 4
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Reference Code', refCode)),
+            Expanded(child: _buildDetailItem('Payment Type', paymentType)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
@@ -1906,42 +1959,37 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // DELIVERY DETAILS SECTION (5-COLUMN GRID - FOLLOWS CUSTOMER CARE ACTIVITIES)
+  // 2. DELIVERED PRODUCTS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildDeliveryDetailsSection(BuildContext context) {
-    final deliveryDate = order.deliveryDate != null
-        ? DateFormat('dd/MM/yyyy').format(order.deliveryDate!)
-        : '-';
-    final deliveryTime = order.formattedDeliveryTime.isNotEmpty && order.formattedDeliveryTime != '-'
-        ? order.formattedDeliveryTime
-        : (order.deliveryTime.isNotEmpty && order.deliveryTime != '-' ? order.deliveryTime : '-');
-    final deliveryStatus = order.phoneOrderStatus.isNotEmpty ? order.phoneOrderStatus : '-';
-    final urgentOrder = order.urgentOrder ? 'Yes (Urgent)' : 'No';
-    final bookingAgent = order.orderByName.isNotEmpty
-        ? order.orderByName
-        : (order.addedBy.isNotEmpty ? order.addedBy : '-');
-
-    final bookingDate = DateFormat('dd/MM/yyyy hh:mm a').format(order.dateTime);
+    final productsDisplay = _getProductsDisplay();
+    final quantityDisplay = _getQuantitiesDisplay();
+    final urgentOrder = order.urgentOrder ? 'Yes (Urgent)' : '-';
+    final assignedBookingAgents = order.assignedStaffName.isNotEmpty
+        ? order.assignedStaffName.join(', ')
+        : (order.assignedTo.isNotEmpty
+            ? order.assignedTo
+            : (order.orderByName.isNotEmpty ? order.orderByName : '-'));
+    final cancelledBy = order.cancelledByName.isNotEmpty ? order.cancelledByName : '-';
+    final bookingDate = order.orderByDate.year > 2000
+        ? DateFormat('dd MMMM yyyy').format(order.orderByDate)
+        : (order.dateTime.year > 2000 ? DateFormat('dd MMMM yyyy').format(order.dateTime) : '-');
     final rescheduledDate = order.phoneOrderRescheduledDate != null
-        ? DateFormat('dd/MM/yyyy').format(order.phoneOrderRescheduledDate!)
-        : (order.rescheduledDate != null ? DateFormat('dd/MM/yyyy').format(order.rescheduledDate!) : '-');
-    final rescheduledReason = order.phoneOrderRescheduledRemark.isNotEmpty
-        ? order.phoneOrderRescheduledRemark
-        : '-';
+        ? DateFormat('dd MMMM yyyy').format(order.phoneOrderRescheduledDate!)
+        : (order.rescheduledDate != null
+            ? DateFormat('dd MMMM yyyy').format(order.rescheduledDate!)
+            : '-');
     final deliveredBy = order.completedByName.isNotEmpty
         ? (order.completedByDesignation.isNotEmpty
             ? '${order.completedByName} (${order.completedByDesignation})'
             : order.completedByName)
         : (order.completedBy.isNotEmpty ? order.completedBy : '-');
-    final deliveredDate = order.completedByDate != null
-        ? DateFormat('dd/MM/yyyy hh:mm a').format(order.completedByDate!)
-        : '-';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Delivery Details',
+          'Delivered Products',
           style: GoogleFonts.poppins(
             color: black1111,
             fontWeight: FontWeight.w600,
@@ -1949,25 +1997,25 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        // Row 1: Effective Date, Delivery Time, Delivery Status, Urgent Order, Booking Agent
+        // Row 1: Products, Urgent Order, Assigned to Booking Agents, Cancelled By, Booking Date
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Effective Date', deliveryDate)),
-            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
-            Expanded(child: _buildDetailItem('Delivery Status', deliveryStatus)),
+            Expanded(child: _buildDetailItem('Products', productsDisplay)),
             Expanded(child: _buildDetailItem('Urgent Order', urgentOrder, valueColor: order.urgentOrder ? Colors.red : null)),
-            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
+            Expanded(child: _buildDetailItem('Assigned to Booking Agents', assignedBookingAgents)),
+            Expanded(child: _buildDetailItem('Cancelled By', cancelledBy)),
+            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
           ],
         ),
         const SizedBox(height: 16),
-        // Row 2: Booking Date, Rescheduled Date, Rescheduled Reason, Delivered By, Delivered Date & Time
+        // Row 2: Rescheduled Date, Delivered By, Quantity, empty x 2
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
             Expanded(child: _buildDetailItem('Rescheduled Date', rescheduledDate)),
-            Expanded(child: _buildDetailItem('Rescheduled Reason', rescheduledReason)),
             Expanded(child: _buildDetailItem('Delivered By', deliveredBy)),
-            Expanded(child: _buildDetailItem('Delivered Date & Time', deliveredDate)),
+            Expanded(child: _buildDetailItem('Quantity', quantityDisplay)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],
@@ -2097,188 +2145,6 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
             Expanded(child: _buildDetailItem('Designation', rescheduledDesig)),
             Expanded(child: _buildDetailItem('Action Date', rescheduleActionDate)),
           ],
-        ),
-      ],
-    );
-  }
-
-  // ───────────────────────────────────────────────────────────────────────────
-  // 5. ORDERED PRODUCTS SECTION & PAYMENT PROOF
-  // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildOrderedProductsSection(BuildContext context) {
-    final hasExtraProducts = order.products.isNotEmpty;
-    final hasReceipt = order.transactionImage != null && order.transactionImage!.isNotEmpty;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Divider(color: Color(0xFFEBEBEB), height: 32),
-        Row(
-          children: [
-            Text(
-              'Ordered Products',
-              style: GoogleFonts.poppins(
-                color: black1111,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-              ),
-            ),
-            const Spacer(),
-            if (hasReceipt)
-              InkWell(
-                onTap: () => _showTransactionImageDialog(context, order.transactionImage!),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: blue3F9D.withOpacity(0.3)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.receipt_outlined, size: 16, color: blue3F9D),
-                      const SizedBox(width: 6),
-                      Text(
-                        'View Payment Slip',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          fontWeight: wt600,
-                          color: blue3F9D,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: whiteEBEB),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Column(
-            children: [
-              // Header
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF9FAFB),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: Text('Product Name',
-                          style: GoogleFonts.poppins(fontSize: 12, fontWeight: wt600, color: grey5454)),
-                    ),
-                    Expanded(
-                      flex: 1,
-                      child: Text('Quantity',
-                          style: GoogleFonts.poppins(fontSize: 12, fontWeight: wt600, color: grey5454)),
-                    ),
-                    Expanded(
-                      flex: 1,
-                      child: Text('Price',
-                          style: GoogleFonts.poppins(fontSize: 12, fontWeight: wt600, color: grey5454)),
-                    ),
-                    Expanded(
-                      flex: 1,
-                      child: Text('Total',
-                          style: GoogleFonts.poppins(fontSize: 12, fontWeight: wt600, color: grey5454)),
-                    ),
-                  ],
-                ),
-              ),
-              // Five gallon row if present
-              if (order.fiveGallonBottle > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: const BoxDecoration(
-                    border: Border(top: BorderSide(color: whiteEBEB)),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: Text('5 Gallon Water Bottle',
-                            style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt500, color: black1111)),
-                      ),
-                      Expanded(
-                        flex: 1,
-                        child: Text('${order.fiveGallonBottle}',
-                            style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt500, color: black1111)),
-                      ),
-                      Expanded(
-                        flex: 1,
-                        child: Text('AED ${order.customerPrice.toStringAsFixed(2)}',
-                            style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt500, color: black1111)),
-                      ),
-                      Expanded(
-                        flex: 1,
-                        child: Text(
-                            'AED ${(order.fiveGallonBottle * order.customerPrice).toStringAsFixed(2)}',
-                            style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt600, color: black1111)),
-                      ),
-                    ],
-                  ),
-                ),
-              // Additional products rows
-              if (hasExtraProducts)
-                ...order.products.entries.map((entry) {
-                  final item = entry.value;
-                  String name = entry.key;
-                  int qty = 1;
-                  double price = 0.0;
-                  double total = 0.0;
-
-                  if (item is Map) {
-                    name = (item['NAME'] ?? item['PRODUCT_NAME'] ?? entry.key).toString();
-                    qty = int.tryParse((item['QUANTITY'] ?? item['QTY'] ?? 1).toString()) ?? 1;
-                    price = double.tryParse((item['PRICE'] ?? 0.0).toString()) ?? 0.0;
-                    total = double.tryParse((item['TOTAL'] ?? (qty * price)).toString()) ?? (qty * price);
-                  } else if (item is num) {
-                    qty = item.toInt();
-                  }
-
-                  return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: const BoxDecoration(
-                      border: Border(top: BorderSide(color: whiteEBEB)),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          flex: 3,
-                          child: Text(name,
-                              style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt500, color: black1111)),
-                        ),
-                        Expanded(
-                          flex: 1,
-                          child: Text(qty.toString(),
-                              style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt500, color: black1111)),
-                        ),
-                        Expanded(
-                          flex: 1,
-                          child: Text(
-                              price > 0 ? 'AED ${price.toStringAsFixed(2)}' : '-',
-                              style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt500, color: black1111)),
-                        ),
-                        Expanded(
-                          flex: 1,
-                          child: Text(
-                              total > 0 ? 'AED ${total.toStringAsFixed(2)}' : '-',
-                              style: GoogleFonts.poppins(fontSize: 13, fontWeight: wt600, color: black1111)),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-            ],
-          ),
         ),
       ],
     );
