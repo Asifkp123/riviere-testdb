@@ -3422,37 +3422,30 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       color: blue3F9D,
                                     ),
                                     const SizedBox(width: 8),
-                                    InkWell(
-                                      onTap: () {
-                                        showDialog(
-                                          context: context,
-                                          builder: (_) => ShowCouponBookScanDialog(
-                                            customerData: widget.customerData,
-                                            fromWhere: widget.fromWhere,
-                                            staffId: widget.addedById,
-                                          ),
-                                        );
-                                      },
+                                    Opacity(
+                                      opacity: 0.45,
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                         decoration: BoxDecoration(
-                                          color: blueF3FF,
+                                          color: const Color(0xFFF1F5F9),
                                           borderRadius: BorderRadius.circular(12),
-                                          border: Border.all(color: blue3F9D.withOpacity(0.3)),
+                                          border: Border.all(color: const Color(0xFFCBD5E1)),
                                         ),
                                         child: const Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            Icon(Icons.qr_code_scanner, size: 15, color: blue3F9D),
+                                            Icon(Icons.qr_code_scanner, size: 15, color: Color(0xFF94A3B8)),
                                             SizedBox(width: 4),
                                             Text(
                                               'Scan Book',
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.bold,
-                                                color: blue3F9D,
+                                                color: Color(0xFF94A3B8),
                                               ),
                                             ),
+                                            SizedBox(width: 4),
+                                            Icon(Icons.lock_outline_rounded, size: 12, color: Color(0xFF94A3B8)),
                                           ],
                                         ),
                                       ),
@@ -4142,65 +4135,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   ),
                                                 ),
                                               ),
-                                             const SizedBox(
-                                               height: 10,
-                                             ),
-                                             InkWell(
-                                               onTap: () {
-                                                 showDialog(
-                                                   context: context,
-                                                   builder: (_) => ShowCouponLeafScanDialog(
-                                                     customerData: widget.customerData,
-                                                     fromWhere: widget.fromWhere,
-                                                   ),
-                                                 );
-                                               },
-                                               child: Container(
-                                                 width: width * 0.88,
-                                                 height: 46,
-                                                 decoration: BoxDecoration(
-                                                   color: blueF3FF,
-                                                   borderRadius:
-                                                       BorderRadius.circular(14),
-                                                   border: Border.all(
-                                                     color: blue3F9D.withOpacity(0.35),
-                                                     width: 1.2,
-                                                   ),
-                                                 ),
-                                                 child: Row(
-                                                   mainAxisAlignment:
-                                                       MainAxisAlignment.center,
-                                                   children: [
-                                                     Container(
-                                                       padding:
-                                                           const EdgeInsets.all(6),
-                                                       decoration: BoxDecoration(
-                                                         color: blue3F9D
-                                                             .withOpacity(0.12),
-                                                         shape: BoxShape.circle,
-                                                       ),
-                                                       child: const Icon(
-                                                           Icons.qr_code_scanner,
-                                                           color: blue3F9D,
-                                                           size: 17),
-                                                     ),
-                                                     const SizedBox(width: 10),
-                                                     Text(
-                                                       'Scan Leaf Barcode & Redeem',
-                                                       style: GoogleFonts.poppins(
-                                                         color: blue3F9D,
-                                                         fontSize: 14,
-                                                         fontWeight:
-                                                             FontWeight.w600,
-                                                       ),
-                                                     ),
-                                                   ],
-                                                 ),
-                                               ),
-                                             ),
-                                             const SizedBox(
-                                               height: 10,
-                                             ),
                                             ...salesmanPro.selectedCoupons
                                                 .asMap()
                                                 .entries
@@ -4442,15 +4376,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   fontSize: font12,
                                   fontweight: wt400,
                                   width: width / 1.1,
-                                  onPressed: () {
-                                    showDialog(
-                                      context: context,
-                                      builder: (_) => ShowCouponLeafScanDialog(
-                                        customerData: widget.customerData,
-                                        fromWhere: widget.fromWhere,
-                                      ),
-                                    );
-                                  }),
+                                  onPressed: () {}),
                               Consumer<SalesExecutiveProvider>(
                                 builder: (context, salesExPro, _) {
                                   final leaves = salesExPro.scannedRedeemedLeafs;
@@ -7301,17 +7227,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                     widget.customerData,
                     fromWhere,
                   );
-                  if (value == true) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      showDialog(
-                        context: context,
-                        builder: (_) => ShowCouponLeafScanDialog(
-                          customerData: widget.customerData,
-                          fromWhere: widget.fromWhere,
-                        ),
-                      );
-                    });
-                  }
                 }
                 if (paymentType == 'Cash') {
                   if (!value!) {
@@ -7524,37 +7439,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.grey.shade600,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            Navigator.pop(context);
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              showDialog(
-                                context: context,
-                                builder: (_) => ShowCouponLeafScanDialog(
-                                  customerData: widget.customerData,
-                                  fromWhere: widget.fromWhere,
-                                ),
-                              );
-                            });
-                          },
-                          icon: const Icon(Icons.qr_code_scanner,
-                              size: 18, color: Color(0xFF00897B)),
-                          label: const Text(
-                            "Or Scan Leaf Barcode Directly",
-                            style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF00897B)),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFF00897B)),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
                           ),
                         ),
                         const SizedBox(height: 16),

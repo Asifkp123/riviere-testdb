@@ -819,10 +819,6 @@ class CurrentStatusScreen extends StatelessWidget {
                             shrinkWrap: true,
                             itemBuilder: (BuildContext context, int index) {
                               final coupon = driverPro.staffCoupons[index];
-                              final isExpanded = driverPro.expandedCouponId == coupon.couponId;
-                              final isLoadingNumbers = driverPro.loadingCouponIds.contains(coupon.couponId);
-                              final numbers = driverPro.couponNumbersCache[coupon.couponId] ?? [];
-
                               return Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
                                 child: Container(
@@ -830,211 +826,93 @@ class CurrentStatusScreen extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     color: whiteFFFF,
                                     borderRadius: BorderRadius.circular(15),
-                                    border: isExpanded
-                                        ? Border.all(
-                                            color: Colors.green.shade600.withValues(alpha: 0.5),
-                                            width: 1.2,
-                                          )
-                                        : null,
                                   ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                  child: Row(
                                     children: [
-                                      Row(
-                                        children: [
-                                          // Coupon Image
-                                          Container(
-                                            height: 40,
-                                            width: 50,
-                                            margin: const EdgeInsets.only(right: 10),
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(5),
-                                              boxShadow: const [
-                                                BoxShadow(
-                                                  color: Color(0x4D9E9E9E),
-                                                  blurRadius: 1,
-                                                  spreadRadius: 1,
-                                                ),
-                                              ],
-                                              color: whiteFFFF,
+                                      // Coupon Image
+                                      Container(
+                                        height: 40,
+                                        width: 50,
+                                        margin: const EdgeInsets.only(right: 10),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(5),
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: Color(0x4D9E9E9E),
+                                              blurRadius: 1,
+                                              spreadRadius: 1,
                                             ),
-                                            child: FutureBuilder<String>(
-                                              future: getCouponAssetImage(coupon.name, driverPro.driverCurrentStatus?.regionName ?? ""),
-                                              builder: (context, snapshot) {
-                                                if (snapshot.hasData) {
-                                                  return AppCachedImage(
-                                                    imageUrl: coupon.image,
-                                                    fit: BoxFit.cover,
-                                                    errorWidget: Image.asset(
-                                                      'assets/coupen_Img.png',
-                                                      fit: BoxFit.cover,
-                                                    ),
-                                                  );
-                                                }
-                                                return Image.asset(
+                                          ],
+                                          color: whiteFFFF,
+                                        ),
+                                        child: FutureBuilder<String>(
+                                          future: getCouponAssetImage(coupon.name, driverPro.driverCurrentStatus?.regionName ?? ""),
+                                          builder: (context, snapshot) {
+                                            if (snapshot.hasData) {
+                                              return AppCachedImage(
+                                                imageUrl: coupon.image,
+                                                fit: BoxFit.cover,
+                                                errorWidget: Image.asset(
                                                   'assets/coupen_Img.png',
                                                   fit: BoxFit.cover,
-                                                );
-                                              },
-                                            ),
-                                          ),
-
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text_Widget(
-                                                  text: coupon.name,
-                                                  fontSize: font14,
-                                                  fontweight: wt600,
                                                 ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  children: [
-                                                    Text(
-                                                      'Serial: ${coupon.serialNumber}',
-                                                      style: TextStyle(
-                                                        fontSize: 11,
-                                                        color: Colors.grey.shade600,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 10),
-                                                    Text(
-                                                      'Leafs: ${coupon.leafCount}',
-                                                      style: TextStyle(
-                                                        fontSize: 11,
-                                                        color: Colors.grey.shade600,
-                                                      ),
-                                                    ),
-                                                  ],
+                                              );
+                                            }
+                                            return Image.asset(
+                                              'assets/coupen_Img.png',
+                                              fit: BoxFit.cover,
+                                            );
+                                          },
+                                        ),
+                                      ),
+
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(
+                                              text: coupon.name,
+                                              fontSize: font14,
+                                              fontweight: wt600,
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  'Serial: ${coupon.serialNumber}',
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    color: Colors.grey.shade600,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 10),
+                                                Text(
+                                                  'Leafs: ${coupon.leafCount}',
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    color: Colors.grey.shade600,
+                                                  ),
                                                 ),
                                               ],
                                             ),
-                                          ),
-
-                                          // Stock Count with interactive arrow down
-                                          InkWell(
-                                            onTap: () => driverPro.toggleCouponExpanded(userId, coupon.couponId),
-                                            borderRadius: BorderRadius.circular(8),
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                              decoration: BoxDecoration(
-                                                color: isExpanded
-                                                    ? greenFFBA.withValues(alpha: 0.35)
-                                                    : greenFFBA.withValues(alpha: 0.2),
-                                                borderRadius: BorderRadius.circular(8),
-                                                border: Border.all(
-                                                  color: isExpanded ? Colors.green.shade700 : Colors.green.withValues(alpha: 0.3),
-                                                  width: 1,
-                                                ),
-                                              ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Text_Widget(
-                                                    text: '${driverPro.couponNumbersCache.containsKey(coupon.couponId) ? driverPro.couponNumbersCache[coupon.couponId]!.length : (coupon.stock < 0 ? 0 : coupon.stock)}',
-                                                    fontSize: font16,
-                                                    fontweight: wt600,
-                                                    color: Colors.green.shade800,
-                                                  ),
-                                                  const SizedBox(width: 4),
-                                                  Icon(
-                                                    isExpanded
-                                                        ? Icons.keyboard_arrow_up_rounded
-                                                        : Icons.keyboard_arrow_down_rounded,
-                                                    size: 18,
-                                                    color: Colors.green.shade800,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
 
-                                      // Accordion expansion: Current Held Coupon Numbers
-                                      if (isExpanded) ...[
-                                        const SizedBox(height: 10),
-                                        const Divider(height: 1),
-                                        const SizedBox(height: 8),
-                                        if (isLoadingNumbers)
-                                          const Padding(
-                                            padding: EdgeInsets.symmetric(vertical: 8),
-                                            child: Center(
-                                              child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: [
-                                                  SizedBox(
-                                                    width: 14,
-                                                    height: 14,
-                                                    child: CircularProgressIndicator(
-                                                      strokeWidth: 2,
-                                                      color: Colors.green,
-                                                    ),
-                                                  ),
-                                                  SizedBox(width: 8),
-                                                  Text(
-                                                    "Loading coupon numbers...",
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      color: Color(0xFF64748B),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          )
-                                        else if (numbers.isEmpty)
-                                          const Padding(
-                                            padding: EdgeInsets.symmetric(vertical: 6),
-                                            child: Text(
-                                              "No specific coupon numbers found in stock.",
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.grey,
-                                                fontStyle: FontStyle.italic,
-                                              ),
-                                            ),
-                                          )
-                                        else ...[
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text(
-                                                "Current Held Books (${numbers.length}):",
-                                                style: const TextStyle(
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: Color(0xFF64748B),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 6),
-                                          Wrap(
-                                            spacing: 6,
-                                            runSpacing: 6,
-                                            children: numbers.map((numStr) {
-                                              return Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                decoration: BoxDecoration(
-                                                  color: const Color(0xFFF1F5F9),
-                                                  borderRadius: BorderRadius.circular(6),
-                                                  border: Border.all(color: const Color(0xFFCBD5E1)),
-                                                ),
-                                                child: Text(
-                                                  numStr,
-                                                  style: const TextStyle(
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: Color(0xFF334155),
-                                                  ),
-                                                ),
-                                              );
-                                            }).toList(),
-                                          ),
-                                        ],
-                                      ],
+                                      // Stock Count
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: greenFFBA.withOpacity(0.2),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Text_Widget(
+                                          text: '${coupon.stock}',
+                                          fontSize: font16,
+                                          fontweight: wt600,
+                                          color: Colors.green,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),

@@ -59,7 +59,17 @@
 * **How to Revert**:
   - Revert `"ACKNOWLEDGED_AT": ts` back to `"ACKNOWLEDGED_AT": FieldValue.serverTimestamp()`.
 
+#### E. `updateTicketAcknowledgmentStatus`
+* **File Line**: [Line ~1440](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L1440)
+* **What was changed**:
+  - Differentiated between tasks originating from a Sales Manager (`smId.isNotEmpty`) vs directly from Customer Care (`smId.isEmpty`).
+  - When rejected and `smId.isNotEmpty`: Routes exclusively to the Sales Manager (`CUSTOMER_CARE_LOGS` with `ASSIGNED_STAFF_ID = [smId]` and status `REASSIGN`), and deletes the document from `CUSTOMER_CARE_PENDING_TASKS` so it does not list in Customer Care pending tasks.
+  - When rejected and `smId.isEmpty`: Routes to `CUSTOMER_CARE_PENDING_TASKS` so Customer Care agents can reassign it.
+* **How to Revert**:
+  - In `updateTicketAcknowledgmentStatus`, write unconditionally to `CUSTOMER_CARE_PENDING_TASKS.doc(docId).set(pendingTaskData, SetOptions(merge: true))`.
+
 ---
+
 
 ### 2. [`customersAdvancedSearchController.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Salesman/controllers/customersAdvancedSearchController.dart)
 
@@ -963,15 +973,32 @@
 
 ---
 
-### 28. Cashier Coupon Transfer Dual Mode (Serialized Book Scan & Bulk Quantity Transfer)
-* **File**: `lib/Modules/Cashier(Web)/Views/CashierCouponTransferPage.dart`
+### 28. Cashier & Store Manager Coupon Transfer: Classic Bulk Flow Active & Serialized Mode Disabled
+* **Files**:
+  - `lib/Modules/Cashier(Web)/Views/CashierCouponTransferPage.dart`
+  - `lib/Modules/store manager (Web)/views/CouponTransfer/CouponTrasnferScreen.dart`
 * **What was changed**:
-  1. Added a Transfer Mode switcher tab at the top of the page allowing cashiers to seamlessly toggle between:
-     - **Book Scan / Serialized**: The route and executive multi-staff card view with individual book scanning.
-     - **Quantity Transfer (Bulk)**: The classic quantity-based coupon transfer with staff role tabs (Sales Man, Driver, Sales Executive), staff search with in-hand coupon stock view, Loading and Unloading `ProductsWidget` lists, stock check dialogs, and transfer preview dialog.
-  2. Integrated both modes into the sticky bottom submit bar, dynamically displaying the total books scanned or total quantity entered, along with appropriate submit actions and processing loaders.
+  1. Defaulted `isSerializedTransfer = false` in both modules so the application opens directly into the classic / old quantity-based transfer flow.
+  2. Blocked clicks (`onTap` disabled) and styled Serialized Transfer tabs with `Opacity: 0.45`, muted grey colors, and a lock badge so users cannot access unfinished serialized features while preserving 100% of the serialized UI code and backend handlers for future activation.
+  3. Classic bulk quantity flow remains fully operational in both Cashier (role selection, loading/unloading, stock validation, preview) and Store Manager (cashier autocomplete, warehouse coupon stock quantity inputs).
+* **How to Revert / Re-enable Serialized Mode**:
+  - See details in `CASHIER_COUPON_TRANSFER_DUAL_MODE.md`.
+  - Re-enable `onTap` and change default `isSerializedTransfer = true` in both files.
+
+---
+
+### 29. Bulk Coupon Stock Preservation Across Salesman, Driver & Sales Executive
+* **Files**:
+  - `lib/Modules/Driver/Provider/Driver_provider.dart`
+  - `lib/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart`
+  - `lib/Modules/Driver/views/homeScreen.dart/homeScreen.dart`
+  - `lib/Modules/Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart`
+* **What was changed**:
+  1. In `Driver_provider.dart` (`getStaffCouponsHome` and `toggleCouponExpanded`), stopped overwriting `STOCK` to 0 when `heldList` or `numbers` is empty. Physical book synchronization only runs if physical books exist (`heldList.isNotEmpty`). When empty, the bulk quantity stock in `STOCKS/{staffId}/PRODUCTS` is preserved.
+  2. In `currentStatusScreen.dart` and `homeScreen.dart`, updated stock display to show `coupon.stock` directly whenever `couponNumbersCache[coupon.couponId]` is empty, preventing false `0` counts on bulk transfers.
+  3. In `Sales Executive` `sales_details_screen.dart`, disabled clicks on the "Scan Book" button with opacity and lock icon, aligning with the bulk-first flow.
 * **How to Revert**:
-  - Revert `CashierCouponTransferPage.dart` using git or set `isSerializedTransfer = true` permanently.
+  - Revert the files using git or restore the `heldList.length` assignment in `Driver_provider.dart`.
 
 ---
 

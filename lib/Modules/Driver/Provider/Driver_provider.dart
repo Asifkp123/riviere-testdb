@@ -7335,9 +7335,9 @@ class DriverProvider with ChangeNotifier {
       final numbers = await fetchHeldCouponNumbers(staffId, couponId);
       couponNumbersCache[couponId] = numbers;
 
-      // Synchronize staffCoupons stock and Firestore STOCKS with actual held physical books
+      // Synchronize staffCoupons stock and Firestore STOCKS with actual held physical books only if physical books exist
       final index = staffCoupons.indexWhere((c) => c.couponId == couponId);
-      if (index != -1 && staffCoupons[index].stock != numbers.length) {
+      if (numbers.isNotEmpty && index != -1 && staffCoupons[index].stock != numbers.length) {
         staffCoupons[index].stock = numbers.length;
         db
             .collection("STOCKS")
@@ -12299,7 +12299,6 @@ class DriverProvider with ChangeNotifier {
       functionName: 'getStaffCouponsHome',
     );
     try {
-      // 1. Fetch products from STOCKS/{staffId}/PRODUCTS
       QuerySnapshot productsSnapshot = await db
           .collection("STOCKS")
           .doc(staffId)
@@ -12307,124 +12306,16 @@ class DriverProvider with ChangeNotifier {
           .get();
       session.trackRead('STOCKS', 'query', productsSnapshot.size);
 
-      // 2. Fetch actual held physical coupon books for this staff
-      final heldBooksSnap = await db
-          .collection('COUPONBOOKS')
-          .where('currentHolderId', isEqualTo: staffId)
-          .get();
-      session.trackRead('COUPONBOOKS', 'query', heldBooksSnap.size);
-
-      // 3. Gather pending incoming books to exclude from current hold
-      final Set<String> pendingIncomingBooks = {};
-      try {
-        final pendingStSnap = await db
-            .collection('STOCK_TRANSFER')
-            .where('TRANSFER_TO_STAFF_ID', isEqualTo: staffId)
-            .get();
-        for (var doc in pendingStSnap.docs) {
-          final d = doc.data();
-          final status = (d['TRANSFER_STATUS'] ?? d['status'] ?? '').toString().toUpperCase();
-          if (status == 'PENDING') {
-            final coupons = d['COUPONS'];
-            if (coupons is List) {
-              for (var c in coupons) {
-                if (c is Map && c['bookIds'] is List) {
-                  for (var b in c['bookIds']) {
-                    if (b != null) {
-                      pendingIncomingBooks.add(b.toString().trim().toUpperCase());
-                    }
-                  }
-                }
-              }
-            }
-            if (d['BOOK_IDS'] is List) {
-              for (var b in d['BOOK_IDS']) {
-                if (b != null) {
-                  pendingIncomingBooks.add(b.toString().trim().toUpperCase());
-                }
-              }
-            }
-          }
-        }
-      } catch (_) {}
-
-      try {
-        final pendingCbtSnap = await db
-            .collection('COUPON_BOOK_TRANSFERS')
-            .where('toHolderId', isEqualTo: staffId)
-            .get();
-        for (var doc in pendingCbtSnap.docs) {
-          final d = doc.data();
-          final status = (d['status'] ?? d['TRANSFER_STATUS'] ?? '').toString().toUpperCase();
-          if (status == 'PENDING') {
-            var bIds = d['bookIds'];
-            if (bIds is List && bIds.isNotEmpty) {
-              for (var b in bIds) {
-                if (b != null && b.toString().trim().isNotEmpty) {
-                  final str = b.toString().trim();
-                  pendingIncomingBooks.add(str.toUpperCase());
-                  pendingIncomingBooks.add(str.replaceAll(' ', '').toUpperCase());
-                }
-              }
-            } else if (d['startBookNumber'] != null && d['endBookNumber'] != null) {
-              int s = (d['startBookNumber'] as num).toInt();
-              int e = (d['endBookNumber'] as num).toInt();
-              String ser = (d['seriesName'] ?? d['serialNumber'] ?? '').toString().trim();
-              for (int i = s; i <= e; i++) {
-                pendingIncomingBooks.add(ser.isNotEmpty ? "$ser $i".toUpperCase() : "$i");
-                pendingIncomingBooks.add(ser.isNotEmpty ? "$ser$i".toUpperCase() : "$i");
-              }
-            }
-          }
-        }
-      } catch (_) {}
-
-      final Map<String, List<String>> actualHeldNumbers = {};
-
-      for (var doc in heldBooksSnap.docs) {
-        final d = doc.data();
-        final bool isSold =
-            d['salesStatus'] == true || d['salesstatus'] == true || d['status'] == 'SOLD';
-        if (isSold) continue;
-
-        final cId = (d['couponId'] ?? d['COUPON_ID'] ?? '').toString().trim();
-        if (cId.isNotEmpty) {
-          final bId = (d['bookId'] ?? doc.id).toString().trim();
-          if (bId.isNotEmpty) {
-            final upperBId = bId.toUpperCase();
-            final cleanBId = bId.replaceAll(' ', '').toUpperCase();
-            if (pendingIncomingBooks.contains(upperBId) || pendingIncomingBooks.contains(cleanBId)) {
-              continue;
-            }
-            final m = RegExp(r'^([A-Za-z]+)(\d+)$').firstMatch(bId);
-            final formatted = m != null ? "${m.group(1)} ${m.group(2)}" : bId;
-            actualHeldNumbers.putIfAbsent(cId, () => []).add(formatted);
-          }
-        }
-      }
-
       staffCoupons.clear();
 
       for (var productDoc in productsSnapshot.docs) {
         try {
           Map<String, dynamic> productData =
-              Map<String, dynamic>.from(productDoc.data() as Map<String, dynamic>);
+              productDoc.data() as Map<String, dynamic>;
 
           if (productData.containsKey('COUPON_ID') &&
               productData['COUPON_ID'] != null &&
               productData['COUPON_ID'].toString().isNotEmpty) {
-            final String couponId = productData['COUPON_ID'].toString();
-            final heldList = actualHeldNumbers[couponId] ?? [];
-            heldList.sort();
-
-            productData['STOCK'] = heldList.length;
-            couponNumbersCache[couponId] = heldList;
-
-            final num? rawStock = (productDoc.data() as Map<String, dynamic>)['STOCK'] as num?;
-            if (rawStock != heldList.length) {
-              productDoc.reference.set({'STOCK': heldList.length}, SetOptions(merge: true));
-            }
-
             CouponItem couponItem = CouponItem.fromMap(productData);
             staffCoupons.add(couponItem);
           }
@@ -12433,7 +12324,7 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      print("Fetched ${staffCoupons.length} coupons for staff: $staffId with live stock");
+      print("Fetched ${staffCoupons.length} coupons for staff: $staffId");
       notifyListeners();
     } catch (e) {
       print("Error fetching staff coupons: $e");
