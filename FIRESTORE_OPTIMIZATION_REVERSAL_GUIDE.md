@@ -880,6 +880,38 @@
 
 ---
 
+### 22. Google Maps Building Location Link Resolution & Coordinate Preservation
+* **Files**:
+  - `lib/GoogleMapLocation/map_utils.dart`
+  - `lib/GoogleMapLocation/locationPicker.dart`
+  - `lib/Modules/Customer Care (Web)/views/newConnectionScreen.dart`
+  - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`
+  - `lib/Modules/Customer Care (Web)/Controllers/mapProvider.dart`
+  - `lib/Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/editPendingTasks.dart`
+  - `lib/Modules/Customer Care (Web)/views/edit_new_connection_screen.dart`
+  - `lib/Modules/Customer Care (Web)/views/pendingTaskNewSctructure/PendingTaskCallTypeDescription.dart`
+  - `lib/Widgets/locationTextfield_Widget.dart`
+  - `lib/Modules/Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart`
+  - `lib/Modules/Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart`
+  - `lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/*.dart`
+  - `lib/Modules/SalesManager/views/homeScreen.dart/BuildingLocationMapScreen/BuildingMapScreen.dart`
+  - `lib/Modules/SalesManager/views/homeScreen.dart/editShiftLocationScreen.dart`
+* **What was changed**:
+  1. **Map Utilities (`map_utils.dart`)**:
+     - Added robust URL detection (`isGoogleMapsUrl`), canonical formatting (`formatMapsUrl`), launcher (`openGoogleMapsLocation`), and universal coordinate parser (`parseLatLngFromUrlOrText`) supporting `!3d!4d`, `@lat,lng`, `?q=lat,lng`, and standard lat/lng.
+  2. **Prevent GPS Fallback When Valid Location Exists**:
+     - In `DetailedMapScreen` and `DetailedMapScreenSalesManager`, extraction failures on Google Maps links no longer fall back to device current GPS (`_getCurrentLocation()`); instead, they launch the exact location in Google Maps directly.
+     - In `MapProvider`, `_initializeMap` skips GPS fetching when `isGoogleMapsUrl(_address)` or valid address is present.
+  3. **Auto Coordinate Extraction on Save**:
+     - When saving new connections or updating shift locations, coordinates are extracted from Google Maps links and written to Firestore (`LATITUDE`, `LONGITUDE`, `SHIFTED_STREET_LAT`, `SHIFTED_STREET_LONG`).
+  4. **Open in Maps & Map Picker Support**:
+     - Clicking saved Google Maps links opens them in Google Maps without overriding location, while map pin buttons allow interactive map picking directly.
+* **Impact**:
+  - Ensures Google Maps links saved for a building open the exact location when clicked from any screen (Pending Tasks, Service Requests, Edit Connection, Shift Location).
+  - Eliminates map jumps to current device GPS location.
+
+---
+
 ### 26. Service Request Reassignment & Audit Log Forking Flow
 * **Files**:
   - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`

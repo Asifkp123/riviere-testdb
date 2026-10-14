@@ -2954,14 +2954,20 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   int currentDeliveryReportPage = 1;
   int totalDeliveryReportRoutesCount = 0;
+  int deliveryReportLimit = 10;
 
   int currentProductsReportPage = 1;
   int totalProductsReportRoutesCount = 0;
+  int productsReportLimit = 10;
 
-  Future<void> getDeliveryOrder(DateTime fromDate, DateTime toDate, {int page = 1}) async {
+  Future<void> getDeliveryOrder(DateTime fromDate, DateTime toDate, {int page = 1, int? limit}) async {
     isLoadingTable = true;
     lastRouteDocument = null;
     currentDeliveryReportPage = page;
+    if (limit != null) {
+      deliveryReportLimit = limit;
+    }
+    final int effectiveLimit = limit ?? deliveryReportLimit;
     hasMoreRoutes = true;
     fromDateDelivery = fromDate;
     toDateDelivery = toDate;
@@ -2990,7 +2996,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       const String nodeBackendBaseUrl =
           "https://riviere-clound-functions-286707382981.us-central1.run.app";
 
-      String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=$page&limit=10";
+      String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=$page&limit=$effectiveLimit";
       if (selectedForStock.isNotEmpty) {
         queryParams += "&selectedRoute=${Uri.encodeComponent(selectedForStock)}";
       }
@@ -2999,7 +3005,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       final url = Uri.parse("$nodeBackendBaseUrl/api/delivery-order-report/data?$queryParams");
-      debugPrint("🚀 Fetching Delivery Order Report Page $page from backend: $url");
+      debugPrint("🚀 Fetching Delivery Order Report Page $page with limit $effectiveLimit from backend: $url");
 
       final response = await http.get(url);
 
@@ -3025,9 +3031,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             totalDeliveryReportRoutesCount = totalFromBackend;
           } else {
             if (hasMoreRoutes) {
-              totalDeliveryReportRoutesCount = (page * 10) + 1;
+              totalDeliveryReportRoutesCount = (page * effectiveLimit) + 1;
             } else {
-              totalDeliveryReportRoutesCount = (page - 1) * 10 + routeDataList.length;
+              totalDeliveryReportRoutesCount = (page - 1) * effectiveLimit + routeDataList.length;
             }
           }
           debugPrint("✅ Report page $page loaded. Loaded routes: ${routeDataList.length}, totalCount: $totalDeliveryReportRoutesCount, hasMore: $hasMoreRoutes");
@@ -3043,16 +3049,16 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchDeliveryOrderAtPage(int page) async {
+  Future<void> fetchDeliveryOrderAtPage(int page, {int? limit}) async {
     final fromDate = fromDateDelivery ?? DateTime.now();
     final toDate = toDateDelivery ?? DateTime.now();
-    await getDeliveryOrder(fromDate, toDate, page: page);
+    await getDeliveryOrder(fromDate, toDate, page: page, limit: limit ?? deliveryReportLimit);
   }
 
-  Future<void> fetchProductsReportAtPage(int page) async {
+  Future<void> fetchProductsReportAtPage(int page, {int? limit}) async {
     final fromDate = fromDateProducts ?? DateTime.now();
     final toDate = toDateProducts ?? DateTime.now();
-    await getProductsReport(fromDate, toDate, page: page);
+    await getProductsReport(fromDate, toDate, page: page, limit: limit ?? productsReportLimit);
   }
 
   Map<String, dynamic>? exportTotalRowData;
@@ -3616,10 +3622,15 @@ class StoreManagerWebProvider with ChangeNotifier {
     DateTime fromDate,
     DateTime toDate, {
     int page = 1,
+    int? limit,
   }) async {
     isLoadingTable = true;
     lastRouteDocument = null;
     currentProductsReportPage = page;
+    if (limit != null) {
+      productsReportLimit = limit;
+    }
+    final int effectiveLimit = limit ?? productsReportLimit;
     hasMoreRoutes = true;
     fromDateProducts = fromDate;
     toDateProducts = toDate;
@@ -3662,15 +3673,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       } else {
         final allRoutesSnap = await routesQuery.get();
         totalProductsReportRoutesCount = allRoutesSnap.docs.length;
-        int startIndex = (page - 1) * 10;
+        int startIndex = (page - 1) * effectiveLimit;
         if (startIndex < allRoutesSnap.docs.length) {
-          int endIndex = startIndex + 10;
+          int endIndex = startIndex + effectiveLimit;
           if (endIndex > allRoutesSnap.docs.length) {
             endIndex = allRoutesSnap.docs.length;
           }
           pageRouteDocs = allRoutesSnap.docs.sublist(startIndex, endIndex);
         }
-        hasMoreRoutes = (startIndex + 10) < allRoutesSnap.docs.length;
+        hasMoreRoutes = (startIndex + effectiveLimit) < allRoutesSnap.docs.length;
       }
 
       if (pageRouteDocs.isNotEmpty) {

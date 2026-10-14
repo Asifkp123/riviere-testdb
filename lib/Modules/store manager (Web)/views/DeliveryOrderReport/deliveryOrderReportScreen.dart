@@ -7,6 +7,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:riviere/Widgets/firestore_pagination_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -25,6 +26,9 @@ class DeliveryOrderReportScreen extends StatefulWidget {
 }
 
 class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
+  int currentPage = 1;
+  int rowsPerPage = 10;
+
   List<String> allColumns = [
     'Route',
     'Total Load',
@@ -429,7 +433,7 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
                     DataCell(Text(
                       rows[index][0] == 'Total'
                           ? ''
-                          : '${(provider.currentDeliveryReportPage - 1) * 10 + index + 1}',
+                          : '${(provider.currentDeliveryReportPage - 1) * rowsPerPage + index + 1}',
                       style: TextStyle(
                         color: const Color(0xFF545454),
                         fontSize: 14,
@@ -467,6 +471,14 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
   Widget build(BuildContext context) {
     return Consumer<StoreManagerWebProvider>(
         builder: (context44, filterProvider, child) {
+      final totalPages = filterProvider.totalDeliveryReportRoutesCount > 0
+          ? ((filterProvider.totalDeliveryReportRoutesCount / rowsPerPage).ceil() < 1
+              ? 1
+              : (filterProvider.totalDeliveryReportRoutesCount / rowsPerPage).ceil())
+          : 1;
+      final currentPg =
+          filterProvider.currentDeliveryReportPage.clamp(1, totalPages);
+
       return Scaffold(
         backgroundColor: const Color(0xFFF4F4F4),
         body: Padding(
@@ -521,6 +533,7 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
                                               filterProvider.getDeliveryOrder(
                                                 filterProvider.fromDateDelivery ?? DateTime.now(),
                                                 filterProvider.toDateDelivery ?? DateTime.now(),
+                                                limit: rowsPerPage,
                                               );
                                             },
                                             child: Container(
@@ -699,45 +712,81 @@ class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
               ),
               if (filterProvider.routeDataList.isNotEmpty) ...[
                 const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 4,
-                        offset: const Offset(0, -2),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: FirestorePaginationWidget(
-                      totalDocCount: filterProvider.totalDeliveryReportRoutesCount,
-                      pageSize: 10,
-                      currentPageIndex: filterProvider.currentDeliveryReportPage - 1,
-                      isLoading: filterProvider.isLoadingTable,
-                      callType: '',
-                      onPageSelected: (pageIndex, callType) {
-                        filterProvider.fetchDeliveryOrderAtPage(pageIndex + 1);
-                      },
-                      onPreviousPage: () {
-                        if (filterProvider.currentDeliveryReportPage > 1) {
-                          filterProvider.fetchDeliveryOrderAtPage(filterProvider.currentDeliveryReportPage - 1);
-                        }
-                      },
-                      onNextPage: (callType) {
-                        filterProvider.fetchDeliveryOrderAtPage(filterProvider.currentDeliveryReportPage + 1);
-                      },
-                    ),
-                  ),
-                ),
+                _buildPaginationRow(currentPg, totalPages),
               ],
             ],
           ),
         ),
       );
+    });
+  }
+
+  Widget _buildPaginationRow(int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        Provider.of<StoreManagerWebProvider>(context, listen: false)
+            .fetchDeliveryOrderAtPage(page, limit: rowsPerPage);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [10, 20, 50, 100].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (!mounted) return;
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        Provider.of<StoreManagerWebProvider>(context, listen: false)
+            .fetchDeliveryOrderAtPage(1, limit: newValue);
+      }
     });
   }
 }
@@ -1708,8 +1757,16 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
   );
 }
 
-class ProductsReportScreen extends StatelessWidget {
+class ProductsReportScreen extends StatefulWidget {
   const ProductsReportScreen({super.key});
+
+  @override
+  State<ProductsReportScreen> createState() => _ProductsReportScreenState();
+}
+
+class _ProductsReportScreenState extends State<ProductsReportScreen> {
+  int currentPage = 1;
+  int rowsPerPage = 10;
 
   Widget _buildDataTable(
     List<Map<String, dynamic>> productDataList,
@@ -1914,7 +1971,7 @@ class ProductsReportScreen extends StatelessWidget {
                     DataCell(Text(
                       rows[index][0] == 'Total'
                           ? ''
-                          : '${(provider.currentProductsReportPage - 1) * 10 + index + 1}',
+                          : '${(provider.currentProductsReportPage - 1) * rowsPerPage + index + 1}',
                       style: TextStyle(
                         color: const Color(0xFF545454),
                         fontSize: 14,
@@ -1947,6 +2004,14 @@ class ProductsReportScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<StoreManagerWebProvider>(
         builder: (context11, value11, child) {
+      final totalPages = value11.totalProductsReportRoutesCount > 0
+          ? ((value11.totalProductsReportRoutesCount / rowsPerPage).ceil() < 1
+              ? 1
+              : (value11.totalProductsReportRoutesCount / rowsPerPage).ceil())
+          : 1;
+      final currentPg =
+          value11.currentProductsReportPage.clamp(1, totalPages);
+
       return Scaffold(
         appBar: Appbar_Widget(
           title: 'Products',
@@ -2011,6 +2076,7 @@ class ProductsReportScreen extends StatelessWidget {
                                               provider.getProductsReport(
                                                 provider.fromDateProducts ?? DateTime.now(),
                                                 provider.toDateProducts ?? DateTime.now(),
+                                                limit: rowsPerPage,
                                               );
                                             },
                                             child: Container(
@@ -2150,45 +2216,81 @@ class ProductsReportScreen extends StatelessWidget {
               ),
               if (value11.productDataList.isNotEmpty) ...[
                 const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 4,
-                        offset: const Offset(0, -2),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: FirestorePaginationWidget(
-                      totalDocCount: value11.totalProductsReportRoutesCount,
-                      pageSize: 10,
-                      currentPageIndex: value11.currentProductsReportPage - 1,
-                      isLoading: value11.isLoadingTable,
-                      callType: '',
-                      onPageSelected: (pageIndex, callType) {
-                        value11.fetchProductsReportAtPage(pageIndex + 1);
-                      },
-                      onPreviousPage: () {
-                        if (value11.currentProductsReportPage > 1) {
-                          value11.fetchProductsReportAtPage(value11.currentProductsReportPage - 1);
-                        }
-                      },
-                      onNextPage: (callType) {
-                        value11.fetchProductsReportAtPage(value11.currentProductsReportPage + 1);
-                      },
-                    ),
-                  ),
-                ),
+                _buildPaginationRow(currentPg, totalPages),
               ],
             ],
           ),
         ),
       );
+    });
+  }
+
+  Widget _buildPaginationRow(int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        Provider.of<StoreManagerWebProvider>(context, listen: false)
+            .fetchProductsReportAtPage(page, limit: rowsPerPage);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [10, 20, 50, 100].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (!mounted) return;
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        Provider.of<StoreManagerWebProvider>(context, listen: false)
+            .fetchProductsReportAtPage(1, limit: newValue);
+      }
     });
   }
 }

@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -3754,12 +3755,11 @@ CustomerDetailsModel _updateCustomerDetailsWithTicket(
     remarks: myTicketModelSm.remarks?.isNotEmpty == true
         ? myTicketModelSm.remarks
         : null,
-    latitude: myTicketModelSm.latitude != null && myTicketModelSm.latitude! > 0
+    latitude: (myTicketModelSm.latitude != null && myTicketModelSm.latitude! > 0)
         ? myTicketModelSm.latitude
-        : null,
-    longitude:
-        myTicketModelSm.longitude != null && myTicketModelSm.longitude! > 0
-            ? myTicketModelSm.longitude
-            : null,
+        : parseLatLngFromUrlOrText(myTicketModelSm.buildingLocation)?.latitude,
+    longitude: (myTicketModelSm.longitude != null && myTicketModelSm.longitude! > 0)
+        ? myTicketModelSm.longitude
+        : parseLatLngFromUrlOrText(myTicketModelSm.buildingLocation)?.longitude,
   );
 }

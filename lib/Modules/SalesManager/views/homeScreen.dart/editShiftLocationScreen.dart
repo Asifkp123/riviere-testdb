@@ -13,6 +13,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import '../../../../Widgets/showBottomSheerCustom.dart';
 import 'BuildingLocationMapScreen/BuildingMapScreen.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/mapProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -272,11 +273,12 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
             mapPro.setSelectedAddress(locationAddress);
             print("✅ Set initial location display text: $locationAddress");
 
-            final isMapUrl = locationAddress.contains("maps.app.goo.gl") ||
-                             locationAddress.contains("goo.gl/maps") ||
-                             locationAddress.contains("google.com/maps") ||
-                             locationAddress.contains("maps.google.com");
+            final isMapUrl = isGoogleMapsUrl(locationAddress);
             if (isMapUrl) {
+              final directCoords = parseLatLngFromUrlOrText(locationAddress);
+              if (directCoords != null) {
+                mapPro.setLocationAndAddress(directCoords, locationAddress);
+              }
               final urlRegex = RegExp(r'https?://[^\s]+');
               final match = urlRegex.firstMatch(locationAddress);
               final targetUrl = match != null ? match.group(0)! : locationAddress;
@@ -1179,62 +1181,83 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                           color: grey9B9B,
                                         ),
                                         sizedBoxHT5,
-                                        InkWell(
-                                          onTap: () {
-                                            callNext(
-                                              DetailedMapScreenSalesManager(
-                                                initialLocation: mapPro.selectedLocation,
-                                                initialAddress: _isValidShiftingLocation(mapPro.address.trim()) ? mapPro.address.trim() : null,
-                                                onLocationPicked: (LatLng location, String address) {
-                                                  // Set both location and address at once (no reverse geocoding to avoid overwriting)
-                                                  // This calls notifyListeners() which will trigger Consumer2 to rebuild
-                                                  mapPro.setLocationAndAddress(location, address);
-                                                },
-                                              ),
-                                              context,
-                                            );
-                                          },
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                                            height: height / 22,
-                                            width: double.infinity,
-                                            decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              borderRadius: BorderRadius.circular(12),
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Expanded(
-                                                  child: Consumer<SalesExecutiveProvider>(
-                                                    builder: (context, salesExPro, _) {
-                                                      String displayLoc = mapPro.address.trim();
-                                                      if (!_isValidShiftingLocation(displayLoc)) {
-                                                        if (_isValidShiftingLocation(widget.taskData.shiftingLocation)) {
-                                                          displayLoc = widget.taskData.shiftingLocation!.trim();
-                                                        } else if (_isValidShiftingLocation(widget.taskData.shiftedLocation)) {
-                                                          displayLoc = widget.taskData.shiftedLocation!.trim();
-                                                        } else if (_isValidShiftingLocation(widget.taskData.location)) {
-                                                          displayLoc = widget.taskData.location!.trim();
-                                                        } else {
-                                                          displayLoc = '';
-                                                        }
-                                                      }
-                                                      return Text_Widget(
+                                        Builder(
+                                          builder: (context) {
+                                            String displayLoc = mapPro.address.trim();
+                                            if (!_isValidShiftingLocation(displayLoc)) {
+                                              if (_isValidShiftingLocation(widget.taskData.shiftingLocation)) {
+                                                displayLoc = widget.taskData.shiftingLocation!.trim();
+                                              } else if (_isValidShiftingLocation(widget.taskData.shiftedLocation)) {
+                                                displayLoc = widget.taskData.shiftedLocation!.trim();
+                                              } else if (_isValidShiftingLocation(widget.taskData.location)) {
+                                                displayLoc = widget.taskData.location!.trim();
+                                              } else {
+                                                displayLoc = '';
+                                              }
+                                            }
+                                            final bool isMapUrl = isGoogleMapsUrl(displayLoc);
+
+                                            void openMapPicker() {
+                                              callNext(
+                                                DetailedMapScreenSalesManager(
+                                                  initialLocation: mapPro.selectedLocation ?? parseLatLngFromUrlOrText(displayLoc),
+                                                  initialAddress: _isValidShiftingLocation(displayLoc) ? displayLoc : null,
+                                                  onLocationPicked: (LatLng location, String address) {
+                                                    mapPro.setLocationAndAddress(location, address);
+                                                  },
+                                                ),
+                                                context,
+                                              );
+                                            }
+
+                                            return InkWell(
+                                              onTap: () {
+                                                if (isMapUrl) {
+                                                  openGoogleMapsLocation(displayLoc);
+                                                } else {
+                                                  openMapPicker();
+                                                }
+                                              },
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                                height: height / 22,
+                                                width: double.infinity,
+                                                decoration: BoxDecoration(
+                                                  color: whiteFFFF,
+                                                  borderRadius: BorderRadius.circular(12),
+                                                ),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    Expanded(
+                                                      child: Text_Widget(
                                                         text: displayLoc.isNotEmpty ? ' $displayLoc' : 'No location selected',
                                                         fontSize: font10 + 2,
                                                         fontweight: wt400,
-                                                        color: blue8ED0,
+                                                        color: isMapUrl ? blue3F9D : blue8ED0,
                                                         maxLine: 1,
                                                         textOverflow: TextOverflow.ellipsis,
-                                                      );
-                                                    },
-                                                  ),
+                                                      ),
+                                                    ),
+                                                    if (isMapUrl) ...[
+                                                      IconButton(
+                                                        icon: const Icon(Icons.open_in_new, size: 18, color: blue3F9D),
+                                                        padding: EdgeInsets.zero,
+                                                        constraints: const BoxConstraints(),
+                                                        tooltip: "Open Google Maps",
+                                                        onPressed: () => openGoogleMapsLocation(displayLoc),
+                                                      ),
+                                                      const SizedBox(width: 8),
+                                                    ],
+                                                    InkWell(
+                                                      onTap: openMapPicker,
+                                                      child: Image.asset("assets/mapButton.png"),
+                                                    ),
+                                                  ],
                                                 ),
-                                                Image.asset("assets/mapButton.png"),
-                                              ],
-                                            ),
-                                          ),
+                                              ),
+                                            );
+                                          },
                                         ),
                                         sizedBoxHT20,
 
@@ -1798,28 +1821,55 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                 color: grey9B9B,
                                               ),
                                               sizedBoxHT5,
-                                              InkWell(
-                                                onTap: () {
-                                                  callNext(
-                                                    DetailedMapScreenSalesManager(
-                                                      initialLocation: mapPro.selectedLocation,
-                                                      initialAddress: _isValidShiftingLocation(mapPro.address.trim()) ? mapPro.address.trim() : null,
-                                                      onLocationPicked: (LatLng location, String address) {
-                                                        print('✅ Picked location: $location, Address: $address');
-                                                        // Set both location and address at once (no reverse geocoding to avoid overwriting)
-                                                        // This calls notifyListeners() which will trigger Consumer2 to rebuild
-                                                        mapPro.setLocationAndAddress(location, address);
-                                                        print('✅ Location updated in MapProvider - address: ${mapPro.address}, location: ${mapPro.selectedLocation}');
-                                                      },
-                                                    ),
-                                                    context,
-                                                  );
-                                                },
-                                                child: Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                                                  height: height / 22,
-                                                  width: double.infinity,
-                                                  decoration: BoxDecoration(
+                                              Builder(
+                                                builder: (context) {
+                                                  String displayLoc = mapPro.address.trim();
+                                                  final isRawCoords = RegExp(r'^-?\d+\.?\d*,\s*-?\d+\.?\d*$').hasMatch(displayLoc);
+                                                  final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                                  if (isRawCoords && salesExPro.enquiryCustomerLocationCt.text.trim().isNotEmpty) {
+                                                    displayLoc = salesExPro.enquiryCustomerLocationCt.text.trim();
+                                                  }
+                                                  if (!_isValidShiftingLocation(displayLoc)) {
+                                                    if (_isValidShiftingLocation(widget.taskData.shiftingLocation)) {
+                                                      displayLoc = widget.taskData.shiftingLocation!.trim();
+                                                    } else if (_isValidShiftingLocation(widget.taskData.shiftedLocation)) {
+                                                      displayLoc = widget.taskData.shiftedLocation!.trim();
+                                                    } else if (_isValidShiftingLocation(widget.taskData.location)) {
+                                                      displayLoc = widget.taskData.location!.trim();
+                                                    } else {
+                                                      displayLoc = '';
+                                                    }
+                                                  }
+                                                  final bool isMapUrl = isGoogleMapsUrl(displayLoc);
+
+                                                  void openMapPicker() {
+                                                    callNext(
+                                                      DetailedMapScreenSalesManager(
+                                                        initialLocation: mapPro.selectedLocation ?? parseLatLngFromUrlOrText(displayLoc),
+                                                        initialAddress: _isValidShiftingLocation(displayLoc) ? displayLoc : null,
+                                                        onLocationPicked: (LatLng location, String address) {
+                                                          print('✅ Picked location: $location, Address: $address');
+                                                          mapPro.setLocationAndAddress(location, address);
+                                                          print('✅ Location updated in MapProvider - address: ${mapPro.address}, location: ${mapPro.selectedLocation}');
+                                                        },
+                                                      ),
+                                                      context,
+                                                    );
+                                                  }
+
+                                                  return InkWell(
+                                                    onTap: () {
+                                                      if (isMapUrl) {
+                                                        openGoogleMapsLocation(displayLoc);
+                                                      } else {
+                                                        openMapPicker();
+                                                      }
+                                                    },
+                                                    child: Container(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                                      height: height / 22,
+                                                      width: double.infinity,
+                                                      decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(12),
                                                   ),
@@ -1856,11 +1906,26 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                            },
                                                          ),
                                                        ),
-                                                       Image.asset("assets/mapButton.png"),
+                                                       if (isMapUrl) ...[
+                                                         IconButton(
+                                                           icon: const Icon(Icons.open_in_new, size: 18, color: blue3F9D),
+                                                           padding: EdgeInsets.zero,
+                                                           constraints: const BoxConstraints(),
+                                                           tooltip: "Open Google Maps",
+                                                           onPressed: () => openGoogleMapsLocation(displayLoc),
+                                                         ),
+                                                         const SizedBox(width: 8),
+                                                       ],
+                                                       InkWell(
+                                                         onTap: openMapPicker,
+                                                         child: Image.asset("assets/mapButton.png"),
+                                                       ),
                                                      ],
                                                    ),
                                                  ),
-                                              ),
+                                               );
+                                             },
+                                           ),
                                               sizedBoxHT20,
                                               Text_Widget(
                                                 text: "Street Name",

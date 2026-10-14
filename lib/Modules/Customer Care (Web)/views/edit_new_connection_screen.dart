@@ -24,6 +24,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../GoogleMapLocation/locationPickerWeb.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../../add_customer.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
@@ -1177,11 +1178,16 @@ class _EditNewConnectionScreenState extends State<EditNewConnectionScreen> {
                                   nextFocus: _customerFormData.streetNameFocus,
                                   isRequired: false,
                                   onTap: () async {
+                                    final buildingLocText = log.customerBuildingLocation.text.trim();
+                                    if (isGoogleMapsUrl(buildingLocText)) {
+                                      await openGoogleMapsLocation(buildingLocText);
+                                      return;
+                                    }
+
                                     final savedLat = double.tryParse(log.enquiryBuildingLocationLatitude ?? '');
                                     final savedLng = double.tryParse(log.enquiryBuildingLocationLongitude ?? '');
 
-                                    if (mapPro.selectedLocation == null &&
-                                        savedLat != null &&
+                                    if (savedLat != null &&
                                         savedLng != null &&
                                         savedLat != 0.0 &&
                                         savedLng != 0.0) {
@@ -1189,8 +1195,15 @@ class _EditNewConnectionScreenState extends State<EditNewConnectionScreen> {
                                         LatLng(savedLat, savedLng),
                                         log.customerBuildingLocation.text,
                                       );
-                                    } else if (mapPro.selectedLocation == null) {
-                                      await mapPro.clearMapControllers();
+                                    } else {
+                                      final parsed = parseLatLngFromUrlOrText(log.customerBuildingLocation.text);
+                                      if (parsed != null) {
+                                        log.enquiryBuildingLocationLatitude = parsed.latitude.toString();
+                                        log.enquiryBuildingLocationLongitude = parsed.longitude.toString();
+                                        mapPro.setLocationAndAddress(parsed, log.customerBuildingLocation.text);
+                                      } else if (mapPro.selectedLocation == null) {
+                                        await mapPro.clearMapControllers();
+                                      }
                                     }
 
                                     callNext(
@@ -1215,6 +1228,50 @@ class _EditNewConnectionScreenState extends State<EditNewConnectionScreen> {
                                       context,
                                     );
                                   },
+                                  prefixIcon: IconButton(
+                                    icon: const Icon(Icons.location_on, color: Colors.red),
+                                    tooltip: "Pick location on map",
+                                    onPressed: () async {
+                                      final savedLat = double.tryParse(log.enquiryBuildingLocationLatitude ?? '');
+                                      final savedLng = double.tryParse(log.enquiryBuildingLocationLongitude ?? '');
+
+                                      if (savedLat != null && savedLng != null && savedLat != 0.0 && savedLng != 0.0) {
+                                        mapPro.setLocationAndAddress(
+                                          LatLng(savedLat, savedLng),
+                                          log.customerBuildingLocation.text,
+                                        );
+                                      } else {
+                                        final parsed = parseLatLngFromUrlOrText(log.customerBuildingLocation.text);
+                                        if (parsed != null) {
+                                          mapPro.setLocationAndAddress(parsed, log.customerBuildingLocation.text);
+                                        }
+                                      }
+
+                                      callNext(
+                                        DetailedMapWebScreen(
+                                          onLocationPicked: (LatLng location, String address) {
+                                            log.enquiryBuildingLocationLatitude =
+                                                location.latitude.toString();
+                                            log.enquiryBuildingLocationLongitude =
+                                                location.longitude.toString();
+                                            log.customerBuildingLocation.text = address;
+                                            mapPro.setLocationAndAddress(location, address);
+                                            FocusScope.of(context).requestFocus(_customerFormData.streetNameFocus);
+                                          },
+                                        ),
+                                        context,
+                                      );
+                                    },
+                                  ),
+                                  suffix: isGoogleMapsUrl(log.customerBuildingLocation.text.trim())
+                                      ? IconButton(
+                                          icon: const Icon(Icons.open_in_new, color: Color(0xFF3F9DD1), size: 18),
+                                          tooltip: "Open link in Google Maps",
+                                          onPressed: () {
+                                            openGoogleMapsLocation(log.customerBuildingLocation.text.trim());
+                                          },
+                                        )
+                                      : null,
                                   readOnly: true,
                                 );
                               }),

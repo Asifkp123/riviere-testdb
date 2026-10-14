@@ -1466,7 +1466,12 @@ class CustomerReportModel {
         _parseFirstNonEmptyString([map["ADDED_BY_NAME"], map["addedByName"], map["ADDED_BY"], map["addedBy"], map["SALES_MAN"], map["SALES_EXECUTIVE"]]),
         _parseFirstNonEmptyString([map["REMARKS"], map["remarks"], map["remark"]]),
         _parseFirstNonEmptyString([map["SECTION"], map["section"]]),
-        _parseFirstNonEmptyString([map["CUSTOMER_STATUS"], map["customerStatus"]]),
+        (map["STATUS"]?.toString().trim().toUpperCase() == "CANCEL" &&
+                map["CUSTOMER_STATUS"]?.toString().trim().toUpperCase() ==
+                    "INACTIVE")
+            ? "CANCEL"
+            : _parseFirstNonEmptyString(
+                [map["CUSTOMER_STATUS"], map["customerStatus"], map["STATUS"]]),
         _parseFirstNonEmptyString([map["CUSTOMER_TAX_CATEGORY"], map["customerTaxCategory"]]),
         _parseFiveGallonCount(map, ["DEPOSIT"], _parseInt(map["REQUIRED_BOTTLES"] ?? map["requiredBottles"])),
         _parseFiveGallonCount(map, ["FACILITY"], _parseInt(map["DSR_BOTTLES"] ?? map["dsrBottles"])),

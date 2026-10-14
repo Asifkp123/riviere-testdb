@@ -11,6 +11,7 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPickerWeb.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../../../Models/newProductModel.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -1082,17 +1083,24 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                         Expanded(
                           child: Consumer<MapProvider>(
                             builder: (context12, mapPro, child) {
+                              final buildingLocText = log.customerBuildingLocation.text.trim();
+                              final isMapLink = isGoogleMapsUrl(buildingLocText);
+
                               return _buildFormField(
                                 controller: log.customerBuildingLocation,
                                 label: "Building Location",
                                 hint: "Enter Building Location",
                                 focusNode: _customerFormData.buildingLocationFocus,
                                 onTap: () async {
+                                  if (isMapLink) {
+                                    await openGoogleMapsLocation(buildingLocText);
+                                    return;
+                                  }
+
                                   final savedLat = double.tryParse(log.enquiryBuildingLocationLatitude ?? '');
                                   final savedLng = double.tryParse(log.enquiryBuildingLocationLongitude ?? '');
 
-                                  if (mapPro.selectedLocation == null &&
-                                      savedLat != null &&
+                                  if (savedLat != null &&
                                       savedLng != null &&
                                       savedLat != 0.0 &&
                                       savedLng != 0.0) {
@@ -1100,8 +1108,15 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                       LatLng(savedLat, savedLng),
                                       log.customerBuildingLocation.text,
                                     );
-                                  } else if (mapPro.selectedLocation == null) {
-                                    await mapPro.clearMapControllers();
+                                  } else {
+                                    final parsed = parseLatLngFromUrlOrText(log.customerBuildingLocation.text);
+                                    if (parsed != null) {
+                                      log.enquiryBuildingLocationLatitude = parsed.latitude.toString();
+                                      log.enquiryBuildingLocationLongitude = parsed.longitude.toString();
+                                      mapPro.setLocationAndAddress(parsed, log.customerBuildingLocation.text);
+                                    } else if (mapPro.selectedLocation == null) {
+                                      await mapPro.clearMapControllers();
+                                    }
                                   }
 
                                   callNext(
@@ -1119,6 +1134,50 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                     context,
                                   );
                                 },
+                                prefixIcon: IconButton(
+                                  icon: const Icon(Icons.location_on, color: Colors.red),
+                                  tooltip: "Pick location on map",
+                                  onPressed: () async {
+                                    final savedLat = double.tryParse(log.enquiryBuildingLocationLatitude ?? '');
+                                    final savedLng = double.tryParse(log.enquiryBuildingLocationLongitude ?? '');
+
+                                    if (savedLat != null && savedLng != null && savedLat != 0.0 && savedLng != 0.0) {
+                                      mapPro.setLocationAndAddress(
+                                        LatLng(savedLat, savedLng),
+                                        log.customerBuildingLocation.text,
+                                      );
+                                    } else {
+                                      final parsed = parseLatLngFromUrlOrText(log.customerBuildingLocation.text);
+                                      if (parsed != null) {
+                                        mapPro.setLocationAndAddress(parsed, log.customerBuildingLocation.text);
+                                      }
+                                    }
+
+                                    callNext(
+                                      DetailedMapWebScreen(
+                                        onLocationPicked: (LatLng location, String address) {
+                                          log.enquiryBuildingLocationLatitude =
+                                              location.latitude.toString();
+                                          log.enquiryBuildingLocationLongitude =
+                                              location.longitude.toString();
+                                          log.customerBuildingLocation.text = address;
+                                          mapPro.setLocationAndAddress(location, address);
+                                          FocusScope.of(context).requestFocus(_customerFormData.streetNameFocus);
+                                        },
+                                      ),
+                                      context,
+                                    );
+                                  },
+                                ),
+                                suffix: isMapLink
+                                    ? IconButton(
+                                        icon: const Icon(Icons.open_in_new, color: Color(0xFF3F9DD1), size: 18),
+                                        tooltip: "Open link in Google Maps",
+                                        onPressed: () {
+                                          openGoogleMapsLocation(buildingLocText);
+                                        },
+                                      )
+                                    : null,
                                 readOnly: true,
                               );
                             },
