@@ -5215,7 +5215,7 @@ Map<String, dynamic> prepareTableData(
                 'mode': productModeOfSale,
                 'qty': qty,
                 'customerPrice': isExcludingProduct ? price / 1.05 : price,
-                'price': isExcludingProduct ? unitPrice / 1.05 : unitPrice,
+                'price': isExcludingProduct && qty > 0 ? unitPrice / 1.05 / qty : unitPrice,
                 'taxable': itemTaxable,
                 'vat': itemVat,
                 'net': itemNet,
