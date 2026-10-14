@@ -20238,12 +20238,13 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  /// Approve section.........
+  /// Approve section......... comented for new coupon logic 14-10-2026 . sreerag...
   Future<void> approveCouponTransfer(
     BuildContext context,
     TransferModel transfer,
     String currentCashierId,
-  ) async {
+  )
+  async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -20475,6 +20476,106 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
+
+
+  // Future<void> approveCouponTransfer()
+  // async {
+  //   final db = FirebaseFirestore.instance;
+  //
+  //   // cashier id from preference (no parameter)
+  //   final SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   final String cashierId = prefs.getString('userId') ?? '';
+  //   if (cashierId.isEmpty) {
+  //     print('APPROVE COUPON_STOCKS: cashierId not found in preference');
+  //     return;
+  //   }
+  //
+  //   Timestamp getUAETimestamp() {
+  //     final now = DateTime.now().toUtc();
+  //     final uaeTime = DateTime(
+  //       now.year,
+  //       now.month,
+  //       now.day,
+  //       now.hour + 4,
+  //       now.minute,
+  //       now.second,
+  //       0,
+  //       0,
+  //     );
+  //     return Timestamp.fromMillisecondsSinceEpoch(
+  //       uaeTime.millisecondsSinceEpoch,
+  //     );
+  //   }
+  //
+  //   Timestamp ts = getUAETimestamp();
+  //   DateTime uaeDate = ts.toDate();
+  //
+  //   String addedDate = "${uaeDate.year}-"
+  //       "${uaeDate.month.toString().padLeft(2, '0')}-"
+  //       "${uaeDate.day.toString().padLeft(2, '0')} "
+  //       "${uaeDate.hour.toString().padLeft(2, '0')}:"
+  //       "${uaeDate.minute.toString().padLeft(2, '0')}:"
+  //       "${uaeDate.second.toString().padLeft(2, '0')}";
+  //
+  //   // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
+  //   final String today = addedDate.substring(0, 10);
+  //
+  //   // one doc per cashier per day: COUPON_STOCKS/{cashierId}_{date}
+  //   final String todayDocId = '${cashierId}_$today';
+  //   final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
+  //
+  //   // Firestore number -> int (null safe)
+  //   int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+  //
+  //   // today's doc exists -> use it. else latest previous doc (yesterday or older)
+  //   DocumentReference<Map<String, dynamic>> targetRef = todayRef;
+  //   final todaySnap = await todayRef.get();
+  //   if (!todaySnap.exists) {
+  //     final prevSnap = await db
+  //         .collection('COUPON_STOCKS')
+  //         .where(FieldPath.documentId, isGreaterThan: '${cashierId}_')
+  //         .where(FieldPath.documentId, isLessThan: todayDocId)
+  //         .orderBy(FieldPath.documentId, descending: true)
+  //         .limit(1)
+  //         .get();
+  //
+  //     if (prevSnap.docs.isEmpty) {
+  //       print('APPROVE COUPON_STOCKS cashier=$cashierId no doc found');
+  //       return;
+  //     }
+  //     targetRef = prevSnap.docs.first.reference;
+  //   }
+  //   print('APPROVE COUPON_STOCKS cashier=$cashierId today=$today '
+  //       'doc=${targetRef.id}');
+  //
+  //   await db.runTransaction((tx) async {
+  //     final snap = await tx.get(targetRef);
+  //     final data = snap.data() ?? {};
+  //
+  //     final Map coupons = data['COUPONS'] is Map ? data['COUPONS'] as Map : {};
+  //     final Map pending = data['PENDING_COUPONS'] is Map
+  //         ? data['PENDING_COUPONS'] as Map
+  //         : {};
+  //
+  //     // COUPONS.current -> PENDING_COUPONS.stock, status Approved
+  //     // no calculation, nothing else touched
+  //     final Map<String, dynamic> updates = {};
+  //     pending.forEach((id, p) {
+  //       if (p is Map && p['status'] == 'Pending') {
+  //         final dynamic c = coupons[id];
+  //         updates['PENDING_COUPONS.$id.stock'] = c is Map ? n(c['current']) : 0;
+  //         updates['PENDING_COUPONS.$id.status'] = 'Approved';
+  //       }
+  //     });
+  //
+  //     if (updates.isNotEmpty) {
+  //       tx.update(targetRef, updates);
+  //     }
+  //     print('  APPROVE doc=${targetRef.id} updated=${updates.length ~/ 2}');
+  //   });
+  //
+  //   print('APPROVE COUPON_STOCKS done doc=${targetRef.id}');
+  // }
   Future<void> rejectCouponTransfer(
     BuildContext context,
     TransferModel transfer,

@@ -1292,8 +1292,7 @@ class _ActiveCustomersScreenState extends State<ActiveCustomersScreen> {
                   ...List.generate(validCustomers.length, (index) {
                     final customer = validCustomers[index];
 
-                    final joinedDateVal =
-                        customer.joinedDate ?? customer.addedDate;
+                    final joinedDateVal = customer.joinedDate;
                     final formattedJoinedDate = joinedDateVal != null
                         ? "${joinedDateVal.day.toString().padLeft(2, '0')}/"
                             "${joinedDateVal.month.toString().padLeft(2, '0')}/"
