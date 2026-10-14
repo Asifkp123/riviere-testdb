@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../Provider/Driver_provider.dart';
 import '../../Provider/authProviderForDriver.dart';
 import '../../Provider/driver_profile_provider.dart';
 import '../../model/driver_profile_model.dart';
@@ -45,8 +46,8 @@ class ProfileScreenForDriver extends StatelessWidget {
           },
         ),
         body: SafeArea(
-          child: Consumer<DriverProfileProvider>(
-            builder: (context, provider, child) {
+          child: Consumer2<DriverProfileProvider,DriverProvider>(
+            builder: (context, provider, value,child) {
               // Loading State
               if (provider.isLoading) {
                 return const Center(
@@ -303,6 +304,7 @@ class ProfileScreenForDriver extends StatelessWidget {
                                       child: ElevatedButton.icon(
                                         onPressed: () {
                                           provider.logout(context);
+                                          value.setSelectedIndex(0);
                                         },
                                         icon: const Icon(
                                           Icons.logout_rounded,

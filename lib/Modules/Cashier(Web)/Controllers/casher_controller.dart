@@ -10801,7 +10801,9 @@ class CashierProvider with ChangeNotifier {
             'billId': billId,
             'date': data["ADDED_BY_DATE"],
             'quantity': quantity,
-            'unitPrice': price,
+            'unitPrice': (productData["PRODUCT_VAT_CATEGORY"] ?? "").toString() == "EXCLUDING"
+                ? price / 1.05
+                : price,
             'amount': lineAmount,
           });
         }
@@ -11250,7 +11252,9 @@ class CashierProvider with ChangeNotifier {
             'billId': billId,
             'date': data["ADDED_BY_DATE"],
             'quantity': quantity,
-            'unitPrice': price,
+            'unitPrice': (productData["PRODUCT_VAT_CATEGORY"] ?? "").toString() == "EXCLUDING"
+                ? (quantity > 0 ? price / 1.05 / quantity : price / 1.05)
+                : price,
             'amount': lineAmount,
           });
         }
