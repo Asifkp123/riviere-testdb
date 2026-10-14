@@ -2387,6 +2387,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _regionId = regionIdddd;
     print("🟢 Region Set: $_regionName ($_regionId)");
 
+    clearSectionStaffCache();
+    _sectionNo = '';
+    salesmanName = '-';
+    salesmanFirstName = '-';
+    salesmanPhone = '-';
+    updateSectionStaffMapForRegion(regionName);
+
     // ✅ Do not clear route data unless user actually changes region
     routesList.clear();
     availableRoutes.clear();
@@ -31735,10 +31742,45 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Map<String, String> sectionStaffMap = {};
   bool _hasFetchedSectionStaffMap = false;
+  List<Map<String, dynamic>> allStaffDataList = [];
 
   void clearSectionStaffCache() {
     _hasFetchedSectionStaffMap = false;
     sectionStaffMap.clear();
+  }
+
+  void updateSectionStaffMapForRegion(String selectedRegion) {
+    sectionStaffMap.clear();
+    final cleanReg = selectedRegion.trim().toLowerCase();
+    for (var data in allStaffDataList) {
+      final staffRegion = (data['STAFF_REGION'] ?? data['REGION'] ?? '').toString().trim().toLowerCase();
+      if (cleanReg.isNotEmpty && staffRegion.isNotEmpty && staffRegion != cleanReg) {
+        continue;
+      }
+      final role = (data['STAFF_JOB_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().trim().toLowerCase();
+      final staffName =
+          (data['STAFF_NAME'] ?? data['staffName'] ?? data['NAME'] ?? data['name'] ?? '').toString().trim();
+      final section = data['SECTION'] ?? data['STAFF_SECTION'] ?? data['section'];
+      if (staffName.isNotEmpty && section != null) {
+        void addSec(String secStr) {
+          final cleanSec = secStr.trim();
+          if (cleanSec.isEmpty) return;
+          if (!sectionStaffMap.containsKey(cleanSec) || role.contains('salesman')) {
+            sectionStaffMap[cleanSec] = staffName;
+            sectionStaffMap[cleanSec.toLowerCase()] = staffName;
+          }
+        }
+
+        if (section is List) {
+          for (var s in section) {
+            addSec(s.toString());
+          }
+        } else {
+          addSec(section.toString());
+        }
+      }
+    }
+    notifyListeners();
   }
 
   void clearAllCustomerCareStaffCaches() {
@@ -31771,31 +31813,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         snapshot = await FirebaseFirestore.instance.collection('STAFF_DETAILS').get();
       }
       session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
-      sectionStaffMap.clear();
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final staffName =
-            data['STAFF_NAME'] ?? data['staffName'] ?? data['NAME'] ?? data['name'] ?? '';
-        final section =
-            data['SECTION'] ?? data['STAFF_SECTION'] ?? data['section'];
-        if (staffName.toString().isNotEmpty && section != null) {
-          if (section is List) {
-            for (var s in section) {
-              final secStr = s.toString().trim();
-              if (secStr.isNotEmpty) {
-                sectionStaffMap[secStr] = staffName.toString();
-                sectionStaffMap[secStr.toLowerCase()] = staffName.toString();
-              }
-            }
-          } else {
-            final secStr = section.toString().trim();
-            if (secStr.isNotEmpty) {
-              sectionStaffMap[secStr] = staffName.toString();
-              sectionStaffMap[secStr.toLowerCase()] = staffName.toString();
-            }
-          }
-        }
-      }
+      allStaffDataList = snapshot.docs.map((d) => d.data() as Map<String, dynamic>).toList();
+      updateSectionStaffMapForRegion(regionName);
       _hasFetchedSectionStaffMap = true;
       notifyListeners();
     } catch (e) {
@@ -31833,8 +31852,77 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return sectionStaffMap[cleanSection.toLowerCase()]!;
     }
 
+    // Fast-path: Check in-memory allStaffDataList from splashscreen
+    if (allStaffDataList.isNotEmpty) {
+      for (var data in allStaffDataList) {
+        final staffRegion =
+            (data['STAFF_REGION'] ?? data['REGION'] ?? '').toString().trim().toLowerCase();
+        if (cleanRegion.isNotEmpty &&
+            staffRegion.isNotEmpty &&
+            staffRegion != cleanRegion.toLowerCase()) {
+          continue;
+        }
+
+        final role = (data['STAFF_JOB_ROLE'] ?? data['JOB_ROLE'] ?? '')
+            .toString()
+            .trim()
+            .toLowerCase();
+        if (role.isNotEmpty && !role.contains('salesman')) continue;
+
+        List<String> routes = [];
+        final staffRouteData =
+            data['STAFF_ROUTE'] ?? data['STAFF_ROUTE_ID'] ?? data['staffRoute'];
+        if (staffRouteData is List) {
+          routes = staffRouteData
+              .map((e) => e.toString().trim().toLowerCase())
+              .toList();
+        } else if (staffRouteData != null) {
+          routes = [staffRouteData.toString().trim().toLowerCase()];
+        }
+
+        List<String> sections = [];
+        final sectionData =
+            data['SECTION'] ?? data['STAFF_SECTION'] ?? data['section'];
+        if (sectionData is List) {
+          sections = sectionData
+              .map((e) => e.toString().trim().toLowerCase())
+              .toList();
+        } else if (sectionData != null) {
+          sections = [sectionData.toString().trim().toLowerCase()];
+        }
+
+        bool routeMatches =
+            cleanRoute.isEmpty || routes.contains(cleanRoute.toLowerCase());
+        bool sectionMatches = sections.contains(cleanSection.toLowerCase());
+
+        if (routeMatches && sectionMatches) {
+          final staffName = (data['STAFF_NAME'] ??
+                  data['staffName'] ??
+                  data['NAME'] ??
+                  data['name'] ??
+                  '')
+              .toString()
+              .trim();
+          if (staffName.isNotEmpty) {
+            sectionStaffMap[cleanSection] = staffName;
+            sectionStaffMap[cleanSection.toLowerCase()] = staffName;
+            salesmanName = staffName;
+            salesmanFirstName =
+                (data['FIRST_NAME'] ?? staffName).toString().trim();
+            salesmanPhone =
+                (data['STAFF_PHONE_NUMBER'] ?? '-').toString().trim();
+            notifyListeners();
+            session.end();
+            return staffName;
+          }
+        }
+      }
+    }
+
     try {
-      Query query = db.collection('STAFF_DETAILS');
+      Query query = db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
       if (cleanRegion.isNotEmpty) {
         query = query.where('STAFF_REGION', isEqualTo: cleanRegion);
       }
@@ -31924,6 +32012,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (regionMatches && routeMatches && sectionMatches) {
           sectionStaffMap[cleanSection] = staffName;
           sectionStaffMap[cleanSection.toLowerCase()] = staffName;
+          salesmanName = staffName;
+          salesmanFirstName = (data['FIRST_NAME'] ?? staffName).toString().trim();
+          salesmanPhone = (data['STAFF_PHONE_NUMBER'] ?? '-').toString().trim();
           notifyListeners();
           return staffName;
         }
