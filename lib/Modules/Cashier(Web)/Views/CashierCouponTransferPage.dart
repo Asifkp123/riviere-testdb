@@ -53,7 +53,7 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
       backgroundColor: const Color(0xFFF8FAFC), // Modern clean slate background
       appBar: AppBar(
         title: const Text(
-          'Coupon Transfer',
+          'Coupon Trans',
           style: TextStyle(
             color: Color(0xFF0F172A),
             fontWeight: FontWeight.w700,
