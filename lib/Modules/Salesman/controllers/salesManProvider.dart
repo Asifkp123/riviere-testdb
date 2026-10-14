@@ -5923,6 +5923,7 @@ class SalesManProvider extends ChangeNotifier {
           "selectedStaffIds": [],
           "targetRole":
               isSalesExecutive ? "Sales Executive" : "Driver/Salesman",
+          "addedById": addedById,
           "assignedByName": addedByName,
           "bottleCount": fiveGallonBottles,
           "deliveryDate": phoneOrderSelectDate ?? "",
