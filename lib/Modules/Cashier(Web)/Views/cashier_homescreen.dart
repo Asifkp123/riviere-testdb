@@ -5193,7 +5193,8 @@ Map<String, dynamic> prepareTableData(
                 itemNet = qty * price;
                 itemVat = itemNet - itemTaxable;
               } else {
-                unitPrice = price;
+
+                unitPrice = qty > 0 ? price / qty / 1.05 : price / 1.05;
                 itemTaxable = qty * unitPrice;
                 itemVat = itemTaxable * 0.05;
                 itemNet = itemTaxable + itemVat;
@@ -5209,13 +5210,12 @@ Map<String, dynamic> prepareTableData(
               groupedData[key]!['vat'] += itemVat;
               groupedData[key]!['net'] += itemNet;
             } else {
-              final bool isExcludingProduct = itemTaxCategory == 'EXCLUDING';
               groupedData[key] = {
                 'item': itemName,
                 'mode': productModeOfSale,
                 'qty': qty,
-                'customerPrice': isExcludingProduct ? price / 1.05 : price,
-                'price': isExcludingProduct && qty > 0 ? unitPrice / 1.05 / qty : unitPrice,
+                'customerPrice': itemTaxCategory == 'INCLUDING' ? price : unitPrice,
+                'price': unitPrice,
                 'taxable': itemTaxable,
                 'vat': itemVat,
                 'net': itemNet,
