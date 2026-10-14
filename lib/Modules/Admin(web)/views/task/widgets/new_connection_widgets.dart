@@ -1369,17 +1369,10 @@ class NewConnectionDetailsPageView extends StatelessWidget {
                     const Divider(color: Color(0xFFEBEBEB), height: 1),
                     const SizedBox(height: 20),
 
-                    // 2. STATUS & TRACKING INFORMATION
-                    _buildStatusTrackingSection(context),
-
-                    const SizedBox(height: 20),
-                    const Divider(color: Color(0xFFEBEBEB), height: 1),
-                    const SizedBox(height: 20),
-
-                    // 3. CUSTOMER DETAILS (Matching Customer Care _buildNewConnectionCustomerDetails)
+                    // 2. CUSTOMER DETAILS (Matching Customer Care _buildNewConnectionCustomerDetails)
                     _buildCustomerDetailsSection(context),
 
-                    // 4. ORDERED PRODUCTS SECTION (IF PRESENT)
+                    // 3. ORDERED PRODUCTS SECTION (IF PRESENT)
                     _buildOrderedProductsSection(context),
                   ],
                 ),
@@ -1763,84 +1756,7 @@ class NewConnectionDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 2. STATUS & TRACKING SECTION
-  // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildStatusTrackingSection(BuildContext context) {
-    final status = activity.calledStatus.isNotEmpty
-        ? activity.calledStatus
-        : (activity.customerStatus.isNotEmpty
-            ? activity.customerStatus
-            : 'Pending');
-
-    final acknowledgedAt = activity.acknowledgedAt.isNotEmpty &&
-            activity.acknowledgedAt != '-'
-        ? activity.acknowledgedAt
-        : (activity.statusActionDateTime.isNotEmpty &&
-                activity.statusActionDateTime != '-'
-            ? activity.statusActionDateTime
-            : '-');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Status & Lifecycle Tracking',
-          style: GoogleFonts.poppins(
-            color: black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // Row 1: Current Status, Accepted Date, Effective Date, empty x 2
-        Row(
-          children: [
-            Expanded(
-                child: _buildDetailItem('Current Status', _getSafeString(status))),
-            Expanded(
-                child:
-                    _buildDetailItem('Accepted Date', _getSafeString(acknowledgedAt))),
-            Expanded(
-              child: _buildDetailItem(
-                'Effective Date',
-                activity.effectiveDate.year != 1970
-                    ? DateFormat('dd MMMM yyyy').format(activity.effectiveDate)
-                    : '-',
-              ),
-            ),
-            const Expanded(child: SizedBox()),
-            const Expanded(child: SizedBox()),
-          ],
-        ),
-
-        // Payment / Agreement terms if available
-        if (activity.creditLimit.isNotEmpty &&
-            activity.creditLimit != '-' &&
-            activity.creditLimit != '0') ...[
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                  child: _buildDetailItem(
-                      'Credit Limit', _getSafeString(activity.creditLimit))),
-              Expanded(
-                  child: _buildDetailItem(
-                      'Payment Term', _getSafeString(activity.paymentTerm))),
-              Expanded(
-                  child: _buildDetailItem(
-                      'Payment Mode', _getSafeString(activity.paymentMode))),
-              const Expanded(child: SizedBox()),
-              const Expanded(child: SizedBox()),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
-  // ───────────────────────────────────────────────────────────────────────────
-  // 3. CUSTOMER DETAILS (Customer Care _buildNewConnectionCustomerDetails Reference)
+  // 2. CUSTOMER DETAILS (Customer Care _buildNewConnectionCustomerDetails Reference)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildCustomerDetailsSection(BuildContext context) {
     final region = activity.addedByRegion.isNotEmpty
@@ -2030,7 +1946,7 @@ class NewConnectionDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 4. ORDERED PRODUCTS SECTION
+  // 3. ORDERED PRODUCTS SECTION
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildOrderedProductsSection(BuildContext context) {
     final List<Map<String, String>> products = [];
