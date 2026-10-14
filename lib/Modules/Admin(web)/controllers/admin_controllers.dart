@@ -54,6 +54,7 @@ import '../models/bennersModelClass.dart';
 import '../models/bulk_customers_model.dart';
 import '../models/composition_model.dart';
 import '../models/coupon_redemption_model.dart';
+import '../models/coupon_series_model.dart';
 import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
 import '../models/phoneOrderModel.dart';
@@ -13075,6 +13076,124 @@ class AdminProvider with ChangeNotifier {
   TextEditingController itemCodeController = TextEditingController();
   TextEditingController couponSeriesController = TextEditingController();
   TextEditingController productDescriptionController = TextEditingController();
+
+  // Coupon Series Management
+  List<CouponSeriesModel> _couponSeriesList = [];
+  List<CouponSeriesModel> get couponSeriesList => _couponSeriesList;
+  CouponSeriesModel? selectedCouponSeries;
+  bool _hasFetchedCouponSeries = false;
+  bool isLoadingCouponSeries = false;
+
+  void clearCouponSeriesCache() {
+    _hasFetchedCouponSeries = false;
+    _couponSeriesList.clear();
+  }
+
+  Future<void> fetchCouponSeries({bool forceRefresh = false}) async {
+    if (_hasFetchedCouponSeries && !forceRefresh) return;
+    try {
+      isLoadingCouponSeries = true;
+      notifyListeners();
+      final snapshot = await db
+          .collection('COUPON_SERIES')
+          .where('active', isEqualTo: true)
+          .get();
+      _couponSeriesList = snapshot.docs
+          .map((doc) => CouponSeriesModel.fromFirestore(doc))
+          .toList();
+      _couponSeriesList.sort((a, b) => a.name.compareTo(b.name));
+      _hasFetchedCouponSeries = true;
+    } catch (e) {
+      debugPrint('Error fetching coupon series: $e');
+    } finally {
+      isLoadingCouponSeries = false;
+      notifyListeners();
+    }
+  }
+
+  void selectCouponSeries(CouponSeriesModel? series) {
+    selectedCouponSeries = series;
+    if (series != null) {
+      couponSeriesController.text = series.name;
+      for (var region in _regionsList) {
+        final ctrl = getWaterPriceController(region.regionId);
+        ctrl.text = series.leafCount.toString();
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<bool> addNewCouponSeries({
+    required String name,
+    required int leafCount,
+    required bool withProduct,
+    required BuildContext context,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getString('userId') ?? '';
+      final userName = prefs.getString('userName') ?? '';
+      final seriesId = name.trim().toUpperCase();
+
+      final existingDoc =
+          await db.collection('COUPON_SERIES').doc(seriesId).get();
+      if (existingDoc.exists) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Series "$seriesId" already exists!'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return false;
+      }
+
+      final seriesModel = CouponSeriesModel(
+        seriesId: seriesId,
+        name: seriesId,
+        active: true,
+        withProduct: withProduct,
+        leafCount: leafCount,
+        createdById: userId,
+        createdByName: userName,
+        createdAt: DateTime.now(),
+      );
+
+      await db
+          .collection('COUPON_SERIES')
+          .doc(seriesId)
+          .set(seriesModel.toMap());
+      clearCouponSeriesCache();
+      await fetchCouponSeries(forceRefresh: true);
+      final added = _couponSeriesList.firstWhere(
+        (s) => s.seriesId == seriesId,
+        orElse: () => seriesModel,
+      );
+      selectCouponSeries(added);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Series "$seriesId" added successfully!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+      return true;
+    } catch (e) {
+      debugPrint('Error adding coupon series: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error adding series: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return false;
+    }
+  }
 
 // Dubai-specific Controllers
   TextEditingController productOffPriceDubaiController =
@@ -43160,6 +43279,13 @@ $st
     productDescriptionController.text =
         (coupon['DESCRIPTION'] ?? '').toString();
     couponSeriesController.text = (coupon['SERIAL_NUMBER'] ?? '').toString();
+    final seriesName = (coupon['SERIES_NAME'] ?? coupon['SERIAL_NUMBER'] ?? '').toString();
+    if (seriesName.isNotEmpty && _couponSeriesList.isNotEmpty) {
+      selectedCouponSeries = _couponSeriesList.firstWhere(
+        (s) => s.name.toUpperCase() == seriesName.toUpperCase(),
+        orElse: () => CouponSeriesModel(seriesId: seriesName, name: seriesName),
+      );
+    }
     itemCodeController.text = (coupon['ITEM_CODE'] ?? '').toString();
 
     clearSelectedRegionsForProduct();
@@ -43345,7 +43471,12 @@ $st
           "NAME": productNameController.text.trim(),
           "REGION": regionName,
           "REGION_ID": regionId,
-          "SERIAL_NUMBER": couponSeriesController.text.trim(),
+          "SERIAL_NUMBER": couponSeriesController.text.trim().toUpperCase(),
+          "SERIES_ID": selectedCouponSeries?.seriesId ??
+              couponSeriesController.text.trim().toUpperCase(),
+          "SERIES_NAME": selectedCouponSeries?.name ??
+              couponSeriesController.text.trim().toUpperCase(),
+          "WITH_PRODUCT": selectedCouponSeries?.withProduct ?? false,
           "SYMBOL": "AED",
           "UPDATED_TIME": DateTime.now(),
           "ITEM_CODE": itemCodeController.text.trim(),
@@ -43401,7 +43532,12 @@ $st
             "NAME": productNameController.text.trim(),
             "REGION": regionName,
             "REGION_ID": regionId,
-            "SERIAL_NUMBER": couponSeriesController.text.trim(),
+            "SERIAL_NUMBER": couponSeriesController.text.trim().toUpperCase(),
+            "SERIES_ID": selectedCouponSeries?.seriesId ??
+                couponSeriesController.text.trim().toUpperCase(),
+            "SERIES_NAME": selectedCouponSeries?.name ??
+                couponSeriesController.text.trim().toUpperCase(),
+            "WITH_PRODUCT": selectedCouponSeries?.withProduct ?? false,
             "SYMBOL": "AED",
             "ADDED_BY": userId,
             "ADDED_BY_NAME": userName,
@@ -43810,6 +43946,7 @@ $st
     productNameController.clear();
     productDescriptionController.clear();
     couponSeriesController.clear();
+    selectedCouponSeries = null;
     itemCodeController.clear();
     selectedProductImage = null;
     isLoadingAddCoupon = false;

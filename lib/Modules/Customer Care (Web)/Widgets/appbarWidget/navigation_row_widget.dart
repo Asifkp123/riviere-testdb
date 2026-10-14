@@ -25,6 +25,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../views/AdvancedSearch.dart';
 import '../../views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 import '../../views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
+import '../showDialogs/order_trace_roadmap_dialog.dart';
 import '../Container/Information_TransparentContainer.dart';
 import '../Container/Offers_TransparentContainer.dart';
 import '../Container/waterCombinations_TransparentContainer.dart';
@@ -93,11 +94,25 @@ class NavigationRowWidget extends StatelessWidget {
             children: [
               // Brand Section
 
-              from == 'home'? Image.asset(
-                "assets/riviere.png",
-                scale: 3,
-                color: Colors.white,
-              ):SizedBox(),
+              from == 'home'
+                  ? MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (context) =>
+                                const OrderTraceRoadmapDialog(),
+                          );
+                        },
+                        child: Image.asset(
+                          "assets/riviere.png",
+                          scale: 3,
+                          color: Colors.white,
+                        ),
+                      ),
+                    )
+                  : const SizedBox(),
               from == 'home'? SizedBox(
                 // width: MediaQuery.of(context).size.width * 0.18,
                 width :20

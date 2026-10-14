@@ -607,6 +607,8 @@ Widget _buildDataCellToolTip(String text, double width, double screenWidth, doub
 
 // Helper method for edit cell
 Widget _buildEditCell(dynamic activity, double width, double height, BuildContext context) {
+  final bool isReassign = activity.otherCallStatus == "REASSIGN" ||
+      activity.acknowledgmentStatus == "REJECTED";
   return SizedBox(
     width: width / 10,
     height: 80,
@@ -628,13 +630,16 @@ Widget _buildEditCell(dynamic activity, double width, double height, BuildContex
                 context: context,
                 builder: (context) {
                   return raise_a_ticket(
-                    id: activity.id,
+                    id: (activity.ticketId != null && activity.ticketId.toString().isNotEmpty)
+                        ? activity.ticketId.toString()
+                        : activity.id,
                     customerMessage: activity.customerMessage,
                     mainIssue: activity.mainIssue,
                     subIssue: activity.subIssue,
                     subDetailsIssue: activity.subDetailIssue,
                     briefComplaint: activity.complaintBrief,
                     assignedTo: activity.assignedTo,
+                    isReassign: isReassign,
                   );
                 },
               );
@@ -642,14 +647,14 @@ Widget _buildEditCell(dynamic activity, double width, double height, BuildContex
             child: Center(
               child: Container(
                 width: width / 18,
-                height: height /25,
+                height: height / 25,
                 decoration: BoxDecoration(
-                  color: Colors.blueAccent,
+                  color: isReassign ? const Color(0xFFE65100) : Colors.blueAccent,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Center(
                     child: Text_Widget(
-                      text: "Edit",
+                      text: isReassign ? "Reassign" : "Edit",
                       fontSize: width / 135,
                       color: Colors.white,
                     )

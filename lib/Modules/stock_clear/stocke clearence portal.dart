@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/stock_clear/stock_clearence_provider.dart';
 
@@ -17,7 +18,7 @@ class StockClearPortal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 9, // ✅ 8 Tabs (Including Delete Customer & Verify Tab)
+      length: 12, // ✅ 12 Tabs (Including Road Map, Clear Staff Coupons, Wipe Coupon Series)
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -50,6 +51,9 @@ class StockClearPortal extends StatelessWidget {
               Tab(text: "Damage"),
               Tab(text: "Verify Import"), // ⭐ 8th Tab
               Tab(text: "Clear Stock Transfer"),
+              Tab(text: "Coupon Road Map"), // ⭐ 10th Tab: Road Map & Search
+              Tab(text: "Clear Staff Coupons"), // ⭐ 11th Tab: Delete Staff In-Hand
+              Tab(text: "Wipe Coupon Series"), // ⭐ 12th Tab: Wipe Entire Series
             ],
           ),
         ),
@@ -63,6 +67,9 @@ class StockClearPortal extends StatelessWidget {
           ClearanceForm(tabIndex: 5),
           ClearanceForm(tabIndex: 6), // ⭐ 8th Tab Content
           _ClearStockTransferTabContent(),
+          _CouponRoadMapTabContent(), // ⭐ 10th Tab Content
+          _ClearStaffCouponsTabContent(), // ⭐ 11th Tab Content
+          _WipeCouponSeriesTabContent(), // ⭐ 12th Tab Content
         ]),
       ),
     );
@@ -2806,3 +2813,1825 @@ class _ClearStockTransferTabContent extends StatelessWidget {
     );
   }
 }
+
+// ============================================================================
+// ⭐ TAB 10: COUPON ROAD MAP & LIFETIME TRACKING
+// ============================================================================
+class _CouponRoadMapTabContent extends StatelessWidget {
+  const _CouponRoadMapTabContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<StockClearProvider>(
+      builder: (context, prov, _) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 950),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 1. Header
+                  _buildHeader(),
+                  const SizedBox(height: 20),
+
+                  // 2. Search Card
+                  _buildSearchCard(context, prov),
+                  const SizedBox(height: 24),
+
+                  // 3. Status / Content Area
+                  if (prov.isSearchingCoupon)
+                    _buildLoadingCard()
+                  else if (prov.couponSearchError != null)
+                    _buildErrorCard(prov.couponSearchError!)
+                  else if (prov.searchedCouponBook != null) ...[
+                    _buildRoadMapStepper(prov.searchedCouponBook!),
+                    const SizedBox(height: 20),
+                    _buildCouponDetailsCard(prov.searchedCouponBook!),
+                    const SizedBox(height: 20),
+                    _buildHistoryTimeline(prov.searchedCouponHistory),
+                  ] else
+                    _buildEmptyStatePlaceholder(),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildHeader() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: blue3F9D.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.alt_route_rounded, color: blue3F9D, size: 24),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Coupon Road Map & Lifetime Tracking",
+                  style: GoogleFonts.poppins(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF0F172A),
+                  ),
+                ),
+                Text(
+                  "Inspect the end-to-end journey of any coupon book from creation to customer sale.",
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSearchCard(BuildContext context, StockClearProvider prov) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: prov.couponSearchController,
+              textCapitalization: TextCapitalization.characters,
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 15),
+              decoration: InputDecoration(
+                hintText: "Enter Coupon Book ID (e.g. BRAA1002)",
+                hintStyle: GoogleFonts.poppins(color: const Color(0xFF94A3B8), fontSize: 13),
+                prefixIcon: const Icon(Icons.confirmation_number_outlined, color: blue3F9D),
+                filled: true,
+                fillColor: const Color(0xFFF8FAFC),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: blue3F9D, width: 2),
+                ),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              ),
+              onSubmitted: (val) => prov.searchCouponRoadMap(val),
+            ),
+          ),
+          const SizedBox(width: 12),
+          ElevatedButton.icon(
+            icon: const Icon(Icons.search_rounded, size: 18, color: Colors.white),
+            label: Text(
+              "Track Road Map",
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 13, color: Colors.white),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: blue3F9D,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              elevation: 2,
+            ),
+            onPressed: () => prov.searchCouponRoadMap(prov.couponSearchController.text),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadingCard() {
+    return Container(
+      padding: const EdgeInsets.all(40),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Center(
+        child: Column(
+          children: [
+            const CircularProgressIndicator(color: blue3F9D, strokeWidth: 3),
+            const SizedBox(height: 16),
+            Text(
+              "Tracing coupon road map across warehouse, cashier & field...",
+              style: GoogleFonts.poppins(color: const Color(0xFF64748B), fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorCard(String error) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF2F2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFFCA5A5)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.error_outline_rounded, color: Colors.red, size: 24),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              error,
+              style: GoogleFonts.poppins(color: const Color(0xFF991B1B), fontSize: 13, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyStatePlaceholder() {
+    return Container(
+      padding: const EdgeInsets.all(48),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(Icons.search_rounded, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 12),
+            Text(
+              "Search a Coupon Book to View its Road Map",
+              style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600, color: const Color(0xFF475569)),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              "Type any coupon book code like BRAA1002 in the search box above.",
+              style: GoogleFonts.poppins(fontSize: 12, color: const Color(0xFF94A3B8)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // --- Visual Road Map Stepper ---
+  Widget _buildRoadMapStepper(Map<String, dynamic> book) {
+    final status = (book['status'] ?? '').toString().toUpperCase();
+    final holderType = (book['currentHolderType'] ?? '').toString().toUpperCase();
+    final bool isSold = (book['salesStatus'] == true) || status == 'SOLD';
+    final bool isWithStaff = status == 'WITH_STAFF' ||
+        holderType == 'SALESMAN' ||
+        holderType == 'DRIVER' ||
+        holderType == 'SALES EXECUTIVE';
+    final bool isWithCashier = status == 'WITH_CASHIER' || holderType == 'CASHIER';
+    final bool hasPendingTransfer = book['pendingTransferId'] != null;
+
+    int currentStep = 1;
+    if (isSold) {
+      currentStep = 4;
+    } else if (isWithStaff) {
+      currentStep = 3;
+    } else if (isWithCashier) {
+      currentStep = 2;
+    } else {
+      currentStep = 1;
+    }
+
+    final steps = [
+      {
+        'title': '1. Warehouse',
+        'subtitle': 'Created in Store',
+        'icon': Icons.warehouse_rounded,
+        'step': 1,
+      },
+      {
+        'title': '2. Cashier',
+        'subtitle': isWithCashier ? 'In Cashier Stock' : 'Issued to Cashier',
+        'icon': Icons.point_of_sale_rounded,
+        'step': 2,
+      },
+      {
+        'title': '3. Field Staff',
+        'subtitle': hasPendingTransfer
+            ? 'Return Pending'
+            : (isWithStaff ? 'In-Hand with Staff' : 'Staff Assignment'),
+        'icon': Icons.badge_rounded,
+        'step': 3,
+      },
+      {
+        'title': '4. Customer Sale',
+        'subtitle': isSold ? 'Sold on Invoice' : 'Awaiting Sale',
+        'icon': Icons.shopping_bag_rounded,
+        'step': 4,
+      },
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "LIFECYCLE ROAD MAP",
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF475569),
+                  letterSpacing: 1.1,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: isSold
+                      ? Colors.purple.shade50
+                      : (isWithStaff ? Colors.blue.shade50 : Colors.green.shade50),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: isSold
+                        ? Colors.purple.shade300
+                        : (isWithStaff ? Colors.blue.shade300 : Colors.green.shade300),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isSold
+                          ? Icons.check_circle
+                          : (hasPendingTransfer ? Icons.hourglass_top_rounded : Icons.radio_button_checked),
+                      size: 13,
+                      color: isSold
+                          ? Colors.purple
+                          : (hasPendingTransfer ? Colors.orange : (isWithStaff ? Colors.blue : Colors.green)),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      hasPendingTransfer
+                          ? "PENDING RETURN TO CASHIER"
+                          : (isSold
+                              ? "COMPLETED (SOLD)"
+                              : (isWithStaff ? "ACTIVE WITH STAFF" : "IN CASHIER INVENTORY")),
+                      style: GoogleFonts.poppins(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: isSold
+                            ? Colors.purple
+                            : (hasPendingTransfer ? Colors.orange.shade800 : (isWithStaff ? Colors.blue.shade800 : Colors.green.shade800)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+
+          // Horizontal Road Map Track
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: List.generate(steps.length, (idx) {
+              final s = steps[idx];
+              final stepNum = s['step'] as int;
+              final isCompleted = stepNum < currentStep || (stepNum == 4 && isSold);
+              final isCurrent = stepNum == currentStep && !(stepNum == 4 && isSold);
+              final isLast = idx == steps.length - 1;
+
+              Color stepColor;
+              if (isCompleted) {
+                stepColor = const Color(0xFF10B981); // Emerald Green
+              } else if (isCurrent) {
+                stepColor = blue3F9D;
+              } else {
+                stepColor = const Color(0xFFCBD5E1); // Grey
+              }
+
+              return Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isCompleted
+                                  ? const Color(0xFF10B981)
+                                  : (isCurrent ? blue3F9D : const Color(0xFFF1F5F9)),
+                              border: Border.all(
+                                color: isCompleted || isCurrent ? stepColor : const Color(0xFFCBD5E1),
+                                width: 2.5,
+                              ),
+                              boxShadow: isCurrent
+                                  ? [
+                                      BoxShadow(
+                                        color: blue3F9D.withValues(alpha: 0.3),
+                                        blurRadius: 8,
+                                        spreadRadius: 2,
+                                      )
+                                    ]
+                                  : null,
+                            ),
+                            child: Icon(
+                              isCompleted
+                                  ? Icons.check_rounded
+                                  : (s['icon'] as IconData),
+                              color: isCompleted || isCurrent ? Colors.white : const Color(0xFF94A3B8),
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            s['title'] as String,
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              fontWeight: isCurrent || isCompleted ? FontWeight.w700 : FontWeight.w500,
+                              color: isCurrent || isCompleted ? const Color(0xFF0F172A) : const Color(0xFF94A3B8),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            s['subtitle'] as String,
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                              fontSize: 10,
+                              color: isCurrent
+                                  ? blue3F9D
+                                  : (isCompleted ? const Color(0xFF10B981) : const Color(0xFF94A3B8)),
+                              fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (!isLast)
+                      Container(
+                        height: 2.5,
+                        width: 40,
+                        margin: const EdgeInsets.only(top: 21),
+                        color: stepNum < currentStep ? const Color(0xFF10B981) : const Color(0xFFE2E8F0),
+                      ),
+                  ],
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 20),
+
+          // Current Location Callout Banner
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.location_on_rounded, color: blue3F9D, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: RichText(
+                    text: TextSpan(
+                      style: GoogleFonts.poppins(fontSize: 12, color: const Color(0xFF334155)),
+                      children: [
+                        const TextSpan(text: "Current Custodian: ", style: TextStyle(fontWeight: FontWeight.w700)),
+                        TextSpan(
+                          text: isSold
+                              ? "Sold to Customer"
+                              : "${book['currentHolderName'] ?? 'Warehouse / Cashier'} (${book['currentHolderRole'] ?? book['currentHolderType'] ?? 'N/A'})",
+                          style: const TextStyle(fontWeight: FontWeight.w600, color: blue3F9D),
+                        ),
+                        if (book['regionName'] != null && book['regionName'].toString().isNotEmpty)
+                          TextSpan(text: " • Region: ${book['regionName']}"),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // --- Coupon Book Details Card ---
+  Widget _buildCouponDetailsCard(Map<String, dynamic> book) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "COUPON BOOK DETAILS",
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF475569),
+              letterSpacing: 1.1,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 24,
+            runSpacing: 16,
+            children: [
+              _buildInfoItem("Book ID", book['bookId'] ?? book['docId'] ?? 'N/A', isBold: true),
+              _buildInfoItem("Series", book['seriesName'] ?? 'N/A'),
+              _buildInfoItem("Book Number", "${book['bookNumber'] ?? 'N/A'}"),
+              _buildInfoItem("Coupon Name", book['couponName'] ?? 'N/A'),
+              _buildInfoItem(
+                "Leaves Count",
+                "${book['totalLeafCount'] ?? 0} Total (${book['useCount'] ?? 0} Used, ${book['pendingCount'] ?? 0} Pending)",
+              ),
+              _buildInfoItem("Leaf Price", "AED ${book['leafPrice'] ?? 0}"),
+              _buildInfoItem("Book Price", "AED ${book['couponBookPrice'] ?? 0}"),
+              _buildInfoItem("Region", book['regionName'] ?? 'N/A'),
+              _buildInfoItem(
+                "Sales Status",
+                (book['salesStatus'] == true) ? "SOLD" : "UNSOLD",
+                color: (book['salesStatus'] == true) ? Colors.green : Colors.orange,
+              ),
+              _buildInfoItem("Status", book['status'] ?? 'N/A'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoItem(String label, String value, {bool isBold = false, Color? color}) {
+    return SizedBox(
+      width: 200,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: GoogleFonts.poppins(fontSize: 11, color: const Color(0xFF64748B), fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
+              color: color ?? const Color(0xFF0F172A),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // --- Historical Movement Timeline ---
+  Widget _buildHistoryTimeline(List<Map<String, dynamic>> history) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "MOVEMENT HISTORY TIMELINE",
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF475569),
+                  letterSpacing: 1.1,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  "${history.length} Event${history.length == 1 ? '' : 's'}",
+                  style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF475569)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (history.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              child: Center(
+                child: Text(
+                  "No movement log entries recorded for this coupon.",
+                  style: GoogleFonts.poppins(color: const Color(0xFF94A3B8), fontSize: 13),
+                ),
+              ),
+            )
+          else
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: history.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 12),
+              itemBuilder: (context, idx) {
+                final h = history[idx];
+                final action = (h['action'] ?? h['transferType'] ?? 'TRANSFER').toString().toUpperCase();
+                final dateStr = _formatTimestamp(h['timestamp'] ?? h['createdAt'] ?? h['date']);
+                final fromName = h['fromHolderName'] ?? h['fromStaffName'] ?? 'Warehouse';
+                final toName = h['toHolderName'] ?? h['toStaffName'] ?? 'N/A';
+                final fromRole = h['fromHolderRole'] ?? h['fromHolderType'] ?? '';
+                final toRole = h['toHolderRole'] ?? h['toHolderType'] ?? '';
+
+                Color actionColor;
+                IconData actionIcon;
+                if (action.contains('CREAT') || action.contains('WAREHOUSE')) {
+                  actionColor = Colors.teal;
+                  actionIcon = Icons.add_business_rounded;
+                } else if (action.contains('STAFF_TO_CASHIER') || action.contains('UNLOAD')) {
+                  actionColor = Colors.deepOrange;
+                  actionIcon = Icons.keyboard_return_rounded;
+                } else if (action.contains('CASHIER_TO_STAFF') || action.contains('LOAD')) {
+                  actionColor = blue3F9D;
+                  actionIcon = Icons.send_rounded;
+                } else if (action.contains('SALE')) {
+                  actionColor = Colors.purple;
+                  actionIcon = Icons.shopping_cart_rounded;
+                } else {
+                  actionColor = Colors.indigo;
+                  actionIcon = Icons.swap_horiz_rounded;
+                }
+
+                return Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: actionColor.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(actionIcon, size: 20, color: actionColor),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: actionColor.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    action,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: actionColor,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  dateStr,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 11,
+                                    color: const Color(0xFF64748B),
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              "$fromName${fromRole.isNotEmpty ? " ($fromRole)" : ""} ➔ $toName${toRole.isNotEmpty ? " ($toRole)" : ""}",
+                              style: GoogleFonts.poppins(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF0F172A),
+                              ),
+                            ),
+                            if (h['transferId'] != null && h['transferId'].toString().isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                "Transfer ID: ${h['transferId']}",
+                                style: GoogleFonts.poppins(fontSize: 11, color: const Color(0xFF94A3B8)),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  String _formatTimestamp(dynamic val) {
+    if (val == null) return 'No Date';
+    DateTime? dt;
+    if (val is Timestamp) {
+      dt = val.toDate();
+    } else if (val is DateTime) {
+      dt = val;
+    } else if (val is String && val.isNotEmpty) {
+      dt = DateTime.tryParse(val);
+    } else if (val is int) {
+      dt = DateTime.fromMillisecondsSinceEpoch(val);
+    }
+    if (dt != null) {
+      return DateFormat('dd MMM yyyy, hh:mm a').format(dt);
+    }
+    return val.toString();
+  }
+}
+
+// ============================================================================
+// ⭐ TAB 11: CLEAR STAFF IN-HAND COUPONS
+// ============================================================================
+class _ClearStaffCouponsTabContent extends StatelessWidget {
+  const _ClearStaffCouponsTabContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<StockClearProvider>(
+      builder: (context, prov, _) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 950),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 1. Header
+                  _buildHeader(),
+                  const SizedBox(height: 20),
+
+                  // 2. Filter Selector Card (Region & Staff)
+                  _buildSelectorCard(prov),
+                  const SizedBox(height: 24),
+
+                  // 3. In-Hand Coupons Display
+                  if (prov.isLoadingStaffCoupons)
+                    _buildLoadingCard()
+                  else if (prov.staffCouponStaffId != null) ...[
+                    _buildInHandCouponsList(context, prov),
+                  ] else
+                    _buildEmptyStaffPlaceholder(),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildHeader() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(Icons.delete_sweep_rounded, color: Colors.red.shade600, size: 24),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Clear Staff In-Hand Coupons",
+                  style: GoogleFonts.poppins(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF0F172A),
+                  ),
+                ),
+                Text(
+                  "Select a region and field staff member to view and permanently delete their in-hand coupon books.",
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSelectorCard(StockClearProvider prov) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "SELECT REGION & STAFF",
+            style: GoogleFonts.poppins(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF475569),
+              letterSpacing: 1.1,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              // Region Dropdown
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("Region", style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFCBD5E1)),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          isExpanded: true,
+                          value: prov.staffCouponRegionId,
+                          hint: Text("Select Region", style: GoogleFonts.poppins(fontSize: 13, color: Colors.grey)),
+                          items: prov.regionsList.map((r) {
+                            return DropdownMenuItem<String>(
+                              value: r['id'].toString(),
+                              child: Text(r['name'].toString(), style: GoogleFonts.poppins(fontSize: 13)),
+                            );
+                          }).toList(),
+                          onChanged: (val) => prov.setStaffCouponRegion(val),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+
+              // Staff Dropdown
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("Staff Member (Salesman / Driver / Executive)",
+                        style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFCBD5E1)),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          isExpanded: true,
+                          value: prov.staffCouponStaffId,
+                          hint: Text(
+                            prov.staffCouponRegionId == null
+                                ? "Select Region first"
+                                : (prov.staffCouponStaffList.isEmpty ? "No staff found" : "Select Staff Member"),
+                            style: GoogleFonts.poppins(fontSize: 13, color: Colors.grey),
+                          ),
+                          items: prov.staffCouponStaffList.map((s) {
+                            return DropdownMenuItem<String>(
+                              value: s['id'].toString(),
+                              child: Text(
+                                "${s['name']} (${s['role']})",
+                                style: GoogleFonts.poppins(fontSize: 13),
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: prov.staffCouponRegionId == null ? null : (val) => prov.setStaffCouponStaff(val),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadingCard() {
+    return Container(
+      padding: const EdgeInsets.all(40),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Center(
+        child: Column(
+          children: [
+            const CircularProgressIndicator(color: Colors.red, strokeWidth: 3),
+            const SizedBox(height: 16),
+            Text(
+              "Fetching staff in-hand coupons...",
+              style: GoogleFonts.poppins(color: const Color(0xFF64748B), fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyStaffPlaceholder() {
+    return Container(
+      padding: const EdgeInsets.all(48),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(Icons.person_search_rounded, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 12),
+            Text(
+              "Select a Region and Staff Member",
+              style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600, color: const Color(0xFF475569)),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              "Their active in-hand coupon books will be listed here with options to delete.",
+              style: GoogleFonts.poppins(fontSize: 12, color: const Color(0xFF94A3B8)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInHandCouponsList(BuildContext context, StockClearProvider prov) {
+    final list = prov.staffInHandCouponList;
+    final selectedCount = prov.selectedStaffCouponBookIds.length;
+    final allSelected = list.isNotEmpty && selectedCount == list.length;
+
+    if (list.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(36),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Center(
+          child: Column(
+            children: [
+              const Icon(Icons.check_circle_outline_rounded, size: 40, color: Colors.green),
+              const SizedBox(height: 12),
+              Text(
+                "No in-hand coupon books found for ${prov.staffCouponStaffName ?? 'this staff'}.",
+                style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: const Color(0xFF334155)),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                "This staff member currently holds 0 active coupon books.",
+                style: GoogleFonts.poppins(fontSize: 12, color: const Color(0xFF64748B)),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Actions bar
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "IN-HAND COUPON BOOKS (${list.length})",
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF475569),
+                      letterSpacing: 1.1,
+                    ),
+                  ),
+                  Text(
+                    "$selectedCount book${selectedCount == 1 ? '' : 's'} selected for deletion",
+                    style: GoogleFonts.poppins(fontSize: 11, color: const Color(0xFF64748B)),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  OutlinedButton.icon(
+                    icon: Icon(
+                      allSelected ? Icons.deselect_rounded : Icons.select_all_rounded,
+                      size: 16,
+                      color: blue3F9D,
+                    ),
+                    label: Text(
+                      allSelected ? "Deselect All" : "Select All",
+                      style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: blue3F9D),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      side: const BorderSide(color: blue3F9D),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    onPressed: () => prov.toggleSelectAllStaffCouponBooks(),
+                  ),
+                  const SizedBox(width: 10),
+                  ElevatedButton.icon(
+                    icon: const Icon(Icons.delete_forever_rounded, size: 16, color: Colors.white),
+                    label: Text(
+                      selectedCount > 0 ? "Delete ($selectedCount)" : "Delete",
+                      style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: selectedCount > 0 ? Colors.red.shade600 : Colors.grey.shade400,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      elevation: 1,
+                    ),
+                    onPressed: selectedCount > 0
+                        ? () => _confirmAndDeleteStaffCoupons(context, prov)
+                        : null,
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Grid / List of Book Cards
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: list.map((b) {
+              final docId = b['docId'].toString();
+              final isSelected = prov.selectedStaffCouponBookIds.contains(docId);
+              final bookId = b['bookId'] ?? docId;
+              final couponName = b['couponName'] ?? 'Coupon';
+              final seriesName = b['seriesName'] ?? '';
+              final leafCount = b['totalLeafCount'] ?? 0;
+
+              return InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => prov.toggleSelectCouponBook(docId),
+                child: Container(
+                  width: 215,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: isSelected ? const Color(0xFFFEF2F2) : const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: isSelected ? Colors.red.shade400 : const Color(0xFFE2E8F0),
+                      width: isSelected ? 1.5 : 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Checkbox(
+                        value: isSelected,
+                        activeColor: Colors.red.shade600,
+                        onChanged: (_) => prov.toggleSelectCouponBook(docId),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              bookId.toString(),
+                              style: GoogleFonts.poppins(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: isSelected ? Colors.red.shade800 : const Color(0xFF0F172A),
+                              ),
+                            ),
+                            Text(
+                              "$couponName ${seriesName.isNotEmpty ? "($seriesName)" : ""}",
+                              style: GoogleFonts.poppins(fontSize: 10, color: const Color(0xFF64748B)),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              "$leafCount leaves",
+                              style: GoogleFonts.poppins(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF94A3B8),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmAndDeleteStaffCoupons(BuildContext context, StockClearProvider prov) {
+    final count = prov.selectedStaffCouponBookIds.length;
+    final staffName = prov.staffCouponStaffName ?? 'this staff member';
+
+    showDialog(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 28),
+            const SizedBox(width: 10),
+            Text("Delete In-Hand Coupons?", style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
+          ],
+        ),
+        content: Text(
+          "Are you sure you want to permanently delete $count coupon book(s) "
+          "currently held by $staffName?\n\nThis will remove them from COUPONBOOKS completely and cannot be undone.",
+          style: GoogleFonts.poppins(fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text("Cancel", style: GoogleFonts.poppins(color: const Color(0xFF64748B))),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade600),
+            onPressed: () async {
+              Navigator.pop(dialogCtx);
+              try {
+                final deleted = await prov.deleteSelectedStaffInHandCoupons();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Successfully deleted $deleted in-hand coupon books from $staffName."),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("Error deleting coupons: $e"), backgroundColor: Colors.red),
+                  );
+                }
+              }
+            },
+            child: Text("Yes, Permanently Delete", style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WipeCouponSeriesTabContent extends StatelessWidget {
+  const _WipeCouponSeriesTabContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<StockClearProvider>(
+      builder: (ctx, prov, _) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(),
+              const SizedBox(height: 20),
+              _buildFilterCard(context, prov),
+              const SizedBox(height: 24),
+              if (prov.isInspectingSeries)
+                _buildLoadingCard()
+              else if (prov.wipeSeriesError != null)
+                _buildErrorCard(prov)
+              else if (prov.isWipingSeries)
+                _buildWipingProgressCard()
+              else if (prov.wipeSeriesInspectionResult != null)
+                _buildInspectionResultCard(context, prov)
+              else
+                _buildEmptyPlaceholder(),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildHeader() {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF2F2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFFCA5A5)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626), size: 28),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Wipe Coupon Series & History",
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF991B1B),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  "Permanently purge all coupon books and transfer logs belonging to a specific series in a region. "
+                  "This cleanses both active and historic book records so you can safely recreate the series in Store Manager inventory.",
+                  style: GoogleFonts.poppins(fontSize: 12.5, color: const Color(0xFF7F1D1D), height: 1.4),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterCard(BuildContext context, StockClearProvider prov) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Target Series & Region",
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF1E293B),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("Region", style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500, color: const Color(0xFF475569))),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: const Color(0xFFCBD5E1)),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          isExpanded: true,
+                          value: prov.wipeSeriesRegionId,
+                          hint: Text("Select Region", style: GoogleFonts.poppins(fontSize: 13, color: Colors.grey.shade400)),
+                          items: prov.regionsList.map((r) {
+                            return DropdownMenuItem<String>(
+                              value: r['id'].toString(),
+                              child: Text(r['name'].toString(), style: GoogleFonts.poppins(fontSize: 13)),
+                            );
+                          }).toList(),
+                          onChanged: (val) => prov.setWipeSeriesRegion(val),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("Series Name", style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500, color: const Color(0xFF475569))),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: prov.wipeSeriesNameController,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: InputDecoration(
+                        hintText: "e.g. BRAA or CRAC",
+                        hintStyle: GoogleFonts.poppins(fontSize: 13, color: Colors.grey.shade400),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                        ),
+                      ),
+                      onSubmitted: (_) {
+                        prov.inspectSeriesForWipe(prov.wipeSeriesNameController.text);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1E293B),
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                onPressed: () {
+                  prov.inspectSeriesForWipe(prov.wipeSeriesNameController.text);
+                },
+                icon: const Icon(Icons.search_rounded, color: Colors.white, size: 18),
+                label: Text(
+                  "Inspect Series",
+                  style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadingCard() {
+    return Container(
+      padding: const EdgeInsets.all(48),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Center(
+        child: Column(
+          children: [
+            const CircularProgressIndicator(color: Color(0xFFDC2626), strokeWidth: 3),
+            const SizedBox(height: 16),
+            Text(
+              "Searching database across COUPONBOOKS, COUPON_BOOK_TRANSFERS & STOCK_TRANSFER...",
+              style: GoogleFonts.poppins(color: const Color(0xFF64748B), fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWipingProgressCard() {
+    return Container(
+      padding: const EdgeInsets.all(48),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFFDE68A)),
+      ),
+      child: Center(
+        child: Column(
+          children: [
+            const CircularProgressIndicator(color: Colors.orange, strokeWidth: 3),
+            const SizedBox(height: 16),
+            Text(
+              "Wiping series documents from database...",
+              style: GoogleFonts.poppins(color: const Color(0xFF92400E), fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              "Executing batch deletions. Please do not navigate away or refresh.",
+              style: GoogleFonts.poppins(color: const Color(0xFFB45309), fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorCard(StockClearProvider prov) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF2F2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFFCA5A5)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.error_outline_rounded, color: Colors.red, size: 22),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              prov.wipeSeriesError ?? "An error occurred.",
+              style: GoogleFonts.poppins(color: const Color(0xFF991B1B), fontSize: 13),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyPlaceholder() {
+    return Container(
+      padding: const EdgeInsets.all(48),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(Icons.cleaning_services_rounded, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 12),
+            Text(
+              "Select Region & Enter Series Name",
+              style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600, color: const Color(0xFF475569)),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              "Click 'Inspect Series' to calculate all associated books and transfer logs before deletion.",
+              style: GoogleFonts.poppins(fontSize: 12, color: const Color(0xFF94A3B8)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInspectionResultCard(BuildContext context, StockClearProvider prov) {
+    final result = prov.wipeSeriesInspectionResult!;
+    final series = result['seriesName']?.toString() ?? '';
+    final region = result['regionName']?.toString() ?? '';
+    final totalBooks = (result['totalBooks'] as num?)?.toInt() ?? 0;
+    final totalTransfers = (result['totalTransfers'] as num?)?.toInt() ?? 0;
+    final sampleBooks = (result['sampleBooks'] as List<dynamic>?)?.cast<String>() ?? [];
+    final totalDocs = totalBooks + totalTransfers;
+
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: totalDocs > 0 ? const Color(0xFFFCA5A5) : const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Inspection Results: Series $series",
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF1E293B),
+                    ),
+                  ),
+                  Text(
+                    "Region: $region",
+                    style: GoogleFonts.poppins(fontSize: 13, color: const Color(0xFF64748B)),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: totalDocs > 0 ? const Color(0xFFFEF2F2) : const Color(0xFFF0FDF4),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: totalDocs > 0 ? const Color(0xFFFCA5A5) : const Color(0xFF86EFAC)),
+                ),
+                child: Text(
+                  totalDocs > 0 ? "$totalDocs Records Found" : "0 Records Found",
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: totalDocs > 0 ? const Color(0xFFDC2626) : const Color(0xFF16A34A),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: _buildMetricTile(
+                  icon: Icons.menu_book_rounded,
+                  label: "Coupon Books",
+                  value: "$totalBooks",
+                  color: const Color(0xFF2563EB),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: _buildMetricTile(
+                  icon: Icons.history_rounded,
+                  label: "Transfer Records",
+                  value: "$totalTransfers",
+                  color: const Color(0xFFD97706),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: _buildMetricTile(
+                  icon: Icons.delete_sweep_rounded,
+                  label: "Total Docs to Delete",
+                  value: "$totalDocs",
+                  color: const Color(0xFFDC2626),
+                ),
+              ),
+            ],
+          ),
+          if (sampleBooks.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            Text(
+              "Sample Book Numbers (${sampleBooks.length} of $totalBooks):",
+              style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF475569)),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: sampleBooks.map((b) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFCBD5E1)),
+                  ),
+                  child: Text(
+                    b,
+                    style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.w500, color: const Color(0xFF334155)),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+          const SizedBox(height: 28),
+          if (totalDocs == 0) ...[
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.info_outline_rounded, color: Color(0xFF64748B), size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      "No records found for series '$series' in $region. This series name is currently vacant and can be added fresh.",
+                      style: GoogleFonts.poppins(fontSize: 13, color: const Color(0xFF475569)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else ...[
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF2F2),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFFCA5A5)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 24),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      "Wiping this series will permanently delete all $totalBooks books from COUPONBOOKS and remove its transfer references. After wiping, you can re-create this exact series in Store Manager without collision.",
+                      style: GoogleFonts.poppins(fontSize: 12.5, color: const Color(0xFF991B1B), height: 1.4),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            Align(
+              alignment: Alignment.centerRight,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFDC2626),
+                  padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                onPressed: () => _confirmAndWipeSeries(context, prov),
+                icon: const Icon(Icons.delete_forever_rounded, color: Colors.white, size: 20),
+                label: Text(
+                  "Permanently Wipe Series $series ($totalDocs Docs)",
+                  style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMetricTile({
+    required IconData icon,
+    required String label,
+    required String value,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.2)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, color: color, size: 22),
+          ),
+          const SizedBox(width: 14),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(value, style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w700, color: color)),
+              Text(label, style: GoogleFonts.poppins(fontSize: 11, color: const Color(0xFF64748B))),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmAndWipeSeries(BuildContext context, StockClearProvider prov) {
+    final result = prov.wipeSeriesInspectionResult;
+    if (result == null) return;
+    final series = result['seriesName']?.toString() ?? '';
+    final region = result['regionName']?.toString() ?? '';
+    final totalBooks = result['totalBooks'] ?? 0;
+    final totalTransfers = result['totalTransfers'] ?? 0;
+
+    showDialog(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 28),
+            const SizedBox(width: 10),
+            Text("Confirm Permanent Wipe", style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
+          ],
+        ),
+        content: Text(
+          "Are you sure you want to permanently delete Series '$series' in $region?\n\n"
+          "• $totalBooks coupon book documents\n"
+          "• $totalTransfers transfer log documents\n\n"
+          "This will purge all history for this series and free the IDs so you can recreate this series in Store Manager.",
+          style: GoogleFonts.poppins(fontSize: 13, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text("Cancel", style: GoogleFonts.poppins(color: const Color(0xFF64748B))),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            onPressed: () async {
+              Navigator.pop(dialogCtx);
+              try {
+                final stats = await prov.executeWipeCouponSeries();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        "Successfully wiped series '$series': ${stats['deletedBooks']} books & ${stats['deletedTransfers']} transfer records deleted. Series is now vacant!",
+                      ),
+                      backgroundColor: Colors.green,
+                      duration: const Duration(seconds: 5),
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("Error wiping series: $e"), backgroundColor: Colors.red),
+                  );
+                }
+              }
+            },
+            child: Text("Yes, Permanently Wipe", style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+

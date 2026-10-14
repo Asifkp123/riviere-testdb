@@ -987,25 +987,220 @@ class SalesManProvider extends ChangeNotifier {
       if (fromWhere == "PHONE_ORDER") {
         saleManPhoneOrdersList
             .removeWhere((e) => e.phoneOrderId == phoneOrderId);
-        db
+
+        // Fetch existing phone order to preserve ORDER_NUMBER, ACTIVE_LOG_ID, and full details
+        final orderDoc = await db.collection("PHONE_ORDERS").doc(phoneOrderId).get();
+        final Map<String, dynamic> existingOrderData =
+            (orderDoc.data() as Map<String, dynamic>?) ?? {};
+        final String activeLogId = (existingOrderData['ACTIVE_LOG_ID'] != null &&
+                existingOrderData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+            ? existingOrderData['ACTIVE_LOG_ID'].toString()
+            : phoneOrderId;
+        final String orderNumber = (existingOrderData['ORDER_NUMBER'] ?? '').toString();
+
+        phoneOrderMap["PHONE_ORDER_STATUS"] = "REASSIGN";
+        phoneOrderMap["STATUS"] = "REASSIGN";
+        phoneOrderMap["DELIVERY_STATUS"] = "REASSIGN";
+        phoneOrderMap["CALL_TYPE_STATUS"] = "REASSIGN";
+        phoneOrderMap["ACKNOWLEDGMENT_STATUS"] = "REJECTED";
+        phoneOrderMap["CALLED_STATUS"] = "Pending";
+        phoneOrderMap["CALL_TYPE"] = "PHONEORDER";
+        phoneOrderMap["ACTIVE_LOG_ID"] = activeLogId;
+        phoneOrderMap["PHONE_ORDER_ID"] = phoneOrderId;
+        if (orderNumber.isNotEmpty) {
+          phoneOrderMap["ORDER_NUMBER"] = orderNumber;
+        }
+
+        cancelMapForCustomerCare["PHONE_ORDER_STATUS"] = "REASSIGN";
+        cancelMapForCustomerCare["STATUS"] = "REASSIGN";
+        cancelMapForCustomerCare["DELIVERY_STATUS"] = "REASSIGN";
+        cancelMapForCustomerCare["CALL_TYPE_STATUS"] = "REASSIGN";
+        cancelMapForCustomerCare["ACKNOWLEDGMENT_STATUS"] = "REJECTED";
+        cancelMapForCustomerCare["CALLED_STATUS"] = "Pending";
+        cancelMapForCustomerCare["CALL_TYPE"] = "PHONEORDER";
+        cancelMapForCustomerCare["ACTIVE_LOG_ID"] = activeLogId;
+        cancelMapForCustomerCare["PHONE_ORDER_ID"] = phoneOrderId;
+        String smId = (existingOrderData['REQUESTED_TYPE_ID'] ??
+                existingOrderData['SALES_MANAGER_ID'] ??
+                '')
+            .toString();
+        if (smId.isEmpty) {
+          if (existingOrderData['ASSIGNED_TO'] == 'Sales Manager') {
+            final staffList = existingOrderData['ASSIGNED_STAFF_ID'];
+            if (staffList is List && staffList.isNotEmpty) {
+              smId = staffList.first.toString();
+            }
+          }
+        }
+        if (smId.isNotEmpty) {
+          phoneOrderMap["ASSIGNED_TO"] = "Sales Manager";
+          phoneOrderMap["ASSIGNED_STAFF_ID"] = [smId];
+          phoneOrderMap["SALES_MANAGER_ID"] = smId;
+          cancelMapForCustomerCare["ASSIGNED_TO"] = "Sales Manager";
+          cancelMapForCustomerCare["ASSIGNED_STAFF_ID"] = [smId];
+          cancelMapForCustomerCare["SALES_MANAGER_ID"] = smId;
+        }
+        if (orderNumber.isNotEmpty) {
+          cancelMapForCustomerCare["ORDER_NUMBER"] = orderNumber;
+        }
+
+        await db
             .collection("PHONE_ORDERS")
             .doc(phoneOrderId)
             .set(phoneOrderMap, SetOptions(merge: true));
+
+        // Update the active doc in CUSTOMER_LOGS to REASSIGN (Audit Log - Option 1)
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(activeLogId)
+            .set(cancelMapForCustomerCare, SetOptions(merge: true));
+
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(activeLogId)
+            .set(phoneOrderMap, SetOptions(merge: true));
+
+        // Merge full existing order data into CUSTOMER_CARE_PENDING_TASKS so Pending Tasks screen can display it with all products/customer info
+        final pendingTaskMap = {
+          ...existingOrderData,
+          ...phoneOrderMap,
+          "DOC_ID": phoneOrderId,
+          "ID": phoneOrderId,
+          "PHONE_ORDER_ID": phoneOrderId,
+          "ACTIVE_LOG_ID": activeLogId,
+          "CALL_TYPE": "CANCELLED_ORDER",
+          "CALLED_STATUS": "Pending",
+        };
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(phoneOrderId)
+            .set(pendingTaskMap, SetOptions(merge: true));
+        updateLocalTaskStatus(phoneOrderId, 'REJECTED', remarks: finalReason);
+        notifyListeners();
+      } else if (fromWhere == "NEW_CONNECTION") {
+        ticketPendingTasks.removeWhere((e) => e.docId == phoneOrderId);
+
+        // Fetch existing customer document to preserve ORDER_NUMBER, ACTIVE_LOG_ID, and full details
+        final customerDoc =
+            await db.collection("CUSTOMERS").doc(phoneOrderId).get();
+        final Map<String, dynamic> existingCustomerData =
+            (customerDoc.data() as Map<String, dynamic>?) ?? {};
+        final String activeLogId = (existingCustomerData['ACTIVE_LOG_ID'] != null &&
+                existingCustomerData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+            ? existingCustomerData['ACTIVE_LOG_ID'].toString()
+            : phoneOrderId;
+        final String orderNumber =
+            (existingCustomerData['ORDER_NUMBER'] ?? '').toString();
+
+        final Map<String, dynamic> newConnectionMap = {
+          ...phoneOrderMap,
+          "STATUS": "REASSIGN",
+          "CUSTOMER_STATUS": "REASSIGN",
+          "CALL_TYPE_STATUS": "REASSIGN",
+          "ACKNOWLEDGMENT_STATUS": "REJECTED",
+          "CALLED_STATUS": "Pending",
+          "CALL_TYPE": "NEW_CONNECTION",
+          "ACTIVE_LOG_ID": activeLogId,
+          "DOC_ID": phoneOrderId,
+          "ID": phoneOrderId,
+          "CUSTOMER_ID": phoneOrderId,
+          "REJECTION_REMARK": finalReason,
+          "REASON": finalReason,
+          "CANCELLATION_REASON": finalReason,
+        };
+        if (orderNumber.isNotEmpty) {
+          newConnectionMap["ORDER_NUMBER"] = orderNumber;
+        }
+
+        final Map<String, dynamic> customerLogsMap = {
+          ...cancelMapForCustomerCare,
+          "STATUS": "REASSIGN",
+          "CUSTOMER_STATUS": "REASSIGN",
+          "CALL_TYPE_STATUS": "REASSIGN",
+          "ACKNOWLEDGMENT_STATUS": "REJECTED",
+          "CALLED_STATUS": "Pending",
+          "CALL_TYPE": "NEW_CONNECTION",
+          "ACTIVE_LOG_ID": activeLogId,
+          "DOC_ID": activeLogId,
+          "ID": activeLogId,
+          "CUSTOMER_ID": phoneOrderId,
+          "REJECTION_REMARK": finalReason,
+          "REASON": finalReason,
+          "CANCELLATION_REASON": finalReason,
+        };
+        if (orderNumber.isNotEmpty) {
+          customerLogsMap["ORDER_NUMBER"] = orderNumber;
+        }
+
+        String smId = (existingCustomerData['REQUESTED_TYPE_ID'] ??
+                existingCustomerData['SALES_MANAGER_ID'] ??
+                '')
+            .toString();
+        if (smId.isEmpty) {
+          if (existingCustomerData['ASSIGNED_TO'] == 'Sales Manager') {
+            final staffList = existingCustomerData['ASSIGNED_STAFF_ID'];
+            if (staffList is List && staffList.isNotEmpty) {
+              smId = staffList.first.toString();
+            }
+          }
+        }
+        if (smId.isNotEmpty) {
+          newConnectionMap["ASSIGNED_TO"] = "Sales Manager";
+          newConnectionMap["ASSIGNED_STAFF_ID"] = [smId];
+          newConnectionMap["SALES_MANAGER_ID"] = smId;
+          customerLogsMap["ASSIGNED_TO"] = "Sales Manager";
+          customerLogsMap["ASSIGNED_STAFF_ID"] = [smId];
+          customerLogsMap["SALES_MANAGER_ID"] = smId;
+        }
+
+        await db
+            .collection("CUSTOMERS")
+            .doc(phoneOrderId)
+            .set(newConnectionMap, SetOptions(merge: true));
+
+        // Update the active doc in CUSTOMER_LOGS to REASSIGN (Audit Log)
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(activeLogId)
+            .set(customerLogsMap, SetOptions(merge: true));
+
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(activeLogId)
+            .set(newConnectionMap, SetOptions(merge: true));
+
+        // Merge full existing customer data into CUSTOMER_CARE_PENDING_TASKS so Pending Tasks screen can display it with all products/customer info
+        final pendingTaskMap = {
+          ...existingCustomerData,
+          ...newConnectionMap,
+          "DOC_ID": phoneOrderId,
+          "ID": phoneOrderId,
+          "ACTIVE_LOG_ID": activeLogId,
+          "CALL_TYPE": "NEW_CONNECTION",
+          "CALLED_STATUS": "Pending",
+        };
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(phoneOrderId)
+            .set(pendingTaskMap, SetOptions(merge: true));
+
+        updateLocalTaskStatus(phoneOrderId, 'REJECTED', remarks: finalReason);
+        notifyListeners();
       } else {
         ticketPendingTasks.removeWhere((e) => e.docId == phoneOrderId);
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(phoneOrderId)
+            .set(phoneOrderMap, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(phoneOrderId)
+            .set(cancelMapForCustomerCare, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(phoneOrderId)
+            .set(phoneOrderMap, SetOptions(merge: true));
       }
-      db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(phoneOrderId)
-          .set(phoneOrderMap, SetOptions(merge: true));
-      db
-          .collection("CUSTOMER_LOGS")
-          .doc(phoneOrderId)
-          .set(cancelMapForCustomerCare, SetOptions(merge: true));
-      db
-          .collection("CUSTOMER_CARE_LOGS")
-          .doc(phoneOrderId)
-          .set(phoneOrderMap, SetOptions(merge: true));
     } else {
       print("herere11111");
       cancelMap["ORDER_TYPE"] = 'DSR';
@@ -1249,26 +1444,89 @@ class SalesManProvider extends ChangeNotifier {
       functionName: 'updateTicketAcknowledgmentStatus',
     );
     try {
-      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update({
+      final tDoc = await db.collection("TICKETS").doc(docId).get();
+      final Map<String, dynamic> existingTicketData =
+          (tDoc.data() as Map<String, dynamic>?) ?? {};
+      final String activeLogId = (existingTicketData['ACTIVE_LOG_ID'] != null &&
+              existingTicketData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+          ? existingTicketData['ACTIVE_LOG_ID'].toString()
+          : docId;
+
+      final careDoc = await db.collection("CUSTOMER_CARE_LOGS").doc(docId).get();
+      final Map<String, dynamic> existingCareData =
+          (careDoc.data() as Map<String, dynamic>?) ?? {};
+
+      String smId = (existingCareData['REQUESTED_TYPE_ID'] ??
+              existingTicketData['REQUESTED_TYPE_ID'] ??
+              existingCareData['SALES_MANAGER_ID'] ??
+              existingTicketData['SALES_MANAGER_ID'] ??
+              '')
+          .toString();
+
+      if (smId.isEmpty) {
+        if (existingCareData['ASSIGNED_TO'] == 'Sales Manager' ||
+            existingTicketData['ASSIGNED_TO'] == 'Sales Manager') {
+          final staffList = existingCareData['ASSIGNED_STAFF_ID'] ??
+              existingTicketData['ASSIGNED_STAFF_ID'];
+          if (staffList is List && staffList.isNotEmpty) {
+            smId = staffList.first.toString();
+          }
+        }
+      }
+
+      final Map<String, dynamic> updateData = {
         "ACKNOWLEDGMENT_STATUS": status,
         "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
         if (remarks != null) "REJECTION_REMARK": remarks,
-      });
+      };
+
+      if (status == "REJECTED") {
+        updateData["CALL_TYPE_STATUS"] = "REASSIGN";
+        updateData["STATUS"] = "REASSIGN";
+        updateData["CALLED_STATUS"] = "Pending";
+        if (smId.isNotEmpty) {
+          updateData["ASSIGNED_TO"] = "Sales Manager";
+          updateData["ASSIGNED_STAFF_ID"] = [smId];
+          updateData["SALES_MANAGER_ID"] = smId;
+        }
+      }
+
+      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(updateData, SetOptions(merge: true));
       session.trackUpdate('CUSTOMER_CARE_LOGS', 'doc');
 
-      final query = await db
-          .collection("CUSTOMER_LOGS")
-          .where("DOC_ID", isEqualTo: docId)
-          .get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
-      for (var doc in query.docs) {
-        await doc.reference.update({
-          "ACKNOWLEDGMENT_STATUS": status,
-          "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
-          if (remarks != null) "REJECTION_REMARK": remarks,
-        });
-        session.trackUpdate('CUSTOMER_CARE_LOGS', 'doc');
+      if (activeLogId != docId) {
+        await db.collection("CUSTOMER_CARE_LOGS").doc(activeLogId).set(updateData, SetOptions(merge: true));
       }
+
+      await db.collection("TICKETS").doc(docId).set(updateData, SetOptions(merge: true));
+
+      await db.collection("CUSTOMER_LOGS").doc(activeLogId).set(updateData, SetOptions(merge: true));
+
+      if (status == "REJECTED") {
+        final Map<String, dynamic> pendingTaskData = {
+          ...existingTicketData,
+          ...existingCareData,
+          ...updateData,
+          "DOC_ID": docId,
+          "TICKET_ID": docId,
+          "ID": docId,
+          "ACTIVE_LOG_ID": activeLogId,
+          "CALL_TYPE": (existingCareData['CALL_TYPE'] ?? existingTicketData['CALL_TYPE'] ?? "TICKET").toString(),
+          "CALLED_STATUS": "Pending",
+          "CALL_TYPE_STATUS": "REASSIGN",
+          "STATUS": "REASSIGN",
+          if (smId.isNotEmpty) ...{
+            "ASSIGNED_TO": "Sales Manager",
+            "ASSIGNED_STAFF_ID": [smId],
+            "SALES_MANAGER_ID": smId,
+          },
+        };
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(docId)
+            .set(pendingTaskData, SetOptions(merge: true));
+      }
+
       updateLocalTaskStatus(docId, status, remarks: remarks);
       notifyListeners();
     } catch (e) {
@@ -6521,16 +6779,21 @@ class SalesManProvider extends ChangeNotifier {
 
     return _cachedPendingOrdersStreamSalesExec!;
   }
-
   Stream<int> getNotViewedPendingOrdersStreamSalesMan(
       String routeNumber, String regionId, String currentUserId) {
-    debugPrint("⚡ [PHONE_ORDERS STREAM CALL SALESMAN #${++_debugSalesManCallCount}] getNotViewedPendingOrdersStreamSalesMan called with route: $routeNumber, regionId: $regionId, userId: $currentUserId");
+    debugPrint(
+        "⚡ [PHONE_ORDERS STREAM CALL SALESMAN #${++_debugSalesManCallCount}] "
+            "getNotViewedPendingOrdersStreamSalesMan called with route: $routeNumber, "
+            "regionId: $regionId, userId: $currentUserId");
 
     if (_cachedPendingOrdersStreamSalesMan != null &&
         _cachedRouteSalesMan == routeNumber &&
         _cachedRegionSalesMan == regionId &&
         _cachedUserIdSalesMan == currentUserId) {
-      debugPrint("⚡ [PHONE_ORDERS STREAM CACHE HIT SALESMAN] Returning existing stream for route: $routeNumber");
+      debugPrint(
+          "⚡ [PHONE_ORDERS STREAM CACHE HIT SALESMAN] "
+              "Returning existing stream for route: $routeNumber");
+
       return _cachedPendingOrdersStreamSalesMan!;
     }
 
@@ -6538,10 +6801,22 @@ class SalesManProvider extends ChangeNotifier {
     _cachedRegionSalesMan = regionId;
     _cachedUserIdSalesMan = currentUserId;
 
-    DateTime now = DateTime.now();
-    DateTime firstDate = DateTime(now.year, now.month, now.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    final now = DateTime.now();
+
+    final firstDate = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    );
+
+    final endDate = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      23,
+      59,
+      59,
+    );
 
     _cachedPendingOrdersStreamSalesMan = db
         .collection("PHONE_ORDERS")
@@ -6553,29 +6828,57 @@ class SalesManProvider extends ChangeNotifier {
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
         .snapshots()
         .map((snapshot) {
-          int notViewedCount = 0;
+      // Start a new Firestore logging session
+      final session = FirestoreLogger.I.startSession(
+        functionName: 'getNotViewedPendingOrdersStreamSalesMan',
+      );
 
-          for (int i = 0; i < snapshot.docs.length; i++) {
-            var doc = snapshot.docs[i];
-            Map<String, dynamic> data = doc.data();
-            List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
+      // Track Firestore read
+      session.trackRead(
+        'PHONE_ORDERS',
+        'query',
+        snapshot.docs.length,
+      );
 
-            bool foundCurrentUser = false;
+      debugPrint(
+        "📖 [PHONE_ORDERS READ SALESMAN] "
+            "Documents read: ${snapshot.docs.length}",
+      );
 
-            for (int j = 0; j < viewedBy.length; j++) {
-              if (viewedBy[j].toString() == currentUserId) {
-                foundCurrentUser = true;
-                break;
-              }
-            }
+      int notViewedCount = 0;
 
-            if (!foundCurrentUser) {
-              notViewedCount++;
-            }
+      for (int i = 0; i < snapshot.docs.length; i++) {
+        final doc = snapshot.docs[i];
+
+        final Map<String, dynamic> data = doc.data();
+
+        final List<dynamic> viewedBy =
+            data['VIEWED_BY'] ?? [];
+
+        bool foundCurrentUser = false;
+
+        for (int j = 0; j < viewedBy.length; j++) {
+          if (viewedBy[j].toString() == currentUserId) {
+            foundCurrentUser = true;
+            break;
           }
+        }
 
-          return notViewedCount;
-        });
+        if (!foundCurrentUser) {
+          notViewedCount++;
+        }
+      }
+
+      debugPrint(
+        "📊 [PHONE_ORDERS SALESMAN] "
+            "Total: ${snapshot.docs.length}, "
+            "Not viewed: $notViewedCount",
+      );
+
+      session.end();
+
+      return notViewedCount;
+    });
 
     return _cachedPendingOrdersStreamSalesMan!;
   }
@@ -6838,6 +7141,7 @@ class SalesManProvider extends ChangeNotifier {
     _cachedAssignedTasksCountStream = controller.stream;
     return _cachedAssignedTasksCountStream!;
   }
+
 
   Future<void> markOrdersAsViewed(String userId) async {
     final session = FirestoreLogger.I.startSession(
@@ -9404,8 +9708,19 @@ class SalesManProvider extends ChangeNotifier {
               ? "CASH"
               : selectedPaymentTypes.join(', '),
         }, SetOptions(merge: true));
-        await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set({
+
+        final phoneOrderDoc = await db.collection("PHONE_ORDERS").doc(phoneOrderId).get();
+        final Map<String, dynamic> existingPhoneData = (phoneOrderDoc.data() as Map<String, dynamic>?) ?? {};
+        final String activeLogId = (existingPhoneData['ACTIVE_LOG_ID'] != null &&
+                existingPhoneData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+            ? existingPhoneData['ACTIVE_LOG_ID'].toString()
+            : phoneOrderId;
+
+        await db.collection("CUSTOMER_LOGS").doc(activeLogId).set({
           "PHONE_ORDER_STATUS": "COMPLETED",
+          "STATUS": "COMPLETED",
+          "DELIVERY_STATUS": "COMPLETED",
+          "CALL_TYPE_STATUS": "COMPLETED",
           "PHONE_ORDER_PAYMENT_STATUS": "COMPLETED",
           "COMPLETED_BY_DATE": DateTime.now(),
           "COMPLETED_BY_DATE_MILLI": DateTime.now().microsecondsSinceEpoch,
@@ -9422,9 +9737,11 @@ class SalesManProvider extends ChangeNotifier {
               : selectedPaymentTypes.join(', '),
         }, SetOptions(merge: true));
 
-        await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set({
+        await db.collection("CUSTOMER_CARE_LOGS").doc(activeLogId).set({
           "CALL_TYPE_STATUS": "COMPLETED",
           "PHONE_ORDER_STATUS": "COMPLETED",
+          "STATUS": "COMPLETED",
+          "DELIVERY_STATUS": "COMPLETED",
           "PHONE_ORDER_PAYMENT_STATUS": "COMPLETED",
           "COMPLETED_BY_DATE": DateTime.now(),
           "COMPLETED_BY_DATE_MILLI": DateTime.now().microsecondsSinceEpoch,
@@ -9441,7 +9758,7 @@ class SalesManProvider extends ChangeNotifier {
               : selectedPaymentTypes.join(', '),
         }, SetOptions(merge: true));
 
-        // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set({
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).delete();
         //   "PHONE_ORDER_STATUS":"COMPLETED",
         //   "COMPLETED_BY_DATE":DateTime.now(),
         //   "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
@@ -19516,19 +19833,40 @@ class SalesManProvider extends ChangeNotifier {
         updateData["RETURN_STATUS"] = "COMPLETED";
       }
 
-      await FirebaseFirestore.instance
+      final careDoc = await FirebaseFirestore.instance
           .collection("CUSTOMER_CARE_LOGS")
           .doc(docId)
+          .get();
+      final Map<String, dynamic> careData =
+          (careDoc.data() as Map<String, dynamic>?) ?? {};
+      final String activeLogId = (careData['ACTIVE_LOG_ID'] != null &&
+              careData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+          ? careData['ACTIVE_LOG_ID'].toString()
+          : docId;
+
+      await FirebaseFirestore.instance
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(activeLogId)
           .set(updateData, SetOptions(merge: true));
       session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
 
       await FirebaseFirestore.instance
           .collection("CUSTOMER_LOGS")
+          .doc(activeLogId)
+          .set(updateData, SetOptions(merge: true));
+      session.trackWrite('CUSTOMER_LOGS', 'doc');
+
+      await FirebaseFirestore.instance
+          .collection("TICKETS")
           .doc(docId)
           .set(updateData, SetOptions(merge: true));
-      session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
 
-      print("Task status updated in both collections: $docId");
+      await FirebaseFirestore.instance
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(docId)
+          .delete();
+
+      print("Task status updated: $docId");
     } catch (e) {
       print("Error updating task status: $e");
     } finally {
@@ -22140,6 +22478,13 @@ class SalesManProvider extends ChangeNotifier {
           await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
       session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
       if (careLogsDoc.exists) {
+        final Map<String, dynamic> careData =
+            (careLogsDoc.data() as Map<String, dynamic>?) ?? {};
+        final String activeLogId = (careData['ACTIVE_LOG_ID'] != null &&
+                careData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+            ? careData['ACTIVE_LOG_ID'].toString()
+            : docId;
+
         await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
           'REPLACED_BY_ID': userId,
           'CALLED_STATUS': "Completed",
@@ -22148,13 +22493,15 @@ class SalesManProvider extends ChangeNotifier {
         }, SetOptions(merge: true));
         session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
 
-        await db.collection('CUSTOMER_LOGS').doc(docId).set({
+        await db.collection('CUSTOMER_LOGS').doc(activeLogId).set({
           'REPLACED_BY_ID': userId,
           'CALLED_STATUS': "Completed",
           'CALL_TYPE_STATUS': "COMPLETED",
           'COMPLETED_DATE': DateTime.now(),
         }, SetOptions(merge: true));
         session.trackWrite('CUSTOMER_LOGS', 'doc');
+
+        await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(docId).delete();
       }
     } catch (e) {
       print('Error updating bottle count: $e');
@@ -24814,6 +25161,63 @@ class SalesManProvider extends ChangeNotifier {
         print(
             "[approveSalesmanCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
 
+        // Finalize COUPON_BOOK_TRANSFERS and COUPONBOOKS on approval
+        try {
+          final cbtDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc(transfer.id)
+              .get();
+          if (cbtDoc.exists) {
+            final cbtData = cbtDoc.data()!;
+            final bIds = cbtData['bookIds'];
+            final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+                (transfer.type == 'UNLOADING');
+            final cbtBatch = FirebaseFirestore.instance.batch();
+            cbtBatch.update(cbtDoc.reference, {
+              'status': 'Approved',
+              'approvedBy': currentSalesmanId,
+              'approvedAt': FieldValue.serverTimestamp(),
+            });
+            if (bIds is List) {
+              for (var bId in bIds) {
+                if (bId != null) {
+                  final bRef = FirebaseFirestore.instance
+                      .collection('COUPONBOOKS')
+                      .doc(bId.toString());
+                  if (isUnload) {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': cbtData['toHolderId'] ?? transfer.addedBy,
+                      'currentHolderName': cbtData['toHolderName'] ?? transfer.addedByName ?? 'Cashier',
+                      'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
+                      'currentHolderType': 'CASHIER',
+                      'status': 'WITH_CASHIER',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  } else {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': currentSalesmanId,
+                      'currentHolderName': transfer.transferToStaffName ?? '',
+                      'currentHolderRole': 'Salesman',
+                      'currentHolderType': 'SALESMAN',
+                      'status': 'WITH_STAFF',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  }
+                }
+              }
+            }
+            await cbtBatch.commit();
+          }
+        } catch (e) {
+          debugPrint("Error finalizing COUPONBOOKS on salesman approval: $e");
+        }
+
         Navigator.of(context).pop();
 
         salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
@@ -25130,6 +25534,61 @@ class SalesManProvider extends ChangeNotifier {
         'APPROVED_BY': currentSalesmanId,
         'APPROVED_DATE': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+
+      // Revert COUPON_BOOK_TRANSFERS and COUPONBOOKS
+      try {
+        final cbtDoc = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .doc(transfer.id)
+            .get();
+        if (cbtDoc.exists) {
+          final cbtData = cbtDoc.data()!;
+          final bIds = cbtData['bookIds'];
+          final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+              (transfer.type == 'UNLOADING');
+          final cbtBatch = FirebaseFirestore.instance.batch();
+          cbtBatch.update(cbtDoc.reference, {
+            'status': 'Rejected',
+            'rejectedBy': currentSalesmanId,
+            'rejectedAt': FieldValue.serverTimestamp(),
+          });
+          if (bIds is List) {
+            for (var bId in bIds) {
+              if (bId != null) {
+                final bRef = FirebaseFirestore.instance
+                    .collection('COUPONBOOKS')
+                    .doc(bId.toString());
+                if (isUnload) {
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': currentSalesmanId,
+                    'currentHolderName': transfer.transferToStaffName ?? '',
+                    'currentHolderRole': 'Salesman',
+                    'status': 'WITH_STAFF',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                } else {
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': transfer.addedBy,
+                    'currentHolderName': transfer.addedByName ?? 'Cashier',
+                    'currentHolderRole': 'Cashier',
+                    'status': 'WITH_CASHIER',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                }
+              }
+            }
+          }
+          await cbtBatch.commit();
+        }
+      } catch (e) {
+        debugPrint("Error reverting COUPONBOOKS on salesman rejection: $e");
+      }
 
       Navigator.of(context).pop();
 
@@ -25501,12 +25960,16 @@ class SalesManProvider extends ChangeNotifier {
           couponIds.add(coupon['couponId']);
 
           salesmanAllReportData.add({
+            'transferId': doc.id,
             'date': DateFormat('dd/MM/yyyy').format(displayDate),
             'time': DateFormat('hh:mm a').format(displayDate),
             'from': data['ADDED_BY_NAME'] ?? 'Cashier',
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
             'couponName': coupon['couponName'],
+            'couponData': (coupon is Map)
+                ? Map<String, dynamic>.from(coupon)
+                : <String, dynamic>{},
           });
         }
       }
