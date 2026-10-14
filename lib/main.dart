@@ -286,6 +286,7 @@ void main() async {
 
   runApp(MultiProvider(providers: [
     ChangeNotifierProvider(
+
       create: (context) => PaginationProvider(),
     ),
     ChangeNotifierProvider(
@@ -693,7 +694,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForStoreOperator(),
             // home:SplashScreenForStoreOperator(),
 
-            home: SplashScreenForStoreManager(),
+            // home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
@@ -720,13 +721,13 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
             // home: SplashScreenForBranchManager(),
-            // home: SplashScreenForRiviere(),            // home: LoginScreen(),
+            home: SplashScreenForRiviere(),            // home: LoginScreen(),
             // home: LoopScreen(),
 
             //   home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            home: const SplashScreenForAdmin(),
+            // home: const SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
