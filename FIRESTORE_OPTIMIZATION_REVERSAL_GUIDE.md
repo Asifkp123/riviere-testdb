@@ -963,6 +963,18 @@
 
 ---
 
+### 28. Cashier Coupon Transfer Dual Mode (Serialized Book Scan & Bulk Quantity Transfer)
+* **File**: `lib/Modules/Cashier(Web)/Views/CashierCouponTransferPage.dart`
+* **What was changed**:
+  1. Added a Transfer Mode switcher tab at the top of the page allowing cashiers to seamlessly toggle between:
+     - **Book Scan / Serialized**: The route and executive multi-staff card view with individual book scanning.
+     - **Quantity Transfer (Bulk)**: The classic quantity-based coupon transfer with staff role tabs (Sales Man, Driver, Sales Executive), staff search with in-hand coupon stock view, Loading and Unloading `ProductsWidget` lists, stock check dialogs, and transfer preview dialog.
+  2. Integrated both modes into the sticky bottom submit bar, dynamically displaying the total books scanned or total quantity entered, along with appropriate submit actions and processing loaders.
+* **How to Revert**:
+  - Revert `CashierCouponTransferPage.dart` using git or set `isSerializedTransfer = true` permanently.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
