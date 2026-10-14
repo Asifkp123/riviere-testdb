@@ -10849,7 +10849,7 @@ class CashierProvider with ChangeNotifier {
             'date': data["ADDED_BY_DATE"],
             'quantity': quantity,
             'unitPrice': (productData["PRODUCT_VAT_CATEGORY"] ?? "").toString() == "EXCLUDING"
-                ? price / 1.05
+                ? (quantity > 0 ? price / 1.05 / quantity : price / 1.05)
                 : price,
             'amount': lineAmount,
           });
