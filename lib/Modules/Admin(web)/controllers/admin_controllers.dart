@@ -25569,10 +25569,10 @@ class AdminProvider with ChangeNotifier {
 
     try {
       dynamic countQuery = db
-          .collection("CUSTOMER_CARE_LOGS")
+          .collection("CUSTOMER_LOGS")
           .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST");
       dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
+          .collection("CUSTOMER_LOGS")
           .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
           .orderBy("CREATED_AT", descending: true)
           .limit(serviceRequestTaskPageSize);
@@ -25748,7 +25748,7 @@ class AdminProvider with ChangeNotifier {
       // Fetch first page
       try {
         final value = await query.get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+        session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
 
         if (value.docs.isNotEmpty) {
           serviceRequestTaskPages = [value.docs];
@@ -25762,7 +25762,7 @@ class AdminProvider with ChangeNotifier {
       } catch (queryErr) {
         debugPrint("⚠️ Service Request query failed ($queryErr), using resilient fallback query...");
         Query fallbackQ = db
-            .collection("CUSTOMER_CARE_LOGS")
+            .collection("CUSTOMER_LOGS")
             .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST");
         if (fromDate != null && toDate != null) {
           final startDateTime = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
@@ -25776,7 +25776,7 @@ class AdminProvider with ChangeNotifier {
         }
 
         final rawSnapshot = await fallbackQ.get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'fallback_get', rawSnapshot.docs.length);
+        session.trackRead('CUSTOMER_LOGS', 'fallback_get', rawSnapshot.docs.length);
 
         final filteredDocs = rawSnapshot.docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>?;
@@ -25893,7 +25893,7 @@ class AdminProvider with ChangeNotifier {
     String lowerQuery = trimmedQuery.toLowerCase();
 
     final searchRoot = db
-        .collection("CUSTOMER_CARE_LOGS")
+        .collection("CUSTOMER_LOGS")
         .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST");
 
     // Method 1: SEARCHABLE_FIELD array search
@@ -25903,7 +25903,7 @@ class AdminProvider with ChangeNotifier {
           .limit(100);
       QuerySnapshot keywordSnapshot = await keywordQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', keywordSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', keywordSnapshot.docs.length);
       for (var doc in keywordSnapshot.docs) {
         allResults.add(doc);
       }
@@ -25919,7 +25919,7 @@ class AdminProvider with ChangeNotifier {
           .limit(100);
       QuerySnapshot nameSnapshot = await nameQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', nameSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', nameSnapshot.docs.length);
       for (var doc in nameSnapshot.docs) {
         allResults.add(doc);
       }
@@ -25934,7 +25934,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot idSnapshot = await idQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', idSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', idSnapshot.docs.length);
       for (var doc in idSnapshot.docs) {
         allResults.add(doc);
       }
@@ -25949,7 +25949,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot codeSnapshot = await codeQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', codeSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', codeSnapshot.docs.length);
       for (var doc in codeSnapshot.docs) {
         allResults.add(doc);
       }
@@ -25975,7 +25975,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot phoneSnapshot = await phoneQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', phoneSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', phoneSnapshot.docs.length);
       for (var doc in phoneSnapshot.docs) {
         allResults.add(doc);
       }
@@ -25990,7 +25990,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot orderNumSnapshot = await orderNumQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', orderNumSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', orderNumSnapshot.docs.length);
       for (var doc in orderNumSnapshot.docs) {
         allResults.add(doc);
       }
@@ -26157,7 +26157,7 @@ class AdminProvider with ChangeNotifier {
     if (serviceRequestTaskLastDocument == null && serviceRequestTaskPages.isNotEmpty) return;
 
     dynamic query = db
-        .collection("CUSTOMER_CARE_LOGS")
+        .collection("CUSTOMER_LOGS")
         .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
         .orderBy("CREATED_AT", descending: true)
         .limit(serviceRequestTaskPageSize);
@@ -26292,7 +26292,7 @@ class AdminProvider with ChangeNotifier {
 
     try {
       final value = await query.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+      session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
       if (value.docs.isNotEmpty) {
         serviceRequestTaskPages.add(value.docs);
         serviceRequestTaskLastDocument = value.docs.last;
