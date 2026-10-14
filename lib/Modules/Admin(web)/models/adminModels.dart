@@ -1676,13 +1676,40 @@ class CustomerReportModel {
       return DateTime.fromMillisecondsSinceEpoch(ms);
     }
     if (value is String) {
-      if (value.isEmpty) return null;
-      final parsed = DateTime.tryParse(value);
+      final trimmed = value.trim();
+      if (trimmed.isEmpty) return null;
+      final parsed = DateTime.tryParse(trimmed);
       if (parsed != null) return parsed;
-      final intVal = int.tryParse(value);
+      final intVal = int.tryParse(trimmed);
       if (intVal != null) {
         final ms = intVal < 10000000000 ? intVal * 1000 : intVal;
         return DateTime.fromMillisecondsSinceEpoch(ms);
+      }
+      if (trimmed.contains('/')) {
+        final parts = trimmed.split('/');
+        if (parts.length == 3) {
+          final d = int.tryParse(parts[0].trim());
+          final m = int.tryParse(parts[1].trim());
+          final y = int.tryParse(parts[2].trim());
+          if (d != null && m != null && y != null) {
+            return DateTime(y, m, d);
+          }
+        }
+      }
+      if (trimmed.contains('-')) {
+        final parts = trimmed.split(' ')[0].split('-');
+        if (parts.length == 3) {
+          final p0 = int.tryParse(parts[0].trim());
+          final p1 = int.tryParse(parts[1].trim());
+          final p2 = int.tryParse(parts[2].trim());
+          if (p0 != null && p1 != null && p2 != null) {
+            if (p0 > 1000) {
+              return DateTime(p0, p1, p2);
+            } else if (p2 > 1000) {
+              return DateTime(p2, p1, p0);
+            }
+          }
+        }
       }
     }
 

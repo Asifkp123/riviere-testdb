@@ -30849,9 +30849,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         body: jsonEncode(body),
       );
 
+      final responseBytes = response.bodyBytes.length;
+      final responseKb = (responseBytes / 1024).toStringAsFixed(2);
+      final responseMb = (responseBytes / (1024 * 1024)).toStringAsFixed(4);
+
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         if (decoded['success'] == true) {
+          final bq = decoded['bigQueryStats'];
+          final bqMb = bq != null ? "${bq['bytesProcessedMB']} MB" : "N/A";
+          final bqBilled = bq != null ? "${bq['bytesBilledMB']} MB" : "N/A";
+          final bqCached = bq != null && bq['cached'] == true ? "YES (Cached at \$0 cost)" : "NO";
+
+          print("\n================== [BIGQUERY USAGE] ==================");
+          print("🔍 BigQuery Scanned: $bqMb | Billed: $bqBilled | Cache: $bqCached");
+          print("📦 Response Data Size: $responseMb MB ($responseKb KB, $responseBytes bytes)");
+          print("📊 Total Matches: ${decoded['totalCount']} | Page: ${decoded['currentPage']}");
+          if (decoded['statusCounts'] != null) {
+            print("📈 Status Counts: ${decoded['statusCounts']}");
+          }
+          print("======================================================\n");
           if (!isForExcel) {
             customersDocCount = decoded['totalCount'] ?? 0;
             customersTotalPages = decoded['totalPages'] ?? 1;
@@ -31794,6 +31811,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String formatCustomerServiceDays(List<dynamic> days) {
+    if (days.isEmpty) return "";
+    final Map<String, String> dayMap = {
+      'MONDAY': 'Mon',
+      'TUESDAY': 'Tue',
+      'WEDNESDAY': 'Wed',
+      'THURSDAY': 'Thu',
+      'FRIDAY': 'Fri',
+      'SATURDAY': 'Sat',
+      'SUNDAY': 'Sun',
+    };
+    return days
+        .where((d) => d != null && d.toString().trim().isNotEmpty)
+        .map((d) {
+      final str = d.toString().trim();
+      final upper = str.toUpperCase();
+      if (dayMap.containsKey(upper)) {
+        return dayMap[upper]!;
+      }
+      if (str.length > 3) {
+        return "${str.substring(0, 1).toUpperCase()}${str.substring(1, 3).toLowerCase()}";
+      }
+      return str;
+    }).join(', ');
+  }
+
   Future<void> exportCustomerReportExcel(
     BuildContext context,
     List<CustomerReportModel> customers,
@@ -31807,19 +31850,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "SL.No",
       "Region",
       "Route",
+      "Customer Code / ID",
       "Customer Name",
-      "Customer ID",
-      "Joined Date",
-      "Mobile Number",
+      "Phone Number",
       "Service Day",
-      "DSR Bottles",
-      "Address",
+      "Location",
       "Building Name",
-      "Floor Number",
-      "Room Number",
-      "Date Of Enquiry",
-      "Follow Up Date",
-      "Customer Status",
+      "Building Number",
+      "Floor",
+      "Room",
+      "Joined Date",
+      "Status",
+      "Inactive Date",
+    ];
+
+    final List<int> columnWidths = [
+      80, // SL.No
+      150, // Region
+      150, // Route
+      200, // Customer Code / ID
+      220, // Customer Name
+      160, // Phone Number
+      260, // Service Day
+      180, // Location
+      180, // Building Name
+      140, // Building Number
+      100, // Floor
+      100, // Room
+      140, // Joined Date
+      130, // Status
+      140, // Inactive Date
     ];
 
     // Title
@@ -31840,44 +31900,48 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       cell.cellStyle.backColor = '#D9EAF7';
       cell.cellStyle.hAlign = xlsio.HAlignType.center;
 
-      sheet.setColumnWidthInPixels(i + 1, 180);
+      sheet.setColumnWidthInPixels(i + 1, columnWidths[i]);
     }
 
     // Data
     int row = 3;
 
-    for (final customer in customers) {
-      final joinedDate = customer.addedDate != null
-          ? DateFormat('dd/MM/yyyy').format(customer.addedDate!)
+    for (int index = 0; index < customers.length; index++) {
+      final customer = customers[index];
+
+      final joinedDateVal = customer.joinedDate ?? customer.addedDate;
+      final formattedJoinedDate = joinedDateVal != null
+          ? "${joinedDateVal.day.toString().padLeft(2, '0')}/"
+              "${joinedDateVal.month.toString().padLeft(2, '0')}/"
+              "${joinedDateVal.year}"
           : '';
 
-      final enquiryDate = customer.enquiryDate != null
-          ? DateFormat('dd/MM/yyyy').format(customer.enquiryDate!)
-          : '';
-
-      final followUpDate = customer.followUpDate != null
-          ? DateFormat('dd/MM/yyyy').format(customer.followUpDate!)
+      final formattedInactiveDate = customer.inactiveDate != null
+          ? "${customer.inactiveDate!.day.toString().padLeft(2, '0')}/"
+              "${customer.inactiveDate!.month.toString().padLeft(2, '0')}/"
+              "${customer.inactiveDate!.year}"
           : '';
 
       final rowData = [
-        customer.serialNo.toString(),
+        customer.serialNo != null
+            ? customer.serialNo.toString()
+            : "${index + 1}",
         customer.region,
         customer.route,
-        customer.customerName,
         customer.customerCode.isNotEmpty
             ? customer.customerCode
             : customer.customerId,
-        joinedDate,
+        customer.customerName,
         customer.customerPhone,
-        customer.serviceDay.join(', '),
-        customer.dsrBottles.toString(),
+        formatCustomerServiceDays(customer.serviceDay),
         customer.location,
         customer.buildingName,
+        customer.buildingNumber,
         customer.floor,
         customer.roomNumber,
-        enquiryDate,
-        followUpDate,
+        formattedJoinedDate,
         customer.customerStatus,
+        formattedInactiveDate,
       ];
 
       for (int col = 0; col < rowData.length; col++) {

@@ -1280,9 +1280,11 @@ class _ActiveCustomersScreenState extends State<ActiveCustomersScreen> {
                   for (int i = 0; i < headings.length; i++)
                     i: (i == 3 || i == 4)
                         ? const FixedColumnWidth(200)
-                        : (i == 0
-                            ? const FixedColumnWidth(80)
-                            : const FixedColumnWidth(150)),
+                        : (i == 6
+                            ? const FixedColumnWidth(280)
+                            : (i == 0
+                                ? const FixedColumnWidth(80)
+                                : const FixedColumnWidth(150))),
                 },
                 children: [
                   _buildTableRow(headings,
@@ -1390,7 +1392,7 @@ class _ActiveCustomersScreenState extends State<ActiveCustomersScreen> {
       'SATURDAY': 'Sat',
       'SUNDAY': 'Sun',
     };
-    return days.map((d) {
+    return days.where((d) => d != null && d.toString().trim().isNotEmpty).map((d) {
       final str = d.toString().trim();
       final upper = str.toUpperCase();
       if (dayMap.containsKey(upper)) {
@@ -1421,7 +1423,9 @@ class _ActiveCustomersScreenState extends State<ActiveCustomersScreen> {
                 : const Radius.circular(0)),
         color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
       ),
-      children: cells.map((cell) {
+      children: cells.asMap().entries.map((entry) {
+        final colIndex = entry.key;
+        final cell = entry.value;
         final upperCell = cell.toUpperCase();
         Widget content = (!isHeading && status.contains(upperCell))
             ? Container(
@@ -1464,8 +1468,10 @@ class _ActiveCustomersScreenState extends State<ActiveCustomersScreen> {
                 child: Text(
                   cell,
                   textAlign: TextAlign.center,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
+                  softWrap: isHeading ? false : (colIndex == 6),
+                  overflow: (!isHeading && colIndex == 6)
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
                     fontWeight: wt500,
                     fontSize: font12,
