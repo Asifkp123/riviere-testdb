@@ -14621,6 +14621,7 @@ class AdminProvider with ChangeNotifier {
     "Watchman",
     "Corporate Customer",
     "Shop",
+    "Camp Customer",
   ];
 
   List<String> get customerTypeNames => customerCategoryList;
@@ -30054,6 +30055,9 @@ class AdminProvider with ChangeNotifier {
     'Corporate Customer': [
       'corporate customer',
     ],
+    'Camp Customer': [
+      'camp customer',
+    ],
   };
 
   bool isAnyStaffFilterActive({String? queryText}) {
@@ -36667,6 +36671,9 @@ customIndexName  : "$customIndexName"
       } else if (trimmed.toLowerCase() == 'watch man' ||
           trimmed.toLowerCase() == 'watchman') {
         mappedCustomerTypeQuery = 'Watchman';
+      } else if (trimmed.toLowerCase() == 'camp customer' ||
+          trimmed.toLowerCase() == 'campcustomer') {
+        mappedCustomerTypeQuery = 'Camp Customer';
       }
     }
 
@@ -37204,6 +37211,9 @@ $st
     if (lower == 'shop') {
       return ['shop', 'Shop', 'SHOP'];
     }
+    if (lower == 'camp customer' || lower == 'campcustomer') {
+      return ['Camp Customer'];
+    }
 
     // Fallback: no mapping needed, use as-is.
     return [trimmed];
@@ -37262,6 +37272,9 @@ $st
       } else if (trimmed.toLowerCase() == 'watch man' ||
           trimmed.toLowerCase() == 'watchman') {
         mappedCustomerTypeQuery = 'Watchman';
+      } else if (trimmed.toLowerCase() == 'camp customer' ||
+          trimmed.toLowerCase() == 'campcustomer') {
+        mappedCustomerTypeQuery = 'Camp Customer';
       }
     }
 
@@ -40730,6 +40743,9 @@ $st
         } else if (trimmed.toLowerCase() == 'watch man' ||
             trimmed.toLowerCase() == 'watchman') {
           mappedCustomerTypeQuery = 'Watchman';
+        } else if (trimmed.toLowerCase() == 'camp customer' ||
+            trimmed.toLowerCase() == 'campcustomer') {
+          mappedCustomerTypeQuery = 'Camp Customer';
         }
       }
 
@@ -57229,7 +57245,9 @@ $st
             ? 'Corporate Customer'
             : (trimmed == 'watch man' || trimmed == 'watchman')
                 ? 'Watchman'
-                : customerTypeQuery.trim();
+                : (trimmed == 'camp customer' || trimmed == 'campcustomer')
+                    ? 'Camp Customer'
+                    : customerTypeQuery.trim();
         query = query.where('CUSTOMER_CATEGORY', isEqualTo: mappedType);
       }
 

@@ -16465,6 +16465,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     for (var role in jobRollsList) {
       role.isJobRollSelected = false;
     }
+    for (var role in fetchRaiseTicketJobRolesList) {
+      role.isJobRollSelected = false;
+    }
+    selectedPhoneOrderRouteId = null;
+    selectedPhoneOrderRegionId = '';
+    selectedPhoneOrderRegionName = '';
 
     print("Form data cleared");
     notifyListeners();
@@ -25526,6 +25532,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void _checkAndResetRaiseTicketRouteSelection() {
+    final bool isBottleQuality =
+        (_chosenComplaint?.trim().toLowerCase() == 'bottle quality') ||
+        (_selectedSubOption?.trim().toLowerCase() == 'bottle quality');
+    final bool isRouteAllowed = _chosenComplaint == 'Other' ||
+        _chosenComplaint == 'Replacement' ||
+        isBottleQuality;
+
+    if (!isRouteAllowed) {
+      for (var role in fetchRaiseTicketJobRolesList) {
+        if (role.jobRollName == 'Route' && role.isJobRollSelected) {
+          role.isJobRollSelected = false;
+          selectedPhoneOrderRouteId = null;
+          selectedPhoneOrderRegionId = '';
+          selectedPhoneOrderRegionName = '';
+          break;
+        }
+      }
+    }
+  }
+
   void updateComplaintSelection(
       String complaint, bool isSelected, String complaintID) {
     if (isSelected) {
@@ -25543,6 +25570,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       _bottleQuantity = 0; // Updated field name
       _otherComplaintText = '';
     }
+    _checkAndResetRaiseTicketRouteSelection();
     notifyListeners();
   }
 
@@ -25560,6 +25588,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       _selectedSubOption = null;
       _selectedSubOptionDetails[parentComplaint]?.clear();
     }
+    _checkAndResetRaiseTicketRouteSelection();
     notifyListeners();
   }
 

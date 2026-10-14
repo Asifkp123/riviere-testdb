@@ -179,6 +179,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
             'Corporate customer',
             'Watchman',
             'Shop',
+            'Camp Customer',
             'credit',
           ],
           statusList: const [

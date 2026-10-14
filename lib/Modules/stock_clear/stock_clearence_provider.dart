@@ -247,22 +247,33 @@ class StockClearProvider with ChangeNotifier {
               query = query.where(regionField, isEqualTo: regionId);
             }
 
-            final snap = await query.limit(300).get();
+            final snap = await query.limit(100).get();
             if (snap.docs.isEmpty) {
               hasMore = false;
               break;
             }
 
             WriteBatch batch = _db.batch();
+            int batchCount = 0;
             for (var doc in snap.docs) {
               batch.delete(doc.reference);
               colDeleted++;
               pass1DeletedTotal++;
-            }
-            await batch.commit();
-            await Future.delayed(const Duration(milliseconds: 100));
+              batchCount++;
 
-            if (snap.docs.length < 300) {
+              if (batchCount >= 50) {
+                await batch.commit();
+                await Future.delayed(const Duration(milliseconds: 50));
+                batch = _db.batch();
+                batchCount = 0;
+              }
+            }
+            if (batchCount > 0) {
+              await batch.commit();
+              await Future.delayed(const Duration(milliseconds: 50));
+            }
+
+            if (snap.docs.length < 100) {
               hasMore = false;
             }
           }
@@ -293,16 +304,37 @@ class StockClearProvider with ChangeNotifier {
             query = query.where(regionField, isEqualTo: regionId);
           }
 
-          final recheckSnap = await query.limit(300).get();
-          if (recheckSnap.docs.isNotEmpty) {
-            // Found leftover documents in recheck pass! Clean them immediately
+          bool recheckHasMore = true;
+          while (recheckHasMore) {
+            final recheckSnap = await query.limit(100).get();
+            if (recheckSnap.docs.isEmpty) {
+              recheckHasMore = false;
+              break;
+            }
+
             WriteBatch recheckBatch = _db.batch();
+            int recheckBatchCount = 0;
             for (var doc in recheckSnap.docs) {
               recheckBatch.delete(doc.reference);
               pass2DeletedTotal++;
               collectionDeletedStats[colName] = (collectionDeletedStats[colName] ?? 0) + 1;
+              recheckBatchCount++;
+
+              if (recheckBatchCount >= 50) {
+                await recheckBatch.commit();
+                await Future.delayed(const Duration(milliseconds: 50));
+                recheckBatch = _db.batch();
+                recheckBatchCount = 0;
+              }
             }
-            await recheckBatch.commit();
+            if (recheckBatchCount > 0) {
+              await recheckBatch.commit();
+              await Future.delayed(const Duration(milliseconds: 50));
+            }
+
+            if (recheckSnap.docs.length < 100) {
+              recheckHasMore = false;
+            }
           }
 
           // Final verification count
@@ -1081,9 +1113,9 @@ print("response.statusCode");
             batchCount++;
             pass1DeletedCount++;
 
-            if (batchCount == 250) {
+            if (batchCount >= 50) {
               await batch.commit();
-              await Future.delayed(const Duration(milliseconds: 100));
+              await Future.delayed(const Duration(milliseconds: 50));
               batch = _db.batch();
               batchCount = 0;
             }

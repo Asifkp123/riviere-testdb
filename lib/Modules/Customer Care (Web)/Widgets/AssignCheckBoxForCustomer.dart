@@ -483,11 +483,18 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
       )  {
     print("$from mhhltmlnmtlnm provider.chosenComplaint ${provider.chosenComplaint}");
 
-    //  Only show Route if complaint is Other or Replacement
+    final bool isBottleQuality =
+        (provider.chosenComplaint?.trim().toLowerCase() == 'bottle quality') ||
+        (provider.selectedSubOption?.trim().toLowerCase() == 'bottle quality');
+
+    final bool isRouteAllowed = provider.chosenComplaint == 'Other' ||
+        provider.chosenComplaint == 'Replacement' ||
+        isBottleQuality;
+
+    //  Only show Route if complaint is Other, Replacement or Bottle Quality
     if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Route') {
-      if (provider.chosenComplaint == null ||
-          !(provider.chosenComplaint == 'Other' || provider.chosenComplaint == 'Replacement')) {
-        return SizedBox.shrink();
+      if (!isRouteAllowed) {
+        return const SizedBox.shrink();
       }
     }
 
@@ -516,7 +523,7 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
                   // 🔵 Show route selection alert only when Route checkbox is checked
                   if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Route' && 
                       newValue == true &&
-                      (provider.chosenComplaint == 'Other' || provider.chosenComplaint == 'Replacement')) {
+                      isRouteAllowed) {
                     await provider.fetchRoutesData(context);
                     // Show route selection alert only once when checkbox is checked
                     WidgetsBinding.instance.addPostFrameCallback((_) {
