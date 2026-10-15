@@ -852,7 +852,7 @@ class ActivityModel {
     String calledTime = map["CALLED_TIME"]?.toString() ?? "-";
     String subIssue = map["SUB_ISSUE"]?.toString() ?? "-";
     String subDetailIssue = map["SUB_DETAILS_ISSUE"]?.toString() ?? "-";
-    String mainIssue = map["MAIN_ISSUE"]?.toString() ?? "-";
+    String mainIssue = (map["MAIN_ISSUE"] ?? map["COMPLAINT"] ?? map["ISSUE"])?.toString() ?? "-";
     String phoneOrderTransactionStatus =
         map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
     String cancellationReason = map["CANCELLATION_REASON"]?.toString() ??
@@ -1226,7 +1226,7 @@ class ActivityModel {
       map["ROUTE_NUMBER"]?.toString() ?? "-",
       formattedDate,
       map["FORWARDED_BY_ID"]?.toString() ?? "-",
-      map["ADDED_BY_NAME"]?.toString() ?? "-",
+      (map["AGENT_NAME"] ?? map["ADDED_BY_NAME"])?.toString() ?? "-",
       map["ISSUE"]?.toString() ?? "-",
       map["ROLE"]?.toString() ?? "-",
       formattedTime,

@@ -1453,19 +1453,30 @@ class SalesManProvider extends ChangeNotifier {
           : docId;
 
       final careDoc = await db.collection("CUSTOMER_CARE_LOGS").doc(docId).get();
-      final Map<String, dynamic> existingCareData =
+      Map<String, dynamic> existingCareData =
           (careDoc.data() as Map<String, dynamic>?) ?? {};
+
+      if (existingCareData.isEmpty && activeLogId != docId) {
+        final activeCareDoc =
+            await db.collection("CUSTOMER_CARE_LOGS").doc(activeLogId).get();
+        if (activeCareDoc.exists) {
+          existingCareData =
+              (activeCareDoc.data() as Map<String, dynamic>?) ?? {};
+        }
+      }
 
       String smId = (existingCareData['REQUESTED_TYPE_ID'] ??
               existingTicketData['REQUESTED_TYPE_ID'] ??
               existingCareData['SALES_MANAGER_ID'] ??
               existingTicketData['SALES_MANAGER_ID'] ??
+              existingCareData['ACKNOWLEDGED_BY_ID'] ??
               '')
           .toString();
 
       if (smId.isEmpty) {
         if (existingCareData['ASSIGNED_TO'] == 'Sales Manager' ||
-            existingTicketData['ASSIGNED_TO'] == 'Sales Manager') {
+            existingTicketData['ASSIGNED_TO'] == 'Sales Manager' ||
+            existingCareData['SALESMANAGER_ASSIGNED_TO'] != null) {
           final staffList = existingCareData['ASSIGNED_STAFF_ID'] ??
               existingTicketData['ASSIGNED_STAFF_ID'];
           if (staffList is List && staffList.isNotEmpty) {
@@ -1502,29 +1513,44 @@ class SalesManProvider extends ChangeNotifier {
 
       await db.collection("CUSTOMER_LOGS").doc(activeLogId).set(updateData, SetOptions(merge: true));
 
+      try {
+        await db.collection("SERVICE_REQUEST").doc(docId).set(updateData, SetOptions(merge: true));
+      } catch (_) {}
+
       if (status == "REJECTED") {
-        final Map<String, dynamic> pendingTaskData = {
-          ...existingTicketData,
-          ...existingCareData,
-          ...updateData,
-          "DOC_ID": docId,
-          "TICKET_ID": docId,
-          "ID": docId,
-          "ACTIVE_LOG_ID": activeLogId,
-          "CALL_TYPE": (existingCareData['CALL_TYPE'] ?? existingTicketData['CALL_TYPE'] ?? "TICKET").toString(),
-          "CALLED_STATUS": "Pending",
-          "CALL_TYPE_STATUS": "REASSIGN",
-          "STATUS": "REASSIGN",
-          if (smId.isNotEmpty) ...{
-            "ASSIGNED_TO": "Sales Manager",
-            "ASSIGNED_STAFF_ID": [smId],
-            "SALES_MANAGER_ID": smId,
-          },
-        };
-        await db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(docId)
-            .set(pendingTaskData, SetOptions(merge: true));
+        if (smId.isNotEmpty) {
+          // Task from Sales Manager: Route exclusively to Sales Manager pending list.
+          // Delete from CUSTOMER_CARE_PENDING_TASKS so Customer Care never sees it.
+          await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(docId)
+              .delete();
+          if (activeLogId != docId) {
+            await db
+                .collection("CUSTOMER_CARE_PENDING_TASKS")
+                .doc(activeLogId)
+                .delete();
+          }
+        } else {
+          // Task directly from Customer Care: Route to Customer Care pending tasks
+          final Map<String, dynamic> pendingTaskData = {
+            ...existingTicketData,
+            ...existingCareData,
+            ...updateData,
+            "DOC_ID": docId,
+            "TICKET_ID": docId,
+            "ID": docId,
+            "ACTIVE_LOG_ID": activeLogId,
+            "CALL_TYPE": (existingCareData['CALL_TYPE'] ?? existingTicketData['CALL_TYPE'] ?? "TICKET").toString(),
+            "CALLED_STATUS": "Pending",
+            "CALL_TYPE_STATUS": "REASSIGN",
+            "STATUS": "REASSIGN",
+          };
+          await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(docId)
+              .set(pendingTaskData, SetOptions(merge: true));
+        }
       }
 
       updateLocalTaskStatus(docId, status, remarks: remarks);

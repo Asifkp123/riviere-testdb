@@ -25,7 +25,7 @@ class CashierCouponTransferPage extends StatefulWidget {
 
 class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
   final TextEditingController _searchController = TextEditingController();
-  bool isSerializedTransfer = true;
+  bool isSerializedTransfer = false;
 
   @override
   void initState() {
@@ -2044,47 +2044,38 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
       ),
       child: Row(
         children: [
+          // Serialized option: Clicks blocked & UI disabled (ready to re-enable in future)
           Expanded(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () {
-                if (!isSerializedTransfer) {
-                  setState(() {
-                    isSerializedTransfer = true;
-                  });
-                }
-              },
+            child: Opacity(
+              opacity: 0.45,
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   color: isSerializedTransfer ? blue3F9D : Colors.transparent,
                   borderRadius: BorderRadius.circular(8),
-                  boxShadow: isSerializedTransfer
-                      ? [
-                          BoxShadow(
-                            color: blue3F9D.withValues(alpha: 0.25),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
                 ),
-                child: Row(
+                child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
                       Icons.qr_code_scanner,
                       size: 18,
-                      color: isSerializedTransfer ? Colors.white : const Color(0xFF64748B),
+                      color: Color(0xFF94A3B8),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     Text(
                       'Book Scan / Serialized',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: isSerializedTransfer ? Colors.white : const Color(0xFF64748B),
+                        color: Color(0xFF94A3B8),
                       ),
+                    ),
+                    SizedBox(width: 6),
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      size: 14,
+                      color: Color(0xFF94A3B8),
                     ),
                   ],
                 ),
@@ -2092,6 +2083,7 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
             ),
           ),
           const SizedBox(width: 8),
+          // Bulk Quantity option: Active by default
           Expanded(
             child: InkWell(
               borderRadius: BorderRadius.circular(8),

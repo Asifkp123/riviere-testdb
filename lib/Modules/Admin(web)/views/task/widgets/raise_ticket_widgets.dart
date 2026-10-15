@@ -875,7 +875,8 @@ class TicketCard extends StatelessWidget {
                       _infoRow(
                         'assets/web/images/sort icon.png',
                         'Date:',
-                        DateFormat('dd/MM/yyyy hh:mm a').format(ticket.dateTime),
+                        DateFormat('dd/MM/yyyy hh:mm a')
+                            .format(ticket.dateTime.toUtc().add(const Duration(hours: 4))),
                       ),
                       if (ticket.assignedTo.isNotEmpty)
                         _infoRow(
@@ -1226,6 +1227,15 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
     return days.toString();
   }
 
+  DateTime _toUaeTime(DateTime dt) => dt.toUtc().add(const Duration(hours: 4));
+
+  String _formatUaeDateTime(DateTime? dt, {String pattern = 'dd/MM/yyyy hh:mm a'}) {
+    if (dt == null) return '-';
+    return DateFormat(pattern).format(_toUaeTime(dt));
+  }
+
+  String _formatUaeDate(DateTime? dt) => _formatUaeDateTime(dt, pattern: 'dd/MM/yyyy');
+
   void _showImageViewer(BuildContext context, Uint8List imageBytes, String ticketId) {
     final double dialogWidth = MediaQuery.of(context).size.width * 0.75;
     final double dialogHeight = MediaQuery.of(context).size.height * 0.8;
@@ -1565,31 +1575,27 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
   // 2. TICKET & COMPLAINT DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildTicketDetailsSection(BuildContext context) {
-    final ticketNum = ticket.orderNumber.isNotEmpty ? ticket.orderNumber : ticket.ticketId;
-    final mainIssue = ticket.mainIssue.isNotEmpty ? ticket.mainIssue : '-';
-    final subIssue = ticket.subIssue.isNotEmpty ? ticket.subIssue : '-';
-    final subDetailIssue = ticket.subDetailIssue.isNotEmpty ? ticket.subDetailIssue : '-';
-    final repBottles = ticket.replacementBottleCount > 0 ? '${ticket.replacementBottleCount} Bottles' : '-';
-
-    final urgentOrder = ticket.urgentOrder ? 'Yes (Urgent)' : 'No';
-    final ticketSource = ticket.creatorSource.isNotEmpty ? ticket.creatorSource : '-';
-    final addedBy = ticket.orderByName.isNotEmpty ? ticket.orderByName : (ticket.addedBy.isNotEmpty ? ticket.addedBy : '-');
-
-    final createdDate = DateFormat('dd/MM/yyyy hh:mm a').format(ticket.dateTime);
-    final assignedStaff = ticket.assignedStaffName.isNotEmpty
+    final ticketStatus = ticket.ticketStatus.isNotEmpty ? ticket.ticketStatus : 'PENDING';
+    final complaintCategory = ticket.mainIssue.isNotEmpty ? ticket.mainIssue : '-';
+    final qualityType = ticket.subIssue.isNotEmpty ? ticket.subIssue : '-';
+    final waterQualityIssue = ticket.subDetailIssue.isNotEmpty ? ticket.subDetailIssue : '-';
+    final assignedTo = ticket.assignedStaffName.isNotEmpty
         ? ticket.assignedStaffName.join(', ')
         : (ticket.assignedTo.isNotEmpty ? ticket.assignedTo : '-');
-    final assignedRoute = ticket.assignedRoute.isNotEmpty
-        ? ticket.assignedRoute
-        : (ticket.route.isNotEmpty ? ticket.route : '-');
-    final ticketStatus = ticket.ticketStatus.isNotEmpty ? ticket.ticketStatus : 'PENDING';
-    final deliveryDate = ticket.deliveryDate != null ? DateFormat('dd/MM/yyyy').format(ticket.deliveryDate!) : '-';
+
+    const bookingAgent = '-';
+    final bookingDateTime = _formatUaeDateTime(ticket.dateTime);
+    final rescheduledDate = _formatUaeDate(ticket.rescheduledDate);
+    final effectiveDate = _formatUaeDate(ticket.deliveryDate);
+    final addedBy = ticket.addedBy.isNotEmpty
+        ? ticket.addedBy
+        : (ticket.orderByName.isNotEmpty ? ticket.orderByName : '-');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Ticket & Complaint Details',
+          'Ticket Details',
           style: GoogleFonts.poppins(
             color: black1111,
             fontWeight: FontWeight.w600,
@@ -1599,31 +1605,21 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Ticket Number', ticketNum)),
-            Expanded(child: _buildDetailItem('Main Issue', mainIssue)),
-            Expanded(child: _buildDetailItem('Sub Issue', subIssue)),
-            Expanded(child: _buildDetailItem('Sub Detail Issue', subDetailIssue)),
-            Expanded(child: _buildDetailItem('Replacement Bottles', repBottles)),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Urgent Ticket', urgentOrder, valueColor: ticket.urgentOrder ? Colors.red : null)),
-            Expanded(child: _buildDetailItem('Ticket Source', ticketSource)),
-            Expanded(child: _buildDetailItem('Added By', addedBy)),
-            Expanded(child: _buildDetailItem('Created Date', createdDate)),
-            Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
             Expanded(child: _buildDetailItem('Ticket Status', ticketStatus)),
-            Expanded(child: _buildDetailItem('Effective Date', deliveryDate)),
-            const Expanded(child: SizedBox()),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Complaint Category', complaintCategory)),
+            Expanded(child: _buildDetailItem('Quality Type', qualityType)),
+            Expanded(child: _buildDetailItem('Water Quality Issue', waterQualityIssue)),
+            Expanded(child: _buildDetailItem('Assigned To', assignedTo)),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
+            Expanded(child: _buildDetailItem('Booking Date & Time', bookingDateTime)),
+            Expanded(child: _buildDetailItem('Rescheduled Date', rescheduledDate)),
+            Expanded(child: _buildDetailItem('Effective Date', effectiveDate)),
+            Expanded(child: _buildDetailItem('Added By', addedBy)),
           ],
         ),
       ],
@@ -1638,9 +1634,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
     final cancelType = ticket.cancelType.isNotEmpty ? ticket.cancelType : '-';
     final cancelledBy = ticket.cancelledByName.isNotEmpty ? ticket.cancelledByName : '-';
     final cancelledDesig = ticket.cancelledByDesignation.isNotEmpty ? ticket.cancelledByDesignation : '-';
-    final cancelledDate = ticket.cancelledDate != null
-        ? DateFormat('dd/MM/yyyy hh:mm a').format(ticket.cancelledDate!)
-        : '-';
+    final cancelledDate = _formatUaeDateTime(ticket.cancelledDate);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1674,12 +1668,8 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
     final rescheduleRemark = ticket.rescheduledRemark.isNotEmpty ? ticket.rescheduledRemark : '-';
     final rescheduledBy = ticket.rescheduledByName.isNotEmpty ? ticket.rescheduledByName : '-';
     final rescheduledDesig = ticket.rescheduledByDesignation.isNotEmpty ? ticket.rescheduledByDesignation : '-';
-    final newRescheduleDate = ticket.rescheduledDate != null
-        ? DateFormat('dd/MM/yyyy').format(ticket.rescheduledDate!)
-        : '-';
-    final rescheduleActionDate = ticket.rescheduledActionDate != null
-        ? DateFormat('dd/MM/yyyy hh:mm a').format(ticket.rescheduledActionDate!)
-        : '-';
+    final newRescheduleDate = _formatUaeDate(ticket.rescheduledDate);
+    final rescheduleActionDate = _formatUaeDateTime(ticket.rescheduledActionDate);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

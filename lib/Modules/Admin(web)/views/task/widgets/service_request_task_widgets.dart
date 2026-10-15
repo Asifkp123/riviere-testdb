@@ -824,6 +824,38 @@ class ServiceRequestCardItem extends StatelessWidget {
     );
   }
 
+  String _getAssignedToText(ActivityModel t) {
+    final hasStaff = t.assignedStaffName.isNotEmpty;
+    final staffNames = hasStaff ? t.assignedStaffName.join(', ') : '';
+    final role = t.role.isNotEmpty && t.role != '-' ? t.role : '';
+    final route = t.assignedRoute.isNotEmpty && t.assignedRoute != '-'
+        ? t.assignedRoute
+        : (t.customerRoute.isNotEmpty && t.customerRoute != '-'
+            ? t.customerRoute
+            : '');
+
+    if (t.assignedTo.isNotEmpty &&
+        t.assignedTo != '-' &&
+        t.assignedTo != 'null') {
+      if (t.assignedTo.trim().toUpperCase() == 'ROUTE' && route.isNotEmpty) {
+        return 'Route $route';
+      } else if (hasStaff) {
+        return '${t.assignedTo} ($staffNames)';
+      } else {
+        return t.assignedTo;
+      }
+    } else if (hasStaff && role.isNotEmpty) {
+      return '$staffNames ($role)';
+    } else if (hasStaff) {
+      return staffNames;
+    } else if (role.isNotEmpty) {
+      return role;
+    } else if (route.isNotEmpty) {
+      return 'Route $route';
+    }
+    return '-';
+  }
+
   @override
   Widget build(BuildContext context) {
     final customerDisplayCode = task.displayCustomerCodeOrId;
@@ -860,15 +892,23 @@ class ServiceRequestCardItem extends StatelessWidget {
 
     final bookingDateStr = _getCardBookingDateTime(task);
 
-    final titleText = task.remarks.isNotEmpty && task.remarks != '-'
-        ? task.remarks
-        : (task.mainIssue.isNotEmpty && task.mainIssue != '-'
-            ? task.mainIssue
-            : (task.complaintBrief.isNotEmpty && task.complaintBrief != '-'
-                ? task.complaintBrief
+    final complaintCategory = task.mainIssue.isNotEmpty && task.mainIssue != '-'
+        ? task.mainIssue
+        : (task.complaintBrief.isNotEmpty && task.complaintBrief != '-'
+            ? task.complaintBrief
+            : (task.remarks.isNotEmpty && task.remarks != '-'
+                ? task.remarks
                 : (task.customerMessage.isNotEmpty && task.customerMessage != '-'
                     ? task.customerMessage
                     : 'Service Request')));
+
+    final bookingAgentText = task.agentName.isNotEmpty &&
+            task.agentName != '-' &&
+            task.agentName != 'null'
+        ? task.agentName
+        : (task.role.isNotEmpty && task.role != '-' ? task.role : '');
+
+    final assignedToText = _getAssignedToText(task);
 
     final customerNameDisplay = task.customerName.isNotEmpty && task.customerName != '-'
         ? task.customerName
@@ -907,17 +947,32 @@ class ServiceRequestCardItem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Title / Issue / Remarks
+              // Complaint Category / Title
               Text(
-                titleText,
+                complaintCategory,
                 style: GoogleFonts.poppins(
                   color: black1111,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
+              if (task.remarks.isNotEmpty &&
+                  task.remarks != '-' &&
+                  task.remarks != complaintCategory) ...[
+                const SizedBox(height: 2),
+                Text(
+                  task.remarks,
+                  style: GoogleFonts.poppins(
+                    color: grey5454,
+                    fontWeight: FontWeight.w400,
+                    fontSize: 12,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
               const SizedBox(height: 6),
 
               // Sub-info Row (#SL, red icon, phone icon, Customer Name)
@@ -967,7 +1022,7 @@ class ServiceRequestCardItem extends StatelessWidget {
               ),
               const SizedBox(height: 8),
 
-              // Meta Badges (Order No, Route, Location, Building, Floor, Room)
+              // Meta Badges (Order No, Route, Location, Building, Floor, Room, Agent, Assigned)
               Wrap(
                 spacing: 16,
                 runSpacing: 4,
@@ -987,6 +1042,12 @@ class ServiceRequestCardItem extends StatelessWidget {
                     _buildCardMetaItem(Icons.diamond_outlined, floorStr),
                   if (roomStr != '-')
                     _buildCardMetaItem(Icons.door_front_door_outlined, roomStr),
+                  if (bookingAgentText.isNotEmpty)
+                    _buildCardMetaItem(
+                        Icons.support_agent_outlined, 'Agent: $bookingAgentText'),
+                  if (assignedToText != '-')
+                    _buildCardMetaItem(
+                        Icons.assignment_ind_outlined, 'Assigned: $assignedToText'),
                 ],
               ),
             ],
@@ -994,7 +1055,7 @@ class ServiceRequestCardItem extends StatelessWidget {
         ),
         const SizedBox(width: 16),
 
-        // Right Column: Date, Effective Date, Accepted Date, Status Badges
+        // Right Column: Date, Effective Date, Accepted Date, Accepted Staff, Status Badges
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -1041,7 +1102,7 @@ class ServiceRequestCardItem extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    '${task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED' ? 'Rejected' : 'Accepted'} Date: ${task.acknowledgedAt}',
+                    '${task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED' ? 'Rejected' : 'Accepted'}: ${task.acknowledgedAt}',
                     style: GoogleFonts.poppins(
                       color: task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
                           ? const Color(0xFFC62828)
@@ -1051,6 +1112,19 @@ class ServiceRequestCardItem extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ],
+            if (task.acknowledgedBy.isNotEmpty &&
+                task.acknowledgedBy != '-' &&
+                task.acknowledgedBy != 'null') ...[
+              const SizedBox(height: 2),
+              Text(
+                'Staff: ${task.acknowledgedBy}',
+                style: GoogleFonts.poppins(
+                  color: grey5454,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 11,
+                ),
               ),
             ],
             const SizedBox(height: 8),
@@ -1326,67 +1400,128 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
     );
   }
 
+  // Helper method to build Assigned To section
+  Widget _buildAssignedToSection(ActivityModel activity) {
+    final hasStaff = activity.assignedStaffName.isNotEmpty;
+    final staffNames =
+        hasStaff ? activity.assignedStaffName.join(', ') : '';
+    final role =
+        activity.role.isNotEmpty && activity.role != '-' ? activity.role : '';
+    final route = activity.assignedRoute.isNotEmpty &&
+            activity.assignedRoute != '-'
+        ? activity.assignedRoute
+        : (activity.customerRoute.isNotEmpty && activity.customerRoute != '-'
+            ? activity.customerRoute
+            : '');
+
+    String displayText = '-';
+    if (activity.assignedTo.isNotEmpty &&
+        activity.assignedTo != '-' &&
+        activity.assignedTo != 'null') {
+      if (activity.assignedTo.trim().toUpperCase() == 'ROUTE' && route.isNotEmpty) {
+        displayText = 'Route $route';
+      } else if (hasStaff) {
+        displayText = '${activity.assignedTo} ($staffNames)';
+      } else {
+        displayText = activity.assignedTo;
+      }
+    } else if (hasStaff && role.isNotEmpty) {
+      displayText = '$staffNames ($role)';
+    } else if (hasStaff) {
+      displayText = staffNames;
+    } else if (role.isNotEmpty) {
+      displayText = role;
+    } else if (route.isNotEmpty) {
+      displayText = 'Route $route';
+    }
+
+    return _buildDetailItem('Assigned To', displayText);
+  }
+
   // ───────────────────────────────────────────────────────────────────────────
   // 1. DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildDetailsSection(BuildContext context) {
-    final bookingAgent = activity.agentName.isNotEmpty && activity.agentName != '-'
+    // 1. Complaint Category — MAIN_ISSUE
+    final complaintCategory = activity.mainIssue.isNotEmpty && activity.mainIssue != '-'
+        ? activity.mainIssue
+        : (activity.complaintBrief.isNotEmpty && activity.complaintBrief != '-'
+            ? activity.complaintBrief
+            : (activity.issue.isNotEmpty && activity.issue != '-'
+                ? activity.issue
+                : '-'));
+
+    // 2. Booking Agent — AGENT_NAME / ROLE
+    final bookingAgent = activity.agentName.isNotEmpty &&
+            activity.agentName != '-' &&
+            activity.agentName != 'null'
         ? activity.agentName
-        : (activity.addedAdminType.isNotEmpty
-            ? activity.addedAdminType
-            : (activity.role.isNotEmpty ? activity.role : '-'));
+        : (activity.role.isNotEmpty &&
+                activity.role != '-' &&
+                activity.role != 'null'
+            ? activity.role
+            : (activity.addedAdminType.isNotEmpty &&
+                    activity.addedAdminType != '-' &&
+                    activity.addedAdminType != 'null'
+                ? activity.addedAdminType
+                : '-'));
 
-    final addedBy = activity.addedAdminType.isNotEmpty && activity.addedAdminType != '-'
-        ? activity.addedAdminType
-        : (activity.agentName.isNotEmpty && activity.agentName != '-'
-            ? activity.agentName
-            : (activity.role.isNotEmpty ? activity.role : '-'));
-
+    // 6. Booking Date — CREATED_AT / DATE / ADDED_DATE
     final bookingDate = _getBookingDateTime(activity);
 
+    // 8. Effective Date — EFFECTIVE_DATE
     final effectiveDate = activity.effectiveDate.year != 1970
         ? DateFormat('dd MMMM yyyy').format(activity.effectiveDate)
         : '-';
 
-    final deliveryTime = activity.deliveryTime.isNotEmpty && activity.deliveryTime != '-'
-        ? activity.deliveryTime
-        : (activity.phoneOrderDeliveryTime.isNotEmpty && activity.phoneOrderDeliveryTime != '-'
-            ? activity.phoneOrderDeliveryTime
-            : '-');
+    // 9. Status — CALL_TYPE_STATUS / CALLED_STATUS / REQUEST_STATUS
+    final serviceStatus = activity.correspondedStatus.isNotEmpty &&
+            activity.correspondedStatus != '-'
+        ? activity.correspondedStatus
+        : (activity.calledStatus.isNotEmpty && activity.calledStatus != '-'
+            ? activity.calledStatus
+            : (activity.phoneOrderDeliveryStatus.isNotEmpty &&
+                    activity.phoneOrderDeliveryStatus != '-'
+                ? activity.phoneOrderDeliveryStatus
+                : (activity.customerStatus.isNotEmpty &&
+                        activity.customerStatus != '-'
+                    ? activity.customerStatus
+                    : 'PENDING')));
 
-    final serviceStatus = activity.phoneOrderDeliveryStatus.isNotEmpty && activity.phoneOrderDeliveryStatus != '-'
-        ? activity.phoneOrderDeliveryStatus
-        : (activity.calledStatus.isNotEmpty ? activity.calledStatus : 'PENDING');
+    // 7. Accepted Status — Check ACKNOWLEDGMENT_STATUS
+    final acceptedStatus = activity.acknowledgmentStatus.trim().isNotEmpty &&
+            activity.acknowledgmentStatus.trim() != '-'
+        ? activity.acknowledgmentStatus.trim()
+        : '-';
+
+    // 4. Accepted Date & Time — ACKNOWLEDGED_AT / ACCEPTED_DATE
+    final acceptedDate = activity.acknowledgedAt.isNotEmpty &&
+            activity.acknowledgedAt != '-'
+        ? activity.acknowledgedAt
+        : '-';
+
+    // 5. Accepted Staff — Check ACKNOWLEDGED_BY
+    final acceptedStaff = activity.acknowledgedBy.isNotEmpty &&
+            activity.acknowledgedBy != '-' &&
+            activity.acknowledgedBy != 'null'
+        ? activity.acknowledgedBy
+        : '-';
 
     final remarks = activity.remarks.isNotEmpty && activity.remarks != '-'
         ? activity.remarks
         : (activity.complaintBrief.isNotEmpty && activity.complaintBrief != '-'
             ? activity.complaintBrief
-            : (activity.mainIssue.isNotEmpty && activity.mainIssue != '-'
-                ? activity.mainIssue
+            : (activity.customerMessage.isNotEmpty && activity.customerMessage != '-'
+                ? activity.customerMessage
                 : '-'));
 
     final assignedRoute = activity.assignedRoute.isNotEmpty && activity.assignedRoute != '-'
         ? activity.assignedRoute
         : (activity.customerRoute.isNotEmpty ? activity.customerRoute : '-');
 
-    final assignedStaff = activity.assignedStaffName.isNotEmpty
-        ? activity.assignedStaffName.join(', ')
-        : (activity.assignedTo.isNotEmpty && activity.assignedTo != '-'
-            ? activity.assignedTo
-            : '-');
-
-    final acceptedDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
-        ? activity.acknowledgedAt
-        : '-';
-
     final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
         ? activity.statusActionDateTime
         : '-';
-
-    final requestType = activity.callType.isNotEmpty && activity.callType != '-'
-        ? activity.callType
-        : (activity.issue.isNotEmpty && activity.issue != '-' ? activity.issue : 'Service Request');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1401,36 +1536,36 @@ class ServiceRequestDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 1: Request Type, Booking Agent, Added By, Assigned Route, Assigned Staff
+        // Row 1: Complaint Category, Booking Agent, Assigned To, Booking Date, Effective Date
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Request Type', requestType)),
+            Expanded(child: _buildDetailItem('Complaint Category', complaintCategory)),
             Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
-            Expanded(child: _buildDetailItem('Added By', addedBy)),
-            Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
-            Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 2: Booking Date, Effective Date, Delivery Time, Status, empty x 1
-        Row(
-          children: [
+            Expanded(child: _buildAssignedToSection(activity)),
             Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
             Expanded(child: _buildDetailItem('Effective Date', effectiveDate)),
-            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
-            Expanded(child: _buildDetailItem('Status', serviceStatus)),
-            const Expanded(child: SizedBox()),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Accepted Date, Completed Date, Remarks, empty x 2
+        // Row 2: Status, Accepted Status, Accepted Date & Time, Accepted Staff, Remarks
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
-            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
+            Expanded(child: _buildDetailItem('Status', serviceStatus)),
+            Expanded(child: _buildDetailItem('Accepted Status', acceptedStatus)),
+            Expanded(child: _buildDetailItem('Accepted Date & Time', acceptedDate)),
+            Expanded(child: _buildDetailItem('Accepted Staff', acceptedStaff)),
             Expanded(child: _buildDetailItem('Remarks', remarks)),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Row 3: Assigned Route, Completed Date, empty x 3
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
+            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
+            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],

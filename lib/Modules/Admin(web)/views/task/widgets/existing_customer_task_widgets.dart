@@ -879,15 +879,6 @@ class ExistingCustomerCardItem extends StatelessWidget {
         ? task.deliveryDate
         : bookingDate;
 
-    final ackStaffStr = task.acknowledgedBy.isNotEmpty && task.acknowledgedBy != '-'
-        ? task.acknowledgedBy
-        : (task.assignedStaffName.isNotEmpty
-            ? task.assignedStaffName.join(', ')
-            : (task.assignedTo.isNotEmpty && task.assignedTo != '-'
-                ? task.assignedTo
-                : (task.attentingBy.isNotEmpty && task.attentingBy != '-'
-                    ? task.attentingBy
-                    : '')));
 
     final isRejected = task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED';
 
@@ -1047,33 +1038,6 @@ class ExistingCustomerCardItem extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  // Staff Name
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.person_outline,
-                        size: 13,
-                        color: isRejected
-                            ? const Color(0xFFC62828)
-                            : const Color(0xFF1976D2),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        isRejected
-                            ? 'Rejected by: ${ackStaffStr.isNotEmpty && ackStaffStr != '-' ? ackStaffStr : '-'}'
-                            : 'Acknowledged by: ${ackStaffStr.isNotEmpty && ackStaffStr != '-' ? ackStaffStr : '-'}',
-                        style: GoogleFonts.poppins(
-                          color: isRejected
-                              ? const Color(0xFFC62828)
-                              : const Color(0xFF1976D2),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
                   // Date & Time
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1300,6 +1264,7 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
     }
   }
 
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -1364,8 +1329,8 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. REQUEST DETAILS SECTION
-                    _buildRequestDetailsSection(context),
+                    // 1. CUSTOMER DETAILS SECTION
+                    _buildCustomerDetailsSection(context),
 
                     if (activity.cancellationReason.isNotEmpty && activity.cancellationReason != '-' ||
                         activity.calledStatus.toUpperCase() == 'CANCELLED' ||
@@ -1382,11 +1347,6 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
                       _buildRescheduledDetailsSection(context),
                     ],
 
-                    const Divider(color: Color(0xFFEBEBEB), height: 32),
-
-                    // 2. CUSTOMER DETAILS SECTION
-                    _buildCustomerDetailsSection(context),
-
                     // 3. ORDERED PRODUCTS SECTION
                     _buildOrderedProductsSection(context),
                   ],
@@ -1399,164 +1359,6 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
     );
   }
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // 1. REQUEST DETAILS SECTION (5-COLUMN GRID)
-  // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildRequestDetailsSection(BuildContext context) {
-    final bookingAgent = activity.agentName.isNotEmpty && activity.agentName != '-'
-        ? activity.agentName
-        : (activity.addedAdminType.isNotEmpty
-            ? activity.addedAdminType
-            : (activity.role.isNotEmpty ? activity.role : '-'));
-
-    final addedBy = activity.addedAdminType.isNotEmpty && activity.addedAdminType != '-'
-        ? activity.addedAdminType
-        : (activity.agentName.isNotEmpty && activity.agentName != '-'
-            ? activity.agentName
-            : (activity.role.isNotEmpty ? activity.role : '-'));
-
-    final bookingDate = _getBookingDateTime(activity);
-
-    final deliveryDate = activity.deliveryDate.isNotEmpty && activity.deliveryDate != '-'
-        ? activity.deliveryDate
-        : (activity.date.isNotEmpty && activity.date != '-' ? activity.date : '-');
-
-    final deliveryTime = activity.deliveryTime.isNotEmpty && activity.deliveryTime != '-'
-        ? activity.deliveryTime
-        : (activity.phoneOrderDeliveryTime.isNotEmpty && activity.phoneOrderDeliveryTime != '-'
-            ? activity.phoneOrderDeliveryTime
-            : '-');
-
-    final currentStatus = activity.phoneOrderDeliveryStatus.isNotEmpty && activity.phoneOrderDeliveryStatus != '-'
-        ? activity.phoneOrderDeliveryStatus
-        : (activity.calledStatus.isNotEmpty ? activity.calledStatus : 'PENDING');
-
-    final assignedRoute = activity.assignedRoute.isNotEmpty && activity.assignedRoute != '-'
-        ? activity.assignedRoute
-        : (activity.customerRoute.isNotEmpty ? activity.customerRoute : '-');
-
-    final assignedStaff = activity.assignedStaffName.isNotEmpty
-        ? activity.assignedStaffName.join(', ')
-        : (activity.assignedTo.isNotEmpty && activity.assignedTo != '-'
-            ? activity.assignedTo
-            : '-');
-
-    final isRejected = activity.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED';
-
-    final ackStatus = activity.acknowledgmentStatus.isNotEmpty && activity.acknowledgmentStatus != '-'
-        ? activity.acknowledgmentStatus
-        : '-';
-
-    final ackStaff = activity.acknowledgedBy.isNotEmpty && activity.acknowledgedBy != '-'
-        ? activity.acknowledgedBy
-        : (activity.assignedStaffName.isNotEmpty
-            ? activity.assignedStaffName.join(', ')
-            : (activity.assignedTo.isNotEmpty && activity.assignedTo != '-'
-                ? activity.assignedTo
-                : (activity.attentingBy.isNotEmpty && activity.attentingBy != '-'
-                    ? activity.attentingBy
-                    : '-')));
-
-    final ackDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
-        ? _formatDateTimeString(activity.acknowledgedAt)
-        : (activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
-            ? _formatDateTimeString(activity.statusActionDateTime)
-            : '-');
-
-    final completedBy = activity.completedBy.isNotEmpty && activity.completedBy != '-'
-        ? activity.completedBy
-        : (activity.completedById.isNotEmpty && activity.completedById != '-' ? activity.completedById : '-');
-
-    final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
-        ? _formatDateTimeString(activity.statusActionDateTime)
-        : '-';
-
-    final remarks = activity.remarks.isNotEmpty && activity.remarks != '-'
-        ? activity.remarks
-        : (activity.complaintBrief.isNotEmpty && activity.complaintBrief != '-'
-            ? activity.complaintBrief
-            : (activity.customerMessage.isNotEmpty && activity.customerMessage != '-'
-                ? activity.customerMessage
-                : '-'));
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Request Details',
-          style: GoogleFonts.poppins(
-            color: black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // Row 1: Task Type, Booking Agent, Added By, Assigned Route, Assigned Staff
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Task Type', 'Existing Customer')),
-            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
-            Expanded(child: _buildDetailItem('Added By', addedBy)),
-            Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
-            Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 2: Booking Date, Effective Date, Delivery Time, Status, Acknowledgment Status
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
-            Expanded(child: _buildDetailItem('Effective Date', deliveryDate)),
-            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
-            Expanded(child: _buildDetailItem('Status', currentStatus)),
-            Expanded(
-              child: _buildDetailItem(
-                'Acknowledgment Status',
-                ackStatus,
-                isRed: isRejected,
-                valueColor: isRejected ? const Color(0xFFC62828) : null,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 3: Acknowledged By, Acknowledgement Date & Time, Completed By, Completed Date, Remarks
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Acknowledged By', ackStaff)),
-            Expanded(child: _buildDetailItem('Acknowledgement Date & Time', ackDate)),
-            Expanded(child: _buildDetailItem('Completed By', completedBy)),
-            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
-            Expanded(child: _buildDetailItem('Remarks', remarks)),
-          ],
-        ),
-        if (activity.rejectionRemark != null &&
-            activity.rejectionRemark!.trim().isNotEmpty &&
-            activity.rejectionRemark != '-' &&
-            activity.rejectionRemark != 'null') ...[
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _buildDetailItem(
-                  'Rejection Reason',
-                  activity.rejectionRemark!.trim(),
-                  isRed: true,
-                ),
-              ),
-              const Expanded(child: SizedBox()),
-              const Expanded(child: SizedBox()),
-              const Expanded(child: SizedBox()),
-              const Expanded(child: SizedBox()),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
 
   // ───────────────────────────────────────────────────────────────────────────
   // CANCELLED DETAILS SECTION (5-COLUMN GRID)
@@ -1642,24 +1444,19 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
   // 2. CUSTOMER DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildCustomerDetailsSection(BuildContext context) {
+    // 1. Region
     final region = activity.customerRegion.isNotEmpty && activity.customerRegion != '-'
         ? activity.customerRegion
         : (activity.addedByRegion.isNotEmpty ? activity.addedByRegion : '-');
 
+    // 2. Route
     final route = activity.customerRoute.isNotEmpty && activity.customerRoute != '-'
         ? activity.customerRoute
         : (activity.assignedRoute.isNotEmpty
             ? activity.assignedRoute
             : (activity.addedByRoute.isNotEmpty ? activity.addedByRoute : '-'));
 
-    final location = activity.location.isNotEmpty && activity.location != '-'
-        ? activity.location
-        : (activity.buildingLocation.isNotEmpty
-            ? activity.buildingLocation
-            : (activity.addedCustomerBuildingLocation.isNotEmpty
-                ? activity.addedCustomerBuildingLocation
-                : '-'));
-
+    // 3. Customer Type
     final customerType = activity.customerCategory.isNotEmpty &&
             activity.customerCategory != '-'
         ? activity.customerCategory
@@ -1667,6 +1464,7 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
             ? activity.addedByCustomerType
             : '-');
 
+    // 4. Customer Name
     final customerName = activity.customerName.isNotEmpty &&
             activity.customerName != '-'
         ? activity.customerName
@@ -1674,8 +1472,10 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
             ? activity.addedByCustomerName
             : 'No Name');
 
+    // 5. Customer ID
     final customerId = activity.displayCustomerCodeOrId;
 
+    // 6. Mobile Number
     final mobileNumber = activity.customerMainPhoneNumber.isNotEmpty
         ? activity.customerMainPhoneNumber
         : (activity.addedCustomerMobileNumber.isNotEmpty
@@ -1684,42 +1484,7 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
                 ? activity.customerPhoneNumber.first.toString()
                 : '-'));
 
-    final whatsappNumber = activity.customerWhatsapp.isNotEmpty
-        ? activity.customerWhatsapp
-        : '-';
-
-    String serviceDay = '-';
-    if (activity.deliveryDay.isNotEmpty) {
-      serviceDay = activity.deliveryDay.join(', ');
-    } else if (activity.customerDeliveryDay.isNotEmpty) {
-      serviceDay = activity.customerDeliveryDay.join(', ');
-    } else if (activity.deliveryDays.isNotEmpty) {
-      serviceDay = activity.deliveryDays.join(', ');
-    }
-
-    final dsrBottles = activity.customerDsrBottles > 0
-        ? activity.customerDsrBottles.toString()
-        : (activity.requiredBottles > 0
-            ? activity.requiredBottles.toString()
-            : (activity.dsrBottles.isNotEmpty && activity.dsrBottles != '-'
-                ? activity.dsrBottles
-                : (activity.addedCustomerDsr > 0
-                    ? activity.addedCustomerDsr.toString()
-                    : '-')));
-
-    final buildingName = activity.customerBuildingName.isNotEmpty &&
-            activity.customerBuildingName != '-'
-        ? activity.customerBuildingName
-        : (activity.addedByBuildingName.isNotEmpty
-            ? activity.addedByBuildingName
-            : '-');
-
-    final buildingNumber = activity.buildingNumber.isNotEmpty && activity.buildingNumber != '-'
-        ? activity.buildingNumber
-        : (activity.addedByBuildingNumber.isNotEmpty && activity.addedByBuildingNumber != '-'
-            ? activity.addedByBuildingNumber
-            : '-');
-
+    // 7. Floor
     final floorNumber = activity.customerFloorNo.isNotEmpty &&
             activity.customerFloorNo != '-'
         ? activity.customerFloorNo
@@ -1727,6 +1492,7 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
             ? activity.addedCustomerFloorNumber
             : '-');
 
+    // 8. Room
     final roomNumber = activity.customerRoomNo.isNotEmpty &&
             activity.customerRoomNo != '-'
         ? activity.customerRoomNo
@@ -1734,20 +1500,43 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
             ? activity.addedCustomerRoomNumber
             : '-');
 
-    final buildingLocation = activity.buildingLocation.isNotEmpty
-        ? activity.buildingLocation
-        : (activity.addedCustomerBuildingLocation.isNotEmpty
-            ? activity.addedCustomerBuildingLocation
-            : location);
+    // 9. Location
+    final location = activity.location.isNotEmpty && activity.location != '-'
+        ? activity.location
+        : (activity.buildingLocation.isNotEmpty
+            ? activity.buildingLocation
+            : (activity.addedCustomerBuildingLocation.isNotEmpty
+                ? activity.addedCustomerBuildingLocation
+                : '-'));
 
-    final email = activity.email.isNotEmpty ? activity.email : '-';
-    final dndStatus = activity.dndStatus.isNotEmpty ? activity.dndStatus : 'No';
+    // 10. Assigned Staff
+    final assignedStaff = activity.assignedStaffName.isNotEmpty
+        ? activity.assignedStaffName.join(', ')
+        : (activity.assignedTo.isNotEmpty && activity.assignedTo != '-'
+            ? activity.assignedTo
+            : '-');
 
-    final addedByStaffType = activity.addedAdminType.isNotEmpty &&
-            activity.addedAdminType != '-'
-        ? activity.addedAdminType
-        : (activity.role.isNotEmpty && activity.role != '-'
-            ? activity.role
+    // 11. Booking Agent
+    final bookingAgent = activity.agentName.isNotEmpty && activity.agentName != '-'
+        ? activity.agentName
+        : (activity.addedAdminType.isNotEmpty && activity.addedAdminType != '-'
+            ? activity.addedAdminType
+            : (activity.role.isNotEmpty && activity.role != '-' ? activity.role : '-'));
+
+    // 12. Booking Date
+    final bookingDate = _getBookingDateTime(activity);
+
+    // 13. Accepted Status
+    final isRejected = activity.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED';
+    final acceptedStatus = activity.acknowledgmentStatus.isNotEmpty && activity.acknowledgmentStatus != '-'
+        ? activity.acknowledgmentStatus
+        : '-';
+
+    // 14. Accepted Date
+    final acceptedDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
+        ? _formatDateTimeString(activity.acknowledgedAt)
+        : (activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+            ? _formatDateTimeString(activity.statusActionDateTime)
             : '-');
 
     return Column(
@@ -1763,53 +1552,75 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 1: Region, Route, Location, Customer Type, Customer Name
+        // Row 1: Region, Route, Customer Type, Customer Name, Customer ID
         Row(
           children: [
             Expanded(child: _buildDetailItem('Region', region)),
             Expanded(child: _buildDetailItem('Route', route)),
-            Expanded(child: _buildDetailItem('Location', location)),
             Expanded(child: _buildDetailItem('Customer Type', customerType)),
             Expanded(child: _buildDetailItem('Customer Name', customerName)),
+            Expanded(
+              child: _buildDetailItem(
+                activity.customerCodeOrIdLabel.isNotEmpty
+                    ? activity.customerCodeOrIdLabel
+                    : 'Customer ID',
+                customerId,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 2: Mobile Number, Whatsapp Number, Service Day, DSR Bottles, Building Name
+        // Row 2: Mobile Number, Floor, Room, Location, Assigned Staff
         Row(
           children: [
             Expanded(child: _buildDetailItem('Mobile Number', mobileNumber)),
-            Expanded(child: _buildDetailItem('Whatsapp Number', whatsappNumber)),
-            Expanded(child: _buildDetailItem('Service Day', serviceDay)),
-            Expanded(child: _buildDetailItem('DSR Bottles', dsrBottles)),
-            Expanded(child: _buildDetailItem('Building Name', buildingName)),
+            Expanded(child: _buildDetailItem('Floor', floorNumber)),
+            Expanded(child: _buildDetailItem('Room', roomNumber)),
+            Expanded(child: _buildDetailItem('Location', location)),
+            Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Building Number, Floor Number, Room Number, Building Location, empty x 1
+        // Row 3: Booking Agent, Booking Date, Accepted Status, Accepted Date, empty
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Building Number', buildingNumber)),
-            Expanded(child: _buildDetailItem('Floor Number', floorNumber)),
-            Expanded(child: _buildDetailItem('Room Number', roomNumber)),
-            // Expanded(child: _buildDetailItem('Building Location', buildingLocation)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
+            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
+            Expanded(
+              child: _buildDetailItem(
+                'Accepted Status',
+                acceptedStatus,
+                isRed: isRejected,
+                valueColor: isRejected ? const Color(0xFFC62828) : null,
+              ),
+            ),
+            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
             const Expanded(child: SizedBox()),
           ],
         ),
-        const SizedBox(height: 16),
-
-        // Row 4: Email, DND Status, Customer Code/ID, Added By Staff Type, empty
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Email', email)),
-            Expanded(child: _buildDetailItem('DND Status', dndStatus)),
-            Expanded(child: _buildDetailItem(activity.customerCodeOrIdLabel, customerId)),
-            Expanded(child: _buildDetailItem('Added By Staff Type', addedByStaffType)),
-            const Expanded(child: SizedBox()),
-          ],
-        ),
+        if (activity.rejectionRemark != null &&
+            activity.rejectionRemark!.trim().isNotEmpty &&
+            activity.rejectionRemark != '-' &&
+            activity.rejectionRemark != 'null') ...[
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _buildDetailItem(
+                  'Rejection Reason',
+                  activity.rejectionRemark!.trim(),
+                  isRed: true,
+                ),
+              ),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+            ],
+          ),
+        ],
       ],
     );
   }

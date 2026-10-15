@@ -22,7 +22,7 @@ class CouponTransferScreen extends StatefulWidget {
 }
 
 class _CouponTransferScreenState extends State<CouponTransferScreen> {
-  bool isSerializedTransfer = true;
+  bool isSerializedTransfer = false;
 
   @override
   Widget build(BuildContext context) {
@@ -262,13 +262,10 @@ class _CouponTransferScreenState extends State<CouponTransferScreen> {
                           ),
                           child: Row(
                             children: [
+                              // Serialized option: Clicks blocked & UI disabled (ready to re-enable in future)
                               Expanded(
-                                child: GestureDetector(
-                                  onTap: () {
-                                    setState(() {
-                                      isSerializedTransfer = true;
-                                    });
-                                  },
+                                child: Opacity(
+                                  opacity: 0.45,
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(vertical: 10),
                                     decoration: BoxDecoration(
@@ -293,6 +290,12 @@ class _CouponTransferScreenState extends State<CouponTransferScreen> {
                                               color: isSerializedTransfer ? Colors.white : grey5454,
                                             ),
                                           ),
+                                          const SizedBox(width: 6),
+                                          const Icon(
+                                            Icons.lock_outline_rounded,
+                                            size: 14,
+                                            color: grey5454,
+                                          ),
                                         ],
                                       ),
                                     ),
@@ -300,12 +303,15 @@ class _CouponTransferScreenState extends State<CouponTransferScreen> {
                                 ),
                               ),
                               const SizedBox(width: 8),
+                              // Bulk Quantity option: Active by default
                               Expanded(
                                 child: GestureDetector(
                                   onTap: () {
-                                    setState(() {
-                                      isSerializedTransfer = false;
-                                    });
+                                    if (isSerializedTransfer) {
+                                      setState(() {
+                                        isSerializedTransfer = false;
+                                      });
+                                    }
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(vertical: 10),
