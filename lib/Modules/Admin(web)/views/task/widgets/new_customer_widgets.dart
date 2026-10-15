@@ -1338,8 +1338,8 @@ class NewCustomerDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. ORDER DETAILS SECTION
-                    _buildOrderDetailsSection(context),
+                    // 1. CUSTOMER DETAILS (5-COLUMN GRID)
+                    _buildCustomerDetailsSection(context),
 
                     if (activity.cancellationReason.isNotEmpty && activity.cancellationReason != '-' ||
                         activity.calledStatus.toUpperCase() == 'CANCELLED' ||
@@ -1356,12 +1356,7 @@ class NewCustomerDetailsPageView extends StatelessWidget {
                       _buildRescheduledDetailsSection(context),
                     ],
 
-                    const Divider(color: Color(0xFFEBEBEB), height: 32),
-
-                    // 2. CUSTOMER DETAILS (5-COLUMN GRID)
-                    _buildCustomerDetailsSection(context),
-
-                    // 3. ORDERED PRODUCTS SECTION
+                    // 2. ORDERED PRODUCTS SECTION
                     _buildOrderedProductsSection(context),
                   ],
                 ),
@@ -1370,167 +1365,6 @@ class NewCustomerDetailsPageView extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  // ───────────────────────────────────────────────────────────────────────────
-  // 1. ORDER DETAILS (5-COLUMN GRID)
-  // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildOrderDetailsSection(BuildContext context) {
-    final orderId = activity.orderNumber.isNotEmpty && activity.orderNumber != '-'
-        ? activity.orderNumber
-        : (activity.phoneOrderId.isNotEmpty && activity.phoneOrderId != '-'
-            ? activity.phoneOrderId
-            : (activity.id.isNotEmpty && activity.id != '-' ? activity.id : '-'));
-
-    final bookingAgent = activity.agentName.isNotEmpty && activity.agentName != '-'
-        ? activity.agentName
-        : (activity.addedAdminType.isNotEmpty
-            ? activity.addedAdminType
-            : (activity.role.isNotEmpty ? activity.role : '-'));
-
-    final addedBy = activity.addedAdminType.isNotEmpty && activity.addedAdminType != '-'
-        ? activity.addedAdminType
-        : (activity.agentName.isNotEmpty && activity.agentName != '-'
-            ? activity.agentName
-            : (activity.role.isNotEmpty ? activity.role : '-'));
-
-    final bookingDate = _getBookingDateTime(activity);
-
-    final deliveryDate = activity.deliveryDate.isNotEmpty && activity.deliveryDate != '-'
-        ? activity.deliveryDate
-        : (activity.date.isNotEmpty && activity.date != '-' ? activity.date : '-');
-
-    final deliveryTime = activity.deliveryTime.isNotEmpty && activity.deliveryTime != '-'
-        ? activity.deliveryTime
-        : (activity.phoneOrderDeliveryTime.isNotEmpty && activity.phoneOrderDeliveryTime != '-'
-            ? activity.phoneOrderDeliveryTime
-            : (activity.time.isNotEmpty && activity.time != '-' ? activity.time : '-'));
-
-    final currentStatus = activity.customerStatus.isNotEmpty && activity.customerStatus != '-'
-        ? activity.customerStatus
-        : (activity.phoneOrderDeliveryStatus.isNotEmpty && activity.phoneOrderDeliveryStatus != '-'
-            ? activity.phoneOrderDeliveryStatus
-            : (activity.calledStatus.isNotEmpty ? activity.calledStatus : 'PENDING'));
-
-    final assignedRoute = activity.assignedRoute.isNotEmpty && activity.assignedRoute != '-'
-        ? activity.assignedRoute
-        : (activity.customerRoute.isNotEmpty ? activity.customerRoute : '-');
-
-    final assignedStaff = activity.assignedStaffName.isNotEmpty
-        ? activity.assignedStaffName.join(', ')
-        : (activity.assignedTo.isNotEmpty && activity.assignedTo != '-'
-            ? activity.assignedTo
-            : '-');
-
-    final isRejected = activity.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED';
-
-    final ackStatus = activity.acknowledgmentStatus.isNotEmpty && activity.acknowledgmentStatus != '-'
-        ? activity.acknowledgmentStatus
-        : '-';
-
-    final ackBy = activity.acknowledgedBy.isNotEmpty && activity.acknowledgedBy != '-'
-        ? activity.acknowledgedBy
-        : '-';
-
-    final ackDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
-        ? _formatDateTimeString(activity.acknowledgedAt)
-        : '-';
-
-    final completedBy = activity.completedBy.isNotEmpty && activity.completedBy != '-'
-        ? activity.completedBy
-        : '-';
-
-    final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
-        ? _formatDateTimeString(activity.statusActionDateTime)
-        : '-';
-
-    final rejectionReason = activity.rejectionRemark != null &&
-            activity.rejectionRemark!.trim().isNotEmpty &&
-            activity.rejectionRemark != '-' &&
-            activity.rejectionRemark != 'null'
-        ? activity.rejectionRemark!.trim()
-        : '';
-
-    final remarks = activity.customerMessage.isNotEmpty && activity.customerMessage != '-'
-        ? activity.customerMessage
-        : (activity.remarks.isNotEmpty && activity.remarks != '-' ? activity.remarks : '');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Order Details',
-          style: GoogleFonts.poppins(
-            color: black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // Row 1: Order ID, Task Type, Effective Date, Delivery Time, empty
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Order ID', orderId)),
-            Expanded(child: _buildDetailItem('Task Type', 'New Customer')),
-            Expanded(child: _buildDetailItem('Effective Date', deliveryDate)),
-            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
-            const Expanded(child: SizedBox()),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 2: Booking Agent, Added By, Booking Date, Assigned Route, Assigned Staff
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
-            Expanded(child: _buildDetailItem('Added By', addedBy)),
-            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
-            Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
-            Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 3: Status, Acknowledgment Status, Acknowledged By, Acknowledgement Date & Time, Completed By
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Status', currentStatus)),
-            Expanded(
-              child: _buildDetailItem(
-                'Acknowledgment Status',
-                ackStatus,
-                isRed: isRejected,
-                valueColor: isRejected ? const Color(0xFFC62828) : null,
-              ),
-            ),
-            Expanded(child: _buildDetailItem('Acknowledged By', ackBy)),
-            Expanded(child: _buildDetailItem('Acknowledgement Date & Time', ackDate)),
-            Expanded(child: _buildDetailItem('Completed By', completedBy)),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 4: Completed Date, Rejection Reason (if present), Remarks (if present), empty slots
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
-            if (rejectionReason.isNotEmpty)
-              Expanded(child: _buildDetailItem('Rejection Reason', rejectionReason, isRed: true))
-            else if (remarks.isNotEmpty)
-              Expanded(child: _buildDetailItem('Remarks', remarks))
-            else
-              const Expanded(child: SizedBox()),
-            if (rejectionReason.isNotEmpty && remarks.isNotEmpty)
-              Expanded(child: _buildDetailItem('Remarks', remarks))
-            else
-              const Expanded(child: SizedBox()),
-            const Expanded(child: SizedBox()),
-            const Expanded(child: SizedBox()),
-          ],
-        ),
-      ],
     );
   }
 
@@ -1621,7 +1455,7 @@ class NewCustomerDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 2. CUSTOMER DETAILS (5-COLUMN GRID)
+  // 1. CUSTOMER DETAILS (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildCustomerDetailsSection(BuildContext context) {
     // 1. Row 1 Data
@@ -1668,11 +1502,40 @@ class NewCustomerDetailsPageView extends StatelessWidget {
 
     String serviceDay = '-';
     if (activity.deliveryDay.isNotEmpty) {
-      serviceDay = activity.deliveryDay.join(', ');
-    } else if (activity.addedCustomerDeliveryDay.isNotEmpty) {
-      serviceDay = activity.addedCustomerDeliveryDay.join(', ');
-    } else if (activity.deliveryDays.isNotEmpty) {
-      serviceDay = activity.deliveryDays.join(', ');
+      final validDays = activity.deliveryDay
+          .where((e) => e != null && e.toString().trim().isNotEmpty && e.toString().trim() != '-')
+          .map((e) => e.toString().trim())
+          .toList();
+      if (validDays.isNotEmpty) {
+        serviceDay = validDays.join(', ');
+      }
+    }
+    if (serviceDay == '-' && activity.customerDeliveryDay.isNotEmpty) {
+      final validDays = activity.customerDeliveryDay
+          .where((e) => e != null && e.toString().trim().isNotEmpty && e.toString().trim() != '-')
+          .map((e) => e.toString().trim())
+          .toList();
+      if (validDays.isNotEmpty) {
+        serviceDay = validDays.join(', ');
+      }
+    }
+    if (serviceDay == '-' && activity.deliveryDays.isNotEmpty) {
+      final validDays = activity.deliveryDays
+          .where((e) => e.trim().isNotEmpty && e.trim() != '-')
+          .map((e) => e.trim())
+          .toList();
+      if (validDays.isNotEmpty) {
+        serviceDay = validDays.join(', ');
+      }
+    }
+    if (serviceDay == '-' && activity.addedCustomerDeliveryDay.isNotEmpty) {
+      final validDays = activity.addedCustomerDeliveryDay
+          .where((e) => e != null && e.toString().trim().isNotEmpty && e.toString().trim() != '-')
+          .map((e) => e.toString().trim())
+          .toList();
+      if (validDays.isNotEmpty) {
+        serviceDay = validDays.join(', ');
+      }
     }
 
     final requiredBottles = activity.requiredBottles > 0
@@ -1720,6 +1583,33 @@ class NewCustomerDetailsPageView extends StatelessWidget {
     final email = activity.email.isNotEmpty ? activity.email : '-';
     final dndStatus = activity.dndStatus.isNotEmpty ? activity.dndStatus : 'No';
     final customerId = activity.displayCustomerCodeOrId;
+
+    // 5. Row 5 Data (Booking Date, Booking Agent, Status, Completed Date, Completed By)
+    final bookingDate = _getBookingDateTime(activity);
+
+    final bookingAgent = activity.agentName.isNotEmpty && activity.agentName != '-'
+        ? activity.agentName
+        : (activity.addedAdminType.isNotEmpty && activity.addedAdminType != '-'
+            ? activity.addedAdminType
+            : (activity.role.isNotEmpty && activity.role != '-' ? activity.role : '-'));
+
+    final currentStatus = activity.customerStatus.isNotEmpty && activity.customerStatus != '-'
+        ? activity.customerStatus
+        : (activity.phoneOrderDeliveryStatus.isNotEmpty && activity.phoneOrderDeliveryStatus != '-'
+            ? activity.phoneOrderDeliveryStatus
+            : (activity.calledStatus.isNotEmpty && activity.calledStatus != '-' ? activity.calledStatus : 'PENDING'));
+
+    final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+        ? _formatDateTimeString(activity.statusActionDateTime)
+        : '-';
+
+    final completedBy = activity.completedBy.isNotEmpty && activity.completedBy != '-'
+        ? activity.completedBy
+        : '-';
+
+    final remarks = activity.customerMessage.isNotEmpty && activity.customerMessage != '-'
+        ? activity.customerMessage
+        : (activity.remarks.isNotEmpty && activity.remarks != '-' ? activity.remarks : '');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1780,6 +1670,30 @@ class NewCustomerDetailsPageView extends StatelessWidget {
             Expanded(child: _buildDetailItem('Channel', activity.selectedChannel.isNotEmpty ? activity.selectedChannel : '-')),
           ],
         ),
+        const SizedBox(height: 16),
+
+        // Fifth Row: Booking Date, Booking Agent, Status, Completed Date, Completed By
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
+            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
+            Expanded(child: _buildDetailItem('Status', currentStatus)),
+            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
+            Expanded(child: _buildDetailItem('Completed By', completedBy)),
+          ],
+        ),
+        if (remarks.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Remarks', remarks)),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -1828,6 +1742,7 @@ class NewCustomerDetailsPageView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const Divider(color: Color(0xFFEBEBEB), height: 32),
         Text(
           'Ordered Products',
           style: GoogleFonts.poppins(
@@ -1868,7 +1783,14 @@ class NewCustomerDetailsPageView extends StatelessWidget {
     String displayValue = '-';
     if (value != null) {
       if (value is List) {
-        displayValue = value.where((e) => e != null && e.toString().trim().isNotEmpty).join(', ');
+        displayValue = value
+            .where((e) =>
+                e != null &&
+                e.toString().trim().isNotEmpty &&
+                e.toString().trim() != '-' &&
+                e.toString().trim().toLowerCase() != 'null')
+            .map((e) => e.toString().trim())
+            .join(', ');
         if (displayValue.isEmpty) displayValue = '-';
       } else {
         final str = value.toString().trim();
