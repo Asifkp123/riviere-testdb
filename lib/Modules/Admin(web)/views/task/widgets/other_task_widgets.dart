@@ -1267,55 +1267,7 @@ class OtherTaskDetailsPageView extends StatelessWidget {
             ? activity.addedAdminType
             : (activity.role.isNotEmpty ? activity.role : '-'));
 
-    final addedBy = activity.addedAdminType.isNotEmpty && activity.addedAdminType != '-'
-        ? activity.addedAdminType
-        : (activity.agentName.isNotEmpty && activity.agentName != '-'
-            ? activity.agentName
-            : (activity.role.isNotEmpty ? activity.role : (activity.forwardedById.isNotEmpty ? activity.forwardedById : '-')));
-
-    final assignedRoute = activity.assignedRoute.isNotEmpty && activity.assignedRoute != '-'
-        ? activity.assignedRoute
-        : (activity.customerRoute.isNotEmpty ? activity.customerRoute : '-');
-
-    final assignedStaff = activity.assignedStaffName.isNotEmpty
-        ? activity.assignedStaffName.join(', ')
-        : (activity.assignedTo.isNotEmpty && activity.assignedTo != '-'
-            ? activity.assignedTo
-            : '-');
-
     final bookingDate = _getBookingDateTime(activity);
-
-    final deliveryDate = activity.deliveryDate.isNotEmpty && activity.deliveryDate != '-'
-        ? activity.deliveryDate
-        : (activity.date.isNotEmpty && activity.date != '-' ? activity.date : '-');
-
-    final deliveryTime = activity.deliveryTime.isNotEmpty && activity.deliveryTime != '-'
-        ? activity.deliveryTime
-        : (activity.phoneOrderDeliveryTime.isNotEmpty && activity.phoneOrderDeliveryTime != '-'
-            ? activity.phoneOrderDeliveryTime
-            : (activity.time.isNotEmpty && activity.time != '-'
-                ? activity.time
-                : '-'));
-
-    final currentStatus = activity.otherCallStatus.isNotEmpty && activity.otherCallStatus != '-'
-        ? activity.otherCallStatus
-        : (activity.phoneOrderDeliveryStatus.isNotEmpty && activity.phoneOrderDeliveryStatus != '-'
-            ? activity.phoneOrderDeliveryStatus
-            : '-');
-
-    final ackStatus = activity.acknowledgmentStatus.isNotEmpty && activity.acknowledgmentStatus != '-'
-        ? activity.acknowledgmentStatus
-        : '-';
-
-    final acceptedDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
-        ? activity.acknowledgedAt
-        : (activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
-            ? activity.statusActionDateTime
-            : '-');
-
-    final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
-        ? activity.statusActionDateTime
-        : '-';
 
     final remarks = activity.remarks.isNotEmpty && activity.remarks != '-'
         ? activity.remarks
@@ -1324,6 +1276,12 @@ class OtherTaskDetailsPageView extends StatelessWidget {
             : (activity.customerMessage.isNotEmpty && activity.customerMessage != '-'
                 ? activity.customerMessage
                 : '-'));
+
+    final rescheduledDate = activity.rescheduledDate.isNotEmpty && activity.rescheduledDate != '-'
+        ? activity.rescheduledDate
+        : (activity.phoneOrderRescheduledDate.isNotEmpty && activity.phoneOrderRescheduledDate != '-'
+            ? activity.phoneOrderRescheduledDate
+            : '-');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1338,37 +1296,13 @@ class OtherTaskDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 1: Task Type, Booking Agent, Added By, Assigned Route, Assigned Staff
+        // Row 1: Booking Agent, Booking Date, Remarks, Rescheduled Date, empty spacer
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Task Type', 'Other')),
             Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
-            Expanded(child: _buildDetailItem('Added By', addedBy)),
-            Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
-            Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 2: Booking Date, Effective Date, Delivery Time, Status, Acknowledgment Status
-        Row(
-          children: [
             Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
-            Expanded(child: _buildDetailItem('Effective Date', deliveryDate)),
-            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
-            Expanded(child: _buildDetailItem('Status', currentStatus)),
-            Expanded(child: _buildDetailItem('Acknowledgment Status', ackStatus)),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 3: Accepted Date, Completed Date, Remarks, empty x 2
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
-            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
             Expanded(child: _buildDetailItem('Remarks', remarks)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Rescheduled Date', rescheduledDate)),
             const Expanded(child: SizedBox()),
           ],
         ),

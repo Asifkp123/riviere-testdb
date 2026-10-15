@@ -1294,31 +1294,24 @@ class PendingTaskProviderNew extends ChangeNotifier {
       ActivityModel activity, bool isEditDetails, BuildContext context) {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider1, child) {
-        // Determine button color based on customer status (for new connection)
-        Color buttonColor = Color(0xff008ED0);
+        Color buttonColor = const Color(0xff008ED0);
         Color textColor = Colors.white;
 
-        // if (activity.callType == "NEW_CONNECTION") {
-        //   buttonColor = activity.customerStatus.trim().toLowerCase() == "resolved"
-        //       ? const Color(0xFFFC7C7C) // webFC7 equivalent
-        //       : const Color(0xFFBCBCBC); // webBC8 equivalent
-        //   textColor = Colors.black;
-        // }
+        final bool isReassign = activity.otherCallStatus == "REASSIGN" ||
+            activity.customerStatus == "REASSIGN" ||
+            activity.calledStatus == "REASSIGN" ||
+            activity.acknowledgmentStatus == "REJECTED";
+        if (isReassign) {
+          buttonColor = const Color(0xFFE65100);
+          textColor = Colors.white;
+        }
 
         return Consumer<CustomerCareWebMainProvider>(
             builder: (context, value10, child) {
           return InkWell(
               onTap: () async {
-                // _handleEditFlow(activity, context, value10);
                 print('Handling edit flow for call type: ${activity.callType}');
-
-                switch (activity.callType.toUpperCase()) {
-                  // case 'TICKET':
-                  //   _handleTicketEdit(activity, context, value10);
-                  //   break;
-                  default:
-                    _handleEditFlow(activity, isEditDetails, context, value10);
-                }
+                _handleEditFlow(activity, isEditDetails, context, value10);
               },
               child: Container(
                 padding:
@@ -1332,10 +1325,9 @@ class PendingTaskProviderNew extends ChangeNotifier {
                   children: [
                     Image.asset('assets/web/icons/editbutton.png',
                         width: 16, height: 16, color: textColor),
-                    // Icon(Icons.edit, size: 14, color: textColor),
                     const SizedBox(width: 4),
                     Text(
-                      'Edit',
+                      isReassign ? 'Reassign' : 'Edit',
                       style: GoogleFonts.poppins(
                         color: textColor,
                         fontSize: 13,
@@ -1404,11 +1396,16 @@ class PendingTaskProviderNew extends ChangeNotifier {
       photo: activity.photo,
     );
 
+    final bool isReassign = activity.otherCallStatus == "REASSIGN" ||
+        activity.acknowledgmentStatus == "REJECTED";
+
     showDialog(
       context: context,
       builder: (context) {
         return raise_a_ticket(
-          id: activity.id,
+          id: (activity.ticketId != null && activity.ticketId.toString().isNotEmpty)
+              ? activity.ticketId.toString()
+              : activity.id,
           customerMessage: activity.customerMessage,
           mainIssue: activity.mainIssue,
           subIssue: activity.subIssue,
@@ -1416,6 +1413,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
           briefComplaint: activity.complaintBrief,
           assignedTo: activity.assignedTo,
           photo: activity.photo,
+          isReassign: isReassign,
         );
       },
     );
@@ -1472,14 +1470,24 @@ class PendingTaskProviderNew extends ChangeNotifier {
       hideLoader(context);
     }
 
+    final bool isReassign = activity.phoneOrderDeliveryStatus == "REASSIGN" ||
+        activity.otherCallStatus == "REASSIGN" ||
+        activity.calledStatus == "REASSIGN" ||
+        activity.acknowledgmentStatus == "REJECTED";
+
+    final String targetId = (activity.phoneOrderId != null && activity.phoneOrderId.toString().isNotEmpty)
+        ? activity.phoneOrderId.toString()
+        : activity.id;
+
     // Navigate to phone order edit screen
     callNext(
       PhoneOrderPage_CustomerCareWeb(
         isEditDetails: isEditDetails,
         region: activity.customerRegion,
         cusID: activity.customerId,
-        docID: activity.id,
+        docID: targetId,
         isEdit: true,
+        isReassign: isReassign,
         routeId: activity.customerRoute,
         cusDsrBottles: activity.customerDsrBottles ?? 0,
         routeNo: activity.customerRoute,
@@ -1565,17 +1573,27 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
     // Navigate to ServiceRequestForCustomerCare screen\\
 
+    final String targetId = (activity.serviceRequestId.isNotEmpty)
+        ? activity.serviceRequestId
+        : activity.id;
+
+    final bool isReassign = activity.customerStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.calledStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.otherCallStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.acknowledgmentStatus.trim().toUpperCase() == "REJECTED";
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return ServiceRequestForCustomerCare(
           cusID: activity.customerId,
-          requestId: activity.id,
+          requestId: targetId,
+          isReassign: isReassign,
         );
       },
     );
 
-    print("Service request edit initiated for: ${activity.id}");
+    print("Service request edit initiated for: $targetId (isReassign: $isReassign)");
   }
 
   // New Customer edit flow - using CustomerFormScreen
@@ -1688,6 +1706,12 @@ class PendingTaskProviderNew extends ChangeNotifier {
     provider.initializeReturnProduct(
         activity.customerId, activity.id, activity);
 
+    final bool isReassign = activity.customerStatus.toUpperCase() == 'REASSIGN' ||
+        activity.calledStatus.toUpperCase() == 'REASSIGN' ||
+        activity.otherCallStatus.toUpperCase() == 'REASSIGN' ||
+        activity.returnStatus.toUpperCase() == 'REASSIGN' ||
+        activity.acknowledgmentStatus.toUpperCase() == 'REJECTED';
+
     // Show return product dialog
     showDialog(
       context: context,
@@ -1697,8 +1721,9 @@ class PendingTaskProviderNew extends ChangeNotifier {
           customerId: activity.customerId,
           docId: activity.id,
           routeNo: activity.customerRoute,
+          region: activity.customerRegion,
+          isReassign: isReassign,
         );
-
       },
     );
   }
@@ -1723,6 +1748,10 @@ class PendingTaskProviderNew extends ChangeNotifier {
       hideLoader(context);
     }
 
+    final bool isReassign = activity.customerStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.calledStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.acknowledgmentStatus.trim().toUpperCase() == "REJECTED";
+
     // Navigate to CustomerFormScreen for new connection editing
     Navigator.push(
       context,
@@ -1731,6 +1760,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
           id: activity.id,
           from: "New Connection",
           isEditing: true,
+          isReassign: isReassign,
           existingMobileNumbers: provider.fetchedMobileNumbers,
           existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
           existingManualWhatsApp: provider.fetchedWhatsAppNumbers,

@@ -17,10 +17,13 @@ import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/modalClass/coupenModel.dart';
+import 'dart:math' as math;
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:universal_html/html.dart' as html;
+import '../modal/coupon_inventory_batch_model.dart';
+import '../modal/coupon_book_model.dart';
 
 import '../../../Constants/myColors.dart';
 import '../../../Models/allStoreDetailsModel.dart';
@@ -33,7 +36,98 @@ import '../modal/modalClass.dart';
 import '../modal/vendorModel.dart';
 import 'authProviderForStoreManager.dart';
 import '../../../../utils/api_urls.dart';
-// import 'dart:html' as html;
+class CouponBookRange {
+  final TextEditingController startController;
+  final TextEditingController endController;
+  final FocusNode startFocusNode;
+  final FocusNode endFocusNode;
+
+  CouponBookRange({
+    TextEditingController? startController,
+    TextEditingController? endController,
+    FocusNode? startFocusNode,
+    FocusNode? endFocusNode,
+  })  : startController = startController ?? TextEditingController(),
+        endController = endController ?? TextEditingController(),
+        startFocusNode = startFocusNode ?? FocusNode(),
+        endFocusNode = endFocusNode ?? FocusNode();
+
+  void dispose() {
+    startController.dispose();
+    endController.dispose();
+    startFocusNode.dispose();
+    endFocusNode.dispose();
+  }
+}
+
+class SerializedBookRange {
+  final TextEditingController startController;
+  final TextEditingController endController;
+  final FocusNode startFocusNode;
+  final FocusNode endFocusNode;
+
+  SerializedBookRange({
+    TextEditingController? startController,
+    TextEditingController? endController,
+    FocusNode? startFocusNode,
+    FocusNode? endFocusNode,
+  })  : startController = startController ?? TextEditingController(),
+        endController = endController ?? TextEditingController(),
+        startFocusNode = startFocusNode ?? FocusNode(),
+        endFocusNode = endFocusNode ?? FocusNode();
+
+  void dispose() {
+    startController.dispose();
+    endController.dispose();
+    startFocusNode.dispose();
+    endFocusNode.dispose();
+  }
+}
+
+class SerializedTransferEntry {
+  CouponModel? coupon;
+  final List<SerializedBookRange> ranges;
+
+  SerializedTransferEntry({
+    this.coupon,
+    List<SerializedBookRange>? ranges,
+    TextEditingController? startController,
+    TextEditingController? endController,
+    FocusNode? startFocusNode,
+    FocusNode? endFocusNode,
+  }) : ranges = ranges ?? [
+          SerializedBookRange(
+            startController: startController,
+            endController: endController,
+            startFocusNode: startFocusNode,
+            endFocusNode: endFocusNode,
+          ),
+        ];
+
+  TextEditingController get startController => ranges.first.startController;
+  TextEditingController get endController => ranges.first.endController;
+  FocusNode get startFocusNode => ranges.first.startFocusNode;
+  FocusNode get endFocusNode => ranges.first.endFocusNode;
+
+  SerializedBookRange addRange() {
+    final newRange = SerializedBookRange();
+    ranges.add(newRange);
+    return newRange;
+  }
+
+  void removeRange(int index) {
+    if (ranges.length > 1 && index >= 0 && index < ranges.length) {
+      final removed = ranges.removeAt(index);
+      removed.dispose();
+    }
+  }
+
+  void dispose() {
+    for (var r in ranges) {
+      r.dispose();
+    }
+  }
+}
 
 class StoreManagerWebProvider with ChangeNotifier {
   StoreManagerWebProvider() {
@@ -7494,6 +7588,101 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// firestore last docs
   List<DocumentSnapshot> inventoryLastDocs = [];
 
+  static String formatCouponRangeString(dynamic coupon, [Map<String, dynamic>? docData]) {
+    docData ??= const {};
+    List<String> ranges = [];
+
+    if (coupon is Map) {
+      String defaultSeries = (coupon['SERIES_NAME'] ??
+              coupon['seriesName'] ??
+              coupon['serialNumber'] ??
+              coupon['SERIAL_NUMBER'] ??
+              docData['SERIES_NAME'] ??
+              docData['seriesName'] ??
+              '')
+          .toString()
+          .trim();
+
+      // 1. Multiple book ranges if present
+      if (coupon['BOOK_RANGES'] is List && (coupon['BOOK_RANGES'] as List).isNotEmpty) {
+        for (var r in (coupon['BOOK_RANGES'] as List)) {
+          if (r is Map) {
+            var sSerial = r['START_SERIAL'] ?? r['startSerial'];
+            var eSerial = r['END_SERIAL'] ?? r['endSerial'];
+            if (sSerial != null && eSerial != null && sSerial.toString().trim().isNotEmpty && eSerial.toString().trim().isNotEmpty) {
+              ranges.add("Serial: $sSerial - $eSerial");
+            } else {
+              var sb = r['START_BOOK'] ?? r['startBook'];
+              var eb = r['END_BOOK'] ?? r['endBook'];
+              var ser = (r['SERIES_NAME'] ?? r['seriesName'] ?? defaultSeries).toString().trim();
+              if (sb != null && eb != null) {
+                String sStr = sb.toString().trim();
+                String eStr = eb.toString().trim();
+                bool sHasSer = RegExp(r'^[A-Za-z]').hasMatch(sStr);
+                String serPrefix = (!sHasSer && ser.isNotEmpty) ? "$ser " : "";
+                ranges.add("Book: $serPrefix$sStr - $serPrefix$eStr");
+              }
+            }
+          }
+        }
+      }
+
+      // 2. Single start/end book
+      if (ranges.isEmpty) {
+        var startBook = coupon['START_BOOK'] ??
+            coupon['startBook'] ??
+            coupon['startBookNumber'] ??
+            coupon['START_BOOK_NUMBER'] ??
+            docData['START_BOOK_NUMBER'] ??
+            docData['START_BOOK'];
+        var endBook = coupon['END_BOOK'] ??
+            coupon['endBook'] ??
+            coupon['endBookNumber'] ??
+            coupon['END_BOOK_NUMBER'] ??
+            docData['END_BOOK_NUMBER'] ??
+            docData['END_BOOK'];
+
+        if (startBook != null && endBook != null && startBook.toString().trim().isNotEmpty && endBook.toString().trim().isNotEmpty) {
+          String sStr = startBook.toString().trim();
+          String eStr = endBook.toString().trim();
+          bool sHasSer = RegExp(r'^[A-Za-z]').hasMatch(sStr);
+          String serPrefix = (!sHasSer && defaultSeries.isNotEmpty) ? "$defaultSeries " : "";
+          ranges.add("Book: $serPrefix$sStr - $serPrefix$eStr");
+        }
+      }
+
+      // 3. Serial start / end numbers
+      if (ranges.isEmpty) {
+        var startSerial = coupon['START_SERIAL'] ?? coupon['startSerial'];
+        var endSerial = coupon['END_SERIAL'] ?? coupon['endSerial'];
+        if (startSerial != null && endSerial != null && startSerial.toString().trim().isNotEmpty && endSerial.toString().trim().isNotEmpty) {
+          ranges.add("Serial: $startSerial - $endSerial");
+        }
+      }
+
+      // 4. Book IDs
+      if (ranges.isEmpty) {
+        var bookIds = coupon['bookIds'] ?? docData['bookIds'];
+        if (bookIds is List && bookIds.isNotEmpty) {
+          if (bookIds.length == 1) {
+            ranges.add("Book: ${bookIds.first}");
+          } else {
+            ranges.add("Book: ${bookIds.first} - ${bookIds.last}");
+          }
+        }
+      }
+
+      // 5. Leaf range if available
+      var firstLeaf = coupon['FIRST_LEAF'] ?? coupon['firstLeaf'] ?? docData['FIRST_LEAF'];
+      var lastLeaf = coupon['LAST_LEAF'] ?? coupon['lastLeaf'] ?? docData['LAST_LEAF'];
+      if (firstLeaf != null && lastLeaf != null && firstLeaf.toString().trim().isNotEmpty && lastLeaf.toString().trim().isNotEmpty) {
+        ranges.add("Leaf: $firstLeaf - $lastLeaf");
+      }
+    }
+
+    return ranges.join(';;;');
+  }
+
   /// ===============================
   /// MAIN FUNCTION
   /// ===============================
@@ -7622,8 +7811,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }
 
-          // Coupons for Inventory In
-          if (status == 'Inventory In' && data['COUPONS'] != null) {
+          // Coupons for Inventory In / OUT and when no product/All is selected (or specific coupon selected)
+          if ((status == 'Inventory In' || status == 'OUT') && data['COUPONS'] != null) {
             List<dynamic> coupons = data['COUPONS'];
             for (var coupon in coupons) {
               String currentCouponId = (coupon['couponId'] ?? coupon['COUPON_ID'] ?? coupon['docId'] ?? '').toString();
@@ -7635,13 +7824,16 @@ class StoreManagerWebProvider with ChangeNotifier {
                 int qty = coupon['quantity'] ?? 0;
                 if (qty > 0) {
                   String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+                  String couponName = currentCouponName.isNotEmpty ? currentCouponName : 'Unknown Coupon';
+                  String rangeStr = formatCouponRangeString(coupon, data);
+                  String displayProduct = rangeStr.isNotEmpty ? "$couponName|||$rangeStr" : couponName;
                   tempRows.add([
                     dateStr,
                     timeStr,
                     regionName,
                     particulars,
                     itemCode,
-                    currentCouponName.isNotEmpty ? currentCouponName : 'Unknown Coupon',
+                    displayProduct,
                     qty.toString(),
                     '0',
                     '',
@@ -8333,39 +8525,39 @@ class StoreManagerWebProvider with ChangeNotifier {
       /// =========================
       /// COUPONS
       /// =========================
-      List<dynamic> coupons = data['COUPONS'] ?? [];
-
-      for (var coupon in coupons) {
-        int quantity = coupon['quantity'] ?? 0;
-
-        if (quantity > 0) {
-          String couponName = coupon['couponName'] ?? coupon['name'] ?? 'Unknown Coupon';
-
-          /// COUPON FILTER
-          if (selectedProductName != null &&
-              selectedProductName != couponName) {
-            continue;
+      if (data['COUPONS'] != null) {
+        List<dynamic> coupons = data['COUPONS'];
+        for (var coupon in coupons) {
+          int quantity = coupon['quantity'] ?? 0;
+          if (quantity > 0) {
+            String couponName = coupon['couponName'] ?? coupon['name'] ?? 'Unknown Coupon';
+            String couponId = (coupon['couponId'] ?? '').toString();
+            if (selectedProductName != null &&
+                selectedProductName != couponName &&
+                selectedProductName != couponId) {
+              continue;
+            }
+            String couponTransferType = coupon['transferType'] ?? transferType;
+            String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+            String rangeStr = formatCouponRangeString(coupon, data);
+            String displayProduct = rangeStr.isNotEmpty ? "$couponName|||$rangeStr" : couponName;
+            rows.add([
+              formattedDate,
+              formattedTime,
+              requestedStaffType,
+              requestedStaffName,
+              approvedStaffName,
+              approvedDateTimeStr,
+              regionName,
+              routeNumber,
+              itemCode,
+              displayProduct,
+              couponTransferType == 'LOADED' ? quantity.toString() : '0',
+              couponTransferType == 'UNLOADED' ? quantity.toString() : '0',
+              "0",
+              docIndex.toString()
+            ]);
           }
-
-          String couponTransferType = coupon['transferType'] ?? transferType;
-          String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
-
-          rows.add([
-            formattedDate,
-            formattedTime,
-            requestedStaffType,
-            requestedStaffName,
-            approvedStaffName,
-            approvedDateTimeStr,
-            regionName,
-            routeNumber,
-            itemCode,
-            couponName,
-            couponTransferType == 'LOADED' ? quantity.toString() : '0',
-            couponTransferType == 'UNLOADED' ? quantity.toString() : '0',
-            "0",
-            docIndex.toString()
-          ]);
         }
       }
     }
@@ -8920,6 +9112,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             int quantity = coupon['quantity'] ?? 0;
             String pTransferType = coupon['transferType'] ?? transferType;
 
+            String rangeStr = formatCouponRangeString(coupon, data);
+            String displayProduct = rangeStr.isNotEmpty ? "$couponName|||$rangeStr" : (couponName.isNotEmpty ? couponName : 'Unknown Coupon');
+
             if (quantity > 0) {
               String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
               tempRows.add([
@@ -8932,7 +9127,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 regionName,
                 executiveName,
                 itemCode,
-                couponName.isNotEmpty ? couponName : 'Unknown Coupon',
+                displayProduct,
                 pTransferType.toUpperCase() == 'LOADED' ? quantity.toString() : '0',
                 pTransferType.toUpperCase() == 'UNLOADED' ? quantity.toString() : '0',
                 ''
@@ -9266,15 +9461,23 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           // Show coupons in Warehouse report
           if (data['COUPONS'] != null) {
-            List coupons = data['COUPONS'];
+            List coupons = data['COUPONS'] is List ? data['COUPONS'] : [];
             String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
             for (var coupon in coupons) {
-              String couponName = coupon['couponName'] ?? 'Unknown Coupon';
+              if (coupon is! Map) continue;
+              String couponName = coupon['couponName'] ?? coupon['COUPON_NAME'] ?? coupon['name'] ?? 'Unknown Coupon';
+              String couponId = coupon['couponId'] ?? coupon['COUPON_ID'] ?? '';
               String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
-              int quantity = coupon['quantity'] ?? 0;
-              if (productId != null && productId != 'All' && productId != couponName) {
+              int quantity = coupon['quantity'] ?? coupon['QUANTITY'] ?? 0;
+              if (quantity <= 0) {
+                final bookCount = coupon['bookCount'] ?? coupon['BOOK_COUNT'] ?? 0;
+                if (bookCount is num) quantity = bookCount.toInt();
+              }
+              if (productId != null && productId != 'All' && productId != couponName && productId != couponId) {
                 continue;
               }
+              String rangeStr = formatCouponRangeString(coupon, data);
+              String displayProduct = rangeStr.isNotEmpty ? "$couponName|||$rangeStr" : couponName;
               if (quantity > 0) {
                 tempRows.add([
                   formattedDate,
@@ -9283,7 +9486,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   regionName,
                   transferTo,
                   itemCode,
-                  couponName,
+                  displayProduct,
                   transferType == 'LOADED' ? quantity.toString() : '0',
                   transferType == 'UNLOADED' ? quantity.toString() : '0',
                   "0",
@@ -9939,25 +10142,83 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      if (selectedUnit == "Purchase" ||
-          selectedUnit == "Production Unit DXB" ||
-          selectedUnit == "Production Unit AUH" ||
-          selectedUnit == "Production Unit Al Ain") {
+      if (selectedUnit != null && selectedUnit!.isNotEmpty) {
+        print("Processing coupons for selectedUnit: $selectedUnit, regionCoupons count: ${regionCoupons.length}");
         for (var coupon in regionCoupons) {
-          String quantity =
-              couponQuantityControllers[coupon.couponId]?.text ?? "";
-          if (quantity.isNotEmpty && quantity.trim().isNotEmpty) {
-            try {
-              int quantityToAdd = int.parse(quantity.trim());
-              if (quantityToAdd > 0) {
-                couponList.add({
-                  "couponId": coupon.couponId,
-                  "couponName": coupon.name,
-                  "quantity": quantityToAdd,
-                  "ITEM_CODE": coupon.itemCode,
-                });
-                print("Added coupon: ${coupon.name} - $quantityToAdd");
+          final ranges = getCouponRanges(coupon.couponId);
+          final String sName = (coupon.serialNumber.isNotEmpty
+                  ? coupon.serialNumber
+                  : 'DEFAULT')
+              .toUpperCase()
+              .trim();
+          final int lCount = coupon.leafCount > 0 ? coupon.leafCount : 11;
+
+          List<Map<String, dynamic>> validRangesData = [];
+          int totalCalculatedQty = 0;
+
+          for (var r in ranges) {
+            final s = int.tryParse(r.startController.text.trim());
+            final e = int.tryParse(r.endController.text.trim());
+            if (s != null && e != null && e >= s) {
+              final rangeQty = (e - s) + 1;
+              totalCalculatedQty += rangeQty;
+              validRangesData.add({
+                "START_BOOK": s,
+                "END_BOOK": e,
+                "QUANTITY": rangeQty,
+                "START_SERIAL": "$sName$s",
+                "END_SERIAL": "$sName$e",
+              });
+
+              print("Creating coupon inventory batch: Series $sName, Books $s-$e ($lCount leafs)");
+              // Create serialized inventory batch in COUPON_INVENTORY_BATCHES
+              final batchSuccess = await addCouponInventoryBatch(
+                seriesName: sName,
+                couponId: coupon.couponId,
+                couponName: coupon.name,
+                startBook: s,
+                endBook: e,
+                leafCount: lCount,
+                regionId: currentStaffDetails?.staffRegionId ?? coupon.regionId,
+                regionName: currentStaffDetails?.staffRegion ?? coupon.region,
+                context: context,
+              );
+
+              if (!batchSuccess) {
+                print("Blocking inventory flow: Overlap detected or batch creation failed for ${coupon.name}.");
+                return;
               }
+            }
+          }
+
+          String manualQtyText =
+              couponQuantityControllers[coupon.couponId]?.text.trim() ?? "";
+          int quantityToAdd = 0;
+          if (validRangesData.isNotEmpty) {
+            quantityToAdd = totalCalculatedQty;
+          } else if (manualQtyText.isNotEmpty) {
+            quantityToAdd = int.tryParse(manualQtyText) ?? 0;
+          }
+
+          if (quantityToAdd > 0) {
+            try {
+              Map<String, dynamic> couponItemData = {
+                "couponId": coupon.couponId,
+                "couponName": coupon.name,
+                "quantity": quantityToAdd,
+                "ITEM_CODE": coupon.itemCode,
+              };
+
+              if (validRangesData.isNotEmpty) {
+                couponItemData["START_BOOK"] = validRangesData.first["START_BOOK"];
+                couponItemData["END_BOOK"] = validRangesData.last["END_BOOK"];
+                couponItemData["START_SERIAL"] = validRangesData.first["START_SERIAL"];
+                couponItemData["END_SERIAL"] = validRangesData.last["END_SERIAL"];
+                couponItemData["BOOK_RANGES"] = validRangesData;
+              }
+
+              couponList.add(couponItemData);
+              print("Added coupon: ${coupon.name} - $quantityToAdd (Ranges: ${validRangesData.length})");
             } catch (e) {
               print("Error parsing coupon quantity: $e");
             }
@@ -10307,7 +10568,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
     final String today = addedDate.substring(0, 10);
-
+    // String today = '2026-10-12';
     // one doc per region warehouse per day: COUPON_STOCKS/{warehouseId}_{date}
     final String todayDocId = '${warehouseId}_$today';
     final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
@@ -17258,7 +17519,121 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<CouponModel> regionCoupons = [];
   List<CouponModel> couponTransferList = [];
   Map<String, TextEditingController> couponQuantityControllers = {};
+  Map<String, TextEditingController> couponStartBookControllers = {};
+  Map<String, TextEditingController> couponEndBookControllers = {};
+  Map<String, FocusNode> couponStartBookFocusNodes = {};
+  Map<String, FocusNode> couponEndBookFocusNodes = {};
+  Map<String, bool> couponExpandedState = {};
+  Map<String, List<CouponBookRange>> couponBookRanges = {};
+  bool expandAllCoupons = false;
   bool isFetchingCoupons = false;
+
+  FocusNode getCouponStartFocusNode(String couponId) {
+    return couponStartBookFocusNodes.putIfAbsent(couponId, () => FocusNode());
+  }
+
+  FocusNode getCouponEndFocusNode(String couponId) {
+    return couponEndBookFocusNodes.putIfAbsent(couponId, () => FocusNode());
+  }
+
+  List<CouponBookRange> getCouponRanges(String couponId) {
+    if (!couponBookRanges.containsKey(couponId) ||
+        couponBookRanges[couponId]!.isEmpty) {
+      final existingStart =
+          couponStartBookControllers[couponId] ?? TextEditingController();
+      final existingEnd =
+          couponEndBookControllers[couponId] ?? TextEditingController();
+      final existingStartFocus = getCouponStartFocusNode(couponId);
+      final existingEndFocus = getCouponEndFocusNode(couponId);
+
+      couponStartBookControllers[couponId] = existingStart;
+      couponEndBookControllers[couponId] = existingEnd;
+
+      couponBookRanges[couponId] = [
+        CouponBookRange(
+          startController: existingStart,
+          endController: existingEnd,
+          startFocusNode: existingStartFocus,
+          endFocusNode: existingEndFocus,
+        )
+      ];
+    }
+    return couponBookRanges[couponId]!;
+  }
+
+  void addCouponRangeRow(String couponId) {
+    final ranges = getCouponRanges(couponId);
+    ranges.add(CouponBookRange());
+    notifyListeners();
+  }
+
+  void removeCouponRangeRow(String couponId, int index) {
+    final ranges = getCouponRanges(couponId);
+    if (ranges.length > 1 && index >= 0 && index < ranges.length) {
+      final removed = ranges.removeAt(index);
+      removed.dispose();
+      updateCouponRange(couponId);
+      notifyListeners();
+    }
+  }
+
+  void clearCouponRanges(String couponId) {
+    final ranges = getCouponRanges(couponId);
+    for (int i = 1; i < ranges.length; i++) {
+      ranges[i].dispose();
+    }
+    ranges.length = 1;
+    ranges[0].startController.clear();
+    ranges[0].endController.clear();
+    couponQuantityControllers[couponId]?.clear();
+    updateCouponRange(couponId);
+    notifyListeners();
+  }
+
+  void toggleExpandAllCoupons() {
+    expandAllCoupons = !expandAllCoupons;
+    for (var key in couponExpandedState.keys) {
+      couponExpandedState[key] = expandAllCoupons;
+    }
+    notifyListeners();
+  }
+
+  void setCouponExpanded(String couponId, bool expanded) {
+    couponExpandedState[couponId] = expanded;
+    notifyListeners();
+  }
+
+  void toggleCouponExpanded(String couponId) {
+    couponExpandedState[couponId] = !(couponExpandedState[couponId] ?? expandAllCoupons);
+    notifyListeners();
+  }
+
+  void updateCouponRange(String couponId) {
+    final ranges = getCouponRanges(couponId);
+    int totalBooks = 0;
+    bool hasAnyValidRange = false;
+
+    for (var r in ranges) {
+      final start = int.tryParse(r.startController.text.trim());
+      final end = int.tryParse(r.endController.text.trim());
+      if (start != null && end != null && end >= start) {
+        totalBooks += (end - start) + 1;
+        hasAnyValidRange = true;
+      }
+    }
+
+    if (hasAnyValidRange) {
+      couponQuantityControllers[couponId]?.text = totalBooks.toString();
+    } else {
+      if (ranges.every((r) =>
+          r.startController.text.trim().isEmpty &&
+          r.endController.text.trim().isEmpty)) {
+        couponQuantityControllers[couponId]?.clear();
+      }
+    }
+    notifyListeners();
+  }
+
   Future<void> fetchRegionCoupons() async {
     try {
       isFetchingCoupons = true;
@@ -17291,6 +17666,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (var coupon in regionCoupons) {
         if (!couponQuantityControllers.containsKey(coupon.couponId)) {
           couponQuantityControllers[coupon.couponId] = TextEditingController();
+        }
+        if (!couponStartBookControllers.containsKey(coupon.couponId)) {
+          couponStartBookControllers[coupon.couponId] = TextEditingController();
+        }
+        if (!couponEndBookControllers.containsKey(coupon.couponId)) {
+          couponEndBookControllers[coupon.couponId] = TextEditingController();
         }
       }
 
@@ -17671,7 +18052,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     required String addedDate,
     required int addedDateMillis,
     required String documentId,
-  }) async {
+  })
+  async {
     final db = FirebaseFirestore.instance;
 
     // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
@@ -17716,12 +18098,45 @@ class StoreManagerWebProvider with ChangeNotifier {
     print('CASHIER COUPON_STOCKS cashier=$cashierId today=$today '
         'yesterdayDoc=${prevSnap.docs.isNotEmpty ? prevSnap.docs.first.id : "NONE"}');
 
+    // ================= REGION SIDE =================
+    // region docs: INVENTORY_STATUS = Inventory In + same REGION_ID
+    final regionQuery = await db
+        .collection('COUPON_STOCKS')
+        .where('INVENTORY_STATUS', isEqualTo: 'Inventory In')
+        .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
+        .get();
+
+    // LAST region doc = highest STOCK_DATE. this existing doc is updated.
+    QueryDocumentSnapshot<Map<String, dynamic>>? regionLastDoc;
+    String regionLastDate = '';
+    for (final d in regionQuery.docs) {
+      final String sd = (d.data()['STOCK_DATE'] ?? '').toString();
+      if (regionLastDoc == null || sd.compareTo(regionLastDate) > 0) {
+        regionLastDoc = d;
+        regionLastDate = sd;
+      }
+    }
+    final DocumentReference<Map<String, dynamic>>? regionRef =
+        regionLastDoc?.reference;
+    print('REGION COUPON_STOCKS found=${regionQuery.docs.length} '
+        'lastDoc=${regionLastDoc?.id ?? "NONE"}');
+    // ===============================================
+
     await db.runTransaction((tx) async {
+      // all reads first
       final snap = await tx.get(todayRef);
+      final regionSnap = regionRef != null ? await tx.get(regionRef) : null;
+
       final Map todayCoupons = (snap.exists && snap.data()?['COUPONS'] is Map)
           ? snap.data()!['COUPONS'] as Map
           : {};
+      final Map regionCoupons = (regionSnap != null &&
+          regionSnap.exists &&
+          regionSnap.data()?['COUPONS'] is Map)
+          ? regionSnap.data()!['COUPONS'] as Map
+          : {};
       print('  todayDoc=$todayDocId exists=${snap.exists}');
+      print('  regionDoc=${regionRef?.id} exists=${regionSnap?.exists}');
 
       final Map<String, dynamic> couponsMap = agg.map((id, e) {
         final int l = e['loaded'] as int; // this submit loaded
@@ -17781,6 +18196,41 @@ class StoreManagerWebProvider with ChangeNotifier {
         });
       });
 
+      // ---- REGION: update LAST existing doc only ----
+      // loaded += transfer qty, current = current - transfer qty
+      // inventory_in / unloaded / today_current / yesterday_current untouched
+      final Map<String, dynamic> regionCouponsMap = agg.map((id, e) {
+        final int l = e['loaded'] as int; // transfer to cashier
+
+        final dynamic rt = regionCoupons[id];
+        if (rt is Map) {
+          final int rLoaded = n(rt['loaded']) + l;
+          final int rCurrent = n(rt['current']) - l;
+          print('  [REGION] coupon=$id loaded=$rLoaded '
+              'current = ${n(rt['current'])} - $l = $rCurrent');
+          return MapEntry(id, {
+            'loaded': rLoaded,
+            'current': rCurrent,
+          });
+        }
+
+        // coupon not in region doc yet -> add full entry
+        final int rCurrent = 0 - l;
+        print('  [REGION] coupon=$id NEW in region doc loaded=$l '
+            'current=$rCurrent');
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'inventory_in': 0,
+          'loaded': l,
+          'unloaded': 0,
+          'current': rCurrent,
+          'today_current': rCurrent,
+          'yesterday_current': 0,
+        });
+      });
+
       final Map<String, dynamic> data = {
         'ID': documentId,
         'TRANSFER_TYPE': 'COUPON_TRANSFER',
@@ -17802,9 +18252,19 @@ class StoreManagerWebProvider with ChangeNotifier {
       };
 
       tx.set(todayRef, data, SetOptions(merge: true));
+
+      // region: only if last doc exists. never create new region doc.
+      if (regionRef != null && regionSnap != null && regionSnap.exists) {
+        tx.set(
+          regionRef,
+          {'COUPONS': regionCouponsMap},
+          SetOptions(merge: true),
+        );
+      }
     });
 
     print('CASHIER COUPON_STOCKS updated doc=$todayDocId');
+    print('REGION COUPON_STOCKS updated doc=${regionRef?.id}');
   }
   void clearCouponTransferData() {
     selectedCashier = null;
@@ -18168,13 +18628,86 @@ class StoreManagerWebProvider with ChangeNotifier {
           'time': item['time'],
           'particular': item['particular'], // This is usually the Cashier Name
           'staffId': item['staffId'],
-          'coupons': <String, dynamic>{}
+          'coupons': <String, dynamic>{},
+          'bookRanges': <String, List<String>>{},
+          'couponRanges': <String, List<String>>{},
+          'bookDetails': <String, List<Map<String, dynamic>>>{},
         };
       }
 
+      String couponId = (item['couponId'] ?? '').toString();
+      int count = (item['count'] as num?)?.toInt() ?? 0;
+
       // Add the specific coupon count to the 'coupons' map inside this group
       // Key is the CouponID, Value is the Count
-      groupedMap[key]!['coupons'][item['couponId']] = item['count'] ?? 0;
+      groupedMap[key]!['coupons'][couponId] =
+          (groupedMap[key]!['coupons'][couponId] ?? 0) + count;
+
+      if (item['startBook'] != null && item['endBook'] != null) {
+        String series = (item['seriesName'] ?? '').toString().trim();
+        var sBook = item['startBook'];
+        var eBook = item['endBook'];
+
+        String bookRangeStr = series.isNotEmpty
+            ? "Book: $series $sBook - $series $eBook"
+            : "Book: $sBook - $eBook";
+
+        groupedMap[key]!['bookRanges'] ??= <String, List<String>>{};
+        groupedMap[key]!['bookRanges'][couponId] ??= <String>[];
+        if (!groupedMap[key]!['bookRanges'][couponId]!.contains(bookRangeStr)) {
+          groupedMap[key]!['bookRanges'][couponId]!.add(bookRangeStr);
+        }
+
+        // Coupon / Leaf Number Range
+        String? couponRangeStr;
+        if (item['firstLeaf'] != null &&
+            item['lastLeaf'] != null &&
+            item['firstLeaf'].toString().isNotEmpty &&
+            item['lastLeaf'].toString().isNotEmpty) {
+          couponRangeStr = "Leaf: ${item['firstLeaf']} - ${item['lastLeaf']}";
+        } else {
+          int? sb = int.tryParse(sBook.toString());
+          int? eb = int.tryParse(eBook.toString());
+          if (sb != null && eb != null) {
+            int leafCount = 11;
+            final matchCoupon = reportCouponList.firstWhere(
+              (c) => c['couponId'] == couponId,
+              orElse: () => {},
+            );
+            if (matchCoupon['leafCount'] != null) {
+              leafCount =
+                  int.tryParse(matchCoupon['leafCount'].toString()) ?? 11;
+            }
+            if (leafCount > 0) {
+              int firstLeafNum = (sb * leafCount) - leafCount + 1;
+              int lastLeafNum = eb * leafCount;
+              couponRangeStr = series.isNotEmpty
+                  ? "Leaf: $series$firstLeafNum - $series$lastLeafNum"
+                  : "Leaf: $firstLeafNum - $lastLeafNum";
+            }
+          }
+        }
+
+        if (couponRangeStr != null) {
+          groupedMap[key]!['couponRanges'] ??= <String, List<String>>{};
+          groupedMap[key]!['couponRanges'][couponId] ??= <String>[];
+          if (!groupedMap[key]!['couponRanges'][couponId]!
+              .contains(couponRangeStr)) {
+            groupedMap[key]!['couponRanges'][couponId]!.add(couponRangeStr);
+          }
+        }
+
+        groupedMap[key]!['bookDetails'] ??= <String, List<Map<String, dynamic>>>{};
+        groupedMap[key]!['bookDetails'][couponId] ??= <Map<String, dynamic>>[];
+        groupedMap[key]!['bookDetails'][couponId]!.add({
+          'startBook': sBook,
+          'endBook': eBook,
+          'seriesName': series,
+          'firstLeaf': item['firstLeaf'],
+          'lastLeaf': item['lastLeaf'],
+          'count': count,
+        });
+      }
     }
 
     // STEP 3: ASSIGN GROUPED RESULT
@@ -18217,8 +18750,113 @@ class StoreManagerWebProvider with ChangeNotifier {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         List coupons = data['COUPONS'] ?? [];
 
+        Map<String, dynamic>? cbtData;
+        bool checkedCbt = false;
+
         for (var coupon in coupons) {
           couponIds.add(coupon['couponId']);
+
+          var startBook = coupon['START_BOOK'] ??
+              coupon['startBookNumber'] ??
+              coupon['startBook'] ??
+              coupon['START_BOOK_NUMBER'] ??
+              data['START_BOOK'] ??
+              data['startBookNumber'] ??
+              data['startBook'];
+          var endBook = coupon['END_BOOK'] ??
+              coupon['endBookNumber'] ??
+              coupon['endBook'] ??
+              coupon['END_BOOK_NUMBER'] ??
+              data['END_BOOK'] ??
+              data['endBookNumber'] ??
+              data['endBook'];
+          var seriesName = coupon['SERIES_NAME'] ??
+              coupon['seriesName'] ??
+              coupon['serialNumber'] ??
+              coupon['SERIAL_NUMBER'] ??
+              data['SERIES_NAME'] ??
+              data['seriesName'] ??
+              data['serialNumber'] ??
+              '';
+          var firstLeaf = coupon['FIRST_LEAF'] ??
+              coupon['firstLeaf'] ??
+              coupon['START_COUPON'] ??
+              coupon['startCoupon'] ??
+              coupon['firstLeafNumber'];
+          var lastLeaf = coupon['LAST_LEAF'] ??
+              coupon['lastLeaf'] ??
+              coupon['END_COUPON'] ??
+              coupon['endCoupon'] ??
+              coupon['lastLeafNumber'];
+
+          if ((startBook == null || endBook == null) && !checkedCbt) {
+            checkedCbt = true;
+            try {
+              var cbtDoc = await db
+                  .collection('COUPON_BOOK_TRANSFERS')
+                  .doc(doc.id)
+                  .get();
+              if (!cbtDoc.exists &&
+                  data['TRANSFER_ID'] != null &&
+                  data['TRANSFER_ID'].toString().isNotEmpty) {
+                cbtDoc = await db
+                    .collection('COUPON_BOOK_TRANSFERS')
+                    .doc(data['TRANSFER_ID'].toString())
+                    .get();
+              }
+              if (!cbtDoc.exists &&
+                  data['ID'] != null &&
+                  data['ID'].toString().isNotEmpty) {
+                cbtDoc = await db
+                    .collection('COUPON_BOOK_TRANSFERS')
+                    .doc(data['ID'].toString())
+                    .get();
+              }
+              if (cbtDoc.exists) {
+                cbtData = cbtDoc.data() as Map<String, dynamic>?;
+              }
+            } catch (e) {
+              // ignore
+            }
+          }
+
+          if (startBook == null && cbtData != null) {
+            startBook = cbtData['startBook'] ??
+                cbtData['startBookNumber'] ??
+                cbtData['START_BOOK'] ??
+                cbtData['START_BOOK_NUMBER'] ??
+                (cbtData['transferDetails'] is Map
+                    ? (cbtData['transferDetails']['startBook'] ??
+                        cbtData['transferDetails']['startBookNumber'])
+                    : null);
+          }
+          if (endBook == null && cbtData != null) {
+            endBook = cbtData['endBook'] ??
+                cbtData['endBookNumber'] ??
+                cbtData['END_BOOK'] ??
+                cbtData['END_BOOK_NUMBER'] ??
+                (cbtData['transferDetails'] is Map
+                    ? (cbtData['transferDetails']['endBook'] ??
+                        cbtData['transferDetails']['endBookNumber'])
+                    : null);
+          }
+          if ((seriesName == null || seriesName.isEmpty) && cbtData != null) {
+            seriesName = cbtData['seriesName'] ??
+                cbtData['SERIES_NAME'] ??
+                (cbtData['transferDetails'] is Map
+                    ? cbtData['transferDetails']['seriesName']
+                    : '');
+          }
+          if (firstLeaf == null &&
+              cbtData != null &&
+              cbtData['transferDetails'] is Map) {
+            firstLeaf = cbtData['transferDetails']['firstLeaf'];
+          }
+          if (lastLeaf == null &&
+              cbtData != null &&
+              cbtData['transferDetails'] is Map) {
+            lastLeaf = cbtData['transferDetails']['lastLeaf'];
+          }
 
           allReportData.add({
             'date': (data['ADDED_DATE']) ?? '',
@@ -18233,6 +18871,11 @@ class StoreManagerWebProvider with ChangeNotifier {
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
             'couponName': coupon['couponName'],
+            'startBook': startBook,
+            'endBook': endBook,
+            'seriesName': seriesName,
+            'firstLeaf': firstLeaf,
+            'lastLeaf': lastLeaf,
           });
         }
       }
@@ -18257,6 +18900,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               'couponId': couponDoc.id,
               'name': couponData['NAME'] ?? '',
               'itemCode': couponData['ITEM_CODE'] ?? couponData['itemCode'] ?? '',
+              'leafCount': couponData['LEAF_COUNT'] ?? couponData['leafCount'] ?? 11,
             });
           }
         }
@@ -19008,4 +19652,1057 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  // ===================== COUPON INVENTORY BATCH & RANGE MANAGEMENT =====================
+
+  List<CouponInventoryBatchModel> couponBatchesList = [];
+  bool isLoadingCouponBatches = false;
+
+  Future<void> fetchCouponInventoryBatches(String regionId) async {
+    try {
+      isLoadingCouponBatches = true;
+      notifyListeners();
+
+      final snapshot = await FirebaseFirestore.instance
+          .collection('COUPON_INVENTORY_BATCHES')
+          .where('regionId', isEqualTo: regionId)
+          .orderBy('createdAt', descending: true)
+          .get();
+
+      couponBatchesList = snapshot.docs
+          .map((doc) => CouponInventoryBatchModel.fromFirestore(doc))
+          .toList();
+    } catch (e) {
+      debugPrint("Error fetching coupon inventory batches: $e");
+    } finally {
+      isLoadingCouponBatches = false;
+      notifyListeners();
+    }
+  }
+
+  Future<Map<String, dynamic>> checkCouponInventoryOverlap({
+    required String seriesName,
+    required int startBook,
+    required int endBook,
+    String? regionId,
+    String? regionName,
+  }) async {
+    try {
+      final targetSeries = seriesName.toUpperCase().trim();
+      final targetRegionId = (regionId ?? '').trim();
+      final targetRegionName = (regionName ?? '').trim();
+
+      if (endBook < startBook) {
+        return {
+          'hasOverlap': true,
+          'isInvalidRange': true,
+          'seriesName': targetSeries,
+          'regionName': targetRegionName,
+          'startBook': startBook,
+          'endBook': endBook,
+          'message':
+              'Start Book ($startBook) cannot be greater than End Book ($endBook).',
+        };
+      }
+
+      final conflictQuery = await FirebaseFirestore.instance
+          .collection('COUPON_INVENTORY_BATCHES')
+          .get();
+
+      for (var doc in conflictQuery.docs) {
+        final existing = doc.data();
+        final docSeries = (existing['seriesName'] ??
+                existing['SERIES_NAME'] ??
+                existing['series'] ??
+                '')
+            .toString()
+            .toUpperCase()
+            .trim();
+
+        final batchId = doc.id.toUpperCase();
+        final bool isSameSeries = (targetSeries.isNotEmpty &&
+                docSeries == targetSeries) ||
+            (targetSeries.isNotEmpty &&
+                batchId.startsWith('BATCH_${targetSeries}_'));
+
+        if (!isSameSeries && targetSeries.isNotEmpty && docSeries.isNotEmpty) {
+          continue;
+        }
+
+        // Region verification
+        final docRegionId = (existing['regionId'] ??
+                existing['REGION_ID'] ??
+                '')
+            .toString()
+            .trim();
+        final docRegionName = (existing['regionName'] ??
+                existing['REGION_NAME'] ??
+                '')
+            .toString()
+            .trim();
+
+        // If target region is specified, only check conflicts within the same region
+        if (targetRegionId.isNotEmpty &&
+            docRegionId.isNotEmpty &&
+            docRegionId != targetRegionId) {
+          continue;
+        }
+
+        final int existingStart = (existing['startBook'] ??
+                existing['START_BOOK'] ??
+                0) is int
+            ? (existing['startBook'] ?? existing['START_BOOK'])
+            : int.tryParse((existing['startBook'] ??
+                        existing['START_BOOK'] ??
+                        '0')
+                    .toString()) ??
+                0;
+        final int existingEnd = (existing['endBook'] ??
+                existing['END_BOOK'] ??
+                0) is int
+            ? (existing['endBook'] ?? existing['END_BOOK'])
+            : int.tryParse((existing['endBook'] ??
+                        existing['END_BOOK'] ??
+                        '0')
+                    .toString()) ??
+                0;
+
+        if (existingStart <= 0 || existingEnd <= 0) continue;
+
+        if (existingStart <= endBook && existingEnd >= startBook) {
+          final int overlapStart = math.max(existingStart, startBook);
+          final int overlapEnd = math.min(existingEnd, endBook);
+          final String resolvedRegion = docRegionName.isNotEmpty
+              ? docRegionName
+              : (targetRegionName.isNotEmpty ? targetRegionName : '');
+
+          return {
+            'hasOverlap': true,
+            'isInvalidRange': false,
+            'seriesName': targetSeries.isNotEmpty ? targetSeries : docSeries,
+            'regionId': docRegionId.isNotEmpty ? docRegionId : targetRegionId,
+            'regionName': resolvedRegion,
+            'batchId': doc.id,
+            'existingStart': existingStart,
+            'existingEnd': existingEnd,
+            'overlapStart': overlapStart,
+            'overlapEnd': overlapEnd,
+            'suggestedStart': existingEnd + 1,
+            'message':
+                'Series ${targetSeries.isNotEmpty ? targetSeries : docSeries} books [$overlapStart to $overlapEnd] already exist${resolvedRegion.isNotEmpty ? " in Region $resolvedRegion" : ""} (Batch: $existingStart to $existingEnd).',
+          };
+        }
+      }
+      return {'hasOverlap': false};
+    } catch (e) {
+      debugPrint('Error checking coupon inventory overlap: $e');
+      return {'hasOverlap': false, 'error': e.toString()};
+    }
+  }
+
+  Future<void> showCouponCollisionDialog(
+    BuildContext context,
+    Map<String, dynamic> result,
+  ) async {
+    final bool isInvalid = result['isInvalidRange'] == true;
+    final int overlapStart = result['overlapStart'] ?? 0;
+    final int overlapEnd = result['overlapEnd'] ?? 0;
+    final int existingStart = result['existingStart'] ?? 0;
+    final int existingEnd = result['existingEnd'] ?? 0;
+    final int suggestedStart = result['suggestedStart'] ?? 0;
+    final String message = result['message'] ?? 'Book range conflicts with existing inventory.';
+
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+        contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                isInvalid ? Icons.error_outline : Icons.warning_amber_rounded,
+                color: Colors.red.shade700,
+                size: 26,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isInvalid ? 'Invalid Range' : 'Coupon Range Conflict',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.red.shade800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    isInvalid
+                        ? 'Check start and end book numbers'
+                        : 'Books already registered in inventory',
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isInvalid) ...[
+              Text(
+                message,
+                style: const TextStyle(fontSize: 14, color: Colors.black87),
+              ),
+            ] else ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF9FAFB),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: Column(
+                  children: [
+                    _buildCollisionRow(
+                      'Conflicting Books',
+                      'Book $overlapStart to $overlapEnd',
+                      valueColor: Colors.red.shade700,
+                      isBold: true,
+                    ),
+                    const Divider(height: 14),
+                    _buildCollisionRow(
+                      'Existing Batch',
+                      'Book $existingStart to $existingEnd',
+                      valueColor: Colors.grey.shade700,
+                    ),
+                  ],
+                ),
+              ),
+              if (suggestedStart > 0) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.blue.shade100),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.lightbulb_outline, size: 18, color: Colors.blue.shade700),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Suggested Next Available: Book $suggestedStart',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.blue.shade900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ],
+        ),
+        actions: [
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red.shade700,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text(
+                'Change Range',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCollisionRow(
+    String label,
+    String value, {
+    Color? valueColor,
+    bool isBold = false,
+    bool isBadge = false,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+        ),
+        if (isBadge)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade100,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: Colors.blue.shade900,
+              ),
+            ),
+          )
+        else
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+              color: valueColor ?? Colors.black87,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Future<bool> addCouponInventoryBatch({
+    required String seriesName,
+    required String couponId,
+    required String couponName,
+    required int startBook,
+    required int endBook,
+    required int leafCount,
+    required String regionId,
+    required String regionName,
+    required BuildContext context,
+  }) async {
+    try {
+      final overlapResult = await checkCouponInventoryOverlap(
+        seriesName: seriesName,
+        startBook: startBook,
+        endBook: endBook,
+        regionId: regionId,
+        regionName: regionName,
+      );
+
+      if (overlapResult['hasOverlap'] == true) {
+        if (context.mounted) {
+          await showCouponCollisionDialog(context, overlapResult);
+        }
+        return false;
+      }
+
+      final int firstLeafNumeric = (startBook * leafCount) - leafCount + 1;
+      final int lastLeafNumeric = endBook * leafCount;
+      final String firstLeafNumber =
+          "${seriesName.toUpperCase().trim()}$firstLeafNumeric";
+      final String lastLeafNumber =
+          "${seriesName.toUpperCase().trim()}$lastLeafNumeric";
+      final int totalBooks = endBook - startBook + 1;
+
+      final String batchId =
+          "BATCH_${seriesName.toUpperCase().trim()}_${startBook}_$endBook";
+      final batchModel = CouponInventoryBatchModel(
+        batchId: batchId,
+        seriesName: seriesName.toUpperCase().trim(),
+        couponId: couponId,
+        couponName: couponName,
+        startBook: startBook,
+        endBook: endBook,
+        totalBooks: totalBooks,
+        availableStartBook: startBook,
+        leafCount: leafCount,
+        firstLeafNumber: firstLeafNumber,
+        lastLeafNumber: lastLeafNumber,
+        regionId: regionId,
+        regionName: regionName,
+        addedById: currentStaffDetails?.staffId ?? '',
+        addedByName: currentStaffDetails?.staffName ?? '',
+        createdAt: DateTime.now(),
+      );
+
+      await FirebaseFirestore.instance
+          .collection('COUPON_INVENTORY_BATCHES')
+          .doc(batchId)
+          .set(batchModel.toMap());
+
+      await fetchCouponInventoryBatches(regionId);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+                "Successfully added $totalBooks books ($firstLeafNumber to $lastLeafNumber) to inventory!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+      return true;
+    } catch (e) {
+      debugPrint("Error in addCouponInventoryBatch: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red),
+        );
+      }
+      return false;
+    }
+  }
+
+  // Serialized Coupon Transfer State
+  TextEditingController transferStartBookController = TextEditingController();
+  TextEditingController transferEndBookController = TextEditingController();
+  CouponModel? selectedTransferCoupon;
+  List<SerializedTransferEntry> serializedTransferEntries = [];
+
+  List<SerializedTransferEntry> getSerializedTransferEntries() {
+    if (serializedTransferEntries.isEmpty) {
+      serializedTransferEntries = [
+        SerializedTransferEntry(
+          coupon: selectedTransferCoupon,
+          startController: transferStartBookController,
+          endController: transferEndBookController,
+        ),
+      ];
+    }
+    return serializedTransferEntries;
+  }
+
+  void addSerializedTransferEntry() {
+    getSerializedTransferEntries().add(SerializedTransferEntry());
+    notifyListeners();
+  }
+
+  void removeSerializedTransferEntry(int index) {
+    if (serializedTransferEntries.length > 1 &&
+        index >= 0 &&
+        index < serializedTransferEntries.length) {
+      final removed = serializedTransferEntries.removeAt(index);
+      if (removed.startController != transferStartBookController) {
+        removed.dispose();
+      }
+      notifyListeners();
+    }
+  }
+
+  void clearSerializedTransferEntries() {
+    if (serializedTransferEntries.isEmpty) {
+      clearSerializedTransferFields();
+      return;
+    }
+    for (int i = 1; i < serializedTransferEntries.length; i++) {
+      serializedTransferEntries[i].dispose();
+    }
+    if (serializedTransferEntries.length > 1) {
+      serializedTransferEntries.removeRange(1, serializedTransferEntries.length);
+    }
+    final first = serializedTransferEntries[0];
+    for (int r = 1; r < first.ranges.length; r++) {
+      first.ranges[r].dispose();
+    }
+    if (first.ranges.length > 1) {
+      first.ranges.removeRange(1, first.ranges.length);
+    }
+    first.coupon = null;
+    first.startController.clear();
+    first.endController.clear();
+    clearSerializedTransferFields();
+    notifyListeners();
+  }
+
+  void selectTransferCoupon(CouponModel? coupon) {
+    selectedTransferCoupon = coupon;
+    if (serializedTransferEntries.isNotEmpty) {
+      serializedTransferEntries[0].coupon = coupon;
+    }
+    notifyListeners();
+  }
+
+  void clearSerializedTransferFields() {
+    transferStartBookController.clear();
+    transferEndBookController.clear();
+    selectedTransferCoupon = null;
+    notifyListeners();
+  }
+
+  Future<void> showWarehouseValidationDialog({
+    required BuildContext context,
+    required String title,
+    required String message,
+    String? inventoryName,
+    String? subDetail,
+    required Color iconColor,
+    required IconData icon,
+    required Color iconBgColor,
+  }) async {
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: whiteFFFF,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        contentPadding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
+        content: SizedBox(
+          width: 460,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    height: 42,
+                    width: 42,
+                    decoration: BoxDecoration(
+                      color: iconBgColor,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, color: iconColor, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: black1111,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (inventoryName != null && inventoryName.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: blueDBF3.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: blueADE6.withValues(alpha: 0.4)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.inventory_2_outlined, size: 16, color: blue3F9D),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          inventoryName,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: blue3F9D,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+              Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: black1111,
+                  fontWeight: FontWeight.w400,
+                  height: 1.45,
+                ),
+              ),
+              if (subDetail != null && subDetail.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: whiteF7F7,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: whiteE6E6),
+                  ),
+                  child: Text(
+                    subDetail,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: grey5454,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              Align(
+                alignment: Alignment.centerRight,
+                child: InkWell(
+                  onTap: () => Navigator.pop(ctx),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: blue3F9D,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Text(
+                      'OK',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<bool> submitSerializedCouponTransferToCashier(BuildContext context) async {
+    try {
+      if (selectedCashier == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Please select a cashier"), backgroundColor: Colors.red),
+        );
+        return false;
+      }
+
+      final entries = getSerializedTransferEntries();
+      if (entries.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Please add at least one coupon transfer"), backgroundColor: Colors.red),
+        );
+        return false;
+      }
+
+      // 1. Validate all entries & ranges
+      for (int i = 0; i < entries.length; i++) {
+        final entry = entries[i];
+        if (entry.coupon == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Please select a coupon series for item #${i + 1}"), backgroundColor: Colors.red),
+          );
+          return false;
+        }
+
+        for (int r = 0; r < entry.ranges.length; r++) {
+          final range = entry.ranges[r];
+          final s = int.tryParse(range.startController.text.trim());
+          final e = int.tryParse(range.endController.text.trim());
+          if (s == null || e == null || s <= 0 || e < s) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text("Please enter a valid start and end book range for ${entry.coupon!.name} (${entry.ranges.length > 1 ? "Range #${r + 1}" : "Item #${i + 1}"})"), backgroundColor: Colors.red),
+            );
+            return false;
+          }
+
+          final totalBooks = e - s + 1;
+          if (totalBooks > 500) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text("Maximum 500 books per range can be transferred (${entry.coupon!.name}${entry.ranges.length > 1 ? ", Range #${r + 1}" : ""})"), backgroundColor: Colors.orange),
+            );
+            return false;
+          }
+        }
+
+        // Check for overlapping ranges within the same series
+        for (int r1 = 0; r1 < entry.ranges.length; r1++) {
+          final s1 = int.parse(entry.ranges[r1].startController.text.trim());
+          final e1 = int.parse(entry.ranges[r1].endController.text.trim());
+          for (int r2 = r1 + 1; r2 < entry.ranges.length; r2++) {
+            final s2 = int.parse(entry.ranges[r2].startController.text.trim());
+            final e2 = int.parse(entry.ranges[r2].endController.text.trim());
+            if (s1 <= e2 && s2 <= e1) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text("Overlapping ranges found in ${entry.coupon!.name} (Range #${r1 + 1} and Range #${r2 + 1})"),
+                  backgroundColor: Colors.red,
+                ),
+              );
+              return false;
+            }
+          }
+        }
+      }
+
+      final regionId = currentStaffDetails?.staffRegionId ?? '';
+      final regionName = currentStaffDetails?.staffRegion ?? '';
+
+      // 2. Fetch warehouse inventory batches for validation
+      QuerySnapshot inventorySnapshot;
+      try {
+        Query<Map<String, dynamic>> query = FirebaseFirestore.instance.collection('COUPON_INVENTORY_BATCHES');
+        if (regionId.isNotEmpty) {
+          query = query.where('regionId', isEqualTo: regionId);
+        }
+        inventorySnapshot = await query.get();
+      } catch (e) {
+        debugPrint("Error fetching warehouse inventory batches: $e");
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Error checking warehouse inventory: $e"), backgroundColor: Colors.red),
+          );
+        }
+        return false;
+      }
+
+      // 3. Check warehouse inventory & already issued status for every entry and range
+      for (int i = 0; i < entries.length; i++) {
+        final entry = entries[i];
+        final coupon = entry.coupon!;
+        final seriesName = coupon.serialNumber.trim().toUpperCase().isNotEmpty
+            ? coupon.serialNumber.trim().toUpperCase()
+            : coupon.name.split(' ').first.toUpperCase();
+
+        // Warehouse matching batches
+        final matchingBatches = inventorySnapshot.docs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final docSeries = (data['seriesName'] ?? data['SERIES_NAME'] ?? data['series'] ?? '')
+              .toString()
+              .toUpperCase()
+              .trim();
+          final batchId = doc.id.toUpperCase();
+          final bool isSameSeries = (seriesName.isNotEmpty && docSeries == seriesName) ||
+              (seriesName.isNotEmpty && batchId.startsWith('BATCH_${seriesName}_'));
+          if (!isSameSeries) return false;
+
+          final docRegionId = (data['regionId'] ?? data['REGION_ID'] ?? '').toString().trim();
+          if (regionId.isNotEmpty && docRegionId.isNotEmpty && docRegionId != regionId) {
+            return false;
+          }
+          return true;
+        }).toList();
+
+        if (matchingBatches.isEmpty) {
+          if (context.mounted) {
+            await showWarehouseValidationDialog(
+              context: context,
+              title: 'No Warehouse Inventory',
+              inventoryName: '${coupon.name} (Series: $seriesName)',
+              message: 'There are NO inventory batches in warehouse inventory for this coupon series!',
+              subDetail: 'Please inward/add stock for this coupon series under "Add Stock / Inward Stock" before transferring books to a cashier.',
+              icon: Icons.inventory_2_outlined,
+              iconColor: Colors.red,
+              iconBgColor: const Color(0xFFFFEBEE),
+            );
+          }
+          return false;
+        }
+
+        for (int r = 0; r < entry.ranges.length; r++) {
+          final range = entry.ranges[r];
+          final startBook = int.parse(range.startController.text.trim());
+          final endBook = int.parse(range.endController.text.trim());
+
+          // Check if every book in [startBook, endBook] is covered by at least one warehouse batch
+          final List<int> missingBooks = [];
+          for (int b = startBook; b <= endBook; b++) {
+            final bool isCovered = matchingBatches.any((doc) {
+              final data = doc.data() as Map<String, dynamic>;
+              final int batchStart = (data['startBook'] ?? data['START_BOOK'] ?? 0) is int
+                  ? (data['startBook'] ?? data['START_BOOK'] ?? 0)
+                  : int.tryParse((data['startBook'] ?? data['START_BOOK'] ?? '0').toString()) ?? 0;
+              final int batchEnd = (data['endBook'] ?? data['END_BOOK'] ?? 0) is int
+                  ? (data['endBook'] ?? data['END_BOOK'] ?? 0)
+                  : int.tryParse((data['endBook'] ?? data['END_BOOK'] ?? '0').toString()) ?? 0;
+              return b >= batchStart && b <= batchEnd;
+            });
+            if (!isCovered) {
+              missingBooks.add(b);
+            }
+          }
+
+          if (missingBooks.isNotEmpty) {
+            if (context.mounted) {
+              await showWarehouseValidationDialog(
+                context: context,
+                title: 'Books Not In Warehouse',
+                inventoryName: '${coupon.name} (Series: $seriesName)',
+                message: 'The requested range ($seriesName$startBook to $seriesName$endBook) contains books that do NOT exist in warehouse inventory!',
+                subDetail: 'Missing ${missingBooks.length} book(s): e.g., Book $seriesName${missingBooks.first}${missingBooks.length > 1 ? " to $seriesName${missingBooks.last}" : ""}',
+                icon: Icons.warning_amber_rounded,
+                iconColor: const Color(0xFFE65100),
+                iconBgColor: const Color(0xFFFFF3E0),
+              );
+            }
+            return false;
+          }
+
+          // Check if any book in this range has already been transferred / created in couponbooks
+          final existingCheck = await FirebaseFirestore.instance
+              .collection('COUPONBOOKS')
+              .where('seriesname', isEqualTo: seriesName)
+              .where('bookNumber', isGreaterThanOrEqualTo: startBook)
+              .where('bookNumber', isLessThanOrEqualTo: endBook)
+              .limit(1)
+              .get();
+
+          if (existingCheck.docs.isNotEmpty) {
+            final existingDoc = existingCheck.docs.first.data();
+            final conflictNum = existingDoc['bookNumber'] ?? startBook;
+            if (context.mounted) {
+              await showWarehouseValidationDialog(
+                context: context,
+                title: 'Books Already Issued',
+                inventoryName: '${coupon.name} (Series: $seriesName)',
+                message: 'Book $seriesName$conflictNum (in range $startBook - $endBook) has already been transferred to cashier ${existingDoc['currentHolderName'] ?? ''}!',
+                subDetail: 'Each coupon book can only be issued once. Please verify the book range and try again.',
+                icon: Icons.error_outline,
+                iconColor: Colors.red,
+                iconBgColor: const Color(0xFFFFEBEE),
+              );
+            }
+            return false;
+          }
+        }
+      }
+
+      // 4. All validations passed! Write all coupon books and transfers in Firestore batch
+      setCouponTransferSubmitting(true);
+
+      final transferId = DateTime.now().millisecondsSinceEpoch.toString();
+      final batch = FirebaseFirestore.instance.batch();
+      final List<Map<String, dynamic>> stockTransferCoupons = [];
+      int grandTotalBooks = 0;
+      int subTransferIdx = 0;
+
+      for (int i = 0; i < entries.length; i++) {
+        final entry = entries[i];
+        final coupon = entry.coupon!;
+        final seriesName = coupon.serialNumber.trim().toUpperCase().isNotEmpty
+            ? coupon.serialNumber.trim().toUpperCase()
+            : coupon.name.split(' ').first.toUpperCase();
+        final leafCount = coupon.leafCount > 0 ? coupon.leafCount : 11;
+        final couponBookPrice = coupon.couponPrice.toDouble();
+        final leafPrice = leafCount > 0 ? (couponBookPrice / leafCount) : 0.0;
+
+        for (int r = 0; r < entry.ranges.length; r++) {
+          final range = entry.ranges[r];
+          final startBook = int.parse(range.startController.text.trim());
+          final endBook = int.parse(range.endController.text.trim());
+          final totalBooks = endBook - startBook + 1;
+          grandTotalBooks += totalBooks;
+
+          final List<String> bookIds = [];
+          for (int b = startBook; b <= endBook; b++) {
+            final bookId = "$seriesName$b";
+            bookIds.add(bookId);
+
+            final int firstLeafNumeric = (b * leafCount) - leafCount + 1;
+            final int lastLeafNumeric = b * leafCount;
+            final String firstLeafNumber = "$seriesName$firstLeafNumeric";
+            final String lastLeafNumber = "$seriesName$lastLeafNumeric";
+            final List<String> leafNumbers = List.generate(
+              leafCount,
+              (k) => "$seriesName${firstLeafNumeric + k}",
+            );
+
+            final bookDocRef = FirebaseFirestore.instance.collection('COUPONBOOKS').doc(bookId);
+            final bookModel = CouponBookModel(
+              bookId: bookId,
+              bookNumber: b,
+              seriesName: seriesName,
+              couponId: coupon.couponId,
+              couponName: coupon.name,
+              totalLeafCount: leafCount,
+              useCount: 0,
+              pendingCount: leafCount,
+              useCompleted: false,
+              leafNumbers: leafNumbers,
+              firstLeafNumber: firstLeafNumber,
+              lastLeafNumber: lastLeafNumber,
+              regionId: regionId,
+              regionName: regionName,
+              couponBookPrice: couponBookPrice,
+              leafPrice: leafPrice,
+              salesStatus: false,
+              currentHolderType: 'PENDING_CASHIER',
+              currentHolderId: '',
+              currentHolderName: selectedCashier!.staffName,
+              createdAt: DateTime.now(),
+            );
+
+            batch.set(bookDocRef, bookModel.toMap());
+
+            // History subcollection
+            final historyDocRef = bookDocRef.collection('history').doc();
+            batch.set(historyDocRef, {
+              'id': historyDocRef.id,
+              'action': 'TRANSFER_REQUESTED_TO_CASHIER',
+              'fromHolderType': 'WAREHOUSE',
+              'fromHolderId': currentStaffDetails?.staffId ?? '',
+              'fromHolderName': currentStaffDetails?.staffName ?? '',
+              'toHolderType': 'CASHIER',
+              'toHolderId': selectedCashier!.staffId,
+              'toHolderName': selectedCashier!.staffName,
+              'performedById': currentStaffDetails?.staffId ?? '',
+              'performedByName': currentStaffDetails?.staffName ?? '',
+              'timestamp': FieldValue.serverTimestamp(),
+            });
+          }
+
+          // Sub-transfer model in COUPON_BOOK_TRANSFERS
+          final subTransferId = "${transferId}_$subTransferIdx";
+          subTransferIdx++;
+          final transferDocRef = FirebaseFirestore.instance.collection('COUPON_BOOK_TRANSFERS').doc(subTransferId);
+          final transferModel = CouponBookTransferModel(
+            id: subTransferId,
+            transferDetails: {
+              'transferId': transferId,
+              'seriesName': seriesName,
+              'couponName': coupon.name,
+              'startBook': startBook,
+              'endBook': endBook,
+              'totalBooks': totalBooks,
+              'firstLeaf': "$seriesName${(startBook * leafCount) - leafCount + 1}",
+              'lastLeaf': "$seriesName${endBook * leafCount}",
+            },
+            fromHolderType: 'WAREHOUSE',
+            fromHolderId: currentStaffDetails?.staffId ?? '',
+            toHolderType: 'CASHIER',
+            toHolderId: selectedCashier!.staffId,
+            seriesName: seriesName,
+            couponId: coupon.couponId,
+            startBook: startBook,
+            endBook: endBook,
+            totalBooks: totalBooks,
+            bookIds: bookIds,
+            status: 'Pending',
+            createdAt: DateTime.now(),
+          );
+          batch.set(transferDocRef, transferModel.toMap());
+
+          stockTransferCoupons.add({
+            "couponId": coupon.couponId,
+            "couponName": coupon.name,
+            "quantity": totalBooks,
+            "ITEM_CODE": coupon.itemCode,
+            "START_BOOK": startBook,
+            "END_BOOK": endBook,
+            "SERIES_NAME": seriesName,
+            "FIRST_LEAF": "$seriesName${(startBook * leafCount) - leafCount + 1}",
+            "LAST_LEAF": "$seriesName${endBook * leafCount}",
+          });
+        }
+      }
+
+      // UAE Timestamp matching old flow
+      final nowUtc = DateTime.now().toUtc();
+      final uaeDate = DateTime(
+        nowUtc.year,
+        nowUtc.month,
+        nowUtc.day,
+        nowUtc.hour + 4,
+        nowUtc.minute,
+        nowUtc.second,
+      );
+      final String addedDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')} "
+          "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
+      final int addedMillis = uaeDate.millisecondsSinceEpoch;
+
+      final stockTransferData = {
+        "ID": transferId,
+        "ADDED_DATE": addedDate,
+        "ADDED_DATE_MILLIS": addedMillis,
+        "ADDED_BY": currentStaffDetails?.staffId,
+        "ADDED_BY_NAME": currentStaffDetails?.staffName,
+        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+        "TRANSFER_TYPE": "COUPON_TRANSFER",
+        "APPROVED_BY": "",
+        "APPROVED_DATE": "",
+        "TRANSFER_STATUS": "Pending",
+        "TRANSFER_TO_CASHIER_ID": selectedCashier!.staffId,
+        "TRANSFER_TO_CASHIER_NAME": selectedCashier!.staffName,
+        "REGION_ID": regionId,
+        "REGION_NAME": regionName,
+        "COUPONS": stockTransferCoupons,
+      };
+
+      // Set in top-level STOCK_TRANSFER for Cashier Pending view & reports
+      final stockTransferRef = FirebaseFirestore.instance.collection('STOCK_TRANSFER').doc(transferId);
+      batch.set(stockTransferRef, stockTransferData);
+
+      // Also set in warehouse STOCKS/{warehouseId}/STOCK_TRANSFER subcollection
+      try {
+        final warehouseQuery = await FirebaseFirestore.instance
+            .collection("STOCKS")
+            .where("TYPE", isEqualTo: "WAREHOUSE")
+            .where("REGION_ID", isEqualTo: regionId)
+            .limit(1)
+            .get();
+
+        if (warehouseQuery.docs.isNotEmpty) {
+          final warehouseId = warehouseQuery.docs.first.id;
+          final whStockTransferRef = FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(warehouseId)
+              .collection("STOCK_TRANSFER")
+              .doc(transferId);
+          batch.set(whStockTransferRef, stockTransferData);
+        }
+      } catch (e) {
+        debugPrint("Error locating warehouse for subcollection copy: $e");
+      }
+
+      await batch.commit();
+
+      clearSerializedTransferEntries();
+      clearCashierSelection();
+      setCouponTransferSubmitting(false);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Coupon transfer for $grandTotalBooks books (${entries.length} coupon ${entries.length == 1 ? "series" : "items"}) sent to Cashier (${selectedCashier?.staffName ?? ''}) successfully!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+      return true;
+    } catch (e) {
+      setCouponTransferSubmitting(false);
+      debugPrint("Error in submitSerializedCouponTransferToCashier: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red),
+        );
+      }
+      return false;
+    }
+  }
 }
+
+

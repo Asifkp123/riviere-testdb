@@ -13,6 +13,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/services.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import '../../models/coupon_series_model.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
 
 class AddCouponScreen extends StatefulWidget {
@@ -30,11 +31,129 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<AdminProvider>(context, listen: false);
+      provider.fetchCouponSeries();
       if (!provider.isCouponEditMode) {
         provider.clearSelectedRegionsForProduct();
         provider.closeRegionFilterExpandedForProduct();
       }
     });
+  }
+
+  void _showAddNewSeriesDialog(BuildContext context, AdminProvider provider) {
+    final nameController = TextEditingController();
+    final leafCountController = TextEditingController(text: '11');
+    bool withProduct = false;
+    final dialogFormKey = GlobalKey<FormState>();
+
+    showDialog(
+      context: context,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              title: const Text(
+                'Add New Coupon Series',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
+              ),
+              content: Form(
+                key: dialogFormKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Series Code / Name (e.g. AA, AB)',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 6),
+                    TextFormField(
+                      controller: nameController,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: InputDecoration(
+                        hintText: 'e.g. AA',
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                      validator: (val) {
+                        if (val == null || val.trim().isEmpty) {
+                          return 'Please enter series name';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Leaf Count per Book',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 6),
+                    TextFormField(
+                      controller: leafCountController,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        hintText: 'e.g. 11',
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                      validator: (val) {
+                        if (val == null || val.trim().isEmpty) {
+                          return 'Please enter leaf count';
+                        }
+                        if (int.tryParse(val.trim()) == null) {
+                          return 'Please enter a valid number';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Checkbox(
+                          value: withProduct,
+                          onChanged: (val) {
+                            setDialogState(() {
+                              withProduct = val ?? false;
+                            });
+                          },
+                        ),
+                        const Text('With Product (Bundle)', style: TextStyle(fontSize: 14)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogCtx),
+                  child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: blue3F9D,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onPressed: () async {
+                    if (dialogFormKey.currentState?.validate() ?? false) {
+                      final success = await provider.addNewCouponSeries(
+                        name: nameController.text.trim().toUpperCase(),
+                        leafCount: int.parse(leafCountController.text.trim()),
+                        withProduct: withProduct,
+                        context: context,
+                      );
+                      if (success && dialogCtx.mounted) {
+                        Navigator.pop(dialogCtx);
+                      }
+                    }
+                  },
+                  child: const Text('Save Series', style: TextStyle(color: Colors.white)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -202,19 +321,88 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
                                 },
                               ),
                               sizedBoxHT10,
-                              buildTextField(
-                                'Serial Number',
-                                'A',
-                                270,
-                                null,
-                                null,
-                                addValue.couponSeriesController,
-                                validator: (value) {
-                                  if (value == null || value.trim().isEmpty) {
-                                    return 'Please enter serial number';
-                                  }
-                                  return null;
-                                },
+                              Container(
+                                width: 270,
+                                margin: const EdgeInsets.symmetric(horizontal: 4),
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[200],
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Coupon Series',
+                                          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                                        ),
+                                        InkWell(
+                                          onTap: () => _showAddNewSeriesDialog(context, addValue),
+                                          child: const Text(
+                                            '+ Add New',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: blue3F9D,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    DropdownButtonHideUnderline(
+                                      child: DropdownButtonFormField<String>(
+                                        value: addValue.couponSeriesController.text.isNotEmpty &&
+                                                addValue.couponSeriesList.any((s) =>
+                                                    s.name.toUpperCase() ==
+                                                    addValue.couponSeriesController.text.toUpperCase())
+                                            ? addValue.couponSeriesController.text.toUpperCase()
+                                            : null,
+                                        isDense: true,
+                                        isExpanded: true,
+                                        hint: Text(
+                                          addValue.isLoadingCouponSeries
+                                              ? 'Loading series...'
+                                              : (addValue.couponSeriesList.isEmpty
+                                                  ? 'No series found (+ Add New)'
+                                                  : 'Select Series (e.g. AA)'),
+                                          style: const TextStyle(fontSize: 14, color: Colors.grey),
+                                        ),
+                                        items: addValue.couponSeriesList.map((series) {
+                                          return DropdownMenuItem<String>(
+                                            value: series.name.toUpperCase(),
+                                            child: Text(
+                                              "${series.name} (${series.leafCount} Leafs)",
+                                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                                            ),
+                                          );
+                                        }).toList(),
+                                        onChanged: (selectedName) {
+                                          if (selectedName != null) {
+                                            final match = addValue.couponSeriesList.firstWhere(
+                                              (s) => s.name.toUpperCase() == selectedName.toUpperCase(),
+                                            );
+                                            addValue.selectCouponSeries(match);
+                                          }
+                                        },
+                                        validator: (val) {
+                                          if (addValue.couponSeriesController.text.trim().isEmpty) {
+                                            return 'Please select a series';
+                                          }
+                                          return null;
+                                        },
+                                        decoration: const InputDecoration(
+                                          border: InputBorder.none,
+                                          isDense: true,
+                                          contentPadding: EdgeInsets.symmetric(vertical: 6),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                               sizedBoxHT10,
                               buildTextField(

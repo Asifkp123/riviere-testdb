@@ -15,6 +15,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Inform
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Offers_TransparentContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/waterCombinations_TransparentContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addNewCustomer.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/order_trace_roadmap_dialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/utils/SearchCustomerWidget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/AdvancedSearch.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/ExistingCustomer_Details.dart';
@@ -150,9 +151,21 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Image.asset(
-                          "assets/riviere.png",
-                          scale: 3,
+                        MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: GestureDetector(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) =>
+                                    const OrderTraceRoadmapDialog(),
+                              );
+                            },
+                            child: Image.asset(
+                              "assets/riviere.png",
+                              scale: 3,
+                            ),
+                          ),
                         ),
                         SizedBox(
                           width: width / 3.3,

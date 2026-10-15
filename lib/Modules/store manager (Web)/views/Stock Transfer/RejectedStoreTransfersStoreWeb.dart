@@ -593,6 +593,23 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
                                     return {
                                       'label': coupon['couponName'] ?? 'Unknown Coupon',
                                       'count': (coupon['quantity'] ?? 0).toString(),
+                                      'startBookNumber': coupon['START_BOOK'] ??
+                                          coupon['startBookNumber'] ??
+                                          coupon['startBook'] ??
+                                          coupon['START_BOOK_NUMBER'] ??
+                                          transfer.startBookNumber,
+                                      'endBookNumber': coupon['END_BOOK'] ??
+                                          coupon['endBookNumber'] ??
+                                          coupon['endBook'] ??
+                                          coupon['END_BOOK_NUMBER'] ??
+                                          transfer.endBookNumber,
+                                      'seriesName': coupon['SERIES_NAME'] ??
+                                          coupon['seriesName'] ??
+                                          coupon['serialNumber'] ??
+                                          coupon['SERIAL_NUMBER'] ??
+                                          transfer.seriesName,
+                                      'bookIds': coupon['bookIds'] ?? transfer.bookIds,
+                                      'transferId': transfer.id ?? transfer.transferId,
                                     };
                                   }
                               ),

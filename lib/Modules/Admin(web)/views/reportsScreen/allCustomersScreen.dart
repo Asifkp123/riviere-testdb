@@ -61,7 +61,9 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
     'Floor',
     'Room Number',
     'Sales Executive',
-    'Active Date',
+    'Joined Date',
+    'Added By',
+    'Status',
     'Products',
   ];
 
@@ -100,7 +102,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       mFoc: appliedFilters?.isMfoc == true
           ? (appliedFilters?.mfocQty ?? "All")
           : null,
-      statusQuery: adminPro.selectedCustomerStatus,
+      statusQuery: appliedFilters?.status ?? adminPro.selectedCustomerStatus,
       salesExecutiveQuery: appliedFilters?.staff,
       routeNumber: appliedFilters?.route,
       customerTypeQuery: appliedFilters?.customerType,
@@ -129,6 +131,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
           showRegion: !isBranchManager,
           showRoute: true,
           showCustomerType: true,
+          showStatus: true,
           showStaffType: true,
           showStaff: true,
           showServiceDay: true,
@@ -166,10 +169,17 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
           customerTypes: const [
             'Residence Customer',
             'Corporate Customer',
+            'Camp Customer',
             'Watchman',
             'Shop',
             'Credit Customer',
             'One - time Customer',
+          ],
+          statuses: const [
+            'On Vacation',
+            'Active',
+            'Inactive',
+            'Cancelled',
           ],
           staffTypes: const [
             'Sales Man',
@@ -340,6 +350,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                                  appliedFilters!.serviceDay != null ||
                                                  appliedFilters!.staff != null ||
                                                  appliedFilters!.customerType != null ||
+                                                  appliedFilters!.status != null ||
                                                  appliedFilters!.staffType != null ||
                                                  appliedFilters!.dateRange != null ||
                                                  appliedFilters!.isFoc ||
@@ -379,8 +390,8 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                        mFoc: appliedFilters?.isMfoc == true
                                            ? (appliedFilters?.mfocQty ?? "All")
                                            : null,
-                                       statusQuery:
-                                           adminPro.selectedCustomerStatus,
+                                       statusQuery: appliedFilters?.status ??
+                                            adminPro.selectedCustomerStatus,
                                        salesExecutiveQuery:
                                            appliedFilters?.staff,
                                        routeNumber: appliedFilters?.route,
@@ -499,7 +510,9 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       80, // Floor
       100, // Room Number
       160, // Sales Executive
-      120, // Active Date
+      120, // Joined Date
+      160, // Added By
+      120, // Status
       250, // Products
     ];
 
@@ -596,16 +609,18 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                               ),
                             ),
                             alignment: Alignment.centerLeft,
-                            child: SingleChildScrollView(
-                              child: Text(
-                                rows[index][colIndex],
-                                style: GoogleFonts.poppins(
-                                  color: Colors.black87,
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
+                            child: isStatusColumn(columns[colIndex])
+                                ? _buildStatusBadge(rows[index][colIndex])
+                                : SingleChildScrollView(
+                                    child: Text(
+                                      rows[index][colIndex],
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.black87,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
                           );
                         }),
                       ),
@@ -651,6 +666,67 @@ String formatProductsAndCoupons(CustomerReportModel report) {
   return items.isEmpty ? '-' : items.join(', ');
 }
 
+bool isStatusColumn(String colName) => colName.toLowerCase() == 'status';
+
+Widget _buildStatusBadge(String text) {
+  final upper = text.trim().toUpperCase();
+  Color bgColor;
+  Color textColor;
+  if (upper == 'ACTIVE') {
+    bgColor = webFC7;
+    textColor = black1111;
+  } else if (upper == 'ON VACATION' || upper == 'VACATION') {
+    bgColor = yellowFF00;
+    textColor = black1111;
+  } else if (upper == 'CANCELLED' || upper == 'CANCEL') {
+    bgColor = const Color(0xFFFFCDD2);
+    textColor = const Color(0xFFC62828);
+  } else if (upper == 'INACTIVE') {
+    bgColor = webBC8;
+    textColor = black1111;
+  } else {
+    bgColor = const Color(0xFFEEEEEE);
+    textColor = black1111;
+  }
+
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+    decoration: BoxDecoration(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: GoogleFonts.poppins(
+        fontWeight: FontWeight.w500,
+        fontSize: 12,
+        color: textColor,
+      ),
+    ),
+  );
+}
+
+String getCustomerStatusDisplay(CustomerReportModel report) {
+  final status = report.customerStatus.trim();
+  final upper = status.toUpperCase();
+  if (upper == 'CANCEL' || upper == 'CANCELLED') return 'Cancelled';
+
+  final vac = report.vacationStatus.trim().toUpperCase();
+  if (upper == 'VACATION' ||
+      vac == 'YES' ||
+      vac == 'ON VACATION' ||
+      vac == 'ON_VACATION' ||
+      vac == 'VACATION') {
+    return 'On Vacation';
+  }
+
+  if (upper == 'INACTIVE') return 'Inactive';
+  if (upper == 'ACTIVE') return 'Active';
+  if (status.isEmpty) return 'Active';
+  return status;
+}
+
 List<List<String>> convertCustomerReportToRows(
   List<CustomerReportModel> reports,
 ) {
@@ -676,9 +752,11 @@ List<List<String>> convertCustomerReportToRows(
       report.floor,
       report.roomNumber,
       report.salesexecutive,
-      report.followUpDate != null
-          ? DateFormat('dd-MM-yyyy').format(report.followUpDate!)
+      report.joinedDate != null
+          ? DateFormat('dd-MM-yyyy').format(report.joinedDate!.toLocal())
           : '-',
+      report.addedByName.isNotEmpty ? report.addedByName : '-',
+      getCustomerStatusDisplay(report),
       formatProductsAndCoupons(report),
     ];
   }).toList();

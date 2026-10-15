@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -634,6 +635,12 @@ class ReturnProductCardItem extends StatelessWidget {
 
   String _getCardBookingDateTime(ActivityModel t) {
     try {
+      if (t.createdDateTime.year != 1970) {
+        final uaeDateTime =
+            t.createdDateTime.toUtc().add(const Duration(hours: 4));
+        return DateFormat('dd-MM-yyyy  hh:mm a').format(uaeDateTime);
+      }
+
       final dateTs = int.tryParse(t.date.toString());
       final timeTs = int.tryParse(t.time.toString());
 
@@ -654,12 +661,18 @@ class ReturnProductCardItem extends StatelessWidget {
         return DateFormat('dd-MM-yyyy  hh:mm a').format(uaeDateTime);
       }
 
+      if (t.createdAt.isNotEmpty && t.createdAt != '-') {
+        final parsed = DateTime.tryParse(t.createdAt);
+        if (parsed != null) {
+          final uaeDateTime = parsed.toUtc().add(const Duration(hours: 4));
+          return DateFormat('dd-MM-yyyy  hh:mm a').format(uaeDateTime);
+        }
+        return t.createdAt;
+      }
+
       if (t.date.isNotEmpty && t.date != '-') {
         return '${t.date} ${t.time.isNotEmpty && t.time != '-' ? t.time : ''}'
             .trim();
-      }
-      if (t.createdAt.isNotEmpty && t.createdAt != '-') {
-        return t.createdAt;
       }
       return '-';
     } catch (_) {
@@ -688,6 +701,31 @@ class ReturnProductCardItem extends StatelessWidget {
     } catch (e) {
       return returnDate.toString().split(' ')[0];
     }
+  }
+
+  String _getCardReturnDate(ActivityModel t) {
+    if (t.returnDate != null && t.returnDate!.year != 1970) {
+      return _formatReturnDate(t.returnDate);
+    }
+    final prData = t.productReturnData;
+    if (prData != null) {
+      final rDate = prData['returnDate'] ?? prData['RETURN_DATE'];
+      if (rDate != null) {
+        if (rDate is Timestamp) {
+          return _formatReturnDate(rDate.toDate());
+        } else if (rDate is DateTime) {
+          return _formatReturnDate(rDate);
+        } else if (rDate is String && rDate.trim().isNotEmpty && rDate != '-') {
+          final parsed = DateTime.tryParse(rDate);
+          if (parsed != null) return _formatReturnDate(parsed);
+          return rDate;
+        }
+      }
+    }
+    if (t.effectiveDate.year != 1970) {
+      return DateFormat('dd MMMM yyyy').format(t.effectiveDate);
+    }
+    return '-';
   }
 
   Widget _buildCardMetaItem(IconData icon, String value, {Color? iconColor}) {
@@ -857,21 +895,20 @@ class ReturnProductCardItem extends StatelessWidget {
                 ? task.addedCustomerRoomNumber
                 : '-');
 
-    final agentStr = task.addedAdminType.isNotEmpty &&
-            task.addedAdminType.toLowerCase() != 'customer care'
-        ? task.addedAdminType
-        : (task.agentName.isNotEmpty
-            ? task.agentName
-            : (task.role.isNotEmpty ? task.role : '-'));
+    final agentStr = task.agentName.isNotEmpty &&
+            task.agentName != '-' &&
+            task.agentName != 'null'
+        ? task.agentName
+        : (task.addedAdminType.isNotEmpty &&
+                task.addedAdminType.toLowerCase() != 'customer care' &&
+                task.addedAdminType != '-' &&
+                task.addedAdminType != 'null'
+            ? task.addedAdminType
+            : (task.role.isNotEmpty && task.role != '-' ? task.role : '-'));
 
     final bookingDateStr = _getCardBookingDateTime(task);
-    final returnDateStr = _formatReturnDate(task.returnDate);
+    final returnDateStr = _getCardReturnDate(task);
 
-    final acceptedStaffStr = task.assignedStaffName.isNotEmpty
-        ? task.assignedStaffName.join(', ')
-        : (task.assignedTo.isNotEmpty && task.assignedTo != '-'
-            ? task.assignedTo
-            : '');
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -999,7 +1036,6 @@ class ReturnProductCardItem extends StatelessWidget {
                     _buildCardMetaItem(
                       Icons.person_add_outlined,
                       agentStr,
-                      iconColor: const Color(0xFFE53935),
                     ),
                 ],
               ),
@@ -1054,33 +1090,14 @@ class ReturnProductCardItem extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.check_circle_outline,
-                      size: 13, color: Color(0xFF4CAF50)),
+                  Icon(Icons.check_circle_outline,
+                      size: 13, color: grey5454),
                   const SizedBox(width: 4),
                   Text(
                     'Accepted Date: ${task.acknowledgedAt}',
                     style: GoogleFonts.poppins(
-                      color: const Color(0xFF4CAF50),
-                      fontWeight: FontWeight.w500,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            if (acceptedStaffStr.isNotEmpty) ...[
-              const SizedBox(height: 3),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.person_outline,
-                      size: 13, color: Color(0xFF008ED0)),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Accepted Staff: $acceptedStaffStr',
-                    style: GoogleFonts.poppins(
-                      color: const Color(0xFF008ED0),
-                      fontWeight: FontWeight.w500,
+                      color: grey5454,
+                      fontWeight: FontWeight.w400,
                       fontSize: 12,
                     ),
                   ),
@@ -1227,6 +1244,12 @@ class ReturnProductDetailsPageView extends StatelessWidget {
 
   String _getBookingDateTime(ActivityModel task) {
     try {
+      if (task.createdDateTime.year != 1970) {
+        final uaeDateTime =
+            task.createdDateTime.toUtc().add(const Duration(hours: 4));
+        return DateFormat('dd-MM-yyyy  hh:mm a').format(uaeDateTime);
+      }
+
       final dateTs = int.tryParse(task.date.toString());
       final timeTs = int.tryParse(task.time.toString());
 
@@ -1247,12 +1270,18 @@ class ReturnProductDetailsPageView extends StatelessWidget {
         return DateFormat('dd-MM-yyyy  hh:mm a').format(uaeDateTime);
       }
 
+      if (task.createdAt.isNotEmpty && task.createdAt != '-') {
+        final parsed = DateTime.tryParse(task.createdAt);
+        if (parsed != null) {
+          final uaeDateTime = parsed.toUtc().add(const Duration(hours: 4));
+          return DateFormat('dd-MM-yyyy  hh:mm a').format(uaeDateTime);
+        }
+        return task.createdAt;
+      }
+
       if (task.date.isNotEmpty && task.date != '-') {
         return '${task.date} ${task.time.isNotEmpty && task.time != '-' ? task.time : ''}'
             .trim();
-      }
-      if (task.createdAt.isNotEmpty && task.createdAt != '-') {
-        return task.createdAt;
       }
       return '-';
     } catch (_) {
@@ -1281,6 +1310,31 @@ class ReturnProductDetailsPageView extends StatelessWidget {
     } catch (e) {
       return returnDate.toString().split(' ')[0];
     }
+  }
+
+  String _getReturnDate(ActivityModel activity) {
+    if (activity.returnDate != null && activity.returnDate!.year != 1970) {
+      return _formatReturnDate(activity.returnDate);
+    }
+    final prData = activity.productReturnData;
+    if (prData != null) {
+      final rDate = prData['returnDate'] ?? prData['RETURN_DATE'];
+      if (rDate != null) {
+        if (rDate is Timestamp) {
+          return _formatReturnDate(rDate.toDate());
+        } else if (rDate is DateTime) {
+          return _formatReturnDate(rDate);
+        } else if (rDate is String && rDate.trim().isNotEmpty && rDate != '-') {
+          final parsed = DateTime.tryParse(rDate);
+          if (parsed != null) return _formatReturnDate(parsed);
+          return rDate;
+        }
+      }
+    }
+    if (activity.effectiveDate.year != 1970) {
+      return DateFormat('dd MMMM yyyy').format(activity.effectiveDate);
+    }
+    return '-';
   }
 
   void _showImageViewer(
@@ -1454,9 +1508,6 @@ class ReturnProductDetailsPageView extends StatelessWidget {
                     // RETURN PRODUCT DETAILS (4-COLUMN GRID)
                     _buildReturnProductDetailsCard(context),
 
-                    // ORDER / ACKNOWLEDGMENT DETAILS
-                    const Divider(color: Color(0xFFEBEBEB), height: 32),
-                    _buildOrderDetailsSection(context),
 
                     // CANCELLED DETAILS (IF APPLICABLE)
                     if (activity.returnStatus.toLowerCase() == 'cancelled' ||
@@ -1757,8 +1808,8 @@ class ReturnProductDetailsPageView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildDetailItem('Return Date',
-                          _formatReturnDate(activity.returnDate)),
+                      _buildDetailItem(
+                          'Return Date', _getReturnDate(activity)),
                       // View Image Button
                       if (imageToDisplay != null) ...[
                         const SizedBox(height: 16),
@@ -1807,8 +1858,17 @@ class ReturnProductDetailsPageView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildDetailItem('Booking Agent',
-                          activity.agentName.isNotEmpty ? activity.agentName : '-'),
+                      _buildDetailItem(
+                          'Booking Agent',
+                          (activity.agentName.isNotEmpty &&
+                                  activity.agentName != '-' &&
+                                  activity.agentName != 'null')
+                              ? activity.agentName
+                              : (activity.addedAdminType.isNotEmpty &&
+                                      activity.addedAdminType != '-' &&
+                                      activity.addedAdminType != 'null')
+                                  ? activity.addedAdminType
+                                  : '-'),
                       const SizedBox(height: 16),
                       _buildDetailItem(
                           'Booking Date', _getBookingDateTime(activity)),
@@ -1825,138 +1885,140 @@ class ReturnProductDetailsPageView extends StatelessWidget {
     );
   }
 
-  // Helper method to build product names for return product
-  List<Widget> _buildReturnProductNames(ActivityModel activity) {
-    List<Widget> productNames = [];
+  // Helper to parse quantity safely from dynamic
+  double _parseQuantity(dynamic raw) {
+    if (raw == null) return 0.0;
+    if (raw is num) return raw.toDouble();
+    return double.tryParse(raw.toString().trim()) ?? 0.0;
+  }
+
+  // Helper to format quantity cleanly (e.g. 1.0 -> 1)
+  String _formatQuantity(dynamic raw) {
+    if (raw == null) return '0';
+    if (raw is num) {
+      if (raw == raw.roundToDouble()) {
+        return raw.toInt().toString();
+      }
+      return raw.toString();
+    }
+    final str = raw.toString().trim();
+    final parsed = double.tryParse(str);
+    if (parsed != null) {
+      if (parsed == parsed.roundToDouble()) {
+        return parsed.toInt().toString();
+      }
+      return parsed.toString();
+    }
+    return str;
+  }
+
+  // Helper to safely extract all return products and quantities from PRODUCT_RETURN_DATA
+  List<MapEntry<String, String>> _getReturnProductItems(ActivityModel activity) {
+    List<MapEntry<String, String>> items = [];
 
     try {
       if (activity.productReturnData != null) {
-        // Handle five gallon bottle returns
-        final fiveGallonData = activity.productReturnData!['fiveGallonBottle'];
-        if (fiveGallonData != null && fiveGallonData is Map) {
-          final returnQuantity =
-              fiveGallonData['return'] ?? fiveGallonData['quantity'];
-          if (returnQuantity != null && returnQuantity > 0) {
-            productNames.add(
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: Text(
-                  'Five Gallon Bottle',
-                  style: GoogleFonts.poppins(
-                    color: black1111,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            );
+        final prData = activity.productReturnData!;
+
+        // 1. Five Gallon Bottle: PRODUCT_RETURN_DATA.fiveGallonBottle.return / quantity
+        final fiveGallonData =
+            prData['fiveGallonBottle'] ?? prData['FIVE_GALLON_BOTTLE'];
+        if (fiveGallonData != null) {
+          if (fiveGallonData is Map) {
+            final rawQty = fiveGallonData['return'] ??
+                fiveGallonData['quantity'] ??
+                fiveGallonData['RETURN'] ??
+                fiveGallonData['QUANTITY'];
+            final qty = _parseQuantity(rawQty);
+            if (qty > 0) {
+              items.add(MapEntry('Five Gallon Bottle', _formatQuantity(rawQty)));
+            }
+          } else {
+            final qty = _parseQuantity(fiveGallonData);
+            if (qty > 0) {
+              items.add(MapEntry('Five Gallon Bottle', _formatQuantity(fiveGallonData)));
+            }
           }
         }
 
-        // Handle other product returns
-        final products = activity.productReturnData!['products'];
-        if (products != null && products is Map) {
-          products.forEach((productName, productData) {
-            if (productData is Map) {
-              final returnQuantity =
-                  productData['return'] ?? productData['quantity'];
-              if (returnQuantity != null && returnQuantity > 0) {
-                productNames.add(
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
-                    child: Text(
-                      productName.toString(),
-                      style: GoogleFonts.poppins(
-                        color: black1111,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                );
+        // 2. Other products: PRODUCT_RETURN_DATA.products
+        final productsData = prData['products'] ?? prData['PRODUCTS'];
+        if (productsData != null) {
+          if (productsData is Map) {
+            productsData.forEach((key, val) {
+              if (val is Map) {
+                final rawQty = val['return'] ??
+                    val['quantity'] ??
+                    val['RETURN'] ??
+                    val['QUANTITY'];
+                final qty = _parseQuantity(rawQty);
+                if (qty > 0) {
+                  final name = (val['productName'] ??
+                          val['name'] ??
+                          val['PRODUCT_NAME'] ??
+                          val['NAME'] ??
+                          key)
+                      .toString();
+                  items.add(MapEntry(name, _formatQuantity(rawQty)));
+                }
+              } else {
+                final qty = _parseQuantity(val);
+                if (qty > 0) {
+                  items.add(MapEntry(key.toString(), _formatQuantity(val)));
+                }
+              }
+            });
+          } else if (productsData is List) {
+            for (var item in productsData) {
+              if (item is Map) {
+                final rawQty = item['return'] ??
+                    item['quantity'] ??
+                    item['RETURN'] ??
+                    item['QUANTITY'];
+                final qty = _parseQuantity(rawQty);
+                if (qty > 0) {
+                  final name = (item['productName'] ??
+                          item['name'] ??
+                          item['PRODUCT_NAME'] ??
+                          item['NAME'] ??
+                          'Product')
+                      .toString();
+                  items.add(MapEntry(name, _formatQuantity(rawQty)));
+                }
               }
             }
-          });
+          }
         }
       }
 
       // Fallback if productReturnData was not found or yielded nothing
-      if (productNames.isEmpty) {
-        if (activity.fiveGallon.isNotEmpty &&
-            activity.fiveGallon != '0' &&
-            activity.fiveGallon != '-') {
-          productNames.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                'Five Gallon Bottle',
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
+      if (items.isEmpty) {
+        if (_parseQuantity(activity.fiveGallon) > 0) {
+          items.add(MapEntry('Five Gallon Bottle', _formatQuantity(activity.fiveGallon)));
         }
-        if (activity.minidispenser.isNotEmpty &&
-            activity.minidispenser != '0' &&
-            activity.minidispenser != '-') {
-          productNames.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                'Mini Dispenser',
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
+        if (_parseQuantity(activity.minidispenser) > 0) {
+          items.add(MapEntry('Mini Dispenser', _formatQuantity(activity.minidispenser)));
         }
-        if (activity.bottleRack.isNotEmpty &&
-            activity.bottleRack != '0' &&
-            activity.bottleRack != '-') {
-          productNames.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                'Bottle Rack',
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
+        if (_parseQuantity(activity.bottleRack) > 0) {
+          items.add(MapEntry('Bottle Rack', _formatQuantity(activity.bottleRack)));
         }
-        if (activity.hotcoolDispenser.isNotEmpty &&
-            activity.hotcoolDispenser != '0' &&
-            activity.hotcoolDispenser != '-') {
-          productNames.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                'Hot & Cool Dispenser',
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
+        if (_parseQuantity(activity.hotcoolDispenser) > 0) {
+          items.add(MapEntry('Hot & Cool Dispenser', _formatQuantity(activity.hotcoolDispenser)));
         }
       }
     } catch (e) {
-      print('Error building return product names: $e');
+      print('Error getting return product items: $e');
     }
 
-    if (productNames.isEmpty) {
-      productNames.add(
+    return items;
+  }
+
+  // Helper method to build product names for return product
+  List<Widget> _buildReturnProductNames(ActivityModel activity) {
+    final items = _getReturnProductItems(activity);
+
+    if (items.isEmpty) {
+      return [
         Text(
           'No products',
           style: GoogleFonts.poppins(
@@ -1964,144 +2026,32 @@ class ReturnProductDetailsPageView extends StatelessWidget {
             fontSize: 14,
           ),
         ),
-      );
+      ];
     }
 
-    return productNames;
+    return items
+        .map(
+          (item) => Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Text(
+              item.key,
+              style: GoogleFonts.poppins(
+                color: black1111,
+                fontWeight: FontWeight.w500,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        )
+        .toList();
   }
 
   // Helper method to build product quantities for return product
   List<Widget> _buildReturnProductQuantities(ActivityModel activity) {
-    List<Widget> quantities = [];
+    final items = _getReturnProductItems(activity);
 
-    try {
-      if (activity.productReturnData != null) {
-        // Handle five gallon bottle returns
-        final fiveGallonData = activity.productReturnData!['fiveGallonBottle'];
-        if (fiveGallonData != null && fiveGallonData is Map) {
-          final returnQuantity =
-              fiveGallonData['return'] ?? fiveGallonData['quantity'];
-          if (returnQuantity != null && returnQuantity > 0) {
-            quantities.add(
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: Text(
-                  returnQuantity.toString(),
-                  style: GoogleFonts.poppins(
-                    color: black1111,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            );
-          }
-        }
-
-        // Handle other product returns
-        final products = activity.productReturnData!['products'];
-        if (products != null && products is Map) {
-          products.forEach((productName, productData) {
-            if (productData is Map) {
-              final returnQuantity =
-                  productData['return'] ?? productData['quantity'];
-              if (returnQuantity != null && returnQuantity > 0) {
-                quantities.add(
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
-                    child: Text(
-                      returnQuantity.toString(),
-                      style: GoogleFonts.poppins(
-                        color: black1111,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                );
-              }
-            }
-          });
-        }
-      }
-
-      // Fallback
-      if (quantities.isEmpty) {
-        if (activity.fiveGallon.isNotEmpty &&
-            activity.fiveGallon != '0' &&
-            activity.fiveGallon != '-') {
-          quantities.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                activity.fiveGallon,
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
-        }
-        if (activity.minidispenser.isNotEmpty &&
-            activity.minidispenser != '0' &&
-            activity.minidispenser != '-') {
-          quantities.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                activity.minidispenser,
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
-        }
-        if (activity.bottleRack.isNotEmpty &&
-            activity.bottleRack != '0' &&
-            activity.bottleRack != '-') {
-          quantities.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                activity.bottleRack,
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
-        }
-        if (activity.hotcoolDispenser.isNotEmpty &&
-            activity.hotcoolDispenser != '0' &&
-            activity.hotcoolDispenser != '-') {
-          quantities.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text(
-                activity.hotcoolDispenser,
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      print('Error building return product quantities: $e');
-    }
-
-    if (quantities.isEmpty) {
-      quantities.add(
+    if (items.isEmpty) {
+      return [
         Text(
           '-',
           style: GoogleFonts.poppins(
@@ -2109,10 +2059,24 @@ class ReturnProductDetailsPageView extends StatelessWidget {
             fontSize: 14,
           ),
         ),
-      );
+      ];
     }
 
-    return quantities;
+    return items
+        .map(
+          (item) => Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Text(
+              item.value,
+              style: GoogleFonts.poppins(
+                color: black1111,
+                fontWeight: FontWeight.w500,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        )
+        .toList();
   }
 
   // Helper method to build Assigned To section
@@ -2130,19 +2094,27 @@ class ReturnProductDetailsPageView extends StatelessWidget {
             : '');
 
     String displayText = '-';
-    if (hasStaff && role.isNotEmpty) {
+    if (activity.assignedTo.isNotEmpty &&
+        activity.assignedTo != '-' &&
+        activity.assignedTo != 'null') {
+      if (activity.assignedTo.trim().toUpperCase() == 'ROUTE' && route.isNotEmpty) {
+        displayText = 'Route $route';
+      } else if (hasStaff) {
+        displayText = '${activity.assignedTo} ($staffNames)';
+      } else {
+        displayText = activity.assignedTo;
+      }
+    } else if (hasStaff && role.isNotEmpty) {
       displayText = '$staffNames ($role)';
     } else if (hasStaff) {
       displayText = staffNames;
-    } else if (activity.assignedTo.isNotEmpty && activity.assignedTo != '-') {
-      displayText = activity.assignedTo;
     } else if (role.isNotEmpty) {
       displayText = role;
     } else if (route.isNotEmpty) {
       displayText = 'Route $route';
     }
 
-    return _buildDetailItem('Assigned to', displayText);
+    return _buildDetailItem('Assigned To', displayText);
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -2293,91 +2265,6 @@ class ReturnProductDetailsPageView extends StatelessWidget {
     );
   }
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // ORDER / ACKNOWLEDGMENT DETAILS SECTION (5-COLUMN GRID)
-  // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildOrderDetailsSection(BuildContext context) {
-    // Acknowledgment Status
-    final ackStatus = activity.acknowledgmentStatus.trim().isNotEmpty &&
-            activity.acknowledgmentStatus.trim() != '-'
-        ? activity.acknowledgmentStatus.trim()
-        : '-';
-
-    // Acknowledgment Date
-    final ackDate = activity.acknowledgedAt.isNotEmpty &&
-            activity.acknowledgedAt != '-'
-        ? activity.acknowledgedAt
-        : '-';
-
-    // Accepted By (the person who acknowledged the task)
-    final acceptedBy = activity.acknowledgedBy.isNotEmpty &&
-            activity.acknowledgedBy != '-'
-        ? activity.acknowledgedBy
-        : '-';
-
-    // Assigned To (staff name + role)
-    final hasStaff = activity.assignedStaffName.isNotEmpty;
-    final staffNames = hasStaff ? activity.assignedStaffName.join(', ') : '';
-    final assignedRole = activity.role.isNotEmpty && activity.role != '-'
-        ? activity.role
-        : '';
-    String assignedTo = '-';
-    if (hasStaff && assignedRole.isNotEmpty) {
-      assignedTo = '$staffNames ($assignedRole)';
-    } else if (hasStaff) {
-      assignedTo = staffNames;
-    } else if (activity.assignedTo.isNotEmpty && activity.assignedTo != '-') {
-      assignedTo = activity.assignedTo;
-    } else if (assignedRole.isNotEmpty) {
-      assignedTo = assignedRole;
-    } else if (activity.assignedRoute.isNotEmpty &&
-        activity.assignedRoute != '-') {
-      assignedTo = 'Route ${activity.assignedRoute}';
-    }
-
-    // Booking Agent Type
-    final bookingAgentType = activity.addedAdminType.isNotEmpty &&
-            activity.addedAdminType != '-'
-        ? activity.addedAdminType
-        : (activity.role.isNotEmpty && activity.role != '-'
-            ? activity.role
-            : '-');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Order Details',
-          style: GoogleFonts.poppins(
-            color: black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _buildDetailItem('Acknowledgment Status', ackStatus),
-            ),
-            Expanded(
-              child: _buildDetailItem('Acknowledgment Date', ackDate),
-            ),
-            Expanded(
-              child: _buildDetailItem('Accepted By', acceptedBy),
-            ),
-            Expanded(
-              child: _buildDetailItem('Assigned To', assignedTo),
-            ),
-            Expanded(
-              child: _buildDetailItem('Booking Agent Type', bookingAgentType),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
 
 
   // Helper method for standard detail grid item

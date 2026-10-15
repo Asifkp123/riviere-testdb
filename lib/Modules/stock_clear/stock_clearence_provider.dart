@@ -247,22 +247,33 @@ class StockClearProvider with ChangeNotifier {
               query = query.where(regionField, isEqualTo: regionId);
             }
 
-            final snap = await query.limit(300).get();
+            final snap = await query.limit(100).get();
             if (snap.docs.isEmpty) {
               hasMore = false;
               break;
             }
 
             WriteBatch batch = _db.batch();
+            int batchCount = 0;
             for (var doc in snap.docs) {
               batch.delete(doc.reference);
               colDeleted++;
               pass1DeletedTotal++;
-            }
-            await batch.commit();
-            await Future.delayed(const Duration(milliseconds: 100));
+              batchCount++;
 
-            if (snap.docs.length < 300) {
+              if (batchCount >= 50) {
+                await batch.commit();
+                await Future.delayed(const Duration(milliseconds: 50));
+                batch = _db.batch();
+                batchCount = 0;
+              }
+            }
+            if (batchCount > 0) {
+              await batch.commit();
+              await Future.delayed(const Duration(milliseconds: 50));
+            }
+
+            if (snap.docs.length < 100) {
               hasMore = false;
             }
           }
@@ -293,16 +304,37 @@ class StockClearProvider with ChangeNotifier {
             query = query.where(regionField, isEqualTo: regionId);
           }
 
-          final recheckSnap = await query.limit(300).get();
-          if (recheckSnap.docs.isNotEmpty) {
-            // Found leftover documents in recheck pass! Clean them immediately
+          bool recheckHasMore = true;
+          while (recheckHasMore) {
+            final recheckSnap = await query.limit(100).get();
+            if (recheckSnap.docs.isEmpty) {
+              recheckHasMore = false;
+              break;
+            }
+
             WriteBatch recheckBatch = _db.batch();
+            int recheckBatchCount = 0;
             for (var doc in recheckSnap.docs) {
               recheckBatch.delete(doc.reference);
               pass2DeletedTotal++;
               collectionDeletedStats[colName] = (collectionDeletedStats[colName] ?? 0) + 1;
+              recheckBatchCount++;
+
+              if (recheckBatchCount >= 50) {
+                await recheckBatch.commit();
+                await Future.delayed(const Duration(milliseconds: 50));
+                recheckBatch = _db.batch();
+                recheckBatchCount = 0;
+              }
             }
-            await recheckBatch.commit();
+            if (recheckBatchCount > 0) {
+              await recheckBatch.commit();
+              await Future.delayed(const Duration(milliseconds: 50));
+            }
+
+            if (recheckSnap.docs.length < 100) {
+              recheckHasMore = false;
+            }
           }
 
           // Final verification count
@@ -1081,9 +1113,9 @@ print("response.statusCode");
             batchCount++;
             pass1DeletedCount++;
 
-            if (batchCount == 250) {
+            if (batchCount >= 50) {
               await batch.commit();
-              await Future.delayed(const Duration(milliseconds: 100));
+              await Future.delayed(const Duration(milliseconds: 50));
               batch = _db.batch();
               batchCount = 0;
             }
@@ -1864,8 +1896,464 @@ print("response.statusCode");
 
 
 
+  // --- Coupon Road Map State ---
+  final TextEditingController couponSearchController = TextEditingController();
+  bool isSearchingCoupon = false;
+  Map<String, dynamic>? searchedCouponBook;
+  List<Map<String, dynamic>> searchedCouponHistory = [];
+  String? couponSearchError;
+
+  Future<void> searchCouponRoadMap(String query) async {
+    final cleanId = query.trim().toUpperCase();
+    if (cleanId.isEmpty) return;
+
+    isSearchingCoupon = true;
+    couponSearchError = null;
+    searchedCouponBook = null;
+    searchedCouponHistory = [];
+    notifyListeners();
+
+    try {
+      // 1. Fetch COUPONBOOKS document
+      DocumentSnapshot<Map<String, dynamic>> docSnap =
+          await _db.collection('COUPONBOOKS').doc(cleanId).get();
+
+      if (!docSnap.exists) {
+        final querySnap = await _db
+            .collection('COUPONBOOKS')
+            .where('bookId', isEqualTo: cleanId)
+            .limit(1)
+            .get();
+        if (querySnap.docs.isNotEmpty) {
+          docSnap = querySnap.docs.first;
+        }
+      }
+
+      if (!docSnap.exists) {
+        couponSearchError = "No coupon book found with ID: $cleanId";
+        isSearchingCoupon = false;
+        notifyListeners();
+        return;
+      }
+
+      final bookData = docSnap.data()!;
+      bookData['docId'] = docSnap.id;
+      searchedCouponBook = bookData;
+
+      // 2. Fetch history subcollection
+      final histSnap = await docSnap.reference.collection('history').get();
+      List<Map<String, dynamic>> historyList = [];
+      for (var hDoc in histSnap.docs) {
+        final hData = hDoc.data();
+        hData['id'] = hDoc.id;
+        historyList.add(hData);
+      }
+
+      // 3. Supplement with COUPON_BOOK_TRANSFERS if history is sparse
+      try {
+        final transSnap = await _db
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('bookIds', arrayContains: cleanId)
+            .get();
+        for (var tDoc in transSnap.docs) {
+          final tData = tDoc.data();
+          final tId = tDoc.id;
+          final alreadyHas = historyList.any((h) => h['transferId'] == tId || h['id'] == tId);
+          if (!alreadyHas) {
+            historyList.add({
+              'id': tId,
+              'transferId': tId,
+              'action': tData['transferType'] ?? 'TRANSFER',
+              'transferType': tData['transferType'] ?? '',
+              'fromHolderName': tData['fromHolderName'] ?? '',
+              'fromHolderRole': tData['fromHolderRole'] ?? '',
+              'toHolderName': tData['toHolderName'] ?? '',
+              'toHolderRole': tData['toHolderRole'] ?? '',
+              'timestamp': tData['transferDate'],
+              'status': tData['status'] ?? '',
+            });
+          }
+        }
+      } catch (e) {
+        debugPrint("Error fetching transfer history supplement: $e");
+      }
+
+      // Sort history chronologically
+      historyList.sort((a, b) {
+        DateTime? dateA = parseHistoryDate(a['timestamp'] ?? a['createdAt'] ?? a['date']);
+        DateTime? dateB = parseHistoryDate(b['timestamp'] ?? b['createdAt'] ?? b['date']);
+        if (dateA != null && dateB != null) return dateA.compareTo(dateB);
+        return 0;
+      });
+
+      searchedCouponHistory = historyList;
+    } catch (e) {
+      couponSearchError = "Error searching coupon: $e";
+      debugPrint("Error in searchCouponRoadMap: $e");
+    } finally {
+      isSearchingCoupon = false;
+      notifyListeners();
+    }
+  }
+
+  DateTime? parseHistoryDate(dynamic val) {
+    if (val is Timestamp) return val.toDate();
+    if (val is DateTime) return val;
+    if (val is String && val.isNotEmpty) return DateTime.tryParse(val);
+    if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
+    return null;
+  }
+
+  // --- Clear Staff In-Hand Coupons State ---
+  String? staffCouponRegionId;
+  String? staffCouponStaffId;
+  String? staffCouponStaffName;
+  List<Map<String, dynamic>> staffCouponStaffList = [];
+  List<Map<String, dynamic>> staffInHandCouponList = [];
+  Set<String> selectedStaffCouponBookIds = {};
+  bool isLoadingStaffCoupons = false;
+  bool isDeletingStaffCoupons = false;
+
+  void setStaffCouponRegion(String? regionId) async {
+    staffCouponRegionId = regionId;
+    staffCouponStaffId = null;
+    staffCouponStaffName = null;
+    staffCouponStaffList = [];
+    staffInHandCouponList = [];
+    selectedStaffCouponBookIds.clear();
+    notifyListeners();
+
+    if (regionId == null) return;
+
+    try {
+      final snap = await _db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver', 'Sales Executive'])
+          .get();
+      staffCouponStaffList = snap.docs.map<Map<String, dynamic>>((d) {
+        final data = d.data();
+        return <String, dynamic>{
+          'id': data['STAFF_ID']?.toString() ?? d.id,
+          'name': data['STAFF_NAME']?.toString() ?? 'Unknown',
+          'role': data['STAFF_JOB_ROLE']?.toString() ?? '',
+        };
+      }).toList();
+      staffCouponStaffList.sort((a, b) => (a['name'] ?? '').compareTo(b['name'] ?? ''));
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching staff for region: $e");
+    }
+  }
+
+  void setStaffCouponStaff(String? staffId) async {
+    staffCouponStaffId = staffId;
+    staffInHandCouponList = [];
+    selectedStaffCouponBookIds.clear();
+    if (staffId != null) {
+      Map<String, dynamic>? found;
+      for (var s in staffCouponStaffList) {
+        if (s['id'] == staffId) {
+          found = s;
+          break;
+        }
+      }
+      staffCouponStaffName = found?['name']?.toString();
+      await fetchStaffInHandCouponsForClear(staffId);
+    } else {
+      staffCouponStaffName = null;
+    }
+    notifyListeners();
+  }
+
+  Future<void> fetchStaffInHandCouponsForClear(String staffId) async {
+    isLoadingStaffCoupons = true;
+    notifyListeners();
+
+    try {
+      final snap = await _db
+          .collection('COUPONBOOKS')
+          .where('currentHolderId', isEqualTo: staffId)
+          .get();
+
+      staffInHandCouponList = snap.docs
+          .where((d) => d.data()['salesStatus'] != true && d.data()['salesstatus'] != true)
+          .map((d) {
+            final data = Map<String, dynamic>.from(d.data());
+            data['docId'] = d.id;
+            data['bookId'] = data['bookId'] ?? d.id;
+            return data;
+          })
+          .toList();
+
+      staffInHandCouponList.sort((a, b) => (a['bookId'] ?? '').toString().compareTo((b['bookId'] ?? '').toString()));
+    } catch (e) {
+      debugPrint("Error fetching staff in-hand coupons for clear: $e");
+    } finally {
+      isLoadingStaffCoupons = false;
+      notifyListeners();
+    }
+  }
+
+  void toggleSelectCouponBook(String bookId) {
+    if (selectedStaffCouponBookIds.contains(bookId)) {
+      selectedStaffCouponBookIds.remove(bookId);
+    } else {
+      selectedStaffCouponBookIds.add(bookId);
+    }
+    notifyListeners();
+  }
+
+  void toggleSelectAllStaffCouponBooks() {
+    if (selectedStaffCouponBookIds.length == staffInHandCouponList.length) {
+      selectedStaffCouponBookIds.clear();
+    } else {
+      selectedStaffCouponBookIds = staffInHandCouponList.map((b) => b['docId'].toString()).toSet();
+    }
+    notifyListeners();
+  }
+
+  Future<int> deleteSelectedStaffInHandCoupons() async {
+    if (selectedStaffCouponBookIds.isEmpty) return 0;
+
+    isDeletingStaffCoupons = true;
+    notifyListeners();
+
+    int count = 0;
+    try {
+      final List<String> idsToDelete = selectedStaffCouponBookIds.toList();
+      const int batchSize = 400;
+
+      for (int i = 0; i < idsToDelete.length; i += batchSize) {
+        final chunk = idsToDelete.sublist(
+          i,
+          (i + batchSize < idsToDelete.length) ? i + batchSize : idsToDelete.length,
+        );
+        final batch = _db.batch();
+
+        for (var docId in chunk) {
+          batch.delete(_db.collection('COUPONBOOKS').doc(docId));
+        }
+
+        await batch.commit();
+        count += chunk.length;
+      }
+
+      staffInHandCouponList.removeWhere((b) => selectedStaffCouponBookIds.contains(b['docId'].toString()));
+      selectedStaffCouponBookIds.clear();
+    } catch (e) {
+      debugPrint("Error deleting staff in hand coupons: $e");
+      rethrow;
+    } finally {
+      isDeletingStaffCoupons = false;
+      notifyListeners();
+    }
+    return count;
+  }
+
+  // --- Wipe Coupon Series by Region State ---
+  String? wipeSeriesRegionId;
+  String? wipeSeriesRegionName;
+  final TextEditingController wipeSeriesNameController = TextEditingController();
+  bool isInspectingSeries = false;
+  bool isWipingSeries = false;
+  Map<String, dynamic>? wipeSeriesInspectionResult;
+  String? wipeSeriesError;
+
+  void setWipeSeriesRegion(String? regionId) {
+    wipeSeriesRegionId = regionId;
+    wipeSeriesInspectionResult = null;
+    wipeSeriesError = null;
+    if (regionId != null) {
+      for (var r in regionsList) {
+        if (r['id'].toString() == regionId) {
+          wipeSeriesRegionName = r['name']?.toString();
+          break;
+        }
+      }
+    } else {
+      wipeSeriesRegionName = null;
+    }
+    notifyListeners();
+  }
+
+  Future<void> inspectSeriesForWipe(String rawSeriesName) async {
+    final cleanSeries = rawSeriesName.trim().toUpperCase();
+    if (cleanSeries.isEmpty) {
+      wipeSeriesError = "Please enter a series name (e.g. BRAA).";
+      notifyListeners();
+      return;
+    }
+    if (wipeSeriesRegionId == null) {
+      wipeSeriesError = "Please select a region first.";
+      notifyListeners();
+      return;
+    }
+
+    isInspectingSeries = true;
+    wipeSeriesError = null;
+    wipeSeriesInspectionResult = null;
+    notifyListeners();
+
+    try {
+      // 1. Query COUPONBOOKS
+      final bookSnap = await _db
+          .collection('COUPONBOOKS')
+          .where('regionId', isEqualTo: wipeSeriesRegionId)
+          .where('seriesName', isEqualTo: cleanSeries)
+          .get();
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> matchingBooks = bookSnap.docs;
+      if (matchingBooks.isEmpty) {
+        final allRegionBooksSnap = await _db
+            .collection('COUPONBOOKS')
+            .where('regionId', isEqualTo: wipeSeriesRegionId)
+            .get();
+        matchingBooks = allRegionBooksSnap.docs.where((d) {
+          final sName = (d.data()['seriesName'] ?? '').toString().trim().toUpperCase();
+          final bId = (d.data()['bookId'] ?? d.id).toString().trim().toUpperCase();
+          return sName == cleanSeries || bId.startsWith(cleanSeries);
+        }).toList();
+      }
+
+      // 2. Query COUPON_BOOK_TRANSFERS
+      final cbtSnap = await _db
+          .collection('COUPON_BOOK_TRANSFERS')
+          .where('regionId', isEqualTo: wipeSeriesRegionId)
+          .where('seriesName', isEqualTo: cleanSeries)
+          .get();
+
+      // 3. Query STOCK_TRANSFER
+      final stSnap = await _db
+          .collection('STOCK_TRANSFER')
+          .where('REGION_ID', isEqualTo: wipeSeriesRegionId)
+          .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+          .get();
+
+      final matchingStDocs = stSnap.docs.where((d) {
+        final data = d.data();
+        final coupons = data['COUPONS'];
+        if (coupons is List) {
+          for (var c in coupons) {
+            if (c is Map) {
+              final ser = (c['serialNumber'] ?? c['seriesName'] ?? '').toString().trim().toUpperCase();
+              if (ser == cleanSeries) return true;
+              final bIds = c['bookIds'];
+              if (bIds is List && bIds.any((b) => b.toString().trim().toUpperCase().startsWith(cleanSeries))) {
+                return true;
+              }
+            }
+          }
+        }
+        return false;
+      }).toList();
+
+      final List<String> sampleBookIds = matchingBooks
+          .take(15)
+          .map((d) => (d.data()['bookId'] ?? d.id).toString())
+          .toList();
+
+      wipeSeriesInspectionResult = {
+        'seriesName': cleanSeries,
+        'regionId': wipeSeriesRegionId,
+        'regionName': wipeSeriesRegionName ?? '',
+        'totalBooks': matchingBooks.length,
+        'sampleBooks': sampleBookIds,
+        'bookDocRefs': matchingBooks.map((d) => d.reference).toList(),
+        'cbtDocRefs': cbtSnap.docs.map((d) => d.reference).toList(),
+        'stDocRefs': matchingStDocs.map((d) => d.reference).toList(),
+        'totalTransfers': cbtSnap.docs.length + matchingStDocs.length,
+      };
+    } catch (e) {
+      wipeSeriesError = "Error inspecting series: $e";
+      debugPrint("Error in inspectSeriesForWipe: $e");
+    } finally {
+      isInspectingSeries = false;
+      notifyListeners();
+    }
+  }
+
+  Future<Map<String, int>> executeWipeCouponSeries() async {
+    if (wipeSeriesInspectionResult == null) return {'deletedBooks': 0, 'deletedTransfers': 0};
+
+    isWipingSeries = true;
+    notifyListeners();
+
+    int deletedBooks = 0;
+    int deletedTransfers = 0;
+
+    try {
+      final List<DocumentReference> bookRefs =
+          (wipeSeriesInspectionResult!['bookDocRefs'] as List<dynamic>?)?.cast<DocumentReference>() ?? [];
+      final List<DocumentReference> cbtRefs =
+          (wipeSeriesInspectionResult!['cbtDocRefs'] as List<dynamic>?)?.cast<DocumentReference>() ?? [];
+      final List<DocumentReference> stRefs =
+          (wipeSeriesInspectionResult!['stDocRefs'] as List<dynamic>?)?.cast<DocumentReference>() ?? [];
+
+      const int batchSize = 400;
+
+      // 1. Delete COUPONBOOKS docs
+      for (int i = 0; i < bookRefs.length; i += batchSize) {
+        final chunk = bookRefs.sublist(
+          i,
+          (i + batchSize < bookRefs.length) ? i + batchSize : bookRefs.length,
+        );
+        final batch = _db.batch();
+        for (var ref in chunk) {
+          batch.delete(ref);
+        }
+        await batch.commit();
+        deletedBooks += chunk.length;
+      }
+
+      // 2. Delete COUPON_BOOK_TRANSFERS docs
+      for (int i = 0; i < cbtRefs.length; i += batchSize) {
+        final chunk = cbtRefs.sublist(
+          i,
+          (i + batchSize < cbtRefs.length) ? i + batchSize : cbtRefs.length,
+        );
+        final batch = _db.batch();
+        for (var ref in chunk) {
+          batch.delete(ref);
+        }
+        await batch.commit();
+        deletedTransfers += chunk.length;
+      }
+
+      // 3. Delete STOCK_TRANSFER docs
+      for (int i = 0; i < stRefs.length; i += batchSize) {
+        final chunk = stRefs.sublist(
+          i,
+          (i + batchSize < stRefs.length) ? i + batchSize : stRefs.length,
+        );
+        final batch = _db.batch();
+        for (var ref in chunk) {
+          batch.delete(ref);
+        }
+        await batch.commit();
+        deletedTransfers += chunk.length;
+      }
+
+      wipeSeriesInspectionResult = null;
+      wipeSeriesNameController.clear();
+    } catch (e) {
+      debugPrint("Error wiping coupon series: $e");
+      rethrow;
+    } finally {
+      isWipingSeries = false;
+      notifyListeners();
+    }
+
+    return {
+      'deletedBooks': deletedBooks,
+      'deletedTransfers': deletedTransfers,
+    };
+  }
+
   @override
   void dispose() {
+    wipeSeriesNameController.dispose();
+    couponSearchController.dispose();
     fixedOtpMobileController.dispose();
     fixedOtpValueController.dispose();
     importStreetNameController.dispose();

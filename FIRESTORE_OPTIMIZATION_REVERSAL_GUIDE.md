@@ -59,7 +59,17 @@
 * **How to Revert**:
   - Revert `"ACKNOWLEDGED_AT": ts` back to `"ACKNOWLEDGED_AT": FieldValue.serverTimestamp()`.
 
+#### E. `updateTicketAcknowledgmentStatus`
+* **File Line**: [Line ~1440](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L1440)
+* **What was changed**:
+  - Differentiated between tasks originating from a Sales Manager (`smId.isNotEmpty`) vs directly from Customer Care (`smId.isEmpty`).
+  - When rejected and `smId.isNotEmpty`: Routes exclusively to the Sales Manager (`CUSTOMER_CARE_LOGS` with `ASSIGNED_STAFF_ID = [smId]` and status `REASSIGN`), and deletes the document from `CUSTOMER_CARE_PENDING_TASKS` so it does not list in Customer Care pending tasks.
+  - When rejected and `smId.isEmpty`: Routes to `CUSTOMER_CARE_PENDING_TASKS` so Customer Care agents can reassign it.
+* **How to Revert**:
+  - In `updateTicketAcknowledgmentStatus`, write unconditionally to `CUSTOMER_CARE_PENDING_TASKS.doc(docId).set(pendingTaskData, SetOptions(merge: true))`.
+
 ---
+
 
 ### 2. [`customersAdvancedSearchController.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Salesman/controllers/customersAdvancedSearchController.dart)
 
@@ -765,6 +775,87 @@
 * **How to Revert**:
   - In `salesExecutiveProvider.dart` lines ~22143, ~22243, ~22313, ~22359, and ~22385, change `.collection('CUSTOMERS')` back to `.collection('ENQUIRIES')` and remove the `CUSTOMER_STATUS` status checks.
 
+---
+
+### 22. Store Manager Web & Cashier Web — Serialized Coupon Transfer Pending Lifecycle
+* **Files**:
+  - `lib/Modules/store manager (Web)/Controllers/store_manager_web_controller.dart`
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+* **What was changed**:
+  - Replaced unfiltered `collection('COUPON_INVENTORY_BATCHES').get()` full collection scan in `submitSerializedCouponTransferToCashier` with scoped query strictly filtering with `.where('seriesName', isEqualTo: seriesName)` and `.where('regionId', isEqualTo: regionId)`.
+  - Aligned `submitSerializedCouponTransferToCashier` with the Cashier module pending request lifecycle:
+    - Status set to `"Pending"` instead of prematurely marking `"Approved"`.
+    - `COUPON_BOOK_TRANSFERS` status set to `'Pending'`.
+    - Duplicated pending transfer entry into `STOCKS/{warehouseId}/STOCK_TRANSFER` matching the legacy flow.
+    - Updated `casher_controller.dart` (`approveCouponTransfer` and `rejectCouponTransfer`) to synchronize `COUPON_BOOK_TRANSFERS`, update `COUPONBOOKS` ownership to the Cashier on approval, and delete pending unapproved books on rejection to free them back to warehouse inventory.
+* **Impact**:
+  - Prevents downloading the entire `COUPON_INVENTORY_BATCHES` collection.
+  - Ensures serialized coupon transfers appear in the Cashier module's "Pending" tab for approval/rejection, maintaining complete auditability and consistency between Store Manager, Cashier, and Salesman.
+* **How to Revert**:
+  - In `store_manager_web_controller.dart`, revert `query.get()` to `FirebaseFirestore.instance.collection('COUPON_INVENTORY_BATCHES').get()`.
+  - In `store_manager_web_controller.dart`, change `"TRANSFER_STATUS": "Pending"` back to `"Approved"`.
+  - In `casher_controller.dart`, remove the `COUPON_BOOK_TRANSFERS` and `COUPONBOOKS` synchronization blocks from `approveCouponTransfer` and `rejectCouponTransfer`.
+
+---
+
+### 23. Cashier Web — Serialized Coupon Transfer Scanning Workflow
+* **Files**:
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+  - `lib/Modules/Cashier(Web)/Views/CashierCouponTransferPage.dart`
+* **What was changed**:
+  - Replaced single-coupon selection with interactive multi-select coupon chips, allowing cashiers to select multiple coupon types simultaneously or use "Select All" / "Clear".
+  - Implemented `StaffCouponScanItem` state with automatic generation of the next `TextFormField` when scanning and pressing `TAB` or `Enter`.
+  - Added multi-select coupon support per salesman, opening dedicated scan cards for all selected coupon types.
+  - In `submitMultiStaffCouponTransfer`:
+    - Reads all scanned book barcodes from `StaffCouponScanItem`.
+    - Automatically resolves book IDs (e.g. `AA101` or `101` with series `AA`).
+    - Validates individual book documents in `COUPONBOOKS` (existence, ownership by cashier, not sold).
+    - Commits atomic batch updating `COUPONBOOKS`, writing audit logs in subcollection `history`, `COUPON_BOOK_TRANSFERS`, and `STOCK_TRANSFER`.
+* **Impact**:
+  - Eliminates range transfer constraints when transferring non-contiguous physical coupon books.
+  - Enables barcode scanners with TAB / Enter triggers to rapidly scan books one-by-one.
+* **How to Revert**:
+  - Revert `CashierCouponTransferPage.dart` and `casher_controller.dart` to their previous commits using git.
+
+---
+
+### 24. Staff-to-Staff Coupon Transfer (Mobile: Salesman, Sales Executive, Driver)
+* **Files**:
+  - `lib/Modules/Common/StaffCouponTransferMobilePage.dart` (New)
+  - `lib/Modules/Salesman/views/CouponPage/SalesmanCouponListingPage.dart`
+  - `lib/Modules/Sales Executive/views/stockTransferScreen/stockTransfer_Screen.dart`
+  - `lib/Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart`
+* **What was changed**:
+  - Implemented `StaffCouponTransferMobilePage` enabling any mobile staff (Salesman, Driver, Sales Executive) to initiate coupon book transfers to other active colleagues in their region.
+  - Features real-time barcode scanning (via camera `QRScannerWidget` or manual typing) with strict ownership checks:
+    - Verifies coupon book exists in `COUPONBOOKS`.
+    - Verifies `currentHolderId == myUserId` (only allowed to transfer books from their own in-hand stock).
+    - Verifies `salesStatus != true` (not already sold).
+  - Submits batch updates to `COUPONBOOKS`, writes audit subcollection `history`, creates `COUPON_BOOK_TRANSFERS` and `STOCK_TRANSFER` with status `'Pending'`.
+  - Added "Transfer" entry buttons in `SalesmanCouponListingPage`, `stockTransfer_Screen` (Executive), and `StockTransferScreen_ForDriver`.
+* **Impact**:
+  - Allows seamless coupon handover in the field between Salesmen, Drivers, and Executives without needing Cashier intervention.
+* **How to Revert**:
+  - Delete `StaffCouponTransferMobilePage.dart` and remove the Transfer buttons from `SalesmanCouponListingPage.dart`, `stockTransfer_Screen.dart`, and `StockTransferScreen_ForDriver.dart`.
+
+### 25. Cashier Coupon In-Hand Ownership & Approval Enforcement
+* **Files**:
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+* **What was changed**:
+  - **Ownership Check Fix in `submitMultiStaffCouponTransfer` & `submitCouponTransfer`**:
+    - Disallowed transferring books where `currentHolderType == 'PENDING_CASHIER'` or `currentHolderId != cashierId` or `pendingTransferId.isNotEmpty`.
+    - Unapproved coupons transferred from Store Manager can no longer be transferred to staff until explicitly approved by the Cashier.
+  - **No Premature `currentHolderId` Mutation on Transfer**:
+    - When Cashier transfers coupons to Salesman/Driver/Executive, `currentHolderId` is NO LONGER prematurely set to `staff.staffId` at transfer time.
+    - Instead, books remain marked with `pendingTransferId` and `pendingRecipientId`, ensuring they ONLY enter the recipient's in-hand stock upon recipient approval.
+  - **Sanitized `fetchCouponNumbersForCashierCoupon`**:
+    - Added strict `status == 'Approved'` check when querying `COUPON_BOOK_TRANSFERS`.
+    - Prevented background self-heal microtask from mutating unapproved or in-transit books.
+* **Impact**:
+  - Completely stops unapproved coupon transfers from Store Manager being handed out to salesmen without approval.
+  - Ensures accurate in-hand stock counts across Store Manager, Cashier, and Salesman.
+* **How to Revert**:
+  - Revert the ownership check and batch updates in `submitMultiStaffCouponTransfer` and `submitCouponTransfer` in `casher_controller.dart`.
 
 ---
 
@@ -828,6 +919,86 @@
 * **Impact**:
   - Ensures Google Maps links saved for a building open the exact location when clicked from any screen (Pending Tasks, Service Requests, Edit Connection, Shift Location).
   - Eliminates map jumps to current device GPS location.
+
+---
+
+### 26. Service Request Reassignment & Audit Log Forking Flow
+* **Files**:
+  - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`
+  - `lib/Modules/Customer Care (Web)/Controllers/pendingTaskProviderNew.dart`
+  - `lib/Modules/Customer Care (Web)/Widgets/serviceRequestForCustomerCare.dart`
+  - `lib/Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pending_service_request.dart`
+  - `lib/Modules/Customer Care (Web)/Widgets/Container/ActivityLogs_Widget.dart`
+  - `lib/Modules/Customer Care (Web)/modalClass/activityModel.dart`
+  - `lib/Modules/Salesman/controllers/ServiceRequestControllers.dart`
+  - `lib/Modules/Salesman/views/serviceRequestScreen/PendingServiceRequestList.dart`
+* **What was changed**:
+  1. **Salesman Rejection with Reason**:
+     - Salesman reject dialog prompts for a rejection reason.
+     - `updateAcknowledgmentStatus` sets `ACKNOWLEDGMENT_STATUS: 'REJECTED'`, `REJECTION_REMARK: remarks`, `CALL_TYPE_STATUS: 'REASSIGN'`, `STATUS: 'REASSIGN'`, and adds the task to `CUSTOMER_CARE_PENDING_TASKS`.
+     - Updates `SERVICE_REQUEST`, `CUSTOMER_CARE_LOGS`, and `CUSTOMER_LOGS`.
+  2. **Customer Care Reassignment Flow**:
+     - `pending_service_request.dart`, `pendingTaskProviderNew.dart`, and `ActivityLogs_Widget.dart` recognize `REASSIGN` / `REJECTED` and display the **Reassign** button in orange (`Color(0xFFE65100)`).
+     - Opens `ServiceRequestForCustomerCare` in reassign mode (`isReassign: true`).
+     - Submitting the reassignment calls `updateServiceRequest(isReassign: true)`:
+       - Forks a new document ID in `CUSTOMER_LOGS` and `CUSTOMER_CARE_LOGS` (`${requestId}_${timestamp}`) to preserve the rejected record as an audit trail.
+       - Re-assigns the `SERVICE_REQUEST` document to the new staff/route and resets status to `'PENDING'`.
+       - Deletes the item from `CUSTOMER_CARE_PENDING_TASKS` and removes it from in-memory lists.
+* **Impact**:
+  - Enables end-to-end service request reassignment with complete audit history preservation.
+* **How to Revert**:
+  - Revert the files listed above using git.
+
+---
+
+### 27. Sales Manager Task Rejection Routing
+* **Files**:
+  - `lib/Modules/Salesman/controllers/ServiceRequestControllers.dart`
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart`
+  - `lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart`
+* **What was changed**:
+  1. **Sales Manager Rejection Routing**:
+     - When a task is rejected by a Salesman or Sales Executive, the app resolves `smId` from `REQUESTED_TYPE_ID`, `SALES_MANAGER_ID`, or `ASSIGNED_STAFF_ID` (when `ASSIGNED_TO == 'Sales Manager'`).
+     - If `smId` is present, rejection sets:
+       - `ASSIGNED_TO: 'Sales Manager'`
+       - `ASSIGNED_STAFF_ID: [smId]`
+       - `SALES_MANAGER_ID: smId`
+       - `STATUS: 'REASSIGN'`
+       - `CALL_TYPE_STATUS: 'REASSIGN'`
+       - `CALLED_STATUS: 'Pending'`
+     - Added to `ServiceRequestControllers.dart` (`updateAcknowledgmentStatus`), `salesManProvider.dart` (`updateTicketAcknowledgmentStatus`, `cancelCustomerOrder`), and `salesmanager_Home_Screen_Controller.dart` (persisting `SALES_MANAGER_ID`).
+     - Ensures tasks routed from a Sales Manager return directly to that Sales Manager's pending tasks on rejection.
+* **How to Revert**:
+  - Revert the files listed above using git.
+
+---
+
+### 28. Cashier & Store Manager Coupon Transfer: Classic Bulk Flow Active & Serialized Mode Disabled
+* **Files**:
+  - `lib/Modules/Cashier(Web)/Views/CashierCouponTransferPage.dart`
+  - `lib/Modules/store manager (Web)/views/CouponTransfer/CouponTrasnferScreen.dart`
+* **What was changed**:
+  1. Defaulted `isSerializedTransfer = false` in both modules so the application opens directly into the classic / old quantity-based transfer flow.
+  2. Blocked clicks (`onTap` disabled) and styled Serialized Transfer tabs with `Opacity: 0.45`, muted grey colors, and a lock badge so users cannot access unfinished serialized features while preserving 100% of the serialized UI code and backend handlers for future activation.
+  3. Classic bulk quantity flow remains fully operational in both Cashier (role selection, loading/unloading, stock validation, preview) and Store Manager (cashier autocomplete, warehouse coupon stock quantity inputs).
+* **How to Revert / Re-enable Serialized Mode**:
+  - See details in `CASHIER_COUPON_TRANSFER_DUAL_MODE.md`.
+  - Re-enable `onTap` and change default `isSerializedTransfer = true` in both files.
+
+---
+
+### 29. Bulk Coupon Stock Preservation Across Salesman, Driver & Sales Executive
+* **Files**:
+  - `lib/Modules/Driver/Provider/Driver_provider.dart`
+  - `lib/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart`
+  - `lib/Modules/Driver/views/homeScreen.dart/homeScreen.dart`
+  - `lib/Modules/Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart`
+* **What was changed**:
+  1. In `Driver_provider.dart` (`getStaffCouponsHome` and `toggleCouponExpanded`), stopped overwriting `STOCK` to 0 when `heldList` or `numbers` is empty. Physical book synchronization only runs if physical books exist (`heldList.isNotEmpty`). When empty, the bulk quantity stock in `STOCKS/{staffId}/PRODUCTS` is preserved.
+  2. In `currentStatusScreen.dart` and `homeScreen.dart`, updated stock display to show `coupon.stock` directly whenever `couponNumbersCache[coupon.couponId]` is empty, preventing false `0` counts on bulk transfers.
+  3. In `Sales Executive` `sales_details_screen.dart`, disabled clicks on the "Scan Book" button with opacity and lock icon, aligning with the bulk-first flow.
+* **How to Revert**:
+  - Revert the files using git or restore the `heldList.length` assignment in `Driver_provider.dart`.
 
 ---
 

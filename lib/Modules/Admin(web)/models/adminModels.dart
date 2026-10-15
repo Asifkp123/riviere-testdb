@@ -1234,6 +1234,7 @@ class CustomerReportModel {
   final DateTime? inactiveDate;
   final DateTime? activeDate;
   final DateTime? joinedDate;
+  final String addedByName;
   CustomerReportModel(
       this.enquiryId,
       this.customerCategory,
@@ -1294,6 +1295,7 @@ class CustomerReportModel {
       this.inactiveDate,
       this.activeDate,
       this.joinedDate,
+      this.addedByName = "",
       this.buildingLocation = "",
       this.authorityName = "",
       this.designation = "",
@@ -1337,6 +1339,7 @@ class CustomerReportModel {
     DateTime? inactiveDate,
     DateTime? activeDate,
     DateTime? joinedDate,
+    String? addedByName,
     String? buildingLocation,
     String? creditCustomer,
     String? foc,
@@ -1411,6 +1414,7 @@ class CustomerReportModel {
       inactiveDate: inactiveDate ?? this.inactiveDate,
       activeDate: activeDate ?? this.activeDate,
       joinedDate: joinedDate ?? this.joinedDate,
+      addedByName: addedByName ?? this.addedByName,
       buildingLocation: buildingLocation ?? this.buildingLocation,
       authorityName: authorityName ?? this.authorityName,
       designation: designation ?? this.designation,
@@ -1466,12 +1470,25 @@ class CustomerReportModel {
         _parseFirstNonEmptyString([map["ADDED_BY_NAME"], map["addedByName"], map["ADDED_BY"], map["addedBy"], map["SALES_MAN"], map["SALES_EXECUTIVE"]]),
         _parseFirstNonEmptyString([map["REMARKS"], map["remarks"], map["remark"]]),
         _parseFirstNonEmptyString([map["SECTION"], map["section"]]),
-        (map["STATUS"]?.toString().trim().toUpperCase() == "CANCEL" &&
-                map["CUSTOMER_STATUS"]?.toString().trim().toUpperCase() ==
-                    "INACTIVE")
-            ? "CANCEL"
-            : _parseFirstNonEmptyString(
-                [map["CUSTOMER_STATUS"], map["customerStatus"], map["STATUS"]]),
+        (() {
+          final s = (map["STATUS"] ?? map["status"])?.toString().trim().toUpperCase() ?? '';
+          final cs = (map["CUSTOMER_STATUS"] ?? map["customerStatus"])?.toString().trim().toUpperCase() ?? '';
+          final vs = (map["VACATION_STATUS"] ?? map["vacationStatus"])?.toString().trim().toUpperCase() ?? '';
+
+          if (s == 'CANCEL' || s == 'CANCELLED' || cs == 'CANCEL' || cs == 'CANCELLED') {
+            return 'CANCEL';
+          }
+          if (cs == 'VACATION' || vs == 'YES' || vs == 'VACATION' || vs == 'ON VACATION' || vs == 'ON_VACATION') {
+            return 'VACATION';
+          }
+          if (cs == 'INACTIVE') {
+            return 'INACTIVE';
+          }
+          if (cs == 'ACTIVE') {
+            return 'ACTIVE';
+          }
+          return _parseFirstNonEmptyString([map["CUSTOMER_STATUS"], map["customerStatus"], map["STATUS"], map["status"]]);
+        })(),
         _parseFirstNonEmptyString([map["CUSTOMER_TAX_CATEGORY"], map["customerTaxCategory"]]),
         _parseFiveGallonCount(map, ["DEPOSIT"], _parseInt(map["REQUIRED_BOTTLES"] ?? map["requiredBottles"])),
         _parseFiveGallonCount(map, ["FACILITY"], _parseInt(map["DSR_BOTTLES"] ?? map["dsrBottles"])),
@@ -1501,15 +1518,15 @@ class CustomerReportModel {
                 ? _parseNullableDate(map["ACTIVE_DATE"])
                 : _parseNullableDate(map["activeDate"] ?? map["reActiveDate"])),
         joinedDate: _parseFirstValidDate([
-          map["ADDED_BY_DATE"],
-          map["ADDED_BY_DATE_MILLIS"],
           map["CUSTOMER_JOINED_DATE"],
           map["customerJoinedDate"],
           map["JOINED_DATE"],
           map["joinedDate"],
-          map["ADDED_DATE"],
-          map["addedDate"],
-          map["ADDED_DATE_MILLIS"],
+        ]),
+        addedByName: _parseFirstNonEmptyString([
+          map["ADDED_BY_NAME"],
+          map["addedByName"],
+          map["added_by_name"],
         ]),
         buildingLocation: _parseFirstNonEmptyString([map["BUILDING_LOCATION"], map["buildingLocation"]]),
         authorityName: _parseFirstNonEmptyString([map["AUTHORITY_NAME"], map["authorityName"]]),
@@ -1676,13 +1693,40 @@ class CustomerReportModel {
       return DateTime.fromMillisecondsSinceEpoch(ms);
     }
     if (value is String) {
-      if (value.isEmpty) return null;
-      final parsed = DateTime.tryParse(value);
+      final trimmed = value.trim();
+      if (trimmed.isEmpty) return null;
+      final parsed = DateTime.tryParse(trimmed);
       if (parsed != null) return parsed;
-      final intVal = int.tryParse(value);
+      final intVal = int.tryParse(trimmed);
       if (intVal != null) {
         final ms = intVal < 10000000000 ? intVal * 1000 : intVal;
         return DateTime.fromMillisecondsSinceEpoch(ms);
+      }
+      if (trimmed.contains('/')) {
+        final parts = trimmed.split('/');
+        if (parts.length == 3) {
+          final d = int.tryParse(parts[0].trim());
+          final m = int.tryParse(parts[1].trim());
+          final y = int.tryParse(parts[2].trim());
+          if (d != null && m != null && y != null) {
+            return DateTime(y, m, d);
+          }
+        }
+      }
+      if (trimmed.contains('-')) {
+        final parts = trimmed.split(' ')[0].split('-');
+        if (parts.length == 3) {
+          final p0 = int.tryParse(parts[0].trim());
+          final p1 = int.tryParse(parts[1].trim());
+          final p2 = int.tryParse(parts[2].trim());
+          if (p0 != null && p1 != null && p2 != null) {
+            if (p0 > 1000) {
+              return DateTime(p0, p1, p2);
+            } else if (p2 > 1000) {
+              return DateTime(p2, p1, p0);
+            }
+          }
+        }
       }
     }
 

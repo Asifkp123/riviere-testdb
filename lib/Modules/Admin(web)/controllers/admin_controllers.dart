@@ -54,6 +54,7 @@ import '../models/bennersModelClass.dart';
 import '../models/bulk_customers_model.dart';
 import '../models/composition_model.dart';
 import '../models/coupon_redemption_model.dart';
+import '../models/coupon_series_model.dart';
 import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
 import '../models/phoneOrderModel.dart';
@@ -13076,6 +13077,124 @@ class AdminProvider with ChangeNotifier {
   TextEditingController couponSeriesController = TextEditingController();
   TextEditingController productDescriptionController = TextEditingController();
 
+  // Coupon Series Management
+  List<CouponSeriesModel> _couponSeriesList = [];
+  List<CouponSeriesModel> get couponSeriesList => _couponSeriesList;
+  CouponSeriesModel? selectedCouponSeries;
+  bool _hasFetchedCouponSeries = false;
+  bool isLoadingCouponSeries = false;
+
+  void clearCouponSeriesCache() {
+    _hasFetchedCouponSeries = false;
+    _couponSeriesList.clear();
+  }
+
+  Future<void> fetchCouponSeries({bool forceRefresh = false}) async {
+    if (_hasFetchedCouponSeries && !forceRefresh) return;
+    try {
+      isLoadingCouponSeries = true;
+      notifyListeners();
+      final snapshot = await db
+          .collection('COUPON_SERIES')
+          .where('active', isEqualTo: true)
+          .get();
+      _couponSeriesList = snapshot.docs
+          .map((doc) => CouponSeriesModel.fromFirestore(doc))
+          .toList();
+      _couponSeriesList.sort((a, b) => a.name.compareTo(b.name));
+      _hasFetchedCouponSeries = true;
+    } catch (e) {
+      debugPrint('Error fetching coupon series: $e');
+    } finally {
+      isLoadingCouponSeries = false;
+      notifyListeners();
+    }
+  }
+
+  void selectCouponSeries(CouponSeriesModel? series) {
+    selectedCouponSeries = series;
+    if (series != null) {
+      couponSeriesController.text = series.name;
+      for (var region in _regionsList) {
+        final ctrl = getWaterPriceController(region.regionId);
+        ctrl.text = series.leafCount.toString();
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<bool> addNewCouponSeries({
+    required String name,
+    required int leafCount,
+    required bool withProduct,
+    required BuildContext context,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getString('userId') ?? '';
+      final userName = prefs.getString('userName') ?? '';
+      final seriesId = name.trim().toUpperCase();
+
+      final existingDoc =
+          await db.collection('COUPON_SERIES').doc(seriesId).get();
+      if (existingDoc.exists) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Series "$seriesId" already exists!'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return false;
+      }
+
+      final seriesModel = CouponSeriesModel(
+        seriesId: seriesId,
+        name: seriesId,
+        active: true,
+        withProduct: withProduct,
+        leafCount: leafCount,
+        createdById: userId,
+        createdByName: userName,
+        createdAt: DateTime.now(),
+      );
+
+      await db
+          .collection('COUPON_SERIES')
+          .doc(seriesId)
+          .set(seriesModel.toMap());
+      clearCouponSeriesCache();
+      await fetchCouponSeries(forceRefresh: true);
+      final added = _couponSeriesList.firstWhere(
+        (s) => s.seriesId == seriesId,
+        orElse: () => seriesModel,
+      );
+      selectCouponSeries(added);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Series "$seriesId" added successfully!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+      return true;
+    } catch (e) {
+      debugPrint('Error adding coupon series: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error adding series: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return false;
+    }
+  }
+
 // Dubai-specific Controllers
   TextEditingController productOffPriceDubaiController =
       TextEditingController();
@@ -14502,6 +14621,7 @@ class AdminProvider with ChangeNotifier {
     "Watchman",
     "Corporate Customer",
     "Shop",
+    "Camp Customer",
   ];
 
   List<String> get customerTypeNames => customerCategoryList;
@@ -21699,10 +21819,10 @@ class AdminProvider with ChangeNotifier {
 
     try {
       dynamic countQuery = db
-          .collection("CUSTOMER_CARE_LOGS")
+          .collection("CUSTOMER_LOGS")
           .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION");
       dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
+          .collection("CUSTOMER_LOGS")
           .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
           .orderBy("CREATED_AT", descending: true)
           .limit(locationShiftedPageSize);
@@ -21872,7 +21992,7 @@ class AdminProvider with ChangeNotifier {
       // Fetch first page
       try {
         final value = await query.get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+        session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
 
         if (value.docs.isNotEmpty) {
           locationShiftedPages = [value.docs];
@@ -21886,7 +22006,7 @@ class AdminProvider with ChangeNotifier {
       } catch (queryErr) {
         debugPrint("⚠️ Location Shifted query failed ($queryErr), using resilient fallback query...");
         Query fallbackQ = db
-            .collection("CUSTOMER_CARE_LOGS")
+            .collection("CUSTOMER_LOGS")
             .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION");
         if (fromDate != null && toDate != null) {
           final startDateTime = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
@@ -21900,7 +22020,7 @@ class AdminProvider with ChangeNotifier {
         }
 
         final rawSnapshot = await fallbackQ.get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'fallback_get', rawSnapshot.docs.length);
+        session.trackRead('CUSTOMER_LOGS', 'fallback_get', rawSnapshot.docs.length);
 
         final filteredDocs = rawSnapshot.docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>?;
@@ -22015,7 +22135,7 @@ class AdminProvider with ChangeNotifier {
         .startSession(functionName: "_performCombinedLocationShiftedSearch");
 
     final searchRoot = db
-        .collection("CUSTOMER_CARE_LOGS")
+        .collection("CUSTOMER_LOGS")
         .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION");
 
     // Method 1: Keyword search
@@ -22025,7 +22145,7 @@ class AdminProvider with ChangeNotifier {
           .limit(100);
       QuerySnapshot keywordSnapshot = await keywordQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', keywordSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', keywordSnapshot.docs.length);
       for (var doc in keywordSnapshot.docs) {
         allResults.add(doc);
       }
@@ -22041,7 +22161,7 @@ class AdminProvider with ChangeNotifier {
           .limit(100);
       QuerySnapshot nameSnapshot = await nameQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', nameSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', nameSnapshot.docs.length);
       for (var doc in nameSnapshot.docs) {
         allResults.add(doc);
       }
@@ -22056,7 +22176,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot idSnapshot = await idQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', idSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', idSnapshot.docs.length);
       for (var doc in idSnapshot.docs) {
         allResults.add(doc);
       }
@@ -22071,7 +22191,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot codeSnapshot = await codeQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', codeSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', codeSnapshot.docs.length);
       for (var doc in codeSnapshot.docs) {
         allResults.add(doc);
       }
@@ -22086,7 +22206,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot phoneSnapshot = await phoneQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', phoneSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', phoneSnapshot.docs.length);
       for (var doc in phoneSnapshot.docs) {
         allResults.add(doc);
       }
@@ -22275,7 +22395,7 @@ class AdminProvider with ChangeNotifier {
     if (locationShiftedLastDocument == null && locationShiftedPages.isNotEmpty) return;
 
     dynamic query = db
-        .collection("CUSTOMER_CARE_LOGS")
+        .collection("CUSTOMER_LOGS")
         .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
         .orderBy("CREATED_AT", descending: true)
         .limit(locationShiftedPageSize);
@@ -22402,7 +22522,7 @@ class AdminProvider with ChangeNotifier {
 
     try {
       final value = await query.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+      session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
       if (value.docs.isNotEmpty) {
         locationShiftedPages.add(value.docs);
         locationShiftedLastDocument = value.docs.last;
@@ -25449,10 +25569,10 @@ class AdminProvider with ChangeNotifier {
 
     try {
       dynamic countQuery = db
-          .collection("CUSTOMER_CARE_LOGS")
+          .collection("CUSTOMER_LOGS")
           .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST");
       dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
+          .collection("CUSTOMER_LOGS")
           .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
           .orderBy("CREATED_AT", descending: true)
           .limit(serviceRequestTaskPageSize);
@@ -25628,7 +25748,7 @@ class AdminProvider with ChangeNotifier {
       // Fetch first page
       try {
         final value = await query.get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+        session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
 
         if (value.docs.isNotEmpty) {
           serviceRequestTaskPages = [value.docs];
@@ -25642,7 +25762,7 @@ class AdminProvider with ChangeNotifier {
       } catch (queryErr) {
         debugPrint("⚠️ Service Request query failed ($queryErr), using resilient fallback query...");
         Query fallbackQ = db
-            .collection("CUSTOMER_CARE_LOGS")
+            .collection("CUSTOMER_LOGS")
             .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST");
         if (fromDate != null && toDate != null) {
           final startDateTime = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
@@ -25656,7 +25776,7 @@ class AdminProvider with ChangeNotifier {
         }
 
         final rawSnapshot = await fallbackQ.get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'fallback_get', rawSnapshot.docs.length);
+        session.trackRead('CUSTOMER_LOGS', 'fallback_get', rawSnapshot.docs.length);
 
         final filteredDocs = rawSnapshot.docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>?;
@@ -25773,7 +25893,7 @@ class AdminProvider with ChangeNotifier {
     String lowerQuery = trimmedQuery.toLowerCase();
 
     final searchRoot = db
-        .collection("CUSTOMER_CARE_LOGS")
+        .collection("CUSTOMER_LOGS")
         .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST");
 
     // Method 1: SEARCHABLE_FIELD array search
@@ -25783,7 +25903,7 @@ class AdminProvider with ChangeNotifier {
           .limit(100);
       QuerySnapshot keywordSnapshot = await keywordQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', keywordSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', keywordSnapshot.docs.length);
       for (var doc in keywordSnapshot.docs) {
         allResults.add(doc);
       }
@@ -25799,7 +25919,7 @@ class AdminProvider with ChangeNotifier {
           .limit(100);
       QuerySnapshot nameSnapshot = await nameQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', nameSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', nameSnapshot.docs.length);
       for (var doc in nameSnapshot.docs) {
         allResults.add(doc);
       }
@@ -25814,7 +25934,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot idSnapshot = await idQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', idSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', idSnapshot.docs.length);
       for (var doc in idSnapshot.docs) {
         allResults.add(doc);
       }
@@ -25829,7 +25949,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot codeSnapshot = await codeQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', codeSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', codeSnapshot.docs.length);
       for (var doc in codeSnapshot.docs) {
         allResults.add(doc);
       }
@@ -25855,7 +25975,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot phoneSnapshot = await phoneQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', phoneSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', phoneSnapshot.docs.length);
       for (var doc in phoneSnapshot.docs) {
         allResults.add(doc);
       }
@@ -25870,7 +25990,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot orderNumSnapshot = await orderNumQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', orderNumSnapshot.docs.length);
+          'CUSTOMER_LOGS', 'query', orderNumSnapshot.docs.length);
       for (var doc in orderNumSnapshot.docs) {
         allResults.add(doc);
       }
@@ -26037,7 +26157,7 @@ class AdminProvider with ChangeNotifier {
     if (serviceRequestTaskLastDocument == null && serviceRequestTaskPages.isNotEmpty) return;
 
     dynamic query = db
-        .collection("CUSTOMER_CARE_LOGS")
+        .collection("CUSTOMER_LOGS")
         .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
         .orderBy("CREATED_AT", descending: true)
         .limit(serviceRequestTaskPageSize);
@@ -26172,7 +26292,7 @@ class AdminProvider with ChangeNotifier {
 
     try {
       final value = await query.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+      session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
       if (value.docs.isNotEmpty) {
         serviceRequestTaskPages.add(value.docs);
         serviceRequestTaskLastDocument = value.docs.last;
@@ -29934,6 +30054,9 @@ class AdminProvider with ChangeNotifier {
     ],
     'Corporate Customer': [
       'corporate customer',
+    ],
+    'Camp Customer': [
+      'camp customer',
     ],
   };
 
@@ -36548,6 +36671,9 @@ customIndexName  : "$customIndexName"
       } else if (trimmed.toLowerCase() == 'watch man' ||
           trimmed.toLowerCase() == 'watchman') {
         mappedCustomerTypeQuery = 'Watchman';
+      } else if (trimmed.toLowerCase() == 'camp customer' ||
+          trimmed.toLowerCase() == 'campcustomer') {
+        mappedCustomerTypeQuery = 'Camp Customer';
       }
     }
 
@@ -37085,6 +37211,9 @@ $st
     if (lower == 'shop') {
       return ['shop', 'Shop', 'SHOP'];
     }
+    if (lower == 'camp customer' || lower == 'campcustomer') {
+      return ['Camp Customer'];
+    }
 
     // Fallback: no mapping needed, use as-is.
     return [trimmed];
@@ -37143,6 +37272,9 @@ $st
       } else if (trimmed.toLowerCase() == 'watch man' ||
           trimmed.toLowerCase() == 'watchman') {
         mappedCustomerTypeQuery = 'Watchman';
+      } else if (trimmed.toLowerCase() == 'camp customer' ||
+          trimmed.toLowerCase() == 'campcustomer') {
+        mappedCustomerTypeQuery = 'Camp Customer';
       }
     }
 
@@ -40611,6 +40743,9 @@ $st
         } else if (trimmed.toLowerCase() == 'watch man' ||
             trimmed.toLowerCase() == 'watchman') {
           mappedCustomerTypeQuery = 'Watchman';
+        } else if (trimmed.toLowerCase() == 'camp customer' ||
+            trimmed.toLowerCase() == 'campcustomer') {
+          mappedCustomerTypeQuery = 'Camp Customer';
         }
       }
 
@@ -43183,6 +43318,13 @@ $st
     productDescriptionController.text =
         (coupon['DESCRIPTION'] ?? '').toString();
     couponSeriesController.text = (coupon['SERIAL_NUMBER'] ?? '').toString();
+    final seriesName = (coupon['SERIES_NAME'] ?? coupon['SERIAL_NUMBER'] ?? '').toString();
+    if (seriesName.isNotEmpty && _couponSeriesList.isNotEmpty) {
+      selectedCouponSeries = _couponSeriesList.firstWhere(
+        (s) => s.name.toUpperCase() == seriesName.toUpperCase(),
+        orElse: () => CouponSeriesModel(seriesId: seriesName, name: seriesName),
+      );
+    }
     itemCodeController.text = (coupon['ITEM_CODE'] ?? '').toString();
 
     clearSelectedRegionsForProduct();
@@ -43368,7 +43510,12 @@ $st
           "NAME": productNameController.text.trim(),
           "REGION": regionName,
           "REGION_ID": regionId,
-          "SERIAL_NUMBER": couponSeriesController.text.trim(),
+          "SERIAL_NUMBER": couponSeriesController.text.trim().toUpperCase(),
+          "SERIES_ID": selectedCouponSeries?.seriesId ??
+              couponSeriesController.text.trim().toUpperCase(),
+          "SERIES_NAME": selectedCouponSeries?.name ??
+              couponSeriesController.text.trim().toUpperCase(),
+          "WITH_PRODUCT": selectedCouponSeries?.withProduct ?? false,
           "SYMBOL": "AED",
           "UPDATED_TIME": DateTime.now(),
           "ITEM_CODE": itemCodeController.text.trim(),
@@ -43424,7 +43571,12 @@ $st
             "NAME": productNameController.text.trim(),
             "REGION": regionName,
             "REGION_ID": regionId,
-            "SERIAL_NUMBER": couponSeriesController.text.trim(),
+            "SERIAL_NUMBER": couponSeriesController.text.trim().toUpperCase(),
+            "SERIES_ID": selectedCouponSeries?.seriesId ??
+                couponSeriesController.text.trim().toUpperCase(),
+            "SERIES_NAME": selectedCouponSeries?.name ??
+                couponSeriesController.text.trim().toUpperCase(),
+            "WITH_PRODUCT": selectedCouponSeries?.withProduct ?? false,
             "SYMBOL": "AED",
             "ADDED_BY": userId,
             "ADDED_BY_NAME": userName,
@@ -43833,6 +43985,7 @@ $st
     productNameController.clear();
     productDescriptionController.clear();
     couponSeriesController.clear();
+    selectedCouponSeries = null;
     itemCodeController.clear();
     selectedProductImage = null;
     isLoadingAddCoupon = false;
@@ -57092,7 +57245,9 @@ $st
             ? 'Corporate Customer'
             : (trimmed == 'watch man' || trimmed == 'watchman')
                 ? 'Watchman'
-                : customerTypeQuery.trim();
+                : (trimmed == 'camp customer' || trimmed == 'campcustomer')
+                    ? 'Camp Customer'
+                    : customerTypeQuery.trim();
         query = query.where('CUSTOMER_CATEGORY', isEqualTo: mappedType);
       }
 

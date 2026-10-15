@@ -60,6 +60,13 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> {
   void initState() {
     super.initState();
     _loadRegion();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final driverPro = Provider.of<DriverProvider>(context, listen: false);
+        driverPro.getStaffCouponsHome(widget.userId);
+        driverPro.fetchDriverStatus(widget.userRouteId);
+      }
+    });
   }
 
   Future<void> _loadRegion() async {
@@ -1338,32 +1345,10 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> {
                                       ),
                                       child: Row(
                                         children: [
-                                          // Coupon Image
-                                          // Container(
-                                          //   height: 40,
-                                          //   width: 40,
-                                          //   margin: EdgeInsets.only(right: 10),
-                                          //   padding: EdgeInsets.all(6),
-                                          //   decoration: BoxDecoration(
-                                          //     borderRadius: BorderRadius.circular(10),
-                                          //     boxShadow: const [
-                                          //       BoxShadow(
-                                          //         color: grey0D0D,
-                                          //         blurRadius: 1,
-                                          //         spreadRadius: 1,
-                                          //       ),
-                                          //     ],
-                                          //     color: whiteFFFF,
-                                          //   ),
-                                          //   child: Image.asset(
-                                          //     'assets/coupen_Img.png',
-                                          //     fit: BoxFit.cover,
-                                          //   ),
-                                          // ),
                                           Container(
                                             height: 40,
                                             width: 50,
-                                            margin: EdgeInsets.only(right: 10),
+                                            margin: const EdgeInsets.only(right: 10),
                                             decoration: BoxDecoration(
                                               borderRadius:
                                                   BorderRadius.circular(5),
@@ -1389,12 +1374,6 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> {
                                                   ),
                                                 );
                                               },
-                                              // errorBuilder: (context, error, stackTrace) {
-                                              //   return Image.asset(
-                                              //     'assets/coupen_Img.png',
-                                              //     fit: BoxFit.cover,
-                                              //   );
-                                              // },
                                             ),
                                           ),
 
@@ -1409,7 +1388,7 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> {
                                                   fontSize: font14,
                                                   fontweight: wt600,
                                                 ),
-                                                SizedBox(height: 4),
+                                                const SizedBox(height: 4),
                                                 Row(
                                                   children: [
                                                     Text(
@@ -1420,7 +1399,7 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> {
                                                             .grey.shade600,
                                                       ),
                                                     ),
-                                                    SizedBox(width: 10),
+                                                    const SizedBox(width: 10),
                                                     Text(
                                                       'Leafs: ${coupon.leafCount}',
                                                       style: TextStyle(
@@ -1445,7 +1424,7 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> {
                                                   BorderRadius.circular(8),
                                             ),
                                             child: driverProvider.istockLoading
-                                                ? Text(
+                                                ? const Text(
                                                     "Loading...",
                                                     style: TextStyle(
                                                         color: Colors.green,

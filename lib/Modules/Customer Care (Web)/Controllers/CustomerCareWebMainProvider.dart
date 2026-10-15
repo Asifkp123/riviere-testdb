@@ -796,7 +796,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       int cusDsrBottles,
       {bool isEditDetails = false,
       String customerCode = '',
-      String routeNo = ''}) async {
+      String routeNo = '',
+      bool isReassign = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addCustomerPhoneOrder',
     );
@@ -1135,22 +1136,63 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             "⏱️ [addCustomerPhoneOrder] compressedImage present! Size: ${compressedImage!.length} bytes");
       }
 
+      final bool effectivelyReassign = isReassign ||
+          (oldDocData != null && oldDocData['PHONE_ORDER_STATUS'] == 'REASSIGN');
+
+      String newLogId = phoneOrderId;
+      if (effectivelyReassign) {
+        newLogId = "${phoneOrderId}_${DateTime.now().millisecondsSinceEpoch}";
+        final String origOrderNumber = (oldDocData?['ORDER_NUMBER'] ?? phoneOrderData['ORDER_NUMBER'] ?? '').toString();
+
+        phoneOrderData['ACTIVE_LOG_ID'] = newLogId;
+        phoneOrderData['PHONE_ORDER_ID'] = phoneOrderId;
+        phoneOrderData['ID'] = newLogId;
+        phoneOrderData['DOC_ID'] = newLogId;
+        phoneOrderData['ORDER_NUMBER'] = origOrderNumber;
+        phoneOrderData['CALL_TYPE'] = 'PHONEORDER';
+        phoneOrderData['CALL_TYPE_STATUS'] = 'PENDING';
+        phoneOrderData['STATUS'] = 'PENDING';
+        phoneOrderData['PHONE_ORDER_STATUS'] = 'PENDING';
+        phoneOrderData['DELIVERY_STATUS'] = 'PENDING';
+        phoneOrderData['CALLED_STATUS'] = 'Pending';
+        phoneOrderData['ACKNOWLEDGMENT_STATUS'] = 'PENDING';
+        phoneOrderData['CREATED_AT'] = getUAETimestamp();
+        phoneOrderData['DATE'] = now.toString().split(' ')[0];
+        phoneOrderData['TIME'] = now.toString().split(' ')[1];
+        phoneOrderData.remove('REJECTION_REMARK');
+      }
+
       final prefixesList = (phoneOrderData['SEARCHABLE_FIELD'] as List?) ?? [];
       print(
           "⏱️ [addCustomerPhoneOrder] SEARCHABLE_FIELD count: ${prefixesList.length}");
 
       final phoneOrderRef = db.collection('PHONE_ORDERS').doc(phoneOrderId);
-      final customerLogRef = db.collection('CUSTOMER_LOGS').doc(phoneOrderId);
+      final customerLogRef = effectivelyReassign
+          ? db.collection('CUSTOMER_LOGS').doc(newLogId)
+          : db.collection('CUSTOMER_LOGS').doc(phoneOrderId);
       final carePendingDoc =
           db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
-      final careLogsDoc = db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
+      final careLogsDoc = effectivelyReassign
+          ? db.collection("CUSTOMER_CARE_LOGS").doc(newLogId)
+          : db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
 
       final List<Future<void>> writeFutures = [
         customerLogRef.set(phoneOrderData, SetOptions(merge: true)),
         phoneOrderRef.set(phoneOrderData, SetOptions(merge: true)),
       ];
 
-      if (isEdit) {
+      if (effectivelyReassign) {
+        writeFutures.add(careLogsDoc.set(phoneOrderData, SetOptions(merge: true)));
+        writeFutures.add(carePendingDoc.delete());
+
+        // Immediately remove from pending tasks list and cache
+        pendingTasksProvider.pendingTaskList.removeWhere((item) =>
+            item.id == phoneOrderId || item.phoneOrderId == phoneOrderId);
+        pendingTasksProvider.filterpendingTaskList.removeWhere((item) =>
+            item.id == phoneOrderId || item.phoneOrderId == phoneOrderId);
+        pendingTasksProvider.clearPendingTasksCache();
+        pendingTasksProvider.notifyListeners();
+      } else if (isEdit) {
         final removedIds =
             oldProducts.keys.toSet().difference(newProducts.keys.toSet());
 
@@ -1241,8 +1283,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             pendingTaskNew.selectedCategory, context);
       }
 
-      activityLogsPro.addActivityLogOptimistically(phoneOrderData, phoneOrderId);
+      activityLogsPro.addActivityLogOptimistically(
+          phoneOrderData, effectivelyReassign ? newLogId : phoneOrderId);
       activityLogsPro.fetchLastThreeActivityLogs(customerId);
+      if (effectivelyReassign) {
+        activityLogsPro.applyInitalActivityLogs("PHONEORDER");
+        fetchInitalActivitySearch(selectedCategory.isNotEmpty ? selectedCategory : "Phone Orders");
+      }
       print(
           "⏱️ [addCustomerPhoneOrder] activityLogs triggered: ${sw.elapsedMilliseconds} ms");
 
@@ -2339,6 +2386,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _regionName = regionName;
     _regionId = regionIdddd;
     print("🟢 Region Set: $_regionName ($_regionId)");
+
+    clearSectionStaffCache();
+    _sectionNo = '';
+    salesmanName = '-';
+    salesmanFirstName = '-';
+    salesmanPhone = '-';
+    updateSectionStaffMapForRegion(regionName);
 
     // ✅ Do not clear route data unless user actually changes region
     routesList.clear();
@@ -15235,6 +15289,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     required String mainIssue,
     required String subIssue,
     required String subDetailIssue,
+    bool isReassign = false,
   }) async {
     setEditTicketLoading(true);
     PendingTasksProvider pendingTasksProvider =
@@ -15262,11 +15317,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("id= $id");
 
       DocumentSnapshot oldDoc = await db.collection("TICKETS").doc(id).get();
-      Map<String, dynamic>? oldDocData = oldDoc.data() as Map<String, dynamic>?;
+      Map<String, dynamic> oldDocData = {};
+      if (oldDoc.exists && oldDoc.data() != null) {
+        oldDocData = oldDoc.data() as Map<String, dynamic>;
+      } else {
+        final logDoc = await db.collection("CUSTOMER_LOGS").doc(id).get();
+        if (logDoc.exists && logDoc.data() != null) {
+          oldDocData = logDoc.data() as Map<String, dynamic>;
+        }
+      }
 
       Map<String, dynamic> updatedData = {
         'ORDER_NUMBER':
-            (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('TK')),
+            (oldDocData['ORDER_NUMBER'] ?? generateShortOrderNumber('TK')),
         "ASSIGNED_TO": selectedJobRoll.jobRollName,
         'ASSIGNED_EXECUTIVE_STAFF_ID':
             selectedJobRoll.jobRollName == 'Sales Executive'
@@ -15274,7 +15337,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 : [],
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
-            : selectedExecutive.map((a) => a.agentID).toList(),
+                : selectedExecutive.map((a) => a.agentID).toList(),
         'ASSIGNED_STAFF_NAME': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentName).toList()
             : selectedExecutive.map((a) => a.agentName).toList(),
@@ -15293,41 +15356,87 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         updatedData['image'] = Blob(imageBytes);
       }
 
-      // Update both collections with updatedData
-      await db
-          .collection('CUSTOMER_CARE_PENDING_TASKS')
-          .doc(id)
-          .update(updatedData);
-      // await db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
-      await db.collection('TICKETS').doc(id).update(updatedData);
+      if (isReassign) {
+        // Fork a new activity document ID in CUSTOMER_LOGS to keep the old REASSIGN card as an audit log (Option 1)
+        final String newLogId = "${id}_${DateTime.now().millisecondsSinceEpoch}";
 
-      // Fetch selected job role
+        updatedData['ACTIVE_LOG_ID'] = newLogId;
+        updatedData['TICKET_ID'] = id;
+        updatedData['DOC_ID'] = newLogId;
+        updatedData['ID'] = newLogId;
+        updatedData['CALL_TYPE'] = 'TICKET';
+        updatedData['CALL_TYPE_STATUS'] = 'PENDING';
+        updatedData['STATUS'] = 'PENDING';
+        updatedData['CALLED_STATUS'] = 'Pending';
+        updatedData['ACKNOWLEDGMENT_STATUS'] = 'PENDING';
+        updatedData['CREATED_AT'] = getUAETimestamp();
+        updatedData['DATE'] = getUAEDateTime().toString().split(' ')[0];
+        updatedData['TIME'] = getUAEDateTime().toString().split(' ')[1];
+        updatedData.remove('REJECTION_REMARK');
 
-      try {
-        db
-            .collection("CUSTOMER_LOGS")
-            .doc(id)
-            .set(updatedData, SetOptions(merge: true));
-      } catch (e) {
-        print("Error writing to CUSTOMER_LOGS: $e");
-      }
+        final fullNewLogData = {
+          ...oldDocData,
+          ...updatedData,
+        };
 
-      // Transfer data based on designationID condition
-      if (designationID != selectedJobRoll.jobRollID) {
-        // Fetch data from CUSTOMER_CARE_PENDING_TASKS
-        final pendingDoc =
-            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).get();
-
-        final pendingData = pendingDoc.data() ?? {};
-
-        // Transfer full pendingData to CUSTOMER_CARE_LOGS
         await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(id)
-            .set(pendingData, SetOptions(merge: true));
+            .collection('CUSTOMER_LOGS')
+            .doc(newLogId)
+            .set(fullNewLogData, SetOptions(merge: true));
 
-        // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
-        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).delete();
+        await db.collection('TICKETS').doc(id).set(updatedData, SetOptions(merge: true));
+        await db.collection('CUSTOMER_CARE_LOGS').doc(newLogId).set(fullNewLogData, SetOptions(merge: true));
+
+        // Delete from CUSTOMER_CARE_PENDING_TASKS so it leaves the list
+        await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(id).delete();
+
+        // Update in-memory state of pending tasks so it disappears immediately
+        pendingTasksProvider.pendingTaskList.removeWhere((item) => item.id == id || item.ticketId == id);
+        pendingTasksProvider.filterpendingTaskList.removeWhere((item) => item.id == id || item.ticketId == id);
+        pendingTasksProvider.clearPendingTasksCache();
+        pendingTasksProvider.notifyListeners();
+
+        // Refresh Activities so the new document appears immediately
+        try {
+          final activityPro = Provider.of<ActivityLogsProvider>(context, listen: false);
+          final String custId = (oldDocData['CUSTOMER_ID'] ?? activityPro.selectedCustomerID ?? '').toString();
+          if (custId.isNotEmpty) {
+            activityPro.fetchLastThreeActivityLogs(custId);
+          }
+          activityPro.applyInitalActivityLogs("TICKET");
+          fetchInitalActivitySearch(selectedCategory.isNotEmpty ? selectedCategory : "Tickets Raised");
+        } catch (e) {
+          print("Error refreshing activity logs: $e");
+        }
+      } else {
+        await db
+            .collection('CUSTOMER_CARE_PENDING_TASKS')
+            .doc(id)
+            .update(updatedData);
+        await db.collection('TICKETS').doc(id).update(updatedData);
+
+        try {
+          db
+              .collection("CUSTOMER_LOGS")
+              .doc(id)
+              .set(updatedData, SetOptions(merge: true));
+        } catch (e) {
+          print("Error writing to CUSTOMER_LOGS: $e");
+        }
+
+        // Transfer data based on designationID condition
+        if (designationID != selectedJobRoll.jobRollID) {
+          final pendingDoc =
+              await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).get();
+          final pendingData = pendingDoc.data() ?? {};
+
+          await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(id)
+              .set(pendingData, SetOptions(merge: true));
+
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).delete();
+        }
       }
 
       // Fetch updated pending tasks
@@ -15335,7 +15444,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       setEditTicketLoading(false);
 
-      // finish(context);
       return {
         'message': 'Ticket updated successfully',
         'success': true,
@@ -16364,6 +16472,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     for (var role in jobRollsList) {
       role.isJobRollSelected = false;
     }
+    for (var role in fetchRaiseTicketJobRolesList) {
+      role.isJobRollSelected = false;
+    }
+    selectedPhoneOrderRouteId = null;
+    selectedPhoneOrderRegionId = '';
+    selectedPhoneOrderRegionName = '';
 
     print("Form data cleared");
     notifyListeners();
@@ -16874,6 +16988,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'REGION_ID': customerData['REGION_ID'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
+        'TICKET_ID': key,
+        'ACTIVE_LOG_ID': key,
         'CALLED_STATUS': 'Pending',
         'REPLACEMENT_BOTTLE_COUNT': bottleQuantity,
         'SELECTED_CHANNEL': selectedActionLabel,
@@ -17959,8 +18075,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<TicketResult> updateServiceRequest(
-      BuildContext context, String requestId, String customerId) async {
-    print("Updating service request: $requestId");
+      BuildContext context, String requestId, String customerId,
+      {bool isReassign = false}) async {
+    print("Updating service request: $requestId (isReassign: $isReassign)");
     submitServiceRequestloader = true;
     notifyListeners();
 
@@ -18079,6 +18196,60 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (compressedImage != null) {
         ticketData['image'] = Blob(compressedImage!);
         print('Image included in service request update');
+      }
+
+      if (isReassign) {
+        // Fork a new activity document ID in CUSTOMER_LOGS to keep the old REASSIGN card as an audit log
+        final String newLogId = "${requestId}_${DateTime.now().millisecondsSinceEpoch}";
+
+        ticketData['ACTIVE_LOG_ID'] = newLogId;
+        ticketData['SERVICE_REQUEST_ID'] = requestId;
+        ticketData['DOC_ID'] = newLogId;
+        ticketData['ID'] = newLogId;
+        ticketData['CALL_TYPE'] = 'SERVICE_REQUEST';
+        ticketData['CALL_TYPE_STATUS'] = 'PENDING';
+        ticketData['STATUS'] = 'PENDING';
+        ticketData['REQUEST_STATUS'] = 'PENDING';
+        ticketData['CALLED_STATUS'] = 'Pending';
+        ticketData['ACKNOWLEDGMENT_STATUS'] = 'PENDING';
+        ticketData['CREATED_AT'] = getUAETimestamp();
+        ticketData['DATE'] = getUAEDateTime().toString().split(' ')[0];
+        ticketData['TIME'] = getUAEDateTime().toString().split(' ')[1];
+        ticketData.remove('REJECTION_REMARK');
+
+        final fullNewLogData = {
+          ...?oldDocData,
+          ...ticketData,
+        };
+
+        await db
+            .collection('CUSTOMER_LOGS')
+            .doc(newLogId)
+            .set(fullNewLogData, SetOptions(merge: true));
+
+        await db
+            .collection('SERVICE_REQUEST')
+            .doc(requestId)
+            .set(ticketData, SetOptions(merge: true));
+
+        await db
+            .collection('CUSTOMER_CARE_LOGS')
+            .doc(newLogId)
+            .set(fullNewLogData, SetOptions(merge: true));
+
+        // Delete from CUSTOMER_CARE_PENDING_TASKS so it leaves the list
+        await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(requestId).delete();
+
+        // Update in-memory state of pending tasks so it disappears immediately
+        pendingTasksProvider.pendingTaskList.removeWhere((item) => item.id == requestId || item.serviceRequestId == requestId);
+        pendingTasksProvider.filterpendingTaskList.removeWhere((item) => item.id == requestId || item.serviceRequestId == requestId);
+        pendingTasksProvider.clearPendingTasksCache();
+        pendingTasksProvider.notifyListeners();
+
+        clearCustomerMessage();
+        notifyListeners();
+        return TicketResult(
+            success: true, message: 'Service request reassigned successfully');
       }
 
       // Perform Firestore writes in a batch for efficiency
@@ -25368,6 +25539,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void _checkAndResetRaiseTicketRouteSelection() {
+    final bool isBottleQuality =
+        (_chosenComplaint?.trim().toLowerCase() == 'bottle quality') ||
+        (_selectedSubOption?.trim().toLowerCase() == 'bottle quality');
+    final bool isRouteAllowed = _chosenComplaint == 'Other' ||
+        _chosenComplaint == 'Replacement' ||
+        isBottleQuality;
+
+    if (!isRouteAllowed) {
+      for (var role in fetchRaiseTicketJobRolesList) {
+        if (role.jobRollName == 'Route' && role.isJobRollSelected) {
+          role.isJobRollSelected = false;
+          selectedPhoneOrderRouteId = null;
+          selectedPhoneOrderRegionId = '';
+          selectedPhoneOrderRegionName = '';
+          break;
+        }
+      }
+    }
+  }
+
   void updateComplaintSelection(
       String complaint, bool isSelected, String complaintID) {
     if (isSelected) {
@@ -25385,6 +25577,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       _bottleQuantity = 0; // Updated field name
       _otherComplaintText = '';
     }
+    _checkAndResetRaiseTicketRouteSelection();
     notifyListeners();
   }
 
@@ -25402,6 +25595,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       _selectedSubOption = null;
       _selectedSubOptionDetails[parentComplaint]?.clear();
     }
+    _checkAndResetRaiseTicketRouteSelection();
     notifyListeners();
   }
 
@@ -25812,17 +26006,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             returnQty.toStringAsFixed(0);
       });
 
-      // Set selected job role based on assignedTo from activity
-      final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
-        (role) => role.jobRollName == activity.assignedTo,
-        orElse: () =>
-            JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: ''),
-      );
-      if (selectedJobRoll.jobRollID.isNotEmpty) {
-        selectSingleRolePhoneOrder(
-            fetchPhoneOrderJobRolesList.indexOf(selectedJobRoll));
-      }
-
       // Set customer message
       messageController.text = returnData['customerMessage'] ?? '';
 
@@ -25833,6 +26016,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           'Selected Image: ${selectedReturnProductImage != null ? 'Loaded' : 'Null'}');
     } else {
       debugPrint('No product return data found in ActivityModel');
+    }
+
+    if (fetchReturnJobRolesList.isEmpty) {
+      await fetchReturnJobRoles();
+    }
+
+    // Set selected job role based on assignedTo from activity
+    final String targetRole =
+        activity.assignedTo.isNotEmpty ? activity.assignedTo : 'Route';
+    final selectedJobRoll = fetchReturnJobRolesList.firstWhere(
+      (role) => role.jobRollName.toLowerCase() == targetRole.toLowerCase(),
+      orElse: () =>
+          JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: ''),
+    );
+    if (selectedJobRoll.jobRollID.isNotEmpty) {
+      selectSingleRoleProductReturn(
+          fetchReturnJobRolesList.indexOf(selectedJobRoll));
+    } else if (fetchReturnJobRolesList.isNotEmpty) {
+      selectSingleRoleProductReturn(0);
+    }
+
+    // Pre-fill the route ID if assigned to Route or available on activity
+    final String routeToSet = activity.customerRoute.isNotEmpty
+        ? activity.customerRoute
+        : activity.assignedRoute;
+    if (routeToSet.isNotEmpty) {
+      selectedPhoneOrderRouteId = routeToSet;
     }
 
     notifyListeners();
@@ -28692,7 +28902,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   ///dont remove
   Future<bool> submitData(
-      BuildContext context, String documentId, String from) async {
+      BuildContext context, String documentId, String from,
+      {bool isReassign = false}) async {
     setIsSubmitting(true);
     PendingTasksProvider pendingTaskPro =
         Provider.of<PendingTasksProvider>(context, listen: false);
@@ -28902,51 +29113,169 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         updateData["PRODUCTS"] = productsMap;
       }
       final Map<String, dynamic> combinedMap = {...map, ...updateData};
-      final List<Future<void>> dbOperations = [];
 
-      if (from == "New") {
-        dbOperations.add(db
-            .collection("ENQUIRIES")
-            .doc(documentId)
-            .set(combinedMap, SetOptions(merge: true)));
-        dbOperations.add(db
-            .collection("FOC_REQUESTS")
-            .doc(documentId)
-            .set(combinedMap, SetOptions(merge: true)));
-      } else if (from == "New Connection") {
-        dbOperations.add(db
-            .collection("CUSTOMERS")
-            .doc(documentId)
-            .set(combinedMap, SetOptions(merge: true)));
-      }
+      final String rootDocId = documentId.contains('_')
+          ? documentId.split('_').first
+          : documentId;
 
-      if (designationID != selectedJobRoll.jobRollID) {
+      DocumentSnapshot? oldDoc;
+      Map<String, dynamic> oldDocData = {};
+      final custDoc = await db.collection("CUSTOMERS").doc(rootDocId).get();
+      if (custDoc.exists && custDoc.data() != null) {
+        oldDocData = custDoc.data() as Map<String, dynamic>;
+      } else {
         final pendingDoc = await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(documentId)
             .get();
-        final pendingData = pendingDoc.data() ?? {};
-        final logMap = {...pendingData, ...combinedMap};
+        if (pendingDoc.exists && pendingDoc.data() != null) {
+          oldDocData = pendingDoc.data() as Map<String, dynamic>;
+        }
+      }
+
+      final bool effectivelyReassign = isReassign ||
+          (oldDocData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
+              oldDocData['STATUS'] == 'REASSIGN' ||
+              oldDocData['CUSTOMER_STATUS'] == 'REASSIGN' ||
+              oldDocData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED' ||
+              existingData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
+              existingData['STATUS'] == 'REASSIGN' ||
+              existingData['CUSTOMER_STATUS'] == 'REASSIGN' ||
+              existingData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED');
+
+      final String orderNumber = (oldDocData['ORDER_NUMBER'] != null &&
+              oldDocData['ORDER_NUMBER'].toString().isNotEmpty)
+          ? oldDocData['ORDER_NUMBER'].toString()
+          : (existingData['ORDER_NUMBER'] != null &&
+                  existingData['ORDER_NUMBER'].toString().isNotEmpty)
+              ? existingData['ORDER_NUMBER'].toString()
+              : generateShortOrderNumber('NC');
+
+      if (orderNumber.isNotEmpty) {
+        combinedMap['ORDER_NUMBER'] = orderNumber;
+      }
+
+      final List<Future<void>> dbOperations = [];
+
+      if (from == "New Connection" && effectivelyReassign) {
+        final String newLogId =
+            "${rootDocId}_${DateTime.now().millisecondsSinceEpoch}";
+
+        final Map<String, dynamic> newLogData = {
+          ...existingData,
+          ...oldDocData,
+          ...combinedMap,
+          'ACTIVE_LOG_ID': newLogId,
+          'DOC_ID': newLogId,
+          'ID': newLogId,
+          'CUSTOMER_ID': rootDocId,
+          'ORDER_NUMBER': orderNumber,
+          'CALL_TYPE': 'NEW_CONNECTION',
+          'STATUS': 'PENDING',
+          'CALL_TYPE_STATUS': 'PENDING',
+          'CUSTOMER_STATUS': 'PENDING',
+          'CALLED_STATUS': 'Pending',
+          'ACKNOWLEDGMENT_STATUS': 'PENDING',
+          'CREATED_AT': getUAETimestamp(),
+          'DATE': getUAEDateTime().toString().split(' ')[0],
+          'TIME': getUAEDateTime().toString().split(' ')[1],
+        };
+        newLogData.remove('REJECTION_REMARK');
+
+        final Map<String, dynamic> customerUpdate = {
+          ...combinedMap,
+          'ACTIVE_LOG_ID': newLogId,
+          'ORDER_NUMBER': orderNumber,
+          'STATUS': 'PENDING',
+          'CALL_TYPE_STATUS': 'PENDING',
+          'CUSTOMER_STATUS': 'PENDING',
+          'CALLED_STATUS': 'Pending',
+          'ACKNOWLEDGMENT_STATUS': 'PENDING',
+        };
+        customerUpdate.remove('REJECTION_REMARK');
+
+        dbOperations.add(db
+            .collection("CUSTOMERS")
+            .doc(rootDocId)
+            .set(customerUpdate, SetOptions(merge: true)));
+
+        dbOperations.add(db
+            .collection("CUSTOMER_LOGS")
+            .doc(newLogId)
+            .set(newLogData, SetOptions(merge: true)));
 
         dbOperations.add(db
             .collection("CUSTOMER_CARE_LOGS")
-            .doc(documentId)
-            .set(logMap, SetOptions(merge: true)));
+            .doc(newLogId)
+            .set(newLogData, SetOptions(merge: true)));
 
-        if (pendingDoc.exists) {
+        if (existingDoc.exists) {
           dbOperations.add(db
               .collection("CUSTOMER_CARE_PENDING_TASKS")
               .doc(documentId)
               .delete());
         }
-      } else {
-        dbOperations.add(db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(documentId)
-            .set(combinedMap, SetOptions(merge: true)));
-      }
+        if (rootDocId != documentId) {
+          dbOperations.add(db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(rootDocId)
+              .delete());
+        }
 
-      await Future.wait(dbOperations);
+        await Future.wait(dbOperations);
+
+        // Remove from pending tasks in-memory and clear cache
+        pendingTaskPro.pendingTaskList.removeWhere((item) =>
+            item.id == documentId ||
+            item.id == rootDocId ||
+            item.id == newLogId);
+        pendingTaskPro.clearPendingTasksCache();
+        pendingTaskPro.notifyListeners();
+      } else {
+        if (from == "New") {
+          dbOperations.add(db
+              .collection("ENQUIRIES")
+              .doc(documentId)
+              .set(combinedMap, SetOptions(merge: true)));
+          dbOperations.add(db
+              .collection("FOC_REQUESTS")
+              .doc(documentId)
+              .set(combinedMap, SetOptions(merge: true)));
+        } else if (from == "New Connection") {
+          dbOperations.add(db
+              .collection("CUSTOMERS")
+              .doc(documentId)
+              .set(combinedMap, SetOptions(merge: true)));
+        }
+
+        if (designationID != selectedJobRoll.jobRollID) {
+          final pendingDoc = await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(documentId)
+              .get();
+          final pendingData = pendingDoc.data() ?? {};
+          final logMap = {...pendingData, ...combinedMap};
+
+          dbOperations.add(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(documentId)
+              .set(logMap, SetOptions(merge: true)));
+
+          if (pendingDoc.exists) {
+            dbOperations.add(db
+                .collection("CUSTOMER_CARE_PENDING_TASKS")
+                .doc(documentId)
+                .delete());
+          }
+        } else {
+          dbOperations.add(db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(documentId)
+              .set(combinedMap, SetOptions(merge: true)));
+        }
+
+        await Future.wait(dbOperations);
+      }
 
       PendingTaskProviderNew pendingTaskNew =
           Provider.of<PendingTaskProviderNew>(context, listen: false);
@@ -29958,6 +30287,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     required Map<String, dynamic> returnData,
     String? docId,
     required BuildContext context,
+    bool isReassign = false,
   }) async {
     try {
       markLoadingFun(true);
@@ -29975,6 +30305,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       PendingTaskProviderNew pendingTaskNew =
           Provider.of<PendingTaskProviderNew>(context, listen: false);
+      PendingTasksProvider pendingTasksProvider =
+          Provider.of<PendingTasksProvider>(context, listen: false);
 
       final selectedJobRoll = fetchReturnJobRolesList.firstWhere(
         (role) => role.isJobRollSelected,
@@ -30019,10 +30351,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 .get();
             if (oldDoc.exists) {
               oldDocData = oldDoc.data() as Map<String, dynamic>?;
+            } else {
+              oldDoc = await FirebaseFirestore.instance
+                  .collection("CUSTOMER_LOGS")
+                  .doc(docId)
+                  .get();
+              if (oldDoc.exists) {
+                oldDocData = oldDoc.data() as Map<String, dynamic>?;
+              }
             }
           }
         }
       }
+
+      final bool effectivelyReassign = isReassign ||
+          (oldDocData != null &&
+              (oldDocData['CALLED_STATUS'] == 'REASSIGN' ||
+                  oldDocData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
+                  oldDocData['RETURN_STATUS'] == 'REASSIGN' ||
+                  oldDocData['CUSTOMER_STATUS'] == 'REASSIGN'));
+
+      final String rootReturnId =
+          (oldDocData?['PRODUCT_RETURN_ID'] ?? docId ?? key).toString();
+      final String newLogId = effectivelyReassign
+          ? "${rootReturnId}_${DateTime.now().millisecondsSinceEpoch}"
+          : key;
 
       Set<String> prefixes = {};
       void addPrefixes(String str) {
@@ -30037,12 +30390,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
       addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
       addPrefixes(key.toLowerCase());
+      if (newLogId != key) {
+        addPrefixes(newLogId.toLowerCase());
+      }
       addPrefixes(customerId.toLowerCase());
 
+      final String orderNumber = docId != null
+          ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('RP'))
+          : generateShortOrderNumber('RP');
+
       final ticketData = {
-        'ORDER_NUMBER': docId != null
-            ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('RP'))
-            : generateShortOrderNumber('RP'),
+        'ORDER_NUMBER': orderNumber,
         'CUSTOMER_ID': customerId,
         'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
@@ -30094,16 +30452,73 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "ASSIGNED_ROUTE": routeNo,
         'SELECTED_CHANNEL': selectedActionLabel,
       };
-      if (selectedPhoneOrderRouteId != null) {
-        ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
-        ticketData['ASSIGNED_REGION_ID'] = selectedPhoneOrderRegionId ?? '';
-        ticketData['ASSIGNED_REGION'] = selectedPhoneOrderRegionName ?? '';
-      } else {
-        ticketData['ASSIGNED_ROUTE'] = routeNo;
+      final assignedRoute = (selectedPhoneOrderRouteId != null &&
+              selectedPhoneOrderRouteId!.isNotEmpty)
+          ? selectedPhoneOrderRouteId!
+          : routeNo;
+
+      String assignedRegion = (selectedPhoneOrderRegionName != null &&
+              selectedPhoneOrderRegionName!.trim().isNotEmpty)
+          ? selectedPhoneOrderRegionName!.trim()
+          : '';
+
+      String assignedRegionId = (selectedPhoneOrderRegionId != null &&
+              selectedPhoneOrderRegionId!.trim().isNotEmpty)
+          ? selectedPhoneOrderRegionId!.trim()
+          : '';
+
+      // Check phoneOrderRoutesList for route's region if not yet resolved
+      if (assignedRegion.isEmpty || assignedRegionId.isEmpty) {
+        final matchedRoute = phoneOrderRoutesList.firstWhere(
+          (r) => r['routeNumber']?.toString() == assignedRoute,
+          orElse: () => {},
+        );
+        if (matchedRoute.isNotEmpty) {
+          if (assignedRegion.isEmpty) {
+            assignedRegion = matchedRoute['regionName']?.toString() ?? '';
+          }
+          if (assignedRegionId.isEmpty) {
+            assignedRegionId = matchedRoute['regionId']?.toString() ?? '';
+          }
+        }
       }
+
+      // Fallback to customer's own REGION and REGION_ID
+      if (assignedRegion.isEmpty) {
+        assignedRegion = customerData['REGION']?.toString() ?? '';
+      }
+      if (assignedRegionId.isEmpty) {
+        assignedRegionId = customerData['REGION_ID']?.toString() ?? '';
+      }
+
+      ticketData['ASSIGNED_ROUTE'] = assignedRoute;
+      ticketData['ASSIGNED_ROUTE_NO'] = assignedRoute;
+      ticketData['ASSIGNED_REGION'] = assignedRegion;
+      ticketData['ASSIGNED_REGION_ID'] = assignedRegionId;
 
       if (compressedImage != null) {
         ticketData['image'] = Blob(compressedImage!);
+      }
+
+      if (effectivelyReassign) {
+        ticketData['ACTIVE_LOG_ID'] = newLogId;
+        ticketData['PRODUCT_RETURN_ID'] = rootReturnId;
+        ticketData['DOC_ID'] = newLogId;
+        ticketData['ID'] = newLogId;
+        ticketData['ORDER_NUMBER'] = orderNumber;
+        ticketData['CALL_TYPE'] = 'PRODUCT RETURN';
+        ticketData['CALL_TYPE_STATUS'] = 'PENDING';
+        ticketData['STATUS'] = 'PENDING';
+        ticketData['RETURN_STATUS'] = 'PENDING';
+        ticketData['CALLED_STATUS'] = 'Pending';
+        ticketData['ACKNOWLEDGMENT_STATUS'] = 'PENDING';
+        ticketData['CREATED_AT'] = getUAETimestamp();
+        ticketData['DATE'] = getUAEDateTime().toString().split(' ')[0];
+        ticketData['TIME'] = getUAEDateTime().toString().split(' ')[1];
+        ticketData.remove('REJECTION_REMARK');
+      } else {
+        ticketData['DOC_ID'] = key;
+        ticketData['ID'] = key;
       }
 
       // 🔔 Send push notification for Product Return Request
@@ -30138,7 +30553,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                   : 'Driver/Salesman'),
           "selectedStaffIds": targetStaffIds,
           "assignedByName": forwardedByName,
-          "notificationTitle": "Product Return Request",
+          "notificationTitle": effectivelyReassign
+              ? "Product Return Reassigned"
+              : "Product Return Request",
           "notificationType": "TICKET",
           "callType": "PRODUCT_RETURN",
           "mainIssue": "Product Return",
@@ -30167,6 +30584,83 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final db = FirebaseFirestore.instance;
 
+      if (effectivelyReassign) {
+        final fullNewLogData = {
+          ...?oldDocData,
+          ...ticketData,
+        };
+
+        // 1. Write new document in CUSTOMER_LOGS (keeping old document as history)
+        await db
+            .collection('CUSTOMER_LOGS')
+            .doc(newLogId)
+            .set(fullNewLogData, SetOptions(merge: true));
+
+        // 2. Update master collection PRODUCT RETURN
+        await db
+            .collection('PRODUCT RETURN')
+            .doc(rootReturnId)
+            .set(ticketData, SetOptions(merge: true));
+
+        // 3. Write new document in CUSTOMER_CARE_LOGS
+        await db
+            .collection('CUSTOMER_CARE_LOGS')
+            .doc(newLogId)
+            .set(fullNewLogData, SetOptions(merge: true));
+
+        // 4. Delete old document from CUSTOMER_CARE_PENDING_TASKS
+        if (docId != null) {
+          await db
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(docId)
+              .delete();
+        }
+        if (rootReturnId != docId) {
+          await db
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(rootReturnId)
+              .delete();
+        }
+
+        // 5. Update in-memory state of pending tasks
+        pendingTasksProvider.pendingTaskList.removeWhere((item) =>
+            item.id == docId ||
+            item.id == rootReturnId);
+        pendingTasksProvider.filterpendingTaskList.removeWhere((item) =>
+            item.id == docId ||
+            item.id == rootReturnId);
+        pendingTasksProvider.clearPendingTasksCache();
+        pendingTasksProvider.notifyListeners();
+
+        // 6. Optimistically update activities & refresh
+        pro.addActivityLogOptimistically(fullNewLogData, newLogId);
+        try {
+          final activityPro =
+              Provider.of<ActivityLogsProvider>(context, listen: false);
+          final String custId =
+              (oldDocData?['CUSTOMER_ID'] ?? customerId).toString();
+          if (custId.isNotEmpty) {
+            activityPro.fetchLastThreeActivityLogs(custId);
+          }
+          activityPro.applyInitalActivityLogs("PRODUCT RETURN");
+          fetchInitalActivitySearch(selectedCategory.isNotEmpty
+              ? selectedCategory
+              : "Product Return");
+        } catch (e) {
+          debugPrint("Error refreshing activity logs: $e");
+        }
+
+        pendingTasksProvider.fetchInitalPendingTasks(
+            pendingTaskNew.selectedCategory, context);
+
+        markLoadingFun(false);
+        clearCustomerMessage();
+        clearReturnControllers();
+        debugPrint(
+            'Product return reassigned successfully with new doc: $newLogId and order: $orderNumber');
+        return true;
+      }
+
       WriteBatch batch = db.batch();
       batch.set(db.collection("PRODUCT RETURN").doc(key), ticketData,
           SetOptions(merge: true));
@@ -30183,12 +30677,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           if (pendingDoc.exists) {
             final pendingData = pendingDoc.data() ?? {};
-            ticketData.addAll(pendingData);
+            final mergedData = Map<String, dynamic>.from(pendingData)..addAll(ticketData);
 
             await db
                 .collection("CUSTOMER_CARE_LOGS")
                 .doc(key)
-                .set(ticketData, SetOptions(merge: true));
+                .set(mergedData, SetOptions(merge: true));
 
             await db
                 .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -30849,9 +31343,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         body: jsonEncode(body),
       );
 
+      final responseBytes = response.bodyBytes.length;
+      final responseKb = (responseBytes / 1024).toStringAsFixed(2);
+      final responseMb = (responseBytes / (1024 * 1024)).toStringAsFixed(4);
+
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         if (decoded['success'] == true) {
+          final bq = decoded['bigQueryStats'];
+          final bqMb = bq != null ? "${bq['bytesProcessedMB']} MB" : "N/A";
+          final bqBilled = bq != null ? "${bq['bytesBilledMB']} MB" : "N/A";
+          final bqCached = bq != null && bq['cached'] == true ? "YES (Cached at \$0 cost)" : "NO";
+
+          print("\n================== [BIGQUERY USAGE] ==================");
+          print("🔍 BigQuery Scanned: $bqMb | Billed: $bqBilled | Cache: $bqCached");
+          print("📦 Response Data Size: $responseMb MB ($responseKb KB, $responseBytes bytes)");
+          print("📊 Total Matches: ${decoded['totalCount']} | Page: ${decoded['currentPage']}");
+          if (decoded['statusCounts'] != null) {
+            print("📈 Status Counts: ${decoded['statusCounts']}");
+          }
+          print("======================================================\n");
           if (!isForExcel) {
             customersDocCount = decoded['totalCount'] ?? 0;
             customersTotalPages = decoded['totalPages'] ?? 1;
@@ -31231,10 +31742,45 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Map<String, String> sectionStaffMap = {};
   bool _hasFetchedSectionStaffMap = false;
+  List<Map<String, dynamic>> allStaffDataList = [];
 
   void clearSectionStaffCache() {
     _hasFetchedSectionStaffMap = false;
     sectionStaffMap.clear();
+  }
+
+  void updateSectionStaffMapForRegion(String selectedRegion) {
+    sectionStaffMap.clear();
+    final cleanReg = selectedRegion.trim().toLowerCase();
+    for (var data in allStaffDataList) {
+      final staffRegion = (data['STAFF_REGION'] ?? data['REGION'] ?? '').toString().trim().toLowerCase();
+      if (cleanReg.isNotEmpty && staffRegion.isNotEmpty && staffRegion != cleanReg) {
+        continue;
+      }
+      final role = (data['STAFF_JOB_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().trim().toLowerCase();
+      final staffName =
+          (data['STAFF_NAME'] ?? data['staffName'] ?? data['NAME'] ?? data['name'] ?? '').toString().trim();
+      final section = data['SECTION'] ?? data['STAFF_SECTION'] ?? data['section'];
+      if (staffName.isNotEmpty && section != null) {
+        void addSec(String secStr) {
+          final cleanSec = secStr.trim();
+          if (cleanSec.isEmpty) return;
+          if (!sectionStaffMap.containsKey(cleanSec) || role.contains('salesman')) {
+            sectionStaffMap[cleanSec] = staffName;
+            sectionStaffMap[cleanSec.toLowerCase()] = staffName;
+          }
+        }
+
+        if (section is List) {
+          for (var s in section) {
+            addSec(s.toString());
+          }
+        } else {
+          addSec(section.toString());
+        }
+      }
+    }
+    notifyListeners();
   }
 
   void clearAllCustomerCareStaffCaches() {
@@ -31267,31 +31813,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         snapshot = await FirebaseFirestore.instance.collection('STAFF_DETAILS').get();
       }
       session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
-      sectionStaffMap.clear();
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final staffName =
-            data['STAFF_NAME'] ?? data['staffName'] ?? data['NAME'] ?? data['name'] ?? '';
-        final section =
-            data['SECTION'] ?? data['STAFF_SECTION'] ?? data['section'];
-        if (staffName.toString().isNotEmpty && section != null) {
-          if (section is List) {
-            for (var s in section) {
-              final secStr = s.toString().trim();
-              if (secStr.isNotEmpty) {
-                sectionStaffMap[secStr] = staffName.toString();
-                sectionStaffMap[secStr.toLowerCase()] = staffName.toString();
-              }
-            }
-          } else {
-            final secStr = section.toString().trim();
-            if (secStr.isNotEmpty) {
-              sectionStaffMap[secStr] = staffName.toString();
-              sectionStaffMap[secStr.toLowerCase()] = staffName.toString();
-            }
-          }
-        }
-      }
+      allStaffDataList = snapshot.docs.map((d) => d.data() as Map<String, dynamic>).toList();
+      updateSectionStaffMapForRegion(regionName);
       _hasFetchedSectionStaffMap = true;
       notifyListeners();
     } catch (e) {
@@ -31329,8 +31852,77 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return sectionStaffMap[cleanSection.toLowerCase()]!;
     }
 
+    // Fast-path: Check in-memory allStaffDataList from splashscreen
+    if (allStaffDataList.isNotEmpty) {
+      for (var data in allStaffDataList) {
+        final staffRegion =
+            (data['STAFF_REGION'] ?? data['REGION'] ?? '').toString().trim().toLowerCase();
+        if (cleanRegion.isNotEmpty &&
+            staffRegion.isNotEmpty &&
+            staffRegion != cleanRegion.toLowerCase()) {
+          continue;
+        }
+
+        final role = (data['STAFF_JOB_ROLE'] ?? data['JOB_ROLE'] ?? '')
+            .toString()
+            .trim()
+            .toLowerCase();
+        if (role.isNotEmpty && !role.contains('salesman')) continue;
+
+        List<String> routes = [];
+        final staffRouteData =
+            data['STAFF_ROUTE'] ?? data['STAFF_ROUTE_ID'] ?? data['staffRoute'];
+        if (staffRouteData is List) {
+          routes = staffRouteData
+              .map((e) => e.toString().trim().toLowerCase())
+              .toList();
+        } else if (staffRouteData != null) {
+          routes = [staffRouteData.toString().trim().toLowerCase()];
+        }
+
+        List<String> sections = [];
+        final sectionData =
+            data['SECTION'] ?? data['STAFF_SECTION'] ?? data['section'];
+        if (sectionData is List) {
+          sections = sectionData
+              .map((e) => e.toString().trim().toLowerCase())
+              .toList();
+        } else if (sectionData != null) {
+          sections = [sectionData.toString().trim().toLowerCase()];
+        }
+
+        bool routeMatches =
+            cleanRoute.isEmpty || routes.contains(cleanRoute.toLowerCase());
+        bool sectionMatches = sections.contains(cleanSection.toLowerCase());
+
+        if (routeMatches && sectionMatches) {
+          final staffName = (data['STAFF_NAME'] ??
+                  data['staffName'] ??
+                  data['NAME'] ??
+                  data['name'] ??
+                  '')
+              .toString()
+              .trim();
+          if (staffName.isNotEmpty) {
+            sectionStaffMap[cleanSection] = staffName;
+            sectionStaffMap[cleanSection.toLowerCase()] = staffName;
+            salesmanName = staffName;
+            salesmanFirstName =
+                (data['FIRST_NAME'] ?? staffName).toString().trim();
+            salesmanPhone =
+                (data['STAFF_PHONE_NUMBER'] ?? '-').toString().trim();
+            notifyListeners();
+            session.end();
+            return staffName;
+          }
+        }
+      }
+    }
+
     try {
-      Query query = db.collection('STAFF_DETAILS');
+      Query query = db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
       if (cleanRegion.isNotEmpty) {
         query = query.where('STAFF_REGION', isEqualTo: cleanRegion);
       }
@@ -31420,6 +32012,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (regionMatches && routeMatches && sectionMatches) {
           sectionStaffMap[cleanSection] = staffName;
           sectionStaffMap[cleanSection.toLowerCase()] = staffName;
+          salesmanName = staffName;
+          salesmanFirstName = (data['FIRST_NAME'] ?? staffName).toString().trim();
+          salesmanPhone = (data['STAFF_PHONE_NUMBER'] ?? '-').toString().trim();
           notifyListeners();
           return staffName;
         }
@@ -31794,6 +32389,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String formatCustomerServiceDays(List<dynamic> days) {
+    if (days.isEmpty) return "";
+    final Map<String, String> dayMap = {
+      'MONDAY': 'Mon',
+      'TUESDAY': 'Tue',
+      'WEDNESDAY': 'Wed',
+      'THURSDAY': 'Thu',
+      'FRIDAY': 'Fri',
+      'SATURDAY': 'Sat',
+      'SUNDAY': 'Sun',
+    };
+    return days
+        .where((d) => d != null && d.toString().trim().isNotEmpty)
+        .map((d) {
+      final str = d.toString().trim();
+      final upper = str.toUpperCase();
+      if (dayMap.containsKey(upper)) {
+        return dayMap[upper]!;
+      }
+      if (str.length > 3) {
+        return "${str.substring(0, 1).toUpperCase()}${str.substring(1, 3).toLowerCase()}";
+      }
+      return str;
+    }).join(', ');
+  }
+
   Future<void> exportCustomerReportExcel(
     BuildContext context,
     List<CustomerReportModel> customers,
@@ -31807,19 +32428,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "SL.No",
       "Region",
       "Route",
+      "Customer Code / ID",
       "Customer Name",
-      "Customer ID",
-      "Joined Date",
-      "Mobile Number",
+      "Phone Number",
       "Service Day",
-      "DSR Bottles",
-      "Address",
+      "Location",
       "Building Name",
-      "Floor Number",
-      "Room Number",
-      "Date Of Enquiry",
-      "Follow Up Date",
-      "Customer Status",
+      "Building Number",
+      "Floor",
+      "Room",
+      "Joined Date",
+      "Status",
+      "Inactive Date",
+    ];
+
+    final List<int> columnWidths = [
+      80, // SL.No
+      150, // Region
+      150, // Route
+      200, // Customer Code / ID
+      220, // Customer Name
+      160, // Phone Number
+      260, // Service Day
+      180, // Location
+      180, // Building Name
+      140, // Building Number
+      100, // Floor
+      100, // Room
+      140, // Joined Date
+      130, // Status
+      140, // Inactive Date
     ];
 
     // Title
@@ -31840,44 +32478,48 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       cell.cellStyle.backColor = '#D9EAF7';
       cell.cellStyle.hAlign = xlsio.HAlignType.center;
 
-      sheet.setColumnWidthInPixels(i + 1, 180);
+      sheet.setColumnWidthInPixels(i + 1, columnWidths[i]);
     }
 
     // Data
     int row = 3;
 
-    for (final customer in customers) {
-      final joinedDate = customer.addedDate != null
-          ? DateFormat('dd/MM/yyyy').format(customer.addedDate!)
+    for (int index = 0; index < customers.length; index++) {
+      final customer = customers[index];
+
+      final joinedDateVal = customer.joinedDate;
+      final formattedJoinedDate = joinedDateVal != null
+          ? "${joinedDateVal.day.toString().padLeft(2, '0')}/"
+              "${joinedDateVal.month.toString().padLeft(2, '0')}/"
+              "${joinedDateVal.year}"
           : '';
 
-      final enquiryDate = customer.enquiryDate != null
-          ? DateFormat('dd/MM/yyyy').format(customer.enquiryDate!)
-          : '';
-
-      final followUpDate = customer.followUpDate != null
-          ? DateFormat('dd/MM/yyyy').format(customer.followUpDate!)
+      final formattedInactiveDate = customer.inactiveDate != null
+          ? "${customer.inactiveDate!.day.toString().padLeft(2, '0')}/"
+              "${customer.inactiveDate!.month.toString().padLeft(2, '0')}/"
+              "${customer.inactiveDate!.year}"
           : '';
 
       final rowData = [
-        customer.serialNo.toString(),
+        customer.serialNo != null
+            ? customer.serialNo.toString()
+            : "${index + 1}",
         customer.region,
         customer.route,
-        customer.customerName,
         customer.customerCode.isNotEmpty
             ? customer.customerCode
             : customer.customerId,
-        joinedDate,
+        customer.customerName,
         customer.customerPhone,
-        customer.serviceDay.join(', '),
-        customer.dsrBottles.toString(),
+        formatCustomerServiceDays(customer.serviceDay),
         customer.location,
         customer.buildingName,
+        customer.buildingNumber,
         customer.floor,
         customer.roomNumber,
-        enquiryDate,
-        followUpDate,
+        formattedJoinedDate,
         customer.customerStatus,
+        formattedInactiveDate,
       ];
 
       for (int col = 0; col < rowData.length; col++) {

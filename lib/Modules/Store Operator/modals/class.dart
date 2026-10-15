@@ -231,7 +231,7 @@ class CouponItem {
   final String name;
   final String serialNumber;
   final int leafCount;
-  final int stock;
+  int stock;
   final String image;
 
   CouponItem({
@@ -243,13 +243,35 @@ class CouponItem {
     required this.image,
   });
 
+  CouponItem copyWith({
+    String? couponId,
+    String? name,
+    String? serialNumber,
+    int? leafCount,
+    int? stock,
+    String? image,
+  }) {
+    return CouponItem(
+      couponId: couponId ?? this.couponId,
+      name: name ?? this.name,
+      serialNumber: serialNumber ?? this.serialNumber,
+      leafCount: leafCount ?? this.leafCount,
+      stock: stock ?? this.stock,
+      image: image ?? this.image,
+    );
+  }
+
   factory CouponItem.fromMap(Map<String, dynamic> map) {
+    int rawStock = 0;
+    if (map['STOCK'] is num) {
+      rawStock = (map['STOCK'] as num).toInt();
+    }
     return CouponItem(
       couponId: map['COUPON_ID'] ?? '',
       name: map['NAME'] ?? '',
       serialNumber: map['SERIAL_NUMBER'] ?? '',
       leafCount: map['LEAF_COUNT'] ?? 0,
-      stock: map['STOCK'] ?? 0,
+      stock: rawStock < 0 ? 0 : rawStock,
       image: map['COUPON_IMAGE'] ?? '',
     );
   }
@@ -292,6 +314,10 @@ class TransferModel {
   String? rejectedBy;
   String? rejectedDate;
   String? rejectedUserType;
+  List? bookIds;
+  String? startBookNumber;
+  String? endBookNumber;
+  String? seriesName;
 
   TransferModel({
     this.id,
@@ -324,6 +350,10 @@ class TransferModel {
     this.rejectedBy,
     this.rejectedDate,
     this.rejectedUserType,
+    this.bookIds,
+    this.startBookNumber,
+    this.endBookNumber,
+    this.seriesName,
   });
 
   factory TransferModel.fromJson(Map data) {
@@ -408,6 +438,20 @@ class TransferModel {
         coupons: data['COUPONS'] ?? [],
         transferToStaffName: safeGet(data['TRANSFER_TO_STAFF_NAME']),
         type: safeGet(data['TYPE']),
+        bookIds: data['BOOK_IDS'] is List
+            ? data['BOOK_IDS']
+            : (data['bookIds'] is List ? data['bookIds'] : []),
+        startBookNumber: safeGet(data['START_BOOK_NUMBER'] ??
+            data['startBookNumber'] ??
+            data['START_BOOK'] ??
+            data['startBook']),
+        endBookNumber: safeGet(data['END_BOOK_NUMBER'] ??
+            data['endBookNumber'] ??
+            data['END_BOOK'] ??
+            data['endBook']),
+        seriesName: safeGet(data['SERIES_NAME'] ??
+            data['seriesName'] ??
+            data['serialNumber']),
       );
     } catch (e, stackTrace) {
       print("Error in TransferModel.fromJson: $e");

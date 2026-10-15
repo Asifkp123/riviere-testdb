@@ -122,7 +122,7 @@ class StockTransferTabStoreweb extends StatelessWidget {
                           children: [
                             Icon(Icons.search, color: whiteFFFF, size: 18),
                             sizedBoxWT8,
-                            Text(
+                            const Text(
                               "Search",
                               style: TextStyle(
                                 color: whiteFFFF,

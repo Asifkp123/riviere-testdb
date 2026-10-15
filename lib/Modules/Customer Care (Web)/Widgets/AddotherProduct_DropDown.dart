@@ -329,7 +329,7 @@ class AddOtherProductDropDown extends StatelessWidget {
                           ),
                         ),
                         Text_Widget(
-                          text: '${price.toStringAsFixed(0)} AED',
+                          text: '${price % 1 == 0 ? price.toStringAsFixed(0) : price.toStringAsFixed(2)} AED',
                           fontSize: font12,
                           fontweight: wt500,
                           color: black1111,
@@ -435,7 +435,7 @@ class AddOtherProductDropDown extends StatelessWidget {
                           ),
                         ),
                         Text_Widget(
-                          text: '${item.couponPrice.toStringAsFixed(0)} AED',
+                          text: '${item.couponPrice % 1 == 0 ? item.couponPrice.toStringAsFixed(0) : item.couponPrice.toStringAsFixed(2)} AED',
                           fontSize: font12,
                           fontweight: wt500,
                           color: black1111,

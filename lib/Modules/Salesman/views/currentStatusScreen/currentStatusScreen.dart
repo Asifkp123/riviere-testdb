@@ -21,13 +21,11 @@ import '../../controllers/saleReportScreenController.dart';
 import '../CouponPage/SalesmanCouponListingPage.dart';
 import '../salesReportScreen.dart/views/product_wise_sale_screen.dart';
 
-
-
 class CurrentStatusScreen extends StatelessWidget {
-  String userId;
-  CurrentStatusScreen({super.key,required this.userId});
+  final String userId;
+  const CurrentStatusScreen({super.key, required this.userId});
 
-  List<double> scales = [
+  final List<double> scales = const [
     3,
     2.6,
     2.3,
@@ -821,8 +819,6 @@ class CurrentStatusScreen extends StatelessWidget {
                             shrinkWrap: true,
                             itemBuilder: (BuildContext context, int index) {
                               final coupon = driverPro.staffCoupons[index];
-                              print(coupon.name);
-                              print(coupon.name);
                               return Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
                                 child: Container(
@@ -838,7 +834,6 @@ class CurrentStatusScreen extends StatelessWidget {
                                         height: 40,
                                         width: 50,
                                         margin: const EdgeInsets.only(right: 10),
-                                        // padding: EdgeInsets.all(6),
                                         decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(5),
                                           boxShadow: const [
@@ -862,19 +857,6 @@ class CurrentStatusScreen extends StatelessWidget {
                                                   fit: BoxFit.cover,
                                                 ),
                                               );
-                                              // return Image.asset(
-                                              //   assetPath,
-                                              //   // fit: BoxFit.cover,
-                                              //   errorBuilder: (context, error, stackTrace) {
-                                              //     // print("❌ Error loading asset: $assetPath");
-                                              //     // print("Error details: $error");
-                                              //     // print("Stack trace: $stackTrace");
-                                              //     return Image.asset(
-                                              //       'assets/coupen_Img.png',
-                                              //       fit: BoxFit.cover,
-                                              //     );
-                                              //   },
-                                              // );
                                             }
                                             return Image.asset(
                                               'assets/coupen_Img.png',
