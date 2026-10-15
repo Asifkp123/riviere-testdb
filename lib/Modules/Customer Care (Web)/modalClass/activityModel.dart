@@ -301,6 +301,174 @@ class ActivityModel {
         this.statusActionDateTime = "-"]
       );
 
+  static String formatToUAEFormattedTime(dynamic rawVal, [dynamic dateVal]) {
+    if (rawVal == null) return "-";
+    DateTime? parsedDt;
+    if (rawVal is Timestamp) {
+      parsedDt = rawVal.toDate();
+    } else if (rawVal is DateTime) {
+      parsedDt = rawVal;
+    } else if (rawVal is int) {
+      parsedDt = rawVal.toString().length == 10
+          ? DateTime.fromMillisecondsSinceEpoch(rawVal * 1000)
+          : DateTime.fromMillisecondsSinceEpoch(rawVal);
+    } else if (rawVal is String) {
+      String trimmed = rawVal.trim();
+      if (trimmed.isEmpty ||
+          trimmed == '-' ||
+          trimmed == 'null' ||
+          trimmed == '---' ||
+          trimmed == 'N/A') {
+        return "-";
+      }
+      if (RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$').hasMatch(trimmed)) {
+        return trimmed;
+      }
+      parsedDt = DateTime.tryParse(trimmed);
+      if (parsedDt == null) {
+        try {
+          parsedDt = DateFormat('dd MMM yyyy, hh:mm a').parse(trimmed);
+        } catch (_) {}
+      }
+      if (parsedDt == null) {
+        try {
+          parsedDt = DateFormat('dd MMM yyyy, HH:mm:ss').parse(trimmed);
+        } catch (_) {}
+      }
+      if (parsedDt == null) {
+        try {
+          parsedDt = DateFormat('dd MMM yyyy').parse(trimmed);
+        } catch (_) {}
+      }
+      if (parsedDt == null) {
+        try {
+          parsedDt = DateFormat('dd-MM-yyyy hh:mm a').parse(trimmed);
+        } catch (_) {}
+      }
+      if (parsedDt == null) {
+        try {
+          parsedDt = DateFormat('dd/MM/yyyy hh:mm a').parse(trimmed);
+        } catch (_) {}
+      }
+      if (parsedDt == null) {
+        try {
+          parsedDt = DateFormat('dd-MM-yyyy HH:mm:ss').parse(trimmed);
+        } catch (_) {}
+      }
+      if (parsedDt == null) {
+        try {
+          parsedDt = DateFormat('dd/MM/yyyy HH:mm:ss').parse(trimmed);
+        } catch (_) {}
+      }
+      if (parsedDt == null) {
+        try {
+          parsedDt = DateFormat('dd-MM-yyyy HH:mm').parse(trimmed);
+        } catch (_) {}
+      }
+      if (parsedDt == null) {
+        try {
+          parsedDt = DateFormat('dd/MM/yyyy HH:mm').parse(trimmed);
+        } catch (_) {}
+      }
+      if (parsedDt == null) {
+        try {
+          parsedDt = DateFormat('dd-MM-yyyy').parse(trimmed);
+        } catch (_) {}
+      }
+      if (parsedDt == null) {
+        try {
+          parsedDt = DateFormat('dd/MM/yyyy').parse(trimmed);
+        } catch (_) {}
+      }
+      if (parsedDt == null) {
+        try {
+          parsedDt = DateFormat('yyyy-MM-dd HH:mm').parse(trimmed);
+        } catch (_) {}
+      }
+      if (parsedDt == null) {
+        try {
+          parsedDt = DateFormat('yyyy-MM-dd').parse(trimmed);
+        } catch (_) {}
+      }
+      if (parsedDt == null) {
+        DateTime? dPart;
+        if (dateVal != null) {
+          if (dateVal is Timestamp) {
+            dPart = dateVal.toDate();
+          } else if (dateVal is DateTime) {
+            dPart = dateVal;
+          } else if (dateVal is String &&
+              dateVal.trim().isNotEmpty &&
+              dateVal != '-' &&
+              dateVal != 'null' &&
+              dateVal != 'N/A') {
+            String dTrim = dateVal.trim();
+            dPart = DateTime.tryParse(dTrim);
+            if (dPart == null) {
+              try {
+                dPart = DateFormat('dd-MM-yyyy').parse(dTrim);
+              } catch (_) {}
+            }
+          }
+        }
+        if (dPart != null) {
+          try {
+            final tPart = DateFormat('hh:mm a').parse(trimmed);
+            parsedDt = DateTime(dPart.year, dPart.month, dPart.day, tPart.hour,
+                tPart.minute, tPart.second);
+          } catch (_) {}
+          if (parsedDt == null) {
+            try {
+              final tPart = DateFormat('HH:mm:ss').parse(trimmed);
+              parsedDt = DateTime(dPart.year, dPart.month, dPart.day,
+                  tPart.hour, tPart.minute, tPart.second);
+            } catch (_) {}
+          }
+          if (parsedDt == null) {
+            try {
+              final tPart = DateFormat('HH:mm').parse(trimmed);
+              parsedDt = DateTime(
+                  dPart.year, dPart.month, dPart.day, tPart.hour, tPart.minute);
+            } catch (_) {}
+          }
+        }
+      }
+    }
+
+    if (parsedDt == null) {
+      return "-";
+    }
+
+    Timestamp getUAETimestamp() {
+      final now = parsedDt!.toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
+
+    String addedDate = "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2, '0')}-"
+        "${uaeDate.day.toString().padLeft(2, '0')} "
+        "${uaeDate.hour.toString().padLeft(2, '0')}:"
+        "${uaeDate.minute.toString().padLeft(2, '0')}:"
+        "${uaeDate.second.toString().padLeft(2, '0')}";
+
+    return addedDate;
+  }
+
   factory ActivityModel.fromMap(Map<String, dynamic> map,
       {int sl = 1, String? docId}) {
     String? rawOrderNum;
@@ -391,93 +559,51 @@ class ActivityModel {
     String calledStatusCheck =
         map["CALLED_STATUS"]?.toString().toUpperCase() ?? "";
 
-    bool isCancelledCall = ctCheck == "CANCELLED" ||
+    bool isPhoneOrderCheck = ctCheck == "PHONEORDER" ||
+        ctCheck == "PHONE_ORDER" ||
+        ctCheck == "PHONE ORDER" ||
+        ctCheck == "PHONEORDERS" ||
+        ctCheck == "PHONE_ORDERS";
+
+    bool isCancelledPhoneOrder = isPhoneOrderCheck &&
+        (pDeliveryStatusCheck == "CANCELLED" ||
+            pDeliveryStatusCheck == "CANCELED" ||
+            cOrderStatusCheck == "CANCELLED" ||
+            calledStatusCheck == "CANCELLED");
+
+    bool isCancelledOrder = ctCheck == "CANCELLED" ||
         ctCheck == "CANCELLED_ORDER" ||
         ctCheck == "CANCELLED ORDERS" ||
         ctCheck == "CANCELLED_ORDERS" ||
-        pDeliveryStatusCheck == "CANCELLED" ||
-        cOrderStatusCheck == "CANCELLED" ||
-        calledStatusCheck == "CANCELLED";
+        (!isPhoneOrderCheck && cOrderStatusCheck == "CANCELLED");
 
-    if (isCancelledCall) {
+    bool isVacationCheck = ctCheck == "MARK VACATION" ||
+        ctCheck == "MARK_VACATION" ||
+        ctCheck == "ON VACATION" ||
+        ctCheck == "VACATION";
+
+    if (isCancelledPhoneOrder) {
+      // 1. Cancelled phone order - booking time
       try {
-        dynamic rawCancelledVal =
-            map["CANCELLED_DATE"] ?? map["TIME"] ?? map["CREATED_AT"];
-        DateTime? parsedDt;
-        if (rawCancelledVal is Timestamp) {
-          parsedDt = rawCancelledVal.toDate();
-        } else if (rawCancelledVal is DateTime) {
-          parsedDt = rawCancelledVal;
-        } else if (rawCancelledVal is int) {
-          parsedDt = rawCancelledVal.toString().length == 10
-              ? DateTime.fromMillisecondsSinceEpoch(rawCancelledVal * 1000)
-              : DateTime.fromMillisecondsSinceEpoch(rawCancelledVal);
-        } else if (rawCancelledVal is String &&
-            rawCancelledVal.trim().isNotEmpty &&
-            rawCancelledVal != '-' &&
-            rawCancelledVal != 'null') {
-          String trimmed = rawCancelledVal.trim();
-          if (RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$')
-              .hasMatch(trimmed)) {
-            formattedTime = trimmed;
-            parsedDt = null;
-          } else {
-            parsedDt = DateTime.tryParse(trimmed);
-            if (parsedDt == null) {
-              try {
-                parsedDt = DateFormat('dd-MM-yyyy hh:mm a').parse(trimmed);
-              } catch (_) {}
-            }
-            if (parsedDt == null) {
-              try {
-                parsedDt = DateFormat('dd-MM-yyyy HH:mm:ss').parse(trimmed);
-              } catch (_) {}
-            }
-            if (parsedDt == null) {
-              try {
-                final pt = DateFormat('hh:mm a').parse(trimmed);
-                final now = DateTime.now();
-                parsedDt = DateTime.utc(now.year, now.month, now.day,
-                    pt.hour, pt.minute, pt.second);
-              } catch (_) {}
-            }
-          }
+        dynamic rawBookingVal =
+            map["TIME"] ?? map["ORDER_TIME"] ?? map["CREATED_AT"] ?? map["ADDED_DATE"];
+        String uaeTime = formatToUAEFormattedTime(rawBookingVal, map["DATE"]);
+        if (uaeTime != "-") {
+          formattedTime = uaeTime;
         }
-
-        if (parsedDt != null) {
-          Timestamp getUAETimestamp() {
-            final now = parsedDt!.toUtc();
-            final uaeTime = DateTime(
-              now.year,
-              now.month,
-              now.day,
-              now.hour + 4,
-              now.minute,
-              now.second,
-              0,
-              0,
-            );
-            return Timestamp.fromMillisecondsSinceEpoch(
-              uaeTime.millisecondsSinceEpoch,
-            );
-          }
-
-          Timestamp ts = getUAETimestamp();
-          DateTime uaeDate = ts.toDate();
-
-          String addedDate = "${uaeDate.year}-"
-              "${uaeDate.month.toString().padLeft(2, '0')}-"
-              "${uaeDate.day.toString().padLeft(2, '0')} "
-              "${uaeDate.hour.toString().padLeft(2, '0')}:"
-              "${uaeDate.minute.toString().padLeft(2, '0')}:"
-              "${uaeDate.second.toString().padLeft(2, '0')}";
-
-          formattedTime = addedDate;
+      } catch (_) {}
+    } else if (isCancelledOrder) {
+      // 7. Cancelled order - added date and time
+      try {
+        dynamic rawAddedVal =
+            map["TIME"] ?? map["CREATED_AT"] ?? map["ADDED_DATE"] ?? map["DATE"];
+        String uaeTime = formatToUAEFormattedTime(rawAddedVal, map["DATE"]);
+        if (uaeTime != "-") {
+          formattedTime = uaeTime;
         }
-      } catch (e) {
-        // if it fails make the time look like old format
-      }
+      } catch (_) {}
     }
+
 
     // Handle DATE
     String formattedDate = "-";
@@ -648,6 +774,9 @@ class ActivityModel {
       }
     }
 
+    String callType =
+        map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
+
     String reScheduledDate = "";
     dynamic rawRescheduledVal = map["PHONE_ORDER_RESCHEDULED_DATE"] ??
         map["RESCHEDULED_BY_DATE"] ??
@@ -656,26 +785,36 @@ class ActivityModel {
         map["RescheduledByDate"] ??
         map["PHONE_ORDER_SCHEDULED_DATE"];
     if (rawRescheduledVal != null) {
-      if (rawRescheduledVal is Timestamp) {
-        reScheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal.toDate());
-      } else if (rawRescheduledVal is DateTime) {
-        reScheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal);
-      } else if (rawRescheduledVal is String) {
-        String str = rawRescheduledVal.trim();
-        if (str.isNotEmpty && str != "-" && str != "null" && str != "N/A") {
-          DateTime? parsed = DateTime.tryParse(str);
-          if (parsed != null) {
-            reScheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
-          } else {
-            try {
-              DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
-              reScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
-            } catch (_) {
+      if ((callType == 'TICKET' || callType == 'TICKETS RAISED') &&
+          callType != 'PHONEORDER' &&
+          callType != 'PHONE ORDER' &&
+          callType != 'PHONE_ORDER') {
+        reScheduledDate = formatToUAEFormattedTime(rawRescheduledVal);
+        if (reScheduledDate == "-" && rawRescheduledVal is String) {
+          reScheduledDate = rawRescheduledVal.trim();
+        }
+      } else {
+        if (rawRescheduledVal is Timestamp) {
+          reScheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal.toDate());
+        } else if (rawRescheduledVal is DateTime) {
+          reScheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal);
+        } else if (rawRescheduledVal is String) {
+          String str = rawRescheduledVal.trim();
+          if (str.isNotEmpty && str != "-" && str != "null" && str != "N/A") {
+            DateTime? parsed = DateTime.tryParse(str);
+            if (parsed != null) {
+              reScheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
+            } else {
               try {
-                DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
-                reScheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+                DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
+                reScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
               } catch (_) {
-                reScheduledDate = str;
+                try {
+                  DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
+                  reScheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+                } catch (_) {
+                  reScheduledDate = str;
+                }
               }
             }
           }
@@ -685,8 +824,6 @@ class ActivityModel {
 
     // Handle FIVE_GALLON_BOTTLE
     int fiveGallonCount = 0;
-    String callType =
-        map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
     if (map.containsKey("FIVE_GALLON_BOTTLE") &&
         map["FIVE_GALLON_BOTTLE"] is Map) {
       var fiveGallonData = map["FIVE_GALLON_BOTTLE"] as Map;
@@ -1023,24 +1160,52 @@ class ActivityModel {
         map["ACKNOWLEDGED_DATE"] ??
         map["ACCEPTED_DATE"] ??
         map["ACCEPTED_AT"] ??
+        map["REJECTED_DATE"] ??
+        map["REJECTED_AT"] ??
+        map["APPROVED_REJECTED_DATE"] ??
         map["ATTENDED_DATE"] ??
         map["ATTENDED_AT"];
+    final bool isTargetAckType = (callType == 'TICKET' ||
+            callType == 'TICKETS RAISED' ||
+            callType == 'SHIFT_LOCATION' ||
+            callType == 'LOCATION SHIFTED' ||
+            callType == 'PRODUCT RETURN' ||
+            callType == 'RETURN PRODUCT' ||
+            callType == 'NEW_CONNECTION' ||
+            callType == 'NEW CONNECTION' ||
+            callType == 'OTHERCALL' ||
+            callType == 'OTHER' ||
+            callType == 'OTHER CALL') &&
+        callType != 'PHONEORDER' &&
+        callType != 'PHONE ORDER' &&
+        callType != 'PHONE_ORDER';
+
     if (rawAcknowledgedAt != null) {
-      if (rawAcknowledgedAt is Timestamp) {
-        acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
-            .format(rawAcknowledgedAt.toDate());
-      } else if (rawAcknowledgedAt is DateTime) {
-        acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
-            .format(rawAcknowledgedAt);
-      } else if (rawAcknowledgedAt is String &&
-          rawAcknowledgedAt.trim().isNotEmpty &&
-          rawAcknowledgedAt != 'null' &&
-          rawAcknowledgedAt != '-') {
-        DateTime? parsed = DateTime.tryParse(rawAcknowledgedAt);
-        if (parsed != null) {
-          acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a').format(parsed);
-        } else {
-          acknowledgedAt = rawAcknowledgedAt;
+      if (isTargetAckType) {
+        acknowledgedAt = formatToUAEFormattedTime(rawAcknowledgedAt);
+        if (acknowledgedAt == "-" && rawAcknowledgedAt is String) {
+          String str = rawAcknowledgedAt.trim();
+          if (str.isNotEmpty && str != 'null' && str != '-') {
+            acknowledgedAt = str;
+          }
+        }
+      } else {
+        if (rawAcknowledgedAt is Timestamp) {
+          acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
+              .format(rawAcknowledgedAt.toDate());
+        } else if (rawAcknowledgedAt is DateTime) {
+          acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
+              .format(rawAcknowledgedAt);
+        } else if (rawAcknowledgedAt is String &&
+            rawAcknowledgedAt.trim().isNotEmpty &&
+            rawAcknowledgedAt != 'null' &&
+            rawAcknowledgedAt != '-') {
+          DateTime? parsed = DateTime.tryParse(rawAcknowledgedAt);
+          if (parsed != null) {
+            acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a').format(parsed);
+          } else {
+            acknowledgedAt = rawAcknowledgedAt;
+          }
         }
       }
     }
@@ -1190,7 +1355,10 @@ class ActivityModel {
         finalStatus = sStatus;
         break;
       case 'MARK VACATION':
-        finalStatus = map["VACATION_STATUS"]?.toString() ?? "-";
+      case 'ON VACATION':
+      case 'VACATION':
+      case 'MARK_VACATION':
+        finalStatus = map["VACATION_STATUS"]?.toString() ?? map["STATUS"]?.toString() ?? "-";
         break;
       case 'PRODUCT RETURN':
         finalStatus = map["RETURN_STATUS"]?.toString() ?? "PENDING";
@@ -1213,12 +1381,39 @@ class ActivityModel {
     String statusLower = finalStatus.trim().toLowerCase();
 
     if (statusLower == "completed" || statusLower == "delivered") {
-      if (map["COMPLETED_BY_DATE"] != null) {
-        statusActionDateTime = formatActionDateTime(map["COMPLETED_BY_DATE"]);
-      } else if (map["TASK_COMPLETED_BY_DATE"] != null) {
-        statusActionDateTime = formatActionDateTime(map["TASK_COMPLETED_BY_DATE"]);
-      } else if (map["CALLED_DATE"] != null && map["CALLED_DATE"] != "-" && map["CALLED_TIME"] != null && map["CALLED_TIME"] != "-") {
-        statusActionDateTime = "${map["CALLED_DATE"]} ${map["CALLED_TIME"]}";
+      dynamic completedRaw =
+          map["COMPLETED_BY_DATE"] ?? map["TASK_COMPLETED_BY_DATE"];
+      if (completedRaw != null) {
+        String uaeFormatted = formatToUAEFormattedTime(
+            completedRaw, map["DELIVERY_DATE"] ?? map["DATE"]);
+        statusActionDateTime = uaeFormatted != "-"
+            ? uaeFormatted
+            : formatActionDateTime(completedRaw);
+      } else if (map["CALLED_DATE"] != null &&
+          map["CALLED_DATE"] != "-" &&
+          map["CALLED_TIME"] != null &&
+          map["CALLED_TIME"] != "-") {
+        String uaeFormatted = formatToUAEFormattedTime(
+            "${map["CALLED_DATE"]} ${map["CALLED_TIME"]}");
+        statusActionDateTime = uaeFormatted != "-"
+            ? uaeFormatted
+            : "${map["CALLED_DATE"]} ${map["CALLED_TIME"]}";
+      }
+
+      if (isPhoneOrder) {
+        dynamic delRaw = map["COMPLETED_BY_DATE"] ??
+            map["TASK_COMPLETED_BY_DATE"] ??
+            rawDelTime;
+        if (delRaw != null) {
+          String uaeDel = formatToUAEFormattedTime(
+              delRaw, map["DELIVERY_DATE"] ?? map["DATE"]);
+          if (uaeDel != "-") {
+            deliveryTime = uaeDel;
+            if (statusActionDateTime == "-") {
+              statusActionDateTime = uaeDel;
+            }
+          }
+        }
       }
     } else if (statusLower == "rescheduled") {
       if (map["RESCHEDULED_BY_DATE"] != null) {
@@ -1232,13 +1427,45 @@ class ActivityModel {
       } else if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
         statusActionDateTime = formatActionDateTime(map["PHONE_ORDER_RESCHEDULED_DATE"]);
       }
-    } else if (statusLower == "cancelled") {
-      if (map["CANCELLED_DATE"] != null) {
-        statusActionDateTime = formatActionDateTime(map["CANCELLED_DATE"]);
+    } else if (statusLower == "cancelled" || statusLower == "canceled") {
+      dynamic cancelRaw = map["CANCELLED_DATE"] ??
+          map["CANCELLED_DATE_MILLIS"] ??
+          map["VACATION_CANCELLED_DATE"];
+      if (cancelRaw != null) {
+        String uaeCancel = formatToUAEFormattedTime(cancelRaw, map["DATE"]);
+        statusActionDateTime = uaeCancel != "-"
+            ? uaeCancel
+            : formatActionDateTime(cancelRaw);
       }
     } else if (statusLower == "pending") {
       if (rawCreatedAt != null) {
         statusActionDateTime = formatActionDateTime(rawCreatedAt);
+      }
+    }
+
+    if (isVacationCheck) {
+      dynamic vacationStatusRaw;
+      if (statusLower == "cancelled" || statusLower == "canceled") {
+        vacationStatusRaw = map["CANCELLED_DATE"] ??
+            map["CANCELLED_DATE_MILLIS"] ??
+            map["VACATION_CANCELLED_DATE"];
+      } else if (statusLower == "completed") {
+        vacationStatusRaw = map["COMPLETED_BY_DATE"] ??
+            map["TASK_COMPLETED_BY_DATE"] ??
+            (map["CALLED_DATE"] != null && map["CALLED_TIME"] != null
+                ? "${map["CALLED_DATE"]} ${map["CALLED_TIME"]}"
+                : null);
+      } else {
+        vacationStatusRaw = map["VACATION_UPDATED_AT"] ??
+            map["EDITED_AT"] ??
+            map["CANCELLED_DATE"] ??
+            map["COMPLETED_BY_DATE"];
+      }
+      if (vacationStatusRaw != null) {
+        String uaeVacation = formatToUAEFormattedTime(vacationStatusRaw, map["DATE"]);
+        if (uaeVacation != "-") {
+          statusActionDateTime = uaeVacation;
+        }
       }
     }
 
@@ -1248,7 +1475,22 @@ class ActivityModel {
       } else if (map["RescheduledByDate"] != null) {
         statusActionDateTime = formatActionDateTime(map["RescheduledByDate"]);
       } else if (map["CANCELLED_DATE"] != null) {
-        statusActionDateTime = formatActionDateTime(map["CANCELLED_DATE"]);
+        dynamic cancelRaw = map["CANCELLED_DATE"] ??
+            map["CANCELLED_DATE_MILLIS"] ??
+            map["VACATION_CANCELLED_DATE"];
+        String uaeCancel = formatToUAEFormattedTime(cancelRaw, map["DATE"]);
+        statusActionDateTime = uaeCancel != "-"
+            ? uaeCancel
+            : formatActionDateTime(cancelRaw);
+      } else if (isVacationCheck) {
+        dynamic fallbackVac = map["VACATION_UPDATED_AT"] ??
+            map["EDITED_AT"];
+        if (fallbackVac != null) {
+          String uaeVac = formatToUAEFormattedTime(fallbackVac, map["DATE"]);
+          if (uaeVac != "-") {
+            statusActionDateTime = uaeVac;
+          }
+        }
       }
     }
 
@@ -1642,6 +1884,9 @@ class ActivityModel {
       case 'SHIFT_LOCATION':
         return (shiftedStatus == "-" || shiftedStatus.trim().isEmpty) ? otherCallStatus : shiftedStatus;
       case 'MARK VACATION':
+      case 'ON VACATION':
+      case 'VACATION':
+      case 'MARK_VACATION':
         return vacationStatus;
       case 'PRODUCT RETURN':
         return returnStatus;

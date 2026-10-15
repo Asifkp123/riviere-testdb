@@ -245,7 +245,9 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                           customHeight:
                                                           height / 15),
                                                       tableCellText(
-                                                          '${activity.date} ${activity.time}',
+                                                          activity.time.startsWith(RegExp(r'^\d{4}-\d{2}-\d{2}'))
+                                                              ? activity.time
+                                                              : '${activity.date} ${activity.time}',
                                                           width,
                                                           height),
                                                       tableCellText(
@@ -397,11 +399,34 @@ class ActivityLogsAllScreen extends StatelessWidget {
             ? "-"
             : activity.statusActionDateTime;
       }
-      if (activity.deliveryDate.isNotEmpty && activity.deliveryDate != "-") {
-        if (activity.deliveryTime.isNotEmpty && activity.deliveryTime != "-") {
+      if (activity.deliveryTime.isNotEmpty && activity.deliveryTime != "-") {
+        if (activity.deliveryTime.startsWith(RegExp(r'^\d{4}-\d{2}-\d{2}'))) {
+          return activity.deliveryTime;
+        }
+        if (activity.deliveryDate.isNotEmpty && activity.deliveryDate != "-") {
           return "${activity.deliveryDate} ${activity.deliveryTime}";
         }
+        return activity.deliveryTime;
+      }
+      if (activity.deliveryDate.isNotEmpty && activity.deliveryDate != "-") {
         return activity.deliveryDate;
+      }
+    }
+    if (callType == 'MARK VACATION' ||
+        callType == 'ON VACATION' ||
+        callType == 'VACATION' ||
+        callType == 'MARK_VACATION') {
+      if (activity.statusActionDateTime.isNotEmpty &&
+          activity.statusActionDateTime != "-") {
+        if (RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$')
+            .hasMatch(activity.statusActionDateTime.trim())) {
+          return activity.statusActionDateTime;
+        }
+        String uaeFormatted = ActivityModel.formatToUAEFormattedTime(
+            activity.statusActionDateTime, activity.date);
+        return uaeFormatted != "-"
+            ? uaeFormatted
+            : activity.statusActionDateTime;
       }
     }
     return activity.statusActionDateTime.isEmpty
@@ -450,6 +475,22 @@ class ActivityLogsAllScreen extends StatelessWidget {
                             : activity.returnStatus;
       case 'OTHERCALL':
         return activity.otherCallStatus;
+      case 'MARK VACATION':
+      case 'ON VACATION':
+      case 'VACATION':
+      case 'MARK_VACATION':
+        final vStatus = activity.vacationStatus.toUpperCase().trim();
+        return vStatus.isEmpty || vStatus == "-"
+            ? (activity.correspondedStatus.isEmpty || activity.correspondedStatus == "-"
+                ? "On Vacation"
+                : activity.correspondedStatus)
+            : (vStatus == "ON_VACATION" || vStatus == "ON VACATION")
+                ? "On Vacation"
+                : (vStatus == "CANCELLED" || vStatus == "CANCELED")
+                    ? "Cancelled"
+                    : vStatus == "COMPLETED"
+                        ? "Completed"
+                        : activity.vacationStatus;
       case 'NEW_CONNECTION':
       case 'SERVICE_REQUEST':
       case 'NEW CUSTOMER':

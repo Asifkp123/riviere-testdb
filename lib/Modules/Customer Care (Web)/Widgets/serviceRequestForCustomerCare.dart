@@ -1,4 +1,5 @@
 // New ServiceRequestForSMDialog class
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -19,15 +20,76 @@ import '../modalClass/Ticket.dart';
 import '../utils/ComplaintForm.dart';
 import 'AssignCheckBoxForCustomer.dart';
 
-class ServiceRequestForCustomerCare extends StatelessWidget {
-  String cusID, requestId;
+class ServiceRequestForCustomerCare extends StatefulWidget {
+  final String cusID, requestId;
   final bool isReassign;
-  ServiceRequestForCustomerCare({
+  const ServiceRequestForCustomerCare({
     super.key,
     required this.cusID,
     required this.requestId,
     this.isReassign = false,
   });
+
+  @override
+  State<ServiceRequestForCustomerCare> createState() =>
+      _ServiceRequestForCustomerCareState();
+}
+
+class _ServiceRequestForCustomerCareState
+    extends State<ServiceRequestForCustomerCare> {
+  String get cusID => widget.cusID;
+  String get requestId => widget.requestId;
+  bool get isReassign => widget.isReassign;
+
+  String serialNumber = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchSerialNumber();
+  }
+
+  Future<void> _fetchSerialNumber() async {
+    String targetCustomerId = widget.cusID;
+    try {
+      if (targetCustomerId.isEmpty && widget.requestId.isNotEmpty) {
+        final reqDoc = await FirebaseFirestore.instance
+            .collection('SERVICE_REQUEST')
+            .doc(widget.requestId)
+            .get();
+        if (reqDoc.exists) {
+          targetCustomerId = reqDoc.data()?['CUSTOMER_ID']?.toString() ?? '';
+        }
+      }
+
+      if (targetCustomerId.isEmpty) return;
+
+      var querySnapshot = await FirebaseFirestore.instance
+          .collection('SERIAL_NUMBER')
+          .where('CUSTOMER_ID', isEqualTo: targetCustomerId)
+          .limit(1)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        querySnapshot = await FirebaseFirestore.instance
+            .collection('SERIAL_NUMBER')
+            .where('CUSTIMER_ID', isEqualTo: targetCustomerId)
+            .limit(1)
+            .get();
+      }
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final data = querySnapshot.docs.first.data();
+        if (mounted) {
+          setState(() {
+            serialNumber = data['SERIAL_NUMBER']?.toString() ?? '';
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint('Error fetching serial number: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -617,13 +679,18 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
 
                                 result = await value34.updateServiceRequest(
                                     context, requestId!, cusID,
-                                    isReassign: isReassign);
+                                    isReassign: isReassign,
+                                    serialNumber: serialNumber);
                               } else {
 
                                 if (value34.isOutsideCooler) {
-                                  result = await value34.submitServiceRequestOutSideCooler(context, cusID);
+                                  result = await value34.submitServiceRequestOutSideCooler(
+                                      context, cusID,
+                                      serialNumber: serialNumber);
                                 } else {
-                                  result = await value34.submitServiceRequest(context, cusID);
+                                  result = await value34.submitServiceRequest(
+                                      context, cusID,
+                                      serialNumber: serialNumber);
                                 }
                               }
 

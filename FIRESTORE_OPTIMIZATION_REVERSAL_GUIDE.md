@@ -1002,6 +1002,21 @@
 
 ---
 
+### 30. Customer Care Service Request Serial Number Fetch & Assignment
+* **Files**:
+  - `lib/Modules/Customer Care (Web)/Widgets/serviceRequestForCustomerCare.dart`
+  - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`
+* **What was changed**:
+  1. Converted `ServiceRequestForCustomerCare` from `StatelessWidget` to `StatefulWidget`.
+  2. On screen entry (`initState`), fetches `SERIAL_NUMBER` from the `SERIAL_NUMBER` collection matching `CUSTOMER_ID == targetCustomerId` with `.limit(1)` (with fallback check on `CUSTIMER_ID`).
+  3. Added optional named parameter `serialNumber` to `updateServiceRequest`, `submitServiceRequestOutSideCooler`, and `submitServiceRequest` in `CustomerCareWebMainProvider`.
+  4. In the submit button of `serviceRequestForCustomerCare.dart`, passes `serialNumber: serialNumber` to all three service request functions.
+  5. In `CustomerCareWebMainProvider`, assigns `'SERIAL_NUMBER': serialNumber` (falling back to existing customer/doc serial number if empty) in `ticketData`.
+* **How to Revert**:
+  - Revert the files using git or remove the `serialNumber` parameter and restore `ServiceRequestForCustomerCare` to a `StatelessWidget`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
@@ -1009,4 +1024,5 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
+
 
