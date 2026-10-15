@@ -10563,7 +10563,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     required String warehouseId,
     required List<Map<String, dynamic>> couponList,
     required String addedDate,
-  }) async {
+  })
+  async {
     final db = FirebaseFirestore.instance;
 
     // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
@@ -10706,6 +10707,32 @@ class StoreManagerWebProvider with ChangeNotifier {
     return null;
   }
 
+  Future<Set<String>> _alreadyApprovedCouponIds(String cashierId) async {
+    final db = FirebaseFirestore.instance;
+
+    final snap = await db
+        .collection('COUPON_STOCKS')
+        .where(FieldPath.documentId, isGreaterThan: '${cashierId}_')
+        .where(FieldPath.documentId, isLessThan: '${cashierId}_\uf8ff')
+        .orderBy(FieldPath.documentId, descending: true)
+        .limit(1)
+        .get();
+
+    final Set<String> blocked = {};
+    if (snap.docs.isEmpty) return blocked;
+
+    final data = snap.docs.first.data();
+    final Map pending =
+    data['PENDING_COUPONS'] is Map ? data['PENDING_COUPONS'] as Map : {};
+
+    pending.forEach((id, p) {
+      if (p is Map) {
+        final int stock = (p['stock'] as num?)?.toInt() ?? 0;
+        if (stock != 0) blocked.add(id.toString());
+      }
+    });
+    return blocked;
+  }
   /// Out Inventory ...............
 
   Future<void> inventoryOut(BuildContext context) async {
@@ -18122,6 +18149,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         'lastDoc=${regionLastDoc?.id ?? "NONE"}');
     // ===============================================
 
+    // coupons already approved by cashier (stock != 0) -> no new pending entry.
+    // query is outside the transaction (queries not allowed inside).
+    final Set<String> blocked = await _alreadyApprovedCouponIds(cashierId);
+
     await db.runTransaction((tx) async {
       // all reads first
       final snap = await tx.get(todayRef);
@@ -18179,6 +18210,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           'ITEM_CODE': e['ITEM_CODE'],
           'loaded': tL,
           'unloaded': tU,
+          'sent': n(tm['sent']),
           'current': current,
           'today_current': todayCurrent,
           'yesterday_current': yesterdayCurrent,
@@ -18186,14 +18218,20 @@ class StoreManagerWebProvider with ChangeNotifier {
       });
 
       // pending map: cashier not approved yet. no calculation.
-      final Map<String, dynamic> pendingMap = agg.map((id, e) {
-        return MapEntry(id, {
+      // already approved (stock != 0) coupons are skipped
+      final Map<String, dynamic> pendingMap = {};
+      agg.forEach((id, e) {
+        if (blocked.contains(id)) {
+          print('SKIP pending add: $id already approved (stock != 0)');
+          return;
+        }
+        pendingMap[id] = {
           'couponId': e['couponId'],
           'couponName': e['couponName'],
           'ITEM_CODE': e['ITEM_CODE'],
           'stock': 0,
           'status': 'Pending',
-        });
+        };
       });
 
       // ---- REGION: update LAST existing doc only ----
