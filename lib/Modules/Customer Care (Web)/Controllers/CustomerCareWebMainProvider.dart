@@ -32487,17 +32487,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     for (int index = 0; index < customers.length; index++) {
       final customer = customers[index];
 
-      final joinedDateVal = customer.joinedDate;
+      final joinedDateVal = customer.joinedDate?.toLocal();
       final formattedJoinedDate = joinedDateVal != null
           ? "${joinedDateVal.day.toString().padLeft(2, '0')}/"
               "${joinedDateVal.month.toString().padLeft(2, '0')}/"
               "${joinedDateVal.year}"
           : '';
 
-      final formattedInactiveDate = customer.inactiveDate != null
-          ? "${customer.inactiveDate!.day.toString().padLeft(2, '0')}/"
-              "${customer.inactiveDate!.month.toString().padLeft(2, '0')}/"
-              "${customer.inactiveDate!.year}"
+      final inactiveDateVal = customer.inactiveDate?.toLocal();
+      final formattedInactiveDate = inactiveDateVal != null
+          ? "${inactiveDateVal.day.toString().padLeft(2, '0')}/"
+              "${inactiveDateVal.month.toString().padLeft(2, '0')}/"
+              "${inactiveDateVal.year}"
           : '';
 
       final rowData = [
