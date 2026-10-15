@@ -239,6 +239,7 @@ class CustomersScreen extends StatelessWidget {
                            salesPro.categorySelection(category);
                            switch(category){
                              case 'Enquiries':
+                               salesExPro.selectedRoute = route;
                                salesExPro.clearCalenderVariables();
                                DateTime day = DateTime.now();
                                DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -246,6 +247,7 @@ class CustomersScreen extends StatelessWidget {
                                salesExPro.fetchEnquiries(userId,"SAVED",regionId,route,firstDate,endDate);
                                break;
                                case 'Sales':
+                                 salesExPro.selectedRoute = route;
                                  salesExPro.clearCalenderVariables();
                                  DateTime day = DateTime.now();
                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -253,6 +255,7 @@ class CustomersScreen extends StatelessWidget {
                                  salesExPro.fetchEnquiries(userId,"SALE",regionId,route,firstDate,endDate);
                                break;
                                case 'Follow-Up':
+                                 salesExPro.selectedRoute = route;
                                  salesExPro.clearCalenderVariables();
 
                                  // final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
@@ -265,6 +268,7 @@ class CustomersScreen extends StatelessWidget {
                                  salesExPro.fetchEnquiries(userId,"FOLLOW_UP",regionId,route,firstDate,endDate);
                                break;
                              case 'Cancelled':
+                               salesExPro.selectedRoute = route;
                                salesExPro.clearCalenderVariables();
                                DateTime day = DateTime.now();
                                DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -272,6 +276,7 @@ class CustomersScreen extends StatelessWidget {
                                salesExPro.fetchEnquiries(userId,"SAVED",regionId,route,firstDate,endDate);
                                break;
                                default:
+                                 salesExPro.selectedRoute = route;
                                  salesExPro.clearCalenderVariables();
                                break;
 
@@ -356,6 +361,7 @@ class CustomersScreen extends StatelessWidget {
           userPhone: userPhone,
           region: region,
           regionId: regionId,
+          route: route,
         );
       case "Follow-Up":
         return SalesmanFollowupList(
