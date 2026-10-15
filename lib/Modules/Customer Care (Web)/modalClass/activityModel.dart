@@ -380,6 +380,102 @@ class ActivityModel {
       }
     }
 
+    String ctCheck = map["CALL_TYPE"]?.toString().toUpperCase() ?? "";
+    String pDeliveryStatusCheck =
+        map["PHONE_ORDER_STATUS"]?.toString().toUpperCase() ?? "";
+    String cOrderStatusCheck =
+        map["CANCELLED_ORDER_STATUS"]?.toString().toUpperCase() ?? "";
+    String calledStatusCheck =
+        map["CALLED_STATUS"]?.toString().toUpperCase() ?? "";
+
+    bool isCancelledCall = ctCheck == "CANCELLED" ||
+        ctCheck == "CANCELLED_ORDER" ||
+        ctCheck == "CANCELLED ORDERS" ||
+        ctCheck == "CANCELLED_ORDERS" ||
+        pDeliveryStatusCheck == "CANCELLED" ||
+        cOrderStatusCheck == "CANCELLED" ||
+        calledStatusCheck == "CANCELLED";
+
+    if (isCancelledCall) {
+      try {
+        dynamic rawCancelledVal =
+            map["CANCELLED_DATE"] ?? map["TIME"] ?? map["CREATED_AT"];
+        DateTime? parsedDt;
+        if (rawCancelledVal is Timestamp) {
+          parsedDt = rawCancelledVal.toDate();
+        } else if (rawCancelledVal is DateTime) {
+          parsedDt = rawCancelledVal;
+        } else if (rawCancelledVal is int) {
+          parsedDt = rawCancelledVal.toString().length == 10
+              ? DateTime.fromMillisecondsSinceEpoch(rawCancelledVal * 1000)
+              : DateTime.fromMillisecondsSinceEpoch(rawCancelledVal);
+        } else if (rawCancelledVal is String &&
+            rawCancelledVal.trim().isNotEmpty &&
+            rawCancelledVal != '-' &&
+            rawCancelledVal != 'null') {
+          String trimmed = rawCancelledVal.trim();
+          if (RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$')
+              .hasMatch(trimmed)) {
+            formattedTime = trimmed;
+            parsedDt = null;
+          } else {
+            parsedDt = DateTime.tryParse(trimmed);
+            if (parsedDt == null) {
+              try {
+                parsedDt = DateFormat('dd-MM-yyyy hh:mm a').parse(trimmed);
+              } catch (_) {}
+            }
+            if (parsedDt == null) {
+              try {
+                parsedDt = DateFormat('dd-MM-yyyy HH:mm:ss').parse(trimmed);
+              } catch (_) {}
+            }
+            if (parsedDt == null) {
+              try {
+                final pt = DateFormat('hh:mm a').parse(trimmed);
+                final now = DateTime.now();
+                parsedDt = DateTime.utc(now.year, now.month, now.day,
+                    pt.hour, pt.minute, pt.second);
+              } catch (_) {}
+            }
+          }
+        }
+
+        if (parsedDt != null) {
+          Timestamp getUAETimestamp() {
+            final now = parsedDt!.toUtc();
+            final uaeTime = DateTime(
+              now.year,
+              now.month,
+              now.day,
+              now.hour + 4,
+              now.minute,
+              now.second,
+              0,
+              0,
+            );
+            return Timestamp.fromMillisecondsSinceEpoch(
+              uaeTime.millisecondsSinceEpoch,
+            );
+          }
+
+          Timestamp ts = getUAETimestamp();
+          DateTime uaeDate = ts.toDate();
+
+          String addedDate = "${uaeDate.year}-"
+              "${uaeDate.month.toString().padLeft(2, '0')}-"
+              "${uaeDate.day.toString().padLeft(2, '0')} "
+              "${uaeDate.hour.toString().padLeft(2, '0')}:"
+              "${uaeDate.minute.toString().padLeft(2, '0')}:"
+              "${uaeDate.second.toString().padLeft(2, '0')}";
+
+          formattedTime = addedDate;
+        }
+      } catch (e) {
+        // if it fails make the time look like old format
+      }
+    }
+
     // Handle DATE
     String formattedDate = "-";
     if (map["DATE"] != null) {
