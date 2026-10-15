@@ -4054,7 +4054,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           product.productID.startsWith('FIVE_GALLON_BOTTLE_') &&
           waterPrice != null) {
         // Update the price in selectedProductsForCC with WATER_PRICE
-        selectedProductsForCC[i] = SelectedProduct(
+        final updated = SelectedProduct(
           productID: 'FIVE_GALLON_BOTTLE_$newRegion',
           productName: 'Filled Five Gallon Bottle',
           productCategory: product.productCategory,
@@ -4063,12 +4063,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           offerPrice: null,
           offerPercentage: null,
         );
+        updated.proQuantity.text = product.proQuantity.text.isNotEmpty
+            ? product.proQuantity.text
+            : (product.quantity > 0 ? "${product.quantity.toInt()}" : "1");
+        selectedProductsForCC[i] = updated;
 
         // Also update in selectedProducts if it exists there
-        int selectedIndex = selectedProducts.indexWhere(
-            (p) => p.productCategory.toLowerCase() == 'five gallon bottle');
+        int selectedIndex = selectedProducts.indexWhere((p) =>
+            p.productCategory.toLowerCase() == 'five gallon bottle' ||
+            p.productName.toLowerCase() == 'filled five gallon bottle');
         if (selectedIndex >= 0) {
           selectedProducts[selectedIndex] = selectedProductsForCC[i];
+        } else {
+          selectedProducts.add(selectedProductsForCC[i]);
         }
 
         print(
@@ -4124,7 +4131,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     );
     // First, check if a five gallon bottle is already in the list
     int existingBottleIndex = selectedProductsForCC.indexWhere((product) =>
-        product.productCategory.toLowerCase() == 'five gallon bottle');
+        product.productCategory.toLowerCase() == 'five gallon bottle' ||
+        product.productName.toLowerCase() == 'filled five gallon bottle');
 
     try {
       // Fetch Five Gallon Bottle from FIVE_GALLON_BOTTLE collection
@@ -4176,13 +4184,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("🔵 ⚠️ Error fetching product image from PRODUCTS: $e");
       }
 
+      // Recalculate existingBottleIndex after async fetches and deduplicate if needed
+      existingBottleIndex = selectedProductsForCC.indexWhere((product) =>
+          product.productCategory.toLowerCase() == 'five gallon bottle' ||
+          product.productName.toLowerCase() == 'filled five gallon bottle');
+
       if (existingBottleIndex >= 0) {
+        final keep = selectedProductsForCC[existingBottleIndex];
+        selectedProductsForCC.removeWhere((p) =>
+            (p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                p.productName.toLowerCase() == 'filled five gallon bottle') &&
+            !identical(p, keep));
+
         // Bottle exists - update its price based on the new region
         SelectedProduct existingProduct =
             selectedProductsForCC[existingBottleIndex];
 
         // Update the existing product with new price from FIVE_GALLON_BOTTLE collection
-        selectedProductsForCC[existingBottleIndex] = SelectedProduct(
+        final updatedProduct = SelectedProduct(
           productID: 'FIVE_GALLON_BOTTLE_$region',
           productName: 'Filled Five Gallon Bottle',
           productCategory: 'Five Gallon Bottle',
@@ -4191,13 +4210,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           offerPrice: null,
           offerPercentage: null,
         );
+        updatedProduct.proQuantity.text =
+            existingProduct.proQuantity.text.isNotEmpty
+                ? existingProduct.proQuantity.text
+                : (existingProduct.quantity > 0
+                    ? "${existingProduct.quantity.toInt()}"
+                    : "1");
+        selectedProductsForCC[existingBottleIndex] = updatedProduct;
 
         // Also update in selectedProducts if it exists there
-        int selectedIndex = selectedProducts.indexWhere(
-            (p) => p.productCategory.toLowerCase() == 'five gallon bottle');
+        int selectedIndex = selectedProducts.indexWhere((p) =>
+            p.productCategory.toLowerCase() == 'five gallon bottle' ||
+            p.productName.toLowerCase() == 'filled five gallon bottle');
         if (selectedIndex >= 0) {
-          selectedProducts[selectedIndex] =
-              selectedProductsForCC[existingBottleIndex];
+          selectedProducts[selectedIndex] = updatedProduct;
+        } else {
+          selectedProducts.add(updatedProduct);
         }
 
         print(
@@ -4233,8 +4261,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         // Add it directly to selectedProductsForCC (automatically selected)
-        if (!selectedProductsForCC
-            .any((p) => p.productID == 'FIVE_GALLON_BOTTLE_$region')) {
+        if (!selectedProductsForCC.any((p) =>
+            p.productCategory.toLowerCase() == 'five gallon bottle' ||
+            p.productName.toLowerCase() == 'filled five gallon bottle')) {
           final selectedProduct = SelectedProduct(
             productID: 'FIVE_GALLON_BOTTLE_$region',
             productName: 'Filled Five Gallon Bottle',
@@ -4251,17 +4280,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // Find the newly added product in selectedProductsForCC
         int newBottleIndex = selectedProductsForCC.indexWhere((product) =>
-            product.productCategory.toLowerCase() == 'five gallon bottle');
+            product.productCategory.toLowerCase() == 'five gallon bottle' ||
+            product.productName.toLowerCase() == 'filled five gallon bottle');
 
         // If found, make sure it's also in selectedProducts for the controller synchronization
         if (newBottleIndex >= 0) {
           SelectedProduct addedProduct = selectedProductsForCC[newBottleIndex];
 
           // Check if it's already in selectedProducts
-          bool alreadyInSelected = selectedProducts
-              .any((product) => product.productID == addedProduct.productID);
+          int selectedIndex = selectedProducts.indexWhere((product) =>
+              product.productCategory.toLowerCase() == 'five gallon bottle' ||
+              product.productName.toLowerCase() == 'filled five gallon bottle');
 
-          if (!alreadyInSelected) {
+          if (selectedIndex >= 0) {
+            selectedProducts[selectedIndex] = addedProduct;
+          } else {
             // Add to selectedProducts list with the same controller
             selectedProducts.add(addedProduct);
             print(
@@ -23885,9 +23918,73 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
             // Handle selectedProductsForCC
             if (!_isEditingPhoneOrder) {
-              final exists = selectedProductsForCC
-                  .any((p) => p.productID == fiveGallonProduct.productId);
-              if (!exists) {
+              // Deduplicate any existing five gallon bottles if multiple were present
+              final firstBottleIdx = selectedProductsForCC.indexWhere(
+                (p) =>
+                    p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    p.productName.toLowerCase() == 'filled five gallon bottle',
+              );
+              if (firstBottleIdx >= 0) {
+                final keepBottle = selectedProductsForCC[firstBottleIdx];
+                selectedProductsForCC.removeWhere(
+                  (p) =>
+                      (p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                          p.productName.toLowerCase() == 'filled five gallon bottle') &&
+                      !identical(p, keepBottle),
+                );
+              }
+
+              final firstSelectedIdx = selectedProducts.indexWhere(
+                (p) =>
+                    p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    p.productName.toLowerCase() == 'filled five gallon bottle',
+              );
+              if (firstSelectedIdx >= 0) {
+                final keepSel = selectedProducts[firstSelectedIdx];
+                selectedProducts.removeWhere(
+                  (p) =>
+                      (p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                          p.productName.toLowerCase() == 'filled five gallon bottle') &&
+                      !identical(p, keepSel),
+                );
+              }
+
+              int existingIndex = selectedProductsForCC.indexWhere(
+                (p) =>
+                    p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    p.productName.toLowerCase() == 'filled five gallon bottle',
+              );
+
+              if (existingIndex >= 0) {
+                final existing = selectedProductsForCC[existingIndex];
+                final updatedProduct = SelectedProduct(
+                  productID: fiveGallonProduct.productId,
+                  productName: 'Filled Five Gallon Bottle',
+                  productCategory: 'Five Gallon Bottle',
+                  price: "${waterPrice.toStringAsFixed(2)} AED",
+                  quantity: existing.quantity,
+                  offerPrice: null,
+                  offerPercentage: null,
+                );
+                updatedProduct.proQuantity.text =
+                    existing.proQuantity.text.isNotEmpty
+                        ? existing.proQuantity.text
+                        : (existing.quantity > 0
+                            ? "${existing.quantity.toInt()}"
+                            : "1");
+                selectedProductsForCC[existingIndex] = updatedProduct;
+
+                int selectedIndex = selectedProducts.indexWhere(
+                  (p) =>
+                      p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                      p.productName.toLowerCase() == 'filled five gallon bottle',
+                );
+                if (selectedIndex >= 0) {
+                  selectedProducts[selectedIndex] = updatedProduct;
+                } else {
+                  selectedProducts.add(updatedProduct);
+                }
+              } else {
                 final selectedProduct = SelectedProduct(
                   productID: fiveGallonProduct.productId,
                   productName: 'Filled Five Gallon Bottle',
@@ -23895,8 +23992,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                   price: "${waterPrice.toStringAsFixed(2)} AED",
                   quantity: 1.0,
                 );
-                selectedProduct.proQuantity.text = "0";
+                selectedProduct.proQuantity.text = "1";
                 selectedProductsForCC.add(selectedProduct);
+
+                bool alreadyInSelected = selectedProducts.any(
+                  (p) =>
+                      p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                      p.productName.toLowerCase() == 'filled five gallon bottle',
+                );
+                if (!alreadyInSelected) {
+                  selectedProducts.add(selectedProduct);
+                }
               }
             }
           }
