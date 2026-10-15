@@ -3,7 +3,6 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/modals/class.dart';
@@ -18,6 +17,8 @@ import '../../../store manager (Web)/views/Stock Transfer/stock_transfer_tab_sto
 import '../../controllers/salesManProvider.dart';
 import 'package:flutter/cupertino.dart';
 
+import 'package:intl/intl.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Modules/Common/StaffCouponTransferMobilePage.dart';
 import 'SalesmanCouponReportPage.dart';
@@ -41,14 +42,14 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final smProvider = Provider.of<SalesManProvider>(context, listen: false);
+      final now = DateTime.now();
+      smProvider.setSalesmanCouponDateRange(now, now);
       smProvider.getSalesmanPendingCoupons(widget.salesmanId);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: const Appbar_Widget(
@@ -62,7 +63,6 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
             children: [
               Row(
                 children: [
-
                   Expanded(
                     flex: 5,
                     child: CustomTabBarForSmWeb(
@@ -154,21 +154,225 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
                       ),
                     ),
                   ),
-
                 ],
               ),
 
+              const SizedBox(height: 10),
+
+              InkWell(
+                onTap: () {
+                  DateTime? tempStart =
+                      controller.salesmanCouponFromDate ?? DateTime.now();
+                  DateTime? tempEnd =
+                      controller.salesmanCouponToDate ?? DateTime.now();
+
+                  showDialog(
+                    context: context,
+                    builder: (dialogCtx) {
+                      return AlertDialog(
+                        backgroundColor: whiteFFFF,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        contentPadding: const EdgeInsets.all(16),
+                        content: SizedBox(
+                          width: 320,
+                          height: 400,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    "Select Date Range",
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: black1111,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(
+                                      Icons.close,
+                                      size: 20,
+                                      color: grey5454,
+                                    ),
+                                    onPressed: () => Navigator.pop(dialogCtx),
+                                  ),
+                                ],
+                              ),
+                              const Divider(color: greyEBEB),
+                              Expanded(
+                                child: SfDateRangePicker(
+                                  backgroundColor: Colors.white,
+                                  selectionMode:
+                                      DateRangePickerSelectionMode.range,
+                                  initialSelectedRange:
+                                      PickerDateRange(tempStart, tempEnd),
+                                  maxDate: DateTime.now()
+                                      .add(const Duration(days: 365)),
+                                  rangeSelectionColor:
+                                      blue3F9D.withValues(alpha: 0.12),
+                                  startRangeSelectionColor: blue3F9D,
+                                  endRangeSelectionColor: blue3F9D,
+                                  todayHighlightColor: blue3F9D,
+                                  selectionColor: blue3F9D,
+                                  headerStyle: const DateRangePickerHeaderStyle(
+                                    backgroundColor: Colors.white,
+                                    textStyle: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: black1111,
+                                    ),
+                                  ),
+                                  monthViewSettings:
+                                      const DateRangePickerMonthViewSettings(
+                                    firstDayOfWeek: 1,
+                                    viewHeaderStyle:
+                                        DateRangePickerViewHeaderStyle(
+                                      backgroundColor: Colors.white,
+                                      textStyle: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: grey5454,
+                                      ),
+                                    ),
+                                  ),
+                                  monthCellStyle:
+                                      const DateRangePickerMonthCellStyle(
+                                    textStyle: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: black1111,
+                                    ),
+                                    todayTextStyle: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: blue3F9D,
+                                    ),
+                                  ),
+                                  yearCellStyle:
+                                      const DateRangePickerYearCellStyle(
+                                    textStyle: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: black1111,
+                                    ),
+                                    todayTextStyle: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: blue3F9D,
+                                    ),
+                                  ),
+                                  onSelectionChanged:
+                                      (DateRangePickerSelectionChangedArgs
+                                          args) {
+                                    if (args.value is PickerDateRange) {
+                                      tempStart = args.value.startDate;
+                                      tempEnd = args.value.endDate ??
+                                          args.value.startDate;
+                                    }
+                                  },
+                                ),
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(dialogCtx),
+                                    child: const Text(
+                                      "Cancel",
+                                      style: TextStyle(
+                                        color: grey5454,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: blue3F9D,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 10,
+                                      ),
+                                    ),
+                                    onPressed: () async {
+                                      if (tempStart != null) {
+                                        final start = tempStart!;
+                                        final end = tempEnd ?? tempStart!;
+                                        controller.setSalesmanCouponDateRange(
+                                          start,
+                                          end,
+                                        );
+                                        Navigator.pop(dialogCtx);
+                                        await controller
+                                            .refreshCurrentSalesmanCouponList(
+                                          widget.salesmanId,
+                                        );
+                                      }
+                                    },
+                                    child: const Text(
+                                      "Apply",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          controller.salesmanCouponFromDate != null &&
+                                  controller.salesmanCouponToDate != null
+                              ? (DateFormat('dd/MM/yyyy').format(controller.salesmanCouponFromDate!) ==
+                                      DateFormat('dd/MM/yyyy').format(controller.salesmanCouponToDate!)
+                                  ? DateFormat('E, dd MMM yyyy').format(controller.salesmanCouponFromDate!)
+                                  : "${DateFormat('dd/MM/yyyy').format(controller.salesmanCouponFromDate!)} - ${DateFormat('dd/MM/yyyy').format(controller.salesmanCouponToDate!)}")
+                              : DateFormat('E, dd MMM yyyy').format(DateTime.now()),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const Icon(
+                        Icons.calendar_month,
+                        color: grey5454,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
               Expanded(
                 child: RefreshIndicator(
+                  color: const Color(0xFF2C3F9D),
                   onRefresh: () async {
                     final smProvider = Provider.of<SalesManProvider>(context, listen: false);
-                    if (smProvider.selectedSalesmanCouponTab == "Pending") {
-                      await smProvider.getSalesmanPendingCoupons(widget.salesmanId);
-                    } else if (smProvider.selectedSalesmanCouponTab == "Approved") {
-                      await smProvider.getSalesmanApprovedCoupons(widget.salesmanId);
-                    } else if (smProvider.selectedSalesmanCouponTab == "Rejected") {
-                      await smProvider.getSalesmanRejectedCoupons(widget.salesmanId);
-                    }
+                    await smProvider.refreshCurrentSalesmanCouponList(widget.salesmanId);
                   },
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -189,6 +393,8 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
       ),
     );
   }
+
+
 
   void _handleCategorySelection(String category, BuildContext context) async {
     final salesmanProvider = Provider.of<SalesManProvider>(context, listen: false);
