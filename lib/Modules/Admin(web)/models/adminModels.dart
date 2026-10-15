@@ -1427,7 +1427,6 @@ class CustomerReportModel {
   }
 
   factory CustomerReportModel.fromMap(Map<String, dynamic> map) {
-    debugPrint('JOINnnnnnnnnnnnnnn -> ${map["CUSTOMER_CODE"]} | ADDED_BY_DATE=${map["ADDED_BY_DATE"]} | MILLIS=${map["ADDED_BY_DATE_MILLIS"]}');
     try {
       return CustomerReportModel(
         _parseFirstNonEmptyString([map["ENQUIRY_ID"], map["enquiryId"]]),
@@ -1511,7 +1510,12 @@ class CustomerReportModel {
         _parseFirstNonEmptyString([map["CREDIT_CUSTOMER"], map["creditCustomer"]]),
         _parseFirstNonEmptyString([map["APPROVED_FOC_BOTTLES"], map["EXTRA_APPROVED_FOC_COUNT"], map["foc"], map["FOC"]]),
         _parseFirstNonEmptyString([map["APPROVED_MARKETING_FOC_BOTTLES"], map["NUMBER_OF_MARKETING_FOC_BOTTLES"], map["mFoc"], map["MFOC"]]),
-        inactiveDate: map["INACTIVE_DATE"] != null ? _parseNullableDate(map["INACTIVE_DATE"]) : _parseNullableDate(map["inactiveDate"]),
+        inactiveDate: _parseFirstValidDate([
+          map["INACTIVE_DATE"],
+          map["inactiveDate"],
+          map["INACTIVE_DATE_MILLIS"],
+          map["inactiveDateMillis"],
+        ]),
         activeDate: map["REACTIVE_DATE"] != null
             ? _parseNullableDate(map["REACTIVE_DATE"])
             : (map["ACTIVE_DATE"] != null
@@ -1677,8 +1681,8 @@ class CustomerReportModel {
   }
   static DateTime? _parseNullableDate(dynamic value) {
     if (value == null) return null;
-    if (value is Timestamp) return value.toDate();
-    if (value is DateTime) return value;
+    if (value is Timestamp) return value.toDate().toLocal();
+    if (value is DateTime) return value.toLocal();
     if (value is Map) {
       final sec = value['_seconds'] ?? value['seconds'] ?? value['_seconds_'] ?? value['seconds_'];
       if (sec != null) {
@@ -1686,26 +1690,26 @@ class CustomerReportModel {
         final nano = value['_nanoseconds'] ?? value['nanoseconds'] ?? 0;
         final nanoNum = num.tryParse(nano.toString()) ?? 0;
         return DateTime.fromMillisecondsSinceEpoch(
-            (secNum * 1000 + (nanoNum / 1000000)).round());
+            (secNum * 1000 + (nanoNum / 1000000)).round()).toLocal();
       }
     }
     if (value is int) {
       final ms = value < 10000000000 ? value * 1000 : value;
-      return DateTime.fromMillisecondsSinceEpoch(ms);
+      return DateTime.fromMillisecondsSinceEpoch(ms).toLocal();
     }
     if (value is double) {
       final ms = value < 10000000000 ? (value * 1000).toInt() : value.toInt();
-      return DateTime.fromMillisecondsSinceEpoch(ms);
+      return DateTime.fromMillisecondsSinceEpoch(ms).toLocal();
     }
     if (value is String) {
       final trimmed = value.trim();
       if (trimmed.isEmpty) return null;
       final parsed = DateTime.tryParse(trimmed);
-      if (parsed != null) return parsed;
+      if (parsed != null) return parsed.toLocal();
       final intVal = int.tryParse(trimmed);
       if (intVal != null) {
         final ms = intVal < 10000000000 ? intVal * 1000 : intVal;
-        return DateTime.fromMillisecondsSinceEpoch(ms);
+        return DateTime.fromMillisecondsSinceEpoch(ms).toLocal();
       }
       if (trimmed.contains('/')) {
         final parts = trimmed.split('/');

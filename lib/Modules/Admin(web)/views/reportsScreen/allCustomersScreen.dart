@@ -609,18 +609,16 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                               ),
                             ),
                             alignment: Alignment.centerLeft,
-                            child: isStatusColumn(columns[colIndex])
-                                ? _buildStatusBadge(rows[index][colIndex])
-                                : SingleChildScrollView(
-                                    child: Text(
-                                      rows[index][colIndex],
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.black87,
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ),
+                            child: SingleChildScrollView(
+                              child: Text(
+                                rows[index][colIndex],
+                                style: GoogleFonts.poppins(
+                                  color: Colors.black87,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
                           );
                         }),
                       ),
@@ -666,46 +664,7 @@ String formatProductsAndCoupons(CustomerReportModel report) {
   return items.isEmpty ? '-' : items.join(', ');
 }
 
-bool isStatusColumn(String colName) => colName.toLowerCase() == 'status';
 
-Widget _buildStatusBadge(String text) {
-  final upper = text.trim().toUpperCase();
-  Color bgColor;
-  Color textColor;
-  if (upper == 'ACTIVE') {
-    bgColor = webFC7;
-    textColor = black1111;
-  } else if (upper == 'ON VACATION' || upper == 'VACATION') {
-    bgColor = yellowFF00;
-    textColor = black1111;
-  } else if (upper == 'CANCELLED' || upper == 'CANCEL') {
-    bgColor = const Color(0xFFFFCDD2);
-    textColor = const Color(0xFFC62828);
-  } else if (upper == 'INACTIVE') {
-    bgColor = webBC8;
-    textColor = black1111;
-  } else {
-    bgColor = const Color(0xFFEEEEEE);
-    textColor = black1111;
-  }
-
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-    decoration: BoxDecoration(
-      color: bgColor,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: GoogleFonts.poppins(
-        fontWeight: FontWeight.w500,
-        fontSize: 12,
-        color: textColor,
-      ),
-    ),
-  );
-}
 
 String getCustomerStatusDisplay(CustomerReportModel report) {
   final status = report.customerStatus.trim();
