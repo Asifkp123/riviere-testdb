@@ -54,6 +54,24 @@ import '../models/salesReportModelForSe.dart';
 import '../models/stockTransferModel.dart';
 import '../views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 
+class WaterPriceApprovalResult {
+  final bool shouldSendNewApprovalRequest;
+  final bool isAlreadyApproved;
+  final bool isAlreadyRejected;
+  final bool isAlreadyPending;
+  final String finalStatus;
+  final double finalPrice;
+
+  WaterPriceApprovalResult({
+    required this.shouldSendNewApprovalRequest,
+    required this.isAlreadyApproved,
+    required this.isAlreadyRejected,
+    required this.isAlreadyPending,
+    required this.finalStatus,
+    required this.finalPrice,
+  });
+}
+
 class SalesExecutiveProvider with ChangeNotifier {
   double bankTransferAmountNew = 0.0;
   String? bankTransferTypeNew;
@@ -2817,6 +2835,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   TextEditingController enquiryTrnNumberController = TextEditingController();
 
   String? currentEnquiryId;
+  String currentPriceChangeStatus = "";
+  double? initialCustomerWaterPrice;
   DateTime enquiryFollowUpDate = DateTime.now();
   double enquiryBuildingLocationLatitude = 0;
   double enquiryBuildingLocationLongitude = 0;
@@ -3144,6 +3164,362 @@ class SalesExecutiveProvider with ChangeNotifier {
     return false;
   }
 
+  Future<WaterPriceApprovalResult> evaluateWaterPriceApprovalStatus({
+    required String enquiryId,
+    required String customerId,
+    required String docId,
+    required double enteredWaterPrice,
+    required double regionWaterPrice,
+    required String fromWhere,
+  }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'evaluateWaterPriceApprovalStatus',
+      customTag: 'enq-$enquiryId-cust-$customerId-doc-$docId',
+    );
+    try {
+      // 1. Not a discount: price >= baseline region price or invalid
+      if (regionWaterPrice <= 0 ||
+          enteredWaterPrice <= 0 ||
+          enteredWaterPrice >= regionWaterPrice) {
+        return WaterPriceApprovalResult(
+          shouldSendNewApprovalRequest: false,
+          isAlreadyApproved: true,
+          isAlreadyRejected: false,
+          isAlreadyPending: false,
+          finalStatus: "APPROVED",
+          finalPrice: enteredWaterPrice,
+        );
+      }
+
+      // Collect numeric code and candidate IDs across collections
+      final String rawId = enquiryId.isNotEmpty
+          ? enquiryId
+          : (customerId.isNotEmpty ? customerId : docId);
+      final String numCode = rawId.replaceAll(RegExp(r'[^0-9]'), '');
+
+      final Set<String> candidateEnquiryIds = {
+        if (enquiryId.isNotEmpty && !enquiryId.startsWith("CT")) enquiryId,
+        if (docId.isNotEmpty && !docId.startsWith("CT")) docId,
+        if (customerId.isNotEmpty &&
+            (customerId.startsWith("EN") || customerId.startsWith("CCE")))
+          customerId,
+        if (numCode.isNotEmpty) "EN$numCode",
+        if (numCode.isNotEmpty) "CCE$numCode",
+      };
+
+      final Set<String> candidateCustomerIds = {
+        if (customerId.isNotEmpty &&
+            !customerId.startsWith("EN") &&
+            !customerId.startsWith("CCE"))
+          customerId,
+        if (docId.isNotEmpty && docId.startsWith("CT")) docId,
+        if (enquiryId.isNotEmpty && enquiryId.startsWith("CT")) enquiryId,
+        if (numCode.isNotEmpty) "CT$numCode",
+      };
+
+      // 2. In-memory check: If user didn't change the price on this screen
+      if (initialCustomerWaterPrice != null &&
+          initialCustomerWaterPrice! > 0 &&
+          (enteredWaterPrice - initialCustomerWaterPrice!).abs() < 0.001) {
+        final upperMemStatus = currentPriceChangeStatus.trim().toUpperCase();
+        print(
+            "ℹ️ Price unchanged ($enteredWaterPrice) from initial price - Skipping new approval request. Status: $upperMemStatus");
+        return WaterPriceApprovalResult(
+          shouldSendNewApprovalRequest: false,
+          isAlreadyApproved: upperMemStatus != "REJECTED" &&
+              upperMemStatus != "PENDING",
+          isAlreadyRejected: upperMemStatus == "REJECTED",
+          isAlreadyPending: upperMemStatus == "PENDING",
+          finalStatus:
+              upperMemStatus.isNotEmpty ? upperMemStatus : "APPROVED",
+          finalPrice: upperMemStatus == "REJECTED"
+              ? regionWaterPrice
+              : enteredWaterPrice,
+        );
+      }
+
+      // 3. Check CUSTOMERS collection: Does this customer ALREADY have this price in DB?
+      for (final cId in candidateCustomerIds) {
+        try {
+          final custDoc = await db.collection("CUSTOMERS").doc(cId).get();
+          session.trackRead("CUSTOMERS", cId);
+          if (custDoc.exists) {
+            final data = custDoc.data() ?? {};
+            final double existingCustPrice =
+                (data["CUSTOMER_PRICE"] as num? ?? 0.0).toDouble();
+            final String custStatus = (data["PRICE_CHANGE_STATUS"] ?? "")
+                .toString()
+                .trim()
+                .toUpperCase();
+
+            if (existingCustPrice > 0 &&
+                (enteredWaterPrice - existingCustPrice).abs() < 0.001) {
+              if (custStatus == "REJECTED") {
+                print(
+                    "⚠️ Customer ($cId) has REJECTED price status in CUSTOMERS");
+                return WaterPriceApprovalResult(
+                  shouldSendNewApprovalRequest: false,
+                  isAlreadyApproved: false,
+                  isAlreadyRejected: true,
+                  isAlreadyPending: false,
+                  finalStatus: "REJECTED",
+                  finalPrice: regionWaterPrice,
+                );
+              } else if (custStatus == "PENDING") {
+                print(
+                    "⏳ Customer ($cId) has PENDING price status in CUSTOMERS");
+                return WaterPriceApprovalResult(
+                  shouldSendNewApprovalRequest: false,
+                  isAlreadyApproved: false,
+                  isAlreadyRejected: false,
+                  isAlreadyPending: true,
+                  finalStatus: "PENDING",
+                  finalPrice: enteredWaterPrice,
+                );
+              } else {
+                print(
+                    "✅ Price $enteredWaterPrice already active on CUSTOMERS ($cId) - No approval request needed");
+                return WaterPriceApprovalResult(
+                  shouldSendNewApprovalRequest: false,
+                  isAlreadyApproved: true,
+                  isAlreadyRejected: false,
+                  isAlreadyPending: false,
+                  finalStatus: "APPROVED",
+                  finalPrice: enteredWaterPrice,
+                );
+              }
+            }
+          }
+        } catch (e) {
+          print("Error checking CUSTOMERS for price approval: $e");
+        }
+      }
+
+      // 4. Check WATER_PRICE_DISCOUNT_APPROVALS collection across candidate docs & queries
+      final List<Map<String, dynamic>> candidateApprovalDocs = [];
+      for (final id in {...candidateEnquiryIds, ...candidateCustomerIds}) {
+        try {
+          final doc = await db
+              .collection("WATER_PRICE_DISCOUNT_APPROVALS")
+              .doc(id)
+              .get();
+          session.trackRead("WATER_PRICE_DISCOUNT_APPROVALS", id);
+          if (doc.exists && doc.data() != null) {
+            candidateApprovalDocs.add(doc.data()!);
+          }
+        } catch (e) {
+          print("Error checking approval doc $id: $e");
+        }
+      }
+
+      if (candidateCustomerIds.isNotEmpty) {
+        for (final cId in candidateCustomerIds) {
+          try {
+            final q = await db
+                .collection("WATER_PRICE_DISCOUNT_APPROVALS")
+                .where("CUSTOMER_ID", isEqualTo: cId)
+                .limit(5)
+                .get();
+            session.trackRead("WATER_PRICE_DISCOUNT_APPROVALS", "query-$cId");
+            for (final doc in q.docs) {
+              candidateApprovalDocs.add(doc.data());
+            }
+          } catch (e) {
+            print("Error querying approval by CUSTOMER_ID: $e");
+          }
+        }
+      }
+
+      if (candidateEnquiryIds.isNotEmpty) {
+        for (final eId in candidateEnquiryIds) {
+          try {
+            final q = await db
+                .collection("WATER_PRICE_DISCOUNT_APPROVALS")
+                .where("ENQUIRY_ID", isEqualTo: eId)
+                .limit(5)
+                .get();
+            session.trackRead("WATER_PRICE_DISCOUNT_APPROVALS", "query-$eId");
+            for (final doc in q.docs) {
+              candidateApprovalDocs.add(doc.data());
+            }
+          } catch (e) {
+            print("Error querying approval by ENQUIRY_ID: $e");
+          }
+        }
+      }
+
+      for (final approvalData in candidateApprovalDocs) {
+        final String appStatus = (approvalData["APPROVAL_STATUS"] ?? "")
+            .toString()
+            .trim()
+            .toUpperCase();
+        final double approvedPrice =
+            (approvalData["APPROVED_PRICE"] as num? ?? 0.0).toDouble();
+        final double discountPrice =
+            (approvalData["DISCOUNT_PRICE"] as num? ?? 0.0).toDouble();
+        final double rejectedPrice = (approvalData["REJECTED_CUSTOMER_PRICE"] as num? ??
+                approvalData["DISCOUNT_PRICE"] as num? ??
+                0.0)
+            .toDouble();
+        final double reqPrice = discountPrice > 0
+            ? discountPrice
+            : (approvalData["CUSTOMER_PRICE"] as num? ?? 0.0).toDouble();
+
+        if (appStatus == "APPROVED") {
+          final bool priceMatches = (approvedPrice > 0 &&
+                  (enteredWaterPrice - approvedPrice).abs() < 0.001) ||
+              (discountPrice > 0 &&
+                  (enteredWaterPrice - discountPrice).abs() < 0.001);
+          if (priceMatches) {
+            print("✅ Found existing APPROVED discount in approvals collection");
+            return WaterPriceApprovalResult(
+              shouldSendNewApprovalRequest: false,
+              isAlreadyApproved: true,
+              isAlreadyRejected: false,
+              isAlreadyPending: false,
+              finalStatus: "APPROVED",
+              finalPrice: enteredWaterPrice,
+            );
+          }
+        } else if (appStatus == "REJECTED") {
+          final bool priceMatches = (rejectedPrice > 0 &&
+                  (enteredWaterPrice - rejectedPrice).abs() < 0.001) ||
+              (discountPrice > 0 &&
+                  (enteredWaterPrice - discountPrice).abs() < 0.001);
+          if (priceMatches) {
+            print("⚠️ Found existing REJECTED discount in approvals collection");
+            return WaterPriceApprovalResult(
+              shouldSendNewApprovalRequest: false,
+              isAlreadyApproved: false,
+              isAlreadyRejected: true,
+              isAlreadyPending: false,
+              finalStatus: "REJECTED",
+              finalPrice: regionWaterPrice,
+            );
+          }
+        } else if (appStatus == "PENDING") {
+          final bool priceMatches = (reqPrice > 0 &&
+                  (enteredWaterPrice - reqPrice).abs() < 0.001) ||
+              (discountPrice > 0 &&
+                  (enteredWaterPrice - discountPrice).abs() < 0.001);
+          if (priceMatches) {
+            print("⏳ Found existing PENDING discount in approvals collection");
+            return WaterPriceApprovalResult(
+              shouldSendNewApprovalRequest: false,
+              isAlreadyApproved: false,
+              isAlreadyRejected: false,
+              isAlreadyPending: true,
+              finalStatus: "PENDING",
+              finalPrice: enteredWaterPrice,
+            );
+          }
+        }
+      }
+
+      // 5. Check ENQUIRIES collection
+      for (final eId in candidateEnquiryIds) {
+        try {
+          final enqDoc = await db.collection("ENQUIRIES").doc(eId).get();
+          session.trackRead("ENQUIRIES", eId);
+          if (enqDoc.exists && enqDoc.data() != null) {
+            final data = enqDoc.data()!;
+            final String enqStatus = (data["PRICE_CHANGE_STATUS"] ?? "")
+                .toString()
+                .trim()
+                .toUpperCase();
+            final double enqApprovedPrice =
+                (data["APPROVED_PRICE"] as num? ?? 0.0).toDouble();
+            final double enqCustPrice =
+                (data["CUSTOMER_PRICE"] as num? ?? 0.0).toDouble();
+            final double enqRejectedPrice =
+                (data["REJECTED_CUSTOMER_PRICE"] as num? ?? 0.0).toDouble();
+
+            if (enqStatus == "APPROVED") {
+              final bool matches = (enqApprovedPrice > 0 &&
+                      (enteredWaterPrice - enqApprovedPrice).abs() < 0.001) ||
+                  (enqCustPrice > 0 &&
+                      (enteredWaterPrice - enqCustPrice).abs() < 0.001);
+              if (matches) {
+                print("✅ Found existing APPROVED status in ENQUIRIES doc ($eId)");
+                return WaterPriceApprovalResult(
+                  shouldSendNewApprovalRequest: false,
+                  isAlreadyApproved: true,
+                  isAlreadyRejected: false,
+                  isAlreadyPending: false,
+                  finalStatus: "APPROVED",
+                  finalPrice: enteredWaterPrice,
+                );
+              }
+            } else if (enqStatus == "REJECTED") {
+              final bool matches = (enqRejectedPrice > 0 &&
+                      (enteredWaterPrice - enqRejectedPrice).abs() < 0.001) ||
+                  (enqCustPrice > 0 &&
+                      (enteredWaterPrice - enqCustPrice).abs() < 0.001);
+              if (matches) {
+                print("⚠️ Found existing REJECTED status in ENQUIRIES doc ($eId)");
+                return WaterPriceApprovalResult(
+                  shouldSendNewApprovalRequest: false,
+                  isAlreadyApproved: false,
+                  isAlreadyRejected: true,
+                  isAlreadyPending: false,
+                  finalStatus: "REJECTED",
+                  finalPrice: regionWaterPrice,
+                );
+              }
+            } else if (enqStatus == "PENDING") {
+              final bool matches = enqCustPrice > 0 &&
+                  (enteredWaterPrice - enqCustPrice).abs() < 0.001;
+              if (matches) {
+                print("⏳ Found existing PENDING status in ENQUIRIES doc ($eId)");
+                return WaterPriceApprovalResult(
+                  shouldSendNewApprovalRequest: false,
+                  isAlreadyApproved: false,
+                  isAlreadyRejected: false,
+                  isAlreadyPending: true,
+                  finalStatus: "PENDING",
+                  finalPrice: enteredWaterPrice,
+                );
+              }
+            }
+          }
+        } catch (e) {
+          print("Error checking ENQUIRIES for price approval: $e");
+        }
+      }
+
+      // 6. If fromWhere is EDIT or NEW_CONNECTION and entered price is unchanged from initial price
+      if (fromWhere != "NEW" &&
+          initialCustomerWaterPrice != null &&
+          initialCustomerWaterPrice! > 0 &&
+          (enteredWaterPrice - initialCustomerWaterPrice!).abs() < 0.001) {
+        print("ℹ️ Price unchanged ($enteredWaterPrice) on $fromWhere - Skipping new approval request");
+        return WaterPriceApprovalResult(
+          shouldSendNewApprovalRequest: false,
+          isAlreadyApproved: true,
+          isAlreadyRejected: false,
+          isAlreadyPending: false,
+          finalStatus: currentPriceChangeStatus.isNotEmpty
+              ? currentPriceChangeStatus
+              : "APPROVED",
+          finalPrice: enteredWaterPrice,
+        );
+      }
+
+      // 7. Brand new price discount entered
+      print("🚀 Brand new discount requested: $enteredWaterPrice (region: $regionWaterPrice)");
+      return WaterPriceApprovalResult(
+        shouldSendNewApprovalRequest: true,
+        isAlreadyApproved: false,
+        isAlreadyRejected: false,
+        isAlreadyPending: false,
+        finalStatus: "PENDING",
+        finalPrice: enteredWaterPrice,
+      );
+    } finally {
+      session.end();
+    }
+  }
+
   Future<void> sendEnquiryNotificationToSalesManager({
     required String regionId,
     required String regionName,
@@ -3294,24 +3670,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         functionName: 'addEnquiry',
         customTag: 'enquiry-$enquiryId',
       );
-      DocumentSnapshot<Map<String, dynamic>>? existingEnquiryDoc;
-      try {
-        existingEnquiryDoc =
-            await db.collection("ENQUIRIES").doc(enquiryId).get();
-        session.trackRead("ENQUIRIES", enquiryId);
-      } catch (e) {
-        session.trackError(e.toString());
-        print("Error fetching existing enquiry: $e");
-      } finally {
-        session.end();
-      }
-      final existingEnquiryData = existingEnquiryDoc?.exists == true
-          ? existingEnquiryDoc?.data()
-          : null;
-
-      print(
-          "Adding enquiry - custId: $custId, docId: $docId, logId: $logId, fromWhere: $fromWhere, isFromTask: $isFromTask");
-
       // Determine customerId: For NEW_CONNECTION, CUSTOMER_ID should be same as DOC_ID
       if (isFromTask && fromWhere == "NEW_CONNECTION") {
         // ✅ For NEW_CONNECTION, CUSTOMER_ID = DOC_ID (same as docId/enquiryId)
@@ -3327,6 +3685,46 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerId = "CT$newCode";
         print("Fallback customerId: $customerId");
       }
+
+      DocumentSnapshot<Map<String, dynamic>>? existingEnquiryDoc;
+      try {
+        existingEnquiryDoc =
+            await db.collection("ENQUIRIES").doc(enquiryId).get();
+        session.trackRead("ENQUIRIES", enquiryId);
+      } catch (e) {
+        session.trackError(e.toString());
+        print("Error fetching existing enquiry: $e");
+      } finally {
+        session.end();
+      }
+      final existingEnquiryData = existingEnquiryDoc?.exists == true
+          ? existingEnquiryDoc?.data()
+          : null;
+
+      double enteredWaterPrice =
+          double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0.0;
+
+      final approvalResult = await evaluateWaterPriceApprovalStatus(
+        enquiryId: enquiryId,
+        customerId: customerId,
+        docId: docId,
+        enteredWaterPrice: enteredWaterPrice,
+        regionWaterPrice: regionWaterPrice,
+        fromWhere: fromWhere,
+      );
+
+      bool isDiscountPrice = regionWaterPrice > 0 &&
+          enteredWaterPrice > 0 &&
+          enteredWaterPrice < regionWaterPrice;
+
+      bool isAlreadyApproved = approvalResult.isAlreadyApproved;
+      bool isAlreadyRejected = approvalResult.isAlreadyRejected;
+      bool isAlreadyPending = approvalResult.isAlreadyPending;
+      bool shouldSendNewApprovalRequest =
+          approvalResult.shouldSendNewApprovalRequest;
+
+      print(
+          "Adding enquiry - custId: $custId, docId: $docId, logId: $logId, fromWhere: $fromWhere, isFromTask: $isFromTask");
 
       log("Final customerId: $customerId");
       String enquiryStatus = "";
@@ -3520,8 +3918,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["DELIVERY_DAY"] = selectedDeliveryDays;
       enquiryMap["LOCATION"] = enquiryCustomerLocationCt.text;
       // enquiryMap["CUSTOMER_PRICE"]=waterPrice;
-      enquiryMap["CUSTOMER_PRICE"] =
-          double.parse(enquiryCustomerWaterPriceCt.text);
+      enquiryMap["CUSTOMER_PRICE"] = approvalResult.finalPrice;
+      enquiryMap["PRICE_CHANGE_STATUS"] = approvalResult.finalStatus;
       enquiryMap["CURRENT_WEEKLY_CONSUMPTION"] =
           enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty
               ? double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text)
@@ -3770,13 +4168,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           }
         }
 
-        if (currentPrice == regionWaterPrice) {
-          enquiryMap["PRICE_CHANGE_STATUS"] = "APPROVED";
-          print(
-              "✅ Price changed back to region price - Status set to APPROVED");
-        } else if (currentPrice < regionWaterPrice) {
-          enquiryMap["PRICE_CHANGE_STATUS"] = "PENDING";
-        }
+        enquiryMap["PRICE_CHANGE_STATUS"] = approvalResult.finalStatus;
+        enquiryMap["CUSTOMER_PRICE"] = approvalResult.finalPrice;
         //// customer details
         // String newCode = docId.replaceFirst("EN", "");
         // key= "CT$newCode";
@@ -3916,8 +4309,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       //   }, SetOptions(merge: true));
       //   print("Water price has been changed — update in data");
       // }
-      bool changed = checkWaterPriceChange();
-      if (changed) {
+      if (shouldSendNewApprovalRequest) {
         print(enquiryId);
         print("Water price has been changed — update in data");
         double discountPrice =
@@ -3989,7 +4381,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             wpSession.end();
           }
         } catch (_) {}
-      } else if (!changed) {
+      } else if (!isDiscountPrice) {
         final wpSession = FirestoreLogger.I.startSession(
           functionName: 'addEnquiry_waterPriceDiscount_delete',
           customTag: 'enquiry-$enquiryId',
@@ -4101,8 +4493,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
         customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
         // customerMap["CUSTOMER_PRICE"] =waterPrice;
-        customerMap["CUSTOMER_PRICE"] =
-            double.parse(enquiryCustomerWaterPriceCt.text);
+        customerMap["CUSTOMER_PRICE"] = approvalResult.finalPrice;
+        customerMap["PRICE_CHANGE_STATUS"] = approvalResult.finalStatus;
         customerMap["CURRENT_WEEKLY_CONSUMPTION"] =
             enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty
                 ? double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text)
@@ -4335,8 +4727,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         String resolvedCustId = customerId.isNotEmpty ? customerId : enquiryId;
 
-        // 1. Water Price Change Notification (Only if entered price is strictly below base price)
-        if (isWaterPriceBelowBase) {
+        // 1. Water Price Change Notification (Only if a new approval request is required)
+        if (shouldSendNewApprovalRequest) {
           sendEnquiryNotificationToSalesManager(
             regionId: regionId,
             regionName: region,
@@ -5079,9 +5471,23 @@ class SalesExecutiveProvider with ChangeNotifier {
       // if(!containsCurrentSuppliers){
       //   addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
       // }
-      bool isPriceDiscounted = checkWaterPriceChange();
-      double enteredPrice = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
-      double previousPrice = regionWaterPrice > 0 ? regionWaterPrice : enteredPrice;
+      double enteredPrice =
+          double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0.0;
+
+      final approvalResult = await evaluateWaterPriceApprovalStatus(
+        enquiryId: enquiryId,
+        customerId: customerId,
+        docId: docId,
+        enteredWaterPrice: enteredPrice,
+        regionWaterPrice: regionWaterPrice,
+        fromWhere: fromWhere,
+      );
+
+      bool isAlreadyApproved = approvalResult.isAlreadyApproved;
+      bool isAlreadyRejected = approvalResult.isAlreadyRejected;
+      bool isAlreadyPending = approvalResult.isAlreadyPending;
+      bool shouldSendNewApprovalRequest =
+          approvalResult.shouldSendNewApprovalRequest;
       if (addedType == "Continue" || addedType == "Save") {
 
         print("entered to from continue/save .. ");
@@ -5172,10 +5578,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
         customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
         customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
-        // customerMap["CUSTOMER_PRICE"] = waterPrice;
-        customerMap["CUSTOMER_PRICE"] = isPriceDiscounted ? previousPrice : enteredPrice;
-        debugPrint("🔵 PRICE DEBUG => isPriceDiscounted: $isPriceDiscounted | "
-            "enteredPrice: $enteredPrice | previousPrice: $previousPrice | "
+        customerMap["CUSTOMER_PRICE"] = approvalResult.finalPrice;
+        customerMap["PRICE_CHANGE_STATUS"] = approvalResult.finalStatus;
+        debugPrint("🔵 PRICE DEBUG => shouldSendNewApprovalRequest: $shouldSendNewApprovalRequest | "
+            "isAlreadyApproved: $isAlreadyApproved | enteredPrice: $enteredPrice | "
             "FINAL CUSTOMER_PRICE saved: ${customerMap["CUSTOMER_PRICE"]}");
         customerMap["CURRENT_WEEKLY_CONSUMPTION"] =
             enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty
@@ -5352,17 +5758,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("Existing Customer Flow: Finalizing enquiry save...");
       // bool changed = checkWaterPriceChange();
 
-      print("Changed Status : $isPriceDiscounted");
+      print("shouldSendNewApprovalRequest : $shouldSendNewApprovalRequest");
 
-
-      if (isPriceDiscounted) {
+      if (shouldSendNewApprovalRequest) {
         print("Creating discount approval request");
 
         double discountPrice =
             double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
-
-        double previousPrice =
-            double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0;
 
         Map<String, dynamic> approvalMap = {
           ...customerMap,
@@ -5387,6 +5789,43 @@ class SalesExecutiveProvider with ChangeNotifier {
         session.trackWrite("WATER_PRICE_DISCOUNT_APPROVALS", enquiryId);
 
         print("Approval request added successfully");
+
+        // 🔔 Push notification to Sales Manager
+        try {
+          String custNameForNotif = enquiryCustomerNameCt.text.isNotEmpty
+              ? enquiryCustomerNameCt.text
+              : "Customer";
+          String resolvedCustId =
+              customerId.isNotEmpty ? customerId : enquiryId;
+          sendEnquiryNotificationToSalesManager(
+            regionId: regionId,
+            regionName: region,
+            routeNo: route,
+            customerName: custNameForNotif,
+            customerId: resolvedCustId,
+            callType: "DISCOUNT_WATER_PRICE",
+            notificationTitle: "Water Price Change Requested",
+            assignedByName: userName,
+            customEnteredPrice: enteredPrice,
+          );
+        } catch (e) {
+          print("Error triggering notification in addEnquiryForExistingCustomer: $e");
+        }
+      } else if (regionWaterPrice > 0 && enteredPrice >= regionWaterPrice) {
+        try {
+          final docRef =
+              db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId);
+          final docSnapshot = await docRef.get();
+          session.trackRead("WATER_PRICE_DISCOUNT_APPROVALS", enquiryId);
+
+          if (docSnapshot.exists &&
+              docSnapshot.get("APPROVAL_STATUS") != 'REJECTED') {
+            await docRef.delete();
+            session.trackDelete("WATER_PRICE_DISCOUNT_APPROVALS", enquiryId);
+          }
+        } catch (e) {
+          session.trackError(e.toString());
+        }
       }
 
       print("🔍 [DEBUG] addEnquiryForExistingCustomer:");
@@ -5962,6 +6401,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   void initializeControllers(CustomerDetailsModel customerDetails) {
     currentEnquiryId = customerDetails.enquiryId;
+    currentPriceChangeStatus = customerDetails.priceChangeStatus ?? "";
+    initialCustomerWaterPrice = customerDetails.customerPrice;
     print("FOC DEBUG: ${customerDetails.focBottlesCount}");
     print("MFOC DEBUG: ${customerDetails.marketingFocBottlesCount}");
     enquiryTrnNumberController.text = customerDetails.trnNumber;
@@ -6309,6 +6750,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   Future<void> clearAddEnquiryControllers() async {
     currentEnquiryId = null;
+    currentPriceChangeStatus = "";
+    initialCustomerWaterPrice = null;
     primaryCountryCode = '+971';
     primaryCountryCodeISO = 'AE';
     whatsAppCountryCode = '+971';

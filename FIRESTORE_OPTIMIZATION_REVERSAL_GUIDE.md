@@ -1077,24 +1077,41 @@
 
 ---
 
-### 34. In-App Map Redirection & Robust Short Link Coordinate Resolution
+### 30. Water Price Approval Re-send Prevention on Enquiry & Customer Save
 * **Files**:
-  - [`locationTextfield_Widget.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Widgets/locationTextfield_Widget.dart)
-  - [`locationPicker.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/GoogleMapLocation/locationPicker.dart)
-  - [`map_utils.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/GoogleMapLocation/map_utils.dart)
-  - [`BuildingMapScreen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/SalesManager/views/homeScreen.dart/BuildingLocationMapScreen/BuildingMapScreen.dart)
-  - [`mapProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/mapProvider.dart)
+  - `lib/Modules/Sales Executive/controller/salesExecutiveProvider.dart`
+  - `lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart`
 * **What was changed**:
-  1. In `LocationTextfield_Widget`: Updated `onTap` to invoke the in-app map action (`onMapPressed ?? onPressed`) by default rather than launching external Google Maps via `openGoogleMapsLocation` when the location text contains a map URL. Retained in-app map button (`assets/mapButton.png`) with `openExternalLink` (default: `false`).
-  2. Fixed "Just Loading" issue: Identified that Indian ISPs (Reliance Jio / Airtel) DNS-poison short Google domains (`maps.app.goo.gl` and `goo.gl`) to a blackhole IP (`49.44.79.236`) where HTTPS port 443 hangs indefinitely. Implemented DNS-over-HTTPS (DoH via `https://dns.google/resolve`) in `map_utils.dart` to retrieve clean Google IPs and directly extract 302 `Location` headers via `SecureSocket` with SNI in < 500ms.
-  3. Strict Timeouts & Multi-hop Resolvers: Added multi-hop redirect handling with 3-second `HttpClient` connection timeouts and a global 6-second timeout.
-  4. Fixed "Navigate to Nothing" (Null Island `LatLng(0, 0)`):
-     - Removed loose comma regex parsing across arbitrary HTML that was matching CSS/JS margins and assigning `(0, 0)`. Added strict coordinate validation rejecting `(0, 0)`.
-     - Replaced `_defaultPosition` across `locationPicker.dart`, `BuildingMapScreen.dart`, and `mapProvider.dart` from `LatLng(0, 0)` to UAE default `LatLng(25.2048, 55.2708)` (zoom 12) with automatic fallback markers.
-* **Impact**:
-  - Clicking location links or tapping the location textfield in `EnquiryButtonTabScreen` (and all Add/Edit Enquiry screens) opens the in-app map picker (`DetailedMapScreen`) directly, resolves short Google Maps links in under a second even on networks with DNS blocks, and immediately centers the pin at the building coordinates without infinite loading or landing in the ocean.
+  1. In `salesExecutiveProvider.dart`:
+     - Added `WaterPriceApprovalResult` and `evaluateWaterPriceApprovalStatus()` helper method that resolves candidate document IDs across all formats (`docId`, `enquiryId`, `customerId`, `CT$numCode`, `EN$numCode`, `CCE$numCode`).
+     - Checked in-memory unchanged price status (`initialCustomerWaterPrice == enteredWaterPrice`), `CUSTOMERS` collection, `WATER_PRICE_DISCOUNT_APPROVALS` collection (by candidate doc IDs and by `CUSTOMER_ID` and `ENQUIRY_ID` queries), and `ENQUIRIES` collection.
+     - Detects existing `APPROVED`, `REJECTED`, or `PENDING` states so duplicate approval requests are never sent.
+     - Integrated `evaluateWaterPriceApprovalStatus` into both `addEnquiry()` and `addEnquiryForExistingCustomer()`.
+     - Stored `currentPriceChangeStatus` and `initialCustomerWaterPrice` upon `initializeControllers` and reset them in `clearAddEnquiryControllers`.
+     - Ensured `CUSTOMER_PRICE` and `PRICE_CHANGE_STATUS` in both `enquiryMap` and `customerMap` use `approvalResult.finalPrice` and `approvalResult.finalStatus`.
+     - Guarded `WATER_PRICE_DISCOUNT_APPROVALS` document creation and push notifications (`sendEnquiryNotificationToSalesManager`) so they only trigger when `shouldSendNewApprovalRequest` is `true`.
+     - Deleted any pending discount approval document from `WATER_PRICE_DISCOUNT_APPROVALS` if price is changed back to normal baseline region price (`enteredPrice >= regionWaterPrice`).
+  2. In `enquiryButtonTab_Screen.dart`:
+     - Added checks on category button `onTap` callbacks to return early if the category is already active, preventing unwanted reset of controllers and water price.
 * **How to Revert**:
-  - In `locationTextfield_Widget.dart`, restore `openExternalLink` default to `true` or restore `openGoogleMapsLocation(text)` in `onTap`.
+  - In `salesExecutiveProvider.dart`, restore unconditional `checkWaterPriceChange()` triggers in `addEnquiry` and `addEnquiryForExistingCustomer`.
+
+---
+
+### 34. Customer Care Advanced Search (`AdvancedSearch.dart`) Migrated to BigQuery Live View
+* **Files**:
+  - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`
+  - `lib/Modules/Customer Care (Web)/views/AdvancedSearch.dart`
+* **What was changed**:
+  1. In `CustomerCareWebMainProvider.dart`, added `searchCustomersAdvancedBigQuery(...)` which sends a `POST` request to `$backendUrl/api/admin/search-customers-bigquery` querying the live partitioned view `riviere-a1ff4.CUSTOMERS.customers_search_live`.
+  2. In `AdvancedSearch.dart` (`_performSearch`), routed `selectedSearchType == "CUSTOMER"` to call `provider.searchCustomersAdvancedBigQuery(...)` while preserving `provider.searchCustomers(...)` for `"ENQUIRY"`.
+  3. Preserved the original Algolia / Firestore fallback block commented out directly in `_performSearch` for instant 1-click reversion.
+* **Impact**:
+  - Eliminates Algolia search operation costs on customer care advanced searches.
+  - Eliminates 1,000-document Firestore read spikes on non-Algolia searches.
+  - Retains 100% UI and card field compatibility with `resultContainerWidget` and `ExistingCustomer_Details`.
+* **How to Revert**:
+  - In `lib/Modules/Customer Care (Web)/views/AdvancedSearch.dart` inside `_performSearch()`, uncomment the `/* ... results = await provider.searchCustomers(...) ... */` block and comment out the `results = await provider.searchCustomersAdvancedBigQuery(...)` call.
 
 ---
 

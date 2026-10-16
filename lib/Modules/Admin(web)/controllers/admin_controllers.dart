@@ -38848,7 +38848,10 @@ $st
             }
             if (hasType) {
               final docRole = doc.staffJobRole.trim().toLowerCase();
-              if (!targetRoles.contains(docRole)) {
+              final docRoleNorm = docRole.replaceAll(' ', '').replaceAll('_', '');
+              final bool matchesRole = targetRoles.contains(docRole) ||
+                  targetRoles.any((r) => r.replaceAll(' ', '').replaceAll('_', '') == docRoleNorm);
+              if (!matchesRole) {
                 return false;
               }
             }
@@ -38859,11 +38862,28 @@ $st
           })
           .map((doc) => doc.staffName.trim())
           .where((name) => name.isNotEmpty)
-          .toSet()
-          .toList()
-        ..sort();
+          .toList();
 
-      return names;
+      if (hasType) {
+        final trimmedType = staffType.trim().toLowerCase();
+        if (trimmedType == 'sales man' || trimmedType == 'salesman') {
+          for (var s in salesManNames) {
+            final trimmed = s.trim();
+            if (trimmed.isNotEmpty && trimmed != 'Salesman' && trimmed != 'All') {
+              names.add(trimmed);
+            }
+          }
+        } else if (trimmedType == 'sales executive') {
+          for (var s in salesExecutiveNames) {
+            final trimmed = s.trim();
+            if (trimmed.isNotEmpty && trimmed != 'Sales Executive' && trimmed != 'All') {
+              names.add(trimmed);
+            }
+          }
+        }
+      }
+
+      return names.toSet().toList()..sort();
     } catch (e) {
       debugPrint('Error in getStaffsByRegionAndType: $e');
       return [];
@@ -48836,10 +48856,24 @@ $st
           staffTypeQuery != "Staff Type" &&
           staffTypeQuery != "All" &&
           staffTypeQuery.trim().isNotEmpty) {
-        queryParams['staffType'] = staffTypeQuery.trim();
+        final cleanType = staffTypeQuery.trim();
+        final upperNoSpace = cleanType.toUpperCase().replaceAll(' ', '');
+        if (upperNoSpace == 'SALESMAN') {
+          queryParams['staffType'] = 'salesman';
+        } else if (upperNoSpace == 'SALESEXECUTIVE') {
+          queryParams['staffType'] = 'sales executive';
+        } else if (upperNoSpace == 'DRIVER') {
+          queryParams['staffType'] = 'driver';
+        } else if (upperNoSpace == 'CUSTOMERCARE') {
+          queryParams['staffType'] = 'customer care';
+        } else {
+          queryParams['staffType'] = cleanType;
+        }
       }
       if (staffNameQuery != null && staffNameQuery.trim().isNotEmpty) {
         queryParams['staffName'] = staffNameQuery.trim();
+        queryParams['addedByName'] = staffNameQuery.trim();
+        queryParams['addedBy'] = staffNameQuery.trim();
       }
       if (salesExecutiveQuery != null &&
           salesExecutiveQuery != "Staff" &&
@@ -49011,10 +49045,24 @@ $st
           staffTypeQuery != "Staff Type" &&
           staffTypeQuery != "All" &&
           staffTypeQuery.trim().isNotEmpty) {
-        queryParams['staffType'] = staffTypeQuery.trim();
+        final cleanType = staffTypeQuery.trim();
+        final upperNoSpace = cleanType.toUpperCase().replaceAll(' ', '');
+        if (upperNoSpace == 'SALESMAN') {
+          queryParams['staffType'] = 'salesman';
+        } else if (upperNoSpace == 'SALESEXECUTIVE') {
+          queryParams['staffType'] = 'sales executive';
+        } else if (upperNoSpace == 'DRIVER') {
+          queryParams['staffType'] = 'driver';
+        } else if (upperNoSpace == 'CUSTOMERCARE') {
+          queryParams['staffType'] = 'customer care';
+        } else {
+          queryParams['staffType'] = cleanType;
+        }
       }
       if (staffNameQuery != null && staffNameQuery.trim().isNotEmpty) {
         queryParams['staffName'] = staffNameQuery.trim();
+        queryParams['addedByName'] = staffNameQuery.trim();
+        queryParams['addedBy'] = staffNameQuery.trim();
       }
       if (salesExecutiveQuery != null &&
           salesExecutiveQuery != "Staff" &&
@@ -56335,8 +56383,13 @@ $st
     );
     const allowedRoles = [
       'Driver',
+      'DRIVER',
       'Salesman',
+      'Sales Man',
+      'SALESMAN',
+      'SALES MAN',
       'Sales Executive',
+      'SALES EXECUTIVE',
       'Sales Manager',
       'Customer Care',
       'Customer Care Agent',
