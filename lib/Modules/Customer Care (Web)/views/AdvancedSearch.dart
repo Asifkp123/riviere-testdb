@@ -17,6 +17,7 @@ import '../../Admin(web)/widgets/custom_dropdown_for_add_customer.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../Controllers/activityLogsProvider.dart';
+import '../Controllers/customer.dart';
 import '../modalClass/builidng_model.dart';
 import 'ExistingCustomer_Details.dart';
 
@@ -430,29 +431,89 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
       searchCriteria.add('Main Road: $mainRoadQuery');
 
     try {
-      provider.setSearchLoader();
-      final results = await provider.searchCustomers(
-        nameQuery: nameQuery.isNotEmpty ? nameQuery : null,
-        emailQuery: emailQuery.isNotEmpty ? emailQuery : null,
-        placeQuery: placeQuery.isNotEmpty ? null : null,
-        phoneQuery: phoneQuery.isNotEmpty ? phoneQuery : null,
-        streetQuery: streetQuery.isNotEmpty ? streetQuery : null,
-        buildingQuery: buildingQuery.isNotEmpty ? buildingQuery : null,
-        routeQuery: routeQuery.isNotEmpty ? routeQuery : null,
-        emiratesQuery: emiratesQuery.isNotEmpty ? emiratesQuery : null,
-        customerIdQuery: customerIdQuery.isNotEmpty ? customerIdQuery : null,
-        floorQuery: floorNumberQuery.isNotEmpty ? floorNumberQuery : null,
-        serviceDayQuery: serviceDayQuery.isNotEmpty ? serviceDayQuery : null,
-        roomQuery: roomNumberQuery.isNotEmpty ? roomNumberQuery : null,
-        landmarkQuery: landmarkQuery.isNotEmpty ? landmarkQuery : null,
-        whatsappQuery:
-            whatsappNumberQuery.isNotEmpty ? whatsappNumberQuery : null,
-        customerCategoryQuery:
-            customerCategoryQuery.isNotEmpty ? customerCategoryQuery : null,
-        buildingNoQuery: buildingNoQuery.isNotEmpty ? buildingNoQuery : null,
-        locationNameQuery: placeQuery.isNotEmpty ? placeQuery : null,
-        mainRoadQuery: mainRoadQuery.isNotEmpty ? mainRoadQuery : null,
-      );
+      List<Customer> results = [];
+      if (provider.selectedSearchType == "ENQUIRY") {
+        // ENQUIRY SEARCH: Keep using the existing searchCustomers
+        results = await provider.searchCustomers(
+          nameQuery: nameQuery.isNotEmpty ? nameQuery : null,
+          emailQuery: emailQuery.isNotEmpty ? emailQuery : null,
+          placeQuery: placeQuery.isNotEmpty ? null : null,
+          phoneQuery: phoneQuery.isNotEmpty ? phoneQuery : null,
+          streetQuery: streetQuery.isNotEmpty ? streetQuery : null,
+          buildingQuery: buildingQuery.isNotEmpty ? buildingQuery : null,
+          routeQuery: routeQuery.isNotEmpty ? routeQuery : null,
+          emiratesQuery: emiratesQuery.isNotEmpty ? emiratesQuery : null,
+          customerIdQuery: customerIdQuery.isNotEmpty ? customerIdQuery : null,
+          floorQuery: floorNumberQuery.isNotEmpty ? floorNumberQuery : null,
+          serviceDayQuery: serviceDayQuery.isNotEmpty ? serviceDayQuery : null,
+          roomQuery: roomNumberQuery.isNotEmpty ? roomNumberQuery : null,
+          landmarkQuery: landmarkQuery.isNotEmpty ? landmarkQuery : null,
+          whatsappQuery:
+              whatsappNumberQuery.isNotEmpty ? whatsappNumberQuery : null,
+          customerCategoryQuery:
+              customerCategoryQuery.isNotEmpty ? customerCategoryQuery : null,
+          buildingNoQuery: buildingNoQuery.isNotEmpty ? buildingNoQuery : null,
+          locationNameQuery: placeQuery.isNotEmpty ? placeQuery : null,
+          mainRoadQuery: mainRoadQuery.isNotEmpty ? mainRoadQuery : null,
+        );
+      } else {
+        // =========================================================================
+        // ✅ NEW: BIGQUERY CUSTOMER SEARCH (Zero Algolia Bill / Fast Single Scan)
+        // =========================================================================
+        results = await provider.searchCustomersAdvancedBigQuery(
+          nameQuery: nameQuery.isNotEmpty ? nameQuery : null,
+          emailQuery: emailQuery.isNotEmpty ? emailQuery : null,
+          placeQuery: placeQuery.isNotEmpty ? placeQuery : null,
+          phoneQuery: phoneQuery.isNotEmpty ? phoneQuery : null,
+          streetQuery: streetQuery.isNotEmpty ? streetQuery : null,
+          buildingQuery: buildingQuery.isNotEmpty ? buildingQuery : null,
+          routeQuery: routeQuery.isNotEmpty ? routeQuery : null,
+          emiratesQuery: emiratesQuery.isNotEmpty ? emiratesQuery : null,
+          customerIdQuery: customerIdQuery.isNotEmpty ? customerIdQuery : null,
+          floorQuery: floorNumberQuery.isNotEmpty ? floorNumberQuery : null,
+          serviceDayQuery: serviceDayQuery.isNotEmpty ? serviceDayQuery : null,
+          roomQuery: roomNumberQuery.isNotEmpty ? roomNumberQuery : null,
+          landmarkQuery: landmarkQuery.isNotEmpty ? landmarkQuery : null,
+          whatsappQuery:
+              whatsappNumberQuery.isNotEmpty ? whatsappNumberQuery : null,
+          customerCategoryQuery:
+              customerCategoryQuery.isNotEmpty ? customerCategoryQuery : null,
+          buildingNoQuery: buildingNoQuery.isNotEmpty ? buildingNoQuery : null,
+          locationNameQuery: placeQuery.isNotEmpty ? placeQuery : null,
+          mainRoadQuery: mainRoadQuery.isNotEmpty ? mainRoadQuery : null,
+          page: provider.searchCurrentPage,
+        );
+
+        /*
+        // =========================================================================
+        // 🔄 REVERT INSTRUCTION: OLD ALGOLIA SEARCH
+        // To revert back to Algolia search, uncomment this block and comment out the
+        // searchCustomersAdvancedBigQuery call above.
+        // =========================================================================
+        results = await provider.searchCustomers(
+          nameQuery: nameQuery.isNotEmpty ? nameQuery : null,
+          emailQuery: emailQuery.isNotEmpty ? emailQuery : null,
+          placeQuery: placeQuery.isNotEmpty ? null : null,
+          phoneQuery: phoneQuery.isNotEmpty ? phoneQuery : null,
+          streetQuery: streetQuery.isNotEmpty ? streetQuery : null,
+          buildingQuery: buildingQuery.isNotEmpty ? buildingQuery : null,
+          routeQuery: routeQuery.isNotEmpty ? routeQuery : null,
+          emiratesQuery: emiratesQuery.isNotEmpty ? emiratesQuery : null,
+          customerIdQuery: customerIdQuery.isNotEmpty ? customerIdQuery : null,
+          floorQuery: floorNumberQuery.isNotEmpty ? floorNumberQuery : null,
+          serviceDayQuery: serviceDayQuery.isNotEmpty ? serviceDayQuery : null,
+          roomQuery: roomNumberQuery.isNotEmpty ? roomNumberQuery : null,
+          landmarkQuery: landmarkQuery.isNotEmpty ? landmarkQuery : null,
+          whatsappQuery:
+              whatsappNumberQuery.isNotEmpty ? whatsappNumberQuery : null,
+          customerCategoryQuery:
+              customerCategoryQuery.isNotEmpty ? customerCategoryQuery : null,
+          buildingNoQuery: buildingNoQuery.isNotEmpty ? buildingNoQuery : null,
+          locationNameQuery: placeQuery.isNotEmpty ? placeQuery : null,
+          mainRoadQuery: mainRoadQuery.isNotEmpty ? mainRoadQuery : null,
+        );
+        */
+      }
 
       // Results are now managed by the provider, no need for local setState
       // The provider handles pagination and hasMoreResults logic internally

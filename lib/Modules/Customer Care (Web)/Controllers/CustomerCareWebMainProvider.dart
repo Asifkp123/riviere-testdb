@@ -7381,7 +7381,214 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //     searchLoader = false;
   //     notifyListeners();
   //   }
-  // }
+  // =========================================================================
+  // ✅ BIGQUERY ADVANCED SEARCH FOR CUSTOMER CARE
+  // Endpoint: POST /api/admin/search-customers-bigquery
+  // Source View: riviere-a1ff4.CUSTOMERS.customers_search_live
+  // =========================================================================
+  Future<List<Customer>> searchCustomersAdvancedBigQuery({
+    String? nameQuery,
+    String? emailQuery,
+    String? placeQuery,
+    String? phoneQuery,
+    String? streetQuery,
+    String? buildingQuery,
+    String? whatsappQuery,
+    String? emiratesQuery,
+    String? routeQuery,
+    String? floorQuery,
+    String? roomQuery,
+    String? landmarkQuery,
+    String? serviceDayQuery,
+    String? locationNameQuery,
+    String? customerCategoryQuery,
+    String? customerIdQuery,
+    String? mainRoadQuery,
+    String? buildingNoQuery,
+    int? page,
+  }) async {
+    try {
+      searchLoader = true;
+      notifyListeners();
+
+      final uri = Uri.parse('$backendUrl/api/admin/search-customers-bigquery');
+      final targetPage = page ?? searchCurrentPage;
+
+      // Extract text search query across identifier fields (Priority: ID > Phone > WhatsApp > Name > Email)
+      String queryText = "";
+      if (customerIdQuery != null && customerIdQuery.trim().isNotEmpty) {
+        queryText = customerIdQuery.trim();
+      } else if (phoneQuery != null && phoneQuery.trim().isNotEmpty) {
+        queryText = phoneQuery.trim();
+      } else if (whatsappQuery != null && whatsappQuery.trim().isNotEmpty) {
+        queryText = whatsappQuery.trim();
+      } else if (nameQuery != null && nameQuery.trim().isNotEmpty) {
+        queryText = nameQuery.trim();
+      } else if (emailQuery != null && emailQuery.trim().isNotEmpty) {
+        queryText = emailQuery.trim();
+      }
+
+      final effectiveRegion = (emiratesQuery == null ||
+              emiratesQuery == 'All' ||
+              emiratesQuery == 'Region' ||
+              emiratesQuery == 'Select Region')
+          ? ''
+          : emiratesQuery.trim();
+
+      final effectiveRoute = (routeQuery == null ||
+              routeQuery == 'All' ||
+              routeQuery == 'Route' ||
+              routeQuery == 'Select Route')
+          ? ''
+          : routeQuery.trim();
+
+      final effectiveCategory = (customerCategoryQuery == null ||
+              customerCategoryQuery == 'All' ||
+              customerCategoryQuery == 'Customer Category' ||
+              customerCategoryQuery == 'Customer Type')
+          ? ''
+          : customerCategoryQuery.trim();
+
+      final effectiveBuildingName = (buildingQuery == null ||
+              buildingQuery == 'All' ||
+              buildingQuery == 'Building Name' ||
+              buildingQuery == 'Select Building')
+          ? ''
+          : buildingQuery.trim();
+
+      final effectiveBuildingNumber = (buildingNoQuery == null ||
+              buildingNoQuery == 'All' ||
+              buildingNoQuery == 'Building Number' ||
+              buildingNoQuery == 'Select Building Number')
+          ? ''
+          : buildingNoQuery.trim();
+
+      String effectiveLocation = (locationNameQuery ?? placeQuery ?? '').trim();
+      if (effectiveLocation == 'All' ||
+          effectiveLocation == 'Location' ||
+          effectiveLocation == 'Select Location') {
+        effectiveLocation = '';
+      }
+
+      final effectiveServiceDay = (serviceDayQuery == null ||
+              serviceDayQuery == 'All' ||
+              serviceDayQuery == 'Service Day' ||
+              serviceDayQuery == 'Delivery Day')
+          ? ''
+          : serviceDayQuery.trim();
+
+      final body = {
+        'queryText': queryText,
+        'searchTerm': queryText,
+        'customerName': nameQuery?.trim() ?? '',
+        'name': nameQuery?.trim() ?? '',
+        'customerPhone': phoneQuery?.trim() ?? '',
+        'phone': phoneQuery?.trim() ?? '',
+        'phoneNumber': phoneQuery?.trim() ?? '',
+        'whatsappNumber': whatsappQuery?.trim() ?? '',
+        'whatsapp': whatsappQuery?.trim() ?? '',
+        'customerId': customerIdQuery?.trim() ?? '',
+        'customerCode': customerIdQuery?.trim() ?? '',
+        'email': emailQuery?.trim() ?? '',
+        'emailId': emailQuery?.trim() ?? '',
+        'region': effectiveRegion,
+        'regionQuery': effectiveRegion,
+        'routeNumber': effectiveRoute,
+        'route': effectiveRoute,
+        'customerCategory': effectiveCategory,
+        'customerType': effectiveCategory,
+        'buildingName': effectiveBuildingName,
+        'building': effectiveBuildingName,
+        'buildingNumber': effectiveBuildingNumber,
+        'customerLocation': effectiveLocation,
+        'location': effectiveLocation,
+        'serviceDay': effectiveServiceDay,
+        'serviceDayQuery': effectiveServiceDay,
+        'floor': floorQuery?.trim() ?? '',
+        'floorNumber': floorQuery?.trim() ?? '',
+        'room': roomQuery?.trim() ?? '',
+        'roomNumber': roomQuery?.trim() ?? '',
+        'streetName': streetQuery?.trim() ?? '',
+        'street': streetQuery?.trim() ?? '',
+        'mainRoad': mainRoadQuery?.trim() ?? '',
+        'landmark': landmarkQuery?.trim() ?? '',
+        'landMark': landmarkQuery?.trim() ?? '',
+        'page': targetPage,
+        'pageSize': pageSize,
+      };
+
+      print('''
+==================================================
+🔍 [BIGQUERY ADVANCED SEARCH] POST => $uri
+==================================================
+queryText       : "$queryText"
+customerId      : "${body['customerId']}"
+name            : "${body['customerName']}"
+phone           : "${body['customerPhone']}"
+region          : "${body['region']}"
+route           : "${body['routeNumber']}"
+building        : "${body['buildingName']}"
+buildingNo      : "${body['buildingNumber']}"
+floor           : "${body['floor']}"
+room            : "${body['room']}"
+street          : "${body['streetName']}"
+mainRoad        : "${body['mainRoad']}"
+landmark        : "${body['landmark']}"
+location        : "${body['customerLocation']}"
+category/type   : "${body['customerCategory']}"
+email           : "${body['email']}"
+page            : $targetPage
+pageSize        : $pageSize
+==================================================
+''');
+
+      final stopwatch = Stopwatch()..start();
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          totalSearchCount = decoded['totalCount'] ?? 0;
+          totalSearchPages = decoded['totalPages'] ?? 1;
+          searchCurrentPage = decoded['currentPage'] ?? targetPage;
+          hasMoreResults = (searchCurrentPage + 1) < totalSearchPages;
+
+          final rawList = (decoded['data'] as List<dynamic>?) ?? [];
+          debugPrint(
+              "⚡ [BigQuery Advanced Search] Page $targetPage loaded ${rawList.length} customers in ${stopwatch.elapsedMilliseconds}ms (Total count: $totalSearchCount, Total pages: $totalSearchPages)");
+
+          final results = rawList.map((item) {
+            final mapData = Map<String, dynamic>.from(item as Map);
+            return Customer.fromMap(mapData);
+          }).toList();
+
+          if (targetPage == 0) {
+            searchResults = results;
+          } else {
+            searchResults.addAll(results);
+          }
+
+          return results;
+        } else {
+          debugPrint("❌ BigQuery Search returned success: false: ${decoded['message']}");
+        }
+      } else {
+        debugPrint("❌ BigQuery Search HTTP ${response.statusCode}: ${response.body}");
+      }
+      return [];
+    } catch (e, st) {
+      debugPrint("❌ BigQuery Customer Search Error: $e\n$st");
+      return [];
+    } finally {
+      searchLoader = false;
+      notifyListeners();
+    }
+  }
+
   Future<List<Customer>> searchCustomers({
     String? nameQuery,
     String? emailQuery,

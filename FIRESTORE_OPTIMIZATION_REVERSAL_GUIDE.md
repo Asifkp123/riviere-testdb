@@ -1098,6 +1098,23 @@
 
 ---
 
+### 34. Customer Care Advanced Search (`AdvancedSearch.dart`) Migrated to BigQuery Live View
+* **Files**:
+  - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`
+  - `lib/Modules/Customer Care (Web)/views/AdvancedSearch.dart`
+* **What was changed**:
+  1. In `CustomerCareWebMainProvider.dart`, added `searchCustomersAdvancedBigQuery(...)` which sends a `POST` request to `$backendUrl/api/admin/search-customers-bigquery` querying the live partitioned view `riviere-a1ff4.CUSTOMERS.customers_search_live`.
+  2. In `AdvancedSearch.dart` (`_performSearch`), routed `selectedSearchType == "CUSTOMER"` to call `provider.searchCustomersAdvancedBigQuery(...)` while preserving `provider.searchCustomers(...)` for `"ENQUIRY"`.
+  3. Preserved the original Algolia / Firestore fallback block commented out directly in `_performSearch` for instant 1-click reversion.
+* **Impact**:
+  - Eliminates Algolia search operation costs on customer care advanced searches.
+  - Eliminates 1,000-document Firestore read spikes on non-Algolia searches.
+  - Retains 100% UI and card field compatibility with `resultContainerWidget` and `ExistingCustomer_Details`.
+* **How to Revert**:
+  - In `lib/Modules/Customer Care (Web)/views/AdvancedSearch.dart` inside `_performSearch()`, uncomment the `/* ... results = await provider.searchCustomers(...) ... */` block and comment out the `results = await provider.searchCustomersAdvancedBigQuery(...)` call.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
