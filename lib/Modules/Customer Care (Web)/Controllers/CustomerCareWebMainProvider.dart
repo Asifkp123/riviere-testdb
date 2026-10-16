@@ -3752,11 +3752,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case 'five gallon bottle':
         selectedProduct = fiveGallonListNew.firstWhere(
-          (product) => product.productId == productId,
+          (product) =>
+              product.productId == productId ||
+              product.productCategoryName.toLowerCase() ==
+                  'five gallon bottle' ||
+              product.productName.toLowerCase() ==
+                  'filled five gallon bottle',
           orElse: () => NewProduct(
-            productId: '',
-            productName: productName,
-            productCategoryName: '',
+            productId: productId.isNotEmpty
+                ? productId
+                : 'FIVE_GALLON_BOTTLE_$region',
+            productName: productName.isNotEmpty
+                ? productName
+                : 'Filled Five Gallon Bottle',
+            productCategoryName: 'Five Gallon Bottle',
             productCategoryId: '',
             productImage: '',
             productDescription: '',
@@ -3810,12 +3819,30 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           ? selectedProduct.productName
           : productName;
 
+      final isFiveGallon = category.toLowerCase() == 'five gallon bottle' ||
+          foundProductName.toLowerCase() == 'filled five gallon bottle' ||
+          foundProductId.startsWith('FIVE_GALLON_BOTTLE_');
+
       // Toggle selection
-      bool productExists =
-          selectedProductsForCC.any((item) => item.productID == foundProductId);
+      bool productExists = selectedProductsForCC.any((item) =>
+          item.productID == foundProductId ||
+          (isFiveGallon &&
+              (item.productCategory.toLowerCase() == 'five gallon bottle' ||
+                  item.productName.toLowerCase() ==
+                      'filled five gallon bottle')));
       if (productExists) {
-        selectedProductsForCC
-            .removeWhere((item) => item.productID == foundProductId);
+        selectedProductsForCC.removeWhere((item) =>
+            item.productID == foundProductId ||
+            (isFiveGallon &&
+                (item.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    item.productName.toLowerCase() ==
+                        'filled five gallon bottle')));
+        selectedProducts.removeWhere((item) =>
+            item.productID == foundProductId ||
+            (isFiveGallon &&
+                (item.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    item.productName.toLowerCase() ==
+                        'filled five gallon bottle')));
         print(
             'Removed $productName (ID: $foundProductId) from selectedProductsForCC');
       } else {
@@ -3823,6 +3850,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             "selectedProduct.productPrices[region] ${selectedProduct.productPrices[region]}");
         // Get price from productPrices
         final priceData = selectedProduct.productPrices[region] ??
+            selectedProduct.productPrices['_default'] ??
             ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
         final price = priceData.price;
 
@@ -3831,7 +3859,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           productName: foundProductName,
           productCategory: category,
           price: "${price.toStringAsFixed(2)} AED",
-          quantity: 0.0,
+          quantity: 1.0,
           offerPrice: priceData.offerPrice > 0
               ? "${priceData.offerPrice.toStringAsFixed(2)} AED"
               : null,
@@ -3839,8 +3867,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               ? "${(((priceData.price - priceData.offerPrice) / priceData.price) * 100).toStringAsFixed(0)}%"
               : null,
         );
+        selected.proQuantity.text = "1";
 
         selectedProductsForCC.add(selected);
+        selectedProducts.add(selected);
         print(
             'Added $productName (ID: $foundProductId) to selectedProductsForCC');
       }
@@ -3923,16 +3953,35 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  bool isProductSelected(String productId) {
-    print(productId);
-    print("productIdproductId");
-    print(selectedProductsForCC.map(
-      (e) => e.productID,
-    ));
-    print(selectedProductsForCC.map((item) => item.productID).toList());
-    print("productIdproductIddddddddddd");
+  bool isProductSelected(String productId,
+      [String? productName, String? category]) {
+    return selectedProductsForCC.any((item) {
+      if (item.productID == productId) return true;
 
-    return selectedProductsForCC.any((item) => item.productID == productId);
+      final isItemFiveGallon = item.productCategory.toLowerCase() ==
+              'five gallon bottle' ||
+          item.productName.toLowerCase() == 'filled five gallon bottle' ||
+          item.productID.startsWith('FIVE_GALLON_BOTTLE_');
+
+      final isQueryFiveGallon = (category != null &&
+              category.toLowerCase() == 'five gallon bottle') ||
+          (productName != null &&
+              productName.toLowerCase() == 'filled five gallon bottle') ||
+          productId.startsWith('FIVE_GALLON_BOTTLE_');
+
+      if (isItemFiveGallon && isQueryFiveGallon) {
+        return true;
+      }
+
+      if (productName != null &&
+          productName.isNotEmpty &&
+          item.productName.toLowerCase().trim() ==
+              productName.toLowerCase().trim()) {
+        return true;
+      }
+
+      return false;
+    });
   }
 
   void updateProductPricesForRegion(String newRegion) async {
@@ -4228,6 +4277,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           selectedProducts.add(updatedProduct);
         }
 
+        int fiveGallonListIdx = fiveGallonListNew.indexWhere((p) =>
+            p.productCategoryName.toLowerCase() == 'five gallon bottle' ||
+            p.productName.toLowerCase() == 'filled five gallon bottle');
+        if (fiveGallonListIdx >= 0) {
+          fiveGallonListNew[fiveGallonListIdx].productPrices[region] =
+              ProductPrice(price: waterPrice, offerPrice: 0.0, offPrice: 0.0);
+          fiveGallonListNew[fiveGallonListIdx].productPrices['_default'] =
+              ProductPrice(price: waterPrice, offerPrice: 0.0, offPrice: 0.0);
+        }
+
         print(
             '✅ Updated five gallon bottle price for region: $region to $waterPrice AED');
       } else {
@@ -4247,6 +4306,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           addedTime: DateTime.now(),
           productPrices: {
             region: ProductPrice(
+              price: waterPrice,
+              offerPrice: 0.0,
+              offPrice: 0.0,
+            ),
+            '_default': ProductPrice(
               price: waterPrice,
               offerPrice: 0.0,
               offPrice: 0.0,
@@ -23959,6 +24023,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               addedTime: DateTime.now(),
               productPrices: {
                 religion!: ProductPrice(
+                    price: waterPrice, offerPrice: 0.0, offPrice: 0.0),
+                '_default': ProductPrice(
                     price: waterPrice, offerPrice: 0.0, offPrice: 0.0),
               },
             );
