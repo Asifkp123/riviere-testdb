@@ -52,8 +52,8 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
     'Building Number',
     'Floor',
     'Room Number',
-    'Sales Executive',
     'Active Date',
+    'Added By',
     'Deposit Gallon Bottle',
     'Facility Gallon Bottle',
     'Facility Hot & Cool Dispenser',
@@ -86,8 +86,11 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
       customerTypeQuery: appliedFilters?.customerType,
       serviceDayQuery: appliedFilters?.serviceDay,
       statusQuery: adminPro.selectedCustomerStatus,
-      staffTypeQuery: appliedFilters?.staffType,
-      salesExecutiveQuery: appliedFilters?.staff,
+      staffTypeQuery: appliedFilters?.staff != null &&
+              appliedFilters!.staff!.trim().isNotEmpty
+          ? null
+          : appliedFilters?.staffType,
+      staffNameQuery: appliedFilters?.staff,
       dsrBottlesQuery: appliedFilters?.dsrBottles,
       location: appliedFilters?.location,
       buildingName: appliedFilters?.buildingName,
@@ -166,12 +169,11 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
     }
     if (!mounted) return;
     
-    final staffNames = adminPro.filterCustomersReportList
-        .map((e) => e.customerName.trim())
-        .where((name) => name.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort();
+    final allStaffs = {
+      ...adminPro.phoneOrderStaffList.map((e) => e.staffName.trim()),
+      ...adminPro.salesManNames.where((n) => n != 'Salesman' && n != 'All'),
+      ...adminPro.salesExecutiveNames.where((n) => n != 'Sales Executive' && n != 'All'),
+    }.where((name) => name.isNotEmpty).toList()..sort();
 
     final bldgNames = adminPro.filterCustomersReportList
         .map((e) => e.buildingName.trim())
@@ -200,6 +202,19 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
           onGetRoutesByRegion: (region) {
             return adminPro.getRoutesByRegion(context, region ?? 'Region');
           },
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              region ?? 'Region',
+              staffType,
+              route: route,
+            );
+          },
+          onGetStaffsByRegionAndType: (region, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              region ?? 'Region',
+              staffType,
+            );
+          },
           serviceDays: const [
             'Sunday',
             'Monday',
@@ -224,7 +239,9 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
             'DRIVER',
             'CUSTOMER CARE',
           ],
-          staffs: staffNames.isNotEmpty ? staffNames : adminPro.salesExecutiveNames,
+          staffHeading: 'Select added by staff',
+          staffHintText: 'Select added by staff',
+          staffs: allStaffs,
           buildingNames: bldgNames,
           buildingNumbers: bldgNumbers,
           products: adminPro.existingCustomersProductList,
@@ -322,8 +339,38 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                   ExcelDownloadButton(
                                     isLoading: adminPro.isDownloadingExcel,
                                     onTap: () => adminPro
-                                        .downloadAllCustomersReportAsExcel(
-                                      fromWhere: "Existing",
+                                        .downloadExistingCustomersBigQueryAsExcel(
+                                      queryText: adminPro.searchControllerforCustomerReport.text,
+                                      regionQuery: appliedFilters?.region,
+                                      routeQuery: appliedFilters?.route,
+                                      customerTypeQuery: appliedFilters?.customerType,
+                                      serviceDayQuery: appliedFilters?.serviceDay,
+                                      statusQuery: adminPro.selectedCustomerStatus,
+                                      staffTypeQuery: appliedFilters?.staff != null &&
+                                              appliedFilters!.staff!.trim().isNotEmpty
+                                          ? null
+                                          : appliedFilters?.staffType,
+                                      staffNameQuery: appliedFilters?.staff,
+                                      dsrBottlesQuery: appliedFilters?.dsrBottles,
+                                      location: appliedFilters?.location,
+                                      buildingName: appliedFilters?.buildingName,
+                                      buildingNumber: appliedFilters?.buildingNumber,
+                                      fromPetBottle: appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
+                                      fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true
+                                          ? (appliedFilters?.petBottleFocQty ?? "All")
+                                          : null,
+                                      petBottleFocQty: appliedFilters?.petBottleFocQty,
+                                      foc: appliedFilters?.isFoc == true
+                                          ? (appliedFilters?.focQty ?? "FOC")
+                                          : null,
+                                      focQty: appliedFilters?.focQty,
+                                      mFoc: appliedFilters?.isMfoc == true
+                                          ? (appliedFilters?.mfocQty ?? "MFOC")
+                                          : null,
+                                      mFocQty: appliedFilters?.mfocQty,
+                                      productQuery: appliedFilters?.product,
+                                      fromDate: appliedFilters?.dateRange?.start ?? appliedFilters?.createdDateRange?.start,
+                                      toDate: appliedFilters?.dateRange?.end ?? appliedFilters?.createdDateRange?.end,
                                     ),
                                   ),
                                 ],
@@ -332,6 +379,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                               // APPLIED FILTER PILLS
                               ReportAppliedFiltersWidget(
                                 appliedFilters: appliedFilters,
+                                staffLabel: 'Added By',
                               ),
 
                               const SizedBox(height: 12),
@@ -440,8 +488,8 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
       120, // Building Number
       80, // Floor
       100, // Room Number
-      160, // Sales Executive
       120, // Active Date
+      160, // Added By
       180, // Deposit Gallon Bottle
       180, // Facility Gallon Bottle
       230, // Facility Hot & Cool Dispenser
@@ -606,10 +654,10 @@ List<List<String>> convertCustomerReportToRows(
       report.buildingNumber,
       report.floor,
       report.roomNumber,
-      report.salesexecutive,
       report.followUpDate != null
           ? DateFormat('dd-MM-yyyy').format(report.followUpDate!)
           : '-',
+      report.addedByName.trim().isNotEmpty ? report.addedByName.trim() : '-',
       report.depositCount.toString(),
       report.facilityCount.toString(),
       report.hotAndCoolDispenserCount.toString(),
