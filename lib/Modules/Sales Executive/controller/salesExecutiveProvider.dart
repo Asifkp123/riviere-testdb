@@ -12687,25 +12687,41 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (pickedDate == null) return; // If ser cancels, do nothing.
     if (fromWhere == "FROM_DATE") {
       debugPrint("entered to from");
-      customerCalenderFromDate = pickedDate;
+      DateTime startOfDay =
+          DateTime(pickedDate.year, pickedDate.month, pickedDate.day);
+      DateTime endOfDay =
+          DateTime(pickedDate.year, pickedDate.month, pickedDate.day, 23, 59, 59);
+      customerCalenderFromDate = startOfDay;
       customerFromDateCt.text = outputDateFormat.format(pickedDate);
-      customerToDateCt.clear();
 
-      customerCalenderToDate = null; // Reset To Date
+      if (customerCalenderToDate == null ||
+          customerCalenderToDate!.isBefore(startOfDay)) {
+        customerCalenderToDate = endOfDay;
+        customerToDateCt.text = outputDateFormat.format(pickedDate);
+      }
+
+      if (loginType == 'salesMan') {
+        fetchEnquiries(userId, customerType, regionId, route,
+            customerCalenderFromDate, customerCalenderToDate);
+      } else {
+        fetchCustomers(customerCalenderFromDate, customerCalenderToDate,
+            customerType, userId, route, regionId);
+      }
       notifyListeners();
     } else if (fromWhere == "TO_DATE") {
       if (customerCalenderFromDate == null) {
         showSnackbar(context, 'Please select a From Date first');
         return;
       }
-      if (pickedDate.isBefore(customerCalenderFromDate!)) {
+      DateTime firstDate =
+          DateTime(pickedDate.year, pickedDate.month, pickedDate.day);
+      if (firstDate.isBefore(DateTime(customerCalenderFromDate!.year,
+          customerCalenderFromDate!.month, customerCalenderFromDate!.day))) {
         showSnackbar(context, 'To Date must be same as or after From Date');
         return;
       }
 
       // Valid TO_DATE selection
-      DateTime firstDate =
-          DateTime(pickedDate.year, pickedDate.month, pickedDate.day);
       customerCalenderToDate =
           firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
       customerToDateCt.text = outputDateFormat.format(pickedDate);
@@ -12732,12 +12748,15 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   clearCalenderVariables() {
     DateTime selectedDate = DateTime.now();
-    DateTime endDate = DateTime(
+    DateTime startDate = DateTime(
       selectedDate.year,
       selectedDate.month,
       selectedDate.day,
     );
-    smHomeFromDateTime = endDate;
+    DateTime endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    smHomeFromDateTime = startDate;
+    customerCalenderFromDate = startDate;
+    customerCalenderToDate = endDate;
     customerToDateCt.text = outputDateFormat.format(DateTime.now());
     customerFromDateCt.text = outputDateFormat.format(DateTime.now());
     notifyListeners();

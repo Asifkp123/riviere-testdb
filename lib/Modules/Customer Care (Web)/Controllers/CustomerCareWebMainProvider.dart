@@ -13230,27 +13230,38 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["RescheduledByDate"] ??
             map["PHONE_ORDER_SCHEDULED_DATE"];
         if (rawRescheduledVal != null) {
-          if (rawRescheduledVal is Timestamp) {
-            rescheduledDate = DateFormat('dd-MM-yyyy')
-                .format(rawRescheduledVal.toDate());
-          } else if (rawRescheduledVal is DateTime) {
-            rescheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal);
-          } else if (rawRescheduledVal is String) {
-            String str = rawRescheduledVal.trim();
-            if (str.isNotEmpty && str != "-" && str != "null" && str != "N/A") {
-              DateTime? parsed = DateTime.tryParse(str);
-              if (parsed != null) {
-                rescheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
-              } else {
-                try {
-                  DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
-                  rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
-                } catch (_) {
+          if ((callType == 'TICKET' || callType == 'TICKETS RAISED') &&
+              callType != 'PHONEORDER' &&
+              callType != 'PHONE ORDER' &&
+              callType != 'PHONE_ORDER') {
+            rescheduledDate =
+                ActivityModel.formatToUAEFormattedTime(rawRescheduledVal);
+            if (rescheduledDate == "-" && rawRescheduledVal is String) {
+              rescheduledDate = rawRescheduledVal.trim();
+            }
+          } else {
+            if (rawRescheduledVal is Timestamp) {
+              rescheduledDate = DateFormat('dd-MM-yyyy')
+                  .format(rawRescheduledVal.toDate());
+            } else if (rawRescheduledVal is DateTime) {
+              rescheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal);
+            } else if (rawRescheduledVal is String) {
+              String str = rawRescheduledVal.trim();
+              if (str.isNotEmpty && str != "-" && str != "null" && str != "N/A") {
+                DateTime? parsed = DateTime.tryParse(str);
+                if (parsed != null) {
+                  rescheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
+                } else {
                   try {
-                    DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
-                    rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+                    DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
+                    rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
                   } catch (_) {
-                    rescheduledDate = str;
+                    try {
+                      DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
+                      rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+                    } catch (_) {
+                      rescheduledDate = str;
+                    }
                   }
                 }
               }
@@ -13301,24 +13312,57 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // Handle ACKNOWLEDGED_AT
         String acknowledgedAt = "-";
-        dynamic rawAcknowledgedAt = map["ACKNOWLEDGED_AT"];
+        dynamic rawAcknowledgedAt = map["ACKNOWLEDGED_AT"] ??
+            map["ACKNOWLEDGED_DATE"] ??
+            map["ACCEPTED_DATE"] ??
+            map["ACCEPTED_AT"] ??
+            map["REJECTED_DATE"] ??
+            map["REJECTED_AT"] ??
+            map["APPROVED_REJECTED_DATE"] ??
+            map["ATTENDED_DATE"] ??
+            map["ATTENDED_AT"];
+        final bool isTargetAckType = (callType == 'TICKET' ||
+                callType == 'TICKETS RAISED' ||
+                callType == 'SHIFT_LOCATION' ||
+                callType == 'LOCATION SHIFTED' ||
+                callType == 'PRODUCT RETURN' ||
+                callType == 'RETURN PRODUCT' ||
+                callType == 'NEW_CONNECTION' ||
+                callType == 'NEW CONNECTION' ||
+                callType == 'OTHERCALL' ||
+                callType == 'OTHER' ||
+                callType == 'OTHER CALL') &&
+            callType != 'PHONEORDER' &&
+            callType != 'PHONE ORDER' &&
+            callType != 'PHONE_ORDER';
         if (rawAcknowledgedAt != null) {
-          if (rawAcknowledgedAt is Timestamp) {
-            acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
-                .format(rawAcknowledgedAt.toDate());
-          } else if (rawAcknowledgedAt is DateTime) {
+          if (isTargetAckType) {
             acknowledgedAt =
-                DateFormat('dd MMM yyyy, hh:mm a').format(rawAcknowledgedAt);
-          } else if (rawAcknowledgedAt is String &&
-              rawAcknowledgedAt.trim().isNotEmpty &&
-              rawAcknowledgedAt != 'null' &&
-              rawAcknowledgedAt != '-') {
-            DateTime? parsed = DateTime.tryParse(rawAcknowledgedAt);
-            if (parsed != null) {
+                ActivityModel.formatToUAEFormattedTime(rawAcknowledgedAt);
+            if (acknowledgedAt == "-" && rawAcknowledgedAt is String) {
+              String str = rawAcknowledgedAt.trim();
+              if (str.isNotEmpty && str != 'null' && str != '-') {
+                acknowledgedAt = str;
+              }
+            }
+          } else {
+            if (rawAcknowledgedAt is Timestamp) {
+              acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
+                  .format(rawAcknowledgedAt.toDate());
+            } else if (rawAcknowledgedAt is DateTime) {
               acknowledgedAt =
-                  DateFormat('dd MMM yyyy, hh:mm a').format(parsed);
-            } else {
-              acknowledgedAt = rawAcknowledgedAt;
+                  DateFormat('dd MMM yyyy, hh:mm a').format(rawAcknowledgedAt);
+            } else if (rawAcknowledgedAt is String &&
+                rawAcknowledgedAt.trim().isNotEmpty &&
+                rawAcknowledgedAt != 'null' &&
+                rawAcknowledgedAt != '-') {
+              DateTime? parsed = DateTime.tryParse(rawAcknowledgedAt);
+              if (parsed != null) {
+                acknowledgedAt =
+                    DateFormat('dd MMM yyyy, hh:mm a').format(parsed);
+              } else {
+                acknowledgedAt = rawAcknowledgedAt;
+              }
             }
           }
         }
@@ -17574,7 +17618,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool submitServiceRequestloader = false;
 
   Future<TicketResult> submitServiceRequest(
-      BuildContext context, String customerId)
+      BuildContext context, String customerId,
+      {String serialNumber = ''})
   async {
     submitServiceRequestloader = true;
     notifyListeners();
@@ -17711,7 +17756,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CALL_TYPE_STATUS': 'PENDING',
         'CALLED_STATUS': 'Pending',
         'DOC_ID': key,
-
+        'SERIAL_NUMBER': serialNumber.isNotEmpty
+            ? serialNumber
+            : (customerData['SERIAL_NUMBER'] ?? '-'),
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
@@ -17825,7 +17872,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
   Future<TicketResult> submitServiceRequestOutSideCooler(
-      BuildContext context, String customerId)
+      BuildContext context, String customerId,
+      {String serialNumber = ''})
   async {
     submitServiceRequestloader = true;
     notifyListeners();
@@ -17947,7 +17995,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CALL_TYPE_STATUS': 'PENDING',
         'CALLED_STATUS': 'Pending',
         'DOC_ID': key,
-
+        'SERIAL_NUMBER': serialNumber.isNotEmpty
+            ? serialNumber
+            : (customerData['SERIAL_NUMBER'] ?? '-'),
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
@@ -18109,7 +18159,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<TicketResult> updateServiceRequest(
       BuildContext context, String requestId, String customerId,
-      {bool isReassign = false}) async {
+      {bool isReassign = false, String serialNumber = ''}) async {
     print("Updating service request: $requestId (isReassign: $isReassign)");
     submitServiceRequestloader = true;
     notifyListeners();
@@ -18223,6 +18273,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'UPDATED_AT': getUAETimestamp(),
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
         'EFFECTIVE_DATE': selectedServiceRequestDate,
+        'SERIAL_NUMBER': serialNumber.isNotEmpty
+            ? serialNumber
+            : (oldDocData?['SERIAL_NUMBER'] ??
+                customerData['SERIAL_NUMBER'] ??
+                '-'),
       };
 
       // Add image if it exists (either existing or newly uploaded)

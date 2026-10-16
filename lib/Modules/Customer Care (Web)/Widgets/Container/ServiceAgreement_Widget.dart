@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -196,34 +197,53 @@ class AgreementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Timestamp getUAETimestamp([int? millis]) {
-      final now = (millis != null && millis > 0)
-          ? DateTime.fromMillisecondsSinceEpoch(millis).toUtc()
-          : DateTime.now().toUtc();
-      final uaeTime = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        now.hour + 4,
-        now.minute,
-        now.second,
-        0,
-        0,
-      );
-      return Timestamp.fromMillisecondsSinceEpoch(
-        uaeTime.millisecondsSinceEpoch,
-      );
+    String previousFetchedTime = "";
+    try {
+      if (agreement.addedByDateMillis > 0) {
+        final DateTime dt =
+            DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis);
+        previousFetchedTime = DateFormat('dd-MM-yyyy  hh:mm a').format(dt);
+      }
+    } catch (_) {
+      previousFetchedTime = "";
     }
 
-    Timestamp ts = getUAETimestamp(agreement.addedByDateMillis);
-    DateTime uaeDate = ts.toDate();
+    String addedDate = previousFetchedTime;
+    try {
+      if (agreement.addedByDateMillis > 0) {
+        final DateTime fetchedTime =
+            DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis);
 
-    String addedDate = "${uaeDate.year}-"
-        "${uaeDate.month.toString().padLeft(2, '0')}-"
-        "${uaeDate.day.toString().padLeft(2, '0')} "
-        "${uaeDate.hour.toString().padLeft(2, '0')}:"
-        "${uaeDate.minute.toString().padLeft(2, '0')}:"
-        "${uaeDate.second.toString().padLeft(2, '0')}";
+        Timestamp getUAETimestamp() {
+          final now = fetchedTime.toUtc();
+          final uaeTime = DateTime(
+            now.year,
+            now.month,
+            now.day,
+            now.hour + 4,
+            now.minute,
+            now.second,
+            0,
+            0,
+          );
+          return Timestamp.fromMillisecondsSinceEpoch(
+            uaeTime.millisecondsSinceEpoch,
+          );
+        }
+
+        Timestamp ts = getUAETimestamp();
+        DateTime uaeDate = ts.toDate();
+
+        addedDate = "${uaeDate.year}-"
+            "${uaeDate.month.toString().padLeft(2, '0')}-"
+            "${uaeDate.day.toString().padLeft(2, '0')} "
+            "${uaeDate.hour.toString().padLeft(2, '0')}:"
+            "${uaeDate.minute.toString().padLeft(2, '0')}:"
+            "${uaeDate.second.toString().padLeft(2, '0')}";
+      }
+    } catch (e) {
+      addedDate = previousFetchedTime;
+    }
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),

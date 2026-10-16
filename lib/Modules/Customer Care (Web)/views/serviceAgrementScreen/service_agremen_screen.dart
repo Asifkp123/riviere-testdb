@@ -28,12 +28,62 @@ import '../../Controllers/backup.dart';
 import '../../Widgets/appbarWidget/navigation_row_widget.dart';
 import '../../modalClass/modals.dart';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 // Helper class for Selector
 class Tuple2<T1, T2> {
   final T1 item1;
   final T2 item2;
   Tuple2(this.item1, this.item2);
 }
+
+String formatAgreementUAETime(DateTime dateTime) {
+  String previousFetchedTime = "";
+  try {
+    int hour = dateTime.hour;
+    final String period = hour >= 12 ? "PM" : "AM";
+    hour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+    previousFetchedTime =
+        "$hour:${dateTime.minute.toString().padLeft(2, '0')} $period";
+  } catch (_) {
+    previousFetchedTime = "";
+  }
+
+  try {
+    if (dateTime.millisecondsSinceEpoch == 0) {
+      return previousFetchedTime;
+    }
+
+    Timestamp getUAETimestamp() {
+      final now = dateTime.toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
+
+    String addedTime = "${uaeDate.hour.toString().padLeft(2, '0')}:"
+        "${uaeDate.minute.toString().padLeft(2, '0')}:"
+        "${uaeDate.second.toString().padLeft(2, '0')}";
+
+    return addedTime;
+  } catch (e) {
+    return previousFetchedTime;
+  }
+}
+
 
 class ServiceAgremenScreen extends StatefulWidget {
   final String fromWhere;

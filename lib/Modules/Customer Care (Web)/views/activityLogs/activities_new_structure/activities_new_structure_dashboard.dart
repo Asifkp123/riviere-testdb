@@ -2543,6 +2543,21 @@ class TaskListItem extends StatelessWidget {
                         task.rescheduledDate.isNotEmpty)
                       Builder(
                         builder: (context) {
+                          final isTicket = task.callType.trim().toUpperCase() == 'TICKET' ||
+                              task.callType.trim().toUpperCase() == 'TICKETS RAISED';
+                          if (isTicket) {
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                'Rescheduled: ${formatUAEActivityTime(task.rescheduledDate)}',
+                                style: GoogleFonts.poppins(
+                                  color: Colors.orange[700],
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            );
+                          }
                           // Try ISO parse first (RESCHEDULED_DATE_STR like "2026-06-23")
                           // then fallback to "dd-MM-yyyy" format
                           DateTime? parsed =
@@ -2618,7 +2633,7 @@ class TaskListItem extends StatelessWidget {
                           size: 13, color: Colors.red[600]),
                       const SizedBox(width: 4),
                       Text(
-                        'Rejected Date: ${task.acknowledgedAt}',
+                        'Rejected Date: ${_isTargetActivityCallType(task.callType) ? formatUAEActivityTime(task.acknowledgedAt) : task.acknowledgedAt}',
                         style: GoogleFonts.poppins(
                           color: Colors.red[700],
                           fontSize: 11,
@@ -2638,7 +2653,7 @@ class TaskListItem extends StatelessWidget {
                           size: 13, color: Colors.green[600]),
                       const SizedBox(width: 4),
                       Text(
-                        'Accepted Date: ${task.acknowledgedAt}',
+                        'Accepted Date: ${_isTargetActivityCallType(task.callType) ? formatUAEActivityTime(task.acknowledgedAt) : task.acknowledgedAt}',
                         style: GoogleFonts.poppins(
                           color: Colors.green[700],
                           fontSize: 11,
@@ -2797,6 +2812,29 @@ class TaskListItem extends StatelessWidget {
       ),
     );
   }
+}
+
+bool _isTargetActivityCallType(String type) {
+  final t = type.trim().toUpperCase();
+  return t == 'TICKET' ||
+      t == 'TICKETS RAISED' ||
+      t == 'SHIFT_LOCATION' ||
+      t == 'LOCATION SHIFTED' ||
+      t == 'PRODUCT RETURN' ||
+      t == 'RETURN PRODUCT' ||
+      t == 'NEW_CONNECTION' ||
+      t == 'NEW CONNECTION' ||
+      t == 'OTHERCALL' ||
+      t == 'OTHER' ||
+      t == 'OTHER CALL';
+}
+
+String formatUAEActivityTime(dynamic rawVal) {
+  if (rawVal == null) return "-";
+  String str = rawVal.toString().trim();
+  if (str.isEmpty || str == '-' || str == 'null' || str == 'N/A') return "-";
+  String formatted = ActivityModel.formatToUAEFormattedTime(rawVal);
+  return formatted != "-" ? formatted : str;
 }
 
 String getActivityType(String type) {
@@ -3288,7 +3326,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                       const SizedBox(width: 4),
                                       Flexible(
                                         child: Text(
-                                          'Rejected Date & Time: ${task.acknowledgedAt}',
+                                          'Rejected Date & Time: ${_isTargetActivityCallType(task.callType) ? formatUAEActivityTime(task.acknowledgedAt) : task.acknowledgedAt}',
                                           style: GoogleFonts.poppins(
                                             color: Colors.red[700],
                                             fontSize: 11,
@@ -3311,7 +3349,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                       const SizedBox(width: 4),
                                       Flexible(
                                         child: Text(
-                                          'Accepted Date & Time: ${task.acknowledgedAt}',
+                                          'Accepted Date & Time: ${_isTargetActivityCallType(task.callType) ? formatUAEActivityTime(task.acknowledgedAt) : task.acknowledgedAt}',
                                           style: GoogleFonts.poppins(
                                             color: Colors.green[700],
                                             fontSize: 11,
@@ -3993,12 +4031,24 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child:
-                _buildDetailItem('Rescheduled Date', task.rescheduledDate)),
+                child: _buildDetailItem('Rescheduled Date',
+                    formatUAEActivityTime(task.rescheduledDate))),
             Expanded(
                 child:
                     _buildDetailItem('Rescheduled reason', _getSafeString(task.rescheduledReason))),
-            const Expanded(child: SizedBox()),
+            if (task.acknowledgedAt.isNotEmpty &&
+                task.acknowledgedAt != '-' &&
+                task.acknowledgedAt != 'null')
+              Expanded(
+                child: _buildDetailItem(
+                  task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                      ? 'Rejected Date'
+                      : 'Accepted Date',
+                  formatUAEActivityTime(task.acknowledgedAt),
+                ),
+              )
+            else
+              const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -4913,14 +4963,26 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem(
                     'Rescheduled Date',
-                    activity.rescheduledDate,
+                    formatUAEActivityTime(activity.rescheduledDate),
                   )),
               Expanded(
                   child: _buildDetailItem(
                 'Rescheduled reason',
                 _getSafeString(activity.rescheduledReason),
               )),
-              const Expanded(child: SizedBox()),
+              if (activity.acknowledgedAt.isNotEmpty &&
+                  activity.acknowledgedAt != '-' &&
+                  activity.acknowledgedAt != 'null')
+                Expanded(
+                  child: _buildDetailItem(
+                    activity.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                        ? 'Rejected Date'
+                        : 'Accepted Date',
+                    formatUAEActivityTime(activity.acknowledgedAt),
+                  ),
+                )
+              else
+                const Expanded(child: SizedBox()),
             ],
           ),
           const SizedBox(height: 16),
@@ -5100,14 +5162,26 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem(
                     'Rescheduled Date',
-                    activity.rescheduledDate,
+                    formatUAEActivityTime(activity.rescheduledDate),
                   )),
               Expanded(
                   child: _buildDetailItem(
                 'Rescheduled reason',
                 _getSafeString(activity.rescheduledReason),
               )),
-              const Expanded(child: SizedBox()),
+              if (activity.acknowledgedAt.isNotEmpty &&
+                  activity.acknowledgedAt != '-' &&
+                  activity.acknowledgedAt != 'null')
+                Expanded(
+                  child: _buildDetailItem(
+                    activity.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                        ? 'Rejected Date'
+                        : 'Accepted Date',
+                    formatUAEActivityTime(activity.acknowledgedAt),
+                  ),
+                )
+              else
+                const Expanded(child: SizedBox()),
               const Expanded(child: SizedBox()),
               const Expanded(child: SizedBox()),
             ],
@@ -5258,7 +5332,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       const SizedBox(height: 16),
                       _buildDetailItem(
                         'Rescheduled Date',
-                        activity.rescheduledDate,
+                        formatUAEActivityTime(activity.rescheduledDate),
                       ),
                       const SizedBox(height: 16),
                       _buildDetailItem(
@@ -5283,6 +5357,17 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                           'Booking Date', getBookingDateTime(activity)),
                       const SizedBox(height: 16),
                       _buildAssignedToSection(activity),
+                      if (activity.acknowledgedAt.isNotEmpty &&
+                          activity.acknowledgedAt != '-' &&
+                          activity.acknowledgedAt != 'null') ...[
+                        const SizedBox(height: 16),
+                        _buildDetailItem(
+                          activity.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                              ? 'Rejected Date'
+                              : 'Accepted Date',
+                          formatUAEActivityTime(activity.acknowledgedAt),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -5508,7 +5593,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         'Booking Date', getBookingDateTime(activity)),
                     const SizedBox(height: 8),
                     _buildDetailItem(
-                        'Rescheduled Date', activity.rescheduledDate),
+                        'Rescheduled Date',
+                        formatUAEActivityTime(activity.rescheduledDate)),
                     const SizedBox(height: 8),
                     _buildDetailItem(
                         'Rescheduled reason',
@@ -5522,7 +5608,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildDetailItem(
-                        'Accepted Date & Time', activity.acknowledgedAt),
+                        activity.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                            ? 'Rejected Date & Time'
+                            : 'Accepted Date & Time',
+                        formatUAEActivityTime(activity.acknowledgedAt)),
                     const SizedBox(height: 8),
                     _buildDetailItem(
                         'Accepted Staff',
@@ -5699,7 +5788,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildDetailItem(
-                        'Rescheduled Date', activity.rescheduledDate),
+                        'Rescheduled Date',
+                        formatUAEActivityTime(activity.rescheduledDate)),
                     const SizedBox(height: 8),
                     _buildDetailItem(
                         'Rescheduled reason',
@@ -5707,7 +5797,19 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   ],
                 ),
               ),
-              const Expanded(child: SizedBox()),
+              if (activity.acknowledgedAt.isNotEmpty &&
+                  activity.acknowledgedAt != '-' &&
+                  activity.acknowledgedAt != 'null')
+                Expanded(
+                  child: _buildDetailItem(
+                    activity.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                        ? 'Rejected Date'
+                        : 'Accepted Date',
+                    formatUAEActivityTime(activity.acknowledgedAt),
+                  ),
+                )
+              else
+                const Expanded(child: SizedBox()),
             ],
           ),
           const SizedBox(height: 16),
@@ -6338,8 +6440,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     'Booking Date', getBookingDateTime(activity))),
             Expanded(child: _buildDetailItem('Remarks', activity.remarks)),
             Expanded(
-                child:
-                _buildDetailItem('Accepted Date', activity.acknowledgedAt)),
+                child: _buildDetailItem(
+                    activity.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                        ? 'Rejected Date'
+                        : 'Accepted Date',
+                    formatUAEActivityTime(activity.acknowledgedAt))),
           ],
         ),
 

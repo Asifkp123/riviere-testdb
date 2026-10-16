@@ -1526,6 +1526,11 @@ class CustomerReportModel {
           map["customerJoinedDate"],
           map["JOINED_DATE"],
           map["joinedDate"],
+          map["ADDED_BY_DATE"],
+          map["ADDED_BY_DATE_MILLIS"],
+          map["ADDED_DATE"],
+          map["addedDate"],
+          map["ADDED_DATE_MILLIS"],
         ]),
         addedByName: _parseFirstNonEmptyString([
           map["ADDED_BY_NAME"],

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -141,6 +142,48 @@ class ConsumptionHistory_Widget extends StatelessWidget {
 
   Widget _buildCancelledDsrCard(
       BuildContext context, ConsumptionModel item, double width) {
+    String previousFetchedTime = "";
+    try {
+      if (item.addedDate.millisecondsSinceEpoch > 0 &&
+          item.addedDate.year > 1970) {
+        previousFetchedTime = outputDateTimeFormat.format(item.addedDate);
+      }
+    } catch (_) {
+      previousFetchedTime = "";
+    }
+
+    String addedDate = previousFetchedTime;
+    try {
+      if (item.addedDate.millisecondsSinceEpoch > 0 &&
+          item.addedDate.year > 1970) {
+        final DateTime fetchedTime = item.addedDate;
+
+        Timestamp getUAETimestamp() {
+          final now = fetchedTime.toUtc();
+          final uaeTime = DateTime(
+            now.year,
+            now.month,
+            now.day,
+            now.hour + 4,
+            now.minute,
+            now.second,
+            0,
+            0,
+          );
+          return Timestamp.fromMillisecondsSinceEpoch(
+            uaeTime.millisecondsSinceEpoch,
+          );
+        }
+
+        Timestamp ts = getUAETimestamp();
+        DateTime uaeDate = ts.toDate();
+
+        addedDate = outputDateTimeFormat.format(uaeDate);
+      }
+    } catch (e) {
+      addedDate = previousFetchedTime;
+    }
+
     return Container(
       margin: const EdgeInsets.only(left: 10, right: 10, bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
@@ -178,7 +221,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                     ),
                     sizedBoxHT5,
                     Text_Widget(
-                      text: outputDateTimeFormat.format(item.addedDate),
+                      text: addedDate.isNotEmpty ? addedDate : "-",
                       fontSize: font11,
                       fontweight: wt400,
                       color: grey5454,
