@@ -251,6 +251,10 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                   flex: 3,
                                   child: GestureDetector(
                                     onTap: () {
+                                      if (value.selectedCustomerCategory ==
+                                          customerCategoryList[0]) {
+                                        return;
+                                      }
                                       value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
                                           regionName: widget.region);
@@ -285,6 +289,10 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                   flex: 2,
                                   child: GestureDetector(
                                     onTap: () {
+                                      if (value.selectedCustomerCategory ==
+                                          customerCategoryList[1]) {
+                                        return;
+                                      }
                                       value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
                                           regionName: widget.region);
@@ -324,6 +332,10 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                   flex: 3,
                                   child: GestureDetector(
                                     onTap: () {
+                                      if (value.selectedCustomerCategory ==
+                                          customerCategoryList[2]) {
+                                        return;
+                                      }
                                       value.isCreditCustomer = false;
                                       print(
                                           "credit customer is ${value.isCreditCustomer}");
@@ -361,6 +373,10 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                   flex: 2,
                                   child: GestureDetector(
                                     onTap: () {
+                                      if (value.selectedCustomerCategory ==
+                                          customerCategoryList[3]) {
+                                        return;
+                                      }
                                       value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
                                           regionName: widget.region);
@@ -399,6 +415,10 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                   flex: 3,
                                   child: GestureDetector(
                                     onTap: () {
+                                      if (value.selectedCustomerCategory ==
+                                          customerCategoryList[4]) {
+                                        return;
+                                      }
                                       value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
                                           regionName: widget.region);

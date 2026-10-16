@@ -29,6 +29,7 @@ import '../../../Store Operator/modals/staffDetails.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../Controllers/mapProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/jobRoles.dart';
+import '../../modalClass/modals.dart';
 import '../../views/ExistingCustomer_Details.dart';
 import '../../views/widgets/customerFormData.dart';
 import '../AssignCheckBoxForCustomer.dart';
@@ -5132,11 +5133,30 @@ Widget _buildCategory(
             fontweight: wt500,
           ),
           sizedBoxHT16,
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: items
-                .where((item) => !(title == "Accessories" &&
+          Builder(builder: (context) {
+            final currentItems = title == "Five Gallon Bottle"
+                ? (provider.fiveGallonListNew.isNotEmpty
+                    ? provider.fiveGallonListNew
+                    : items)
+                : (title == "Accessories"
+                    ? (provider.accessoriesListNew.isNotEmpty
+                        ? provider.accessoriesListNew
+                        : items)
+                    : (title == "Pet Bottles"
+                        ? (provider.petBottlesListNew.isNotEmpty
+                            ? provider.petBottlesListNew
+                            : items)
+                        : (title == "Others"
+                            ? (provider.othersListNew.isNotEmpty
+                                ? provider.othersListNew
+                                : items)
+                            : items)));
+
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: currentItems
+                  .where((item) => !(title == "Accessories" &&
                     (item.productName.toLowerCase() ==
                             'filled five gallon bottle' ||
                         item.productName.toLowerCase() ==
@@ -5144,19 +5164,24 @@ Widget _buildCategory(
                         item.productName.toLowerCase() ==
                             'damaged hot and cool dispenser')))
                 .map((item) {
-              bool isSelected = provider.isProductSelected(item.productId);
+              bool isSelected = provider.isProductSelected(
+                  item.productId, item.productName, title);
+
+              final activeRegion =
+                  region.isNotEmpty ? region : provider.regionName;
 
               // Get price based on region - prioritize region-specific price
               ProductPrice priceData;
 
               // Try exact match first
-              if (item.productPrices.containsKey(region)) {
-                priceData = item.productPrices[region]!;
+              if (item.productPrices.containsKey(activeRegion)) {
+                priceData = item.productPrices[activeRegion]!;
               } else {
                 // Try case-insensitive match
                 final regionKey = item.productPrices.keys.firstWhere(
                   (key) =>
-                      key.toLowerCase().trim() == region.toLowerCase().trim(),
+                      key.toLowerCase().trim() ==
+                      activeRegion.toLowerCase().trim(),
                   orElse: () => '',
                 );
 
@@ -5173,9 +5198,35 @@ Widget _buildCategory(
                 }
               }
 
-              // Use PRICE (region-specific price), not OFFER_PRICE
-              // OFFER_PRICE should only be used when it's a valid discount (less than PRICE)
-              final price = priceData.price;
+              final isFiveGallon = title.toLowerCase() == 'five gallon bottle' ||
+                  item.productCategoryName.toLowerCase() == 'five gallon bottle' ||
+                  item.productName.toLowerCase() == 'filled five gallon bottle';
+
+              // If this is Five Gallon Bottle and it exists in selectedProductsForCC, match that exact price
+              double price = priceData.price;
+              if (isFiveGallon) {
+                final selectedBottle = provider.selectedProductsForCC.firstWhere(
+                  (p) =>
+                      p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                      p.productName.toLowerCase() == 'filled five gallon bottle',
+                  orElse: () => SelectedProduct(
+                    productID: '',
+                    productName: '',
+                    productCategory: '',
+                    price: '',
+                    quantity: 0,
+                  ),
+                );
+                if (selectedBottle.productID.isNotEmpty &&
+                    selectedBottle.price.isNotEmpty) {
+                  final cleaned =
+                      selectedBottle.price.replaceAll('AED', '').trim();
+                  final parsed = double.tryParse(cleaned);
+                  if (parsed != null && parsed > 0) {
+                    price = parsed;
+                  }
+                }
+              }
 
               return InkWell(
                 onTap: () {
@@ -5183,7 +5234,7 @@ Widget _buildCategory(
                     item.productId,
                     item.productName,
                     title,
-                    region,
+                    activeRegion,
                   );
 
                   provider.toggleDropdown();
@@ -5232,7 +5283,11 @@ Widget _buildCategory(
                         ),
                       ),
                       Text_Widget(
-                        text: '${price.toStringAsFixed(0)} AED',
+                        text: isFiveGallon
+                            ? '${price.toStringAsFixed(2)} AED'
+                            : (price % 1 == 0
+                                ? '${price.toStringAsFixed(0)} AED'
+                                : '${price.toStringAsFixed(2)} AED'),
                         fontSize: font14,
                         fontweight: wt500,
                         color: black1111,
@@ -5242,11 +5297,12 @@ Widget _buildCategory(
                 ),
               );
             }).toList(),
-          ),
-        ],
-      );
-    },
-  );
+          );
+        }),
+      ],
+    );
+  },
+);
 }
 
 Widget _buildCategoryForCoupon(
