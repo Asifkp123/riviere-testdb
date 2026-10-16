@@ -12715,6 +12715,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void updateSearchUI() {
+    notifyListeners();
+  }
+
   List<EnquiryModel> searchAllCustomersList = [];
 
 //   fetchAllCustomers(String fromWhere, String userId, String regionId, String route, String query) async {
