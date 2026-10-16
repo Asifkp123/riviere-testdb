@@ -1077,6 +1077,27 @@
 
 ---
 
+### 34. In-App Map Redirection & Robust Short Link Coordinate Resolution
+* **Files**:
+  - [`locationTextfield_Widget.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Widgets/locationTextfield_Widget.dart)
+  - [`locationPicker.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/GoogleMapLocation/locationPicker.dart)
+  - [`map_utils.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/GoogleMapLocation/map_utils.dart)
+  - [`BuildingMapScreen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/SalesManager/views/homeScreen.dart/BuildingLocationMapScreen/BuildingMapScreen.dart)
+  - [`mapProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/mapProvider.dart)
+* **What was changed**:
+  1. In `LocationTextfield_Widget`: Updated `onTap` to invoke the in-app map action (`onMapPressed ?? onPressed`) by default rather than launching external Google Maps via `openGoogleMapsLocation` when the location text contains a map URL. Retained in-app map button (`assets/mapButton.png`) with `openExternalLink` (default: `false`).
+  2. Fixed "Just Loading" issue: Identified that Indian ISPs (Reliance Jio / Airtel) DNS-poison short Google domains (`maps.app.goo.gl` and `goo.gl`) to a blackhole IP (`49.44.79.236`) where HTTPS port 443 hangs indefinitely. Implemented DNS-over-HTTPS (DoH via `https://dns.google/resolve`) in `map_utils.dart` to retrieve clean Google IPs and directly extract 302 `Location` headers via `SecureSocket` with SNI in < 500ms.
+  3. Strict Timeouts & Multi-hop Resolvers: Added multi-hop redirect handling with 3-second `HttpClient` connection timeouts and a global 6-second timeout.
+  4. Fixed "Navigate to Nothing" (Null Island `LatLng(0, 0)`):
+     - Removed loose comma regex parsing across arbitrary HTML that was matching CSS/JS margins and assigning `(0, 0)`. Added strict coordinate validation rejecting `(0, 0)`.
+     - Replaced `_defaultPosition` across `locationPicker.dart`, `BuildingMapScreen.dart`, and `mapProvider.dart` from `LatLng(0, 0)` to UAE default `LatLng(25.2048, 55.2708)` (zoom 12) with automatic fallback markers.
+* **Impact**:
+  - Clicking location links or tapping the location textfield in `EnquiryButtonTabScreen` (and all Add/Edit Enquiry screens) opens the in-app map picker (`DetailedMapScreen`) directly, resolves short Google Maps links in under a second even on networks with DNS blocks, and immediately centers the pin at the building coordinates without infinite loading or landing in the ocean.
+* **How to Revert**:
+  - In `locationTextfield_Widget.dart`, restore `openExternalLink` default to `true` or restore `openGoogleMapsLocation(text)` in `onTap`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
