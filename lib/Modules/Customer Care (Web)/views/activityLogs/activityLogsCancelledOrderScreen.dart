@@ -672,7 +672,10 @@ class ActivityLogsCancelledOrderScreen extends StatelessWidget {
                                                       customHeight:
                                                           height / 15),
                                                   tableCellText(
-                                                      '${activity.date ?? "N/A"} ${activity.time ?? "N/A"}',
+                                                      activity.time.startsWith(
+                                                              RegExp(r'^\d{4}-\d{2}-\d{2}'))
+                                                          ? activity.time
+                                                          : '${activity.date ?? "N/A"} ${activity.time}',
                                                       width,
                                                       height),
                                                   tableCellText(

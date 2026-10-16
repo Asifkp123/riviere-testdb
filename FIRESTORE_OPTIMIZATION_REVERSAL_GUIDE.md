@@ -1077,6 +1077,27 @@
 
 ---
 
+### 30. Water Price Approval Re-send Prevention on Enquiry & Customer Save
+* **Files**:
+  - `lib/Modules/Sales Executive/controller/salesExecutiveProvider.dart`
+  - `lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart`
+* **What was changed**:
+  1. In `salesExecutiveProvider.dart`:
+     - Added `WaterPriceApprovalResult` and `evaluateWaterPriceApprovalStatus()` helper method that resolves candidate document IDs across all formats (`docId`, `enquiryId`, `customerId`, `CT$numCode`, `EN$numCode`, `CCE$numCode`).
+     - Checked in-memory unchanged price status (`initialCustomerWaterPrice == enteredWaterPrice`), `CUSTOMERS` collection, `WATER_PRICE_DISCOUNT_APPROVALS` collection (by candidate doc IDs and by `CUSTOMER_ID` and `ENQUIRY_ID` queries), and `ENQUIRIES` collection.
+     - Detects existing `APPROVED`, `REJECTED`, or `PENDING` states so duplicate approval requests are never sent.
+     - Integrated `evaluateWaterPriceApprovalStatus` into both `addEnquiry()` and `addEnquiryForExistingCustomer()`.
+     - Stored `currentPriceChangeStatus` and `initialCustomerWaterPrice` upon `initializeControllers` and reset them in `clearAddEnquiryControllers`.
+     - Ensured `CUSTOMER_PRICE` and `PRICE_CHANGE_STATUS` in both `enquiryMap` and `customerMap` use `approvalResult.finalPrice` and `approvalResult.finalStatus`.
+     - Guarded `WATER_PRICE_DISCOUNT_APPROVALS` document creation and push notifications (`sendEnquiryNotificationToSalesManager`) so they only trigger when `shouldSendNewApprovalRequest` is `true`.
+     - Deleted any pending discount approval document from `WATER_PRICE_DISCOUNT_APPROVALS` if price is changed back to normal baseline region price (`enteredPrice >= regionWaterPrice`).
+  2. In `enquiryButtonTab_Screen.dart`:
+     - Added checks on category button `onTap` callbacks to return early if the category is already active, preventing unwanted reset of controllers and water price.
+* **How to Revert**:
+  - In `salesExecutiveProvider.dart`, restore unconditional `checkWaterPriceChange()` triggers in `addEnquiry` and `addEnquiryForExistingCustomer`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

@@ -19,7 +19,7 @@ import '../../../widgets/CustomerDetailCardForEnquiries.dart';
 import '../../../widgets/CustomerDetailsFor_SalesTab.dart';
 
 class SalesmanSalesList extends StatelessWidget {
-  final String userId, userName, userPhone, region, regionId;
+  final String userId, userName, userPhone, region, regionId, route;
 
   const SalesmanSalesList({
     super.key,
@@ -28,6 +28,7 @@ class SalesmanSalesList extends StatelessWidget {
     required this.userPhone,
     required this.region,
     required this.regionId,
+    this.route = '',
   });
 
   @override
@@ -101,7 +102,7 @@ class SalesmanSalesList extends StatelessWidget {
                             "FROM_DATE",
                             "SALE",
                             userId,
-                            salesExProvider.selectedRoute,
+                            route.isNotEmpty ? route : salesExProvider.selectedRoute,
                             regionId,
                             'salesMan',
                           );
@@ -124,7 +125,7 @@ class SalesmanSalesList extends StatelessWidget {
                             "TO_DATE",
                             "SALE",
                             userId,
-                            salesExProv.selectedRoute,
+                            route.isNotEmpty ? route : salesExProv.selectedRoute,
                             regionId,
                             'salesMan',
                           );

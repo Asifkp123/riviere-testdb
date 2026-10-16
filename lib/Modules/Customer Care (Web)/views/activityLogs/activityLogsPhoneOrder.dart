@@ -876,7 +876,9 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         customHeight:
                                                             height / 15),
                                                     tableCellText(
-                                                        '${activity.date} ${activity.time}',
+                                                        activity.time.startsWith(RegExp(r'^\d{4}-\d{2}-\d{2}'))
+                                                            ? activity.time
+                                                            : '${activity.date} ${activity.time}',
                                                         width,
                                                         height),
                                                     tableCellText(

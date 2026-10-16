@@ -282,7 +282,7 @@ class CustomerDetailsModel {
         streetName: 'Marina Promenade',
         mainRoad: 'Sheikh Zayed Road',
         landMark: 'Near Marina Mall',
-        serviceDay: ['Monday'],
+        serviceDay: ['_'],
         latitude: 25.0657,
         longitude: 55.1417,
         requiredBottles: 8,

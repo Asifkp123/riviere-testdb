@@ -3752,11 +3752,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case 'five gallon bottle':
         selectedProduct = fiveGallonListNew.firstWhere(
-          (product) => product.productId == productId,
+          (product) =>
+              product.productId == productId ||
+              product.productCategoryName.toLowerCase() ==
+                  'five gallon bottle' ||
+              product.productName.toLowerCase() ==
+                  'filled five gallon bottle',
           orElse: () => NewProduct(
-            productId: '',
-            productName: productName,
-            productCategoryName: '',
+            productId: productId.isNotEmpty
+                ? productId
+                : 'FIVE_GALLON_BOTTLE_$region',
+            productName: productName.isNotEmpty
+                ? productName
+                : 'Filled Five Gallon Bottle',
+            productCategoryName: 'Five Gallon Bottle',
             productCategoryId: '',
             productImage: '',
             productDescription: '',
@@ -3810,12 +3819,30 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           ? selectedProduct.productName
           : productName;
 
+      final isFiveGallon = category.toLowerCase() == 'five gallon bottle' ||
+          foundProductName.toLowerCase() == 'filled five gallon bottle' ||
+          foundProductId.startsWith('FIVE_GALLON_BOTTLE_');
+
       // Toggle selection
-      bool productExists =
-          selectedProductsForCC.any((item) => item.productID == foundProductId);
+      bool productExists = selectedProductsForCC.any((item) =>
+          item.productID == foundProductId ||
+          (isFiveGallon &&
+              (item.productCategory.toLowerCase() == 'five gallon bottle' ||
+                  item.productName.toLowerCase() ==
+                      'filled five gallon bottle')));
       if (productExists) {
-        selectedProductsForCC
-            .removeWhere((item) => item.productID == foundProductId);
+        selectedProductsForCC.removeWhere((item) =>
+            item.productID == foundProductId ||
+            (isFiveGallon &&
+                (item.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    item.productName.toLowerCase() ==
+                        'filled five gallon bottle')));
+        selectedProducts.removeWhere((item) =>
+            item.productID == foundProductId ||
+            (isFiveGallon &&
+                (item.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    item.productName.toLowerCase() ==
+                        'filled five gallon bottle')));
         print(
             'Removed $productName (ID: $foundProductId) from selectedProductsForCC');
       } else {
@@ -3823,6 +3850,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             "selectedProduct.productPrices[region] ${selectedProduct.productPrices[region]}");
         // Get price from productPrices
         final priceData = selectedProduct.productPrices[region] ??
+            selectedProduct.productPrices['_default'] ??
             ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
         final price = priceData.price;
 
@@ -3831,7 +3859,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           productName: foundProductName,
           productCategory: category,
           price: "${price.toStringAsFixed(2)} AED",
-          quantity: 0.0,
+          quantity: 1.0,
           offerPrice: priceData.offerPrice > 0
               ? "${priceData.offerPrice.toStringAsFixed(2)} AED"
               : null,
@@ -3839,8 +3867,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               ? "${(((priceData.price - priceData.offerPrice) / priceData.price) * 100).toStringAsFixed(0)}%"
               : null,
         );
+        selected.proQuantity.text = "1";
 
         selectedProductsForCC.add(selected);
+        selectedProducts.add(selected);
         print(
             'Added $productName (ID: $foundProductId) to selectedProductsForCC');
       }
@@ -3923,16 +3953,35 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  bool isProductSelected(String productId) {
-    print(productId);
-    print("productIdproductId");
-    print(selectedProductsForCC.map(
-      (e) => e.productID,
-    ));
-    print(selectedProductsForCC.map((item) => item.productID).toList());
-    print("productIdproductIddddddddddd");
+  bool isProductSelected(String productId,
+      [String? productName, String? category]) {
+    return selectedProductsForCC.any((item) {
+      if (item.productID == productId) return true;
 
-    return selectedProductsForCC.any((item) => item.productID == productId);
+      final isItemFiveGallon = item.productCategory.toLowerCase() ==
+              'five gallon bottle' ||
+          item.productName.toLowerCase() == 'filled five gallon bottle' ||
+          item.productID.startsWith('FIVE_GALLON_BOTTLE_');
+
+      final isQueryFiveGallon = (category != null &&
+              category.toLowerCase() == 'five gallon bottle') ||
+          (productName != null &&
+              productName.toLowerCase() == 'filled five gallon bottle') ||
+          productId.startsWith('FIVE_GALLON_BOTTLE_');
+
+      if (isItemFiveGallon && isQueryFiveGallon) {
+        return true;
+      }
+
+      if (productName != null &&
+          productName.isNotEmpty &&
+          item.productName.toLowerCase().trim() ==
+              productName.toLowerCase().trim()) {
+        return true;
+      }
+
+      return false;
+    });
   }
 
   void updateProductPricesForRegion(String newRegion) async {
@@ -4228,6 +4277,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           selectedProducts.add(updatedProduct);
         }
 
+        int fiveGallonListIdx = fiveGallonListNew.indexWhere((p) =>
+            p.productCategoryName.toLowerCase() == 'five gallon bottle' ||
+            p.productName.toLowerCase() == 'filled five gallon bottle');
+        if (fiveGallonListIdx >= 0) {
+          fiveGallonListNew[fiveGallonListIdx].productPrices[region] =
+              ProductPrice(price: waterPrice, offerPrice: 0.0, offPrice: 0.0);
+          fiveGallonListNew[fiveGallonListIdx].productPrices['_default'] =
+              ProductPrice(price: waterPrice, offerPrice: 0.0, offPrice: 0.0);
+        }
+
         print(
             '✅ Updated five gallon bottle price for region: $region to $waterPrice AED');
       } else {
@@ -4247,6 +4306,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           addedTime: DateTime.now(),
           productPrices: {
             region: ProductPrice(
+              price: waterPrice,
+              offerPrice: 0.0,
+              offPrice: 0.0,
+            ),
+            '_default': ProductPrice(
               price: waterPrice,
               offerPrice: 0.0,
               offPrice: 0.0,
@@ -13230,27 +13294,38 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["RescheduledByDate"] ??
             map["PHONE_ORDER_SCHEDULED_DATE"];
         if (rawRescheduledVal != null) {
-          if (rawRescheduledVal is Timestamp) {
-            rescheduledDate = DateFormat('dd-MM-yyyy')
-                .format(rawRescheduledVal.toDate());
-          } else if (rawRescheduledVal is DateTime) {
-            rescheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal);
-          } else if (rawRescheduledVal is String) {
-            String str = rawRescheduledVal.trim();
-            if (str.isNotEmpty && str != "-" && str != "null" && str != "N/A") {
-              DateTime? parsed = DateTime.tryParse(str);
-              if (parsed != null) {
-                rescheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
-              } else {
-                try {
-                  DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
-                  rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
-                } catch (_) {
+          if ((callType == 'TICKET' || callType == 'TICKETS RAISED') &&
+              callType != 'PHONEORDER' &&
+              callType != 'PHONE ORDER' &&
+              callType != 'PHONE_ORDER') {
+            rescheduledDate =
+                ActivityModel.formatToUAEFormattedTime(rawRescheduledVal);
+            if (rescheduledDate == "-" && rawRescheduledVal is String) {
+              rescheduledDate = rawRescheduledVal.trim();
+            }
+          } else {
+            if (rawRescheduledVal is Timestamp) {
+              rescheduledDate = DateFormat('dd-MM-yyyy')
+                  .format(rawRescheduledVal.toDate());
+            } else if (rawRescheduledVal is DateTime) {
+              rescheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal);
+            } else if (rawRescheduledVal is String) {
+              String str = rawRescheduledVal.trim();
+              if (str.isNotEmpty && str != "-" && str != "null" && str != "N/A") {
+                DateTime? parsed = DateTime.tryParse(str);
+                if (parsed != null) {
+                  rescheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
+                } else {
                   try {
-                    DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
-                    rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+                    DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
+                    rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
                   } catch (_) {
-                    rescheduledDate = str;
+                    try {
+                      DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
+                      rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+                    } catch (_) {
+                      rescheduledDate = str;
+                    }
                   }
                 }
               }
@@ -13301,24 +13376,57 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // Handle ACKNOWLEDGED_AT
         String acknowledgedAt = "-";
-        dynamic rawAcknowledgedAt = map["ACKNOWLEDGED_AT"];
+        dynamic rawAcknowledgedAt = map["ACKNOWLEDGED_AT"] ??
+            map["ACKNOWLEDGED_DATE"] ??
+            map["ACCEPTED_DATE"] ??
+            map["ACCEPTED_AT"] ??
+            map["REJECTED_DATE"] ??
+            map["REJECTED_AT"] ??
+            map["APPROVED_REJECTED_DATE"] ??
+            map["ATTENDED_DATE"] ??
+            map["ATTENDED_AT"];
+        final bool isTargetAckType = (callType == 'TICKET' ||
+                callType == 'TICKETS RAISED' ||
+                callType == 'SHIFT_LOCATION' ||
+                callType == 'LOCATION SHIFTED' ||
+                callType == 'PRODUCT RETURN' ||
+                callType == 'RETURN PRODUCT' ||
+                callType == 'NEW_CONNECTION' ||
+                callType == 'NEW CONNECTION' ||
+                callType == 'OTHERCALL' ||
+                callType == 'OTHER' ||
+                callType == 'OTHER CALL') &&
+            callType != 'PHONEORDER' &&
+            callType != 'PHONE ORDER' &&
+            callType != 'PHONE_ORDER';
         if (rawAcknowledgedAt != null) {
-          if (rawAcknowledgedAt is Timestamp) {
-            acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
-                .format(rawAcknowledgedAt.toDate());
-          } else if (rawAcknowledgedAt is DateTime) {
+          if (isTargetAckType) {
             acknowledgedAt =
-                DateFormat('dd MMM yyyy, hh:mm a').format(rawAcknowledgedAt);
-          } else if (rawAcknowledgedAt is String &&
-              rawAcknowledgedAt.trim().isNotEmpty &&
-              rawAcknowledgedAt != 'null' &&
-              rawAcknowledgedAt != '-') {
-            DateTime? parsed = DateTime.tryParse(rawAcknowledgedAt);
-            if (parsed != null) {
+                ActivityModel.formatToUAEFormattedTime(rawAcknowledgedAt);
+            if (acknowledgedAt == "-" && rawAcknowledgedAt is String) {
+              String str = rawAcknowledgedAt.trim();
+              if (str.isNotEmpty && str != 'null' && str != '-') {
+                acknowledgedAt = str;
+              }
+            }
+          } else {
+            if (rawAcknowledgedAt is Timestamp) {
+              acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
+                  .format(rawAcknowledgedAt.toDate());
+            } else if (rawAcknowledgedAt is DateTime) {
               acknowledgedAt =
-                  DateFormat('dd MMM yyyy, hh:mm a').format(parsed);
-            } else {
-              acknowledgedAt = rawAcknowledgedAt;
+                  DateFormat('dd MMM yyyy, hh:mm a').format(rawAcknowledgedAt);
+            } else if (rawAcknowledgedAt is String &&
+                rawAcknowledgedAt.trim().isNotEmpty &&
+                rawAcknowledgedAt != 'null' &&
+                rawAcknowledgedAt != '-') {
+              DateTime? parsed = DateTime.tryParse(rawAcknowledgedAt);
+              if (parsed != null) {
+                acknowledgedAt =
+                    DateFormat('dd MMM yyyy, hh:mm a').format(parsed);
+              } else {
+                acknowledgedAt = rawAcknowledgedAt;
+              }
             }
           }
         }
@@ -17574,7 +17682,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool submitServiceRequestloader = false;
 
   Future<TicketResult> submitServiceRequest(
-      BuildContext context, String customerId)
+      BuildContext context, String customerId,
+      {String serialNumber = ''})
   async {
     submitServiceRequestloader = true;
     notifyListeners();
@@ -17711,7 +17820,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CALL_TYPE_STATUS': 'PENDING',
         'CALLED_STATUS': 'Pending',
         'DOC_ID': key,
-
+        'SERIAL_NUMBER': serialNumber.isNotEmpty
+            ? serialNumber
+            : (customerData['SERIAL_NUMBER'] ?? '-'),
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
@@ -17825,7 +17936,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
   Future<TicketResult> submitServiceRequestOutSideCooler(
-      BuildContext context, String customerId)
+      BuildContext context, String customerId,
+      {String serialNumber = ''})
   async {
     submitServiceRequestloader = true;
     notifyListeners();
@@ -17947,7 +18059,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CALL_TYPE_STATUS': 'PENDING',
         'CALLED_STATUS': 'Pending',
         'DOC_ID': key,
-
+        'SERIAL_NUMBER': serialNumber.isNotEmpty
+            ? serialNumber
+            : (customerData['SERIAL_NUMBER'] ?? '-'),
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
@@ -18109,7 +18223,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<TicketResult> updateServiceRequest(
       BuildContext context, String requestId, String customerId,
-      {bool isReassign = false}) async {
+      {bool isReassign = false, String serialNumber = ''}) async {
     print("Updating service request: $requestId (isReassign: $isReassign)");
     submitServiceRequestloader = true;
     notifyListeners();
@@ -18223,6 +18337,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'UPDATED_AT': getUAETimestamp(),
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
         'EFFECTIVE_DATE': selectedServiceRequestDate,
+        'SERIAL_NUMBER': serialNumber.isNotEmpty
+            ? serialNumber
+            : (oldDocData?['SERIAL_NUMBER'] ??
+                customerData['SERIAL_NUMBER'] ??
+                '-'),
       };
 
       // Add image if it exists (either existing or newly uploaded)
@@ -23904,6 +24023,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               addedTime: DateTime.now(),
               productPrices: {
                 religion!: ProductPrice(
+                    price: waterPrice, offerPrice: 0.0, offPrice: 0.0),
+                '_default': ProductPrice(
                     price: waterPrice, offerPrice: 0.0, offPrice: 0.0),
               },
             );
