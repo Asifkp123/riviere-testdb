@@ -70,6 +70,18 @@ class ReportFilterDialog extends StatefulWidget {
   final List<String> staffs;
   final String? staffHeading;
   final String? staffHintText;
+  final String? staffTypeHeading;
+  final List<String> addedByStaffs;
+  final String? addedByStaffHeading;
+  final String? addedByStaffHintText;
+  final String? addedByStaffTypeHeading;
+  final List<String> addedByStaffTypes;
+  final bool showAddedByStaffType;
+  final bool showAddedByStaff;
+  final Future<List<String>> Function(String? region, String? type)?
+      onGetAddedByStaffsByRegionAndType;
+  final Future<List<String>> Function(String? region, String? route, String? type)?
+      onGetAddedByStaffsByRegionRouteAndType;
   final List<String> products;
   final List<String> buildingNames;
   final List<String> buildingNumbers;
@@ -106,6 +118,8 @@ class ReportFilterDialog extends StatefulWidget {
     this.showCustomerCategory = false,
     this.showCustomerType = true,
     this.showStaffType = true,
+    this.showAddedByStaffType = false,
+    this.showAddedByStaff = false,
     this.showCustomerName = false,
     this.showStatus = false,
     this.showCancelType = false,
@@ -141,6 +155,14 @@ class ReportFilterDialog extends StatefulWidget {
     this.staffs = const [],
     this.staffHeading,
     this.staffHintText,
+    this.staffTypeHeading,
+    this.addedByStaffs = const [],
+    this.addedByStaffHeading,
+    this.addedByStaffHintText,
+    this.addedByStaffTypeHeading,
+    this.addedByStaffTypes = const [],
+    this.onGetAddedByStaffsByRegionAndType,
+    this.onGetAddedByStaffsByRegionRouteAndType,
     this.products = const [],
     this.buildingNames = const [],
     this.buildingNumbers = const [],
@@ -182,6 +204,8 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
   String? selectedCustomerCategory;
   String? selectedCustomerType;
   String? selectedStaffType;
+  String? selectedAddedByStaffType;
+  String? selectedAddedByStaff;
 
   String? selectedComplaintType;
   String? selectedServiceStatus;
@@ -194,10 +218,12 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
   List<String> currentRoutes = [];
   List<String> currentShiftedRoutes = [];
   List<String> currentStaffs = [];
+  List<String> currentAddedByStaffs = [];
   List<String> currentLocations = [];
   List<String> currentBuildingNames = [];
   List<String> currentBuildingNumbers = [];
   bool isLoadingStaffs = false;
+  bool isLoadingAddedByStaffs = false;
   bool isLoadingLocations = false;
   bool isLoadingBuildings = false;
 
@@ -255,6 +281,8 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       selectedCustomerCategory = f.customerCategory;
       selectedCustomerType = f.customerType;
       selectedStaffType = f.staffType;
+      selectedAddedByStaffType = f.addedByStaffType;
+      selectedAddedByStaff = f.addedByStaff;
       selectedComplaintType = f.complaintType;
       selectedServiceStatus = f.serviceStatus;
       selectedCoolerCategory = f.coolerCategory;
@@ -312,6 +340,14 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       _loadStaffs(selectedRegion, selectedRoute, selectedStaffType);
     } else {
       currentStaffs = List.from(widget.staffs);
+    }
+
+    if (widget.onGetAddedByStaffsByRegionRouteAndType != null ||
+        widget.onGetAddedByStaffsByRegionAndType != null) {
+      _loadAddedByStaffs(
+          selectedRegion, selectedRoute, selectedAddedByStaffType);
+    } else {
+      currentAddedByStaffs = List.from(widget.addedByStaffs);
     }
 
     if (widget.onGetLocationsByRegionAndRoute != null) {
@@ -518,6 +554,74 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       if (mounted) {
         setState(() {
           isLoadingStaffs = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadAddedByStaffs(
+      String? region, String? route, String? staffType) async {
+    if (widget.onGetAddedByStaffsByRegionRouteAndType == null &&
+        widget.onGetAddedByStaffsByRegionAndType == null) {
+      return;
+    }
+
+    final bool hasRegion = region != null &&
+        region.isNotEmpty &&
+        region != 'All' &&
+        region != 'Region';
+    final bool hasRoute = route != null &&
+        route.isNotEmpty &&
+        route != 'All' &&
+        route != 'Route';
+    final bool hasStaffType = staffType != null &&
+        staffType.isNotEmpty &&
+        staffType != 'All' &&
+        staffType != 'Staff Type';
+
+    if (!hasRegion && !hasRoute && !hasStaffType) {
+      if (mounted) {
+        setState(() {
+          currentAddedByStaffs = List.from(widget.addedByStaffs);
+        });
+      }
+      return;
+    }
+
+    setState(() {
+      isLoadingAddedByStaffs = true;
+    });
+
+    try {
+      List<String> list = [];
+      if (widget.onGetAddedByStaffsByRegionRouteAndType != null) {
+        list = await widget.onGetAddedByStaffsByRegionRouteAndType!(
+            region, route, staffType);
+      } else if (widget.onGetAddedByStaffsByRegionAndType != null) {
+        list = await widget.onGetAddedByStaffsByRegionAndType!(
+            region, staffType);
+      }
+
+      if (mounted) {
+        setState(() {
+          currentAddedByStaffs = list;
+          if (selectedAddedByStaff != null &&
+              !currentAddedByStaffs.contains(selectedAddedByStaff)) {
+            selectedAddedByStaff = null;
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          currentAddedByStaffs = [];
+          selectedAddedByStaff = null;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoadingAddedByStaffs = false;
         });
       }
     }
@@ -931,7 +1035,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                     // 5. STAFF TYPE
                     if (widget.showStaffType) ...[
                       ChipFilterWidget(
-                        heading: 'Staff Type',
+                        heading: widget.staffTypeHeading ?? 'Staff Type',
                         items: widget.staffTypes,
                         selectedValue: selectedStaffType,
                         onChanged: (value) {
@@ -942,6 +1046,29 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                               widget.onGetStaffsByRegionAndType != null) {
                             _loadStaffs(selectedRegion, selectedRoute,
                                 selectedStaffType);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // ADDED BY STAFF TYPE
+                    if (widget.showAddedByStaffType) ...[
+                      ChipFilterWidget(
+                        heading: widget.addedByStaffTypeHeading ??
+                            'Added By Staff Type',
+                        items: widget.addedByStaffTypes,
+                        selectedValue: selectedAddedByStaffType,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedAddedByStaffType = value;
+                          });
+                          if (widget.onGetAddedByStaffsByRegionRouteAndType !=
+                                  null ||
+                              widget.onGetAddedByStaffsByRegionAndType !=
+                                  null) {
+                            _loadAddedByStaffs(selectedRegion, selectedRoute,
+                                selectedAddedByStaffType);
                           }
                         },
                       ),
@@ -980,6 +1107,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
 
                     // 6. SELECT STAFF + 7. SERVICE DAY + 9. PRODUCTS + CANCEL TYPE
                     if (widget.showStaff ||
+                        widget.showAddedByStaff ||
                         widget.showServiceDay ||
                         widget.showProduct ||
                         widget.showCancelType) ...[
@@ -1001,6 +1129,24 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                               onChanged: (value) {
                                 setState(() {
                                   selectedStaff = value;
+                                });
+                              },
+                            ),
+                          if (widget.showAddedByStaff)
+                            SearchableDropdownFilterWidget(
+                              width: 220,
+                              heading: widget.addedByStaffHeading ??
+                                  'Select Added By Staff',
+                              hintText: isLoadingAddedByStaffs
+                                  ? 'Loading...'
+                                  : (widget.addedByStaffHintText ??
+                                      widget.addedByStaffHeading ??
+                                      'Select Added By Staff'),
+                              items: currentAddedByStaffs,
+                              selectedValue: selectedAddedByStaff,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedAddedByStaff = value;
                                 });
                               },
                             ),
@@ -1340,6 +1486,8 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           customerCategory: selectedCustomerCategory,
                           customerType: selectedCustomerType,
                           staffType: selectedStaffType,
+                          addedByStaffType: selectedAddedByStaffType,
+                          addedByStaff: selectedAddedByStaff,
                           cancelType: selectedCancelType,
                           technicianName: widget.initialFilter?.technicianName,
                           complaintType: selectedComplaintType,

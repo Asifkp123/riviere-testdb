@@ -102,6 +102,8 @@ class CustomerDetailsModel {
   final String isNewCustomerEnquiry;
   final dynamic transactionImage;
   final String referralCode;
+  final String referralByName;
+  final String referralByStaffType;
   CustomerDetailsModel({
     required this.agreementID,
     required this.addedByName,
@@ -113,6 +115,8 @@ class CustomerDetailsModel {
     required this.customerPhoneNumbers,
     this.transactionImage,
     this.referralCode = '',
+    this.referralByName = '',
+    this.referralByStaffType = '',
     this.addedById,
     this.addedByType,
     this.addedByPhone,
@@ -456,6 +460,8 @@ class CustomerDetailsModel {
     String? orderStatus,
     String? isNewCustomerEnquiry,
     String? referralCode,
+    String? referralByName,
+    String? referralByStaffType,
   }) {
     return CustomerDetailsModel(
       agreementID: agreementID ?? this.agreementID,
@@ -558,6 +564,8 @@ class CustomerDetailsModel {
       orderStatus: orderStatus ?? this.orderStatus,
       isNewCustomerEnquiry: isNewCustomerEnquiry ?? this.isNewCustomerEnquiry,
       referralCode: referralCode ?? this.referralCode,
+      referralByName: referralByName ?? this.referralByName,
+      referralByStaffType: referralByStaffType ?? this.referralByStaffType,
     );
   }
 
@@ -741,6 +749,8 @@ class CustomerDetailsModel {
       orderStatus: orderStatus,
       isNewCustomerEnquiry: isNewCustomerEnquiry,
       referralCode: referralCode,
+      referralByName: referralByName,
+      referralByStaffType: referralByStaffType,
     );
   }
 
@@ -1132,6 +1142,8 @@ class CustomerDetailsModel {
       isNewCustomerEnquiry: map['IS_NEW_CUSTOMER_ENQUIRY'] ?? 'NO',
       transactionImage: map['TRANSACTION_IMAGE'],
       referralCode: (map['REFERRAL_CODE'] ?? '').toString(),
+      referralByName: (map['REFERAL_BY_NAME'] ?? '').toString(),
+      referralByStaffType: (map['REFERAL_BY_STAFF_TYPE'] ?? '').toString(),
     );
   }
 

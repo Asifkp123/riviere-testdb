@@ -10071,7 +10071,7 @@ class SalesManProvider extends ChangeNotifier {
       cancelAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
       // Base sales data
 
-      populateBaseSalesData(salesMap, userData, customerData, key);
+      await populateBaseSalesData(salesMap, userData, customerData, key);
 
       await processPetBottles(
           salesMap, customerData, key, fromWhere, phoneOrderId);
@@ -10446,6 +10446,16 @@ class SalesManProvider extends ChangeNotifier {
             (pName.contains("cooler") && pName.contains("coupon"));
       });
       salesMap["PRODUCTS"] = productsMapToBills;
+
+      if (!salesMap.containsKey("JOINED_DATE") || salesMap["JOINED_DATE"] == null) {
+        if (customerData.joinedDate != null) {
+          salesMap["JOINED_DATE"] = Timestamp.fromDate(customerData.joinedDate!);
+        } else if (customerData.customerJoinedDate != null) {
+          salesMap["JOINED_DATE"] = Timestamp.fromDate(customerData.customerJoinedDate!);
+        } else {
+          salesMap["JOINED_DATE"] = Timestamp.fromDate(DateTime.now());
+        }
+      }
 
       await db
           .collection("BILLS")
@@ -11027,14 +11037,115 @@ class SalesManProvider extends ChangeNotifier {
     safeAdd("SECTION", customerData.section);
     safeAdd("FLOOR", customerData.floor);
     safeAdd("CUSTOMER_CODE", customerData.customerCode);
-    final effectiveJoinedDate =
-        customerData.joinedDate ?? customerData.customerJoinedDate;
-    if (effectiveJoinedDate != null) {
-      safeAdd("CUSTOMER_JOINED_DATE",
-          Timestamp.fromDate(effectiveJoinedDate));
-      safeAdd("CUSTOMER_CREATED_DATE",
-          Timestamp.fromDate(effectiveJoinedDate));
+
+    // Fetch customer JOINED_DATE and referral data from CUSTOMERS collection
+    dynamic custJoinedDate;
+    String customerDocId = customerData.customerId.trim();
+    if (customerDocId.isEmpty && customerData.enquiryId.trim().isNotEmpty) {
+      customerDocId = customerData.enquiryId.trim();
     }
+    if (customerDocId.isNotEmpty) {
+      try {
+        DocumentSnapshot custDoc =
+            await db.collection("CUSTOMERS").doc(customerDocId).get();
+        if (!custDoc.exists && customerData.enquiryId.trim().isNotEmpty) {
+          final enqCustDoc = await db
+              .collection("CUSTOMERS")
+              .doc(customerData.enquiryId.trim())
+              .get();
+          if (enqCustDoc.exists) {
+            custDoc = enqCustDoc;
+          }
+        }
+        if (custDoc.exists && custDoc.data() != null) {
+          final cData = custDoc.data() as Map<String, dynamic>;
+          if (cData["JOINED_DATE"] != null) {
+            custJoinedDate = cData["JOINED_DATE"];
+          } else if (cData["CUSTOMER_JOINED_DATE"] != null) {
+            custJoinedDate = cData["CUSTOMER_JOINED_DATE"];
+          }
+
+          // Referral fields: take ADDED_BY_NAME as REFERAL_BY_NAME and ADDED_ADMIN_TYPE as REFERAL_BY_STAFF_TYPE
+          String refName = (cData["REFERAL_BY_NAME"] ?? "").toString().trim();
+          if (refName.isEmpty) {
+            refName = (cData["ADDED_BY_NAME"] ?? "").toString().trim();
+          }
+
+          String refStaffType = (cData["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
+          if (refStaffType.isEmpty) {
+            refStaffType = (cData["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
+          }
+
+          if (refName.isNotEmpty) {
+            salesMap["REFERAL_BY_NAME"] = refName;
+          }
+          if (refStaffType.isNotEmpty) {
+            salesMap["REFERAL_BY_STAFF_TYPE"] = refStaffType;
+          }
+
+          String refCode = (cData["REFERRAL_CODE"] ?? "").toString().trim();
+          if (refCode.isNotEmpty && refCode.toLowerCase() != "company") {
+            salesMap["REFERRAL_CODE"] = refCode;
+          }
+
+          print("DEBUG: Normal sale bill referral from CUSTOMERS: NAME=${salesMap["REFERAL_BY_NAME"]}, TYPE=${salesMap["REFERAL_BY_STAFF_TYPE"]}");
+        }
+      } catch (e) {
+        print("Error fetching customer data in populateBaseSalesData: $e");
+      }
+    }
+
+    // Fallbacks from in-memory customerData if not already set from Firestore
+    if (!salesMap.containsKey("REFERAL_BY_NAME") || (salesMap["REFERAL_BY_NAME"] ?? "").toString().trim().isEmpty) {
+      String refName = customerData.referralByName.trim();
+      if (refName.isEmpty) {
+        refName = customerData.addedByName.trim();
+      }
+      if (refName.isNotEmpty) {
+        salesMap["REFERAL_BY_NAME"] = refName;
+      }
+    }
+
+    if (!salesMap.containsKey("REFERAL_BY_STAFF_TYPE") || (salesMap["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim().isEmpty) {
+      String refStaffType = customerData.referralByStaffType.trim();
+      if (refStaffType.isEmpty) {
+        refStaffType = (customerData.addedByType ?? "").trim();
+      }
+      if (refStaffType.isNotEmpty) {
+        salesMap["REFERAL_BY_STAFF_TYPE"] = refStaffType;
+      }
+    }
+
+    if (!salesMap.containsKey("REFERRAL_CODE") &&
+        customerData.referralCode.trim().isNotEmpty &&
+        customerData.referralCode.trim().toLowerCase() != "company") {
+      salesMap["REFERRAL_CODE"] = customerData.referralCode.trim();
+    }
+
+    if (custJoinedDate == null && customerData.joinedDate != null) {
+      custJoinedDate = Timestamp.fromDate(customerData.joinedDate!);
+    }
+    if (custJoinedDate == null && customerData.customerJoinedDate != null) {
+      custJoinedDate = Timestamp.fromDate(customerData.customerJoinedDate!);
+    }
+    if (custJoinedDate == null) {
+      custJoinedDate = Timestamp.fromDate(DateTime.now());
+    }
+
+    if (custJoinedDate is DateTime) {
+      custJoinedDate = Timestamp.fromDate(custJoinedDate);
+    } else if (custJoinedDate is int) {
+      custJoinedDate = Timestamp.fromMillisecondsSinceEpoch(custJoinedDate);
+    } else if (custJoinedDate is String) {
+      final parsed = DateTime.tryParse(custJoinedDate);
+      if (parsed != null) {
+        custJoinedDate = Timestamp.fromDate(parsed);
+      }
+    }
+
+    salesMap["JOINED_DATE"] = custJoinedDate;
+    salesMap["CUSTOMER_JOINED_DATE"] = custJoinedDate;
+    safeAdd("CUSTOMER_CREATED_DATE", custJoinedDate);
     safeAdd("CREDIT_CUSTOMER", customerData.isCreditCustomer);
     safeAdd("APPROVED_CREDIT_CUSTOMER", customerData.approvedCreditCustomer);
     Timestamp getUAETimestamp() {
@@ -20757,7 +20868,7 @@ class SalesManProvider extends ChangeNotifier {
       }
     }
     productsMapToBills.addAll(returnProductsMap);
-    populateBaseSalesData(salesMap, userData, customerData, key);
+    await populateBaseSalesData(salesMap, userData, customerData, key);
     updateFiveGallonBottle(
       updateReturnFiveGallonBottleMap,
       fiveGallonReturnDeposit,
@@ -20922,7 +21033,7 @@ class SalesManProvider extends ChangeNotifier {
 
     productsMapToBills.addAll(extraProductMap);
 
-    populateBaseSalesData(salesMap, userData, customerData, key);
+    await populateBaseSalesData(salesMap, userData, customerData, key);
 
     updateFiveGallonBottle(
       updateReturnFiveGallonBottleMap,

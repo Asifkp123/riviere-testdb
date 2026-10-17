@@ -1139,6 +1139,9 @@ class _AddEnquiryResidence_ScreenState
               focusNode: buildingLocationFocusNode,
               controller: provider.enquiryCustomerBuildingLocationCt,
               readOnly: true,
+              showLinkIcon: true,
+              latitude: provider.enquiryBuildingLocationLatitude,
+              longitude: provider.enquiryBuildingLocationLongitude,
               onPressed: () {
                 callNext(
                     DetailedMapScreen(
