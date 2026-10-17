@@ -24847,7 +24847,32 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> getSalesmanPendingCoupons(String salesmanId) async {
+  DateTime? salesmanCouponFromDate;
+  DateTime? salesmanCouponToDate;
+
+  void setSalesmanCouponDateRange(DateTime? from, DateTime? to) {
+    if (from != null && to != null) {
+      salesmanCouponFromDate = DateTime(from.year, from.month, from.day, 0, 0, 0);
+      salesmanCouponToDate = DateTime(to.year, to.month, to.day, 23, 59, 59);
+    } else {
+      salesmanCouponFromDate = null;
+      salesmanCouponToDate = null;
+    }
+    notifyListeners();
+  }
+
+  Future<void> refreshCurrentSalesmanCouponList(String salesmanId) async {
+    if (selectedSalesmanCouponTab == "Pending") {
+      await getSalesmanPendingCoupons(salesmanId);
+    } else if (selectedSalesmanCouponTab == "Approved") {
+      await getSalesmanApprovedCoupons(salesmanId);
+    } else if (selectedSalesmanCouponTab == "Rejected") {
+      await getSalesmanRejectedCoupons(salesmanId);
+    }
+  }
+
+  Future<void> getSalesmanPendingCoupons(String salesmanId,
+      {DateTime? fromDate, DateTime? toDate}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSalesmanPendingCoupons',
     );
@@ -24856,11 +24881,12 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      DateTime day = DateTime.now();
+      DateTime start = fromDate ?? salesmanCouponFromDate ?? DateTime.now();
+      DateTime end = toDate ?? salesmanCouponToDate ?? DateTime.now();
       String firstDate =
-          "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+          "${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')} 00:00:00";
       String endDate =
-          "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
+          "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -24918,7 +24944,8 @@ class SalesManProvider extends ChangeNotifier {
     return 'No Date';
   }
 
-  Future<void> getSalesmanApprovedCoupons(String salesmanId) async {
+  Future<void> getSalesmanApprovedCoupons(String salesmanId,
+      {DateTime? fromDate, DateTime? toDate}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSalesmanApprovedCoupons',
     );
@@ -24927,11 +24954,12 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      DateTime day = DateTime.now();
+      DateTime start = fromDate ?? salesmanCouponFromDate ?? DateTime.now();
+      DateTime end = toDate ?? salesmanCouponToDate ?? DateTime.now();
       String firstDate =
-          "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+          "${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')} 00:00:00";
       String endDate =
-          "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
+          "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
@@ -24958,7 +24986,8 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> getSalesmanRejectedCoupons(String salesmanId) async {
+  Future<void> getSalesmanRejectedCoupons(String salesmanId,
+      {DateTime? fromDate, DateTime? toDate}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSalesmanRejectedCoupons',
     );
@@ -24967,11 +24996,12 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      DateTime day = DateTime.now();
+      DateTime start = fromDate ?? salesmanCouponFromDate ?? DateTime.now();
+      DateTime end = toDate ?? salesmanCouponToDate ?? DateTime.now();
       String firstDate =
-          "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+          "${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')} 00:00:00";
       String endDate =
-          "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
+          "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")

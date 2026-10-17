@@ -36,14 +36,15 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
   bool _isLoading = false;
 
   static const CameraPosition _defaultPosition = CameraPosition(
-    target: LatLng(0, 0),
-    zoom: 2,
+    target: LatLng(25.2048, 55.2708),
+    zoom: 12,
   );
 
   @override
   void initState() {
     super.initState();
-    if (widget.initialLocation != null) {
+    if (widget.initialLocation != null &&
+        (widget.initialLocation!.latitude.abs() > 0.0001 || widget.initialLocation!.longitude.abs() > 0.0001)) {
       _selectedLocation = widget.initialLocation;
       _address = (widget.initialAddress != null && widget.initialAddress!.trim().isNotEmpty)
           ? widget.initialAddress!.trim()
@@ -57,117 +58,96 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
           infoWindow: InfoWindow(title: 'Selected Location', snippet: _address),
         ),
       };
+    } else if (widget.initialAddress != null && widget.initialAddress!.trim().isNotEmpty) {
+      _address = widget.initialAddress!.trim();
+      final directCoords = parseLatLngFromUrlOrText(_address);
+      if (directCoords != null) {
+        _selectedLocation = directCoords;
+        _markers = {
+          Marker(
+            markerId: const MarkerId('selected_location'),
+            position: directCoords,
+            draggable: true,
+            onDragEnd: (newPosition) => _updateSelectedLocation(newPosition),
+            infoWindow: InfoWindow(title: 'Selected Location', snippet: _address),
+          ),
+        };
+      }
+    }
+    if (_address.isNotEmpty && !isGoogleMapsUrl(_address)) {
+      _searchController.text = _address;
     }
     _initMapLocation();
   }
 
   Future<void> _initMapLocation() async {
-    final bool hasValidInitialLocation = widget.initialLocation != null &&
-        (widget.initialLocation!.latitude != 0 || widget.initialLocation!.longitude != 0);
+    final bool hasValidInitialLocation = _selectedLocation != null &&
+        (_selectedLocation!.latitude.abs() > 0.0001 || _selectedLocation!.longitude.abs() > 0.0001);
     final bool hasInitialAddress = widget.initialAddress != null && widget.initialAddress!.trim().isNotEmpty;
 
     if (hasValidInitialLocation) {
-      await _updateSelectedLocation(widget.initialLocation!);
-      _mapControllerSalesManager?.animateCamera(CameraUpdate.newLatLngZoom(widget.initialLocation!, 16));
+      _mapControllerSalesManager?.animateCamera(CameraUpdate.newLatLngZoom(_selectedLocation!, 16));
     } else if (hasInitialAddress) {
       final text = widget.initialAddress!.trim();
-      if (isGoogleMapsUrl(text)) {
+      final isMapUrl = isGoogleMapsUrl(text) || parseLatLngFromUrlOrText(text) != null;
+      if (isMapUrl) {
         if (mounted) setState(() => _isLoading = true);
         try {
-          final latLng = await _extractLocationFromUrl(text);
+          final latLng = await resolveGoogleMapsCoordinates(text);
           if (latLng != null) {
-            await _updateSelectedLocation(latLng);
+            _selectedLocation = latLng;
+            _markers = {
+              Marker(
+                markerId: const MarkerId('selected_location'),
+                position: latLng,
+                draggable: true,
+                onDragEnd: (newPosition) => _updateSelectedLocation(newPosition),
+                infoWindow: InfoWindow(title: 'Selected Location', snippet: _address.isNotEmpty ? _address : 'Selected Location'),
+              ),
+            };
+            if (mounted) setState(() {});
             _mapControllerSalesManager?.animateCamera(CameraUpdate.newLatLngZoom(latLng, 16));
           } else {
-            // NEVER use device current GPS location fallback when a Google Maps link is provided
-            print("⚠️ Extraction returned null, opening Google Maps link directly without device location fallback");
-            await openGoogleMapsLocation(text);
-            if (mounted && Navigator.canPop(context)) {
-              Navigator.of(context).pop();
-            }
+            debugPrint("⚠️ Extraction returned null for maps URL: $text, ensuring fallback");
+            _ensureFallbackLocation();
           }
         } catch (e) {
-          print("Error in _initMapLocation for maps URL: $e");
-          await openGoogleMapsLocation(text);
-          if (mounted && Navigator.canPop(context)) {
-            Navigator.of(context).pop();
-          }
+          debugPrint("Error in _initMapLocation for maps URL: $e");
+          _ensureFallbackLocation();
         } finally {
-          if (mounted) setState(() => _isLoading = false);
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+              _ensureFallbackLocation();
+            });
+          }
         }
       } else {
         await _searchLocation(text);
       }
     } else {
-      await _getCurrentLocation();
+      _ensureFallbackLocation();
     }
   }
 
-  Future<LatLng?> _extractLocationFromUrl(String urlString) async {
-    LatLng? directCoords = parseLatLngFromUrlOrText(urlString);
-    if (directCoords != null) return directCoords;
-
-    try {
-      String formattedUrl = formatMapsUrl(urlString);
-      String finalUrl = formattedUrl;
-      String bodyText = "";
-
-      if (isGoogleMapsUrl(formattedUrl)) {
-        try {
-          final request = http.Request('GET', Uri.parse(formattedUrl))..followRedirects = false;
-          final response = await http.Client().send(request);
-          final redirectUrl = response.headers['location'];
-          if (redirectUrl != null && redirectUrl.isNotEmpty) {
-            finalUrl = redirectUrl;
-            LatLng? fromHeader = parseLatLngFromUrlOrText(redirectUrl);
-            if (fromHeader != null) return fromHeader;
-          }
-        } catch (_) {}
-
-        try {
-          final response = await http.get(
-            Uri.parse(formattedUrl),
-            headers: {
-              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-            },
-          );
-          if (response.request?.url != null) {
-            finalUrl = response.request!.url.toString();
-          }
-          if (response.headers['location'] != null) {
-            finalUrl = response.headers['location']!;
-          }
-          bodyText = response.body;
-        } catch (e) {
-          try {
-            final proxyUrl = "https://api.allorigins.win/get?url=${Uri.encodeComponent(formattedUrl)}";
-            final response = await http.get(Uri.parse(proxyUrl));
-            if (response.statusCode == 200) {
-              final data = jsonDecode(response.body);
-              final redirectUrl = data['status']?['url'];
-              if (redirectUrl != null) {
-                finalUrl = redirectUrl.toString();
-              }
-              bodyText = data['contents']?.toString() ?? "";
-            }
-          } catch (_) {}
-        }
-      }
-
-      final targetsToCheck = [
-        Uri.decodeFull(finalUrl).replaceAll('+', ' '),
-        Uri.decodeFull(bodyText).replaceAll('+', ' '),
-        finalUrl,
-      ];
-
-      for (String target in targetsToCheck) {
-        final coords = parseLatLngFromUrlOrText(target);
-        if (coords != null) return coords;
-      }
-    } catch (e) {
-      print("Error extracting location from URL: $e");
+  void _ensureFallbackLocation() {
+    if (_selectedLocation == null && mounted) {
+      const fallback = LatLng(25.2048, 55.2708);
+      _selectedLocation = fallback;
+      _markers = {
+        Marker(
+          markerId: const MarkerId('selected_location'),
+          position: fallback,
+          draggable: true,
+          onDragEnd: (newPosition) => _updateSelectedLocation(newPosition),
+          infoWindow: InfoWindow(
+            title: 'Selected Location',
+            snippet: _address.isNotEmpty ? _address : 'Please pick or confirm location',
+          ),
+        ),
+      };
+      _mapControllerSalesManager?.moveCamera(CameraUpdate.newLatLngZoom(fallback, 12));
     }
-    return null;
   }
 
   @override
@@ -186,30 +166,30 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
           _showSnackBar('Location permissions are denied');
+          _ensureFallbackLocation();
           return;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
         _showSnackBar('Location permissions are permanently denied');
+        _ensureFallbackLocation();
         return;
       }
 
       Position position = await Geolocator.getCurrentPosition(
-        locationSettings: AndroidSettings(accuracy:LocationAccuracy.bestForNavigation),
+        locationSettings: AndroidSettings(accuracy: LocationAccuracy.bestForNavigation),
         desiredAccuracy: LocationAccuracy.bestForNavigation,
-
       );
 
       final LatLng location = LatLng(position.latitude, position.longitude);
       await _updateSelectedLocation(location);
       _mapControllerSalesManager?.animateCamera(CameraUpdate.newLatLngZoom(location, 15));
     } catch (e) {
-      // _showSnackBar('Error getting location: $e');
       _showSnackBar('Error getting location');
+      _ensureFallbackLocation();
     } finally {
-      if (!mounted) return;
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -317,7 +297,10 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
     if (resolvedName != null && resolvedName.trim().isNotEmpty) {
       _address = resolvedName.trim();
     } else if (_address.isEmpty || RegExp(r'^-?\d+\.\d+,\s*-?\d+\.\d+$').hasMatch(_address.trim())) {
-      _address = 'Selected Location';
+      _address = '${location.latitude.toStringAsFixed(6)}, ${location.longitude.toStringAsFixed(6)}';
+    }
+    if (_address.isNotEmpty && _address != 'Selected Location') {
+      _searchController.text = _address;
     }
 
     if (!mounted) return;
@@ -336,7 +319,7 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
 
   Future<void> _searchLocation(String query) async {
     if (query.isEmpty) {
-      if (_selectedLocation == null) await _getCurrentLocation();
+      _ensureFallbackLocation();
       return;
     }
 
@@ -352,11 +335,11 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
         await _updateSelectedLocation(location);
         _mapControllerSalesManager?.animateCamera(CameraUpdate.newLatLngZoom(location, 15));
       } else {
-        if (_selectedLocation == null) await _getCurrentLocation();
+        _ensureFallbackLocation();
       }
     } catch (e) {
-      _showSnackBar('Error searching location: $e');
-      if (_selectedLocation == null) await _getCurrentLocation();
+      debugPrint('Error searching location: $e');
+      _ensureFallbackLocation();
     } finally {
       if (!mounted) return;
       setState(() => _isLoading = false);

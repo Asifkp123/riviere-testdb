@@ -1544,9 +1544,35 @@ class TicketsDescription extends StatelessWidget {
           Row(
             children: [
               Expanded(child: _buildDetailItem('Added Agent', activity.agentName)),
-              const Expanded(child: SizedBox()),
-              const Expanded(child: SizedBox()),
-              const Expanded(child: SizedBox()),
+              Expanded(
+                child: _buildDetailItem(
+                  'Rescheduled Date',
+                  formatUAEActivityTime(activity.rescheduledDate),
+                ),
+              ),
+              Expanded(
+                child: _buildDetailItem(
+                  'Rescheduled reason',
+                  activity.rescheduledReason.isNotEmpty &&
+                          activity.rescheduledReason != '-' &&
+                          activity.rescheduledReason != 'null'
+                      ? activity.rescheduledReason
+                      : '-',
+                ),
+              ),
+              if (activity.acknowledgedAt.isNotEmpty &&
+                  activity.acknowledgedAt != '-' &&
+                  activity.acknowledgedAt != 'null')
+                Expanded(
+                  child: _buildDetailItem(
+                    activity.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                        ? 'Rejected Date'
+                        : 'Accepted Date',
+                    formatUAEActivityTime(activity.acknowledgedAt),
+                  ),
+                )
+              else
+                const Expanded(child: SizedBox()),
               const Expanded(child: SizedBox()),
             ],
           ),
@@ -1854,4 +1880,15 @@ String _getSafeListAsString(List<dynamic>? values) {
   }
 
   return filtered.join(', ');
+}
+
+String formatUAEActivityTime(String? dateStr) {
+  if (dateStr == null ||
+      dateStr.isEmpty ||
+      dateStr == '-' ||
+      dateStr == 'null') {
+    return '-';
+  }
+  String formatted = ActivityModel.formatToUAEFormattedTime(dateStr);
+  return formatted != '-' ? formatted : dateStr;
 }

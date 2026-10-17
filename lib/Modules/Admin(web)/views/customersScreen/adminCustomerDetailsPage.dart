@@ -13,6 +13,7 @@ import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDeta
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
@@ -326,15 +327,50 @@ class AdminCustomerDetailsScreenForSalesman extends StatelessWidget {
                         ),
                       ),                                           // <-- ADD block end
 
-                    sizedBoxHT10,
-                    Text_Widget(
-                        text: "Building Name",
-                        color: grey9B9B,
-                        fontSize: font12),
-                    sizedBoxHT5,
-
-                    Text_Widget(
-                        text: customerData.buildingName, fontSize: font14),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              sizedBoxHT10,
+                              Text_Widget(
+                                  text: "Building Name",
+                                  color: grey9B9B,
+                                  fontSize: font12),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: customerData.buildingName,
+                                  fontSize: font14),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              sizedBoxHT10,
+                              Text_Widget(
+                                  text: "Building Number",
+                                  color: grey9B9B,
+                                  fontSize: font12),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: customerData.buildingNumber.isNotEmpty
+                                      ? customerData.buildingNumber
+                                      : "-",
+                                  fontSize: font14),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+                        const Expanded(child: SizedBox.shrink()),
+                        const SizedBox(width: 20),
+                        const Expanded(child: SizedBox.shrink()),
+                      ],
+                    ),
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -629,21 +665,55 @@ class AdminCustomerDetailsScreenForSalesman extends StatelessWidget {
                               fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
-                              text: "Building Location",
-                              color: grey9B9B,
-                              fontSize: font12),
-                          sizedBoxHT5,
-                          Text_Widget(
-                              text: customerData.buildingName,
-                              fontSize: font14),
-                          sizedBoxHT10,
-                          Text_Widget(
                               text: "Location",
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: customerData.location, fontSize: font14),
+                              text: customerData.location.isNotEmpty
+                                  ? customerData.location
+                                  : "Nil",
+                              fontSize: font14),
+                          sizedBoxHT10,
+                          Text_Widget(
+                              text: "Map Location",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          sizedBoxHT5,
+                          InkWell(
+                            onTap: () {
+                              final bLoc = customerData.buildingLocation;
+                              if (bLoc.isNotEmpty && bLoc != 'Nil') {
+                                openGoogleMapsLocation(bLoc);
+                              } else if (customerData.customerLat != 0.0 &&
+                                  customerData.customerLong != 0.0) {
+                                launchMaps(customerData.customerLat,
+                                    customerData.customerLong);
+                              }
+                            },
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text_Widget(
+                                      text: customerData.buildingLocation.isNotEmpty
+                                          ? customerData.buildingLocation
+                                          : (customerData.customerLat != 0.0 &&
+                                                  customerData.customerLong != 0.0
+                                              ? "${customerData.customerLat}, ${customerData.customerLong}"
+                                              : "Nil"),
+                                      fontSize: font14),
+                                ),
+                                if (customerData.buildingLocation.isNotEmpty ||
+                                    (customerData.customerLat != 0.0 &&
+                                        customerData.customerLong != 0.0)) ...[
+                                  const SizedBox(width: 4),
+                                  const Icon(Icons.open_in_new,
+                                      size: 14, color: Color(0xFF3F9DD1)),
+                                ],
+                              ],
+                            ),
+                          ),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Street Name",

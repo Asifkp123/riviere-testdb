@@ -25,8 +25,8 @@ class MapProvider with ChangeNotifier {
   bool _skipAutoLocation = false; // Flag to skip automatic location fetching
 
   static const CameraPosition _defaultPosition = CameraPosition(
-    target: LatLng(0, 0),
-    zoom: 2,
+    target: LatLng(25.2048, 55.2708),
+    zoom: 12,
   );
 
   // Getters
@@ -708,7 +708,8 @@ class MapProvider with ChangeNotifier {
   }
 
   Future<void> tryExtractLocationFromUrl(String urlString) async {
-    if (!urlString.contains("maps") && !urlString.contains("google.com")) {
+    final clean = urlString.trim();
+    if (!isGoogleMapsUrl(clean) && parseLatLngFromUrlOrText(clean) == null) {
       return;
     }
 
@@ -716,68 +717,28 @@ class MapProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      String formattedUrl = urlString.trim();
-      if (!formattedUrl.startsWith("http://") && !formattedUrl.startsWith("https://")) {
-        formattedUrl = "https://" + formattedUrl;
-      }
-
-      String finalUrl = formattedUrl;
-      String bodyText = "";
-
-      try {
-        final response = await http.get(
-          Uri.parse(formattedUrl),
-          headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-          },
-        );
-        if (response.request?.url != null) {
-          finalUrl = response.request!.url.toString();
-        }
-        if (response.headers['location'] != null) {
-          finalUrl = response.headers['location']!;
-        }
-        bodyText = response.body;
-      } catch (e) {
-        debugPrint("Direct HTTP get failed: $e. Trying CORS proxy...");
-        try {
-          final proxyUrl = "https://api.allorigins.win/get?url=${Uri.encodeComponent(formattedUrl)}";
-          final response = await http.get(Uri.parse(proxyUrl));
-          if (response.statusCode == 200) {
-            final data = jsonDecode(response.body);
-            final redirectUrl = data['status']?['url'];
-            if (redirectUrl != null) {
-              finalUrl = redirectUrl.toString();
-            }
-            bodyText = data['contents']?.toString() ?? "";
-          }
-        } catch (_) {}
-      }
-
-      debugPrint("Resolved maps URL: $finalUrl");
-
-      final targetsToCheck = [
-        Uri.decodeFull(finalUrl).replaceAll('+', ' '),
-        Uri.decodeFull(bodyText).replaceAll('+', ' '),
-        finalUrl,
-      ];
-
-      LatLng? extractedLatLng;
-
-      for (String target in targetsToCheck) {
-        extractedLatLng = parseLatLngFromUrlOrText(target);
-        if (extractedLatLng != null) {
-          break;
-        }
-      }
+      final LatLng? extractedLatLng = await resolveGoogleMapsCoordinates(clean);
 
       if (extractedLatLng != null) {
         debugPrint("✅ Extracted coordinates: $extractedLatLng");
-        await updateSelectedLocation(extractedLatLng);
-        if (_address.trim().isEmpty) {
+        _selectedLocation = extractedLatLng;
+        _markers = {
+          Marker(
+            markerId: const MarkerId('selected_location'),
+            position: extractedLatLng,
+            draggable: true,
+            onDragEnd: (newPosition) => updateSelectedLocation(newPosition),
+            infoWindow: InfoWindow(
+              title: 'Selected Location',
+              snippet: _address.isNotEmpty ? _address : urlString,
+            ),
+          ),
+        };
+        if (_address.trim().isEmpty || isGoogleMapsUrl(urlString)) {
           _address = urlString;
         }
         _shiftLocationController.text = _address;
+        notifyListeners();
         await animateCamera(extractedLatLng, 15);
       } else {
         debugPrint("⚠️ Failed to extract coordinates from maps URL: $urlString");

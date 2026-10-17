@@ -68,6 +68,8 @@ class ReportFilterDialog extends StatefulWidget {
   final List<String> serviceDays;
   final List<String> locations;
   final List<String> staffs;
+  final String? staffHeading;
+  final String? staffHintText;
   final List<String> products;
   final List<String> buildingNames;
   final List<String> buildingNumbers;
@@ -137,6 +139,8 @@ class ReportFilterDialog extends StatefulWidget {
     this.serviceDays = const [],
     this.locations = const [],
     this.staffs = const [],
+    this.staffHeading,
+    this.staffHintText,
     this.products = const [],
     this.buildingNames = const [],
     this.buildingNumbers = const [],
@@ -476,8 +480,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
     if (!hasRegion && !hasRoute && !hasStaffType) {
       if (mounted) {
         setState(() {
-          currentStaffs = [];
-          selectedStaff = null;
+          currentStaffs = List.from(widget.staffs);
         });
       }
       return;
@@ -987,10 +990,12 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           if (widget.showStaff)
                             SearchableDropdownFilterWidget(
                               width: 220,
-                              heading: 'Select Staff',
+                              heading: widget.staffHeading ?? 'Select Staff',
                               hintText: isLoadingStaffs
                                   ? 'Loading...'
-                                  : 'Select Staff',
+                                  : (widget.staffHintText ??
+                                      widget.staffHeading ??
+                                      'Select Staff'),
                               items: currentStaffs,
                               selectedValue: selectedStaff,
                               onChanged: (value) {

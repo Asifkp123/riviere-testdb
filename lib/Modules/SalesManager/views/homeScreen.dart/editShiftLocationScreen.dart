@@ -73,12 +73,93 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
     return true;
   }
 
+  double? _parseDoubleVal(dynamic val) {
+    if (val == null) return null;
+    if (val is num) return val.toDouble();
+    if (val is String) {
+      final str = val.trim();
+      if (str.isEmpty || str == '-' || str == 'null') return null;
+      return double.tryParse(str);
+    }
+    return null;
+  }
+
+  bool _isValidCoordinates(double? lat, double? lng) {
+    if (lat == null || lng == null) return false;
+    if (lat == 0.0 && lng == 0.0) return false;
+    if ((lat - 37.4219983).abs() < 0.0001 && (lng - (-122.084)).abs() < 0.0001) return false;
+    return lat >= -90.0 && lat <= 90.0 && lng >= -180.0 && lng <= 180.0;
+  }
+
+  Future<void> _openMapPicker(BuildContext context, MapProvider mapPro, String displayLoc) async {
+    final bool isMapUrl = isGoogleMapsUrl(displayLoc);
+    LatLng? targetLocation;
+
+    // 1. Direct coordinates from displayLoc text (decimal or DMS)
+    targetLocation = parseLatLngFromUrlOrText(displayLoc);
+
+    // 2. If it's a Google Maps URL, resolve it with a progress indicator
+    if (targetLocation == null && isMapUrl && displayLoc.isNotEmpty) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => const Center(
+          child: CircularProgressIndicator(color: blue3F9D),
+        ),
+      );
+      try {
+        targetLocation = await resolveGoogleMapsCoordinates(displayLoc);
+        if (targetLocation != null && mounted) {
+          mapPro.setLocationAndAddress(targetLocation, displayLoc);
+        }
+      } catch (e) {
+        debugPrint("Error resolving coordinates: $e");
+      } finally {
+        if (context.mounted) {
+          Navigator.of(context, rootNavigator: true).pop();
+        }
+      }
+    }
+
+    // 3. Check direct numeric coordinates from taskData
+    if (targetLocation == null) {
+      double? lat = widget.taskData.shiftedStreetLat ?? widget.taskData.latitude;
+      double? lng = widget.taskData.shiftedStreetLong ?? widget.taskData.longitude;
+      if (_isValidCoordinates(lat, lng)) {
+        targetLocation = LatLng(lat!, lng!);
+      }
+    }
+
+    // 4. Check mapPro.selectedLocation if valid
+    if (targetLocation == null && mapPro.selectedLocation != null) {
+      if (_isValidCoordinates(mapPro.selectedLocation!.latitude, mapPro.selectedLocation!.longitude)) {
+        targetLocation = mapPro.selectedLocation;
+      }
+    }
+
+    if (!context.mounted) return;
+
+    callNext(
+      DetailedMapScreenSalesManager(
+        initialLocation: targetLocation,
+        initialAddress: _isValidShiftingLocation(displayLoc) ? displayLoc : null,
+        onLocationPicked: (LatLng location, String address) {
+          print('✅ Picked location: $location, Address: $address');
+          mapPro.setLocationAndAddress(location, address);
+        },
+      ),
+      context,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    final mapPro = Provider.of<MapProvider>(context, listen: false);
+    mapPro.setSkipAutoLocation(true);
+    mapPro.clearMapControllers();
     // Load regions first, then fetch and populate data
     _loadRegionsAndData();
-
   }
 
   Future<void> _loadRegionsAndData() async {
@@ -129,80 +210,62 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
             .get();
       }
 
-      if (doc.exists) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      final Map<String, dynamic> data = (doc.exists && doc.data() != null)
+          ? (doc.data() as Map<String, dynamic>)
+          : <String, dynamic>{};
         
-        // Populate form fields safely using toString() to prevent TypeErrors (e.g. if numbers or other types are returned)
-        provider.messageController.text = data['CUSTOMER_MESSAGE']?.toString() ?? '';
-        provider.streetNameForShiftCustomerController.text = data['SHIFTED_STREET_NAME']?.toString() ?? widget.taskData.shiftedStreetName ?? '';
-        provider.landmarkShiftCustomerController.text = data['SHIFTED_LAND_MARK']?.toString() ?? widget.taskData.shiftedLandMark ?? '';
-        provider.buildingNameShiftCustomerController.text = data['SHIFTED_BUILDING_NAME']?.toString() ?? widget.taskData.shiftedBuildingName ?? '';
-        provider.buildingNumberShiftCustomerController.text = data['SHIFTED_BUILDING_NUMBER']?.toString() ?? widget.taskData.shiftedBuildingNumber ?? '';
-        provider.floorNumberShiftCustomerController.text = data['SHIFTED_FLOOR']?.toString() ?? widget.taskData.shiftedFloor ?? '';
-        provider.roomNumberShiftCustomerController.text = data['SHIFTED_ROOM_NUMBER']?.toString() ?? widget.taskData.shiftedRoomNumber ?? '';
-        provider.bottlesCarriedShiftCustomerController.text = data['DSR_IN_SHIFT']?.toString() ?? widget.taskData.dsrInShift ?? '';
-        provider.bottlesNeededShiftCustomerController.text = data['REQUIRED_BOTTLES']?.toString() ?? '';
+      // Populate form fields safely using toString() to prevent TypeErrors (e.g. if numbers or other types are returned)
+      provider.messageController.text = data['CUSTOMER_MESSAGE']?.toString() ?? widget.taskData.customerMessage;
+      provider.streetNameForShiftCustomerController.text = data['SHIFTED_STREET_NAME']?.toString() ?? widget.taskData.shiftedStreetName ?? '';
+      provider.landmarkShiftCustomerController.text = data['SHIFTED_LAND_MARK']?.toString() ?? widget.taskData.shiftedLandMark ?? '';
+      provider.buildingNameShiftCustomerController.text = data['SHIFTED_BUILDING_NAME']?.toString() ?? widget.taskData.shiftedBuildingName ?? '';
+      provider.buildingNumberShiftCustomerController.text = data['SHIFTED_BUILDING_NUMBER']?.toString() ?? widget.taskData.shiftedBuildingNumber ?? '';
+      provider.floorNumberShiftCustomerController.text = data['SHIFTED_FLOOR']?.toString() ?? widget.taskData.shiftedFloor ?? '';
+      provider.roomNumberShiftCustomerController.text = data['SHIFTED_ROOM_NUMBER']?.toString() ?? widget.taskData.shiftedRoomNumber ?? '';
+      provider.bottlesCarriedShiftCustomerController.text = data['DSR_IN_SHIFT']?.toString() ?? widget.taskData.dsrInShift ?? '';
+      provider.bottlesNeededShiftCustomerController.text = data['REQUIRED_BOTTLES']?.toString() ?? '';
 
-        final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-        salesExPro.enquiryCustomerLocationCt.text = data['SHIFTED_LOCATION']?.toString() ?? widget.taskData.shiftedLocation ?? '';
-        
-        // Set shifting date
-        if (data['SHIFTING_DATE'] != null) {
-          try {
-            DateTime? shiftingDate;
-            if (data['SHIFTING_DATE'] is Timestamp) {
-              shiftingDate = (data['SHIFTING_DATE'] as Timestamp).toDate();
-            } else if (data['SHIFTING_DATE'] is String) {
-              shiftingDate = DateTime.tryParse(data['SHIFTING_DATE']);
-              if (shiftingDate == null) {
-                // Try parsing DD-MM-YYYY format
-                List<String> parts = data['SHIFTING_DATE'].split('-');
-                if (parts.length == 3) {
-                  shiftingDate = DateTime(
-                    int.parse(parts[2]),
-                    int.parse(parts[1]),
-                    int.parse(parts[0]),
-                  );
-                }
+      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      salesExPro.enquiryCustomerLocationCt.text = data['SHIFTED_LOCATION']?.toString() ?? widget.taskData.shiftedLocation ?? '';
+      
+      // Set shifting date
+      if (data['SHIFTING_DATE'] != null) {
+        try {
+          DateTime? shiftingDate;
+          if (data['SHIFTING_DATE'] is Timestamp) {
+            shiftingDate = (data['SHIFTING_DATE'] as Timestamp).toDate();
+          } else if (data['SHIFTING_DATE'] is String) {
+            shiftingDate = DateTime.tryParse(data['SHIFTING_DATE']);
+            if (shiftingDate == null) {
+              // Try parsing DD-MM-YYYY format
+              List<String> parts = data['SHIFTING_DATE'].split('-');
+              if (parts.length == 3) {
+                shiftingDate = DateTime(
+                  int.parse(parts[2]),
+                  int.parse(parts[1]),
+                  int.parse(parts[0]),
+                );
               }
             }
-            if (shiftingDate != null) {
-              provider.setShiftingDate(shiftingDate);
-            }
-          } catch (e) {
-            print("Error parsing shifting date: $e");
           }
-        }
-
-
-        // Debug print statements for location fields
-        print("📍 [DEBUG EditShiftLocation] Firestore SHIFTING_LOCATION: ${data['SHIFTING_LOCATION']}");
-        print("📍 [DEBUG EditShiftLocation] Firestore SHIFTED_LOCATION: ${data['SHIFTED_LOCATION']}");
-        print("📍 [DEBUG EditShiftLocation] Firestore LOCATION: ${data['LOCATION']}");
-        print("📍 [DEBUG EditShiftLocation] Firestore BUILDING_LOCATION: ${data['BUILDING_LOCATION']}");
-        print("📍 [DEBUG EditShiftLocation] taskData.shiftingLocation: ${widget.taskData.shiftingLocation}");
-        print("📍 [DEBUG EditShiftLocation] taskData.shiftedLocation: ${widget.taskData.shiftedLocation}");
-
-        double? _parseDoubleVal(dynamic val) {
-          if (val == null) return null;
-          if (val is num) return val.toDouble();
-          if (val is String) {
-            final str = val.trim();
-            if (str.isEmpty || str == '-' || str == 'null') return null;
-            return double.tryParse(str);
+          if (shiftingDate != null) {
+            provider.setShiftingDate(shiftingDate);
           }
-          return null;
+        } catch (e) {
+          print("Error parsing shifting date: $e");
         }
+      }
 
-        bool _isValidCoordinates(double? lat, double? lng) {
-          if (lat == null || lng == null) return false;
-          if (lat == 0.0 && lng == 0.0) return false;
-          if ((lat - 37.4219983).abs() < 0.0001 && (lng - (-122.084)).abs() < 0.0001) return false;
-          return lat >= -90.0 && lat <= 90.0 && lng >= -180.0 && lng <= 180.0;
-        }
+      // Debug print statements for location fields
+      print("📍 [DEBUG EditShiftLocation] Firestore SHIFTING_LOCATION: ${data['SHIFTING_LOCATION']}");
+      print("📍 [DEBUG EditShiftLocation] Firestore SHIFTED_LOCATION: ${data['SHIFTED_LOCATION']}");
+      print("📍 [DEBUG EditShiftLocation] Firestore LOCATION: ${data['LOCATION']}");
+      print("📍 [DEBUG EditShiftLocation] Firestore BUILDING_LOCATION: ${data['BUILDING_LOCATION']}");
+      print("📍 [DEBUG EditShiftLocation] taskData.shiftingLocation: ${widget.taskData.shiftingLocation}");
+      print("📍 [DEBUG EditShiftLocation] taskData.shiftedLocation: ${widget.taskData.shiftedLocation}");
 
-        // 1. Try direct numeric coordinates from Firestore or taskData
-        double? directLat = _parseDoubleVal(data['SHIFTED_STREET_LAT']) ??
+      // 1. Try direct numeric coordinates from Firestore or taskData
+      double? directLat = _parseDoubleVal(data['SHIFTED_STREET_LAT']) ??
             _parseDoubleVal(data['LATITUDE']) ??
             _parseDoubleVal(data['SHIFTED_LATITUDE']) ??
             _parseDoubleVal(data['LAT']) ??
@@ -485,7 +548,6 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
             print("✅ Restored delivery days: ${provider.selectedShiftDeliveryDays}");
           }
         }
-      }
     } catch (e) {
       print("Error fetching data: $e");
       showSnackbar(context, "Error loading data: $e");
@@ -1197,27 +1259,10 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                             }
                                             final bool isMapUrl = isGoogleMapsUrl(displayLoc);
 
-                                            void openMapPicker() {
-                                              callNext(
-                                                DetailedMapScreenSalesManager(
-                                                  initialLocation: mapPro.selectedLocation ?? parseLatLngFromUrlOrText(displayLoc),
-                                                  initialAddress: _isValidShiftingLocation(displayLoc) ? displayLoc : null,
-                                                  onLocationPicked: (LatLng location, String address) {
-                                                    mapPro.setLocationAndAddress(location, address);
-                                                  },
-                                                ),
-                                                context,
-                                              );
-                                            }
+                                            void openMapPicker() => _openMapPicker(context, mapPro, displayLoc);
 
                                             return InkWell(
-                                              onTap: () {
-                                                if (isMapUrl) {
-                                                  openGoogleMapsLocation(displayLoc);
-                                                } else {
-                                                  openMapPicker();
-                                                }
-                                              },
+                                              onTap: openMapPicker,
                                               child: Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                                                 height: height / 22,
@@ -1239,16 +1284,6 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                         textOverflow: TextOverflow.ellipsis,
                                                       ),
                                                     ),
-                                                    if (isMapUrl) ...[
-                                                      IconButton(
-                                                        icon: const Icon(Icons.open_in_new, size: 18, color: blue3F9D),
-                                                        padding: EdgeInsets.zero,
-                                                        constraints: const BoxConstraints(),
-                                                        tooltip: "Open Google Maps",
-                                                        onPressed: () => openGoogleMapsLocation(displayLoc),
-                                                      ),
-                                                      const SizedBox(width: 8),
-                                                    ],
                                                     InkWell(
                                                       onTap: openMapPicker,
                                                       child: Image.asset("assets/mapButton.png"),
@@ -1842,29 +1877,10 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                   }
                                                   final bool isMapUrl = isGoogleMapsUrl(displayLoc);
 
-                                                  void openMapPicker() {
-                                                    callNext(
-                                                      DetailedMapScreenSalesManager(
-                                                        initialLocation: mapPro.selectedLocation ?? parseLatLngFromUrlOrText(displayLoc),
-                                                        initialAddress: _isValidShiftingLocation(displayLoc) ? displayLoc : null,
-                                                        onLocationPicked: (LatLng location, String address) {
-                                                          print('✅ Picked location: $location, Address: $address');
-                                                          mapPro.setLocationAndAddress(location, address);
-                                                          print('✅ Location updated in MapProvider - address: ${mapPro.address}, location: ${mapPro.selectedLocation}');
-                                                        },
-                                                      ),
-                                                      context,
-                                                    );
-                                                  }
+                                                  void openMapPicker() => _openMapPicker(context, mapPro, displayLoc);
 
                                                   return InkWell(
-                                                    onTap: () {
-                                                      if (isMapUrl) {
-                                                        openGoogleMapsLocation(displayLoc);
-                                                      } else {
-                                                        openMapPicker();
-                                                      }
-                                                    },
+                                                    onTap: openMapPicker,
                                                     child: Container(
                                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                                                       height: height / 22,
@@ -1899,23 +1915,13 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                                text: displayLoc.isNotEmpty ? ' $displayLoc' : 'No location selected',
                                                                fontSize: font10 + 2,
                                                                fontweight: wt400,
-                                                               color: blue8ED0,
+                                                               color: isMapUrl ? blue3F9D : blue8ED0,
                                                                maxLine: 1,
                                                                textOverflow: TextOverflow.ellipsis,
                                                              );
                                                            },
                                                          ),
                                                        ),
-                                                       if (isMapUrl) ...[
-                                                         IconButton(
-                                                           icon: const Icon(Icons.open_in_new, size: 18, color: blue3F9D),
-                                                           padding: EdgeInsets.zero,
-                                                           constraints: const BoxConstraints(),
-                                                           tooltip: "Open Google Maps",
-                                                           onPressed: () => openGoogleMapsLocation(displayLoc),
-                                                         ),
-                                                         const SizedBox(width: 8),
-                                                       ],
                                                        InkWell(
                                                          onTap: openMapPicker,
                                                          child: Image.asset("assets/mapButton.png"),

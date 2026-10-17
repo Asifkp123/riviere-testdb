@@ -2,12 +2,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../../../Constants/myColors.dart';
 import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../Controllers/pendingTaskProviderNew.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 import '../../modalClass/activityModel.dart';
+import 'pending_tasks_new_dashboard.dart';
 
 
 ///description widget
@@ -223,7 +224,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                       const Icon(
                                                           Icons.access_time_rounded,
                                                           color: black5454, size: 14),
-                                                      Text(task.time,
+                                                      Text(getCancelledDisplayTime(task),
                                                         style: GoogleFonts.poppins(
                                                           color: black5454,
                                                           fontWeight: FontWeight.w400,

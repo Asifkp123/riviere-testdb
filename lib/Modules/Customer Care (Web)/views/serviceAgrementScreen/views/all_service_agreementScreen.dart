@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -377,10 +378,50 @@ class _AllServiceAgreementScreenState extends State<AllServiceAgreementScreen> {
   }
   // New method to render quantities in a Column
   String _formatTime(DateTime dateTime) {
-    int hour = dateTime.hour;
-    final String period = hour >= 12 ? "PM" : "AM";
-    hour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-    return "$hour:${dateTime.minute.toString().padLeft(2, '0')} $period";
+    String previousFetchedTime = "";
+    try {
+      int hour = dateTime.hour;
+      final String period = hour >= 12 ? "PM" : "AM";
+      hour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+      previousFetchedTime =
+          "$hour:${dateTime.minute.toString().padLeft(2, '0')} $period";
+    } catch (_) {
+      previousFetchedTime = "";
+    }
+
+    try {
+      if (dateTime.millisecondsSinceEpoch == 0) {
+        return previousFetchedTime;
+      }
+
+      Timestamp getUAETimestamp() {
+        final now = dateTime.toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String addedTime = "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
+
+      return addedTime;
+    } catch (e) {
+      return previousFetchedTime;
+    }
   }
 
   Widget _buildDownloadCell(ServiceAgreementModel agreement, ServiceAgreementProvider servicePro) {

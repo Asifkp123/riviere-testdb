@@ -55,6 +55,7 @@ class SalesmanCustomersList extends StatelessWidget {
                         controller: saleExProvider.searchController,
                         readOnly:
                             saleExProvider.selectedContainer.isEmpty ? true : false,
+                        textInputAction: TextInputAction.search,
                         containerWidget: saleExProvider.selectedContainer.isNotEmpty
                             ? Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -87,26 +88,61 @@ class SalesmanCustomersList extends StatelessWidget {
                             : null,
                         onSubmitted: (value) {
                           saleExProvider.isTextFieldIsActivated = false;
+                          if (saleExProvider.selectedContainer.isNotEmpty &&
+                              value.trim().isNotEmpty) {
+                            saleExProvider.searchCustomers(
+                                saleExProvider.selectedContainer,
+                                userId,
+                                regionId,
+                                route,
+                                value.trim());
+                          }
                         },
                         onTap: () {
                           saleExProvider.showSearchFilters();
                         },
                         onChanged: (text) {
-                          saleExProvider.searchCustomers(
-                              saleExProvider.selectedContainer,
-                              userId,
-                              regionId,
-                              route,
-                              text);
+                          if (text.trim().isEmpty) {
+                            saleExProvider.clearAllCustomerSearch();
+                          } else {
+                            saleExProvider.updateSearchUI();
+                          }
                         },
-                        suffixIcon: saleExProvider.isSearching
-                            ? IconButton(
+                        suffixIcon: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (saleExProvider.isSearching)
+                              IconButton(
                                 icon: const Icon(Icons.close, color: blue3F9D),
                                 onPressed: () {
                                   saleExProvider.clearAllCustomerSearch();
                                 },
-                              )
-                            : null,
+                              ),
+                            IconButton(
+                              icon: Icon(
+                                Icons.search,
+                                color: saleExProvider.searchController.text.trim().isNotEmpty
+                                    ? blue3F9D
+                                    : grey9B9B,
+                              ),
+                              onPressed: saleExProvider.searchController.text.trim().isNotEmpty
+                                  ? () {
+                                      FocusScope.of(context).unfocus();
+                                      if (saleExProvider.selectedContainer.isEmpty) {
+                                        saleExProvider.showSearchFilters();
+                                        return;
+                                      }
+                                      saleExProvider.searchCustomers(
+                                          saleExProvider.selectedContainer,
+                                          userId,
+                                          regionId,
+                                          route,
+                                          saleExProvider.searchController.text.trim());
+                                    }
+                                  : null,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),

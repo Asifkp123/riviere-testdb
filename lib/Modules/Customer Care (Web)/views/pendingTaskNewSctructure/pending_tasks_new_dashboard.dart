@@ -4,8 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import '../../modalClass/activityModel.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -2452,7 +2455,8 @@ class TasksListPanel extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      task.time,
+                                      getCancelledDisplayTime(
+                                          task, taskProvider.selectedCategory),
                                       style: GoogleFonts.poppins(
                                         color: Colors.grey[600],
                                         fontWeight: FontWeight.w400,
@@ -2569,3 +2573,168 @@ Widget _buildInfoField(IconData icon, String label, String value) {
     ],
   );
 }
+
+// Convert fetched and displayed time of cancelled data into UAE Timestamp and addedDate format
+String getCancelledDisplayTime(ActivityModel task, [String? selectedCategory]) {
+  final oldFormat = task.time;
+
+  final bool isCancelled = (selectedCategory != null &&
+          (selectedCategory.trim().toUpperCase() == 'CANCELLED ORDERS' ||
+              selectedCategory.trim().toUpperCase() == 'CANCELLED')) ||
+      task.callType.trim().toUpperCase() == 'CANCELLED' ||
+      task.callType.trim().toUpperCase() == 'CANCELLED_ORDER' ||
+      task.callType.trim().toUpperCase() == 'CANCELLED ORDERS' ||
+      task.callType.trim().toUpperCase() == 'CANCELLED_ORDERS' ||
+      task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'CANCELLED' ||
+      task.calledStatus.trim().toUpperCase() == 'CANCELLED' ||
+      task.cancelledOrderStatus.trim().toUpperCase() == 'CANCELLED';
+
+  if (!isCancelled) {
+    return oldFormat;
+  }
+
+  try {
+    if (RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$')
+        .hasMatch(oldFormat.trim())) {
+      return oldFormat.trim();
+    }
+
+    final parsedDate = _extractCancelledDateTime(task);
+    if (parsedDate == null) {
+      return oldFormat;
+    }
+
+    Timestamp getUAETimestamp() {
+      final now = parsedDate.toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
+
+    String addedDate = "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2, '0')}-"
+        "${uaeDate.day.toString().padLeft(2, '0')} "
+        "${uaeDate.hour.toString().padLeft(2, '0')}:"
+        "${uaeDate.minute.toString().padLeft(2, '0')}:"
+        "${uaeDate.second.toString().padLeft(2, '0')}";
+
+    return addedDate;
+  } catch (e) {
+    return oldFormat;
+  }
+}
+
+DateTime? _extractCancelledDateTime(ActivityModel task) {
+  final timeStr = task.time.trim();
+  final timeTs = int.tryParse(timeStr);
+  if (timeTs != null && timeStr.length >= 10) {
+    return timeStr.length == 10
+        ? DateTime.fromMillisecondsSinceEpoch(timeTs * 1000, isUtc: true)
+        : DateTime.fromMillisecondsSinceEpoch(timeTs, isUtc: true);
+  }
+
+  final actionDt = task.statusActionDateTime.trim();
+  if (actionDt.isNotEmpty && actionDt != '-' && actionDt != 'null') {
+    final parsedAction = DateTime.tryParse(actionDt);
+    if (parsedAction != null) return parsedAction;
+    try {
+      return DateFormat('dd-MM-yyyy hh:mm a').parse(actionDt);
+    } catch (_) {}
+    try {
+      return DateFormat('dd-MM-yyyy HH:mm:ss').parse(actionDt);
+    } catch (_) {}
+    try {
+      return DateFormat('dd/MM/yyyy hh:mm a').parse(actionDt);
+    } catch (_) {}
+    try {
+      return DateFormat('dd/MM/yyyy HH:mm:ss').parse(actionDt);
+    } catch (_) {}
+  }
+
+  if (timeStr.isNotEmpty && timeStr != '-' && timeStr != 'null') {
+    final parsed = DateTime.tryParse(timeStr);
+    if (parsed != null) return parsed;
+  }
+
+  final dateStr = task.date.trim();
+  if (dateStr.isNotEmpty &&
+      dateStr != '-' &&
+      timeStr.isNotEmpty &&
+      timeStr != '-') {
+    final combined = '$dateStr $timeStr';
+    final parsedCombined = DateTime.tryParse(combined);
+    if (parsedCombined != null) return parsedCombined;
+
+    final formats = [
+      'dd-MM-yyyy hh:mm a',
+      'dd-MM-yyyy HH:mm:ss',
+      'dd-MM-yyyy HH:mm',
+      'dd/MM/yyyy hh:mm a',
+      'dd/MM/yyyy HH:mm:ss',
+      'dd/MM/yyyy HH:mm',
+      'yyyy-MM-dd hh:mm a',
+      'yyyy-MM-dd HH:mm:ss',
+      'yyyy-MM-dd HH:mm',
+    ];
+    for (final fmt in formats) {
+      try {
+        return DateFormat(fmt).parse(combined);
+      } catch (_) {}
+    }
+  }
+
+  if (timeStr.isNotEmpty && timeStr != '-' && timeStr != 'null') {
+    try {
+      final parsedTime = DateFormat('hh:mm a').parse(timeStr);
+      final now = DateTime.now();
+      return DateTime.utc(now.year, now.month, now.day, parsedTime.hour,
+          parsedTime.minute, parsedTime.second);
+    } catch (_) {}
+    try {
+      final parsedTime = DateFormat('HH:mm:ss').parse(timeStr);
+      final now = DateTime.now();
+      return DateTime.utc(now.year, now.month, now.day, parsedTime.hour,
+          parsedTime.minute, parsedTime.second);
+    } catch (_) {}
+    try {
+      final parsedTime = DateFormat('HH:mm').parse(timeStr);
+      final now = DateTime.now();
+      return DateTime.utc(
+          now.year, now.month, now.day, parsedTime.hour, parsedTime.minute);
+    } catch (_) {}
+  }
+
+  final dateTs = int.tryParse(dateStr);
+  if (dateTs != null && dateStr.length >= 10) {
+    return dateStr.length == 10
+        ? DateTime.fromMillisecondsSinceEpoch(dateTs * 1000, isUtc: true)
+        : DateTime.fromMillisecondsSinceEpoch(dateTs, isUtc: true);
+  }
+
+  if (dateStr.isNotEmpty && dateStr != '-' && dateStr != 'null') {
+    final parsedDate = DateTime.tryParse(dateStr);
+    if (parsedDate != null) return parsedDate;
+    try {
+      return DateFormat('dd-MM-yyyy').parse(dateStr);
+    } catch (_) {}
+    try {
+      return DateFormat('dd/MM/yyyy').parse(dateStr);
+    } catch (_) {}
+  }
+
+  return null;
+}
+

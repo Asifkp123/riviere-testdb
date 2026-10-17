@@ -3752,11 +3752,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case 'five gallon bottle':
         selectedProduct = fiveGallonListNew.firstWhere(
-          (product) => product.productId == productId,
+          (product) =>
+              product.productId == productId ||
+              product.productCategoryName.toLowerCase() ==
+                  'five gallon bottle' ||
+              product.productName.toLowerCase() ==
+                  'filled five gallon bottle',
           orElse: () => NewProduct(
-            productId: '',
-            productName: productName,
-            productCategoryName: '',
+            productId: productId.isNotEmpty
+                ? productId
+                : 'FIVE_GALLON_BOTTLE_$region',
+            productName: productName.isNotEmpty
+                ? productName
+                : 'Filled Five Gallon Bottle',
+            productCategoryName: 'Five Gallon Bottle',
             productCategoryId: '',
             productImage: '',
             productDescription: '',
@@ -3810,12 +3819,30 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           ? selectedProduct.productName
           : productName;
 
+      final isFiveGallon = category.toLowerCase() == 'five gallon bottle' ||
+          foundProductName.toLowerCase() == 'filled five gallon bottle' ||
+          foundProductId.startsWith('FIVE_GALLON_BOTTLE_');
+
       // Toggle selection
-      bool productExists =
-          selectedProductsForCC.any((item) => item.productID == foundProductId);
+      bool productExists = selectedProductsForCC.any((item) =>
+          item.productID == foundProductId ||
+          (isFiveGallon &&
+              (item.productCategory.toLowerCase() == 'five gallon bottle' ||
+                  item.productName.toLowerCase() ==
+                      'filled five gallon bottle')));
       if (productExists) {
-        selectedProductsForCC
-            .removeWhere((item) => item.productID == foundProductId);
+        selectedProductsForCC.removeWhere((item) =>
+            item.productID == foundProductId ||
+            (isFiveGallon &&
+                (item.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    item.productName.toLowerCase() ==
+                        'filled five gallon bottle')));
+        selectedProducts.removeWhere((item) =>
+            item.productID == foundProductId ||
+            (isFiveGallon &&
+                (item.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    item.productName.toLowerCase() ==
+                        'filled five gallon bottle')));
         print(
             'Removed $productName (ID: $foundProductId) from selectedProductsForCC');
       } else {
@@ -3823,6 +3850,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             "selectedProduct.productPrices[region] ${selectedProduct.productPrices[region]}");
         // Get price from productPrices
         final priceData = selectedProduct.productPrices[region] ??
+            selectedProduct.productPrices['_default'] ??
             ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
         final price = priceData.price;
 
@@ -3831,7 +3859,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           productName: foundProductName,
           productCategory: category,
           price: "${price.toStringAsFixed(2)} AED",
-          quantity: 0.0,
+          quantity: 1.0,
           offerPrice: priceData.offerPrice > 0
               ? "${priceData.offerPrice.toStringAsFixed(2)} AED"
               : null,
@@ -3839,8 +3867,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               ? "${(((priceData.price - priceData.offerPrice) / priceData.price) * 100).toStringAsFixed(0)}%"
               : null,
         );
+        selected.proQuantity.text = "1";
 
         selectedProductsForCC.add(selected);
+        selectedProducts.add(selected);
         print(
             'Added $productName (ID: $foundProductId) to selectedProductsForCC');
       }
@@ -3923,16 +3953,35 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  bool isProductSelected(String productId) {
-    print(productId);
-    print("productIdproductId");
-    print(selectedProductsForCC.map(
-      (e) => e.productID,
-    ));
-    print(selectedProductsForCC.map((item) => item.productID).toList());
-    print("productIdproductIddddddddddd");
+  bool isProductSelected(String productId,
+      [String? productName, String? category]) {
+    return selectedProductsForCC.any((item) {
+      if (item.productID == productId) return true;
 
-    return selectedProductsForCC.any((item) => item.productID == productId);
+      final isItemFiveGallon = item.productCategory.toLowerCase() ==
+              'five gallon bottle' ||
+          item.productName.toLowerCase() == 'filled five gallon bottle' ||
+          item.productID.startsWith('FIVE_GALLON_BOTTLE_');
+
+      final isQueryFiveGallon = (category != null &&
+              category.toLowerCase() == 'five gallon bottle') ||
+          (productName != null &&
+              productName.toLowerCase() == 'filled five gallon bottle') ||
+          productId.startsWith('FIVE_GALLON_BOTTLE_');
+
+      if (isItemFiveGallon && isQueryFiveGallon) {
+        return true;
+      }
+
+      if (productName != null &&
+          productName.isNotEmpty &&
+          item.productName.toLowerCase().trim() ==
+              productName.toLowerCase().trim()) {
+        return true;
+      }
+
+      return false;
+    });
   }
 
   void updateProductPricesForRegion(String newRegion) async {
@@ -4054,7 +4103,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           product.productID.startsWith('FIVE_GALLON_BOTTLE_') &&
           waterPrice != null) {
         // Update the price in selectedProductsForCC with WATER_PRICE
-        selectedProductsForCC[i] = SelectedProduct(
+        final updated = SelectedProduct(
           productID: 'FIVE_GALLON_BOTTLE_$newRegion',
           productName: 'Filled Five Gallon Bottle',
           productCategory: product.productCategory,
@@ -4063,12 +4112,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           offerPrice: null,
           offerPercentage: null,
         );
+        updated.proQuantity.text = product.proQuantity.text.isNotEmpty
+            ? product.proQuantity.text
+            : (product.quantity > 0 ? "${product.quantity.toInt()}" : "1");
+        selectedProductsForCC[i] = updated;
 
         // Also update in selectedProducts if it exists there
-        int selectedIndex = selectedProducts.indexWhere(
-            (p) => p.productCategory.toLowerCase() == 'five gallon bottle');
+        int selectedIndex = selectedProducts.indexWhere((p) =>
+            p.productCategory.toLowerCase() == 'five gallon bottle' ||
+            p.productName.toLowerCase() == 'filled five gallon bottle');
         if (selectedIndex >= 0) {
           selectedProducts[selectedIndex] = selectedProductsForCC[i];
+        } else {
+          selectedProducts.add(selectedProductsForCC[i]);
         }
 
         print(
@@ -4124,7 +4180,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     );
     // First, check if a five gallon bottle is already in the list
     int existingBottleIndex = selectedProductsForCC.indexWhere((product) =>
-        product.productCategory.toLowerCase() == 'five gallon bottle');
+        product.productCategory.toLowerCase() == 'five gallon bottle' ||
+        product.productName.toLowerCase() == 'filled five gallon bottle');
 
     try {
       // Fetch Five Gallon Bottle from FIVE_GALLON_BOTTLE collection
@@ -4176,13 +4233,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("🔵 ⚠️ Error fetching product image from PRODUCTS: $e");
       }
 
+      // Recalculate existingBottleIndex after async fetches and deduplicate if needed
+      existingBottleIndex = selectedProductsForCC.indexWhere((product) =>
+          product.productCategory.toLowerCase() == 'five gallon bottle' ||
+          product.productName.toLowerCase() == 'filled five gallon bottle');
+
       if (existingBottleIndex >= 0) {
+        final keep = selectedProductsForCC[existingBottleIndex];
+        selectedProductsForCC.removeWhere((p) =>
+            (p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                p.productName.toLowerCase() == 'filled five gallon bottle') &&
+            !identical(p, keep));
+
         // Bottle exists - update its price based on the new region
         SelectedProduct existingProduct =
             selectedProductsForCC[existingBottleIndex];
 
         // Update the existing product with new price from FIVE_GALLON_BOTTLE collection
-        selectedProductsForCC[existingBottleIndex] = SelectedProduct(
+        final updatedProduct = SelectedProduct(
           productID: 'FIVE_GALLON_BOTTLE_$region',
           productName: 'Filled Five Gallon Bottle',
           productCategory: 'Five Gallon Bottle',
@@ -4191,13 +4259,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           offerPrice: null,
           offerPercentage: null,
         );
+        updatedProduct.proQuantity.text =
+            existingProduct.proQuantity.text.isNotEmpty
+                ? existingProduct.proQuantity.text
+                : (existingProduct.quantity > 0
+                    ? "${existingProduct.quantity.toInt()}"
+                    : "1");
+        selectedProductsForCC[existingBottleIndex] = updatedProduct;
 
         // Also update in selectedProducts if it exists there
-        int selectedIndex = selectedProducts.indexWhere(
-            (p) => p.productCategory.toLowerCase() == 'five gallon bottle');
+        int selectedIndex = selectedProducts.indexWhere((p) =>
+            p.productCategory.toLowerCase() == 'five gallon bottle' ||
+            p.productName.toLowerCase() == 'filled five gallon bottle');
         if (selectedIndex >= 0) {
-          selectedProducts[selectedIndex] =
-              selectedProductsForCC[existingBottleIndex];
+          selectedProducts[selectedIndex] = updatedProduct;
+        } else {
+          selectedProducts.add(updatedProduct);
+        }
+
+        int fiveGallonListIdx = fiveGallonListNew.indexWhere((p) =>
+            p.productCategoryName.toLowerCase() == 'five gallon bottle' ||
+            p.productName.toLowerCase() == 'filled five gallon bottle');
+        if (fiveGallonListIdx >= 0) {
+          fiveGallonListNew[fiveGallonListIdx].productPrices[region] =
+              ProductPrice(price: waterPrice, offerPrice: 0.0, offPrice: 0.0);
+          fiveGallonListNew[fiveGallonListIdx].productPrices['_default'] =
+              ProductPrice(price: waterPrice, offerPrice: 0.0, offPrice: 0.0);
         }
 
         print(
@@ -4223,6 +4310,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               offerPrice: 0.0,
               offPrice: 0.0,
             ),
+            '_default': ProductPrice(
+              price: waterPrice,
+              offerPrice: 0.0,
+              offPrice: 0.0,
+            ),
           },
         );
 
@@ -4233,8 +4325,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         // Add it directly to selectedProductsForCC (automatically selected)
-        if (!selectedProductsForCC
-            .any((p) => p.productID == 'FIVE_GALLON_BOTTLE_$region')) {
+        if (!selectedProductsForCC.any((p) =>
+            p.productCategory.toLowerCase() == 'five gallon bottle' ||
+            p.productName.toLowerCase() == 'filled five gallon bottle')) {
           final selectedProduct = SelectedProduct(
             productID: 'FIVE_GALLON_BOTTLE_$region',
             productName: 'Filled Five Gallon Bottle',
@@ -4251,17 +4344,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // Find the newly added product in selectedProductsForCC
         int newBottleIndex = selectedProductsForCC.indexWhere((product) =>
-            product.productCategory.toLowerCase() == 'five gallon bottle');
+            product.productCategory.toLowerCase() == 'five gallon bottle' ||
+            product.productName.toLowerCase() == 'filled five gallon bottle');
 
         // If found, make sure it's also in selectedProducts for the controller synchronization
         if (newBottleIndex >= 0) {
           SelectedProduct addedProduct = selectedProductsForCC[newBottleIndex];
 
           // Check if it's already in selectedProducts
-          bool alreadyInSelected = selectedProducts
-              .any((product) => product.productID == addedProduct.productID);
+          int selectedIndex = selectedProducts.indexWhere((product) =>
+              product.productCategory.toLowerCase() == 'five gallon bottle' ||
+              product.productName.toLowerCase() == 'filled five gallon bottle');
 
-          if (!alreadyInSelected) {
+          if (selectedIndex >= 0) {
+            selectedProducts[selectedIndex] = addedProduct;
+          } else {
             // Add to selectedProducts list with the same controller
             selectedProducts.add(addedProduct);
             print(
@@ -7284,7 +7381,214 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //     searchLoader = false;
   //     notifyListeners();
   //   }
-  // }
+  // =========================================================================
+  // ✅ BIGQUERY ADVANCED SEARCH FOR CUSTOMER CARE
+  // Endpoint: POST /api/admin/search-customers-bigquery
+  // Source View: riviere-a1ff4.CUSTOMERS.customers_search_live
+  // =========================================================================
+  Future<List<Customer>> searchCustomersAdvancedBigQuery({
+    String? nameQuery,
+    String? emailQuery,
+    String? placeQuery,
+    String? phoneQuery,
+    String? streetQuery,
+    String? buildingQuery,
+    String? whatsappQuery,
+    String? emiratesQuery,
+    String? routeQuery,
+    String? floorQuery,
+    String? roomQuery,
+    String? landmarkQuery,
+    String? serviceDayQuery,
+    String? locationNameQuery,
+    String? customerCategoryQuery,
+    String? customerIdQuery,
+    String? mainRoadQuery,
+    String? buildingNoQuery,
+    int? page,
+  }) async {
+    try {
+      searchLoader = true;
+      notifyListeners();
+
+      final uri = Uri.parse('$backendUrl/api/admin/search-customers-bigquery');
+      final targetPage = page ?? searchCurrentPage;
+
+      // Extract text search query across identifier fields (Priority: ID > Phone > WhatsApp > Name > Email)
+      String queryText = "";
+      if (customerIdQuery != null && customerIdQuery.trim().isNotEmpty) {
+        queryText = customerIdQuery.trim();
+      } else if (phoneQuery != null && phoneQuery.trim().isNotEmpty) {
+        queryText = phoneQuery.trim();
+      } else if (whatsappQuery != null && whatsappQuery.trim().isNotEmpty) {
+        queryText = whatsappQuery.trim();
+      } else if (nameQuery != null && nameQuery.trim().isNotEmpty) {
+        queryText = nameQuery.trim();
+      } else if (emailQuery != null && emailQuery.trim().isNotEmpty) {
+        queryText = emailQuery.trim();
+      }
+
+      final effectiveRegion = (emiratesQuery == null ||
+              emiratesQuery == 'All' ||
+              emiratesQuery == 'Region' ||
+              emiratesQuery == 'Select Region')
+          ? ''
+          : emiratesQuery.trim();
+
+      final effectiveRoute = (routeQuery == null ||
+              routeQuery == 'All' ||
+              routeQuery == 'Route' ||
+              routeQuery == 'Select Route')
+          ? ''
+          : routeQuery.trim();
+
+      final effectiveCategory = (customerCategoryQuery == null ||
+              customerCategoryQuery == 'All' ||
+              customerCategoryQuery == 'Customer Category' ||
+              customerCategoryQuery == 'Customer Type')
+          ? ''
+          : customerCategoryQuery.trim();
+
+      final effectiveBuildingName = (buildingQuery == null ||
+              buildingQuery == 'All' ||
+              buildingQuery == 'Building Name' ||
+              buildingQuery == 'Select Building')
+          ? ''
+          : buildingQuery.trim();
+
+      final effectiveBuildingNumber = (buildingNoQuery == null ||
+              buildingNoQuery == 'All' ||
+              buildingNoQuery == 'Building Number' ||
+              buildingNoQuery == 'Select Building Number')
+          ? ''
+          : buildingNoQuery.trim();
+
+      String effectiveLocation = (locationNameQuery ?? placeQuery ?? '').trim();
+      if (effectiveLocation == 'All' ||
+          effectiveLocation == 'Location' ||
+          effectiveLocation == 'Select Location') {
+        effectiveLocation = '';
+      }
+
+      final effectiveServiceDay = (serviceDayQuery == null ||
+              serviceDayQuery == 'All' ||
+              serviceDayQuery == 'Service Day' ||
+              serviceDayQuery == 'Delivery Day')
+          ? ''
+          : serviceDayQuery.trim();
+
+      final body = {
+        'queryText': queryText,
+        'searchTerm': queryText,
+        'customerName': nameQuery?.trim() ?? '',
+        'name': nameQuery?.trim() ?? '',
+        'customerPhone': phoneQuery?.trim() ?? '',
+        'phone': phoneQuery?.trim() ?? '',
+        'phoneNumber': phoneQuery?.trim() ?? '',
+        'whatsappNumber': whatsappQuery?.trim() ?? '',
+        'whatsapp': whatsappQuery?.trim() ?? '',
+        'customerId': customerIdQuery?.trim() ?? '',
+        'customerCode': customerIdQuery?.trim() ?? '',
+        'email': emailQuery?.trim() ?? '',
+        'emailId': emailQuery?.trim() ?? '',
+        'region': effectiveRegion,
+        'regionQuery': effectiveRegion,
+        'routeNumber': effectiveRoute,
+        'route': effectiveRoute,
+        'customerCategory': effectiveCategory,
+        'customerType': effectiveCategory,
+        'buildingName': effectiveBuildingName,
+        'building': effectiveBuildingName,
+        'buildingNumber': effectiveBuildingNumber,
+        'customerLocation': effectiveLocation,
+        'location': effectiveLocation,
+        'serviceDay': effectiveServiceDay,
+        'serviceDayQuery': effectiveServiceDay,
+        'floor': floorQuery?.trim() ?? '',
+        'floorNumber': floorQuery?.trim() ?? '',
+        'room': roomQuery?.trim() ?? '',
+        'roomNumber': roomQuery?.trim() ?? '',
+        'streetName': streetQuery?.trim() ?? '',
+        'street': streetQuery?.trim() ?? '',
+        'mainRoad': mainRoadQuery?.trim() ?? '',
+        'landmark': landmarkQuery?.trim() ?? '',
+        'landMark': landmarkQuery?.trim() ?? '',
+        'page': targetPage,
+        'pageSize': pageSize,
+      };
+
+      print('''
+==================================================
+🔍 [BIGQUERY ADVANCED SEARCH] POST => $uri
+==================================================
+queryText       : "$queryText"
+customerId      : "${body['customerId']}"
+name            : "${body['customerName']}"
+phone           : "${body['customerPhone']}"
+region          : "${body['region']}"
+route           : "${body['routeNumber']}"
+building        : "${body['buildingName']}"
+buildingNo      : "${body['buildingNumber']}"
+floor           : "${body['floor']}"
+room            : "${body['room']}"
+street          : "${body['streetName']}"
+mainRoad        : "${body['mainRoad']}"
+landmark        : "${body['landmark']}"
+location        : "${body['customerLocation']}"
+category/type   : "${body['customerCategory']}"
+email           : "${body['email']}"
+page            : $targetPage
+pageSize        : $pageSize
+==================================================
+''');
+
+      final stopwatch = Stopwatch()..start();
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          totalSearchCount = decoded['totalCount'] ?? 0;
+          totalSearchPages = decoded['totalPages'] ?? 1;
+          searchCurrentPage = decoded['currentPage'] ?? targetPage;
+          hasMoreResults = (searchCurrentPage + 1) < totalSearchPages;
+
+          final rawList = (decoded['data'] as List<dynamic>?) ?? [];
+          debugPrint(
+              "⚡ [BigQuery Advanced Search] Page $targetPage loaded ${rawList.length} customers in ${stopwatch.elapsedMilliseconds}ms (Total count: $totalSearchCount, Total pages: $totalSearchPages)");
+
+          final results = rawList.map((item) {
+            final mapData = Map<String, dynamic>.from(item as Map);
+            return Customer.fromMap(mapData);
+          }).toList();
+
+          if (targetPage == 0) {
+            searchResults = results;
+          } else {
+            searchResults.addAll(results);
+          }
+
+          return results;
+        } else {
+          debugPrint("❌ BigQuery Search returned success: false: ${decoded['message']}");
+        }
+      } else {
+        debugPrint("❌ BigQuery Search HTTP ${response.statusCode}: ${response.body}");
+      }
+      return [];
+    } catch (e, st) {
+      debugPrint("❌ BigQuery Customer Search Error: $e\n$st");
+      return [];
+    } finally {
+      searchLoader = false;
+      notifyListeners();
+    }
+  }
+
   Future<List<Customer>> searchCustomers({
     String? nameQuery,
     String? emailQuery,
@@ -13197,27 +13501,38 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["RescheduledByDate"] ??
             map["PHONE_ORDER_SCHEDULED_DATE"];
         if (rawRescheduledVal != null) {
-          if (rawRescheduledVal is Timestamp) {
-            rescheduledDate = DateFormat('dd-MM-yyyy')
-                .format(rawRescheduledVal.toDate());
-          } else if (rawRescheduledVal is DateTime) {
-            rescheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal);
-          } else if (rawRescheduledVal is String) {
-            String str = rawRescheduledVal.trim();
-            if (str.isNotEmpty && str != "-" && str != "null" && str != "N/A") {
-              DateTime? parsed = DateTime.tryParse(str);
-              if (parsed != null) {
-                rescheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
-              } else {
-                try {
-                  DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
-                  rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
-                } catch (_) {
+          if ((callType == 'TICKET' || callType == 'TICKETS RAISED') &&
+              callType != 'PHONEORDER' &&
+              callType != 'PHONE ORDER' &&
+              callType != 'PHONE_ORDER') {
+            rescheduledDate =
+                ActivityModel.formatToUAEFormattedTime(rawRescheduledVal);
+            if (rescheduledDate == "-" && rawRescheduledVal is String) {
+              rescheduledDate = rawRescheduledVal.trim();
+            }
+          } else {
+            if (rawRescheduledVal is Timestamp) {
+              rescheduledDate = DateFormat('dd-MM-yyyy')
+                  .format(rawRescheduledVal.toDate());
+            } else if (rawRescheduledVal is DateTime) {
+              rescheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal);
+            } else if (rawRescheduledVal is String) {
+              String str = rawRescheduledVal.trim();
+              if (str.isNotEmpty && str != "-" && str != "null" && str != "N/A") {
+                DateTime? parsed = DateTime.tryParse(str);
+                if (parsed != null) {
+                  rescheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
+                } else {
                   try {
-                    DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
-                    rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+                    DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
+                    rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
                   } catch (_) {
-                    rescheduledDate = str;
+                    try {
+                      DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
+                      rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+                    } catch (_) {
+                      rescheduledDate = str;
+                    }
                   }
                 }
               }
@@ -13268,24 +13583,57 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // Handle ACKNOWLEDGED_AT
         String acknowledgedAt = "-";
-        dynamic rawAcknowledgedAt = map["ACKNOWLEDGED_AT"];
+        dynamic rawAcknowledgedAt = map["ACKNOWLEDGED_AT"] ??
+            map["ACKNOWLEDGED_DATE"] ??
+            map["ACCEPTED_DATE"] ??
+            map["ACCEPTED_AT"] ??
+            map["REJECTED_DATE"] ??
+            map["REJECTED_AT"] ??
+            map["APPROVED_REJECTED_DATE"] ??
+            map["ATTENDED_DATE"] ??
+            map["ATTENDED_AT"];
+        final bool isTargetAckType = (callType == 'TICKET' ||
+                callType == 'TICKETS RAISED' ||
+                callType == 'SHIFT_LOCATION' ||
+                callType == 'LOCATION SHIFTED' ||
+                callType == 'PRODUCT RETURN' ||
+                callType == 'RETURN PRODUCT' ||
+                callType == 'NEW_CONNECTION' ||
+                callType == 'NEW CONNECTION' ||
+                callType == 'OTHERCALL' ||
+                callType == 'OTHER' ||
+                callType == 'OTHER CALL') &&
+            callType != 'PHONEORDER' &&
+            callType != 'PHONE ORDER' &&
+            callType != 'PHONE_ORDER';
         if (rawAcknowledgedAt != null) {
-          if (rawAcknowledgedAt is Timestamp) {
-            acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
-                .format(rawAcknowledgedAt.toDate());
-          } else if (rawAcknowledgedAt is DateTime) {
+          if (isTargetAckType) {
             acknowledgedAt =
-                DateFormat('dd MMM yyyy, hh:mm a').format(rawAcknowledgedAt);
-          } else if (rawAcknowledgedAt is String &&
-              rawAcknowledgedAt.trim().isNotEmpty &&
-              rawAcknowledgedAt != 'null' &&
-              rawAcknowledgedAt != '-') {
-            DateTime? parsed = DateTime.tryParse(rawAcknowledgedAt);
-            if (parsed != null) {
+                ActivityModel.formatToUAEFormattedTime(rawAcknowledgedAt);
+            if (acknowledgedAt == "-" && rawAcknowledgedAt is String) {
+              String str = rawAcknowledgedAt.trim();
+              if (str.isNotEmpty && str != 'null' && str != '-') {
+                acknowledgedAt = str;
+              }
+            }
+          } else {
+            if (rawAcknowledgedAt is Timestamp) {
+              acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
+                  .format(rawAcknowledgedAt.toDate());
+            } else if (rawAcknowledgedAt is DateTime) {
               acknowledgedAt =
-                  DateFormat('dd MMM yyyy, hh:mm a').format(parsed);
-            } else {
-              acknowledgedAt = rawAcknowledgedAt;
+                  DateFormat('dd MMM yyyy, hh:mm a').format(rawAcknowledgedAt);
+            } else if (rawAcknowledgedAt is String &&
+                rawAcknowledgedAt.trim().isNotEmpty &&
+                rawAcknowledgedAt != 'null' &&
+                rawAcknowledgedAt != '-') {
+              DateTime? parsed = DateTime.tryParse(rawAcknowledgedAt);
+              if (parsed != null) {
+                acknowledgedAt =
+                    DateFormat('dd MMM yyyy, hh:mm a').format(parsed);
+              } else {
+                acknowledgedAt = rawAcknowledgedAt;
+              }
             }
           }
         }
@@ -17541,7 +17889,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool submitServiceRequestloader = false;
 
   Future<TicketResult> submitServiceRequest(
-      BuildContext context, String customerId)
+      BuildContext context, String customerId,
+      {String serialNumber = ''})
   async {
     submitServiceRequestloader = true;
     notifyListeners();
@@ -17678,7 +18027,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CALL_TYPE_STATUS': 'PENDING',
         'CALLED_STATUS': 'Pending',
         'DOC_ID': key,
-
+        'SERIAL_NUMBER': serialNumber.isNotEmpty
+            ? serialNumber
+            : (customerData['SERIAL_NUMBER'] ?? '-'),
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
@@ -17792,7 +18143,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
   Future<TicketResult> submitServiceRequestOutSideCooler(
-      BuildContext context, String customerId)
+      BuildContext context, String customerId,
+      {String serialNumber = ''})
   async {
     submitServiceRequestloader = true;
     notifyListeners();
@@ -17914,7 +18266,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CALL_TYPE_STATUS': 'PENDING',
         'CALLED_STATUS': 'Pending',
         'DOC_ID': key,
-
+        'SERIAL_NUMBER': serialNumber.isNotEmpty
+            ? serialNumber
+            : (customerData['SERIAL_NUMBER'] ?? '-'),
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
@@ -18076,7 +18430,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<TicketResult> updateServiceRequest(
       BuildContext context, String requestId, String customerId,
-      {bool isReassign = false}) async {
+      {bool isReassign = false, String serialNumber = ''}) async {
     print("Updating service request: $requestId (isReassign: $isReassign)");
     submitServiceRequestloader = true;
     notifyListeners();
@@ -18190,6 +18544,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'UPDATED_AT': getUAETimestamp(),
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
         'EFFECTIVE_DATE': selectedServiceRequestDate,
+        'SERIAL_NUMBER': serialNumber.isNotEmpty
+            ? serialNumber
+            : (oldDocData?['SERIAL_NUMBER'] ??
+                customerData['SERIAL_NUMBER'] ??
+                '-'),
       };
 
       // Add image if it exists (either existing or newly uploaded)
@@ -23872,6 +24231,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               productPrices: {
                 religion!: ProductPrice(
                     price: waterPrice, offerPrice: 0.0, offPrice: 0.0),
+                '_default': ProductPrice(
+                    price: waterPrice, offerPrice: 0.0, offPrice: 0.0),
               },
             );
 
@@ -23885,9 +24246,73 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
             // Handle selectedProductsForCC
             if (!_isEditingPhoneOrder) {
-              final exists = selectedProductsForCC
-                  .any((p) => p.productID == fiveGallonProduct.productId);
-              if (!exists) {
+              // Deduplicate any existing five gallon bottles if multiple were present
+              final firstBottleIdx = selectedProductsForCC.indexWhere(
+                (p) =>
+                    p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    p.productName.toLowerCase() == 'filled five gallon bottle',
+              );
+              if (firstBottleIdx >= 0) {
+                final keepBottle = selectedProductsForCC[firstBottleIdx];
+                selectedProductsForCC.removeWhere(
+                  (p) =>
+                      (p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                          p.productName.toLowerCase() == 'filled five gallon bottle') &&
+                      !identical(p, keepBottle),
+                );
+              }
+
+              final firstSelectedIdx = selectedProducts.indexWhere(
+                (p) =>
+                    p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    p.productName.toLowerCase() == 'filled five gallon bottle',
+              );
+              if (firstSelectedIdx >= 0) {
+                final keepSel = selectedProducts[firstSelectedIdx];
+                selectedProducts.removeWhere(
+                  (p) =>
+                      (p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                          p.productName.toLowerCase() == 'filled five gallon bottle') &&
+                      !identical(p, keepSel),
+                );
+              }
+
+              int existingIndex = selectedProductsForCC.indexWhere(
+                (p) =>
+                    p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    p.productName.toLowerCase() == 'filled five gallon bottle',
+              );
+
+              if (existingIndex >= 0) {
+                final existing = selectedProductsForCC[existingIndex];
+                final updatedProduct = SelectedProduct(
+                  productID: fiveGallonProduct.productId,
+                  productName: 'Filled Five Gallon Bottle',
+                  productCategory: 'Five Gallon Bottle',
+                  price: "${waterPrice.toStringAsFixed(2)} AED",
+                  quantity: existing.quantity,
+                  offerPrice: null,
+                  offerPercentage: null,
+                );
+                updatedProduct.proQuantity.text =
+                    existing.proQuantity.text.isNotEmpty
+                        ? existing.proQuantity.text
+                        : (existing.quantity > 0
+                            ? "${existing.quantity.toInt()}"
+                            : "1");
+                selectedProductsForCC[existingIndex] = updatedProduct;
+
+                int selectedIndex = selectedProducts.indexWhere(
+                  (p) =>
+                      p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                      p.productName.toLowerCase() == 'filled five gallon bottle',
+                );
+                if (selectedIndex >= 0) {
+                  selectedProducts[selectedIndex] = updatedProduct;
+                } else {
+                  selectedProducts.add(updatedProduct);
+                }
+              } else {
                 final selectedProduct = SelectedProduct(
                   productID: fiveGallonProduct.productId,
                   productName: 'Filled Five Gallon Bottle',
@@ -23895,8 +24320,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                   price: "${waterPrice.toStringAsFixed(2)} AED",
                   quantity: 1.0,
                 );
-                selectedProduct.proQuantity.text = "0";
+                selectedProduct.proQuantity.text = "1";
                 selectedProductsForCC.add(selectedProduct);
+
+                bool alreadyInSelected = selectedProducts.any(
+                  (p) =>
+                      p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                      p.productName.toLowerCase() == 'filled five gallon bottle',
+                );
+                if (!alreadyInSelected) {
+                  selectedProducts.add(selectedProduct);
+                }
               }
             }
           }
@@ -32487,17 +32921,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     for (int index = 0; index < customers.length; index++) {
       final customer = customers[index];
 
-      final joinedDateVal = customer.joinedDate;
+      final joinedDateVal = customer.joinedDate?.toLocal();
       final formattedJoinedDate = joinedDateVal != null
           ? "${joinedDateVal.day.toString().padLeft(2, '0')}/"
               "${joinedDateVal.month.toString().padLeft(2, '0')}/"
               "${joinedDateVal.year}"
           : '';
 
-      final formattedInactiveDate = customer.inactiveDate != null
-          ? "${customer.inactiveDate!.day.toString().padLeft(2, '0')}/"
-              "${customer.inactiveDate!.month.toString().padLeft(2, '0')}/"
-              "${customer.inactiveDate!.year}"
+      final inactiveDateVal = customer.inactiveDate?.toLocal();
+      final formattedInactiveDate = inactiveDateVal != null
+          ? "${inactiveDateVal.day.toString().padLeft(2, '0')}/"
+              "${inactiveDateVal.month.toString().padLeft(2, '0')}/"
+              "${inactiveDateVal.year}"
           : '';
 
       final rowData = [
