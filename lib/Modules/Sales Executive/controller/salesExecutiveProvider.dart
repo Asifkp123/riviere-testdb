@@ -12877,12 +12877,20 @@ class SalesExecutiveProvider with ChangeNotifier {
     _searchController.clear();
     searchAllCustomersList.clear();
     filterCustomersList = customersList;
+    hasMoreCustomerSearchResults = false;
+    isLoadingMoreCustomers = false;
+    _customerSearchOffset = 0;
+    _lastSearchQuery = "";
     notifyListeners();
   }
 
   void clearAllCustomerSearch() {
     _searchController.clear();
     searchAllCustomersList.clear();
+    hasMoreCustomerSearchResults = false;
+    isLoadingMoreCustomers = false;
+    _customerSearchOffset = 0;
+    _lastSearchQuery = "";
     notifyListeners();
   }
 
@@ -13030,6 +13038,17 @@ class SalesExecutiveProvider with ChangeNotifier {
   int _searchCounter = 0;
   bool _disposed = false;
 
+  // Infinite scroll customer search state
+  static const int _customerSearchLimit = 100;
+  int _customerSearchOffset = 0;
+  bool hasMoreCustomerSearchResults = false;
+  bool isLoadingMoreCustomers = false;
+  String _lastSearchFromWhere = "";
+  String _lastSearchUserId = "";
+  String _lastSearchRegionId = "";
+  String _lastSearchRoute = "";
+  String _lastSearchQuery = "";
+
   // Use this single method - it handles both debouncing and race conditions
   void searchCustomers(String fromWhere, String userId, String regionId,
       String route, String query) {
@@ -13040,10 +13059,22 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (query.trim().isEmpty) {
       customersList.clear();
       searchAllCustomersList.clear();
+      hasMoreCustomerSearchResults = false;
+      isLoadingMoreCustomers = false;
+      _customerSearchOffset = 0;
+      _lastSearchQuery = "";
       loadingCustomersOff();
       notifyListeners();
       return;
     }
+
+    _lastSearchFromWhere = fromWhere;
+    _lastSearchUserId = userId;
+    _lastSearchRegionId = regionId;
+    _lastSearchRoute = route;
+    _lastSearchQuery = query.trim();
+    _customerSearchOffset = 0;
+    hasMoreCustomerSearchResults = false;
 
     // Show loading immediately
     loadingCustomersOn();
@@ -13051,13 +13082,42 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     // Debounce the actual search
     _debounceTimer = Timer(const Duration(milliseconds: 300), () {
-      _performSearchApi(fromWhere, userId, regionId, route, query.trim());
+      _performSearchApi(fromWhere, userId, regionId, route, query.trim(),
+          isLoadMore: false);
     });
   }
 
+  Future<void> loadMoreSearchCustomers() async {
+    if (isLoadingMoreCustomers ||
+        isLoadingCustomers ||
+        !hasMoreCustomerSearchResults ||
+        _lastSearchQuery.isEmpty) {
+      return;
+    }
+
+    isLoadingMoreCustomers = true;
+    notifyListeners();
+
+    try {
+      await _performSearchApi(
+        _lastSearchFromWhere,
+        _lastSearchUserId,
+        _lastSearchRegionId,
+        _lastSearchRoute,
+        _lastSearchQuery,
+        isLoadMore: true,
+      );
+    } finally {
+      isLoadingMoreCustomers = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> _performSearchApi(String fromWhere, String userId,
-      String regionId, String route, String query) async {
-    final currentSearchId = ++_searchCounter;
+      String regionId, String route, String query,
+      {bool isLoadMore = false}) async {
+    final currentSearchId = isLoadMore ? _searchCounter : ++_searchCounter;
+    final int requestOffset = isLoadMore ? _customerSearchOffset : 0;
 
     try {
       final uri = Uri.parse('$backendUrl/api/search-customers');
@@ -13072,6 +13132,8 @@ class SalesExecutiveProvider with ChangeNotifier {
               'regionId': regionId,
               'route': route,
               'queryText': query,
+              'limit': _customerSearchLimit,
+              'offset': requestOffset,
             }),
           )
           .timeout(const Duration(seconds: 15));
@@ -13091,21 +13153,41 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       final Map<String, dynamic> body = jsonDecode(response.body);
       final List<dynamic> rawList = body['customersList'] ?? [];
+      final bool? serverHasMore = body['hasMore'] as bool?;
 
-      customersList.clear();
-      searchAllCustomersList = List<EnquiryModel>.from(
+      final newItems = List<EnquiryModel>.from(
         rawList.map(
           (item) => EnquiryModel.fromMap(Map<String, dynamic>.from(item)),
         ),
       );
+
+      if (isLoadMore) {
+        searchAllCustomersList.addAll(newItems);
+        _customerSearchOffset += newItems.length;
+      } else {
+        customersList.clear();
+        searchAllCustomersList = newItems;
+        _customerSearchOffset = newItems.length;
+      }
+
+      if (serverHasMore != null) {
+        hasMoreCustomerSearchResults = serverHasMore;
+      } else {
+        hasMoreCustomerSearchResults = newItems.length >= _customerSearchLimit;
+      }
     } catch (e) {
       print('Error searching customers: $e');
-      customersList.clear();
-      searchAllCustomersList.clear();
+      if (!isLoadMore) {
+        customersList.clear();
+        searchAllCustomersList.clear();
+        hasMoreCustomerSearchResults = false;
+      }
     } finally {
       // Only update UI if this is still the latest search and we're not disposed
       if (!_disposed && currentSearchId == _searchCounter) {
-        loadingCustomersOff();
+        if (!isLoadMore) {
+          loadingCustomersOff();
+        }
         notifyListeners();
       }
     }
