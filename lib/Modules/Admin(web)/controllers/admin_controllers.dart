@@ -38621,6 +38621,19 @@ $st
     fetchCancelledDsrStaffNames(staffType: type);
   }
 
+  String selectedAddedByStaffTypeReport = 'Staff Type';
+  String selectedAddedByStaffReport = '';
+
+  void setSelectedAddedByStaffTypeReport(String type) {
+    selectedAddedByStaffTypeReport = type;
+    notifyListeners();
+  }
+
+  void updateSelectedAddedByStaffReport(String name) {
+    selectedAddedByStaffReport = name;
+    notifyListeners();
+  }
+
   // Staff names for the DSR Cancelled Report Select Staff dropdown
   List<String> cancelledDsrStaffNames = [];
   final Map<String, List<String>> _cachedCancelledDsrStaffNamesMap = {};
@@ -45040,6 +45053,8 @@ $st
     String? productName,
     String? routeNumber,
     String? staffType,
+    String? addedByStaffType,
+    String? addedByStaff,
     DateTime? fromDate,
     DateTime? toDate,
     String? serviceAgreementType,
@@ -45081,6 +45096,10 @@ $st
           'productName': productName,
         if (staffType != null && staffType != "Staff Type")
           'staffType': staffType,
+        if (addedByStaffType != null && addedByStaffType != "Staff Type" && addedByStaffType.isNotEmpty)
+          'addedByStaffType': addedByStaffType,
+        if (addedByStaff != null && addedByStaff != "Select Staff" && addedByStaff.isNotEmpty)
+          'addedByStaff': addedByStaff,
         if (serviceAgreementType != null && serviceAgreementType.isNotEmpty)
           'serviceAgreementType': serviceAgreementType,
       };
@@ -45851,6 +45870,8 @@ $st
     _selectedRouteNoForReport = 'Route';
     selectedServiceDayForReport = "Service Day";
     selectedStaffTypeReport = 'Staff Type';
+    selectedAddedByStaffTypeReport = 'Staff Type';
+    selectedAddedByStaffReport = '';
     fromCustomerReportDate = DateTime.now();
     toCustomerReportDate = DateTime.now();
     _selectedServiceAgreementFilter = "NEW";
@@ -46007,6 +46028,16 @@ $st
       if (selectedStaffTypeReport != "Staff Type" &&
           selectedStaffTypeReport.trim().isNotEmpty) {
         queryParams['staffType'] = selectedStaffTypeReport.trim();
+      }
+      if (selectedAddedByStaffTypeReport != "Staff Type" &&
+          selectedAddedByStaffTypeReport != "All" &&
+          selectedAddedByStaffTypeReport.trim().isNotEmpty) {
+        queryParams['addedByStaffType'] = selectedAddedByStaffTypeReport.trim();
+      }
+      if (selectedAddedByStaffReport.trim().isNotEmpty &&
+          selectedAddedByStaffReport != "Select Staff" &&
+          selectedAddedByStaffReport != "All") {
+        queryParams['addedByStaff'] = selectedAddedByStaffReport.trim();
       }
       if (filter.isNotEmpty) {
         queryParams['serviceAgreementType'] = filter;
@@ -48608,6 +48639,8 @@ $st
     bool? consumptionStatus,
     String? staffType,
     String? staffName,
+    String? addedByStaffType,
+    String? addedByStaff,
     bool isIndividual = false,
     bool exactMatch = false,
   }) async {
@@ -48679,6 +48712,16 @@ $st
       }
       if (staffName != null && staffName.trim().isNotEmpty) {
         queryParams['staffName'] = staffName.trim();
+      }
+      if (addedByStaffType != null &&
+          addedByStaffType != "Staff Type" &&
+          addedByStaffType.trim().isNotEmpty) {
+        queryParams['addedByStaffType'] = addedByStaffType.trim();
+      }
+      if (addedByStaff != null &&
+          addedByStaff != "Select Staff" &&
+          addedByStaff.trim().isNotEmpty) {
+        queryParams['addedByStaff'] = addedByStaff.trim();
       }
       if (consumptionStatus == true) {
         queryParams['consumptionStatus'] = 'true';
@@ -49179,6 +49222,8 @@ $st
     bool? consumptionStatus,
     String? staffType,
     String? staffName,
+    String? addedByStaffType,
+    String? addedByStaff,
     bool isIndividual = false,
     bool exactMatch = false,
   }) async {
@@ -49249,6 +49294,16 @@ $st
       }
       if (staffName != null && staffName.trim().isNotEmpty) {
         queryParams['staffName'] = staffName.trim();
+      }
+      if (addedByStaffType != null &&
+          addedByStaffType != "Staff Type" &&
+          addedByStaffType.trim().isNotEmpty) {
+        queryParams['addedByStaffType'] = addedByStaffType.trim();
+      }
+      if (addedByStaff != null &&
+          addedByStaff != "Select Staff" &&
+          addedByStaff.trim().isNotEmpty) {
+        queryParams['addedByStaff'] = addedByStaff.trim();
       }
       if (consumptionStatus == true) {
         queryParams['consumptionStatus'] = 'true';

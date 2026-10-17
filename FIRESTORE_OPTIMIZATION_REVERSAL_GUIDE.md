@@ -1096,6 +1096,39 @@
 * **How to Revert**:
   - In `salesExecutiveProvider.dart`, restore unconditional `checkWaterPriceChange()` triggers in `addEnquiry` and `addEnquiryForExistingCustomer`.
 
+### 31. Enquiry Referral Staff Details in BILLS Collection
+* **Files**:
+  - `lib/Modules/Sales Executive/controller/salesExecutiveProvider.dart`
+  - `lib/Modules/Sales Executive/models/customerDetailsModel.dart`
+* **What was changed**:
+  1. In `customerDetailsModel.dart`:
+     - Added `referralByName` and `referralByStaffType` fields, included in constructor, `copyWith`, `clone`, and parsed in `fromMap` (`REFERAL_BY_NAME`, `REFERAL_BY_STAFF_TYPE`).
+  2. In `salesExecutiveProvider.dart`:
+     - Added helper `getReferralStaffDetails(rawRefCode)` to look up staff name and job role from `STAFF_DETAILS` by `STAFF_EMPLOYEE_ID` (and document ID fallback).
+     - In `addEnquiry`, `addCustomersFromEnquiries`, and `addExistingCustomerProducts`: resolved referral code and stored `REFERAL_BY_NAME` and `REFERAL_BY_STAFF_TYPE` on `enquiryMap` for `ENQUIRIES`.
+     - In `addEnquiryFromContinue`: updated `CUSTOMERS` and `ENQUIRIES` with `REFERAL_BY_NAME` and `REFERAL_BY_STAFF_TYPE`.
+     - In `enquiryToBillsFromContinue`: resolved `refName` (`REFERAL_BY_NAME`) and `refStaffType` (`REFERAL_BY_STAFF_TYPE`) from `customerData`, `ENQUIRIES` snapshot, or `STAFF_DETAILS`, and added them to `salesMap` before writing to `BILLS` and `SERVICE_AGREEMENTS`.
+* **How to Revert**:
+  - Remove `getReferralStaffDetails` and remove the referral name/staff type assignment lines in `salesExecutiveProvider.dart` and `customerDetailsModel.dart`.
+
+### 32. Customer JOINED_DATE in BILLS Collection on Sale
+* **Files**:
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart`
+  - `lib/Modules/Sales Executive/controller/salesExecutiveProvider.dart`
+  - `lib/Modules/Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart`
+* **What was changed**:
+  1. In `salesManProvider.dart`:
+     - In `populateBaseSalesData`: Fetched the customer document directly from the `CUSTOMERS` collection (`customerDocId`, fallback `enquiryId`), read `JOINED_DATE` (fallback `CUSTOMER_JOINED_DATE`), converted to `Timestamp` format, and added `JOINED_DATE` and `CUSTOMER_JOINED_DATE` to `salesMap`.
+     - In `addDailySales`: Ensured `await populateBaseSalesData(...)` is awaited and verified `salesMap["JOINED_DATE"]` is populated before writing to `BILLS`.
+     - In `processAgreementProductReturn` and `processExtraAgreementForStandby`: Awaited `populateBaseSalesData`.
+  2. In `salesExecutiveProvider.dart`:
+     - In `enquiryToBillsFromContinue`: Fetched customer document from `CUSTOMERS` collection; if `JOINED_DATE` exists, preserved that date and set `salesMap["JOINED_DATE"] = custJoinedDate` for `BILLS`, and avoided overwriting existing customer joined dates with `now`.
+  3. In `sales_details_screen.dart`:
+     - Awaited `salesmanPro.addDailySales(...)` inside `handleSale` to ensure clean asynchronous completion.
+* **How to Revert**:
+  - In `salesManProvider.dart`, remove `salesMap["JOINED_DATE"]` assignment and customer lookup in `populateBaseSalesData`.
+  - In `salesExecutiveProvider.dart`, restore unconditional `"JOINED_DATE": Timestamp.fromDate(now)` in `enquiryToBillsFromContinue`.
+
 ---
 
 ## ⚡ Emergency Reversal Command / Prompt for AI
@@ -1105,6 +1138,8 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
+
+
 
 
 
