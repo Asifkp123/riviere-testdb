@@ -169,6 +169,7 @@ class _ServiceAgreementReportScreenState
           customerCategories: const [
             'Residence Customer',
             'Corporate Customer',
+            'Camp Customer',
             'Watchman',
             'Shop',
           ],
@@ -813,7 +814,7 @@ class NewAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Address',
+              'Location',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -1236,7 +1237,7 @@ class ExtraAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Address',
+              'Location',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -1601,7 +1602,7 @@ class ReturnAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Address',
+              'Location',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -1979,7 +1980,7 @@ class LostAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Address',
+              'Location',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -2352,7 +2353,7 @@ class CancelAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Address',
+              'Location',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),

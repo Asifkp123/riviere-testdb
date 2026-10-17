@@ -83,6 +83,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
       queryText: adminPro.searchControllerforCustomerReport.text,
       regionQuery: appliedFilters?.region,
       routeQuery: appliedFilters?.route,
+      customerCategoryQuery: appliedFilters?.customerCategory,
       customerTypeQuery: appliedFilters?.customerType,
       serviceDayQuery: appliedFilters?.serviceDay,
       statusQuery: adminPro.selectedCustomerStatus,
@@ -95,7 +96,10 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
       location: appliedFilters?.location,
       buildingName: appliedFilters?.buildingName,
       buildingNumber: appliedFilters?.buildingNumber,
-      fromPetBottle: appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
+      fromPetBottle: appliedFilters?.customerType == 'Pet Bottle Customer' ||
+              appliedFilters?.isPetBottleCustomer == true
+          ? "Yes"
+          : null,
       fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true
           ? (appliedFilters?.petBottleFocQty ?? "All")
           : null,
@@ -215,6 +219,9 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
               staffType,
             );
           },
+          showCustomerCategory: true,
+          showCustomerType: true,
+          showPetBottleCustomer: false,
           serviceDays: const [
             'Sunday',
             'Monday',
@@ -225,11 +232,15 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
             'Saturday',
           ],
           regions: adminPro.regionListForRepost,
-          customerTypes: const [
+          customerCategories: const [
             'Residence Customer',
             'Corporate customer',
+            'Camp Customer',
             'Watchman',
             'Shop',
+          ],
+          customerTypes: const [
+            'Pet Bottle Customer',
             'Credit Customer',
             'One - time Customer',
           ],
@@ -343,6 +354,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                       queryText: adminPro.searchControllerforCustomerReport.text,
                                       regionQuery: appliedFilters?.region,
                                       routeQuery: appliedFilters?.route,
+                                      customerCategoryQuery: appliedFilters?.customerCategory,
                                       customerTypeQuery: appliedFilters?.customerType,
                                       serviceDayQuery: appliedFilters?.serviceDay,
                                       statusQuery: adminPro.selectedCustomerStatus,
@@ -355,7 +367,10 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                       location: appliedFilters?.location,
                                       buildingName: appliedFilters?.buildingName,
                                       buildingNumber: appliedFilters?.buildingNumber,
-                                      fromPetBottle: appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
+                                      fromPetBottle: appliedFilters?.customerType == 'Pet Bottle Customer' ||
+                                              appliedFilters?.isPetBottleCustomer == true
+                                          ? "Yes"
+                                          : null,
                                       fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true
                                           ? (appliedFilters?.petBottleFocQty ?? "All")
                                           : null,

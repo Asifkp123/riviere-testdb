@@ -48824,6 +48824,7 @@ $st
     String? queryText,
     String? regionQuery,
     String? routeQuery,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDayQuery,
     String? statusQuery,
@@ -48877,6 +48878,12 @@ $st
           routeQuery != "All" &&
           routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
       }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
@@ -49016,6 +49023,7 @@ $st
     String? queryText,
     String? regionQuery,
     String? routeQuery,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDayQuery,
     String? statusQuery,
@@ -49066,6 +49074,12 @@ $st
           routeQuery != "All" &&
           routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
       }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
@@ -51780,6 +51794,7 @@ $st
     String? queryText,
     String? regionQuery,
     String? routeQuery,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDay,
     String? staffType,
@@ -51823,6 +51838,12 @@ $st
           routeQuery != "All" &&
           routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
       }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
@@ -51913,6 +51934,7 @@ $st
     String? queryText,
     String? regionQuery,
     String? routeQuery,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDay,
     String? staffType,
@@ -51950,6 +51972,12 @@ $st
           routeQuery != "All" &&
           routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
       }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
