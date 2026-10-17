@@ -72,6 +72,12 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
     if (currentRegionName.isEmpty) {
       currentRegionName = prefs.getString('region') ?? '';
     }
+    if (currentRegionId.isEmpty) {
+      currentRegionId = prefs.getString('regionId') ?? '';
+    }
+    if (currentRouteNumber.isEmpty) {
+      currentRouteNumber = prefs.getString('route') ?? '';
+    }
     executiveRoutes = prefs.getStringList('routeString') ?? [];
     if (executiveRoutes.isNotEmpty && selectedRouteForExecutive.isEmpty) {
       if (routeNumber.isNotEmpty && executiveRoutes.contains(routeNumber)) {
@@ -83,12 +89,12 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
 
     String currentRoute = selectedRouteForExecutive.isNotEmpty
         ? selectedRouteForExecutive
-        : routeNumber;
+        : currentRouteNumber;
     await Future.wait([
-      fetchBuildingsRouteWise(regionId, currentRoute),
-      fetchLocationRouteWise(regionId, currentRoute),
-      fetchBuildingsFloorsWise(regionId, currentRoute),
-      fetchBuildingsRoomsWise(regionId, currentRoute),
+      fetchBuildingsRouteWise(currentRegionId, currentRoute),
+      fetchLocationRouteWise(currentRegionId, currentRoute),
+      fetchBuildingsFloorsWise(currentRegionId, currentRoute),
+      fetchBuildingsRoomsWise(currentRegionId, currentRoute),
     ]);
   }
 
