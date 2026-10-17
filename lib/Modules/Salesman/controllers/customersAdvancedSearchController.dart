@@ -1,22 +1,19 @@
-import 'package:riviere/Services/firestore_logger.dart';
 import 'dart:async';
-
-import 'package:algolia_client_search/algolia_client_search.dart';
+import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:riviere/Modules/Sales%20Executive/models/EnquiryModel.dart';
 import 'package:riviere/Modules/Salesman/models/advanceSearchModel.dart';
+import 'package:riviere/Services/firestore_logger.dart';
+import 'package:riviere/utils/api_urls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/algolia_model.dart';
-
 class CustomersAdvancedSearchProvider extends ChangeNotifier {
-  String _indexName="";
-   SearchClient _client = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'f164031d32ef57a50209bebddca37df1',
-  );
   final FirebaseFirestore db = FirebaseFirestore.instance;
+  String currentRegionId = '';
+  String currentRegionName = '';
+  String currentRouteNumber = '';
 
   // Search Controllers
   final TextEditingController buildingSearchCt = TextEditingController();
@@ -56,8 +53,17 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
   List<AdvanceSearchRoomModel> filterRouteRoomNumbersList = [];
 
   // Initialize Route Metadata
-  Future<void> initRouteData(String regionId, String routeNumber) async {
+  Future<void> initRouteData(String regionId, String routeNumber,
+      {String? regionName}) async {
+    currentRegionId = regionId;
+    currentRouteNumber = routeNumber;
+    if (regionName != null && regionName.trim().isNotEmpty) {
+      currentRegionName = regionName.trim();
+    }
     SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (currentRegionName.isEmpty) {
+      currentRegionName = prefs.getString('region') ?? '';
+    }
     executiveRoutes = prefs.getStringList('routeString') ?? [];
     if (executiveRoutes.isNotEmpty && selectedRouteForExecutive.isEmpty) {
       if (routeNumber.isNotEmpty && executiveRoutes.contains(routeNumber)) {
@@ -80,6 +86,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
 
   Future<void> onRouteChangedForExecutive(String route, String regionId) async {
     selectedRouteForExecutive = route;
+    currentRouteNumber = route;
     buildingSearchCt.clear();
     locationSearchCt.clear();
     buildingNumberSearchCt.clear();
@@ -482,6 +489,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
 
   // Search API Calls
   Future<void> fetchInitialCustomersReport({
+    BuildContext? context,
     String? location,
     String? serviceDayQuery,
     String? buildingName,
@@ -530,23 +538,29 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
     List<EnquiryModel> results;
     if (fromWhere != 'SALES_EXECUTIVE') {
       results = await searchAllCustomers(
+        context: context,
         page: 0,
         location: location,
         serviceDayQuery: serviceDayQuery,
         buildingName: buildingName,
         buildingNumber: buildingNumber,
+        floor: floor,
+        room: room,
       );
     } else {
       results = await searchAllCustomersForExecutive(
+        context: context,
         page: 0,
         location: location,
         serviceDayQuery: serviceDayQuery,
         buildingName: buildingName,
         buildingNumber: buildingNumber,
+        floor: floor,
+        room: room,
       );
     }
 
-    // Filter results locally by Floor and Room
+    // Filter results locally by Floor and Room as secondary safeguard
     final filteredResults = _performLocalFiltering(results, floor, room);
 
     if (results.isEmpty) {
@@ -563,6 +577,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
 
   Future<void> fetchCustomersReportAtPage(
     int pageIndex, {
+    BuildContext? context,
     String? location,
     String? serviceDayQuery,
     String? buildingName,
@@ -581,19 +596,25 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
       List<EnquiryModel> results;
       if (searchFromWhere != 'SALES_EXECUTIVE') {
         results = await searchAllCustomers(
+          context: context,
           page: pageIndex,
           location: location,
           serviceDayQuery: serviceDayQuery,
           buildingName: buildingName,
           buildingNumber: buildingNumber,
+          floor: floor,
+          room: room,
         );
       } else {
         results = await searchAllCustomersForExecutive(
+          context: context,
           page: pageIndex,
           location: location,
           serviceDayQuery: serviceDayQuery,
           buildingName: buildingName,
           buildingNumber: buildingNumber,
+          floor: floor,
+          room: room,
         );
       }
 
@@ -615,186 +636,231 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<List<EnquiryModel>> searchAllCustomers({
+  // BigQuery backend search API implementation
+  Future<List<EnquiryModel>> searchCustomersBigQuery({
+    BuildContext? context,
     String? location,
     String? serviceDayQuery,
     String? buildingName,
     String? buildingNumber,
+    String? floor,
+    String? room,
     int page = 0,
+    required String fromWhere,
   }) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('regionId');
-      String? routeNumber = prefs.getString('route');
+      String effectiveRegion = currentRegionName.trim().isNotEmpty
+          ? currentRegionName.trim()
+          : (prefs.getString('region') ?? '');
 
-      final filterableFields = {
-        'REGION_ID': regionId,
-        'ROUTE_NUMBER': routeNumber,
-        'DELIVERY_DAY':
-            (serviceDayQuery == null || serviceDayQuery == "Service Day")
-                ? null
-                : serviceDayQuery,
-        'BUILDING_NAME': (buildingName == null || buildingName.trim().isEmpty)
-            ? null
-            : buildingName.trim(),
-        'BUILDING_NUMBER':
-            (buildingNumber == null || buildingNumber.trim().isEmpty)
-                ? null
-                : buildingNumber.trim(),
+      final Map<String, dynamic> body = {
+        'page': page,
+        'pageSize': customersPageSize,
       };
 
-      List<String> filtersList = [];
-      filterableFields.forEach((key, value) {
-        if (value != null && value.toString().trim().isNotEmpty) {
-          filtersList.add('$key:"$value"');
-        }
-      });
-
-      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      final String searchQuery =
-          (location != null && location.trim().isNotEmpty)
-              ? location.trim()
-              : "";
-
-      if (filters == null && searchQuery.isEmpty) {
-        return [];
+      if (effectiveRegion.isNotEmpty &&
+          effectiveRegion != 'All' &&
+          effectiveRegion != 'Region') {
+        body['region'] = effectiveRegion;
       }
 
-      final searchParams = SearchForHits(
-        indexName:_indexName,
-        query: searchQuery,
-        hitsPerPage: customersPageSize,
-        page: page,
-        filters: filters,
-        restrictSearchableAttributes: ['LOCATION'],
+      List<String> routes = [];
+      if (fromWhere == 'SALES_EXECUTIVE') {
+        routes = prefs.getStringList('routeString') ?? [];
+        if (selectedRouteForExecutive.isNotEmpty) {
+          body['routeNumber'] = selectedRouteForExecutive;
+        } else if (routes.isNotEmpty) {
+          body['routes'] = routes;
+        }
+      } else {
+        String routeNumber = currentRouteNumber.trim().isNotEmpty
+            ? currentRouteNumber.trim()
+            : (prefs.getString('route') ?? '');
+        if (routeNumber.isNotEmpty &&
+            routeNumber != 'All' &&
+            routeNumber != 'Route') {
+          body['routeNumber'] = routeNumber;
+        }
+      }
+
+      if (location != null && location.trim().isNotEmpty) {
+        body['location'] = location.trim();
+        body['customerLocation'] = location.trim();
+      }
+
+      if (buildingName != null && buildingName.trim().isNotEmpty) {
+        body['buildingName'] = buildingName.trim();
+      }
+
+      if (buildingNumber != null && buildingNumber.trim().isNotEmpty) {
+        body['buildingNumber'] = buildingNumber.trim();
+      }
+
+      if (floor != null && floor.trim().isNotEmpty) {
+        body['floor'] = floor.trim();
+      }
+
+      if (room != null && room.trim().isNotEmpty) {
+        body['room'] = room.trim();
+      }
+
+      if (serviceDayQuery != null &&
+          serviceDayQuery.trim().isNotEmpty &&
+          serviceDayQuery != "Service Day") {
+        body['serviceDay'] = serviceDayQuery.trim();
+      }
+
+      final primaryUri = Uri.parse('$backendUrl/api/customers-advanced-search');
+      http.Response response = await http.post(
+        primaryUri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
       );
 
-      final response = await _client.search(
-          searchMethodParams: SearchMethodParams(requests: [searchParams]));
+      // Fallback if dedicated endpoint is not yet deployed on remote Cloud Run
+      if (response.statusCode == 404) {
+        final fallbackUri =
+            Uri.parse('$backendUrl/api/admin/search-customers-bigquery');
+        response = await http.post(
+          fallbackUri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        );
+      }
 
-      final result = response.results.first;
-      final hits = result['hits'] as List;
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          customersDocCount = decoded['totalCount'] ?? 0;
+          customersTotalPages = decoded['totalPages'] ?? 1;
+          customersCurrentPageIndex = decoded['currentPage'] ?? page;
 
-      customersDocCount = result['nbHits'] ?? hits.length;
-      customersTotalPages = result['nbPages'] ?? 1;
-      customersCurrentPageIndex = result['page'] ?? 0;
+          final rawList = (decoded['data'] as List<dynamic>?) ??
+              (decoded['customersList'] as List<dynamic>?) ??
+              (decoded['results'] as List<dynamic>?) ??
+              [];
 
-      return hits
-          .map((hit) =>
-              EnquiryModel.fromMap(Map<String, dynamic>.from(hit as Map)))
-          .toList();
+          List<EnquiryModel> results = rawList.map((item) {
+            final mapData = Map<String, dynamic>.from(item as Map);
+            if (!mapData.containsKey('ROUTE') && mapData.containsKey('ROUTE_NUMBER')) {
+              mapData['ROUTE'] = mapData['ROUTE_NUMBER'];
+            }
+            if (!mapData.containsKey('SERVICE_DAY') && mapData.containsKey('DELIVERY_DAY')) {
+              mapData['SERVICE_DAY'] = mapData['DELIVERY_DAY'];
+            }
+            if (!mapData.containsKey('ENQUIRY_ID') && mapData.containsKey('CUSTOMER_ID')) {
+              mapData['ENQUIRY_ID'] = mapData['CUSTOMER_ID'];
+            }
+            if (!mapData.containsKey('ENQUIRY_DATE') && mapData.containsKey('ADDED_DATE_MILLIS')) {
+              mapData['ENQUIRY_DATE'] = mapData['ADDED_DATE_MILLIS'];
+            }
+            return EnquiryModel.fromMap(mapData);
+          }).toList();
+
+          if (fromWhere == 'SALES_EXECUTIVE' &&
+              selectedRouteForExecutive.isEmpty &&
+              routes.isNotEmpty) {
+            results = results.where((e) => routes.contains(e.route)).toList();
+          }
+
+          return results;
+        } else {
+          const errorMsg = "Unable to connect to server";
+          if (context != null && context.mounted) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(errorMsg),
+                backgroundColor: Colors.red,
+                behavior: SnackBarBehavior.floating,
+                duration: Duration(seconds: 4),
+              ),
+            );
+          }
+        }
+      } else {
+        const errorMsg = "Unable to connect to server";
+        debugPrint(
+            'searchCustomersBigQuery HTTP error: ${response.statusCode}, body: ${response.body}');
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+      }
+      return [];
     } catch (e, st) {
-      debugPrint(
-          "Algolia search error in CustomersAdvancedSearchProvider: $e\n$st");
+      debugPrint("BigQuery search error in CustomersAdvancedSearchProvider: $e\n$st");
+      const errorMsg = "Unable to connect to server";
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
       return [];
     }
+  }
+
+  Future<List<EnquiryModel>> searchAllCustomers({
+    BuildContext? context,
+    String? location,
+    String? serviceDayQuery,
+    String? buildingName,
+    String? buildingNumber,
+    String? floor,
+    String? room,
+    int page = 0,
+  }) async {
+    return searchCustomersBigQuery(
+      context: context,
+      location: location,
+      serviceDayQuery: serviceDayQuery,
+      buildingName: buildingName,
+      buildingNumber: buildingNumber,
+      floor: floor,
+      room: room,
+      page: page,
+      fromWhere: 'SALESMAN',
+    );
   }
 
   Future<List<EnquiryModel>> searchAllCustomersForExecutive({
+    BuildContext? context,
     String? location,
     String? serviceDayQuery,
     String? buildingName,
     String? buildingNumber,
+    String? floor,
+    String? room,
     int page = 0,
   }) async {
-    try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('regionId');
-      List<String> routes = prefs.getStringList('routeString') ?? [];
-
-      if (routes.isEmpty) {
-        return [];
-      }
-
-      String routeFilter;
-      if (selectedRouteForExecutive.isNotEmpty) {
-        routeFilter = 'ROUTE_NUMBER:"$selectedRouteForExecutive"';
-      } else {
-        routeFilter =
-            '(${routes.map((r) => 'ROUTE_NUMBER:"$r"').join(' OR ')})';
-      }
-
-      final filterableFields = {
-        'REGION_ID': regionId,
-        'DELIVERY_DAY':
-            (serviceDayQuery == null || serviceDayQuery == "Service Day")
-                ? null
-                : serviceDayQuery,
-        'BUILDING_NAME': (buildingName == null || buildingName.trim().isEmpty)
-            ? null
-            : buildingName.trim(),
-        'BUILDING_NUMBER':
-            (buildingNumber == null || buildingNumber.trim().isEmpty)
-                ? null
-                : buildingNumber.trim(),
-      };
-
-      List<String> filtersList = [routeFilter];
-      filterableFields.forEach((key, value) {
-        if (value != null && value.toString().trim().isNotEmpty) {
-          filtersList.add('$key:"$value"');
-        }
-      });
-
-      final filters = filtersList.join(' AND ');
-      final String searchQuery =
-          (location != null && location.trim().isNotEmpty)
-              ? location.trim()
-              : "";
-
-      if (searchQuery.isEmpty && filtersList.length == 1) {
-        return [];
-      }
-
-      final searchParams = SearchForHits(
-        indexName: _indexName,
-        query: searchQuery,
-        hitsPerPage: customersPageSize,
-        page: page,
-        filters: filters,
-        restrictSearchableAttributes: ['LOCATION'],
-      );
-
-      final response = await _client.search(
-          searchMethodParams: SearchMethodParams(requests: [searchParams]));
-
-      final result = response.results.first;
-      final hits = result['hits'] as List;
-
-      customersDocCount = result['nbHits'] ?? hits.length;
-      customersTotalPages = result['nbPages'] ?? 1;
-      customersCurrentPageIndex = result['page'] ?? 0;
-
-      return hits
-          .map((hit) =>
-              EnquiryModel.fromMap(Map<String, dynamic>.from(hit as Map)))
-          .toList();
-    } catch (e, st) {
-      debugPrint(
-          "Algolia executive search error in CustomersAdvancedSearchProvider: $e\n$st");
-      return [];
-    }
+    return searchCustomersBigQuery(
+      context: context,
+      location: location,
+      serviceDayQuery: serviceDayQuery,
+      buildingName: buildingName,
+      buildingNumber: buildingNumber,
+      floor: floor,
+      room: room,
+      page: page,
+      fromWhere: 'SALES_EXECUTIVE',
+    );
   }
+
   Future<void> fetchAlgoliaConfig(String docId) async {
-    try {
-      final snapshot = await FirebaseFirestore.instance
-          .collection('Algolia')
-          .doc('CUSTOMERS')
-          .get();
-
-      if (!snapshot.exists || snapshot.data() == null) {
-        return null;
-      }
-
-      AlgoliaConfigModel config=AlgoliaConfigModel.fromMap(snapshot.data()!);
-
-      _client = SearchClient(
-        appId: config.appId,
-        apiKey: config.apiKey,
-      );
-      _indexName = config.index;
-    } catch (e) {
-      throw Exception('Failed to fetch Algolia config: $e');
-    }
+    // Deprecated: Migrated to BigQuery via backend API
   }
 }

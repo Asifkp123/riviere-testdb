@@ -53,7 +53,6 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
   void initState() {
     super.initState();
     final pro = context.read<CustomersAdvancedSearchProvider>();
-    pro.fetchAlgoliaConfig('CUSTOMERS');
     _scrollController.addListener(() {
 
       // Show scroll-to-top button
@@ -72,6 +71,7 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
           pro.customersCurrentPageIndex + 1 < pro.customersTotalPages) {
         pro.fetchCustomersReportAtPage(
           pro.customersCurrentPageIndex + 1,
+          context: context,
           location: pro.locationSearchCt.text,
           serviceDayQuery: pro.selectedServiceDayForReport,
           buildingName: pro.buildingSearchCt.text,
@@ -86,7 +86,8 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final salesPro = context.read<CustomersAdvancedSearchProvider>();
       salesPro.clearAdvanceSearchControllers();
-      salesPro.initRouteData(widget.regionId, widget.route);
+      salesPro.initRouteData(widget.regionId, widget.route,
+          regionName: widget.region);
     });
   }
 
@@ -105,8 +106,10 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
   void _debounceSearch() {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 600), () {
+      if (!mounted) return;
       final salesPro = context.read<CustomersAdvancedSearchProvider>();
       salesPro.fetchInitialCustomersReport(
+        context: context,
         serviceDayQuery: salesPro.selectedServiceDayForReport,
         location: salesPro.locationSearchCt.text,
         room: salesPro.roomSearchCt.text,
@@ -122,7 +125,8 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     final salesPro = context.read<CustomersAdvancedSearchProvider>();
     salesPro.clearAdvanceSearchControllers();
-    salesPro.initRouteData(widget.regionId, widget.route);
+    salesPro.initRouteData(widget.regionId, widget.route,
+        regionName: widget.region);
   }
 
   @override
@@ -515,6 +519,7 @@ Widget _buildFilterSection(BuildContext context, String fromWhere, String region
                   SearchButton(onTap: () {
                     onSearch();
                     v.fetchInitialCustomersReport(
+                      context: context,
                       serviceDayQuery: salesPro.selectedServiceDayForReport,
                       location: salesPro.locationSearchCt.text,
                       room: salesPro.roomSearchCt.text,
