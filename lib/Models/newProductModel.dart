@@ -83,10 +83,27 @@ class NewProduct {
     );
   }
 
+  // Get price for a specific region with case-insensitive fallback and default fallback
+  ProductPrice getPriceForRegion(String region) {
+    final trimmedRegion = region.trim();
+    if (trimmedRegion.isNotEmpty) {
+      if (productPrices.containsKey(trimmedRegion)) {
+        return productPrices[trimmedRegion]!;
+      }
+      final regionKey = productPrices.keys.firstWhere(
+        (key) => key.toLowerCase().trim() == trimmedRegion.toLowerCase(),
+        orElse: () => '',
+      );
+      if (regionKey.isNotEmpty) {
+        return productPrices[regionKey]!;
+      }
+    }
+    if (productPrices.containsKey('_default')) {
+      return productPrices['_default']!;
+    }
+    return ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
+  }
 
-
-
-  // Convert Product to Firestore-compatible map
   Map<String, dynamic> toFirestore() {
     return {
       'PRODUCT_ID': productId,

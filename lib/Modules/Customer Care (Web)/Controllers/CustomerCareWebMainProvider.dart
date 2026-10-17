@@ -3836,29 +3836,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           (isFiveGallon &&
               (item.productCategory.toLowerCase() == 'five gallon bottle' ||
                   item.productName.toLowerCase() ==
-                      'filled five gallon bottle')));
+                      'filled five gallon bottle')) ||
+          (foundProductName.isNotEmpty &&
+              item.productName.toLowerCase().trim() ==
+                  foundProductName.toLowerCase().trim()));
       if (productExists) {
         selectedProductsForCC.removeWhere((item) =>
             item.productID == foundProductId ||
             (isFiveGallon &&
                 (item.productCategory.toLowerCase() == 'five gallon bottle' ||
                     item.productName.toLowerCase() ==
-                        'filled five gallon bottle')));
-        selectedProducts.removeWhere((item) =>
-            item.productID == foundProductId ||
-            (isFiveGallon &&
-                (item.productCategory.toLowerCase() == 'five gallon bottle' ||
-                    item.productName.toLowerCase() ==
-                        'filled five gallon bottle')));
+                        'filled five gallon bottle')) ||
+            (foundProductName.isNotEmpty &&
+                item.productName.toLowerCase().trim() ==
+                    foundProductName.toLowerCase().trim()));
         print(
             'Removed $productName (ID: $foundProductId) from selectedProductsForCC');
       } else {
-        print(
-            "selectedProduct.productPrices[region] ${selectedProduct.productPrices[region]}");
-        // Get price from productPrices
-        final priceData = selectedProduct.productPrices[region] ??
-            selectedProduct.productPrices['_default'] ??
-            ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
+        final activeRegion = region.isNotEmpty ? region : regionName;
+        // Get price from productPrices with case-insensitive fallback and default fallback
+        final priceData = selectedProduct.getPriceForRegion(activeRegion);
         final price = priceData.price;
 
         final selected = SelectedProduct(
@@ -3877,7 +3874,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         selected.proQuantity.text = "1";
 
         selectedProductsForCC.add(selected);
-        selectedProducts.add(selected);
         print(
             'Added $productName (ID: $foundProductId) to selectedProductsForCC');
       }
@@ -4124,15 +4120,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             : (product.quantity > 0 ? "${product.quantity.toInt()}" : "1");
         selectedProductsForCC[i] = updated;
 
-        // Also update in selectedProducts if it exists there
-        int selectedIndex = selectedProducts.indexWhere((p) =>
-            p.productCategory.toLowerCase() == 'five gallon bottle' ||
-            p.productName.toLowerCase() == 'filled five gallon bottle');
-        if (selectedIndex >= 0) {
-          selectedProducts[selectedIndex] = selectedProductsForCC[i];
-        } else {
-          selectedProducts.add(selectedProductsForCC[i]);
-        }
 
         print(
             '✅ Updated Five Gallon Bottle price for region $newRegion to $waterPrice AED');
@@ -4141,16 +4128,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // Store in local variable to avoid null safety issues
         final foundOriginalProduct = originalProduct;
 
-        // Get price for new region from PRODUCTS collection
-        final priceData = foundOriginalProduct.productPrices[newRegion] ??
-            ProductPrice(offPrice: 0.0, price: 0.0, offerPrice: 0.0);
+        // Get price for new region from PRODUCTS collection with case-insensitive fallback and default fallback
+        final priceData = foundOriginalProduct.getPriceForRegion(newRegion);
 
         print('Updating ${product.productName} price for region $newRegion');
         print(
             'Price data: ${priceData.price}, Offer price: ${priceData.offerPrice}');
 
-        final price =
-            priceData.offerPrice > 0 ? priceData.offerPrice : priceData.price;
+        final price = priceData.price;
 
         // Update the price in selectedProductsForCC
         selectedProductsForCC[i] = SelectedProduct(
@@ -4274,15 +4259,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                     : "1");
         selectedProductsForCC[existingBottleIndex] = updatedProduct;
 
-        // Also update in selectedProducts if it exists there
-        int selectedIndex = selectedProducts.indexWhere((p) =>
-            p.productCategory.toLowerCase() == 'five gallon bottle' ||
-            p.productName.toLowerCase() == 'filled five gallon bottle');
-        if (selectedIndex >= 0) {
-          selectedProducts[selectedIndex] = updatedProduct;
-        } else {
-          selectedProducts.add(updatedProduct);
-        }
 
         int fiveGallonListIdx = fiveGallonListNew.indexWhere((p) =>
             p.productCategoryName.toLowerCase() == 'five gallon bottle' ||
@@ -4354,24 +4330,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             product.productCategory.toLowerCase() == 'five gallon bottle' ||
             product.productName.toLowerCase() == 'filled five gallon bottle');
 
-        // If found, make sure it's also in selectedProducts for the controller synchronization
-        if (newBottleIndex >= 0) {
-          SelectedProduct addedProduct = selectedProductsForCC[newBottleIndex];
-
-          // Check if it's already in selectedProducts
-          int selectedIndex = selectedProducts.indexWhere((product) =>
-              product.productCategory.toLowerCase() == 'five gallon bottle' ||
-              product.productName.toLowerCase() == 'filled five gallon bottle');
-
-          if (selectedIndex >= 0) {
-            selectedProducts[selectedIndex] = addedProduct;
-          } else {
-            // Add to selectedProducts list with the same controller
-            selectedProducts.add(addedProduct);
-            print(
-                '✅ Five gallon bottle synchronized with selectedProducts list');
-          }
-        }
       }
     } catch (e) {
       print(
@@ -24308,17 +24266,6 @@ pageSize        : $pageSize
                             ? "${existing.quantity.toInt()}"
                             : "1");
                 selectedProductsForCC[existingIndex] = updatedProduct;
-
-                int selectedIndex = selectedProducts.indexWhere(
-                  (p) =>
-                      p.productCategory.toLowerCase() == 'five gallon bottle' ||
-                      p.productName.toLowerCase() == 'filled five gallon bottle',
-                );
-                if (selectedIndex >= 0) {
-                  selectedProducts[selectedIndex] = updatedProduct;
-                } else {
-                  selectedProducts.add(updatedProduct);
-                }
               } else {
                 final selectedProduct = SelectedProduct(
                   productID: fiveGallonProduct.productId,
@@ -24329,15 +24276,6 @@ pageSize        : $pageSize
                 );
                 selectedProduct.proQuantity.text = "1";
                 selectedProductsForCC.add(selectedProduct);
-
-                bool alreadyInSelected = selectedProducts.any(
-                  (p) =>
-                      p.productCategory.toLowerCase() == 'five gallon bottle' ||
-                      p.productName.toLowerCase() == 'filled five gallon bottle',
-                );
-                if (!alreadyInSelected) {
-                  selectedProducts.add(selectedProduct);
-                }
               }
             }
           }
