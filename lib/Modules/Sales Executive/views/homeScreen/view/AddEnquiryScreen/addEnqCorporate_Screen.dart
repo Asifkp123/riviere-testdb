@@ -1026,6 +1026,9 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
             return LocationTextfield_Widget(
               controller: provider.enquiryCustomerBuildingLocationCt,
               readOnly: true,
+              showLinkIcon: true,
+              latitude: provider.enquiryBuildingLocationLatitude,
+              longitude: provider.enquiryBuildingLocationLongitude,
               onPressed: () {
                 callNext(DetailedMapScreen(
                   initialLocation: (provider.enquiryBuildingLocationLatitude != 0 && provider.enquiryBuildingLocationLongitude != 0)
