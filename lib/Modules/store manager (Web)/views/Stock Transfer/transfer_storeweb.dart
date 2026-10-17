@@ -699,8 +699,10 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
 
                           Expanded(
                             child: GestureDetector(
-                              onTap: () => storeManagerProvider
-                                  .selectStaffType('Route'),
+                              onTap: () {
+                                storeManagerProvider.clearSelection();
+                                storeManagerProvider.selectStaffType('Route');
+                              },
                               child: Container(
                                 height: 35,
                                 decoration: BoxDecoration(
@@ -735,8 +737,10 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                           sizedBoxWT10,
                           Expanded(
                             child: GestureDetector(
-                              onTap: () => storeManagerProvider
-                                  .selectStaffType('Sales Executive'),
+                              onTap: () {
+                                storeManagerProvider.clearSelection();
+                                storeManagerProvider.selectStaffType('Sales Executive');
+                              },
                               child: Container(
                                 height: 35,
                                 decoration: BoxDecoration(

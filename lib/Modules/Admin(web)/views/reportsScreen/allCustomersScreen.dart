@@ -55,7 +55,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
     'DSR Bottles',
     'Foc',
     'M-Foc',
-    'Address',
+    'Location',
     'Building Name',
     'Building Number',
     'Floor',
@@ -504,7 +504,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       100, // DSR Bottles
       80, // Foc
       80, // M-Foc
-      250, // Address
+      250, // Location
       150, // Building Name
       120, // Building Number
       80, // Floor

@@ -242,12 +242,14 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
   final ReportFilterModel? appliedFilters;
   final bool showRegion;
   final String? staffLabel;
+  final String? staffTypeLabel;
 
   const ReportAppliedFiltersWidget({
     super.key,
     this.appliedFilters,
     this.showRegion = true,
     this.staffLabel,
+    this.staffTypeLabel,
   });
 
   @override
@@ -302,7 +304,17 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
     }
     if (appliedFilters!.staffType != null &&
         appliedFilters!.staffType!.trim().isNotEmpty) {
-      activeFilters.add('Staff Type: ${appliedFilters!.staffType}');
+      activeFilters.add(
+          '${staffTypeLabel ?? 'Staff Type'}: ${appliedFilters!.staffType}');
+    }
+    if (appliedFilters!.addedByStaffType != null &&
+        appliedFilters!.addedByStaffType!.trim().isNotEmpty) {
+      activeFilters.add(
+          'Added By Staff Type: ${appliedFilters!.addedByStaffType}');
+    }
+    if (appliedFilters!.addedByStaff != null &&
+        appliedFilters!.addedByStaff!.trim().isNotEmpty) {
+      activeFilters.add('Added By: ${appliedFilters!.addedByStaff}');
     }
     if (appliedFilters!.complaintType != null &&
         appliedFilters!.complaintType!.trim().isNotEmpty) {

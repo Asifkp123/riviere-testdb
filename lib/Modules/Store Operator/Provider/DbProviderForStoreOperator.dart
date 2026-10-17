@@ -1527,8 +1527,35 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     print("After reset: executive=$_selectedExecutive, route=$_selectedRoute");
   }
+  void clearControllersswich() {
+    // 1) Five gallon: Loading (filled + empty)
+    loadingFiveGallonBottleController.clear();
+    loadedEmptyFiveGallonBottleController.clear();
 
+    // 2) Five gallon: Unloading (filled + empty)
+    unloadedFiveGallonBottleController.clear();
+    unloadedEmptyFiveGallonBottleController.clear();
+
+    // 3) Other products: Loading list
+    for (final product in loadingList) {
+      product.controller.clear();
+    }
+
+    // 4) Other products: Unloading list
+    for (final product in unloadedList) {
+      product.controller.clear();
+    }
+
+    // 5) Unloaded manual / current stock flags
+    unloadedStockStatusMap.clear();
+
+    // stockTransferData?.otherProducts = null;
+
+    notifyListeners();
+  }
   void clearControllers() {
+    print("🧹 clearControllers CALLED");
+    print("🧹 BEFORE: loading='${loadingFiveGallonBottleController.text}' unloading='${unloadedFiveGallonBottleController.text}'");
     loadingList.forEach((product) => product.controller.clear());
     unloadedList.forEach((product) => product.controller.clear());
     unloadedList.forEach((product) => product.additionalController?.clear());
@@ -1561,6 +1588,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     // clearItemExpansion("Other", sectionType: "unloaded");
 
     // Notify listeners to refresh UI
+    print("🧹 clearControllers CALLED");
+
     notifyListeners();
   }
 

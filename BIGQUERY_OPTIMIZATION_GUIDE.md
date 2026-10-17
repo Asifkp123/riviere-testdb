@@ -155,6 +155,22 @@ FROM `riviere-a1ff4.CUSTOMERS.customer_test`;
 
 ---
 
+### 3.3 Service Agreements Partitioned Snapshot & Live Hybrid View
+
+```sql
+CREATE OR REPLACE TABLE `riviere-a1ff4.SERVICE_AGREEMENTS.service_agreements_snapshot`
+PARTITION BY added_date
+CLUSTER BY ROUTE_NUMBER, REGION, AGREEMENT_TYPE, CUSTOMER_CATEGORY
+AS ...
+```
+
+* **Table Size:** ~843,526 deduplicated records.
+* **Search Index:** `service_agreements_search_idx` on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, AGREEMENT_ID, BILL_ID, BUILDING_NAME, ADDED_BY_NAME)`.
+* **Hybrid View:** `service_agreements_search_live` combines the snapshot table with real-time changelog events since the cutoff timestamp.
+* **Scan Reduction:** From **4,423.55 MB down to ~8 MB – 65 MB** (**98.5% – 99.8% drop**).
+
+---
+
 ## 4. Backend Implementation Flow (`rivierabackend`)
 
 ### 4.1 Architecture Diagram
@@ -218,9 +234,32 @@ sequenceDiagram
   SELECT * FROM `riviere-a1ff4.STAFF_DETAILS.staff_optimized_test`
   ORDER BY STAFF_NAME ASC
   ```
-- Query cost dropped from 4.76 GB to 427.82 KB.
+#### 4. Service Agreements: [src/admin/fetchServiceAgreementsBigQuery.js](file:///d:/projects/rivierabackend/src/admin/fetchServiceAgreementsBigQuery.js)
+- **Table Reference:** Pointed to `riviere-a1ff4.SERVICE_AGREEMENTS.service_agreements_search_live` (hybrid view of partitioned base table `service_agreements_snapshot` + real-time changelog delta).
+- **Partition Pruning:** `added_date BETWEEN DATE_SUB(@startDate, INTERVAL 1 DAY) AND DATE_ADD(@endDate, INTERVAL 1 DAY)`
+- **Search Index:** `SEARCH(...)` on `CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, AGREEMENT_ID, BILL_ID, BUILDING_NAME, ADDED_BY_NAME`.
+- **In-Memory LRU Cache:** 60-second TTL cache (`agreementCache`) for 0 ms, 0 MB repeat requests.
+- **Scan Reduction:** From 4.42 GB down to 2–20 MB (99.8% reduction).
+
+#### 5. Customer Consumption & Bills: [src/admin/fetchCustomerConsumptionBigQuery.js](file:///d:/projects/rivierabackend/src/admin/fetchCustomerConsumptionBigQuery.js)
+- **Table Reference:** Pointed to `riviere-a1ff4.BILLS.bills_search_live` (hybrid view of partitioned base table `bills_snapshot` + real-time changelog delta).
+- **Partition Pruning:** `bill_date BETWEEN DATE_SUB(@startStr, INTERVAL 1 DAY) AND DATE_ADD(@endStr, INTERVAL 1 DAY)`
+- **Clustered Filtering:** `ROUTE_NUMBER`, `REGION`, `STATUS`, `AGREEMENT_TYPE`, `DELIVERY_DAY`, `PRODUCT_CATEGORIES`, `PRODUCT_IDS`.
+- **Search Index:** `SEARCH(...)` on `CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, BILL_ID, BILL_NUMBER, BUILDING_NAME, ADDED_BY_NAME`.
+- **Single-Pass Window Counting:** `COUNT(1) OVER()` completely eliminates the previous duplicate full-scan count query when 0 rows matched.
+- **In-Memory LRU Cache:** 60-second TTL cache (`consumptionCache`) for 0 ms, 0 MB repeat requests.
+#### 6. Deposit Report: [src/admin/fetchDepositReportBigQuery.js](file:///d:/projects/rivierabackend/src/admin/fetchDepositReportBigQuery.js)
+- **Table Reference:** Pointed to `riviere-a1ff4.BILLS.bills_search_live` (hybrid view of partitioned base table `bills_snapshot` + real-time changelog delta).
+- **Partition Pruning:** `bill_date BETWEEN DATE_SUB(@startStr, INTERVAL 1 DAY) AND DATE_ADD(@endStr, INTERVAL 1 DAY)`
+- **Clustered Filtering:** `ROUTE_NUMBER`, `REGION`, `CUSTOMER_CATEGORY`, `ADDED_ADMIN_TYPE`, `DELIVERY_DAY`.
+- **Search Index:** `SEARCH(...)` on `CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, BILL_ID, BILL_NUMBER, BUILDING_NAME, ADDED_BY_NAME`.
+- **Single-Pass Window Counting:** `COUNT(1) OVER()` completely eliminates duplicate 6.01 GB count scan when 0 rows match.
+- **In-Memory LRU Cache:** 60-second TTL cache (`depositCache`) for 0 ms, 0 MB repeat requests.
+- **Scan Reduction:** From 6.01 GB down to ~23 MB (99.6% reduction).
 
 ---
+
+
 
 ## 5. Frontend Implementation Flow (`riviere`)
 

@@ -16,7 +16,7 @@ import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../../controller/salesExecutiveHomeScreenProvider.dart';
 
-class AllCustomersScreen extends StatelessWidget {
+class AllCustomersScreen extends StatefulWidget {
   final String userId, userName, userPhone, region, regionId, fromWhere;
   const AllCustomersScreen(
       {super.key,
@@ -26,14 +26,74 @@ class AllCustomersScreen extends StatelessWidget {
       required this.region,
       required this.regionId,
       required this.fromWhere});
+
+  @override
+  State<AllCustomersScreen> createState() => _AllCustomersScreenState();
+}
+
+class _AllCustomersScreenState extends State<AllCustomersScreen> {
+  ScrollPosition? _scrollPosition;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (_scrollPosition != position) {
+      _scrollPosition?.removeListener(_onScroll);
+      _scrollPosition = position;
+      _scrollPosition?.addListener(_onScroll);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollPosition?.removeListener(_onScroll);
+    super.dispose();
+  }
+
+  void _onScroll() {
+    final pos = _scrollPosition;
+    if (pos == null) return;
+    if (pos.pixels >= pos.maxScrollExtent - 250) {
+      final saleExPro =
+          Provider.of<SalesExecutiveProvider>(context, listen: false);
+      if (saleExPro.hasMoreCustomerSearchResults &&
+          !saleExPro.isLoadingMoreCustomers &&
+          !saleExPro.isLoadingCustomers) {
+        saleExPro.loadMoreSearchCustomers();
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Consumer2<SalesExecutiveHomeScreenProvider, SalesExecutiveProvider>(
-        builder: (context58, sePro, salesExProvider, child) {
-      return Column(
+    final userId = widget.userId;
+    final userName = widget.userName;
+    final userPhone = widget.userPhone;
+    final region = widget.region;
+    final regionId = widget.regionId;
+    final fromWhere = widget.fromWhere;
+
+    return NotificationListener<ScrollNotification>(
+      onNotification: (ScrollNotification scrollInfo) {
+        if (scrollInfo.metrics.pixels >=
+            scrollInfo.metrics.maxScrollExtent - 250) {
+          final saleExPro =
+              Provider.of<SalesExecutiveProvider>(context, listen: false);
+          if (saleExPro.hasMoreCustomerSearchResults &&
+              !saleExPro.isLoadingMoreCustomers &&
+              !saleExPro.isLoadingCustomers) {
+            saleExPro.loadMoreSearchCustomers();
+          }
+        }
+        return false;
+      },
+      child: Consumer2<SalesExecutiveHomeScreenProvider, SalesExecutiveProvider>(
+          builder: (context58, sePro, salesExProvider, child) {
+        return Column(
         children: [
           sizedBoxHT10,
           Padding(
@@ -437,75 +497,95 @@ class AllCustomersScreen extends StatelessWidget {
                           ],
                         ),
                       )
-                    : ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: salesExPro.searchAllCustomersList.length,
-                        shrinkWrap: true,
-                        itemBuilder: (context85, index) {
-                          var item = salesExPro.searchAllCustomersList[index];
-                          return InkWell(
-                            onTap: () {
-                              showDialog(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (context) {
-                                  return Center(
-                                    child: Image.asset(
-                                      'assets/loading.gif',
-                                      scale: 4.5,
-                                    ),
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: salesExPro.searchAllCustomersList.length,
+                            shrinkWrap: true,
+                            itemBuilder: (context85, index) {
+                              var item = salesExPro.searchAllCustomersList[index];
+                              return InkWell(
+                                onTap: () {
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (context) {
+                                      return Center(
+                                        child: Image.asset(
+                                          'assets/loading.gif',
+                                          scale: 4.5,
+                                        ),
+                                      );
+                                    },
                                   );
+                                  mainPro.toggleDismiss();
+                                  salesExPro.clearPickUpControllers();
+                                  CustomerDetailsProvider customDetailPro =
+                                      Provider.of<CustomerDetailsProvider>(context,
+                                          listen: false);
+
+                                  salesExPro.toggleFOCEdit(false);
+
+                                  salesExPro
+                                      .getCustomerDetails(item.customerId)
+                                      .then((customerDetailsModel) async {
+                                    if (customerDetailsModel != null) {
+                                      await customDetailPro
+                                          .weeklyAverageConsumption(
+                                              item.customerId);
+                                      salesExPro.enquiryCustomerFOCBottleCt.text =
+                                          customerDetailsModel.focBottlesCount
+                                              .toString();
+                                      salesExPro.notifyListeners();
+                                      //close dialog context
+                                      Navigator.of(context).pop();
+                                      callNext(
+                                          CustomerDetailsScreen(
+                                            data: customerDetailsModel,
+                                            fromWhere: fromWhere,
+                                            addedByName: userName,
+                                            addedByPhone: userPhone,
+                                            addedById: userId,
+                                          ),
+                                          context);
+                                    } else {
+                                      //close dialog context
+                                      Navigator.of(context).pop();
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                              content: Text(
+                                                  'Customer details not found')));
+                                    }
+                                  });
                                 },
+                                child: HomeContainer_Widget(
+                                  items: item,
+                                ),
                               );
-                              mainPro.toggleDismiss();
-                              salesExPro.clearPickUpControllers();
-                              CustomerDetailsProvider customDetailPro =
-                                  Provider.of<CustomerDetailsProvider>(context,
-                                      listen: false);
-
-                              salesExPro.toggleFOCEdit(false);
-
-                              salesExPro
-                                  .getCustomerDetails(item.customerId)
-                                  .then((customerDetailsModel) async {
-                                if (customerDetailsModel != null) {
-                                  await customDetailPro
-                                      .weeklyAverageConsumption(
-                                          item.customerId);
-                                  salesExPro.enquiryCustomerFOCBottleCt.text =
-                                      customerDetailsModel.focBottlesCount
-                                          .toString();
-                                  salesExPro.notifyListeners();
-                                  //close dialog context
-                                  Navigator.of(context).pop();
-                                  callNext(
-                                      CustomerDetailsScreen(
-                                        data: customerDetailsModel,
-                                        fromWhere: fromWhere,
-                                        addedByName: userName,
-                                        addedByPhone: userPhone,
-                                        addedById: userId,
-                                      ),
-                                      context);
-                                } else {
-                                  //close dialog context
-                                  Navigator.of(context).pop();
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                          content: Text(
-                                              'Customer details not found')));
-                                }
-                              });
                             },
-                            child: HomeContainer_Widget(
-                              items: item,
+                          ),
+                          if (salesExPro.isLoadingMoreCustomers)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 18),
+                              child: Center(
+                                child: SizedBox(
+                                  height: 24,
+                                  width: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: blue3F9D,
+                                  ),
+                                ),
+                              ),
                             ),
-                          );
-                        },
+                          const SizedBox(height: 16),
+                        ],
                       );
           }),
         ],
       );
-    });
+    }));
   }
 }

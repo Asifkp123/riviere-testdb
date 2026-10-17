@@ -169,6 +169,9 @@ class ServiceAgreementModel {
   final String creditCustomer;
   final Map<String, dynamic>? petBottleProducts;
 
+  String get customerCodeOrId =>
+      customerCode.trim().isNotEmpty ? customerCode.trim() : customerId;
+
   String get determinedCustomerType {
     final pet = petBottleCustomer.trim().toUpperCase();
     final credit = creditCustomer.trim().toUpperCase();
@@ -223,6 +226,10 @@ class ServiceAgreementModel {
   final String addedByPhone;
 
   final String addedByType;
+
+  final String referralByName;
+
+  final String referralByStaffType;
 
   final double totalPrice;
 
@@ -308,6 +315,10 @@ class ServiceAgreementModel {
 
     required this.addedByType,
 
+    this.referralByName = '',
+
+    this.referralByStaffType = '',
+
     required this.totalPrice,
 
     required this.dsrBottle,
@@ -366,8 +377,12 @@ floorNumber: map['FLOOR']?.toString(),
 roomNumber: map['ROOM_NUMBER']?.toString(),
 agreementId: map['AGREEMENT_ID']?.toString() ?? '',
 agreementType: map['AGREEMENT_TYPE']?.toString() ?? '',
-customerId: map['CUSTOMER_ID']?.toString() ?? '',
-customerCode: map['CUSTOMER_CODE']?.toString() ?? '',
+customerId: map['CUSTOMER_ID']?.toString() ?? map['customerId']?.toString() ?? '',
+customerCode: map['CUSTOMER_CODE']?.toString() ??
+    map['customerCode']?.toString() ??
+    map['CUST_CODE']?.toString() ??
+    map['CUSTOMER_NUMBER']?.toString() ??
+    '',
 customerName: map['CUSTOMER_NAME']?.toString() ?? '',
 customerPhone: map['CUSTOMER_PHONE']?.toString() ?? '',
 customerEmail: map['EMAIL_ID']?.toString() ?? '',
@@ -394,6 +409,16 @@ remark: map['remark']?.toString() ?? map['CANCELLED_REMARKS']?.toString() ?? '',
 serviceDay: _formatServiceDay(map['DELIVERY_DAY']),
 streetName: map['STREET']?.toString() ?? map['STREET_NAME']?.toString() ?? '',
 addedByType: map["ADDED_ADMIN_TYPE"] ?? '',
+referralByName: map['REFERAL_BY_NAME']?.toString() ??
+    map['referalByName']?.toString() ??
+    map['REFERRAL_BY_NAME']?.toString() ??
+    map['referralByName']?.toString() ??
+    '',
+referralByStaffType: map['REFERAL_BY_STAFF_TYPE']?.toString() ??
+    map['referalByStaffType']?.toString() ??
+    map['REFERRAL_BY_STAFF_TYPE']?.toString() ??
+    map['referralByStaffType']?.toString() ??
+    '',
 focBottles: _toInt(map['FOC_BOTTLES']),
 );
 }
@@ -1093,6 +1118,8 @@ class CustomerConsumptionReportModel {
   List<CouponModelForCustomerConsumption> coupons;
   String addedByName;
   String addedByDesignation;
+  String referralByName;
+  String referralByStaffType;
 
   CustomerConsumptionReportModel({
     this.serialNumber,
@@ -1124,6 +1151,8 @@ class CustomerConsumptionReportModel {
     required this.coupons,
     this.addedByName = '',
     this.addedByDesignation = '',
+    this.referralByName = '',
+    this.referralByStaffType = '',
   });
 
   factory CustomerConsumptionReportModel.fromMap(Map<String, dynamic> map) {
@@ -1232,10 +1261,12 @@ class CustomerConsumptionReportModel {
           ? (map["ROOM_NUMBER"] as List).first.toString()
           : map["ROOM_NUMBER"] ?? '',
       activeDate: getDate(map["ADDED_BY_DATE"]) ?? '',
-      customerJoinedDate: getDateOnly(map["JOINED_DATE"] ??
-              map["CUSTOMER_JOINED_DATE"] ??
+      customerJoinedDate: getDateOnly(map["CUSTOMER_JOINED_DATE"] ??
+              map["JOINED_DATE"] ??
               map["CUSTOMER_CREATED_DATE"]) ??
-          '',
+          (map["CUSTOMER_JOINED_DATE"]?.toString() ??
+              map["JOINED_DATE"]?.toString() ??
+              ''),
       focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
       mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),
       productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),
@@ -1245,6 +1276,14 @@ class CustomerConsumptionReportModel {
       coupons: couponList,
       addedByName: map['ADDED_BY_NAME']?.toString() ?? '',
       addedByDesignation: map['ADDED_BY_DESIGNATION']?.toString() ?? '',
+      referralByName: map['REFERAL_BY_NAME']?.toString() ??
+          map['referalByName']?.toString() ??
+          map['REFERRAL_BY_NAME']?.toString() ??
+          '',
+      referralByStaffType: map['REFERAL_BY_STAFF_TYPE']?.toString() ??
+          map['referalByStaffType']?.toString() ??
+          map['REFERRAL_BY_STAFF_TYPE']?.toString() ??
+          '',
     );
   }
 }

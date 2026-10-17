@@ -50,7 +50,11 @@ final isWeb=width>600;
                 children: [
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => value.selectStaffType('Route'),
+                      onTap: () {
+                        print("fsdfsdfsdfds");
+                        value.clearControllers();
+                        value.selectStaffType('Route');
+                      },
                       child: Container(
                         height: isWeb?50:40,
                         decoration: BoxDecoration(
@@ -83,7 +87,10 @@ final isWeb=width>600;
                   sizedBoxWT10,
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => value.selectStaffType('Sales Executive'),
+                      onTap: () {
+                        value.clearControllers();
+                        value.selectStaffType('Sales Executive');
+                      },
                       child: Container(
                         height: isWeb?50:40,
                         decoration: BoxDecoration(
