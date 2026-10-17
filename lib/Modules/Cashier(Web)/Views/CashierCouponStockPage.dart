@@ -509,6 +509,10 @@ class CashierCouponListWidget extends StatelessWidget {
                                   transfer,
                                   staffId,
                                 );
+                                // value.approveCouponTransfer(
+                                //     context,
+                                //     transfer,
+                                // );
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.green,

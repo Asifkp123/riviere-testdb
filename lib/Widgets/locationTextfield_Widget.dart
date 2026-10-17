@@ -13,6 +13,7 @@ class LocationTextfield_Widget extends StatelessWidget {
   final bool? readOnly;
   final String? Function(String?) validator;
   final FocusNode? focusNode;
+  final bool openExternalLink;
 
   LocationTextfield_Widget({
     super.key,
@@ -22,20 +23,22 @@ class LocationTextfield_Widget extends StatelessWidget {
     this.readOnly = false,
     required this.validator,
     this.focusNode,
+    this.openExternalLink = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final text = controller?.text.trim() ?? '';
     final isMapLink = isGoogleMapsUrl(text);
+    final mapAction = onMapPressed ?? onPressed;
 
     return TextFormField(
       focusNode: focusNode,
       onTap: () {
-        if (isMapLink) {
+        if (openExternalLink && isMapLink) {
           openGoogleMapsLocation(text);
-        } else if (onPressed != null) {
-          onPressed!();
+        } else if (mapAction != null) {
+          mapAction();
         }
       },
       readOnly: readOnly!,
@@ -66,29 +69,37 @@ class LocationTextfield_Widget extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: whiteFFFF),
         ),
-        suffixIcon: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (isMapLink)
-              IconButton(
-                icon: const Icon(
-                  Icons.open_in_new,
-                  color: Color(0xFF3F9DD1),
-                  size: 20,
+        suffixIcon: openExternalLink && isMapLink
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.open_in_new,
+                      color: Color(0xFF3F9DD1),
+                      size: 20,
+                    ),
+                    tooltip: "Open link in Google Maps",
+                    onPressed: () => openGoogleMapsLocation(text),
+                  ),
+                  IconButton(
+                    icon: Image.asset(
+                      'assets/mapButton.png',
+                      scale: 3.5,
+                    ),
+                    tooltip: "Pick location on map",
+                    onPressed: mapAction,
+                  ),
+                ],
+              )
+            : IconButton(
+                icon: Image.asset(
+                  'assets/mapButton.png',
+                  scale: 3.5,
                 ),
-                tooltip: "Open link in Google Maps",
-                onPressed: () => openGoogleMapsLocation(text),
+                tooltip: "Pick location on map",
+                onPressed: mapAction,
               ),
-            IconButton(
-              icon: Image.asset(
-                'assets/mapButton.png',
-                scale: 3.5,
-              ),
-              tooltip: "Pick location on map",
-              onPressed: onMapPressed ?? onPressed,
-            ),
-          ],
-        ),
       ),
       validator: validator,
     );

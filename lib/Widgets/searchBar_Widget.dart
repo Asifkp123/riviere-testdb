@@ -32,6 +32,7 @@ class SearchBar_Widget extends StatefulWidget {
   final double? iconSize;
   final double? fontSize;
   final bool? readOnly;
+  final TextInputAction? textInputAction;
 
   const SearchBar_Widget({
     super.key,
@@ -55,6 +56,7 @@ class SearchBar_Widget extends StatefulWidget {
     this.onSubmitted,
     this.readOnly,
     this.onClear,
+    this.textInputAction,
   });
 
   @override
@@ -105,6 +107,7 @@ class SearchBarWidgetState extends State<SearchBar_Widget> {
           height: widget.boxHeight ?? 50,
           width: widget.length ?? width / 1,
           child: TextField(
+            textInputAction: widget.textInputAction,
             onSubmitted: widget.onSubmitted,
             readOnly: widget.readOnly ?? false,
             onTap: widget.onTap,
