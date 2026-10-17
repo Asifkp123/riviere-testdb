@@ -1269,8 +1269,7 @@ class RouteListManager extends StatelessWidget {
                                                                 "");
                                                       }
 
-                                                      if (item.dailyClosingStatus ==
-                                                          "YES") {
+                                                      if (displayStatus == "Closed") {
                                                         provider.fetchDailyFinalClosingCountsStoreManager(
                                                             routeNumber:
                                                                 item.routeNumber ??
@@ -1964,6 +1963,7 @@ class ExecutiveListManager extends StatelessWidget {
                                                       "Selected Executive Id: $executiveId");
                                                   if (displayStatus ==
                                                       "Closed") {
+
                                                     provider
                                                         .fetchDailyFinalClosingCountsExecutive(
                                                       executive:

@@ -20239,255 +20239,19 @@ class CashierProvider with ChangeNotifier {
   }
 
   /// Approve section......... comented for new coupon logic 14-10-2026 . sreerag...
-  // Future<void> approveCouponTransfer(
-  //   BuildContext context,
-  //   TransferModel transfer,
-  //   String currentCashierId,
-  // )
-  // async {
-  //   bool? confirm = await showDialog<bool>(
-  //     context: context,
-  //     builder: (BuildContext context) {
-  //       return AlertDialog(
-  //         title: Text('Confirm Approval'),
-  //         content:
-  //             Text('Are you sure you want to approve this coupon transfer?'),
-  //         actions: [
-  //           TextButton(
-  //             onPressed: () => Navigator.of(context).pop(false),
-  //             child: Text('Cancel'),
-  //           ),
-  //           TextButton(
-  //             onPressed: () => Navigator.of(context).pop(true),
-  //             child: Text('OK'),
-  //           ),
-  //         ],
-  //       );
-  //     },
-  //   );
-  //
-  //   if (confirm != true) return;
-  //
-  //   try {
-  //     showDialog(
-  //       context: context,
-  //       barrierDismissible: false,
-  //       builder: (context) => Center(child: CircularProgressIndicator()),
-  //     );
-  //
-  //     final batch = FirebaseFirestore.instance.batch();
-  //     final transferDoc = FirebaseFirestore.instance
-  //         .collection('STOCK_TRANSFER')
-  //         .doc(transfer.id);
-  //
-  //     batch.set(
-  //         transferDoc,
-  //         {
-  //           'TRANSFER_STATUS': 'Approved',
-  //           'APPROVED_BY': currentCashierId,
-  //           'APPROVED_DATE': FieldValue.serverTimestamp(),
-  //         },
-  //         SetOptions(merge: true));
-  //
-  //     await batch.commit();
-  //
-  //     // Check and update serialized COUPON_BOOK_TRANSFERS & COUPONBOOKS if this was a serialized transfer
-  //     try {
-  //       List<DocumentSnapshot> cbtDocs = [];
-  //       final directDoc = await FirebaseFirestore.instance
-  //           .collection('COUPON_BOOK_TRANSFERS')
-  //           .doc(transfer.id)
-  //           .get();
-  //       if (directDoc.exists) {
-  //         cbtDocs.add(directDoc);
-  //       }
-  //
-  //       if (transfer.transferId != null && transfer.transferId!.isNotEmpty && transfer.transferId != transfer.id) {
-  //         final tDoc = await FirebaseFirestore.instance
-  //             .collection('COUPON_BOOK_TRANSFERS')
-  //             .doc(transfer.transferId)
-  //             .get();
-  //         if (tDoc.exists && !cbtDocs.any((e) => e.id == tDoc.id)) {
-  //           cbtDocs.add(tDoc);
-  //         }
-  //       }
-  //
-  //       final queryById = await FirebaseFirestore.instance
-  //           .collection('COUPON_BOOK_TRANSFERS')
-  //           .where('id', isEqualTo: transfer.id)
-  //           .get();
-  //       for (var d in queryById.docs) {
-  //         if (!cbtDocs.any((e) => e.id == d.id)) cbtDocs.add(d);
-  //       }
-  //
-  //       final queryByTransferId = await FirebaseFirestore.instance
-  //           .collection('COUPON_BOOK_TRANSFERS')
-  //           .where('transferDetails.transferId', isEqualTo: transfer.id)
-  //           .get();
-  //       for (var d in queryByTransferId.docs) {
-  //         if (!cbtDocs.any((e) => e.id == d.id)) cbtDocs.add(d);
-  //       }
-  //
-  //       // Also check prefixed doc IDs: ${transfer.id}_0, ${transfer.id}_1, etc.
-  //       for (int i = 0; i < 20; i++) {
-  //         final subDoc = await FirebaseFirestore.instance
-  //             .collection('COUPON_BOOK_TRANSFERS')
-  //             .doc("${transfer.id}_$i")
-  //             .get();
-  //         if (subDoc.exists) {
-  //           if (!cbtDocs.any((e) => e.id == subDoc.id)) cbtDocs.add(subDoc);
-  //         } else {
-  //           break;
-  //         }
-  //       }
-  //
-  //       final Set<String> allBookIds = {};
-  //       for (var cbtDoc in cbtDocs) {
-  //         final cbtData = (cbtDoc.data() as Map<String, dynamic>?) ?? {};
-  //         final List<dynamic> bookIds = cbtData['bookIds'] ?? [];
-  //         allBookIds.addAll(bookIds.map((e) => e.toString()));
-  //       }
-  //       if (transfer.bookIds != null) {
-  //         allBookIds.addAll(transfer.bookIds!.map((e) => e.toString()));
-  //       }
-  //       if (transfer.coupons != null) {
-  //         for (var c in transfer.coupons!) {
-  //           if (c is Map && c['bookIds'] is List) {
-  //             allBookIds.addAll((c['bookIds'] as List).map((e) => e.toString()));
-  //           }
-  //         }
-  //       }
-  //
-  //       if (cbtDocs.isNotEmpty || allBookIds.isNotEmpty) {
-  //         final serializedBatch = FirebaseFirestore.instance.batch();
-  //
-  //         for (var cbtDoc in cbtDocs) {
-  //           serializedBatch.update(cbtDoc.reference, {
-  //             'status': 'Approved',
-  //             'approvedBy': currentCashierId,
-  //             'approvedAt': FieldValue.serverTimestamp(),
-  //           });
-  //         }
-  //
-  //         final isStaffReturn = transfer.type == 'UNLOADING' ||
-  //             cbtDocs.any((d) => (d.data() as Map<String, dynamic>?)?['transferType'] == 'STAFF_TO_CASHIER');
-  //
-  //         for (var bookId in allBookIds) {
-  //           final bookRef = FirebaseFirestore.instance
-  //               .collection('COUPONBOOKS')
-  //               .doc(bookId);
-  //           serializedBatch.update(bookRef, {
-  //             'currentHolderType': 'CASHIER',
-  //             'currentHolderId': currentCashierId,
-  //             'status': 'WITH_CASHIER',
-  //             'pendingTransferId': FieldValue.delete(),
-  //             'pendingRecipientId': FieldValue.delete(),
-  //             'pendingRecipientName': FieldValue.delete(),
-  //             'pendingRecipientRole': FieldValue.delete(),
-  //             'lastTransferredAt': FieldValue.serverTimestamp(),
-  //           });
-  //
-  //           final histRef = bookRef.collection('history').doc();
-  //           serializedBatch.set(histRef, {
-  //             'id': histRef.id,
-  //             'action': isStaffReturn ? 'RETURNED_TO_CASHIER_APPROVED' : 'TRANSFERRED_TO_CASHIER_APPROVED',
-  //             'fromHolderType': isStaffReturn ? 'STAFF' : 'WAREHOUSE',
-  //             'fromHolderId': transfer.addedBy ?? '',
-  //             'fromHolderName': transfer.addedByName ?? '',
-  //             'toHolderType': 'CASHIER',
-  //             'toHolderId': currentCashierId,
-  //             'performedById': currentCashierId,
-  //             'timestamp': FieldValue.serverTimestamp(),
-  //           });
-  //         }
-  //
-  //         await serializedBatch.commit();
-  //       }
-  //     } catch (e) {
-  //       debugPrint("Error updating serialized books on approval: $e");
-  //     }
-  //
-  //     // Also update warehouse subcollection STOCK_TRANSFER if exists
-  //     try {
-  //       if (transfer.regionId != null && transfer.regionId!.isNotEmpty) {
-  //         final whQuery = await FirebaseFirestore.instance
-  //             .collection('STOCKS')
-  //             .where('TYPE', isEqualTo: 'WAREHOUSE')
-  //             .where('REGION_ID', isEqualTo: transfer.regionId)
-  //             .limit(1)
-  //             .get();
-  //
-  //         if (whQuery.docs.isNotEmpty) {
-  //           await FirebaseFirestore.instance
-  //               .collection('STOCKS')
-  //               .doc(whQuery.docs.first.id)
-  //               .collection('STOCK_TRANSFER')
-  //               .doc(transfer.id)
-  //               .set({
-  //             'TRANSFER_STATUS': 'Approved',
-  //             'APPROVED_BY': currentCashierId,
-  //             'APPROVED_DATE': FieldValue.serverTimestamp(),
-  //           }, SetOptions(merge: true));
-  //         }
-  //       }
-  //     } catch (e) {
-  //       debugPrint("Error updating warehouse subcollection on approval: $e");
-  //     }
-  //
-  //     final stockBatch = FirebaseFirestore.instance.batch();
-  //
-  //     await updateRegionStock(
-  //       stockBatch,
-  //       transfer.regionId!,
-  //       transfer.coupons as List,
-  //     );
-  //
-  //     await updateCashierStock(
-  //       stockBatch,
-  //       currentCashierId,
-  //       transfer.regionId!,
-  //       transfer.coupons as List,
-  //     );
-  //
-  //     await stockBatch.commit();
-  //
-  //     Navigator.of(context).pop();
-  //
-  //     cashierCouponPendingList.removeWhere((t) => t.id == transfer.id);
-  //     transfer.transferStatus = 'Approved';
-  //     transfer.approvedBy = currentCashierId;
-  //
-  //     cashierCouponApprovedList.insert(0, transfer);
-  //
-  //     notifyListeners();
-  //
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(
-  //         content: Text('Coupon transfer approved successfully'),
-  //         backgroundColor: Colors.green,
-  //       ),
-  //     );
-  //   } catch (e) {
-  //     Navigator.of(context).pop();
-  //     print("Error approving transfer: $e");
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(content: Text('Error: ${e.toString()}')),
-  //     );
-  //   }
-  // }
-
   Future<void> approveCouponTransfer(
-      BuildContext context,
-      TransferModel transfer,
-      ) async {
-    // ---------------- 1. CONFIRMATION (old code) ----------------
+    BuildContext context,
+    TransferModel transfer,
+    String currentCashierId,
+  )
+  async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           title: Text('Confirm Approval'),
           content:
-          Text('Are you sure you want to approve this coupon transfer?'),
+              Text('Are you sure you want to approve this coupon transfer?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
@@ -20504,113 +20268,194 @@ class CashierProvider with ChangeNotifier {
 
     if (confirm != true) return;
 
-    final db = FirebaseFirestore.instance;
-
-    // cashier id from preference
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String cashierId = prefs.getString('userId') ?? '';
-    if (cashierId.isEmpty) {
-      print('APPROVE COUPON_STOCKS: cashierId not found in preference');
-      return;
-    }
-
-    // loading dialog
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => Center(child: CircularProgressIndicator()),
-    );
-
     try {
-      // ---------------- 2. NEW COUPON_STOCKS LOGIC (unchanged) ----------------
-      Timestamp getUAETimestamp() {
-        final now = DateTime.now().toUtc();
-        final uaeTime = DateTime(
-          now.year,
-          now.month,
-          now.day,
-          now.hour + 4,
-          now.minute,
-          now.second,
-          0,
-          0,
-        );
-        return Timestamp.fromMillisecondsSinceEpoch(
-          uaeTime.millisecondsSinceEpoch,
-        );
-      }
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => Center(child: CircularProgressIndicator()),
+      );
 
-      Timestamp ts = getUAETimestamp();
-      DateTime uaeDate = ts.toDate();
+      final batch = FirebaseFirestore.instance.batch();
+      final transferDoc = FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .doc(transfer.id);
 
-      String addedDate = "${uaeDate.year}-"
-          "${uaeDate.month.toString().padLeft(2, '0')}-"
-          "${uaeDate.day.toString().padLeft(2, '0')} "
-          "${uaeDate.hour.toString().padLeft(2, '0')}:"
-          "${uaeDate.minute.toString().padLeft(2, '0')}:"
-          "${uaeDate.second.toString().padLeft(2, '0')}";
+      batch.set(
+          transferDoc,
+          {
+            'TRANSFER_STATUS': 'Approved',
+            'APPROVED_BY': currentCashierId,
+            'APPROVED_DATE': FieldValue.serverTimestamp(),
+          },
+          SetOptions(merge: true));
 
-      final String today = addedDate.substring(0, 10);
-      final String todayDocId = '${cashierId}_$today';
-      final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
+      await batch.commit();
 
-      int n(dynamic v) => (v as num?)?.toInt() ?? 0;
-
-      DocumentReference<Map<String, dynamic>> targetRef = todayRef;
-      final todaySnap = await todayRef.get();
-      if (!todaySnap.exists) {
-        final prevSnap = await db
-            .collection('COUPON_STOCKS')
-            .where(FieldPath.documentId, isGreaterThan: '${cashierId}_')
-            .where(FieldPath.documentId, isLessThan: todayDocId)
-            .orderBy(FieldPath.documentId, descending: true)
-            .limit(1)
+      // Check and update serialized COUPON_BOOK_TRANSFERS & COUPONBOOKS if this was a serialized transfer
+      try {
+        List<DocumentSnapshot> cbtDocs = [];
+        final directDoc = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .doc(transfer.id)
             .get();
-
-        if (prevSnap.docs.isEmpty) {
-          print('APPROVE COUPON_STOCKS cashier=$cashierId no doc found');
-          Navigator.of(context).pop(); // loading close
-          return;
+        if (directDoc.exists) {
+          cbtDocs.add(directDoc);
         }
-        targetRef = prevSnap.docs.first.reference;
-      }
-      print('APPROVE COUPON_STOCKS cashier=$cashierId today=$today '
-          'doc=${targetRef.id}');
 
-      await db.runTransaction((tx) async {
-        final snap = await tx.get(targetRef);
-        final data = snap.data() ?? {};
-
-        final Map coupons =
-        data['COUPONS'] is Map ? data['COUPONS'] as Map : {};
-        final Map pending = data['PENDING_COUPONS'] is Map
-            ? data['PENDING_COUPONS'] as Map
-            : {};
-
-        final Map<String, dynamic> updates = {};
-        pending.forEach((id, p) {
-          if (p is Map && p['status'] == 'Pending') {
-            final dynamic c = coupons[id];
-            updates['PENDING_COUPONS.$id.stock'] =
-            c is Map ? n(c['current']) : 0;
-            updates['PENDING_COUPONS.$id.status'] = 'Approved';
+        if (transfer.transferId != null && transfer.transferId!.isNotEmpty && transfer.transferId != transfer.id) {
+          final tDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc(transfer.transferId)
+              .get();
+          if (tDoc.exists && !cbtDocs.any((e) => e.id == tDoc.id)) {
+            cbtDocs.add(tDoc);
           }
-        });
-
-        if (updates.isNotEmpty) {
-          tx.update(targetRef, updates);
         }
-        print('  APPROVE doc=${targetRef.id} updated=${updates.length ~/ 2}');
-      });
 
-      print('APPROVE COUPON_STOCKS done doc=${targetRef.id}');
+        final queryById = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('id', isEqualTo: transfer.id)
+            .get();
+        for (var d in queryById.docs) {
+          if (!cbtDocs.any((e) => e.id == d.id)) cbtDocs.add(d);
+        }
 
-      // ---------------- 3. LIST REMOVE (old code) ----------------
-      Navigator.of(context).pop(); // loading close
+        final queryByTransferId = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('transferDetails.transferId', isEqualTo: transfer.id)
+            .get();
+        for (var d in queryByTransferId.docs) {
+          if (!cbtDocs.any((e) => e.id == d.id)) cbtDocs.add(d);
+        }
+
+        // Also check prefixed doc IDs: ${transfer.id}_0, ${transfer.id}_1, etc.
+        for (int i = 0; i < 20; i++) {
+          final subDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc("${transfer.id}_$i")
+              .get();
+          if (subDoc.exists) {
+            if (!cbtDocs.any((e) => e.id == subDoc.id)) cbtDocs.add(subDoc);
+          } else {
+            break;
+          }
+        }
+
+        final Set<String> allBookIds = {};
+        for (var cbtDoc in cbtDocs) {
+          final cbtData = (cbtDoc.data() as Map<String, dynamic>?) ?? {};
+          final List<dynamic> bookIds = cbtData['bookIds'] ?? [];
+          allBookIds.addAll(bookIds.map((e) => e.toString()));
+        }
+        if (transfer.bookIds != null) {
+          allBookIds.addAll(transfer.bookIds!.map((e) => e.toString()));
+        }
+        if (transfer.coupons != null) {
+          for (var c in transfer.coupons!) {
+            if (c is Map && c['bookIds'] is List) {
+              allBookIds.addAll((c['bookIds'] as List).map((e) => e.toString()));
+            }
+          }
+        }
+
+        if (cbtDocs.isNotEmpty || allBookIds.isNotEmpty) {
+          final serializedBatch = FirebaseFirestore.instance.batch();
+
+          for (var cbtDoc in cbtDocs) {
+            serializedBatch.update(cbtDoc.reference, {
+              'status': 'Approved',
+              'approvedBy': currentCashierId,
+              'approvedAt': FieldValue.serverTimestamp(),
+            });
+          }
+
+          final isStaffReturn = transfer.type == 'UNLOADING' ||
+              cbtDocs.any((d) => (d.data() as Map<String, dynamic>?)?['transferType'] == 'STAFF_TO_CASHIER');
+
+          for (var bookId in allBookIds) {
+            final bookRef = FirebaseFirestore.instance
+                .collection('COUPONBOOKS')
+                .doc(bookId);
+            serializedBatch.update(bookRef, {
+              'currentHolderType': 'CASHIER',
+              'currentHolderId': currentCashierId,
+              'status': 'WITH_CASHIER',
+              'pendingTransferId': FieldValue.delete(),
+              'pendingRecipientId': FieldValue.delete(),
+              'pendingRecipientName': FieldValue.delete(),
+              'pendingRecipientRole': FieldValue.delete(),
+              'lastTransferredAt': FieldValue.serverTimestamp(),
+            });
+
+            final histRef = bookRef.collection('history').doc();
+            serializedBatch.set(histRef, {
+              'id': histRef.id,
+              'action': isStaffReturn ? 'RETURNED_TO_CASHIER_APPROVED' : 'TRANSFERRED_TO_CASHIER_APPROVED',
+              'fromHolderType': isStaffReturn ? 'STAFF' : 'WAREHOUSE',
+              'fromHolderId': transfer.addedBy ?? '',
+              'fromHolderName': transfer.addedByName ?? '',
+              'toHolderType': 'CASHIER',
+              'toHolderId': currentCashierId,
+              'performedById': currentCashierId,
+              'timestamp': FieldValue.serverTimestamp(),
+            });
+          }
+
+          await serializedBatch.commit();
+        }
+      } catch (e) {
+        debugPrint("Error updating serialized books on approval: $e");
+      }
+
+      // Also update warehouse subcollection STOCK_TRANSFER if exists
+      try {
+        if (transfer.regionId != null && transfer.regionId!.isNotEmpty) {
+          final whQuery = await FirebaseFirestore.instance
+              .collection('STOCKS')
+              .where('TYPE', isEqualTo: 'WAREHOUSE')
+              .where('REGION_ID', isEqualTo: transfer.regionId)
+              .limit(1)
+              .get();
+
+          if (whQuery.docs.isNotEmpty) {
+            await FirebaseFirestore.instance
+                .collection('STOCKS')
+                .doc(whQuery.docs.first.id)
+                .collection('STOCK_TRANSFER')
+                .doc(transfer.id)
+                .set({
+              'TRANSFER_STATUS': 'Approved',
+              'APPROVED_BY': currentCashierId,
+              'APPROVED_DATE': FieldValue.serverTimestamp(),
+            }, SetOptions(merge: true));
+          }
+        }
+      } catch (e) {
+        debugPrint("Error updating warehouse subcollection on approval: $e");
+      }
+
+      final stockBatch = FirebaseFirestore.instance.batch();
+
+      await updateRegionStock(
+        stockBatch,
+        transfer.regionId!,
+        transfer.coupons as List,
+      );
+
+      await updateCashierStock(
+        stockBatch,
+        currentCashierId,
+        transfer.regionId!,
+        transfer.coupons as List,
+      );
+
+      await stockBatch.commit();
+
+      Navigator.of(context).pop();
 
       cashierCouponPendingList.removeWhere((t) => t.id == transfer.id);
       transfer.transferStatus = 'Approved';
-      transfer.approvedBy = cashierId;
+      transfer.approvedBy = currentCashierId;
 
       cashierCouponApprovedList.insert(0, transfer);
 
@@ -20623,13 +20468,175 @@ class CashierProvider with ChangeNotifier {
         ),
       );
     } catch (e) {
-      Navigator.of(context).pop(); // loading close
+      Navigator.of(context).pop();
       print("Error approving transfer: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: ${e.toString()}')),
       );
     }
   }
+
+
+  /// new coupon code logic..........................
+  // Future<void> approveCouponTransfer(
+  //     BuildContext context,
+  //     TransferModel transfer,
+  //     )
+  // async {
+  //   // ---------------- 1. CONFIRMATION (old code) ----------------
+  //   bool? confirm = await showDialog<bool>(
+  //     context: context,
+  //     builder: (BuildContext context) {
+  //       return AlertDialog(
+  //         title: Text('Confirm Approval'),
+  //         content:
+  //         Text('Are you sure you want to approve this coupon transfer?'),
+  //         actions: [
+  //           TextButton(
+  //             onPressed: () => Navigator.of(context).pop(false),
+  //             child: Text('Cancel'),
+  //           ),
+  //           TextButton(
+  //             onPressed: () => Navigator.of(context).pop(true),
+  //             child: Text('OK'),
+  //           ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  //
+  //   if (confirm != true) return;
+  //
+  //   final db = FirebaseFirestore.instance;
+  //
+  //   // cashier id from preference
+  //   final SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   final String cashierId = prefs.getString('userId') ?? '';
+  //   if (cashierId.isEmpty) {
+  //     print('APPROVE COUPON_STOCKS: cashierId not found in preference');
+  //     return;
+  //   }
+  //
+  //   // loading dialog
+  //   showDialog(
+  //     context: context,
+  //     barrierDismissible: false,
+  //     builder: (context) => Center(child: CircularProgressIndicator()),
+  //   );
+  //
+  //   try {
+  //     // ---------------- 2. NEW COUPON_STOCKS LOGIC (unchanged) ----------------
+  //     Timestamp getUAETimestamp() {
+  //       final now = DateTime.now().toUtc();
+  //       final uaeTime = DateTime(
+  //         now.year,
+  //         now.month,
+  //         now.day,
+  //         now.hour + 4,
+  //         now.minute,
+  //         now.second,
+  //         0,
+  //         0,
+  //       );
+  //       return Timestamp.fromMillisecondsSinceEpoch(
+  //         uaeTime.millisecondsSinceEpoch,
+  //       );
+  //     }
+  //
+  //     Timestamp ts = getUAETimestamp();
+  //     DateTime uaeDate = ts.toDate();
+  //
+  //     String addedDate = "${uaeDate.year}-"
+  //         "${uaeDate.month.toString().padLeft(2, '0')}-"
+  //         "${uaeDate.day.toString().padLeft(2, '0')} "
+  //         "${uaeDate.hour.toString().padLeft(2, '0')}:"
+  //         "${uaeDate.minute.toString().padLeft(2, '0')}:"
+  //         "${uaeDate.second.toString().padLeft(2, '0')}";
+  //
+  //     final String today = addedDate.substring(0, 10);
+  //     final String todayDocId = '${cashierId}_$today';
+  //     final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
+  //
+  //     int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+  //
+  //     DocumentReference<Map<String, dynamic>> targetRef = todayRef;
+  //     final todaySnap = await todayRef.get();
+  //     if (!todaySnap.exists) {
+  //       final prevSnap = await db
+  //           .collection('COUPON_STOCKS')
+  //           .where(FieldPath.documentId, isGreaterThan: '${cashierId}_')
+  //           .where(FieldPath.documentId, isLessThan: todayDocId)
+  //           .orderBy(FieldPath.documentId, descending: true)
+  //           .limit(1)
+  //           .get();
+  //
+  //       if (prevSnap.docs.isEmpty) {
+  //         print('APPROVE COUPON_STOCKS cashier=$cashierId no doc found');
+  //         Navigator.of(context).pop(); // loading close
+  //         return;
+  //       }
+  //       targetRef = prevSnap.docs.first.reference;
+  //     }
+  //     print('APPROVE COUPON_STOCKS cashier=$cashierId today=$today '
+  //         'doc=${targetRef.id}');
+  //
+  //     await db.runTransaction((tx) async {
+  //       final snap = await tx.get(targetRef);
+  //       final data = snap.data() ?? {};
+  //
+  //       final Map coupons =
+  //       data['COUPONS'] is Map ? data['COUPONS'] as Map : {};
+  //       final Map pending = data['PENDING_COUPONS'] is Map
+  //           ? data['PENDING_COUPONS'] as Map
+  //           : {};
+  //
+  //       final bool isUnloadTransfer = transfer.type == 'UNLOADING';
+  //       final Map<String, dynamic> updates = {};
+  //       pending.forEach((id, p) {
+  //         if (p is Map && (p['status'] == 'Pending' || isUnloadTransfer)) {
+  //           final dynamic c = coupons[id];
+  //           final int cur = c is Map ? n(c['current']) : 0;
+  //           print('>>> ... coupon=$id stock=$cur');
+  //           updates['PENDING_COUPONS.$id.stock'] = cur;
+  //           if (!isUnloadTransfer) {
+  //             updates['PENDING_COUPONS.$id.status'] = 'Approved';
+  //           }
+  //         }
+  //       });
+  //
+  //       if (updates.isNotEmpty) {
+  //         tx.update(targetRef, updates);
+  //       }
+  //       print('  APPROVE doc=${targetRef.id} updated=${updates.length ~/ 2}');
+  //     });
+  //
+  //     print('APPROVE COUPON_STOCKS done doc=${targetRef.id}');
+  //
+  //     // ---------------- 3. LIST REMOVE (old code) ----------------
+  //     Navigator.of(context).pop(); // loading close
+  //
+  //     cashierCouponPendingList.removeWhere((t) => t.id == transfer.id);
+  //     transfer.transferStatus = 'Approved';
+  //     transfer.approvedBy = cashierId;
+  //
+  //     cashierCouponApprovedList.insert(0, transfer);
+  //
+  //     notifyListeners();
+  //
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text('Coupon transfer approved successfully'),
+  //         backgroundColor: Colors.green,
+  //       ),
+  //     );
+  //   } catch (e) {
+  //     Navigator.of(context).pop(); // loading close
+  //     print("Error approving transfer: $e");
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text('Error: ${e.toString()}')),
+  //     );
+  //   }
+  // }
 
 
   Future<void> rejectCouponTransfer(
@@ -22565,8 +22572,8 @@ class CashierProvider with ChangeNotifier {
 
 
       // LOADING items only -> cashier sent / staff loaded
-      final List<Map<String, dynamic>> loadingList = couponsData
-          .where((c) => c['TYPE'] == 'LOADING')
+      final List<Map<String, dynamic>> unloadingList = couponsData
+          .where((c) => c['TYPE'] == 'UNLOADING')
           .map((c) => {
         'couponId': c['couponId'],
         'couponName': c['couponName'],
@@ -22575,15 +22582,16 @@ class CashierProvider with ChangeNotifier {
       })
           .toList();
 
-      if (loadingList.isNotEmpty) {
+      if (unloadingList.isNotEmpty) {
         await _updateCashierToStaffCouponStocks(
           cashierId: cashierId,
           staffId: selectedStaff!.staffId,
-          couponList: loadingList,
+          couponList: unloadingList,
           addedDate: addedDate,
           addedDateMillis: ts.millisecondsSinceEpoch,
           documentId: transferId,
           staff: selectedStaff!,
+          isUnloading: true,
         );
       }
 
@@ -23593,6 +23601,7 @@ class CashierProvider with ChangeNotifier {
       return false;
     }
   }
+
   Future<void> _updateCashierToStaffCouponStocks({
     required String cashierId,
     required String staffId,
@@ -23601,7 +23610,9 @@ class CashierProvider with ChangeNotifier {
     required int addedDateMillis,
     required String documentId,
     required StaffModel staff,
-  }) async {
+    bool isUnloading = false,
+  })
+  async {
     final db = FirebaseFirestore.instance;
     final prefs = await SharedPreferences.getInstance();
     // NOTE: cashierId is NOT re-read from prefs. parameter only.
@@ -23714,8 +23725,8 @@ class CashierProvider with ChangeNotifier {
               : yC;
 
           final int loaded = n(tm['loaded']);
-          final int unloaded = n(tm['unloaded']);
-          final int sent = n(tm['sent']) + q;
+          final int unloaded = n(tm['unloaded']) + (isUnloading ? q : 0);
+          final int sent = n(tm['sent']) + (isUnloading ? 0 : q);
 
           final int current = yesterdayCurrent + loaded - sent + unloaded;
           final int todayCurrent = (inToday && tm.containsKey('today_current'))
@@ -23756,8 +23767,8 @@ class CashierProvider with ChangeNotifier {
               ? n(tm['yesterday_current'])
               : yC;
 
-          final int loaded = n(tm['loaded']) + q;
-          final int unloaded = n(tm['unloaded']);
+          final int loaded = n(tm['loaded']) + (isUnloading ? 0 : q);
+          final int unloaded = n(tm['unloaded']) + (isUnloading ? q : 0);
 
           final int current = yesterdayCurrent + loaded - unloaded;
           final int todayCurrent = (inToday && tm.containsKey('today_current'))
@@ -23840,7 +23851,7 @@ class CashierProvider with ChangeNotifier {
             'TRANSFER_TO_STAFF_ID': staff.staffId,
             'TRANSFER_TO_STAFF_NAME': staff.staffName,
             'COUPONS': staffCouponsMap,
-            'PENDING_COUPONS': pendingMap,
+            if (pendingMap.isNotEmpty) 'PENDING_COUPONS': pendingMap,
             'STOCK_DATE': today,
           },
           SetOptions(merge: true),

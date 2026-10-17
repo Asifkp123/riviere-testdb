@@ -18285,7 +18285,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         'TRANSFER_TO_CASHIER_ID': selectedCashier!.staffId,
         'TRANSFER_TO_CASHIER_NAME': selectedCashier!.staffName,
         'COUPONS': couponsMap,
-        'PENDING_COUPONS': pendingMap,
+        if (pendingMap.isNotEmpty) 'PENDING_COUPONS': pendingMap,
         'STOCK_DATE': today,
       };
 
