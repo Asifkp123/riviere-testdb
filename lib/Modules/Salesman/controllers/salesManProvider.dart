@@ -11038,9 +11038,12 @@ class SalesManProvider extends ChangeNotifier {
     safeAdd("FLOOR", customerData.floor);
     safeAdd("CUSTOMER_CODE", customerData.customerCode);
 
-    // Fetch customer JOINED_DATE from CUSTOMERS collection
+    // Fetch customer JOINED_DATE and referral data from CUSTOMERS collection
     dynamic custJoinedDate;
     String customerDocId = customerData.customerId.trim();
+    if (customerDocId.isEmpty && customerData.enquiryId.trim().isNotEmpty) {
+      customerDocId = customerData.enquiryId.trim();
+    }
     if (customerDocId.isNotEmpty) {
       try {
         DocumentSnapshot custDoc =
@@ -11061,10 +11064,62 @@ class SalesManProvider extends ChangeNotifier {
           } else if (cData["CUSTOMER_JOINED_DATE"] != null) {
             custJoinedDate = cData["CUSTOMER_JOINED_DATE"];
           }
+
+          // Referral fields: take ADDED_BY_NAME as REFERAL_BY_NAME and ADDED_ADMIN_TYPE as REFERAL_BY_STAFF_TYPE
+          String refName = (cData["REFERAL_BY_NAME"] ?? "").toString().trim();
+          if (refName.isEmpty) {
+            refName = (cData["ADDED_BY_NAME"] ?? "").toString().trim();
+          }
+
+          String refStaffType = (cData["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
+          if (refStaffType.isEmpty) {
+            refStaffType = (cData["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
+          }
+
+          if (refName.isNotEmpty) {
+            salesMap["REFERAL_BY_NAME"] = refName;
+          }
+          if (refStaffType.isNotEmpty) {
+            salesMap["REFERAL_BY_STAFF_TYPE"] = refStaffType;
+          }
+
+          String refCode = (cData["REFERRAL_CODE"] ?? "").toString().trim();
+          if (refCode.isNotEmpty && refCode.toLowerCase() != "company") {
+            salesMap["REFERRAL_CODE"] = refCode;
+          }
+
+          print("DEBUG: Normal sale bill referral from CUSTOMERS: NAME=${salesMap["REFERAL_BY_NAME"]}, TYPE=${salesMap["REFERAL_BY_STAFF_TYPE"]}");
         }
       } catch (e) {
-        print("Error fetching customer JOINED_DATE in populateBaseSalesData: $e");
+        print("Error fetching customer data in populateBaseSalesData: $e");
       }
+    }
+
+    // Fallbacks from in-memory customerData if not already set from Firestore
+    if (!salesMap.containsKey("REFERAL_BY_NAME") || (salesMap["REFERAL_BY_NAME"] ?? "").toString().trim().isEmpty) {
+      String refName = customerData.referralByName.trim();
+      if (refName.isEmpty) {
+        refName = customerData.addedByName.trim();
+      }
+      if (refName.isNotEmpty) {
+        salesMap["REFERAL_BY_NAME"] = refName;
+      }
+    }
+
+    if (!salesMap.containsKey("REFERAL_BY_STAFF_TYPE") || (salesMap["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim().isEmpty) {
+      String refStaffType = customerData.referralByStaffType.trim();
+      if (refStaffType.isEmpty) {
+        refStaffType = (customerData.addedByType ?? "").trim();
+      }
+      if (refStaffType.isNotEmpty) {
+        salesMap["REFERAL_BY_STAFF_TYPE"] = refStaffType;
+      }
+    }
+
+    if (!salesMap.containsKey("REFERRAL_CODE") &&
+        customerData.referralCode.trim().isNotEmpty &&
+        customerData.referralCode.trim().toLowerCase() != "company") {
+      salesMap["REFERRAL_CODE"] = customerData.referralCode.trim();
     }
 
     if (custJoinedDate == null && customerData.joinedDate != null) {

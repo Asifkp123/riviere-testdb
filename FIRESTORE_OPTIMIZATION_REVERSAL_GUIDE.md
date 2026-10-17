@@ -1256,6 +1256,21 @@
 * **How to Revert**:
   - In `fetchDepositReportBigQuery.js`, change `T_BILLS` back to `\`${BQ_PROJECT}.BILLS.BILLS_raw_changelog\``, restore `GROUP BY document_name` with `HAVING`, and restore the duplicate count query.
 
+
+---
+
+### 38. Normal Sale Referral Metadata in `BILLS` (`salesManProvider.dart`)
+* **Files**:
+  - [`salesManProvider.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart)
+* **What was changed**:
+  - In `populateBaseSalesData` (called by `addDailySales`), extracted `ADDED_BY_NAME` as `REFERAL_BY_NAME` and `ADDED_ADMIN_TYPE` as `REFERAL_BY_STAFF_TYPE` (with priority to existing `REFERAL_BY_NAME` / `REFERAL_BY_STAFF_TYPE` if previously present) from the `CUSTOMERS` document `cData`.
+  - Added in-memory fallbacks from `customerData.addedByName` / `customerData.addedByType` if the customer document was unavailable.
+  - Attached these fields to `salesMap` before persisting to `BILLS` and `STOCK_TRANSFER`.
+* **Impact**:
+  - Automatically enriches normal sale bills with referral attribution matching enquiry-based sales without adding any extra Firestore queries (uses existing `custDoc` fetch in `populateBaseSalesData`).
+* **How to Revert**:
+  - In `salesManProvider.dart` within `populateBaseSalesData`, remove the referral assignment block (lines setting `REFERAL_BY_NAME` and `REFERAL_BY_STAFF_TYPE` on `salesMap`).
+
 ---
 
 ## ⚡ Emergency Reversal Command / Prompt for AI
