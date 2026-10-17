@@ -1869,12 +1869,12 @@ class _AddEnquiryResidence_ScreenState
                       sizedBoxHT15,
                       Consumer<SalesExecutiveProvider>(
                         builder: (context, provider, child) {
-                          final bool isNewCustomer =
-                              widget.callType.trim().toUpperCase().replaceAll('_', ' ') == "NEW CUSTOMER";
-
-                          if (isNewCustomer && provider.enquiryCustomerReferralCodeCt.text.isEmpty) {
-                            provider.enquiryCustomerReferralCodeCt.text = "Company";
-                          }
+                          // final bool isNewCustomer =
+                          //     widget.callType.trim().toUpperCase().replaceAll('_', ' ') == "NEW CUSTOMER";
+                          //
+                          // if (isNewCustomer && provider.enquiryCustomerReferralCodeCt.text.isEmpty) {
+                          //   provider.enquiryCustomerReferralCodeCt.text = "Company";
+                          // }
 
                           return Container(
                             decoration: BoxDecoration(

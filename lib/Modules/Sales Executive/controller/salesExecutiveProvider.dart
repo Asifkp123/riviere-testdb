@@ -28158,7 +28158,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     BuildContext context,
     TransferModel transfer,
     String currentExecutiveId,
-  ) async {
+  )
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'rejectExecutiveCouponTransfer',
       customTag: transfer.id,
@@ -28199,7 +28200,11 @@ class SalesExecutiveProvider with ChangeNotifier {
           );
         },
       );
-
+      await _revertCashierToStaffOnReject(
+        transferId: transfer.id,
+        staffId: currentExecutiveId,
+        isUnloading: transfer.type == 'UNLOADING',
+      );
       await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .doc(transfer.id)
@@ -28320,7 +28325,180 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.end();
     }
   }
+  Future<void> _revertCashierToStaffOnReject({
+    required String? transferId,
+    required String staffId,
+    bool isUnloading = false,
+  })
+  async {
+    final db = FirebaseFirestore.instance;
 
+    // Firestore number -> int (null safe)
+    int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+
+    if (transferId == null || transferId.isEmpty) {
+      print('C2S REJECT REVERT: transferId null/empty, skip');
+      return;
+    }
+
+    // ---- transfer doc: cashier, date, coupon qty ----
+    final transferRef = db.collection('STOCK_TRANSFER').doc(transferId);
+    final transferSnap = await transferRef.get();
+    if (!transferSnap.exists) {
+      print('C2S REJECT REVERT: transfer $transferId not found');
+      return;
+    }
+    final Map<String, dynamic> tData = transferSnap.data() ?? {};
+
+    // already approved / rejected -> do nothing (no double revert)
+    if (tData['TRANSFER_STATUS'] != 'Pending') {
+      print('C2S REJECT REVERT: status=${tData['TRANSFER_STATUS']}, skip');
+      return;
+    }
+
+    final String cashierId = (tData['ADDED_BY'] ?? '').toString();
+    final String addedDate = (tData['ADDED_DATE'] ?? '').toString();
+    if (cashierId.isEmpty || addedDate.length < 10) {
+      print('C2S REJECT REVERT: cashierId/ADDED_DATE missing, skip');
+      return;
+    }
+    final String date = addedDate.substring(0, 10);
+
+    // couponId -> quantity (same count added at transfer time)
+    final Map<String, int> qtyMap = {};
+    final dynamic rawList = tData['COUPONS'];
+    if (rawList is List) {
+      for (final c in rawList) {
+        if (c is Map) {
+          final String id = (c['couponId'] ?? '').toString();
+          if (id.isEmpty) continue;
+          qtyMap[id] = (qtyMap[id] ?? 0) + n(c['quantity']);
+        }
+      }
+    }
+    if (qtyMap.isEmpty) {
+      print('C2S REJECT REVERT: no coupons in transfer, skip');
+      return;
+    }
+
+    // same day docs written at transfer time
+    final cashierRef = db.collection('COUPON_STOCKS').doc('${cashierId}_$date');
+    final staffRef = db.collection('COUPON_STOCKS').doc('${staffId}_$date');
+    print('C2S REJECT REVERT transfer=$transferId cashierDoc=${cashierRef.id} '
+        'staffDoc=${staffRef.id} isUnloading=$isUnloading');
+
+    await db.runTransaction((tx) async {
+      // all reads first
+      final tSnap = await tx.get(transferRef);
+      if (tSnap.data()?['TRANSFER_STATUS'] != 'Pending') {
+        print('C2S REJECT REVERT: status changed, skip');
+        return;
+      }
+      final cSnap = await tx.get(cashierRef);
+      final sSnap = await tx.get(staffRef);
+
+      // ---------- CASHIER ----------
+      // sending : sent -= qty, current += qty, rejected += qty
+      // unloading: unloaded -= qty, current -= qty
+      if (cSnap.exists) {
+        final Map cData = cSnap.data() ?? {};
+        final Map cCoupons =
+        cData['COUPONS'] is Map ? cData['COUPONS'] as Map : {};
+        final Map cPending = cData['PENDING_COUPONS'] is Map
+            ? cData['PENDING_COUPONS'] as Map
+            : {};
+
+        final Map<String, dynamic> cUpdates = {};
+        qtyMap.forEach((id, q) {
+          final dynamic c = cCoupons[id];
+          if (c is! Map) {
+            print('  [CASHIER REVERT] coupon=$id not in cashier doc, skip');
+            return;
+          }
+          final int oldCurrent = n(c['current']);
+          late final int newCurrent;
+
+          if (isUnloading) {
+            int newUnloaded = n(c['unloaded']) - q;
+            if (newUnloaded < 0) newUnloaded = 0;
+            newCurrent = oldCurrent - q;
+            cUpdates['COUPONS.$id.unloaded'] = newUnloaded;
+          } else {
+            int newSent = n(c['sent']) - q;
+            if (newSent < 0) newSent = 0;
+            newCurrent = oldCurrent + q;
+            cUpdates['COUPONS.$id.sent'] = newSent;
+            cUpdates['COUPONS.$id.rejected'] = n(c['rejected']) + q;
+          }
+          cUpdates['COUPONS.$id.current'] = newCurrent;
+
+          // cashier pending stock follows current (same as transfer time)
+          if (cPending[id] is Map) {
+            cUpdates['PENDING_COUPONS.$id.stock'] = newCurrent;
+          }
+          print('  [CASHIER REVERT] coupon=$id current=$oldCurrent -> '
+              '$newCurrent');
+        });
+
+        if (cUpdates.isNotEmpty) {
+          tx.update(cashierRef, cUpdates);
+        }
+      }
+
+      // ---------- STAFF ----------
+      // sending : loaded -= qty, current -= qty
+      // unloading: unloaded -= qty, current += qty
+      // pending entry -> Rejected
+      if (sSnap.exists) {
+        final Map sData = sSnap.data() ?? {};
+        final Map sCoupons =
+        sData['COUPONS'] is Map ? sData['COUPONS'] as Map : {};
+        final Map sPending = sData['PENDING_COUPONS'] is Map
+            ? sData['PENDING_COUPONS'] as Map
+            : {};
+
+        final Map<String, dynamic> sUpdates = {};
+        qtyMap.forEach((id, q) {
+          final dynamic s = sCoupons[id];
+          if (s is! Map) {
+            print('  [STAFF REVERT] coupon=$id not in staff doc, skip');
+            return;
+          }
+          final int oldCurrent = n(s['current']);
+          late final int newCurrent;
+          int remainingLoaded = n(s['loaded']);
+
+          if (isUnloading) {
+            int newUnloaded = n(s['unloaded']) - q;
+            if (newUnloaded < 0) newUnloaded = 0;
+            newCurrent = oldCurrent + q;
+            sUpdates['COUPONS.$id.unloaded'] = newUnloaded;
+          } else {
+            int newLoaded = n(s['loaded']) - q;
+            if (newLoaded < 0) newLoaded = 0;
+            remainingLoaded = newLoaded;
+            newCurrent = oldCurrent - q;
+            sUpdates['COUPONS.$id.loaded'] = newLoaded;
+          }
+          sUpdates['COUPONS.$id.current'] = newCurrent;
+
+          // Rejected only if staff has no other load left for this coupon
+          final dynamic p = sPending[id];
+          if (p is Map && p['status'] == 'Pending' && remainingLoaded <= 0) {
+            sUpdates['PENDING_COUPONS.$id.status'] = 'Rejected';
+          }
+          print('  [STAFF REVERT] coupon=$id current=$oldCurrent -> '
+              '$newCurrent');
+        });
+
+        if (sUpdates.isNotEmpty) {
+          tx.update(staffRef, sUpdates);
+        }
+      }
+    });
+
+    print('C2S REJECT REVERT done transfer=$transferId');
+  }
   Future<void> updateCashierStockForExecutive(
     String cashierId,
     String regionId,
