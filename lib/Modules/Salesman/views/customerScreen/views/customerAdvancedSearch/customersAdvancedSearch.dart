@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -54,6 +52,7 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
     super.initState();
     final pro = context.read<CustomersAdvancedSearchProvider>();
     _scrollController.addListener(() {
+      if (!_scrollController.hasClients) return;
 
       // Show scroll-to-top button
       if (_scrollController.offset > 200 && !showScrollTopButton) {
@@ -62,23 +61,18 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
         setState(() => showScrollTopButton = false);
       }
 
-      // LOAD MORE
-      final bool isAtBottom = _scrollController.position.pixels >=
-          _scrollController.position.maxScrollExtent - 100;
+      // LOAD MORE: Loads next 50 customers when scrolling near the bottom
+      final double maxScroll = _scrollController.position.maxScrollExtent;
+      final double currentScroll = _scrollController.position.pixels;
+      final bool isNearBottom = currentScroll >= (maxScroll - 250);
 
-      if (isAtBottom &&
+      if (isNearBottom &&
+          !pro.isLoadingCustomers &&
           !pro.isLoadingMoreCustomers &&
-          pro.customersCurrentPageIndex + 1 < pro.customersTotalPages) {
-        pro.fetchCustomersReportAtPage(
-          pro.customersCurrentPageIndex + 1,
-          context: context,
-          location: pro.locationSearchCt.text,
-          serviceDayQuery: pro.selectedServiceDayForReport,
-          buildingName: pro.buildingSearchCt.text,
-          buildingNumber: pro.buildingNumberSearchCt.text,
-          floor: pro.floorSearchCt.text,
-          room: pro.roomSearchCt.text,
-        );
+          pro.hasMoreCustomers &&
+          (pro.customersTotalPages == 0 ||
+              pro.customersCurrentPageIndex + 1 < pro.customersTotalPages)) {
+        pro.loadMoreCustomers(context: context);
       }
     });
 
@@ -94,7 +88,6 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
   @override
   void dispose() {
     _scrollController.dispose();
-    _debounce?.cancel();
     super.dispose();
   }
 
@@ -102,27 +95,28 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
     setState(() => isFilterOpen = false);
   }
 
-  Timer? _debounce;
-  void _debounceSearch() {
-    if (_debounce?.isActive ?? false) _debounce!.cancel();
-    _debounce = Timer(const Duration(milliseconds: 600), () {
-      if (!mounted) return;
-      final salesPro = context.read<CustomersAdvancedSearchProvider>();
-      salesPro.fetchInitialCustomersReport(
-        context: context,
-        serviceDayQuery: salesPro.selectedServiceDayForReport,
-        location: salesPro.locationSearchCt.text,
-        room: salesPro.roomSearchCt.text,
-        floor: salesPro.floorSearchCt.text,
-        buildingName: salesPro.buildingSearchCt.text,
-        buildingNumber: salesPro.buildingNumberSearchCt.text,
-        fromWhere: widget.fromWhere,
-      );
-    });
+  void _onSearchClicked() {
+    collapseFilter();
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+    final salesPro = context.read<CustomersAdvancedSearchProvider>();
+    salesPro.fetchInitialCustomersReport(
+      context: context,
+      serviceDayQuery: salesPro.selectedServiceDayForReport,
+      location: salesPro.locationSearchCt.text,
+      room: salesPro.roomSearchCt.text,
+      floor: salesPro.floorSearchCt.text,
+      buildingName: salesPro.buildingSearchCt.text,
+      buildingNumber: salesPro.buildingNumberSearchCt.text,
+      fromWhere: widget.fromWhere,
+    );
   }
 
   void _onRefresh() {
-    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
     final salesPro = context.read<CustomersAdvancedSearchProvider>();
     salesPro.clearAdvanceSearchControllers();
     salesPro.initRouteData(widget.regionId, widget.route,
@@ -200,8 +194,7 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
                         widget.fromWhere,
                         widget.regionId,
                         MediaQuery.of(context).size.width,
-                        onSearch: () => setState(() => isFilterOpen = false),
-                        onChanged: _debounceSearch,
+                        onSearch: _onSearchClicked,
                         onRefresh: _onRefresh,
                       ),
                     )
@@ -214,141 +207,185 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
 
           // LIST SECTION
           Expanded(
-            child: CustomScrollView(
-              controller: _scrollController,
-              slivers: [
-                Consumer<CustomersAdvancedSearchProvider>(
-                  builder: (context, pro, _) {
-                    // INITIAL FULL-PAGE LOADER
-                    if (pro.isLoadingCustomers &&
-                        pro.filterAdvancedSearchList.isEmpty) {
-                      return const SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Center(
-                          child: CircularProgressIndicator(color: blue7BD9),
-                        ),
-                      );
-                    }
-                    if (pro.filterAdvancedSearchList.isEmpty) {
-                      return SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                                "assets/saleExecutive/emptyCustomerLIst.png"),
-                            Text_Widget(
-                              text: "No Data Found",
-                              fontSize: font14,
-                              fontweight: wt500,
-                            )
-                          ],
-                        ),
-                      );
-                    }
-
-                    return SliverList.separated(
-                      itemCount: pro.filterAdvancedSearchList.length +
-                          (pro.isLoadingMoreCustomers ? 1 : 0),
-                      itemBuilder: (context, index) {
-                        if (index == pro.filterAdvancedSearchList.length) {
-                          return const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(16),
-                              child: CircularProgressIndicator(
-                                color: blue7BD9,
-                              ),
-                            ),
-                          );
-                        }
-
-                        final enquiry = pro.filterAdvancedSearchList[index];
-                        return InkWell(
-                            onTap: () async {
-                              // Show loading dialog
-                              showDialog(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (context) {
-                                  return Center(
-                                    child: Image.asset(
-                                      'assets/loading.gif',
-                                      scale: 4.5,
-                                    ),
-                                  );
-                                },
-                              );
-
-                              final salesExPro =
-                                  Provider.of<SalesExecutiveProvider>(context,
-                                      listen: false);
-                              salesExPro.clearPickUpControllers();
-                              salesExPro.setFollowupNotRequired(false);
-
-                              var customerDetailsModel = await salesExPro
-                                  .getCustomerDetailsFromCustomers(
-                                      enquiry.customerId);
-                              if (customerDetailsModel != null) {
-                                final dateProvider = Provider.of<
-                                        ServiceAgreementProviderForSalesMan>(
-                                    context,
-                                    listen: false);
-                                salesExPro.weeklyAverageConsumption(
-                                    customerDetailsModel.customerId);
-                                dateProvider.setDndStatusForCustomer(
-                                    customerDetailsModel.enableDndStatus!);
-                                salesExPro.enquiryCustomerFOCBottleCt.text =
-                                    customerDetailsModel.focBottlesCount
-                                        .toString();
-                                salesExPro.notifyListeners();
-                                salesExPro.toggleFOCEdit(false);
-
-                                // Close loading dialog
-                                Navigator.of(context).pop();
-
-                                if (widget.fromWhere == 'SALES_EXECUTIVE') {
-                                  callNext(
-                                      CustomerDetailsScreen(
-                                        data: customerDetailsModel,
-                                        addedById: widget.userId,
-                                        addedByName: widget.userName,
-                                        addedByPhone: widget.userPhone,
-                                        fromWhere: widget.fromWhere,
-                                      ),
-                                      context);
-                                } else {
-                                  callNext(
-                                      CustomerDetailsScreenForSalesman(
-                                        customerData: customerDetailsModel,
-                                        addedById: widget.userId,
-                                        addedByPhone: widget.userPhone,
-                                        addedByName: widget.userName,
-                                        fromWhere: widget.fromWhere,
-                                      ),
-                                      context);
-                                }
-                              } else {
-                                // Close loading dialog
-                                Navigator.of(context).pop();
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text(
-                                            'Customer details not found')));
-                              }
-                            },
-                            child: Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 16.0),
-                              child: SalesManCustomerDetailCard(
-                                  customerData: enquiry),
-                            ));
-                      },
-                      separatorBuilder: (_, __) => const SizedBox(height: 16),
+            child: Consumer<CustomersAdvancedSearchProvider>(
+              builder: (context, pro, _) {
+                return RefreshIndicator(
+                  color: blue7BD9,
+                  onRefresh: () async {
+                    await pro.fetchInitialCustomersReport(
+                      context: context,
+                      serviceDayQuery: pro.selectedServiceDayForReport,
+                      location: pro.locationSearchCt.text,
+                      room: pro.roomSearchCt.text,
+                      floor: pro.floorSearchCt.text,
+                      buildingName: pro.buildingSearchCt.text,
+                      buildingNumber: pro.buildingNumberSearchCt.text,
+                      fromWhere: widget.fromWhere,
                     );
                   },
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 40)),
-              ],
+                  child: CustomScrollView(
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      // INITIAL FULL-PAGE LOADER
+                      if (pro.isLoadingCustomers &&
+                          pro.filterAdvancedSearchList.isEmpty)
+                        const SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Center(
+                            child: CircularProgressIndicator(color: blue7BD9),
+                          ),
+                        )
+                      else if (pro.filterAdvancedSearchList.isEmpty)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                  "assets/saleExecutive/emptyCustomerLIst.png"),
+                              Text_Widget(
+                                text: "No Data Found",
+                                fontSize: font14,
+                                fontweight: wt500,
+                              )
+                            ],
+                          ),
+                        )
+                      else ...[
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            child: Row(
+                              mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  "Showing ${pro.filterAdvancedSearchList.length}${pro.customersDocCount > 0 ? ' of ${pro.customersDocCount}' : ''} customers",
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                                if (pro.isLoadingMoreCustomers)
+                                  const Text(
+                                    "Loading more...",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: blue7BD9,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        SliverList.separated(
+                          itemCount: pro.filterAdvancedSearchList.length +
+                              (pro.isLoadingMoreCustomers ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index == pro.filterAdvancedSearchList.length) {
+                              return const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(16),
+                                  child: CircularProgressIndicator(
+                                    color: blue7BD9,
+                                  ),
+                                ),
+                              );
+                            }
+
+                            final enquiry = pro.filterAdvancedSearchList[index];
+                            return InkWell(
+                                onTap: () async {
+                                  // Show loading dialog
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (context) {
+                                      return Center(
+                                        child: Image.asset(
+                                          'assets/loading.gif',
+                                          scale: 4.5,
+                                        ),
+                                      );
+                                    },
+                                  );
+
+                                  final salesExPro =
+                                      Provider.of<SalesExecutiveProvider>(context,
+                                          listen: false);
+                                  salesExPro.clearPickUpControllers();
+                                  salesExPro.setFollowupNotRequired(false);
+
+                                  var customerDetailsModel = await salesExPro
+                                      .getCustomerDetailsFromCustomers(
+                                          enquiry.customerId);
+                                  if (customerDetailsModel != null) {
+                                    final dateProvider = Provider.of<
+                                            ServiceAgreementProviderForSalesMan>(
+                                        context,
+                                        listen: false);
+                                    salesExPro.weeklyAverageConsumption(
+                                        customerDetailsModel.customerId);
+                                    dateProvider.setDndStatusForCustomer(
+                                        customerDetailsModel.enableDndStatus!);
+                                    salesExPro.enquiryCustomerFOCBottleCt.text =
+                                        customerDetailsModel.focBottlesCount
+                                            .toString();
+                                    salesExPro.notifyListeners();
+                                    salesExPro.toggleFOCEdit(false);
+
+                                    // Close loading dialog
+                                    Navigator.of(context).pop();
+
+                                    if (widget.fromWhere == 'SALES_EXECUTIVE') {
+                                      callNext(
+                                          CustomerDetailsScreen(
+                                            data: customerDetailsModel,
+                                            addedById: widget.userId,
+                                            addedByName: widget.userName,
+                                            addedByPhone: widget.userPhone,
+                                            fromWhere: widget.fromWhere,
+                                          ),
+                                          context);
+                                    } else {
+                                      callNext(
+                                          CustomerDetailsScreenForSalesman(
+                                            customerData: customerDetailsModel,
+                                            addedById: widget.userId,
+                                            addedByPhone: widget.userPhone,
+                                            addedByName: widget.userName,
+                                            fromWhere: widget.fromWhere,
+                                          ),
+                                          context);
+                                    }
+                                  } else {
+                                    // Close loading dialog
+                                    Navigator.of(context).pop();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                            content: Text(
+                                                'Customer details not found')));
+                                  }
+                                },
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 16.0),
+                                  child: SalesManCustomerDetailCard(
+                                      customerData: enquiry),
+                                ));
+                          },
+                          separatorBuilder: (_, __) => const SizedBox(height: 16),
+                        ),
+                        const SliverToBoxAdapter(child: SizedBox(height: 40)),
+                      ],
+                    ],
+                  ),
+                );
+              },
             ),
           ),
         ],
@@ -373,7 +410,6 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
 
 Widget _buildFilterSection(BuildContext context, String fromWhere, String regionId, double width,
     {required VoidCallback onSearch,
-    required VoidCallback onChanged,
     required VoidCallback onRefresh}) {
   return Consumer<CustomersAdvancedSearchProvider>(
     builder: (context, salesPro, child) {
@@ -388,11 +424,9 @@ Widget _buildFilterSection(BuildContext context, String fromWhere, String region
               label: "Route",
               onSelected: (route) {
                 salesPro.onRouteChangedForExecutive(route, regionId);
-                onChanged();
               },
               onClear: () {
                 salesPro.onRouteChangedForExecutive('', regionId);
-                onChanged();
               },
             ),
           ],
@@ -403,14 +437,11 @@ Widget _buildFilterSection(BuildContext context, String fromWhere, String region
             controller: salesPro.locationSearchCt,
             hint: "Select Location",
             label: "Select Location",
-            onChanged: (_) => onChanged(),
             onSelected: (o) {
               salesPro.locationSearchCt.text = o.location;
-              onChanged();
             },
             onClear: (c) {
               salesPro.clearSearchControllers(c, "location");
-              onChanged();
             },
           ),
           const SizedBox(height: 12),
@@ -420,16 +451,13 @@ Widget _buildFilterSection(BuildContext context, String fromWhere, String region
             controller: salesPro.buildingSearchCt,
             hint: "Select Building Name",
             label: "Select Building Name",
-            onChanged: (_) => onChanged(),
             onSelected: (o) {
               salesPro.filterBuildingFloors(o.buildingId);
               salesPro.filterBuildingNumbers(o.buildingId);
               salesPro.buildingSearchCt.text = o.buildingName;
-              onChanged();
             },
             onClear: (c) {
               salesPro.clearSearchControllers(c, "building");
-              onChanged();
             },
           ),
           const SizedBox(height: 12),
@@ -442,15 +470,12 @@ Widget _buildFilterSection(BuildContext context, String fromWhere, String region
                   controller: salesPro.buildingNumberSearchCt,
                   hint: "Select Building Number",
                   label: "Select Building Number",
-                  onChanged: (_) => onChanged(),
                   onSelected: (o) {
                     salesPro.filterBuildingFloors(o.buildingId);
                     salesPro.buildingNumberSearchCt.text = o.buildingNumber;
-                    onChanged();
                   },
                   onClear: (c) {
                     salesPro.clearSearchControllers(c, "buildingNumber");
-                    onChanged();
                   },
                 ),
               ),
@@ -472,11 +497,9 @@ Widget _buildFilterSection(BuildContext context, String fromWhere, String region
                   label: "Service Day",
                   onSelected: (day) {
                     salesPro.setSelectedServiceDayForCustomerReport(day);
-                    onChanged();
                   },
                   onClear: () {
                     salesPro.setSelectedServiceDayForCustomerReport('');
-                    onChanged();
                   },
                 ),
               ),
@@ -490,9 +513,6 @@ Widget _buildFilterSection(BuildContext context, String fromWhere, String region
                   controller: salesPro.floorSearchCt,
                   hint: "Enter Floor",
                   label: "Floor",
-                  onChanged: (val) {
-                    onChanged();
-                  },
                 ),
               ),
               const SizedBox(
@@ -503,39 +523,18 @@ Widget _buildFilterSection(BuildContext context, String fromWhere, String region
                   controller: salesPro.roomSearchCt,
                   hint: "Enter Room",
                   label: "Room",
-                  onChanged: (val) {
-                    onChanged();
-                  },
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Consumer<CustomersAdvancedSearchProvider>(
-            builder: (context, v, child) {
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SearchButton(onTap: () {
-                    onSearch();
-                    v.fetchInitialCustomersReport(
-                      context: context,
-                      serviceDayQuery: salesPro.selectedServiceDayForReport,
-                      location: salesPro.locationSearchCt.text,
-                      room: salesPro.roomSearchCt.text,
-                      floor: salesPro.floorSearchCt.text,
-                      buildingName: salesPro.buildingSearchCt.text,
-                      buildingNumber: salesPro.buildingNumberSearchCt.text,
-                      fromWhere: fromWhere,
-                    );
-                  }),
-                  const SizedBox(width: 30),
-                  RefreshButton(onTap: () {
-                    onRefresh();
-                  }),
-                ],
-              );
-            },
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SearchButton(onTap: onSearch),
+              const SizedBox(width: 30),
+              RefreshButton(onTap: onRefresh),
+            ],
           ),
         ],
       );

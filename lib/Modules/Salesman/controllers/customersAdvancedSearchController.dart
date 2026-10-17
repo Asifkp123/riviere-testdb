@@ -41,6 +41,14 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
   List<String> executiveRoutes = [];
   String selectedRouteForExecutive = "";
 
+  // Active filters saved for pagination requests
+  String activeLocation = '';
+  String activeServiceDay = '';
+  String activeBuildingName = '';
+  String activeBuildingNumber = '';
+  String activeFloor = '';
+  String activeRoom = '';
+
   // Autocomplete Options
   List<AdvanceSearchModel> routeBuildingList = [];
   List<AdvanceLocationModel> routeLocationList = [];
@@ -187,6 +195,21 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
       filterRouteRoomNumbersList.clear();
       selectedServiceDayForReport = "";
       selectedRouteForExecutive = "";
+
+      activeLocation = '';
+      activeServiceDay = '';
+      activeBuildingName = '';
+      activeBuildingNumber = '';
+      activeFloor = '';
+      activeRoom = '';
+
+      customersCurrentPageIndex = 0;
+      customersTotalPages = 0;
+      customersDocCount = 0;
+      hasMoreCustomers = true;
+      isLoadingCustomers = false;
+      isLoadingMoreCustomers = false;
+
       notifyListeners();
     } catch (e) {
       debugPrint("Error clearing search controllers: $e");
@@ -498,23 +521,42 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
     String? room,
     required String fromWhere,
   }) async {
-    final bool isLocationEmpty = (location == null || location.trim().isEmpty);
-    final bool isServiceDayEmpty = (serviceDayQuery == null ||
-        serviceDayQuery.trim().isEmpty ||
-        serviceDayQuery == "Service Day");
-    final bool isBuildingNameEmpty =
-        (buildingName == null || buildingName.trim().isEmpty);
-    final bool isBuildingNumberEmpty =
-        (buildingNumber == null || buildingNumber.trim().isEmpty);
-    final bool isFloorEmpty = (floor == null || floor.trim().isEmpty);
-    final bool isRoomEmpty = (room == null || room.trim().isEmpty);
+    activeLocation = (location ?? locationSearchCt.text).trim();
+    activeServiceDay = (serviceDayQuery ?? selectedServiceDayForReport).trim();
+    activeBuildingName = (buildingName ?? buildingSearchCt.text).trim();
+    activeBuildingNumber = (buildingNumber ?? buildingNumberSearchCt.text).trim();
+    activeFloor = (floor ?? floorSearchCt.text).trim();
+    activeRoom = (room ?? roomSearchCt.text).trim();
+
+    final bool isLocationEmpty = activeLocation.isEmpty;
+    final bool isServiceDayEmpty = (activeServiceDay.isEmpty ||
+        activeServiceDay == "Service Day");
+    final bool isBuildingNameEmpty = activeBuildingName.isEmpty;
+    final bool isBuildingNumberEmpty = activeBuildingNumber.isEmpty;
+    final bool isFloorEmpty = activeFloor.isEmpty;
+    final bool isRoomEmpty = activeRoom.isEmpty;
+
+    final bool isRouteEmpty = (fromWhere != 'SALES_EXECUTIVE' ||
+        selectedRouteForExecutive.trim().isEmpty);
 
     if (isLocationEmpty &&
         isServiceDayEmpty &&
         isBuildingNameEmpty &&
         isBuildingNumberEmpty &&
         isFloorEmpty &&
-        isRoomEmpty) {
+        isRoomEmpty &&
+        isRouteEmpty) {
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Please select at least one filter"),
+            backgroundColor: Colors.orange,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
       isLoadingCustomers = false;
       isLoadingMoreCustomers = false;
       hasMoreCustomers = false;
@@ -525,7 +567,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
     }
 
     isLoadingCustomers = true;
-    isLoadingMoreCustomers = true;
+    isLoadingMoreCustomers = false;
     hasMoreCustomers = true;
 
     advancedSearchList.clear();
@@ -540,35 +582,39 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
       results = await searchAllCustomers(
         context: context,
         page: 0,
-        location: location,
-        serviceDayQuery: serviceDayQuery,
-        buildingName: buildingName,
-        buildingNumber: buildingNumber,
-        floor: floor,
-        room: room,
+        location: activeLocation,
+        serviceDayQuery: activeServiceDay,
+        buildingName: activeBuildingName,
+        buildingNumber: activeBuildingNumber,
+        floor: activeFloor,
+        room: activeRoom,
       );
     } else {
       results = await searchAllCustomersForExecutive(
         context: context,
         page: 0,
-        location: location,
-        serviceDayQuery: serviceDayQuery,
-        buildingName: buildingName,
-        buildingNumber: buildingNumber,
-        floor: floor,
-        room: room,
+        location: activeLocation,
+        serviceDayQuery: activeServiceDay,
+        buildingName: activeBuildingName,
+        buildingNumber: activeBuildingNumber,
+        floor: activeFloor,
+        room: activeRoom,
       );
     }
 
     // Filter results locally by Floor and Room as secondary safeguard
-    final filteredResults = _performLocalFiltering(results, floor, room);
+    final filteredResults = _performLocalFiltering(results, activeFloor, activeRoom);
 
-    if (results.isEmpty) {
+    advancedSearchList = List.from(results);
+    filterAdvancedSearchList = List.from(filteredResults);
+
+    if (results.isEmpty ||
+        results.length < customersPageSize ||
+        (customersTotalPages > 0 && customersCurrentPageIndex + 1 >= customersTotalPages)) {
       hasMoreCustomers = false;
+    } else {
+      hasMoreCustomers = true;
     }
-
-    advancedSearchList.addAll(results);
-    filterAdvancedSearchList = filteredResults;
 
     isLoadingMoreCustomers = false;
     isLoadingCustomers = false;
@@ -585,12 +631,24 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
     String? floor,
     String? room,
   }) async {
+    if (isLoadingCustomers) return;
     if (isLoadingMoreCustomers) return;
     if (!hasMoreCustomers) return;
-    if (pageIndex >= customersTotalPages) return;
+    if (customersTotalPages > 0 && pageIndex >= customersTotalPages) {
+      hasMoreCustomers = false;
+      notifyListeners();
+      return;
+    }
 
     isLoadingMoreCustomers = true;
     notifyListeners();
+
+    final queryLocation = (location != null && location.trim().isNotEmpty) ? location.trim() : activeLocation;
+    final queryServiceDay = (serviceDayQuery != null && serviceDayQuery.trim().isNotEmpty) ? serviceDayQuery.trim() : activeServiceDay;
+    final queryBuildingName = (buildingName != null && buildingName.trim().isNotEmpty) ? buildingName.trim() : activeBuildingName;
+    final queryBuildingNumber = (buildingNumber != null && buildingNumber.trim().isNotEmpty) ? buildingNumber.trim() : activeBuildingNumber;
+    final queryFloor = (floor != null && floor.trim().isNotEmpty) ? floor.trim() : activeFloor;
+    final queryRoom = (room != null && room.trim().isNotEmpty) ? room.trim() : activeRoom;
 
     try {
       List<EnquiryModel> results;
@@ -598,42 +656,70 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
         results = await searchAllCustomers(
           context: context,
           page: pageIndex,
-          location: location,
-          serviceDayQuery: serviceDayQuery,
-          buildingName: buildingName,
-          buildingNumber: buildingNumber,
-          floor: floor,
-          room: room,
+          location: queryLocation,
+          serviceDayQuery: queryServiceDay,
+          buildingName: queryBuildingName,
+          buildingNumber: queryBuildingNumber,
+          floor: queryFloor,
+          room: queryRoom,
         );
       } else {
         results = await searchAllCustomersForExecutive(
           context: context,
           page: pageIndex,
-          location: location,
-          serviceDayQuery: serviceDayQuery,
-          buildingName: buildingName,
-          buildingNumber: buildingNumber,
-          floor: floor,
-          room: room,
+          location: queryLocation,
+          serviceDayQuery: queryServiceDay,
+          buildingName: queryBuildingName,
+          buildingNumber: queryBuildingNumber,
+          floor: queryFloor,
+          room: queryRoom,
         );
       }
 
       if (results.isEmpty) {
         hasMoreCustomers = false;
       } else {
-        advancedSearchList.addAll(results);
+        final existingIds = advancedSearchList.map((e) => e.customerId).toSet();
+        final newItems = results.where((e) => !existingIds.contains(e.customerId)).toList();
+        advancedSearchList.addAll(newItems);
+
         // Apply filter to all retrieved hits so far
         filterAdvancedSearchList =
-            _performLocalFiltering(advancedSearchList, floor, room);
-      }
+            _performLocalFiltering(advancedSearchList, queryFloor, queryRoom);
 
-      customersCurrentPageIndex = pageIndex;
+        customersCurrentPageIndex = pageIndex;
+
+        if (results.length < customersPageSize ||
+            (customersTotalPages > 0 && customersCurrentPageIndex + 1 >= customersTotalPages)) {
+          hasMoreCustomers = false;
+        }
+      }
     } catch (e) {
       debugPrint("LoadMore Error in CustomersAdvancedSearchProvider: $e");
+    } finally {
+      isLoadingMoreCustomers = false;
+      notifyListeners();
     }
+  }
 
-    isLoadingMoreCustomers = false;
-    notifyListeners();
+  // Convenient helper to trigger the next 50 records on scroll
+  Future<void> loadMoreCustomers({BuildContext? context}) async {
+    if (isLoadingCustomers || isLoadingMoreCustomers || !hasMoreCustomers) return;
+    if (customersTotalPages > 0 && customersCurrentPageIndex + 1 >= customersTotalPages) {
+      hasMoreCustomers = false;
+      notifyListeners();
+      return;
+    }
+    await fetchCustomersReportAtPage(
+      customersCurrentPageIndex + 1,
+      context: context,
+      location: activeLocation,
+      serviceDayQuery: activeServiceDay,
+      buildingName: activeBuildingName,
+      buildingNumber: activeBuildingNumber,
+      floor: activeFloor,
+      room: activeRoom,
+    );
   }
 
   // BigQuery backend search API implementation
@@ -657,6 +743,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
       final Map<String, dynamic> body = {
         'page': page,
         'pageSize': customersPageSize,
+        'limit': customersPageSize,
       };
 
       if (effectiveRegion.isNotEmpty &&
@@ -733,7 +820,14 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         if (decoded['success'] == true) {
           customersDocCount = decoded['totalCount'] ?? 0;
-          customersTotalPages = decoded['totalPages'] ?? 1;
+          final dynamic rawTotalPages = decoded['totalPages'];
+          if (rawTotalPages is num) {
+            customersTotalPages = rawTotalPages.toInt();
+          } else {
+            customersTotalPages = customersDocCount > 0
+                ? (customersDocCount / customersPageSize).ceil()
+                : 0;
+          }
           customersCurrentPageIndex = decoded['currentPage'] ?? page;
 
           final rawList = (decoded['data'] as List<dynamic>?) ??
