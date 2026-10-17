@@ -241,11 +241,13 @@ class ReportSearchButton extends StatelessWidget {
 class ReportAppliedFiltersWidget extends StatelessWidget {
   final ReportFilterModel? appliedFilters;
   final bool showRegion;
+  final String? staffLabel;
 
   const ReportAppliedFiltersWidget({
     super.key,
     this.appliedFilters,
     this.showRegion = true,
+    this.staffLabel,
   });
 
   @override
@@ -284,7 +286,7 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
     }
     if (appliedFilters!.staff != null &&
         appliedFilters!.staff!.trim().isNotEmpty) {
-      activeFilters.add('Staff: ${appliedFilters!.staff}');
+      activeFilters.add('${staffLabel ?? 'Staff'}: ${appliedFilters!.staff}');
     }
     if (appliedFilters!.product != null &&
         appliedFilters!.product!.trim().isNotEmpty) {

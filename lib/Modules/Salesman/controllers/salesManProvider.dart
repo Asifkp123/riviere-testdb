@@ -25198,6 +25198,223 @@ class SalesManProvider extends ChangeNotifier {
   }
 
 
+  /// new coupon logic code .................
+  // Future<void> approveSalesmanCouponTransfer(
+  //     BuildContext context,
+  //     TransferModel transfer,
+  //     String currentSalesmanId,
+  //     )
+  // async {
+  //   print('>>> SM-APPROVE STEP 1 dialog transferId=${transfer.id} '
+  //       'salesman=$currentSalesmanId');
+  //
+  //   // ---------------- 1. CONFIRMATION ----------------
+  //   bool? confirm = await showDialog<bool>(
+  //     context: context,
+  //     builder: (BuildContext context) {
+  //       return AlertDialog(
+  //         title: const Text('Confirm Approval'),
+  //         content: const Text(
+  //             'Are you sure you want to approve this coupon transfer?'),
+  //         actions: [
+  //           TextButton(
+  //             onPressed: () => Navigator.of(context).pop(false),
+  //             child: const Text('Cancel'),
+  //           ),
+  //           TextButton(
+  //             onPressed: () => Navigator.of(context).pop(true),
+  //             child: const Text('OK'),
+  //           ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  //
+  //   print('>>> SM-APPROVE STEP 2 confirm=$confirm');
+  //   if (confirm != true) return;
+  //
+  //   final db = FirebaseFirestore.instance;
+  //
+  //   try {
+  //     // ---------------- 2. COUPON_STOCKS (staff latest doc) ----------------
+  //     int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+  //
+  //     // latest doc of this staff: COUPON_STOCKS/{staffId}_{date}
+  //     final latestSnap = await db
+  //         .collection('COUPON_STOCKS')
+  //         .where(FieldPath.documentId, isGreaterThan: '${currentSalesmanId}_')
+  //         .where(FieldPath.documentId,
+  //         isLessThan: '${currentSalesmanId}_\uf8ff')
+  //         .orderBy(FieldPath.documentId, descending: true)
+  //         .limit(1)
+  //         .get();
+  //
+  //     if (latestSnap.docs.isEmpty) {
+  //       print('>>> SM-APPROVE no COUPON_STOCKS doc for staff=$currentSalesmanId');
+  //       if (context.mounted) {
+  //         ScaffoldMessenger.of(context).showSnackBar(
+  //           const SnackBar(content: Text('Error: stock document not found')),
+  //         );
+  //       }
+  //       return;
+  //     }
+  //
+  //     final DocumentReference<Map<String, dynamic>> targetRef =
+  //         latestSnap.docs.first.reference;
+  //     print('>>> SM-APPROVE STEP 3 staff=$currentSalesmanId '
+  //         'latestDoc=${targetRef.id}');
+  //
+  //     await db.runTransaction((tx) async {
+  //       final snap = await tx.get(targetRef);
+  //       final data = snap.data() ?? {};
+  //
+  //       final Map coupons =
+  //       data['COUPONS'] is Map ? data['COUPONS'] as Map : {};
+  //       final Map pending = data['PENDING_COUPONS'] is Map
+  //           ? data['PENDING_COUPONS'] as Map
+  //           : {};
+  //
+  //       // PENDING_COUPONS.stock = COUPONS.current, status = Approved
+  //       final bool isUnloadTransfer = transfer.type == 'UNLOADING';
+  //       final Map<String, dynamic> updates = {};
+  //       pending.forEach((id, p) {
+  //         if (p is Map && (p['status'] == 'Pending' || isUnloadTransfer)) {
+  //           final dynamic c = coupons[id];
+  //           final int cur = c is Map ? n(c['current']) : 0;
+  //           print('>>> SM-APPROVE coupon=$id stock=$cur');
+  //           updates['PENDING_COUPONS.$id.stock'] = cur;
+  //           if (!isUnloadTransfer) {
+  //             updates['PENDING_COUPONS.$id.status'] = 'Approved';
+  //           }
+  //         }
+  //       });
+  //
+  //       if (updates.isNotEmpty) {
+  //         updates['TRANSFER_STATUS'] = 'Approved';
+  //         updates['APPROVED_BY'] = currentSalesmanId;
+  //         tx.update(targetRef, updates);
+  //       }
+  //       print('>>> SM-APPROVE doc=${targetRef.id} '
+  //           'updatedFields=${updates.length}');
+  //     });
+  //
+  //     // ---------------- 3. STOCK_TRANSFER status -> Approved ----------------
+  //     final String cashierId = transfer.addedBy ?? '';
+  //     final Map<String, dynamic> statusData = {
+  //       'TRANSFER_STATUS': 'Approved',
+  //       'APPROVED_BY': currentSalesmanId,
+  //       'APPROVED_DATE': FieldValue.serverTimestamp(),
+  //     };
+  //
+  //     final statusBatch = db.batch();
+  //     statusBatch.set(
+  //       db.collection('STOCK_TRANSFER').doc(transfer.id),
+  //       statusData,
+  //       SetOptions(merge: true),
+  //     );
+  //     if (cashierId.isNotEmpty) {
+  //       statusBatch.set(
+  //         db
+  //             .collection('STOCKS')
+  //             .doc(cashierId)
+  //             .collection('STOCK_TRANSFER')
+  //             .doc(transfer.id),
+  //         statusData,
+  //         SetOptions(merge: true),
+  //       );
+  //     }
+  //     statusBatch.set(
+  //       db
+  //           .collection('STOCKS')
+  //           .doc(currentSalesmanId)
+  //           .collection('STOCK_TRANSFER')
+  //           .doc(transfer.id),
+  //       statusData,
+  //       SetOptions(merge: true),
+  //     );
+  //     await statusBatch.commit();
+  //     print('>>> SM-APPROVE STEP 4 STOCK_TRANSFER status Approved');
+  //
+  //     // ---------------- 4. COUPONBOOKS finalize (existing logic) ----------------
+  //     try {
+  //       final cbtDoc =
+  //       await db.collection('COUPON_BOOK_TRANSFERS').doc(transfer.id).get();
+  //       if (cbtDoc.exists) {
+  //         final cbtData = cbtDoc.data()!;
+  //         final bIds = cbtData['bookIds'];
+  //         final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+  //             (transfer.type == 'UNLOADING');
+  //         final cbtBatch = db.batch();
+  //         cbtBatch.update(cbtDoc.reference, {
+  //           'status': 'Approved',
+  //           'approvedBy': currentSalesmanId,
+  //           'approvedAt': FieldValue.serverTimestamp(),
+  //         });
+  //         if (bIds is List) {
+  //           for (var bId in bIds) {
+  //             if (bId == null) continue;
+  //             final bRef = db.collection('COUPONBOOKS').doc(bId.toString());
+  //             if (isUnload) {
+  //               cbtBatch.update(bRef, {
+  //                 'currentHolderId':
+  //                 cbtData['toHolderId'] ?? transfer.addedBy,
+  //                 'currentHolderName': cbtData['toHolderName'] ??
+  //                     transfer.addedByName ??
+  //                     'Cashier',
+  //                 'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
+  //                 'currentHolderType': 'CASHIER',
+  //                 'status': 'WITH_CASHIER',
+  //                 'pendingTransferId': FieldValue.delete(),
+  //                 'pendingRecipientId': FieldValue.delete(),
+  //                 'pendingRecipientName': FieldValue.delete(),
+  //                 'lastTransferredAt': FieldValue.serverTimestamp(),
+  //               });
+  //             } else {
+  //               cbtBatch.update(bRef, {
+  //                 'currentHolderId': currentSalesmanId,
+  //                 'currentHolderName': transfer.transferToStaffName ?? '',
+  //                 'currentHolderRole': 'Salesman',
+  //                 'currentHolderType': 'SALESMAN',
+  //                 'status': 'WITH_STAFF',
+  //                 'pendingTransferId': FieldValue.delete(),
+  //                 'pendingRecipientId': FieldValue.delete(),
+  //                 'pendingRecipientName': FieldValue.delete(),
+  //                 'lastTransferredAt': FieldValue.serverTimestamp(),
+  //               });
+  //             }
+  //           }
+  //         }
+  //         await cbtBatch.commit();
+  //       }
+  //     } catch (e) {
+  //       debugPrint('Error finalizing COUPONBOOKS on salesman approval: $e');
+  //     }
+  //
+  //     // ---------------- 5. LIST REMOVE ----------------
+  //     salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
+  //     transfer.transferStatus = 'Approved';
+  //     transfer.approvedBy = currentSalesmanId;
+  //     salesmanCouponApprovedList.insert(0, transfer);
+  //     notifyListeners();
+  //     print('>>> SM-APPROVE STEP 5 list updated, DONE');
+  //
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text('Coupon transfer approved successfully'),
+  //           backgroundColor: Colors.green,
+  //         ),
+  //       );
+  //     }
+  //   } catch (e, st) {
+  //     print('>>> SM-APPROVE EXCEPTION transferId=${transfer.id} error=$e\n$st');
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(content: Text('Error: ${e.toString()}')),
+  //       );
+  //     }
+  //   }
+  // }
 
 
   Future<void> rejectSalesmanCouponTransfer(

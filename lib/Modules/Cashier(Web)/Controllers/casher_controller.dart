@@ -20477,12 +20477,39 @@ class CashierProvider with ChangeNotifier {
   }
 
 
-
-  // Future<void> approveCouponTransfer()
+  /// new coupon code logic..........................
+  // Future<void> approveCouponTransfer(
+  //     BuildContext context,
+  //     TransferModel transfer,
+  //     )
   // async {
+  //   // ---------------- 1. CONFIRMATION (old code) ----------------
+  //   bool? confirm = await showDialog<bool>(
+  //     context: context,
+  //     builder: (BuildContext context) {
+  //       return AlertDialog(
+  //         title: Text('Confirm Approval'),
+  //         content:
+  //         Text('Are you sure you want to approve this coupon transfer?'),
+  //         actions: [
+  //           TextButton(
+  //             onPressed: () => Navigator.of(context).pop(false),
+  //             child: Text('Cancel'),
+  //           ),
+  //           TextButton(
+  //             onPressed: () => Navigator.of(context).pop(true),
+  //             child: Text('OK'),
+  //           ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  //
+  //   if (confirm != true) return;
+  //
   //   final db = FirebaseFirestore.instance;
   //
-  //   // cashier id from preference (no parameter)
+  //   // cashier id from preference
   //   final SharedPreferences prefs = await SharedPreferences.getInstance();
   //   final String cashierId = prefs.getString('userId') ?? '';
   //   if (cashierId.isEmpty) {
@@ -20490,92 +20517,128 @@ class CashierProvider with ChangeNotifier {
   //     return;
   //   }
   //
-  //   Timestamp getUAETimestamp() {
-  //     final now = DateTime.now().toUtc();
-  //     final uaeTime = DateTime(
-  //       now.year,
-  //       now.month,
-  //       now.day,
-  //       now.hour + 4,
-  //       now.minute,
-  //       now.second,
-  //       0,
-  //       0,
-  //     );
-  //     return Timestamp.fromMillisecondsSinceEpoch(
-  //       uaeTime.millisecondsSinceEpoch,
-  //     );
-  //   }
+  //   // loading dialog
+  //   showDialog(
+  //     context: context,
+  //     barrierDismissible: false,
+  //     builder: (context) => Center(child: CircularProgressIndicator()),
+  //   );
   //
-  //   Timestamp ts = getUAETimestamp();
-  //   DateTime uaeDate = ts.toDate();
-  //
-  //   String addedDate = "${uaeDate.year}-"
-  //       "${uaeDate.month.toString().padLeft(2, '0')}-"
-  //       "${uaeDate.day.toString().padLeft(2, '0')} "
-  //       "${uaeDate.hour.toString().padLeft(2, '0')}:"
-  //       "${uaeDate.minute.toString().padLeft(2, '0')}:"
-  //       "${uaeDate.second.toString().padLeft(2, '0')}";
-  //
-  //   // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
-  //   final String today = addedDate.substring(0, 10);
-  //
-  //   // one doc per cashier per day: COUPON_STOCKS/{cashierId}_{date}
-  //   final String todayDocId = '${cashierId}_$today';
-  //   final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
-  //
-  //   // Firestore number -> int (null safe)
-  //   int n(dynamic v) => (v as num?)?.toInt() ?? 0;
-  //
-  //   // today's doc exists -> use it. else latest previous doc (yesterday or older)
-  //   DocumentReference<Map<String, dynamic>> targetRef = todayRef;
-  //   final todaySnap = await todayRef.get();
-  //   if (!todaySnap.exists) {
-  //     final prevSnap = await db
-  //         .collection('COUPON_STOCKS')
-  //         .where(FieldPath.documentId, isGreaterThan: '${cashierId}_')
-  //         .where(FieldPath.documentId, isLessThan: todayDocId)
-  //         .orderBy(FieldPath.documentId, descending: true)
-  //         .limit(1)
-  //         .get();
-  //
-  //     if (prevSnap.docs.isEmpty) {
-  //       print('APPROVE COUPON_STOCKS cashier=$cashierId no doc found');
-  //       return;
+  //   try {
+  //     // ---------------- 2. NEW COUPON_STOCKS LOGIC (unchanged) ----------------
+  //     Timestamp getUAETimestamp() {
+  //       final now = DateTime.now().toUtc();
+  //       final uaeTime = DateTime(
+  //         now.year,
+  //         now.month,
+  //         now.day,
+  //         now.hour + 4,
+  //         now.minute,
+  //         now.second,
+  //         0,
+  //         0,
+  //       );
+  //       return Timestamp.fromMillisecondsSinceEpoch(
+  //         uaeTime.millisecondsSinceEpoch,
+  //       );
   //     }
-  //     targetRef = prevSnap.docs.first.reference;
-  //   }
-  //   print('APPROVE COUPON_STOCKS cashier=$cashierId today=$today '
-  //       'doc=${targetRef.id}');
   //
-  //   await db.runTransaction((tx) async {
-  //     final snap = await tx.get(targetRef);
-  //     final data = snap.data() ?? {};
+  //     Timestamp ts = getUAETimestamp();
+  //     DateTime uaeDate = ts.toDate();
   //
-  //     final Map coupons = data['COUPONS'] is Map ? data['COUPONS'] as Map : {};
-  //     final Map pending = data['PENDING_COUPONS'] is Map
-  //         ? data['PENDING_COUPONS'] as Map
-  //         : {};
+  //     String addedDate = "${uaeDate.year}-"
+  //         "${uaeDate.month.toString().padLeft(2, '0')}-"
+  //         "${uaeDate.day.toString().padLeft(2, '0')} "
+  //         "${uaeDate.hour.toString().padLeft(2, '0')}:"
+  //         "${uaeDate.minute.toString().padLeft(2, '0')}:"
+  //         "${uaeDate.second.toString().padLeft(2, '0')}";
   //
-  //     // COUPONS.current -> PENDING_COUPONS.stock, status Approved
-  //     // no calculation, nothing else touched
-  //     final Map<String, dynamic> updates = {};
-  //     pending.forEach((id, p) {
-  //       if (p is Map && p['status'] == 'Pending') {
-  //         final dynamic c = coupons[id];
-  //         updates['PENDING_COUPONS.$id.stock'] = c is Map ? n(c['current']) : 0;
-  //         updates['PENDING_COUPONS.$id.status'] = 'Approved';
+  //     final String today = addedDate.substring(0, 10);
+  //     final String todayDocId = '${cashierId}_$today';
+  //     final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
+  //
+  //     int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+  //
+  //     DocumentReference<Map<String, dynamic>> targetRef = todayRef;
+  //     final todaySnap = await todayRef.get();
+  //     if (!todaySnap.exists) {
+  //       final prevSnap = await db
+  //           .collection('COUPON_STOCKS')
+  //           .where(FieldPath.documentId, isGreaterThan: '${cashierId}_')
+  //           .where(FieldPath.documentId, isLessThan: todayDocId)
+  //           .orderBy(FieldPath.documentId, descending: true)
+  //           .limit(1)
+  //           .get();
+  //
+  //       if (prevSnap.docs.isEmpty) {
+  //         print('APPROVE COUPON_STOCKS cashier=$cashierId no doc found');
+  //         Navigator.of(context).pop(); // loading close
+  //         return;
   //       }
+  //       targetRef = prevSnap.docs.first.reference;
+  //     }
+  //     print('APPROVE COUPON_STOCKS cashier=$cashierId today=$today '
+  //         'doc=${targetRef.id}');
+  //
+  //     await db.runTransaction((tx) async {
+  //       final snap = await tx.get(targetRef);
+  //       final data = snap.data() ?? {};
+  //
+  //       final Map coupons =
+  //       data['COUPONS'] is Map ? data['COUPONS'] as Map : {};
+  //       final Map pending = data['PENDING_COUPONS'] is Map
+  //           ? data['PENDING_COUPONS'] as Map
+  //           : {};
+  //
+  //       final bool isUnloadTransfer = transfer.type == 'UNLOADING';
+  //       final Map<String, dynamic> updates = {};
+  //       pending.forEach((id, p) {
+  //         if (p is Map && (p['status'] == 'Pending' || isUnloadTransfer)) {
+  //           final dynamic c = coupons[id];
+  //           final int cur = c is Map ? n(c['current']) : 0;
+  //           print('>>> ... coupon=$id stock=$cur');
+  //           updates['PENDING_COUPONS.$id.stock'] = cur;
+  //           if (!isUnloadTransfer) {
+  //             updates['PENDING_COUPONS.$id.status'] = 'Approved';
+  //           }
+  //         }
+  //       });
+  //
+  //       if (updates.isNotEmpty) {
+  //         tx.update(targetRef, updates);
+  //       }
+  //       print('  APPROVE doc=${targetRef.id} updated=${updates.length ~/ 2}');
   //     });
   //
-  //     if (updates.isNotEmpty) {
-  //       tx.update(targetRef, updates);
-  //     }
-  //     print('  APPROVE doc=${targetRef.id} updated=${updates.length ~/ 2}');
-  //   });
+  //     print('APPROVE COUPON_STOCKS done doc=${targetRef.id}');
   //
-  //   print('APPROVE COUPON_STOCKS done doc=${targetRef.id}');
+  //     // ---------------- 3. LIST REMOVE (old code) ----------------
+  //     Navigator.of(context).pop(); // loading close
+  //
+  //     cashierCouponPendingList.removeWhere((t) => t.id == transfer.id);
+  //     transfer.transferStatus = 'Approved';
+  //     transfer.approvedBy = cashierId;
+  //
+  //     cashierCouponApprovedList.insert(0, transfer);
+  //
+  //     notifyListeners();
+  //
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text('Coupon transfer approved successfully'),
+  //         backgroundColor: Colors.green,
+  //       ),
+  //     );
+  //   } catch (e) {
+  //     Navigator.of(context).pop(); // loading close
+  //     print("Error approving transfer: $e");
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text('Error: ${e.toString()}')),
+  //     );
+  //   }
   // }
+
+
   Future<void> rejectCouponTransfer(
     BuildContext context,
     TransferModel transfer,
@@ -22218,6 +22281,172 @@ class CashierProvider with ChangeNotifier {
     );
   }
 
+  /// comented sreerag for new coupon logic ..
+  // Future<void> submitCouponTransfer(
+  //     BuildContext context, String cashierId)
+  // async {
+  //   try {
+  //     isSubmittingCouponTransfer = true;
+  //     notifyListeners();
+  //     List<Map<String, dynamic>> couponsData = [];
+  //     for (var coupon in couponList) {
+  //       int loadingQty = int.tryParse(
+  //               loadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ??
+  //           0;
+  //       int unloadingQty = int.tryParse(
+  //               unloadingCouponControllers[coupon.couponId]?.text.trim() ??
+  //                   '') ??
+  //           0;
+  //
+  //       if (loadingQty > 0 || unloadingQty > 0) {
+  //         String itemCode = coupon.itemCode;
+  //         if (itemCode.isEmpty) {
+  //           try {
+  //             final couponDoc =
+  //                 await db.collection("COUPONS").doc(coupon.couponId).get();
+  //             if (couponDoc.exists) {
+  //               itemCode = couponDoc.data()?['ITEM_CODE'] ?? '';
+  //             }
+  //           } catch (e) {
+  //             print("Error fetching coupon item code in cashier: $e");
+  //           }
+  //         }
+  //
+  //         if (loadingQty > 0) {
+  //           couponsData.add({
+  //             'couponId': coupon.couponId,
+  //             'couponName': coupon.name,
+  //             'quantity': loadingQty,
+  //             'serialNumber': coupon.serialNumber,
+  //             'TYPE': 'LOADING',
+  //             'ITEM_CODE': itemCode,
+  //           });
+  //         }
+  //
+  //         if (unloadingQty > 0) {
+  //           couponsData.add({
+  //             'couponId': coupon.couponId,
+  //             'couponName': coupon.name,
+  //             'quantity': unloadingQty,
+  //             'serialNumber': coupon.serialNumber,
+  //             'TYPE': 'UNLOADING',
+  //             'ITEM_CODE': itemCode,
+  //           });
+  //         }
+  //       }
+  //     }
+  //
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? regionId = prefs.getString('regionId');
+  //     String? regionName = prefs.getString('region');
+  //     String? cashierName = prefs.getString('userName');
+  //
+  //     String transferId = DateTime.now().millisecondsSinceEpoch.toString();
+  //     Timestamp getUAETimestamp() {
+  //       final now = DateTime.now().toUtc();
+  //       final uaeTime = DateTime(
+  //         now.year,
+  //         now.month,
+  //         now.day,
+  //         now.hour + 4,
+  //         now.minute,
+  //         now.second,
+  //         0,
+  //         0,
+  //       );
+  //       return Timestamp.fromMillisecondsSinceEpoch(
+  //         uaeTime.millisecondsSinceEpoch,
+  //       );
+  //     }
+  //
+  //     Timestamp ts = getUAETimestamp();
+  //     DateTime uaeDate = ts.toDate();
+  //
+  //     String addedDate = "${uaeDate.year}-"
+  //         "${uaeDate.month.toString().padLeft(2, '0')}-"
+  //         "${uaeDate.day.toString().padLeft(2, '0')} "
+  //         "${uaeDate.hour.toString().padLeft(2, '0')}:"
+  //         "${uaeDate.minute.toString().padLeft(2, '0')}:"
+  //         "${uaeDate.second.toString().padLeft(2, '0')}";
+  //     Map<String, dynamic> transferData = {
+  //       'ID': transferId,
+  //       'TRANSFER_TYPE': 'COUPON_TRANSFER',
+  //       'TRANSFER_STATUS': 'Pending',
+  //       'ADDED_BY': cashierId,
+  //       'ADDED_BY_NAME': cashierName ?? '',
+  //       'ADDED_BY_TYPE': 'Cashier',
+  //       'ADDED_DATE': addedDate,
+  //       'ADDED_DATE_MILLIS': ts.millisecondsSinceEpoch,
+  //       'APPROVED_BY': '',
+  //       'APPROVED_DATE': '',
+  //       'REGION_ID': regionId,
+  //       'REGION_NAME': regionName,
+  //       'TRANSFER_TO_STAFF_ID': selectedStaff!.staffId,
+  //       'TRANSFER_TO_STAFF_NAME': selectedStaff!.staffName,
+  //       'TRANSFER_TO_STAFF_TYPE': selectedStaff!.staffJobRole,
+  //       'TRANSFER_TO_STAFF_ROUTE': selectedStaff!.staffRoute,
+  //       'TRANSFER_TO_STAFF_ROUTE_ID': selectedStaff!.staffRouteId,
+  //       'COUPONS': couponsData,
+  //       'TYPE': couponTransferType,
+  //     };
+  //
+  //     await db.collection('STOCK_TRANSFER').doc(transferId).set(transferData);
+  //
+  //     await db
+  //         .collection('STOCKS')
+  //         .doc(cashierId)
+  //         .collection('STOCK_TRANSFER')
+  //         .doc(transferId)
+  //         .set(transferData);
+  //     await db
+  //         .collection('STOCKS')
+  //         .doc(selectedStaff!.staffId)
+  //         .collection('STOCK_TRANSFER')
+  //         .doc(transferId)
+  //         .set(transferData);
+  //
+  //
+  //     await _updateCouponStocks(
+  //       staffId: selectedStaff!.staffId,
+  //       transferData: transferData,
+  //       couponsData: couponsData,
+  //       addedDate: addedDate,
+  //     );
+  //
+  //     for (var c in loadingCouponControllers.values) {
+  //       c.clear();
+  //     }
+  //     for (var c in unloadingCouponControllers.values) {
+  //       c.clear();
+  //     }
+  //     selectedStaff = null;
+  //     // selectedStaffType = 'Sales Man';
+  //
+  //     isSubmittingCouponTransfer = false;
+  //     notifyListeners();
+  //
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //             content: Text('Coupon transfer submitted successfully')),
+  //       );
+  //     }
+  //     if (context.mounted) {
+  //       Navigator.pop(context);
+  //     }
+  //   } catch (e) {
+  //     isSubmittingCouponTransfer = false;
+  //     notifyListeners();
+  //     print('Error submitting transfer: $e');
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(content: Text('Error: ${e.toString()}')),
+  //       );
+  //     }
+  //   }
+  // }
+
+
   Future<void> submitCouponTransfer(
       BuildContext context, String cashierId)
   async {
@@ -22342,12 +22571,29 @@ class CashierProvider with ChangeNotifier {
           .set(transferData);
 
 
-      await _updateCouponStocks(
-        staffId: selectedStaff!.staffId,
-        transferData: transferData,
-        couponsData: couponsData,
-        addedDate: addedDate,
-      );
+      // LOADING items only -> cashier sent / staff loaded
+      final List<Map<String, dynamic>> unloadingList = couponsData
+          .where((c) => c['TYPE'] == 'UNLOADING')
+          .map((c) => {
+        'couponId': c['couponId'],
+        'couponName': c['couponName'],
+        'ITEM_CODE': c['ITEM_CODE'],
+        'quantity': c['quantity'],
+      })
+          .toList();
+
+      if (unloadingList.isNotEmpty) {
+        await _updateCashierToStaffCouponStocks(
+          cashierId: cashierId,
+          staffId: selectedStaff!.staffId,
+          couponList: unloadingList,
+          addedDate: addedDate,
+          addedDateMillis: ts.millisecondsSinceEpoch,
+          documentId: transferId,
+          staff: selectedStaff!,
+          isUnloading: true,
+        );
+      }
 
       for (var c in loadingCouponControllers.values) {
         c.clear();
@@ -22844,7 +23090,8 @@ class CashierProvider with ChangeNotifier {
     BuildContext context,
     String cashierId,
     List<StaffModel> targetStaffList,
-  ) async {
+  )
+  async {
     if (targetStaffList.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -23299,6 +23546,24 @@ class CashierProvider with ChangeNotifier {
         batch.set(db.collection('STOCKS').doc(staff.staffId).collection('STOCK_TRANSFER').doc(transferId), stockTransferData);
 
         await batch.commit();
+        if (!isUnloading) {
+          await _updateCashierToStaffCouponStocks(
+            cashierId: cashierId,
+            staffId: staff.staffId,
+            couponList: [
+              {
+                'couponId': coupon.couponId,
+                'couponName': coupon.name,
+                'ITEM_CODE': coupon.itemCode,
+                'quantity': totalBooks,
+              }
+            ],
+            addedDate: addedDate,
+            addedDateMillis: ts.millisecondsSinceEpoch,
+            documentId: transferId,
+            staff: staff,
+          );
+        }
         totalTransferredBooksAll += totalBooks;
       }
 
@@ -23337,6 +23602,295 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
+  Future<void> _updateCashierToStaffCouponStocks({
+    required String cashierId,
+    required String staffId,
+    required List<Map<String, dynamic>> couponList,
+    required String addedDate,
+    required int addedDateMillis,
+    required String documentId,
+    required StaffModel staff,
+    bool isUnloading = false,
+  })
+  async {
+    final db = FirebaseFirestore.instance;
+    final prefs = await SharedPreferences.getInstance();
+    // NOTE: cashierId is NOT re-read from prefs. parameter only.
+    final String regionId = prefs.getString('regionId').toString();
+    final String regionName = prefs.getString('region').toString();
+
+    print('>>> C2S CALLED cashierId(param)=$cashierId staffId(param)=$staffId '
+        'staff.staffId=${staff.staffId} list=$couponList');
+
+    if (cashierId == staffId) {
+      print('>>> C2S ERROR: cashierId and staffId are SAME ($cashierId). abort');
+      return;
+    }
+
+    // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
+    final String today = addedDate.substring(0, 10);
+
+    final String cashierTodayDocId = '${cashierId}_$today';
+    final String staffTodayDocId = '${staffId}_$today';
+    final cashierTodayRef =
+    db.collection('COUPON_STOCKS').doc(cashierTodayDocId);
+    final staffTodayRef = db.collection('COUPON_STOCKS').doc(staffTodayDocId);
+
+    print('>>> C2S cashierDoc=$cashierTodayDocId  staffDoc=$staffTodayDocId');
+
+    int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+
+    // same coupon twice -> sum
+    final Map<String, Map<String, dynamic>> agg = {};
+    for (final c in couponList) {
+      final e = agg.putIfAbsent(
+        c['couponId'] as String,
+            () => {
+          'couponId': c['couponId'],
+          'couponName': c['couponName'],
+          'ITEM_CODE': c['ITEM_CODE'],
+          'qty': 0,
+        },
+      );
+      e['qty'] = (e['qty'] as int) + (c['quantity'] as int);
+    }
+
+    // ---- CASHIER: latest previous day doc ----
+    final cashierPrevSnap = await db
+        .collection('COUPON_STOCKS')
+        .where(FieldPath.documentId, isGreaterThan: '${cashierId}_')
+        .where(FieldPath.documentId, isLessThan: cashierTodayDocId)
+        .orderBy(FieldPath.documentId, descending: true)
+        .limit(1)
+        .get();
+    final Map cashierPrevCoupons = (cashierPrevSnap.docs.isNotEmpty &&
+        cashierPrevSnap.docs.first.data()['COUPONS'] is Map)
+        ? cashierPrevSnap.docs.first.data()['COUPONS'] as Map
+        : {};
+
+    // ---- STAFF: latest previous day doc ----
+    final staffPrevSnap = await db
+        .collection('COUPON_STOCKS')
+        .where(FieldPath.documentId, isGreaterThan: '${staffId}_')
+        .where(FieldPath.documentId, isLessThan: staffTodayDocId)
+        .orderBy(FieldPath.documentId, descending: true)
+        .limit(1)
+        .get();
+    final Map staffPrevCoupons = (staffPrevSnap.docs.isNotEmpty &&
+        staffPrevSnap.docs.first.data()['COUPONS'] is Map)
+        ? staffPrevSnap.docs.first.data()['COUPONS'] as Map
+        : {};
+
+    print('>>> C2S cashierYesterday='
+        '${cashierPrevSnap.docs.isNotEmpty ? cashierPrevSnap.docs.first.id : "NONE"} '
+        'staffYesterday='
+        '${staffPrevSnap.docs.isNotEmpty ? staffPrevSnap.docs.first.id : "NONE"}');
+
+    // staff latest doc pending check (query outside transaction)
+    final Set<String> blocked = await _alreadyApprovedCouponIds(staffId);
+    print('>>> C2S blocked(pending already approved)=$blocked');
+
+    try {
+      await db.runTransaction((tx) async {
+        // all reads first
+        final cashierSnap = await tx.get(cashierTodayRef);
+        final staffSnap = await tx.get(staffTodayRef);
+
+        final Map cashierTodayCoupons =
+        (cashierSnap.exists && cashierSnap.data()?['COUPONS'] is Map)
+            ? cashierSnap.data()!['COUPONS'] as Map
+            : {};
+        final Map staffTodayCoupons =
+        (staffSnap.exists && staffSnap.data()?['COUPONS'] is Map)
+            ? staffSnap.data()!['COUPONS'] as Map
+            : {};
+        print('>>> C2S cashierDoc exists=${cashierSnap.exists} '
+            'staffDoc exists=${staffSnap.exists}');
+
+        // ===== CASHIER: current = yesterday + loaded - sent + unloaded =====
+        final Map<String, dynamic> cashierCouponsMap = {};
+        agg.forEach((id, e) {
+          final int q = e['qty'] as int;
+
+          final dynamic t = cashierTodayCoupons[id];
+          final dynamic y = cashierPrevCoupons[id];
+          final bool inToday = t is Map;
+          final Map tm = inToday ? t : const {};
+          final Map ym = y is Map ? y : const {};
+
+          final int yC = n(ym['current']);
+          final int yesterdayCurrent =
+          (inToday && tm.containsKey('yesterday_current'))
+              ? n(tm['yesterday_current'])
+              : yC;
+
+          final int loaded = n(tm['loaded']);
+          final int unloaded = n(tm['unloaded']) + (isUnloading ? q : 0);
+          final int sent = n(tm['sent']) + (isUnloading ? 0 : q);
+
+          final int current = yesterdayCurrent + loaded - sent + unloaded;
+          final int todayCurrent = (inToday && tm.containsKey('today_current'))
+              ? n(tm['today_current'])
+              : current;
+
+          print('>>> C2S [CASHIER $cashierId] coupon=$id inToday=$inToday '
+              'current = $yesterdayCurrent + $loaded - $sent + $unloaded '
+              '= $current');
+
+          cashierCouponsMap[id] = {
+            'couponId': e['couponId'],
+            'couponName': e['couponName'],
+            'ITEM_CODE': e['ITEM_CODE'],
+            'loaded': loaded,
+            'unloaded': unloaded,
+            'sent': sent,
+            'current': current,
+            'today_current': todayCurrent,
+            'yesterday_current': yesterdayCurrent,
+          };
+        });
+
+        // ===== STAFF (no sent): current = yesterday + loaded - unloaded =====
+        final Map<String, dynamic> staffCouponsMap = {};
+        agg.forEach((id, e) {
+          final int q = e['qty'] as int;
+
+          final dynamic t = staffTodayCoupons[id];
+          final dynamic y = staffPrevCoupons[id];
+          final bool inToday = t is Map;
+          final Map tm = inToday ? t : const {};
+          final Map ym = y is Map ? y : const {};
+
+          final int yC = n(ym['current']);
+          final int yesterdayCurrent =
+          (inToday && tm.containsKey('yesterday_current'))
+              ? n(tm['yesterday_current'])
+              : yC;
+
+          final int loaded = n(tm['loaded']) + (isUnloading ? 0 : q);
+          final int unloaded = n(tm['unloaded']) + (isUnloading ? q : 0);
+
+          final int current = yesterdayCurrent + loaded - unloaded;
+          final int todayCurrent = (inToday && tm.containsKey('today_current'))
+              ? n(tm['today_current'])
+              : current;
+
+          print('>>> C2S [STAFF $staffId] coupon=$id inToday=$inToday '
+              'current = $yesterdayCurrent + $loaded - $unloaded = $current');
+
+          staffCouponsMap[id] = {
+            'couponId': e['couponId'],
+            'couponName': e['couponName'],
+            'ITEM_CODE': e['ITEM_CODE'],
+            'loaded': loaded,
+            'unloaded': unloaded,
+            'current': current,
+            'today_current': todayCurrent,
+            'yesterday_current': yesterdayCurrent,
+          };
+        });
+
+        // staff pending map: already approved (stock != 0) coupons skipped
+        final Map<String, dynamic> pendingMap = {};
+        agg.forEach((id, e) {
+          if (blocked.contains(id)) {
+            print('>>> C2S SKIP staff pending: $id already approved');
+            return;
+          }
+          pendingMap[id] = {
+            'couponId': e['couponId'],
+            'couponName': e['couponName'],
+            'ITEM_CODE': e['ITEM_CODE'],
+            'stock': 0,
+            'status': 'Pending',
+          };
+        });
+
+        print('>>> C2S WRITE cashier -> $cashierTodayDocId : '
+            '${cashierCouponsMap.map((k, v) => MapEntry(k, "cur=${v['current']} sent=${v['sent']}"))}');
+        print('>>> C2S WRITE staff   -> $staffTodayDocId : '
+            '${staffCouponsMap.map((k, v) => MapEntry(k, "cur=${v['current']} loaded=${v['loaded']}"))}');
+
+        // cashier PENDING_COUPONS: stock = current (only coupons already in pending)
+        final Map cashierPendingOld =
+        (cashierSnap.exists && cashierSnap.data()?['PENDING_COUPONS'] is Map)
+            ? cashierSnap.data()!['PENDING_COUPONS'] as Map
+            : {};
+        final Map<String, dynamic> cashierPendingUpdate = {};
+        cashierCouponsMap.forEach((id, v) {
+          if (cashierPendingOld[id] is Map) {
+            cashierPendingUpdate[id] = {'stock': v['current']};
+          }
+        });
+
+        tx.set(
+          cashierTodayRef,
+          {
+            'COUPONS': cashierCouponsMap,
+            if (cashierPendingUpdate.isNotEmpty)
+              'PENDING_COUPONS': cashierPendingUpdate,
+            'STOCK_DATE': today,
+          },
+          SetOptions(merge: true),
+        );
+
+        tx.set(
+          staffTodayRef,
+          {
+            'ID': documentId,
+            'TRANSFER_TYPE': 'COUPON_TRANSFER',
+            'TRANSFER_STATUS': 'Pending',
+            'ADDED_BY': cashierId,
+            'ADDED_BY_TYPE': 'Cashier',
+            'ADDED_DATE': addedDate,
+            'ADDED_DATE_MILLIS': addedDateMillis,
+            'APPROVED_BY': '',
+            'APPROVED_DATE': '',
+            'REGION_ID': regionId,
+            'REGION_NAME': regionName,
+            'TRANSFER_TO_STAFF_ID': staff.staffId,
+            'TRANSFER_TO_STAFF_NAME': staff.staffName,
+            'COUPONS': staffCouponsMap,
+            if (pendingMap.isNotEmpty) 'PENDING_COUPONS': pendingMap,
+            'STOCK_DATE': today,
+          },
+          SetOptions(merge: true),
+        );
+      });
+    } catch (e, st) {
+      print('>>> C2S TRANSACTION ERROR: $e\n$st');
+      rethrow;
+    }
+
+    print('>>> C2S DONE cashier=$cashierTodayDocId staff=$staffTodayDocId');
+  }
+
+  Future<Set<String>> _alreadyApprovedCouponIds(String personId) async {
+    final db = FirebaseFirestore.instance;
+
+    final snap = await db
+        .collection('COUPON_STOCKS')
+        .where(FieldPath.documentId, isGreaterThan: '${personId}_')
+        .where(FieldPath.documentId, isLessThan: '${personId}_\uf8ff')
+        .orderBy(FieldPath.documentId, descending: true)
+        .limit(1)
+        .get();
+
+    final Set<String> blocked = {};
+    if (snap.docs.isEmpty) return blocked;
+
+    final data = snap.docs.first.data();
+    final Map pending =
+    data['PENDING_COUPONS'] is Map ? data['PENDING_COUPONS'] as Map : {};
+
+    pending.forEach((id, p) {
+      if (p is Map) {
+        final int stock = (p['stock'] as num?)?.toInt() ?? 0;
+        if (stock != 0) blocked.add(id.toString());
+      }
+    });
+    return blocked;
+  }
   Future<void> fetchSelectedStaffCoupons(String staffId) async {
     if (isFetchingStaffCoupons) return;
 
