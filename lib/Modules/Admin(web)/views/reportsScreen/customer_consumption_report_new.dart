@@ -94,6 +94,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       serviceDay: appliedFilters?.serviceDay,
       staffType: appliedFilters?.staffType,
       staffName: appliedFilters?.staff,
+      addedByStaffType: appliedFilters?.addedByStaffType,
+      addedByStaff: appliedFilters?.addedByStaff,
       productCategory: appliedFilters?.product,
       location: appliedFilters?.location,
       buildingName: appliedFilters?.buildingName,
@@ -141,11 +143,26 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
     }
     if (!mounted) return;
 
-    final staffNames = adminPro.filterCustomerConsumptionReportList
-        .map((e) => e.customerName.trim())
-        .where((name) => name.isNotEmpty)
-        .toSet()
-        .toList()
+    final staffNames = {
+      ...adminPro.salesManNames.where((n) => n != 'Salesman' && n != 'All'),
+      ...adminPro.salesExecutiveNames
+          .where((n) => n != 'Sales Executive' && n != 'All'),
+      ...adminPro.phoneOrderStaffList.map((e) => e.staffName.trim()),
+      ...adminPro.filterCustomerConsumptionReportList
+          .map((e) => e.addedByName.trim()),
+    }.where((name) => name.isNotEmpty).toList()
+      ..sort();
+
+    final addedByStaffNames = {
+      ...adminPro.salesManNames.where((n) => n != 'Salesman' && n != 'All'),
+      ...adminPro.salesExecutiveNames
+          .where((n) => n != 'Sales Executive' && n != 'All'),
+      ...adminPro.phoneOrderStaffList.map((e) => e.staffName.trim()),
+      ...adminPro.filterCustomerConsumptionReportList
+          .map((e) => e.referralByName.trim()),
+      ...adminPro.filterCustomerConsumptionReportList
+          .map((e) => e.addedByName.trim()),
+    }.where((name) => name.isNotEmpty).toList()
       ..sort();
 
     final bldgNames = adminPro.filterCustomerConsumptionReportList
@@ -192,6 +209,40 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                 context,
                 reg.trim());
           },
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager
+                  ? (widget.branchRegion ?? 'Region')
+                  : (region ?? 'Region'),
+              staffType,
+              route: route,
+            );
+          },
+          onGetStaffsByRegionAndType: (region, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager
+                  ? (widget.branchRegion ?? 'Region')
+                  : (region ?? 'Region'),
+              staffType,
+            );
+          },
+          onGetAddedByStaffsByRegionRouteAndType: (region, route, type) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager
+                  ? (widget.branchRegion ?? 'Region')
+                  : (region ?? 'Region'),
+              type,
+              route: route,
+            );
+          },
+          onGetAddedByStaffsByRegionAndType: (region, type) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager
+                  ? (widget.branchRegion ?? 'Region')
+                  : (region ?? 'Region'),
+              type,
+            );
+          },
           serviceDays: const [
             'Sunday',
             'Monday',
@@ -205,6 +256,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
           customerTypes: const [
             'Residence Customer',
             'Corporate customer',
+            'Camp Customer',
             'Watchman',
             'Shop',
             'Credit Customer',
@@ -217,6 +269,15 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
             'CUSTOMER CARE',
           ],
           staffs: staffNames,
+          showAddedByStaffType: true,
+          showAddedByStaff: true,
+          addedByStaffTypes: const [
+            'SALES MAN',
+            'SALES EXECUTIVE',
+            'DRIVER',
+            'CUSTOMER CARE',
+          ],
+          addedByStaffs: addedByStaffNames,
           buildingNames: bldgNames,
           buildingNumbers: bldgNumbers,
           products: adminPro.existingCustomersProductList,
@@ -302,6 +363,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       serviceDay: appliedFilters?.serviceDay,
       staffType: appliedFilters?.staffType,
       staffName: appliedFilters?.staff,
+      addedByStaffType: appliedFilters?.addedByStaffType,
+      addedByStaff: appliedFilters?.addedByStaff,
       productCategory: appliedFilters?.product,
       location: appliedFilters?.location,
       buildingName: appliedFilters?.buildingName,
@@ -406,6 +469,10 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                             appliedFilters!.customerType !=
                                                 null ||
                                             appliedFilters!.staffType != null ||
+                                            appliedFilters!.addedByStaffType !=
+                                                null ||
+                                            appliedFilters!.addedByStaff !=
+                                                null ||
                                             appliedFilters!.buildingName !=
                                                 null ||
                                             appliedFilters!.buildingNumber !=
@@ -655,8 +722,10 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       'Route',
       'Staff Type',
       'Staff Name',
+      'Added By Staff Type',
+      'Added By Staff Name',
       'Total Consumption',
-      'Customer Joined Date',
+      'Joined Date',
       'Customer Type',
       'Customer Name',
       'Customer Code',
@@ -679,8 +748,10 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       100, // Route
       130, // Staff Type
       160, // Staff Name
+      150, // Added By Staff Type
+      160, // Added By Staff Name
       150, // Total Consumption
-      150, // Customer Joined Date
+      150, // Joined Date
       140, // Customer Type
       180, // Customer Name
       140, // Customer Code
@@ -808,62 +879,78 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                             _buildCell(
                                 colWidths[6],
                                 6,
-                                Text(model.totalConsumption.toString(),
+                                Text(
+                                    model.referralByStaffType.isNotEmpty
+                                        ? model.referralByStaffType
+                                        : '-',
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[7],
                                 7,
-                                Text(model.customerJoinedDate ?? '',
+                                Text(
+                                    model.referralByName.isNotEmpty
+                                        ? model.referralByName
+                                        : '-',
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[8],
                                 8,
-                                Text(model.customerType,
+                                Text(model.totalConsumption.toString(),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[9],
                                 9,
-                                Text(model.customerName,
+                                Text(model.customerJoinedDate ?? '',
                                     style: tableTextStyle)),
-                            _buildCell(colWidths[10], 10,
-                                Text(displayCode, style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[10],
+                                10,
+                                Text(model.customerType,
+                                    style: tableTextStyle)),
                             _buildCell(
                                 colWidths[11],
                                 11,
-                                Text(model.customerPhone,
+                                Text(model.customerName,
                                     style: tableTextStyle)),
-                            _buildCell(
-                                colWidths[12],
-                                12,
-                                Text(formatServiceDay(model.serviceDay),
-                                    style: tableTextStyle)),
+                            _buildCell(colWidths[12], 12,
+                                Text(displayCode, style: tableTextStyle)),
                             _buildCell(
                                 colWidths[13],
                                 13,
-                                Text(model.customerPrice.toStringAsFixed(2),
+                                Text(model.customerPhone,
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[14],
                                 14,
-                                Text(model.dsrBottles.toString(),
+                                Text(formatServiceDay(model.serviceDay),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[15],
                                 15,
-                                Text(model.buildingName,
+                                Text(model.customerPrice.toStringAsFixed(2),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[16],
                                 16,
+                                Text(model.dsrBottles.toString(),
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[17],
+                                17,
+                                Text(model.buildingName,
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[18],
+                                18,
                                 Text(model.buildingNumber,
                                     style: tableTextStyle)),
-                            _buildCell(colWidths[17], 17,
-                                Text(model.floor, style: tableTextStyle)),
-                            _buildCell(colWidths[18], 18,
-                                Text(model.roomNumber, style: tableTextStyle)),
                             _buildCell(colWidths[19], 19,
-                                _buildProductsColumn(model, tableTextStyle)),
+                                Text(model.floor, style: tableTextStyle)),
                             _buildCell(colWidths[20], 20,
+                                Text(model.roomNumber, style: tableTextStyle)),
+                            _buildCell(colWidths[21], 21,
+                                _buildProductsColumn(model, tableTextStyle)),
+                            _buildCell(colWidths[22], 22,
                                 _buildQuantityColumn(model, tableTextStyle)),
                           ],
                         ),

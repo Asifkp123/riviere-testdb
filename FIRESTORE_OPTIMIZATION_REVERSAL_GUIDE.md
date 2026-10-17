@@ -1273,6 +1273,33 @@
 
 ---
 
+### 39. Customer Consumption Report Columns, Added By Filters, & Camp Customer (`customer_consumption_report_new.dart`, `admin_controllers.dart`, Backend)
+* **Files Affected**:
+  - [`customer_consumption_report_new.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/views/reportsScreen/customer_consumption_report_new.dart)
+  - [`admin_controllers.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart)
+  - Backend: `index.js` (`/api/admin/customer-consumption-report-bigquery` and `/excel`)
+  - Backend: `fetchCustomerConsumptionBigQuery.js`
+* **What was changed**:
+  1. **New Columns in Table & Excel**:
+     - Added `Added By Staff Type` (`REFERAL_BY_STAFF_TYPE` / `model.referralByStaffType`).
+     - Added `Added By Staff Name` (`REFERAL_BY_NAME` / `model.referralByName`).
+     - Standardized `Joined Date` column header and mapping (`JOINED_DATE` or `CUSTOMER_JOINED_DATE` / `model.customerJoinedDate`).
+  2. **Separate Filters for Added By Staff**:
+     - Enabled `showAddedByStaffType: true` and `showAddedByStaff: true` in `ReportFilterDialog`.
+     - Populated staff dropdowns with `adminPro.salesManNames`, `adminPro.salesExecutiveNames`, `adminPro.phoneOrderStaffList`, and dynamic region/route/type loaders (`onGetAddedByStaffsByRegionAndType`, `onGetStaffsByRegionAndType`).
+     - Forwarded `addedByStaffType` and `addedByStaff` in `_fetchData` and `_exportExcel` calls.
+     - Added BigQuery SQL dynamic filters for `addedByStaff` and `addedByStaffType` against `raw_data`.
+  3. **Camp Customer Filter**:
+     - Added `'Camp Customer'` to `customerTypes` filter list.
+* **Impact**:
+  - Provides clear visibility and filtering on who brought or referred each customer in the Customer Consumption Report across both screen table and downloaded Excel spreadsheets.
+* **How to Revert**:
+  - In `customer_consumption_report_new.dart`, remove `'Added By Staff Type'` and `'Added By Staff Name'` from `columns`, `colWidths`, and `_buildCell` row list. Disable `showAddedByStaffType` and `showAddedByStaff` in `ReportFilterDialog`.
+  - In `index.js`, remove the extra headers and row mappings.
+  - In `fetchCustomerConsumptionBigQuery.js`, remove `addedByStaff` and `addedByStaffType` dynamic SQL filters.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

@@ -50646,20 +50646,26 @@ $st
       /// ---------------- FIXED HEADERS ----------------
       final headers = [
         'Sl',
+        'Date',
         'Region',
         'Route',
+        'Staff Type',
+        'Staff Name',
+        'Added By Staff Type',
+        'Added By Staff Name',
         'Total Consumption',
+        'Joined Date',
         'Customer Type',
         'Customer Name',
         'Customer ID',
         'Mobile Number',
         'Service Day',
+        'Customer Price',
         'DSR Bottles',
         'Building Name',
         'Building Number',
         'Floor',
         'Room Number',
-        'Active Date',
       ];
 
       /// ---------------- TITLE ----------------
@@ -50708,20 +50714,34 @@ $st
       for (var settlement in excelDataList) {
         final rowData = [
           (rowIndex - 3).toString(),
+          settlement.activeDate ?? '',
           settlement.region ?? '',
           settlement.route ?? '',
+          settlement.addedByDesignation ?? '',
+          settlement.addedByName ?? '',
+          settlement.referralByStaffType.isNotEmpty
+              ? settlement.referralByStaffType
+              : '-',
+          settlement.referralByName.isNotEmpty
+              ? settlement.referralByName
+              : '-',
           settlement.totalConsumption.toString() ?? '',
+          settlement.customerJoinedDate ?? '',
           settlement.customerType ?? '',
           settlement.customerName ?? '',
-          settlement.customerID ?? '',
+          settlement.customerCode.trim().isNotEmpty
+              ? settlement.customerCode.trim()
+              : (settlement.customerID.trim().isNotEmpty
+                  ? settlement.customerID.trim()
+                  : '-'),
           settlement.customerPhone ?? '',
           settlement.serviceDay ?? '',
+          settlement.customerPrice.toStringAsFixed(2),
           settlement.dsrBottles.toString() ?? '',
           settlement.buildingName ?? '',
           settlement.buildingNumber ?? '',
           settlement.floor ?? '',
           settlement.roomNumber ?? '',
-          settlement.activeDate,
         ];
 
         /// Fixed columns
