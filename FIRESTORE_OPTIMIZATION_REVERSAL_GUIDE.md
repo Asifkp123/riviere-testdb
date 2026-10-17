@@ -1300,6 +1300,29 @@
 
 ---
 
+### 35. Location Field Google Maps Redirection Link Icon
+* **Files**:
+  - [`lib/Widgets/locationTextfield_Widget.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Widgets/locationTextfield_Widget.dart)
+  - [`lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryResidence_Screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryResidence_Screen.dart)
+  - [`lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryWatchman_Screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryWatchman_Screen.dart)
+  - [`lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnqCorporate_Screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addEnqCorporate_Screen.dart)
+  - [`lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryCamp_Screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryCamp_Screen.dart)
+  - [`lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryShop_Screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryShop_Screen.dart)
+  - [`lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/add_enquiry_residence_screen_demo.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/add_enquiry_residence_screen_demo.dart)
+* **What was changed**:
+  1. In `locationTextfield_Widget.dart`:
+     - Added `showLinkIcon` (default `false`), `linkIcon` (default `Icons.link`), `latitude`, `longitude`, and `onLinkPressed` optional callback.
+     - Implemented `_openGoogleMaps(context)` which directly opens the assigned location in Google Maps (supporting Google Maps URLs, exact `$lat,$lng` coordinates, parsed coordinates from text, or text address searches).
+     - Rendered link icon alongside the existing map picker button (`assets/mapButton.png`) when `showLinkIcon` is enabled or when `openExternalLink && isMapLink`.
+  2. In `addEnquiryResidence_Screen.dart`, `addEnquiryWatchman_Screen.dart`, `addEnqCorporate_Screen.dart`, `addEnquiryCamp_Screen.dart`, `addEnquiryShop_Screen.dart`, and `add_enquiry_residence_screen_demo.dart`:
+     - Enabled `showLinkIcon: true` and passed `latitude: provider.enquiryBuildingLocationLatitude` and `longitude: provider.enquiryBuildingLocationLongitude`.
+* **Impact**:
+  - Adds a clickable link icon to the Building Location field in `EnquiryButtonTabScreen` across all customer category tabs that opens the assigned coordinates or address in Google Maps, while keeping the map picker button, validation, and all other existing features intact.
+* **How to Revert**:
+  - In each AddEnquiry screen, remove `showLinkIcon: true`, `latitude`, and `longitude` from `LocationTextfield_Widget`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
