@@ -2845,11 +2845,13 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
                               final provider =
                                   context.read<CustomerCareWebMainProvider>();
                               final sec = option.section;
+                              final route = option.buildingRoute.isNotEmpty
+                                  ? option.buildingRoute
+                                  : (provider.routeController.text.trim().isNotEmpty
+                                      ? provider.routeController.text.trim()
+                                      : provider.routeNo);
                               final staffName =
-                                  provider.sectionStaffMap[sec] ??
-                                      provider.sectionStaffMap[
-                                          sec.toLowerCase()] ??
-                                      '';
+                                  provider.getStaffForRouteAndSection(route, sec);
                               final subtitleText = [
                                 if (sec.isNotEmpty) '$sec',
                                 if (staffName.isNotEmpty)
@@ -3219,11 +3221,13 @@ class _KeyboardAutocompleteTextFieldNewForBuildingNumberState
                               final provider =
                                   context.read<CustomerCareWebMainProvider>();
                               final sec = option.section;
+                              final route = option.buildingRoute.isNotEmpty
+                                  ? option.buildingRoute
+                                  : (provider.routeController.text.trim().isNotEmpty
+                                      ? provider.routeController.text.trim()
+                                      : provider.routeNo);
                               final staffName =
-                                  provider.sectionStaffMap[sec] ??
-                                      provider.sectionStaffMap[
-                                          sec.toLowerCase()] ??
-                                      '';
+                                  provider.getStaffForRouteAndSection(route, sec);
                               final subtitleText = [
                                 // if (option.buildingName.isNotEmpty)
                                 //   option.buildingName,

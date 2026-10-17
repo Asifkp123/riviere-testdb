@@ -1604,7 +1604,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
       // Fetch data for editing the customer
       await provider.getCoupenProducts(activity.customerRegion);
 
-      await provider.fetchDataForEdit(context, activity.customerId);
+      await provider.fetchDataForEdit(context, activity.id);
 
       // Print debug information
       print(
@@ -1622,14 +1622,20 @@ class PendingTaskProviderNew extends ChangeNotifier {
       hideLoader(context);
     }
 
+    final bool isReassign = activity.customerStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.calledStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.otherCallStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.acknowledgmentStatus.trim().toUpperCase() == "REJECTED";
+
     // Navigate to CustomerFormScreen for editing
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => CustomerFormScreen(
-          id: activity.customerId,
+          id: activity.id,
           from: "New",
           isEditing: true,
+          isReassign: isReassign,
           existingMobileNumbers: provider.fetchedMobileNumbers,
           existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
           existingManualWhatsApp: provider.fetchedWhatsAppNumbers,
@@ -1646,7 +1652,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
       // Fetch data for editing the customer
       await provider.getCoupenProducts(activity.customerRegion);
 
-      await provider.fetchDataForEdit(context, activity.customerId);
+      await provider.fetchDataForEdit(context, activity.id);
 
       // Print debug information
       print(
@@ -1664,14 +1670,20 @@ class PendingTaskProviderNew extends ChangeNotifier {
       hideLoader(context);
     }
 
+    final bool isReassign = activity.customerStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.calledStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.otherCallStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.acknowledgmentStatus.trim().toUpperCase() == "REJECTED";
+
     // Navigate to CustomerFormScreen for editing
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => CustomerFormScreen(
-          id: activity.customerId,
+          id: activity.id,
           from: "Existing",
           isEditing: true,
+          isReassign: isReassign,
           existingMobileNumbers: provider.fetchedMobileNumbers,
           existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
           existingManualWhatsApp: provider.fetchedWhatsAppNumbers,
@@ -1734,7 +1746,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     showLoaderDialog(context);
     try {
       // Fetch data for editing the new connection
-      await provider.fetchDataForEdit(context, activity.customerId);
+      await provider.fetchDataForEdit(context, activity.id);
       await provider.getCoupenProducts(activity.customerRegion);
       // Print debug information
       print(activity.id + "trestttttttttt");
