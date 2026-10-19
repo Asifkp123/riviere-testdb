@@ -1485,7 +1485,11 @@ class SalesManagerMainProvider with ChangeNotifier {
   List<StaffDetailsClass> inactiveDriverList = [];
   String driverRegion = '';
   String driverSearchQuery = '';
+  bool inactiveDriverLoading = false;
+  bool hasFetchedInactiveDriver = false;
+
   void clearDriverSearch() {
+    if (driverSearchQuery.isEmpty) return;
     driverSearchQuery = '';
     notifyListeners();
   }
@@ -1523,6 +1527,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     );
     try {
       activedriverList.clear();
+      vacationdriverList.clear();
+      inactiveDriverList.clear();
 
       var datas = await db
           .collection("STAFF_DETAILS")
@@ -1625,8 +1631,14 @@ class SalesManagerMainProvider with ChangeNotifier {
             spareStaffStatus: spareStatus,
           );
 
-          if (isDeact) continue;
-          if (staff.vacationCustomer == 'On Vacation') continue;
+          if (isDeact) {
+            inactiveDriverList.add(staff);
+            continue;
+          }
+          if (staff.vacationCustomer == 'On Vacation') {
+            vacationdriverList.add(staff);
+            continue;
+          }
 
           activedriverList.add(staff);
         }
@@ -1637,6 +1649,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       print("Error fetching Driver details: $e");
     } finally {
       session.end();
+      hasFetchedInactiveDriver = true;
       Future.microtask(() {
         driverDataloading = false;
         notifyListeners();
@@ -1781,11 +1794,15 @@ class SalesManagerMainProvider with ChangeNotifier {
   Future<void> getInactiveDriver(
     String region,
   ) async {
+    if (inactiveDriverLoading) return;
     driverRegion = region;
-    driverDataloading = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      notifyListeners();
-    });
+    inactiveDriverLoading = true;
+    if (inactiveDriverList.isEmpty) {
+      driverDataloading = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        notifyListeners();
+      });
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getInactiveDriver',
     );
@@ -1897,8 +1914,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             vacationTo,
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
             isDeactivated: true,
-            isSpareStaff: false,
-            spareStaffStatus: "Not Spare Staff",
+            isSpareStaff: isSpareBool,
+            spareStaffStatus: isSpareBool ? "Spare" : "Not Spare Staff",
           );
 
           inactiveDriverList.add(staff);
@@ -1910,7 +1927,9 @@ class SalesManagerMainProvider with ChangeNotifier {
       print("Error fetching Inactive Driver details: $e");
     } finally {
       session.end();
+      hasFetchedInactiveDriver = true;
       Future.microtask(() {
+        inactiveDriverLoading = false;
         driverDataloading = false;
         notifyListeners();
       });

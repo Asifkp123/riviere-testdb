@@ -46,11 +46,15 @@ class DriversMainScreen extends StatelessWidget {
                       selectedCategory: selected,
                       onCategorySelected: (category) {
                         value.driverScreenSelectTab(category);
-                        _searchController.clear();
+                        if (_searchController.text.isNotEmpty) {
+                          _searchController.clear();
+                        }
                         sale.clearDriverSearch();
                         if ((category.trim() == "Inactive Staff" || category.trim() == "Inactive") &&
+                            !sale.hasFetchedInactiveDriver &&
                             sale.inactiveDriverList.isEmpty &&
-                            sale.driverRegion.isNotEmpty) {
+                            sale.driverRegion.isNotEmpty &&
+                            !sale.inactiveDriverLoading) {
                           sale.getInactiveDriver(sale.driverRegion);
                         }
                       },

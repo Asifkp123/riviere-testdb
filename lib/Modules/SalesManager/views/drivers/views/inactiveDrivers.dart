@@ -9,13 +9,12 @@ import 'package:riviere/Modules/SalesManager/views/drivers/views/DriverView.dart
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 
 Widget inactiveDrivers(BuildContext context, String addedById) {
   var width = MediaQuery.of(context).size.width;
 
-  return Consumer3<SalesManagerMainProvider, SalesExecutiveProvider, DriverProvider>(
-    builder: (context1, sales, exe, driver, child) {
+  return Consumer<SalesManagerMainProvider>(
+    builder: (context1, sales, child) {
       final query = sales.driverSearchQuery.trim().toLowerCase();
       final displayedDrivers = query.isEmpty
           ? sales.inactiveDriverList
@@ -24,10 +23,12 @@ Widget inactiveDrivers(BuildContext context, String addedById) {
                   d.staffName.toLowerCase().contains(query);
             }).toList();
 
+      final bool isLoading = (sales.driverDataloading || sales.inactiveDriverLoading) && sales.inactiveDriverList.isEmpty;
+
       return SafeArea(
         child: Column(
           children: [
-            sales.driverDataloading
+            isLoading
                 ? const Center(
                     child: CircularProgressIndicator(),
                   )
@@ -39,14 +40,8 @@ Widget inactiveDrivers(BuildContext context, String addedById) {
                         itemBuilder: (context15, index) {
                           final item = displayedDrivers[index];
                           final validRoutes = item.staffRoute
-                              .map((r) => r
-                                  .replaceAll('[', '')
-                                  .replaceAll(']', '')
-                                  .replaceAll('"', '')
-                                  .replaceAll("'", '')
-                                  .trim())
                               .where((r) {
-                                final lower = r.toLowerCase();
+                                final lower = r.toLowerCase().trim();
                                 return lower.isNotEmpty &&
                                     lower != "null" &&
                                     lower != "none" &&
@@ -61,6 +56,7 @@ Widget inactiveDrivers(BuildContext context, String addedById) {
                             child: InkWell(
                               onTap: () {
                                 final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                                final driver = Provider.of<DriverProvider>(context, listen: false);
                                 final firstRouteId = item.staffRouteId.isNotEmpty ? item.staffRouteId.first : '';
                                 final firstRoute = item.staffRoute.isNotEmpty ? item.staffRoute.first : '';
 
