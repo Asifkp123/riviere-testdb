@@ -65,7 +65,7 @@ import '../Cashiers/widgets/salesByCouponScreen.dart'
 import '../profile/hc_profile_screen.dart';
 import '../LoginScreen/loginScreenForHC.dart';
 
-const String localHeadCashierVersion = "3";
+const String localHeadCashierVersion = "4";
 
 class HomeScreenForHeadCashier extends StatelessWidget {
   String adminName;
@@ -180,7 +180,9 @@ class HomeScreenForHeadCashier extends StatelessWidget {
     final cashPro = Provider.of<CashierProvider>(context);
     final sidebarProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     final value = Provider.of<HeadCashierMainProvider>(context);
+    final adminProvider = Provider.of<AdminProvider>(context);
     if (sidebarProvider.selectedIndex == 0 &&
+        adminProvider.canView('dashboard') &&
         (_lastFetchedDate != dateProvider.selectedDate ||
             _lastFetchedIndex != sidebarProvider.selectedIndex)) {
       DateTime firstDate = DateTime(dateProvider.selectedDate.year,
@@ -1335,8 +1337,35 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       child: Builder(
                         builder: (context) {
                           final adminProvider = Provider.of<AdminProvider>(context);
+                          if (!adminProvider.hasFetchedPermissions) {
+                            return const Center(
+                              child: CircularProgressIndicator(color: blue0DED),
+                            );
+                          }
                           final modKey = _getModuleKeyForIndex(sidebarProvider.selectedIndex);
                           if (modKey != null && !adminProvider.canView(modKey)) {
+                            // Automatically select first accessible tab if current tab is denied
+                            const List<MapEntry<int, String>> moduleTabs = [
+                              MapEntry(0, 'dashboard'),
+                              MapEntry(2, 'settlement_report'),
+                              MapEntry(3, 'credit_settlement_report'),
+                              MapEntry(4, 'corporate_customers'),
+                              MapEntry(5, 'credit_sheet'),
+                              MapEntry(6, 'bank_transfer'),
+                              MapEntry(7, 'payment_link'),
+                            ];
+                            int? firstAccessible;
+                            for (var entry in moduleTabs) {
+                              if (adminProvider.canView(entry.value)) {
+                                firstAccessible = entry.key;
+                                break;
+                              }
+                            }
+                            if (firstAccessible != null && firstAccessible != sidebarProvider.selectedIndex) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                sidebarProvider.setSelectedIndex(firstAccessible!);
+                              });
+                            }
                             return const Center(
                               child: Text(
                                 'Access Denied: You do not have permission to view this page.',

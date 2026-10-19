@@ -3360,7 +3360,9 @@ void showRescheduleDialog(
     String category) {
   final serviceController =
       Provider.of<Servicerequestcontrollers>(context, listen: false);
-  DateTime selectedDate = DateTime.now();
+  final DateTime tomorrow = DateTime(
+      DateTime.now().year, DateTime.now().month, DateTime.now().day + 1);
+  DateTime selectedDate = tomorrow;
   final TextEditingController remarkController = TextEditingController();
   String? selectedReason;
 
@@ -3371,6 +3373,8 @@ void showRescheduleDialog(
     builder: (context) {
       return StatefulBuilder(
         builder: (context, setState) {
+          final DateTime tomorrowDate = DateTime(
+              DateTime.now().year, DateTime.now().month, DateTime.now().day + 1);
           return Dialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -3411,8 +3415,10 @@ void showRescheduleDialog(
                       onTap: () async {
                         final DateTime? picked = await showDatePicker(
                           context: context,
-                          initialDate: selectedDate,
-                          firstDate: DateTime.now(),
+                          initialDate: selectedDate.isBefore(tomorrowDate)
+                              ? tomorrowDate
+                              : selectedDate,
+                          firstDate: tomorrowDate,
                           lastDate: DateTime.now().add(const Duration(days: 365)),
                         );
                         if (picked != null) {
@@ -3629,6 +3635,20 @@ void showRescheduleDialog(
 
                               final messenger = ScaffoldMessenger.of(context);
                               final navigator = Navigator.of(context);
+
+                              final today = DateTime(DateTime.now().year,
+                                  DateTime.now().month, DateTime.now().day);
+                              final targetDateOnly = DateTime(selectedDate.year,
+                                  selectedDate.month, selectedDate.day);
+                              if (!targetDateOnly.isAfter(today)) {
+                                messenger.showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                        "Same day reschedule is not allowed. Please select a future date."),
+                                  ),
+                                );
+                                return;
+                              }
 
                               try {
                                 await sPro.rescheduleTicketTask(

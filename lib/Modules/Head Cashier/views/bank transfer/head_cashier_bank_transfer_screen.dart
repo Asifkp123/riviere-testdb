@@ -30,6 +30,17 @@ class _HeadCashierBankTransferScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<HeadCashierProvider>(context, listen: false);
+      if (provider.bankTransferRegions.isEmpty) {
+        provider.fetchPaymentLinkStaffRegions();
+      }
+      if (provider.bankTransferSelectedRegion != null &&
+          provider.bankTransferRoutes.isEmpty &&
+          !provider.isLoadingBankTransferRoutes) {
+        provider.fetchBankTransferRoutesByRegion(
+          provider.bankTransferSelectedRegion!,
+          regionId: provider.bankTransferSelectedRegionId,
+        );
+      }
       provider.clearBankTransferFilters();
       _searchCtrl.clear();
       _searchCtrl.addListener(() {
@@ -136,11 +147,21 @@ class _HeadCashierBankTransferScreenState
         ),
         const SizedBox(width: 12),
 
+        // Region filter chip
+        TransferRegionChip(
+          label: provider.bankTransferSelectedRegion ?? 'Region',
+          active: provider.bankTransferSelectedRegion != null,
+          regions: provider.bankTransferRegions,
+          onSelected: (r) => provider.setBankTransferRegion(r == '__all__' ? null : r),
+        ),
+        const SizedBox(width: 12),
+
         // Route filter chip
         TransferRouteChip(
           label: provider.bankTransferSelectedRoute ?? 'Route',
           active: provider.bankTransferSelectedRoute != null,
           routes: provider.bankTransferRoutes,
+          isLoading: provider.isLoadingBankTransferRoutes,
           onSelected: (r) => provider.setBankTransferRoute(r == '__all__' ? null : r),
         ),
         
@@ -214,7 +235,7 @@ class _HeadCashierBankTransferScreenState
             ),
             child: Row(
               children: [
-                Icon(Icons.refresh, size: 18, color: blue3F9D),
+                const Icon(Icons.refresh, size: 18, color: blue3F9D),
                 const SizedBox(width: 6),
                 Text_Widget(
                   text: 'Refresh',
@@ -243,14 +264,28 @@ class _HeadCashierBankTransferScreenState
           // To get the count for the specific tab, we filter the master list
           final count = provider.bankTransfers.where((e) {
             if (e.status != _statuses[i]) return false;
-            if (provider.bankTransferSelectedRoute != null && e.route != provider.bankTransferSelectedRoute) return false;
+            if (provider.bankTransferSelectedRegion != null) {
+              final targetId = provider.bankTransferSelectedRegionId ?? provider.bankTransferSelectedRegion;
+              final targetName = provider.bankTransferSelectedRegion!.toLowerCase();
+              final matchesRegion = (targetId != null && targetId.isNotEmpty &&
+                      (e.assignedRegionId == targetId || e.regionId == targetId)) ||
+                  (e.assignedRegion.isNotEmpty && e.assignedRegion.toLowerCase() == targetName) ||
+                  (e.assignedRegionId.isNotEmpty && e.assignedRegionId.toLowerCase() == targetName) ||
+                  (e.region.isNotEmpty && e.region.toLowerCase() == targetName);
+              if (!matchesRegion) return false;
+            }
+            if (provider.bankTransferSelectedRoute != null && e.route.trim() != provider.bankTransferSelectedRoute!.trim()) return false;
             if (provider.bankTransferStartDate != null && e.date.isBefore(provider.bankTransferStartDate!)) return false;
             if (provider.bankTransferEndDate != null &&
-                e.date.isAfter(provider.bankTransferEndDate!.add(const Duration(days: 1)))) return false;
+                e.date.isAfter(provider.bankTransferEndDate!.add(const Duration(days: 1)))) {
+              return false;
+            }
             if (provider.bankTransferSearchQuery.isNotEmpty) {
               return e.customerName.toLowerCase().contains(provider.bankTransferSearchQuery) ||
                   e.referenceNo.toLowerCase().contains(provider.bankTransferSearchQuery) ||
-                  e.bankName.toLowerCase().contains(provider.bankTransferSearchQuery);
+                  e.bankName.toLowerCase().contains(provider.bankTransferSearchQuery) ||
+                  e.customerPhone.toLowerCase().contains(provider.bankTransferSearchQuery) ||
+                  e.customerId.toLowerCase().contains(provider.bankTransferSearchQuery);
             }
             return true;
           }).length;

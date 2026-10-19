@@ -90,6 +90,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       queryText: searchController.text.trim(),
       regionQuery: effectiveRegion,
       routeQuery: appliedFilters?.route,
+      customerCategoryQuery: appliedFilters?.customerCategory,
       customerTypeQuery: appliedFilters?.customerType,
       serviceDay: appliedFilters?.serviceDay,
       staffType: appliedFilters?.staffType,
@@ -103,7 +104,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       consumptionBottle: appliedFilters?.consumptionBottle,
       dsrBottles: appliedFilters?.dsrBottles,
       price: appliedFilters?.price,
-      fromPetBottle:
+      fromPetBottle: appliedFilters?.customerType == 'Pet Bottle Customer' ||
           (appliedFilters?.isPetBottleCustomer ?? false) ? "Yes" : null,
       fromPetBottleFoc:
           (appliedFilters?.isPetBottleFoc ?? false) ? "Yes" : null,
@@ -188,9 +189,12 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                   ReportFilterModel(region: widget.branchRegion))
               : appliedFilters,
           showRegion: !isBranchManager,
+          showCustomerCategory: true,
+          showCustomerType: true,
           showLocation: true,
           showCreatedDate: true,
           showPurchaseDate: false,
+          showPetBottleCustomer: false,
           // List route only when region is applied
           routes: (effectiveRegion != null &&
                   effectiveRegion!.trim().isNotEmpty &&
@@ -253,14 +257,17 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
             'Saturday',
           ],
           regions: adminPro.regionListForRepost,
-          customerTypes: const [
+          customerCategories: const [
             'Residence Customer',
-            'Corporate customer',
+            'Corporate Customer',
             'Camp Customer',
             'Watchman',
             'Shop',
+          ],
+          customerTypes: const [
             'Credit Customer',
             'One - time Customer',
+            'Pet Bottle Customer',
           ],
           staffTypes: const [
             'SALES MAN',
@@ -359,6 +366,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       queryText: searchController.text.trim(),
       regionQuery: effectiveRegion,
       routeQuery: appliedFilters?.route,
+      customerCategoryQuery: appliedFilters?.customerCategory,
       customerTypeQuery: appliedFilters?.customerType,
       serviceDay: appliedFilters?.serviceDay,
       staffType: appliedFilters?.staffType,
@@ -372,7 +380,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       consumptionBottle: appliedFilters?.consumptionBottle,
       dsrBottles: appliedFilters?.dsrBottles,
       price: appliedFilters?.price,
-      fromPetBottle:
+      fromPetBottle: appliedFilters?.customerType == 'Pet Bottle Customer' ||
           (appliedFilters?.isPetBottleCustomer ?? false) ? "Yes" : null,
       fromPetBottleFoc:
           (appliedFilters?.isPetBottleFoc ?? false) ? "Yes" : null,
@@ -466,6 +474,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                             appliedFilters!.location != null ||
                                             appliedFilters!.staff != null ||
                                             appliedFilters!.product != null ||
+                                            appliedFilters!.customerCategory !=
+                                                null ||
                                             appliedFilters!.customerType !=
                                                 null ||
                                             appliedFilters!.staffType != null ||
@@ -726,7 +736,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       'Added By Staff Name',
       'Total Consumption',
       'Joined Date',
-      'Customer Type',
+      'Customer Category',
       'Customer Name',
       'Customer Code',
       'Phone Number',
@@ -752,7 +762,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       160, // Added By Staff Name
       150, // Total Consumption
       150, // Joined Date
-      140, // Customer Type
+      140, // Customer Category
       180, // Customer Name
       140, // Customer Code
       140, // Phone Number

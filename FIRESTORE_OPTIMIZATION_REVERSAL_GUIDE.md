@@ -1321,6 +1321,65 @@
 * **How to Revert**:
   - In each AddEnquiry screen, remove `showLinkIcon: true`, `latitude`, and `longitude` from `LocationTextfield_Widget`.
 
+### 36. Payment Link & Bank Transfer Screens Region Filter (Head Cashier)
+* **Files**:
+  - [`lib/Modules/Head Cashier/views/payment link/head_cashier_payment_link_screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/views/payment%20link/head_cashier_payment_link_screen.dart)
+  - [`lib/Modules/Head Cashier/views/bank transfer/head_cashier_bank_transfer_screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/views/bank%20transfer/head_cashier_bank_transfer_screen.dart)
+  - [`lib/Modules/Head Cashier/views/bank transfer/head_cashier_transfer_common_widgets.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/views/bank%20transfer/head_cashier_transfer_common_widgets.dart)
+  - [`lib/Modules/Head Cashier/Controllers/head_cashier_controllers.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart)
+  - [`lib/Modules/Head Cashier/model/BankTransferModel.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/model/BankTransferModel.dart)
+* **What was changed**:
+  1. In `head_cashier_payment_link_screen.dart` and `head_cashier_bank_transfer_screen.dart`:
+     - Added `TransferRegionChip` to `_buildFilterBar` allowing Head Cashier to filter Payment Links and Bank Transfers by region or 'All Regions'.
+     - Filtered tab badge counts by the selected region.
+     - Fetched head cashier's assigned regions via `provider.fetchPaymentLinkStaffRegions()` on page mount.
+  2. In `head_cashier_transfer_common_widgets.dart`:
+     - Added reusable `TransferRegionChip` component matching `TransferRouteChip` styling.
+  3. In `head_cashier_controllers.dart`:
+     - Added `fetchPaymentLinkStaffRegions()` to fetch `STAFF_DETAILS` by `STAFF_PHONE_NUMBER` and `STAFF_JOB_ROLE == 'Head Cashier'`, parsing `STAFF_REGION` (List or String) and `STAFF_REGION_ID`.
+     - Added `assignedRegionId` and `assignedRegion` extraction in `_parseTransferDoc`.
+     - Added `setPaymentLinkRegion`, `_paymentLinkSelectedRegion`, `_paymentLinkSelectedRegionId`, `_paymentLinkRegions`, `_paymentLinkRegionIds`.
+     - Added `setBankTransferRegion`, `_bankTransferSelectedRegion`, `_bankTransferSelectedRegionId`, `bankTransferRegions`, `bankTransferRegionIds`.
+     - In `_fetchTransferRecords`: Removed restrictive single `REGION_ID` equality clause for Bank Transfer queries (which failed when `staffRegionId` was comma-separated) and filtered records in-memory against Head Cashier's assigned region IDs and names using `ASSIGNED_REGION_ID` / `ASSIGNED_REGION`.
+     - Filtered `filteredPaymentLinks`, `paymentLinkRoutes`, `filteredBankTransfers`, `bankTransferRoutes`, and tab counts by matching against `ASSIGNED_REGION_ID` / `ASSIGNED_REGION`.
+     - Reset region selection in `clearBankTransferFilters()` and `clearPaymentLinkFilters()`.
+  4. In `BankTransferModel.dart`:
+     - Added optional `assignedRegionId` and `assignedRegion` fields with default empty string parameters.
+  5. In `head_cashier_payment_link_screen.dart`, `head_cashier_bank_transfer_screen.dart`, and `head_cashier_controllers.dart`:
+     - Refactored `paymentLinkRoutes` and `bankTransferRoutes`: Replaced client-side extraction from loaded table documents with dynamic route fetching from the `ROUTES` collection filtered by the selected `REGION_NAME` (with fallback to `REGION_ID`).
+     - Route list is strictly empty (`[]`) when no region is selected.
+     - Added `fetchPaymentLinkRoutesByRegion`, `clearPaymentLinkRoutesCache`, `fetchBankTransferRoutesByRegion`, `clearBankTransferRoutesCache`, and integrated loading indicators into `TransferRouteChip`.
+* **How to Revert**:
+  - Remove `TransferRegionChip` from `head_cashier_payment_link_screen.dart` and `head_cashier_bank_transfer_screen.dart`.
+  - Remove region filter checks from `filteredPaymentLinks`, `filteredBankTransfers`, and tab counts in `head_cashier_controllers.dart`.
+  - Revert `paymentLinkRoutes` and `bankTransferRoutes` in `head_cashier_controllers.dart` to extract routes from `_paymentLinks` and `_bankTransfers`.
+
+
+---
+
+### 40. Customer Consumption Report: Customer Category & Credit Customer Filtering Fix
+* **Files Affected**:
+  - [`customer_consumption_report_new.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/views/reportsScreen/customer_consumption_report_new.dart)
+  - [`admin_controllers.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart)
+  - Backend: `fetchCustomerConsumptionBigQuery.js` (`src/admin/fetchCustomerConsumptionBigQuery.js`)
+  - Backend: `src/index.js`
+* **What was changed**:
+  1. **BigQuery Backend SQL Filtering**:
+     - Added `customerCategoryQuery` support to `fetchCustomerConsumptionBigQuery.js`, matching directly on `CUSTOMER_CATEGORY`.
+     - In `customerTypeQuery`, added handlers for:
+       - `Credit Customer`: `(UPPER(COALESCE(JSON_VALUE(raw_data, '$.CREDIT_CUSTOMER'), 'NO')) = 'YES' OR LOWER(CUSTOMER_CATEGORY) LIKE '%credit%')`
+       - `Pet Bottle Customer`: `(PET_BOTTLE_CUSTOMER = 'YES' OR UPPER(COALESCE(JSON_VALUE(raw_data, '$.PET_BOTTLE_CUSTOMER'), 'NO')) = 'YES')`
+       - `One - time Customer`: `(UPPER(COALESCE(JSON_VALUE(raw_data, '$.ONE_TIME_CUSTOMER'), 'NO')) = 'YES' OR LOWER(CUSTOMER_CATEGORY) LIKE '%one%time%')`
+  2. **API Endpoint Parameters**:
+     - Updated `/api/admin/customer-consumption-report-bigquery` and `/api/admin/customer-consumption-report-bigquery/excel` in `index.js` to parse and forward `customerCategoryQuery`.
+  3. **Deployed to Cloud Run**:
+     - Deployed revised build to `riviere-clound-functions` service in project `riviere-a1ff4`.
+* **Impact**:
+  - Filtering by `Credit Customer` now accurately returns matching consumption records (2,120+ credit customer consumption records) instead of 0.
+  - Allows combining `Customer Category` (`Residence Customer`, `Corporate Customer`, `Camp Customer`, `Watchman`, `Shop`) with `Customer Type` (`Credit Customer`, `One - time Customer`, `Pet Bottle Customer`).
+* **How to Revert**:
+  - In `fetchCustomerConsumptionBigQuery.js`, revert dynamic filter 6b back to `CUSTOMER_CATEGORY = @customerTypeQuery`.
+
 ---
 
 ## ⚡ Emergency Reversal Command / Prompt for AI

@@ -1,29 +1,20 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
-import 'package:riviere/Modules/SalesManager/views/drivers/views/create_phone_order.dart';
+import 'package:riviere/Modules/Salesman/controllers/customersAdvancedSearchController.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
-import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:riviere/Modules/Salesman/models/advanceSearchModel.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/SalesmanOrdersCard.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomersList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/PhoneOrderScreen2.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
-import 'package:riviere/Widgets/searchSelectField.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/report_section_widgets.dart';
-import '../../../../../Sales Executive/models/EnquiryModel.dart';
-import '../../../../models/advanceSearchModel.dart';
-import '../../../../models/algolia_model.dart';
 
 class AdvancedCreatePhoneOrderScreen extends StatefulWidget {
   final String addedById;
@@ -31,6 +22,9 @@ class AdvancedCreatePhoneOrderScreen extends StatefulWidget {
   final String addedByPhone;
   final String fromWhere;
   final String userDesignation;
+  final String? regionId;
+  final String? route;
+  final String? region;
 
   const AdvancedCreatePhoneOrderScreen({
     super.key,
@@ -39,6 +33,9 @@ class AdvancedCreatePhoneOrderScreen extends StatefulWidget {
     required this.addedByPhone,
     required this.fromWhere,
     required this.userDesignation,
+    this.regionId,
+    this.route,
+    this.region,
   });
 
   @override
@@ -52,17 +49,16 @@ class _AdvancedCreatePhoneOrderScreenState
 
   bool showScrollTopButton = false;
 
-  // ⭐ NEW — Collapse / Expand Filter
+  // Collapse / Expand Filter
   bool isFilterOpen = true;
 
   @override
-  void initState()  {
+  void initState() {
     super.initState();
-    final pro = context.read<SalesManProvider>();
-     pro.fetchAlgoliaConfig('CUSTOMERS');
+    final pro = context.read<CustomersAdvancedSearchProvider>();
 
     _scrollController.addListener(() {
-
+      if (!_scrollController.hasClients) return;
 
       // Show scroll-to-top button
       if (_scrollController.offset > 200 && !showScrollTopButton) {
@@ -71,23 +67,30 @@ class _AdvancedCreatePhoneOrderScreenState
         setState(() => showScrollTopButton = false);
       }
 
-      // LOAD MORE
-      final bool isAtBottom = _scrollController.position.pixels >=
-          _scrollController.position.maxScrollExtent - 100;
+      // LOAD MORE: Loads next page of customers via BigQuery
+      final double maxScroll = _scrollController.position.maxScrollExtent;
+      final double currentScroll = _scrollController.position.pixels;
+      final bool isNearBottom = currentScroll >= (maxScroll - 250);
 
-      if (isAtBottom &&
+      if (isNearBottom &&
+          !pro.isLoadingCustomers &&
           !pro.isLoadingMoreCustomers &&
-          pro.customersCurrentPageIndex + 1 < pro.customersTotalPages) {
-        pro.fetchCustomersReportAtPage(
-          pro.customersCurrentPageIndex + 1,
-          location: pro.locationSearchCt.text,
-          serviceDayQuery: pro.selectedServiceDayForReport,
-          buildingName: pro.buildingSearchCt.text,
-          buildingNumber: pro.buildingNumberSearchCt.text,
-          floor: pro.floorSearchCt.text,
-          room: pro.roomSearchCt.text,
-        );
+          pro.hasMoreCustomers &&
+          (pro.customersTotalPages == 0 ||
+              pro.customersCurrentPageIndex + 1 < pro.customersTotalPages)) {
+        pro.loadMoreCustomers(context: context);
       }
+    });
+
+    // Clear filters and initialize route data for BigQuery searches
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final searchPro = context.read<CustomersAdvancedSearchProvider>();
+      searchPro.clearAdvanceSearchControllers();
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      final regId = widget.regionId ?? prefs.getString('regionId') ?? '';
+      final rt = widget.route ?? prefs.getString('route') ?? '';
+      final reg = widget.region ?? prefs.getString('region') ?? '';
+      await searchPro.initRouteData(regId, rt, regionName: reg);
     });
   }
 
@@ -97,33 +100,44 @@ class _AdvancedCreatePhoneOrderScreenState
     super.dispose();
   }
 
-  // ⭐ NEW — collapse from search button
   void collapseFilter() {
     setState(() => isFilterOpen = false);
   }
 
-  Timer? _debounce;
-  void _debounceSearch() {
-    if (_debounce?.isActive ?? false) _debounce!.cancel();
-    _debounce = Timer(const Duration(milliseconds: 600), () {
-      final salesPro = context.read<SalesManProvider>();
-      salesPro.fetchInitialCustomersReport(
-        serviceDayQuery: salesPro.selectedServiceDayForReport,
-        location: salesPro.locationSearchCt.text,
-        room: salesPro.roomSearchCt.text,
-        floor: salesPro.floorSearchCt.text,
-        buildingName: salesPro.buildingSearchCt.text,
-        buildingNumber: salesPro.buildingNumberSearchCt.text,
-        fromWhere: widget.fromWhere,
-      );
+  void _onSearchClicked() {
+    collapseFilter();
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+    final searchPro = context.read<CustomersAdvancedSearchProvider>();
+    searchPro.fetchInitialCustomersReport(
+      context: context,
+      serviceDayQuery: searchPro.selectedServiceDayForReport,
+      location: searchPro.locationSearchCt.text,
+      room: searchPro.roomSearchCt.text,
+      floor: searchPro.floorSearchCt.text,
+      buildingName: searchPro.buildingSearchCt.text,
+      buildingNumber: searchPro.buildingNumberSearchCt.text,
+      fromWhere: widget.fromWhere,
+    );
+  }
+
+  void _onRefresh() {
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+    final searchPro = context.read<CustomersAdvancedSearchProvider>();
+    searchPro.clearAdvanceSearchControllers();
+    SharedPreferences.getInstance().then((prefs) {
+      final regId = widget.regionId ?? prefs.getString('regionId') ?? '';
+      final rt = widget.route ?? prefs.getString('route') ?? '';
+      final reg = widget.region ?? prefs.getString('region') ?? '';
+      searchPro.initRouteData(regId, rt, regionName: reg);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
-
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -131,174 +145,242 @@ class _AdvancedCreatePhoneOrderScreenState
         onBackPressed: () => Navigator.pop(context),
         height: 66,
       ),
-      body: Column(
-        children: [
-          // ⭐ FILTER COLLAPSIBLE BAR
-          AnimatedSize(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeInOut,
-            alignment: Alignment.topCenter,
-            clipBehavior: Clip.none,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.07),
-                    blurRadius: 6,
-                    offset: const Offset(0, 3),
-                  )
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Header
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        "Filters",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          setState(() => isFilterOpen = !isFilterOpen);
-                        },
-                        child: Icon(
-                          isFilterOpen
-                              ? Icons.keyboard_arrow_up
-                              : Icons.keyboard_arrow_down,
-                          size: 28,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  if (isFilterOpen)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: _buildFilterSection(
-                        context,
-                        widget.fromWhere,
-                        MediaQuery.of(context).size.width,
-                        onSearch: () => setState(() => isFilterOpen = false),
-                        onChanged: _debounceSearch,
-                      ),
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Column(
+          children: [
+            // FILTER COLLAPSIBLE BAR
+            AnimatedSize(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeInOut,
+              alignment: Alignment.topCenter,
+              clipBehavior: Clip.none,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.07),
+                      blurRadius: 6,
+                      offset: const Offset(0, 3),
                     )
-                ],
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          "Filters",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            setState(() => isFilterOpen = !isFilterOpen);
+                          },
+                          child: Icon(
+                            isFilterOpen
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
+                            size: 28,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    if (isFilterOpen)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: _buildFilterSection(
+                          context,
+                          widget.fromWhere,
+                          MediaQuery.of(context).size.width,
+                          onSearch: _onSearchClicked,
+                          onRefresh: _onRefresh,
+                        ),
+                      )
+                  ],
+                ),
               ),
             ),
-          ),
 
-          const SizedBox(height: 10),
+            const SizedBox(height: 10),
 
-          // ⭐ LIST SECTION
-          Expanded(
-            child: CustomScrollView(
-              controller: _scrollController,
-              slivers: [
-                Consumer<SalesManProvider>(
-                  builder: (context, pro, _) {
-                    // ⭐ INITIAL FULL-PAGE LOADER
-                    if (pro.isLoadingCustomers) {
-                      return SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Center(
-                          child: CircularProgressIndicator(color: blue7BD9),
-                        ),
+            // LIST SECTION (BigQuery Results)
+            Expanded(
+              child: Consumer<CustomersAdvancedSearchProvider>(
+                builder: (context, pro, _) {
+                  return RefreshIndicator(
+                    color: blue7BD9,
+                    onRefresh: () async {
+                      await pro.fetchInitialCustomersReport(
+                        context: context,
+                        serviceDayQuery: pro.selectedServiceDayForReport,
+                        location: pro.locationSearchCt.text,
+                        room: pro.roomSearchCt.text,
+                        floor: pro.floorSearchCt.text,
+                        buildingName: pro.buildingSearchCt.text,
+                        buildingNumber: pro.buildingNumberSearchCt.text,
+                        fromWhere: widget.fromWhere,
                       );
-                    }
-                    if (pro.filterAdvancedSearchList.isEmpty) {
-                      return SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                                "assets/saleExecutive/emptyEnquiryList.png"),
-                            Text_Widget(
-                              text: "No Data Found",
-                              fontSize: font14,
-                              fontweight: wt500,
-                            )
-                          ],
-                        ),
-                      );
-                    }
-
-                    return SliverList.separated(
-                      itemCount: pro.filterAdvancedSearchList.length +
-                          (pro.isLoadingMoreCustomers ? 1 : 0),
-                      itemBuilder: (context, index) {
-                        if (index == pro.filterAdvancedSearchList.length) {
-                          return const Center(
+                    },
+                    child: CustomScrollView(
+                      controller: _scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      slivers: [
+                        // INITIAL FULL-PAGE LOADER
+                        if (pro.isLoadingCustomers &&
+                            pro.filterAdvancedSearchList.isEmpty)
+                          const SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: Center(
+                              child: CircularProgressIndicator(color: blue7BD9),
+                            ),
+                          )
+                        else if (pro.filterAdvancedSearchList.isEmpty)
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                    "assets/saleExecutive/emptyEnquiryList.png"),
+                                Text_Widget(
+                                  text: "No Data Found",
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                )
+                              ],
+                            ),
+                          )
+                        else ...[
+                          SliverToBoxAdapter(
                             child: Padding(
-                              padding: EdgeInsets.all(16),
-                              child: CircularProgressIndicator(
-                                color: blue7BD9,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 8),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    "Showing ${pro.filterAdvancedSearchList.length}${pro.customersDocCount > 0 ? ' of ${pro.customersDocCount}' : ''} customers",
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                  if (pro.isLoadingMoreCustomers)
+                                    const Text(
+                                      "Loading more...",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: blue7BD9,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
-                          );
-                        }
-
-                        final enquiry = pro.filterAdvancedSearchList[index];
-                        return InkWell(
-                            onTap: () async {
-                              pro.clearCouponSelection();
-                              pro.resetAllProductPrices();
-                              pro.clearOnlySelectedProducts();
-                              var customerDetailsModel = await pro.getCustomerDetails(
-                                  enquiry.customerId);
-                                  
-                              if (!context.mounted) return;
-                              
-                              if (customerDetailsModel != null) {
-                                pro.clearPhoneOrderProductSelection();
-                                pro.getAllProductsForPhoneOrder(customerDetailsModel.region);
-                                pro.fetchCouponsByRegion( widget.addedById);
-                                pro.selectNearestTimeSlot();
-                                pro.setTodayDate();
-                                callNextReplacement(
-                                    PhoneOrderScreen2(
-                                      customerType: customerDetailsModel.customerId,
-                                      customerData: customerDetailsModel,
-                                      addedByPhone: widget.addedByPhone,
-                                      addedById: widget.addedById,
-                                      addedByName: widget.addedByName,
-                                      fromWhere: widget.fromWhere,
-                                      userDesignation: widget.userDesignation,
+                          ),
+                          SliverList.separated(
+                            itemCount: pro.filterAdvancedSearchList.length +
+                                (pro.isLoadingMoreCustomers ? 1 : 0),
+                            itemBuilder: (context, index) {
+                              if (index == pro.filterAdvancedSearchList.length) {
+                                return const Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.all(16),
+                                    child: CircularProgressIndicator(
+                                      color: blue7BD9,
                                     ),
-                                    context);
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text('Customer details not found')));
+                                  ),
+                                );
                               }
-                              // Navigator.push(
-                              //     context,
-                              //     MaterialPageRoute(
-                              //       builder: (context) => PhoneOrderScreen2(
-                              //         customerType: widget.customerType[index],
-                              //       ),
-                              //     ));
+
+                              final enquiry = pro.filterAdvancedSearchList[index];
+                              return InkWell(
+                                onTap: () async {
+                                  final salesmanPro =
+                                      context.read<SalesManProvider>();
+                                  salesmanPro.clearCouponSelection();
+                                  salesmanPro.resetAllProductPrices();
+                                  salesmanPro.clearOnlySelectedProducts();
+
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (context) {
+                                      return Center(
+                                        child: Image.asset(
+                                          'assets/loading.gif',
+                                          scale: 4.5,
+                                        ),
+                                      );
+                                    },
+                                  );
+
+                                  var customerDetailsModel =
+                                      await salesmanPro.getCustomerDetails(
+                                          enquiry.customerId);
+
+                                  if (!context.mounted) return;
+                                  Navigator.of(context).pop();
+
+                                  if (customerDetailsModel != null) {
+                                    salesmanPro
+                                        .clearPhoneOrderProductSelection();
+                                    salesmanPro.getAllProductsForPhoneOrder(
+                                        customerDetailsModel.region);
+                                    salesmanPro.fetchCouponsByRegion(
+                                        widget.addedById);
+                                    salesmanPro.selectNearestTimeSlot();
+                                    salesmanPro.setTodayDate();
+                                    callNextReplacement(
+                                        PhoneOrderScreen2(
+                                          customerType:
+                                              customerDetailsModel.customerId,
+                                          customerData: customerDetailsModel,
+                                          addedByPhone: widget.addedByPhone,
+                                          addedById: widget.addedById,
+                                          addedByName: widget.addedByName,
+                                          fromWhere: widget.fromWhere,
+                                          userDesignation:
+                                              widget.userDesignation,
+                                        ),
+                                        context);
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                            content: Text(
+                                                'Customer details not found')));
+                                  }
+                                },
+                                child: SalesmanOrderCard(enquiry: enquiry),
+                              );
                             },
-                            child: SalesmanOrderCard(enquiry: enquiry));
-                      },
-                      separatorBuilder: (_, __) => const SizedBox(height: 16),
-                    );
-                  },
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 40)),
-              ],
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 16),
+                          ),
+                          const SliverToBoxAdapter(child: SizedBox(height: 40)),
+                        ],
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       floatingActionButton: showScrollTopButton
           ? FloatingActionButton(
@@ -317,13 +399,30 @@ class _AdvancedCreatePhoneOrderScreenState
   }
 }
 
-// ⛳ MODIFY YOUR FILTER WIDGET → add onSearch callback
-Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
-    {required VoidCallback onSearch, required VoidCallback onChanged}) {
-  return Consumer<SalesManProvider>(
+Widget _buildFilterSection(BuildContext context, String fromWhere, double width,
+    {required VoidCallback onSearch,
+    required VoidCallback onRefresh}) {
+  return Consumer<CustomersAdvancedSearchProvider>(
     builder: (context, salesPro, child) {
       return Column(
         children: [
+          if (fromWhere == 'SALES_EXECUTIVE') ...[
+            const SizedBox(height: 12),
+            CustomDropdownOnlyField(
+              options: salesPro.executiveRoutes,
+              value: salesPro.selectedRouteForExecutive,
+              hint: "Select Route",
+              label: "Route",
+              onSelected: (route) {
+                salesPro.onRouteChangedForExecutive(
+                    route, salesPro.currentRegionId);
+              },
+              onClear: () {
+                salesPro.onRouteChangedForExecutive(
+                    '', salesPro.currentRegionId);
+              },
+            ),
+          ],
           const SizedBox(height: 12),
           CustomAutocomplete<AdvanceLocationModel>(
             options: salesPro.routeLocationList,
@@ -331,14 +430,11 @@ Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
             controller: salesPro.locationSearchCt,
             hint: "Select Location",
             label: "Select Location",
-            // onChanged: (_) => onChanged(),
             onSelected: (o) {
               salesPro.locationSearchCt.text = o.location;
-              onChanged();
             },
             onClear: (c) {
-                 salesPro.clearSearchControllers(c, "location");
-                 onChanged();
+              salesPro.clearSearchControllers(c, "location");
             },
           ),
           const SizedBox(height: 12),
@@ -348,16 +444,13 @@ Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
             controller: salesPro.buildingSearchCt,
             hint: "Select Building Name",
             label: "Select Building Name",
-            // onChanged: (_) => onChanged(),
             onSelected: (o) {
               salesPro.filterBuildingFloors(o.buildingId);
               salesPro.filterBuildingNumbers(o.buildingId);
               salesPro.buildingSearchCt.text = o.buildingName;
-              onChanged();
             },
             onClear: (c) {
-                salesPro.clearSearchControllers(c, "building");
-                onChanged();
+              salesPro.clearSearchControllers(c, "building");
             },
           ),
           const SizedBox(height: 12),
@@ -370,21 +463,16 @@ Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
                   controller: salesPro.buildingNumberSearchCt,
                   hint: "Select Building Number",
                   label: "Select Building Number",
-                  // onChanged: (_) => onChanged(),
                   onSelected: (o) {
                     salesPro.filterBuildingFloors(o.buildingId);
                     salesPro.buildingNumberSearchCt.text = o.buildingNumber;
-                    onChanged();
                   },
                   onClear: (c) {
-                      salesPro.clearSearchControllers(c, "buildingNumber");
-                      onChanged();
-                  }
+                    salesPro.clearSearchControllers(c, "buildingNumber");
+                  },
                 ),
               ),
-              SizedBox(
-                width: 8,
-              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: CustomAutocomplete<String>(
                   options: const [
@@ -397,20 +485,15 @@ Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
                     'Sunday',
                   ],
                   displayString: (day) => day,
-                  controller: salesPro
-                      .serviceDayCt, // create this controller in provider
+                  controller: salesPro.serviceDayCt,
                   hint: "Select Service Day",
                   label: "Service Day",
-                  // onChanged: (_) => onChanged(),
                   onSelected: (day) {
                     salesPro.setSelectedServiceDayForCustomerReport(day);
                     salesPro.serviceDayCt.text = day;
-                    onChanged();
                   },
                   onClear: (_) {
                     salesPro.setSelectedServiceDayForCustomerReport('');
-                    // salesPro.serviceDayCt.clear();
-                    onChanged();
                   },
                 ),
               ),
@@ -426,21 +509,16 @@ Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
                   controller: salesPro.floorSearchCt,
                   hint: "Select Floor",
                   label: "Select Floor",
-                  // onChanged: (_) => onChanged(),
                   onSelected: (o) {
                     salesPro.filterBuildingRooms(o.buildingId, o.floor);
                     salesPro.floorSearchCt.text = o.floor;
-                    onChanged();
                   },
                   onClear: (c) {
-                      salesPro.clearSearchControllers(c, "floor");
-                      onChanged();
+                    salesPro.clearSearchControllers(c, "floor");
                   },
                 ),
               ),
-              SizedBox(
-                width: 8,
-              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: CustomAutocomplete<AdvanceSearchRoomModel>(
                   options: salesPro.filterRouteRoomNumbersList,
@@ -448,47 +526,24 @@ Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
                   controller: salesPro.roomSearchCt,
                   hint: "Select Room",
                   label: "Select Room",
-                   // onChanged: (_) => onChanged(),
                   onSelected: (o) {
                     salesPro.roomSearchCt.text = o.roomNumber;
-                    onChanged();
                   },
                   onClear: (c) {
-                      salesPro.clearSearchControllers(c, "room");
-                      onChanged();
-                  }
+                    salesPro.clearSearchControllers(c, "room");
+                  },
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Consumer<SalesManProvider>(
-            builder: (context, v, child) {
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SearchButton(onTap: () {
-                    onSearch();
-                    v.fetchInitialCustomersReport(
-                      serviceDayQuery: salesPro.selectedServiceDayForReport,
-                      location: salesPro.locationSearchCt.text,
-                      room: salesPro.roomSearchCt.text,
-                      floor: salesPro.floorSearchCt.text,
-                      buildingName: salesPro.buildingSearchCt.text,
-                      buildingNumber: salesPro.buildingNumberSearchCt.text,
-                      fromWhere: fromWhere,
-                    );
-                  }),
-                  const SizedBox(width: 30),
-                  RefreshButton(
-                    onTap: () {
-                        salesPro.clearAdvanceSearchControllers();
-                        onChanged();
-                    }
-                  ),
-                ],
-              );
-            },
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SearchButton(onTap: onSearch),
+              const SizedBox(width: 30),
+              RefreshButton(onTap: onRefresh),
+            ],
           ),
         ],
       );
@@ -496,7 +551,168 @@ Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
   );
 }
 
+class CustomDropdownOnlyField extends StatelessWidget {
+  final List<String> options;
+  final String value;
+  final String hint;
+  final String label;
+  final ValueChanged<String> onSelected;
+  final VoidCallback onClear;
 
+  const CustomDropdownOnlyField({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.hint,
+    required this.label,
+    required this.onSelected,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final displayController = TextEditingController(text: value);
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(25.79),
+        color: clFFFFFF,
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xff0C0C0D).withOpacity(0.05),
+            spreadRadius: -1,
+            blurRadius: 4,
+            offset: const Offset(0, 4),
+          ),
+          BoxShadow(
+            color: const Color(0xff0C0C0D).withOpacity(0.10),
+            spreadRadius: -1,
+            blurRadius: 4,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: TextField(
+        controller: displayController,
+        readOnly: true,
+        showCursor: false,
+        onTap: () {
+          showModalBottomSheet<String>(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.white,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            builder: (context) {
+              return Container(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.6,
+                ),
+                child: SafeArea(
+                  child: ListView(
+                    shrinkWrap: true,
+                    physics: const ClampingScrollPhysics(),
+                    children: [
+                      Align(
+                        alignment: Alignment.center,
+                        child: Container(
+                          margin: const EdgeInsets.only(top: 8, bottom: 8),
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[300],
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: options.length,
+                        itemBuilder: (context, index) {
+                          final option = options[index];
+                          final isSelected = option == value;
+                          return ListTile(
+                            title: Text(
+                              option,
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
+                                color: isSelected ? blue7BD9 : Colors.black,
+                              ),
+                            ),
+                            trailing: isSelected
+                                ? const Icon(Icons.check, color: blue7BD9)
+                                : null,
+                            onTap: () {
+                              Navigator.pop(context, option);
+                            },
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ).then((selectedVal) {
+            if (selectedVal != null) {
+              onSelected(selectedVal);
+            }
+          });
+        },
+        style: const TextStyle(color: Colors.black),
+        decoration: InputDecoration(
+          enabledBorder: OutlineInputBorder(
+            borderSide: const BorderSide(
+              color: Color(0xff9b9b9b),
+            ),
+            borderRadius: BorderRadius.circular(25.79),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderSide: const BorderSide(
+              color: Color(0xff9b9b9b),
+            ),
+            borderRadius: BorderRadius.circular(25.79),
+          ),
+          hintStyle: GoogleFonts.poppins(
+            color: Colors.grey,
+            fontWeight: FontWeight.w400,
+            fontSize: 13.5,
+          ),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+          fillColor: Colors.white,
+          filled: true,
+          suffixIcon: value.isEmpty
+              ? const Icon(Icons.arrow_drop_down_sharp)
+              : GestureDetector(
+                  onTap: onClear,
+                  child: const Icon(Icons.close),
+                ),
+          border: InputBorder.none,
+          hintText: hint,
+        ),
+      ),
+    );
+  }
+}
 
 class CustomAutocomplete<T extends Object> extends StatefulWidget {
   final List<T> options;
@@ -555,11 +771,8 @@ class _CustomAutocompleteState<T extends Object>
         final filter = widget.filterCondition ??
             (T item, String txt) {
               final cleanTxt = txt.trim().toLowerCase();
-              if (cleanTxt.isEmpty) return true; // Show all if just whitespace? Or maybe strict?
-              // Let's stick to contains but trim
-              return widget.displayString(item)
-                .toLowerCase()
-                .contains(cleanTxt);
+              if (cleanTxt.isEmpty) return true;
+              return widget.displayString(item).toLowerCase().contains(cleanTxt);
             };
         return widget.options.where((item) => filter(item, text)).toList();
       },
@@ -588,21 +801,21 @@ class _CustomAutocompleteState<T extends Object>
             controller: textController,
             focusNode: focusNode,
             onChanged: (val) {
-                if (widget.onChanged != null) {
-                    widget.onChanged!(val);
-                }
+              if (widget.onChanged != null) {
+                widget.onChanged!(val);
+              }
             },
             style: const TextStyle(color: Colors.black),
             decoration: InputDecoration(
               enabledBorder: OutlineInputBorder(
                 borderSide: const BorderSide(
-                  color: const Color(0xff9b9b9b),
+                  color: Color(0xff9b9b9b),
                 ),
                 borderRadius: BorderRadius.circular(25.79),
               ),
               focusedBorder: OutlineInputBorder(
                 borderSide: const BorderSide(
-                  color: const Color(0xff9b9b9b),
+                  color: Color(0xff9b9b9b),
                 ),
                 borderRadius: BorderRadius.circular(25.79),
               ),

@@ -18,6 +18,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../Widgets/AssignCheckBoxForCustomer.dart';
 import '../../modalClass/jobRoles.dart';
+import 'package:riviere/Models/callBackModel.dart';
 
 class PhoneOrderPage_CustomerCareWeb extends StatefulWidget {
   String region, cusID, docID, routeId, routeNo;
@@ -1116,6 +1117,131 @@ class _PhoneOrderPageCustomerCareWebState
                                         }
 
                                         print("isEdit ${widget.isEdit}");
+
+                                        String assignedRegion = '';
+                                        String assignedRegionId = '';
+
+                                        final currentRole = value
+                                            .fetchPhoneOrderJobRolesList
+                                            .firstWhere(
+                                          (role) =>
+                                              role.isJobRollSelected == true,
+                                          orElse: () => JobRolls(
+                                            isJobRollSelected: false,
+                                            jobRollID: "",
+                                            jobRollName: 'No Role',
+                                          ),
+                                        );
+
+                                        if (currentRole.jobRollName == 'Route') {
+                                          final assignedRoute = (value.selectedPhoneOrderRouteId != null &&
+                                                  value.selectedPhoneOrderRouteId!.isNotEmpty)
+                                              ? value.selectedPhoneOrderRouteId!
+                                              : widget.routeNo;
+
+                                          Map<String, dynamic> matchedRoute = value
+                                              .phoneOrderRoutesList
+                                              .firstWhere(
+                                            (r) =>
+                                                r['routeNumber']?.toString() ==
+                                                    assignedRoute ||
+                                                r['routeId']?.toString() ==
+                                                    assignedRoute,
+                                            orElse: () => <String, dynamic>{},
+                                          );
+
+                                          assignedRegion = (value.selectedPhoneOrderRegionName != null &&
+                                                  value.selectedPhoneOrderRegionName!.isNotEmpty)
+                                              ? value.selectedPhoneOrderRegionName!
+                                              : (matchedRoute['regionName']?.toString() ?? '');
+
+                                          assignedRegionId = (value.selectedPhoneOrderRegionId != null &&
+                                                  value.selectedPhoneOrderRegionId!.isNotEmpty)
+                                              ? value.selectedPhoneOrderRegionId!
+                                              : (matchedRoute['regionId']?.toString() ?? '');
+
+                                          if (assignedRegion.isEmpty || assignedRegionId.isEmpty) {
+                                            try {
+                                              if (widget.routeId.isNotEmpty) {
+                                                final rDoc = await FirebaseFirestore.instance
+                                                    .collection('ROUTES')
+                                                    .doc(widget.routeId)
+                                                    .get();
+                                                if (rDoc.exists) {
+                                                  final rData = rDoc.data();
+                                                  if (assignedRegion.isEmpty) {
+                                                    assignedRegion = rData?['REGION_NAME']?.toString() ?? '';
+                                                  }
+                                                  if (assignedRegionId.isEmpty) {
+                                                    assignedRegionId = rData?['REGION_ID']?.toString() ?? '';
+                                                  }
+                                                }
+                                              }
+                                              if ((assignedRegion.isEmpty || assignedRegionId.isEmpty) &&
+                                                  assignedRoute.isNotEmpty) {
+                                                final q = await FirebaseFirestore.instance
+                                                    .collection('ROUTES')
+                                                    .where('ROUTE_NO', isEqualTo: assignedRoute)
+                                                    .limit(1)
+                                                    .get();
+                                                if (q.docs.isNotEmpty) {
+                                                  final rData = q.docs.first.data();
+                                                  if (assignedRegion.isEmpty) {
+                                                    assignedRegion = rData['REGION_NAME']?.toString() ?? '';
+                                                  }
+                                                  if (assignedRegionId.isEmpty) {
+                                                    assignedRegionId = rData['REGION_ID']?.toString() ?? '';
+                                                  }
+                                                }
+                                              }
+                                            } catch (e) {
+                                              print("Error fetching route region in PhoneOrderPage: $e");
+                                            }
+                                          }
+                                        } else {
+                                          Callbackmodel? targetStaff;
+                                          if (value.selectedAgents.isNotEmpty) {
+                                            targetStaff = value.selectedAgents.first;
+                                          } else if (value.selectedExecutive.isNotEmpty) {
+                                            targetStaff = value.selectedExecutive.first;
+                                          }
+
+                                          if (targetStaff != null) {
+                                            assignedRegion = targetStaff.staffRegion;
+                                            assignedRegionId = targetStaff.staffRegionId;
+
+                                            if (assignedRegion.isEmpty || assignedRegionId.isEmpty) {
+                                              try {
+                                                final staffDoc = await FirebaseFirestore.instance
+                                                    .collection('STAFF_DETAILS')
+                                                    .doc(targetStaff.agentID)
+                                                    .get();
+                                                if (staffDoc.exists) {
+                                                  final sData = staffDoc.data() ?? {};
+                                                  if (assignedRegion.isEmpty) {
+                                                    if (sData['STAFF_REGION'] is List) {
+                                                      final list = sData['STAFF_REGION'] as List;
+                                                      assignedRegion = list.isNotEmpty ? list.first.toString() : '';
+                                                    } else {
+                                                      assignedRegion = sData['STAFF_REGION']?.toString() ?? '';
+                                                    }
+                                                  }
+                                                  if (assignedRegionId.isEmpty) {
+                                                    if (sData['STAFF_REGION_ID'] is List) {
+                                                      final list = sData['STAFF_REGION_ID'] as List;
+                                                      assignedRegionId = list.isNotEmpty ? list.first.toString() : '';
+                                                    } else {
+                                                      assignedRegionId = sData['STAFF_REGION_ID']?.toString() ?? '';
+                                                    }
+                                                  }
+                                                }
+                                              } catch (e) {
+                                                print("Error fetching staff region in PhoneOrderPage: $e");
+                                              }
+                                            }
+                                          }
+                                        }
+
                                         value.addCustomerPhoneOrder(
                                             isEditDetails: widget.isEditDetails,
                                             customerCode: widget.customerCode ?? '',
@@ -1126,7 +1252,9 @@ class _PhoneOrderPageCustomerCareWebState
                                             context,
                                             widget.routeId,
                                             widget.cusDsrBottles,
-                                            isReassign: widget.isReassign);
+                                            isReassign: widget.isReassign,
+                                            assignedRegion: assignedRegion,
+                                            assignedRegionId: assignedRegionId);
                                       }
                                     } else {
                                       ScaffoldMessenger.of(context)
