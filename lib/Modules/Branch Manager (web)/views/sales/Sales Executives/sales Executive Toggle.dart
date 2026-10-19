@@ -13,6 +13,7 @@ import '../../../Branch Controller/branchProvider.dart';
 import '../Provider/branchManager_sales_provider.dart';
 import 'Widgets/salesExecutiveActiveLists.dart';
 import 'Widgets/salesExecutiveVacationList.dart';
+import 'Widgets/salesExecutiveInactiveList.dart';
 
 class SalesExecutiveToggle extends StatelessWidget {
   const SalesExecutiveToggle({super.key});
@@ -80,15 +81,15 @@ class SalesExecutiveToggle extends StatelessWidget {
                                           count: 50,
                                         ),
                                       ),
-                                      // const SizedBox(width: 8),
-                                      // Expanded(
-                                      //   child: _buildToggleButton(
-                                      //     context,
-                                      //     2,
-                                      //     'Leave',
-                                      //     count: 50,
-                                      //   ),
-                                      // ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: _buildToggleButton(
+                                          context,
+                                          2,
+                                          'Inactive',
+                                          count: 50,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -148,6 +149,8 @@ class SalesExecutiveToggle extends StatelessWidget {
                               return salesExecutiveBuildActiveGrid(context);
                             } else if (selectedIndex == 1) {
                               return salesExecutiveBuildVacationGrid(context);
+                            } else if (selectedIndex == 2) {
+                              return salesExecutiveBuildInactiveGrid(context);
                             }
                             // else if (selectedIndex == 2) {
                             //   return salesExecutiveBuildLeaveGrid(context);
@@ -204,7 +207,7 @@ class SalesExecutiveToggle extends StatelessWidget {
                 builder: (context2,value,child) {
                   return Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 15,
+                      horizontal: 8,
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
@@ -213,7 +216,7 @@ class SalesExecutiveToggle extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      value.salesExecutiveCountBranchWiseMap[_getStatusFromText(text)].toString(),
+                      (value.salesExecutiveCountBranchWiseMap[_getStatusFromText(text)] ?? 0).toString(),
                       style: TextStyle(
                         color: isSelected ? Colors.white : Colors.black,
                         fontSize: 12,
@@ -276,7 +279,9 @@ class SalesExecutiveToggleGM extends StatelessWidget {
                             return InkWell(
                               onTap: () async {
                                 final branchController = Provider.of<BranchProvider>(context, listen: false);
-                                String currentStatus = branchController.selectedSalesIndex == 0 ? 'ACTIVE' : 'VACATION';
+                                String currentStatus = branchController.selectedSalesIndex == 0
+                                    ? 'ACTIVE'
+                                    : (branchController.selectedSalesIndex == 1 ? 'VACATION' : 'INACTIVE');
 
                                 bmSalesProvider.selectRegionForExecutive(
                                     region["name"]!,
@@ -378,15 +383,15 @@ class SalesExecutiveToggleGM extends StatelessWidget {
                                           count: 50,
                                         ),
                                       ),
-                                      // const SizedBox(width: 8),
-                                      // Expanded(
-                                      //   child: _buildToggleButton(
-                                      //     context,
-                                      //     2,
-                                      //     'Leave',
-                                      //     count: 50,
-                                      //   ),
-                                      // ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: _buildToggleButton(
+                                          context,
+                                          2,
+                                          'Inactive',
+                                          count: 50,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -408,7 +413,9 @@ class SalesExecutiveToggleGM extends StatelessWidget {
                                   onChanged: (text) {
                                     if (text.isEmpty) {
                                       final branchController = Provider.of<BranchProvider>(context, listen: false);
-                                      String currentStatus = branchController.selectedSalesIndex == 0 ? 'ACTIVE' : 'VACATION';
+                                      String currentStatus = branchController.selectedSalesIndex == 0
+                                          ? 'ACTIVE'
+                                          : (branchController.selectedSalesIndex == 1 ? 'VACATION' : 'INACTIVE');
                                       bmSalesProvider.getRegionWiseExcecutivesGM(currentStatus);
                                     } else {
                                       bmSalesProvider.searchBranchWiseExecutivesGM(text);
@@ -451,10 +458,9 @@ class SalesExecutiveToggleGM extends StatelessWidget {
                               return salesExecutiveBuildActiveGridGM(context);
                             } else if (selectedIndex == 1) {
                               return salesExecutiveBuildVacationGrid(context);
+                            } else if (selectedIndex == 2) {
+                              return salesExecutiveBuildInactiveGridGM(context);
                             }
-                            // else if (selectedIndex == 2) {
-                            //   return salesExecutiveBuildLeaveGrid(context);
-                            // }
                             return const SizedBox();
                           },
                         ),
@@ -510,7 +516,7 @@ class SalesExecutiveToggleGM extends StatelessWidget {
                 builder: (context2,value,child) {
                   return Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 15,
+                      horizontal: 8,
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
@@ -519,7 +525,7 @@ class SalesExecutiveToggleGM extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      value.salesExecutiveCountBranchWiseMap[_getStatusFromText(text)].toString(),
+                      (value.salesExecutiveCountBranchWiseMap[_getStatusFromText(text)] ?? 0).toString(),
                       style: TextStyle(
                         color: isSelected ? Colors.white : Colors.black,
                         fontSize: 12,
@@ -541,6 +547,8 @@ String _getStatusFromText(String text) {
       return 'ACTIVE';
     case 'Vacation':
       return 'VACATION';
+    case 'Inactive':
+      return 'INACTIVE';
     default:
       return 'ACTIVE';
   }
