@@ -97,15 +97,36 @@ Widget SalesMenBuildActiveGrid(BuildContext context) {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    salesman.staffName,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.black,
+                                  Flexible(
+                                    child: Text(
+                                      salesman.staffName,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-
+                                  if (salesman.isSpareStaff) ...[
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF3F51B5),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: const Text(
+                                        "Spare",
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                               RichText(
@@ -314,12 +335,39 @@ Widget SalesMenBuildActiveGridgm(BuildContext context) {
                                 crossAxisAlignment:
                                 CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    salesman.staffName,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          salesman.staffName,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      if (salesman.isSpareStaff) ...[
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFF3F51B5),
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: const Text(
+                                            "Spare",
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                   RichText(
                                     text: TextSpan(
@@ -426,8 +474,11 @@ Widget SalesMenBuildActiveGridgm(BuildContext context) {
                   final BM =
                   Provider.of<BranchProvider>(context, listen: false);
 
-                  String status =
-                  BM.selectedSalesIndex == 0 ? 'ACTIVE' : 'VACATION';
+                  String status = BM.selectedSalesmenBmIndex == 0
+                      ? 'ACTIVE'
+                      : BM.selectedSalesmenBmIndex == 1
+                          ? 'VACATION'
+                          : 'INACTIVE';
 
                   value.fetchBranchWiseSalesManGM(
                     status,
