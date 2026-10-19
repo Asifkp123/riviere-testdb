@@ -19692,6 +19692,17 @@ class SalesManProvider extends ChangeNotifier {
       print("Snapshot $i docs count: ${snap.docs.length}");
       for (var doc in snap.docs) {
         var data = doc.data();
+
+        // Exclude tasks assigned to Sales Manager from Salesman/Driver view
+        final String assignedRole = (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')
+            .toString()
+            .trim()
+            .replaceAll(' ', '')
+            .toLowerCase();
+        if (assignedRole == 'salesmanager') {
+          continue;
+        }
+
         if (doc.id == "Cl1787222830961726"){
           print("hiCl1787222830961726");
         }

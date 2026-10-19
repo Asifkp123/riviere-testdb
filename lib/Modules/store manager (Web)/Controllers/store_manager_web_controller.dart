@@ -1379,6 +1379,10 @@ class StoreManagerWebProvider with ChangeNotifier {
     for (var product in unloadedList) {
       product.controller.clear();
     }
+    for (var controller in couponQuantityControllers.values) {
+      controller.clear();
+    }
+    clearWarehouseSerializedTransferEntries();
     clearRouteSelectionStock();
     notifyListeners();
   }
@@ -11382,6 +11386,17 @@ class StoreManagerWebProvider with ChangeNotifier {
       (couponQuantityControllers[coupon.couponId]?.text ?? '').isNotEmpty &&
           int.parse(couponQuantityControllers[coupon.couponId]!.text) > 0)
           .toList();
+      List<SerializedTransferEntry> activeWarehouseSerializedEntries =
+          isWarehouseSerializedTransfer
+              ? warehouseSerializedTransferEntries.where((e) {
+                  if (e.coupon == null) return false;
+                  return e.ranges.any((r) {
+                    final s = int.tryParse(r.startController.text.trim());
+                    final end = int.tryParse(r.endController.text.trim());
+                    return s != null && end != null && s > 0 && end >= s;
+                  });
+                }).toList()
+              : [];
       // Check unloaded products
       List<UnloadedClassStoreManager> unloadedProductsWithQuantity =
           warehouseUnloadedList
@@ -11414,8 +11429,14 @@ class StoreManagerWebProvider with ChangeNotifier {
               int.parse(unloadedEmptyFiveGallonBottleWareHouseController.text) >
                   0);
 
+      bool hasCouponLoaded = isWarehouseSerializedTransfer
+          ? activeWarehouseSerializedEntries.isNotEmpty
+          : loadedCouponsWithQuantity.isNotEmpty;
+
       bool hasLoadedItems =
-          loadedProductsWithQuantity.isNotEmpty || hasFiveGallonLoaded || loadedCouponsWithQuantity.isNotEmpty;
+          loadedProductsWithQuantity.isNotEmpty ||
+          hasFiveGallonLoaded ||
+          hasCouponLoaded;
       bool hasUnloadedItems =
           unloadedProductsWithQuantity.isNotEmpty || hasFiveGallonUnloaded;
 
@@ -11424,12 +11445,15 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      String transferId = ((loadedProductsWithQuantity.isNotEmpty || loadedCouponsWithQuantity.isNotEmpty) &&
+      String transferId = ((loadedProductsWithQuantity.isNotEmpty || hasCouponLoaded) &&
           unloadedProductsWithQuantity.isNotEmpty)
           ? commonIdWareHouse
-          : ((loadedProductsWithQuantity.isNotEmpty || loadedCouponsWithQuantity.isNotEmpty)
+          : ((loadedProductsWithQuantity.isNotEmpty || hasCouponLoaded)
           ? loadedTransferIdWareHouse
           : unloadedTransferIdWareHouse);
+
+      // Firestore instance
+      WriteBatch batch = db.batch();
 
       // Add loaded products
       if (loadedProductsWithQuantity.isNotEmpty) {
@@ -11445,7 +11469,125 @@ class StoreManagerWebProvider with ChangeNotifier {
           });
         }
       }
-      if (loadedCouponsWithQuantity.isNotEmpty) {
+
+      // Add coupons (Serialized or Bulk)
+      if (isWarehouseSerializedTransfer && activeWarehouseSerializedEntries.isNotEmpty) {
+        int subIdx = 0;
+        for (var entry in activeWarehouseSerializedEntries) {
+          final coupon = entry.coupon!;
+          final seriesName = coupon.serialNumber.trim().toUpperCase().isNotEmpty
+              ? coupon.serialNumber.trim().toUpperCase()
+              : coupon.name.split(' ').first.toUpperCase();
+          final leafCount = coupon.leafCount > 0 ? coupon.leafCount : 11;
+          final couponBookPrice = coupon.couponPrice.toDouble();
+          final leafPrice = leafCount > 0 ? (couponBookPrice / leafCount) : 0.0;
+
+          for (int r = 0; r < entry.ranges.length; r++) {
+            final range = entry.ranges[r];
+            final startBook = int.tryParse(range.startController.text.trim());
+            final endBook = int.tryParse(range.endController.text.trim());
+            if (startBook == null || endBook == null || startBook <= 0 || endBook < startBook) continue;
+
+            final totalBooks = endBook - startBook + 1;
+            final List<String> bookIds = [];
+            for (int b = startBook; b <= endBook; b++) {
+              final bookId = "$seriesName$b";
+              bookIds.add(bookId);
+
+              // Update / create book in COUPONBOOKS with PENDING_TRANSFER status
+              final bookRef = db.collection('COUPONBOOKS').doc(bookId);
+              final int firstLeafNumeric = (b * leafCount) - leafCount + 1;
+              final int lastLeafNumeric = b * leafCount;
+
+              batch.set(bookRef, {
+                'bookId': bookId,
+                'bookNumber': b,
+                'seriesname': seriesName,
+                'couponId': coupon.couponId,
+                'couponName': coupon.name,
+                'leafCount': leafCount,
+                'firstLeafNumber': "$seriesName$firstLeafNumeric",
+                'lastLeafNumber': "$seriesName$lastLeafNumeric",
+                'regionId': currentStaffDetails?.staffRegionId ?? '',
+                'regionName': currentStaffDetails?.staffRegion ?? '',
+                'couponBookPrice': couponBookPrice,
+                'leafPrice': leafPrice,
+                'salesStatus': false,
+                'status': 'PENDING_TRANSFER',
+                'pendingTransferId': transferId,
+                'pendingRecipientId': selectedRegionId,
+                'pendingRecipientName': selectedRegion,
+                'pendingRecipientType': 'WAREHOUSE',
+                'updatedAt': FieldValue.serverTimestamp(),
+              }, SetOptions(merge: true));
+
+              final historyRef = bookRef.collection('history').doc();
+              batch.set(historyRef, {
+                'id': historyRef.id,
+                'action': 'TRANSFER_REQUESTED_WAREHOUSE_TO_WAREHOUSE',
+                'fromHolderType': 'WAREHOUSE',
+                'fromHolderId': currentStaffDetails?.staffRegionId ?? '',
+                'fromHolderName': currentStaffDetails?.staffRegion ?? '',
+                'toHolderType': 'WAREHOUSE',
+                'toHolderId': selectedRegionId,
+                'toHolderName': selectedRegion,
+                'performedById': currentStaffDetails?.staffId ?? '',
+                'performedByName': currentStaffDetails?.staffName ?? '',
+                'timestamp': FieldValue.serverTimestamp(),
+              });
+            }
+
+            loadedProductsWareHouse.add({
+              'productName': coupon.name,
+              'productCategory': 'Coupon',
+              'productId': coupon.couponId,
+              'quantity': totalBooks,
+              'transferType': 'LOADED',
+              'transferId': transferId,
+              'ITEM_CODE': coupon.itemCode,
+              'IS_SERIALIZED': true,
+              'SERIES_NAME': seriesName,
+              'START_BOOK': startBook,
+              'END_BOOK': endBook,
+              'TOTAL_BOOKS': totalBooks,
+              'LEAF_COUNT': leafCount,
+              'FIRST_LEAF': "$seriesName${(startBook * leafCount) - leafCount + 1}",
+              'LAST_LEAF': "$seriesName${endBook * leafCount}",
+              'BOOK_IDS': bookIds,
+            });
+
+            final subTransferId = "${transferId}_${coupon.couponId}_$subIdx";
+            subIdx++;
+            final transferDocRef = db.collection('COUPON_BOOK_TRANSFERS').doc(subTransferId);
+            final transferModel = CouponBookTransferModel(
+              id: subTransferId,
+              transferDetails: {
+                'transferId': transferId,
+                'seriesName': seriesName,
+                'couponName': coupon.name,
+                'startBook': startBook,
+                'endBook': endBook,
+                'totalBooks': totalBooks,
+                'firstLeaf': "$seriesName${(startBook * leafCount) - leafCount + 1}",
+                'lastLeaf': "$seriesName${endBook * leafCount}",
+              },
+              fromHolderType: 'WAREHOUSE',
+              fromHolderId: currentStaffDetails?.staffRegionId ?? '',
+              toHolderType: 'WAREHOUSE',
+              toHolderId: selectedRegionId,
+              seriesName: seriesName,
+              couponId: coupon.couponId,
+              startBook: startBook,
+              endBook: endBook,
+              totalBooks: totalBooks,
+              bookIds: bookIds,
+              status: 'Pending',
+              createdAt: DateTime.now(),
+            );
+            batch.set(transferDocRef, transferModel.toMap());
+          }
+        }
+      } else if (loadedCouponsWithQuantity.isNotEmpty) {
         for (var coupon in loadedCouponsWithQuantity) {
           loadedProductsWareHouse.add({
             'productName': coupon.name,
@@ -11455,6 +11597,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             'transferType': 'LOADED',
             'transferId': transferId,
             'ITEM_CODE': coupon.itemCode,
+            'IS_SERIALIZED': false,
           });
         }
       }
@@ -11472,9 +11615,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           });
         }
       }
-
-      // Firestore instance
-      WriteBatch batch = db.batch();
 
       if (hasLoadedItems) {
         DocumentReference loadedDocRef =
@@ -12477,6 +12617,71 @@ class StoreManagerWebProvider with ChangeNotifier {
         print("DEBUG: TRANSFER_STATUS updated to Approved for ${doc.id}");
       }
 
+      // Finalize any serialized coupon books transferred in this warehouse transfer
+      try {
+        final cbtQuery = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('transferDetails.transferId', isEqualTo: transferId)
+            .get();
+
+        if (cbtQuery.docs.isNotEmpty) {
+          final cbtBatch = FirebaseFirestore.instance.batch();
+          for (var cbtDoc in cbtQuery.docs) {
+            final cbtData = cbtDoc.data();
+            final toRegionId = cbtData['toHolderId'] ?? '';
+            final toRegionName = transferDocs.docs.isNotEmpty
+                ? ((transferDocs.docs.first.data() as Map<String, dynamic>)['TRANSFER_TO'] ?? '')
+                : '';
+
+            cbtBatch.update(cbtDoc.reference, {
+              'status': 'Approved',
+              'approvedBy': currentStaffDetails?.staffId ?? '',
+              'approvedByName': currentStaffDetails?.staffName ?? '',
+              'approvedAt': FieldValue.serverTimestamp(),
+            });
+
+            final bookIds = cbtData['bookIds'];
+            if (bookIds is List) {
+              for (var bId in bookIds) {
+                if (bId != null) {
+                  final bookRef = FirebaseFirestore.instance
+                      .collection('COUPONBOOKS')
+                      .doc(bId.toString());
+                  cbtBatch.update(bookRef, {
+                    'regionId': toRegionId,
+                    if (toRegionName.toString().isNotEmpty) 'regionName': toRegionName,
+                    'currentHolderType': 'WAREHOUSE',
+                    'currentHolderId': toRegionId,
+                    'currentHolderName': toRegionName,
+                    'status': 'WITH_WAREHOUSE',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'pendingRecipientType': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+
+                  final histRef = bookRef.collection('history').doc();
+                  cbtBatch.set(histRef, {
+                    'id': histRef.id,
+                    'action': 'TRANSFER_APPROVED_WAREHOUSE_TO_WAREHOUSE',
+                    'toHolderType': 'WAREHOUSE',
+                    'toHolderId': toRegionId,
+                    'toHolderName': toRegionName,
+                    'performedById': currentStaffDetails?.staffId ?? '',
+                    'performedByName': currentStaffDetails?.staffName ?? '',
+                    'timestamp': FieldValue.serverTimestamp(),
+                  });
+                }
+              }
+            }
+          }
+          await cbtBatch.commit();
+        }
+      } catch (e) {
+        print("Error finalizing serialized coupon books in warehouse approval: $e");
+      }
+
       await getWarehousePending();
       await getWarehouseApproved();
 
@@ -12785,6 +12990,45 @@ class StoreManagerWebProvider with ChangeNotifier {
         'TRANSFER_STATUS': "Rejected"
       }, SetOptions(merge: true));
       //
+
+      // Revert any pending serialized coupon books in this warehouse transfer
+      try {
+        final cbtQuery = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('transferDetails.transferId', isEqualTo: transferItem.transferId)
+            .get();
+        if (cbtQuery.docs.isNotEmpty) {
+          final cbtBatch = FirebaseFirestore.instance.batch();
+          for (var cbtDoc in cbtQuery.docs) {
+            cbtBatch.update(cbtDoc.reference, {
+              'status': 'Rejected',
+              'rejectedBy': rejectedBy,
+              'rejectedByName': rejectedByName,
+              'rejectedAt': FieldValue.serverTimestamp(),
+            });
+            final bookIds = cbtDoc.data()['bookIds'];
+            if (bookIds is List) {
+              for (var bId in bookIds) {
+                if (bId != null) {
+                  final bookRef = FirebaseFirestore.instance
+                      .collection('COUPONBOOKS')
+                      .doc(bId.toString());
+                  cbtBatch.update(bookRef, {
+                    'status': 'WITH_WAREHOUSE',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'pendingRecipientType': FieldValue.delete(),
+                  });
+                }
+              }
+            }
+          }
+          await cbtBatch.commit();
+        }
+      } catch (e) {
+        print("Error cancelling serialized coupon books in warehouse transfer: $e");
+      }
 
       transferItem.transferStatus = "Rejected";
 
@@ -20115,6 +20359,52 @@ class StoreManagerWebProvider with ChangeNotifier {
   TextEditingController transferEndBookController = TextEditingController();
   CouponModel? selectedTransferCoupon;
   List<SerializedTransferEntry> serializedTransferEntries = [];
+
+  // Warehouse Serialized Coupon Transfer State
+  bool isWarehouseSerializedTransfer = false;
+  List<SerializedTransferEntry> warehouseSerializedTransferEntries = [];
+
+  void setWarehouseSerializedTransfer(bool value) {
+    isWarehouseSerializedTransfer = value;
+    notifyListeners();
+  }
+
+  List<SerializedTransferEntry> getWarehouseSerializedTransferEntries() {
+    if (warehouseSerializedTransferEntries.isEmpty) {
+      warehouseSerializedTransferEntries = [
+        SerializedTransferEntry(),
+      ];
+    }
+    return warehouseSerializedTransferEntries;
+  }
+
+  void addWarehouseSerializedTransferEntry() {
+    getWarehouseSerializedTransferEntries().add(SerializedTransferEntry());
+    notifyListeners();
+  }
+
+  void removeWarehouseSerializedTransferEntry(int index) {
+    if (warehouseSerializedTransferEntries.length > 1 &&
+        index >= 0 &&
+        index < warehouseSerializedTransferEntries.length) {
+      final removed = warehouseSerializedTransferEntries.removeAt(index);
+      removed.dispose();
+      notifyListeners();
+    }
+  }
+
+  void clearWarehouseSerializedTransferEntries() {
+    for (var entry in warehouseSerializedTransferEntries) {
+      entry.dispose();
+    }
+    warehouseSerializedTransferEntries.clear();
+    isWarehouseSerializedTransfer = false;
+    notifyListeners();
+  }
+
+  void notify() {
+    notifyListeners();
+  }
 
   List<SerializedTransferEntry> getSerializedTransferEntries() {
     if (serializedTransferEntries.isEmpty) {

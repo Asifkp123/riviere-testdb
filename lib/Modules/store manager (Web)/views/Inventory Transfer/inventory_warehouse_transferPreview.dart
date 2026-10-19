@@ -758,13 +758,24 @@ class WareHouseTransferPreviewStoreManager extends StatelessWidget {
         .where((coupon) =>
     (stockProvider.couponQuantityControllers[coupon.couponId]?.text ?? '').isNotEmpty)
         .toList();
+    List<SerializedTransferEntry> loadedSerializedCoupons = stockProvider.isWarehouseSerializedTransfer
+        ? stockProvider.getWarehouseSerializedTransferEntries().where((e) {
+            if (e.coupon == null) return false;
+            return e.ranges.any((r) {
+              final s = int.tryParse(r.startController.text.trim());
+              final end = int.tryParse(r.endController.text.trim());
+              return s != null && end != null && s > 0 && end >= s;
+            });
+          }).toList()
+        : [];
     int filledCount = int.tryParse(stockProvider.loadedFiveGallonBottleWareHouseController.text) ?? 0;
     int emptyCount = int.tryParse(stockProvider.loadedEmptyFiveGallonBottleWareHouseController.text) ?? 0;
 
     bool hasLoadedItems = filledCount > 0 ||
         emptyCount > 0 ||
         loadedPetBottles.isNotEmpty ||
-        loadedAccessories.isNotEmpty;
+        loadedAccessories.isNotEmpty ||
+        (stockProvider.isWarehouseSerializedTransfer ? loadedSerializedCoupons.isNotEmpty : loadedCoupons.isNotEmpty);
 
     return Consumer<StoreManagerWebProvider>(
         builder: (context2, value, child) {
@@ -1147,13 +1158,13 @@ class WareHouseTransferPreviewStoreManager extends StatelessWidget {
 
                     sizedBoxHT15,
 // Coupons Section
-                    if (loadedCoupons.isNotEmpty)
+                    if (stockProvider.isWarehouseSerializedTransfer ? loadedSerializedCoupons.isNotEmpty : loadedCoupons.isNotEmpty)
                       Row(
                         children: [
                           Padding(
                             padding: const EdgeInsets.only(left: 15, top: 5, bottom: 5),
                             child: Text_Widget(
-                              text: 'Coupons',
+                              text: stockProvider.isWarehouseSerializedTransfer ? 'Coupons (Serialized Book Ranges)' : 'Coupons (Bulk Quantity)',
                               fontSize: font16,
                               fontweight: wt600,
                               color: black1111,
@@ -1164,62 +1175,181 @@ class WareHouseTransferPreviewStoreManager extends StatelessWidget {
 
                     Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 14.0),
-                        child: loadedCoupons.isNotEmpty
-                            ? ListView.builder(
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: loadedCoupons.length,
-                          shrinkWrap: true,
-                          itemBuilder: (BuildContext context, int index) {
-                            final coupon = loadedCoupons[index];
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 10, horizontal: 10),
-                              margin: EdgeInsets.symmetric(
-                                  horizontal: 3, vertical: 8),
-                              width: width / 1.1,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(15),
-                                color: whiteFFFF,
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    height: 50,
-                                    width: 50,
-                                    margin: EdgeInsets.only(right: 10),
-                                    padding: EdgeInsets.all(3),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(10),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: grey0D0D,
-                                          blurRadius: 1,
-                                          spreadRadius: 1,
+                        child: stockProvider.isWarehouseSerializedTransfer
+                            ? (loadedSerializedCoupons.isNotEmpty
+                                ? ListView.builder(
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemCount: loadedSerializedCoupons.length,
+                                    shrinkWrap: true,
+                                    itemBuilder: (BuildContext context, int index) {
+                                      final entry = loadedSerializedCoupons[index];
+                                      final coupon = entry.coupon!;
+                                      final seriesName = coupon.serialNumber.trim().toUpperCase().isNotEmpty
+                                          ? coupon.serialNumber.trim().toUpperCase()
+                                          : coupon.name.split(' ').first.toUpperCase();
+                                      final leafCount = coupon.leafCount > 0 ? coupon.leafCount : 11;
+
+                                      final validRanges = entry.ranges.where((r) {
+                                        final s = int.tryParse(r.startController.text.trim());
+                                        final end = int.tryParse(r.endController.text.trim());
+                                        return s != null && end != null && s > 0 && end >= s;
+                                      }).toList();
+
+                                      int totalBooks = 0;
+                                      for (var r in validRanges) {
+                                        final s = int.parse(r.startController.text.trim());
+                                        final end = int.parse(r.endController.text.trim());
+                                        totalBooks += (end - s + 1);
+                                      }
+
+                                      return Container(
+                                        padding: const EdgeInsets.all(12),
+                                        margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(15),
+                                          color: whiteFFFF,
+                                          border: Border.all(color: greyEBEB),
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: grey0D0D,
+                                              blurRadius: 1,
+                                              spreadRadius: 1,
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                      color: whiteFFFF,
-                                    ),
-                                    child: Image.asset(
-                                      'assets/petBottles/petBottle.png',
-                                      scale: 3,
-                                    ),
-                                  ),
-                                  Text_Widget(
-                                    text: coupon.name,
-                                    fontSize: font14,
-                                  ),
-                                  const Spacer(),
-                                  Text_Widget(
-                                    text: stockProvider.couponQuantityControllers[coupon.couponId]?.text ?? '0',
-                                    fontSize: font16,
-                                    fontweight: wt600,
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        )
-                            : Container()),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Container(
+                                                  height: 44,
+                                                  width: 44,
+                                                  margin: const EdgeInsets.only(right: 10),
+                                                  padding: const EdgeInsets.all(3),
+                                                  decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(10),
+                                                    color: blueDBF3.withValues(alpha: 0.5),
+                                                  ),
+                                                  child: const Icon(Icons.menu_book, color: blue3F9D, size: 24),
+                                                ),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text_Widget(
+                                                        text: coupon.name,
+                                                        fontSize: font14,
+                                                        fontweight: wt600,
+                                                      ),
+                                                      Text(
+                                                        'Series: $seriesName • $leafCount Leafs/Book',
+                                                        style: const TextStyle(fontSize: 11, color: grey5454),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                                  decoration: BoxDecoration(
+                                                    color: greenA140.withValues(alpha: 0.15),
+                                                    borderRadius: BorderRadius.circular(8),
+                                                  ),
+                                                  child: Text(
+                                                    '$totalBooks Books (${totalBooks * leafCount} Leafs)',
+                                                    style: const TextStyle(
+                                                      fontSize: 13,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: Colors.green,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const Divider(height: 16),
+                                            Wrap(
+                                              spacing: 8,
+                                              runSpacing: 6,
+                                              children: validRanges.map((r) {
+                                                final s = int.parse(r.startController.text.trim());
+                                                final end = int.parse(r.endController.text.trim());
+                                                final count = end - s + 1;
+                                                return Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                  decoration: BoxDecoration(
+                                                    color: whiteF7F7,
+                                                    borderRadius: BorderRadius.circular(6),
+                                                    border: Border.all(color: whiteE6E6),
+                                                  ),
+                                                  child: Text(
+                                                    'Book #$s to #$end ($count books)',
+                                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: black1111),
+                                                  ),
+                                                );
+                                              }).toList(),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  )
+                                : Container())
+                            : (loadedCoupons.isNotEmpty
+                                ? ListView.builder(
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemCount: loadedCoupons.length,
+                                    shrinkWrap: true,
+                                    itemBuilder: (BuildContext context, int index) {
+                                      final coupon = loadedCoupons[index];
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 10, horizontal: 10),
+                                        margin: const EdgeInsets.symmetric(
+                                            horizontal: 3, vertical: 8),
+                                        width: width / 1.1,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(15),
+                                          color: whiteFFFF,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              height: 50,
+                                              width: 50,
+                                              margin: const EdgeInsets.only(right: 10),
+                                              padding: const EdgeInsets.all(3),
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(10),
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: grey0D0D,
+                                                    blurRadius: 1,
+                                                    spreadRadius: 1,
+                                                  ),
+                                                ],
+                                                color: whiteFFFF,
+                                              ),
+                                              child: Image.asset(
+                                                'assets/petBottles/petBottle.png',
+                                                scale: 3,
+                                              ),
+                                            ),
+                                            Text_Widget(
+                                              text: coupon.name,
+                                              fontSize: font14,
+                                            ),
+                                            const Spacer(),
+                                            Text_Widget(
+                                              text: stockProvider.couponQuantityControllers[coupon.couponId]?.text ?? '0',
+                                              fontSize: font16,
+                                              fontweight: wt600,
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  )
+                                : Container())),
                     // Buttons
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
