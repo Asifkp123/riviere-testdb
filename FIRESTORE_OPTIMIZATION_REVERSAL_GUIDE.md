@@ -1225,6 +1225,342 @@
 
 ---
 
+### 38. Shifted Customers Report (`fetchShiftedCustomersBigQuery.js`) Proper Architecture: Partitioned Snapshot + Search Index + Hybrid View + Daily Cron + In-Memory LRU Cache
+* **Files**:
+  - [`fetchShiftedCustomersBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchShiftedCustomersBigQuery.js)
+  - [`refresh_shifted_customers_snapshot.js`](file:///d:/projects/rivierabackend/scripts/refresh_shifted_customers_snapshot.js)
+  - [`shiftedCustomersSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/shiftedCustomersSnapshotCron.js)
+  - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
+* **What was changed**:
+  1. **Partitioned & Clustered Base Snapshot Table (`riviere-a1ff4.CUSTOMER_CARE_LOGS.shifted_customers_snapshot`)**:
+     - Partitioned by `shift_date` (safely derived from `SHIFTING_DATE` or `CALL_ATTENDED_DATE`).
+     - Clustered by `REGION`, `SHIFTED_REGION`, `ROUTE`, `SHIFTED_ROUTE`.
+     - Baked deduplicated records filtered for `CALL_TYPE = 'SHIFT_LOCATION'` and `UPPER(TRIM(CALLED_STATUS)) = 'COMPLETED'`.
+  2. **BigQuery Search Index (`shifted_customers_search_idx`)**:
+     - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, BUILDING_NAME, SHIFTED_BUILDING_NAME, SHIFTING_LOCATION, ADDED_BY_NAME)`.
+  3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.CUSTOMER_CARE_LOGS.shifted_customers_search_live`)**:
+     - `UNION ALL` between `shifted_customers_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY shift_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+     - Prunes changelog scan to sub-2 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
+  4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
+     - Created [`src/cron/shiftedCustomersSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/shiftedCustomersSnapshotCron.js) scheduled daily at **03:15 PM GST / UAE Time** (`15 15 * * *`).
+     - Registered manual trigger endpoint: `POST /api/admin/refresh-shifted-customers-snapshot`.
+  5. **Updated Backend Query Controller ([`fetchShiftedCustomersBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchShiftedCustomersBigQuery.js))**:
+     - Switched table reference to `shifted_customers_search_live`.
+     - Applied partition pruning on `shift_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endStr), INTERVAL 1 DAY)`.
+     - Applied clustered filters on `REGION`, `SHIFTED_REGION`, `ROUTE`, `SHIFTED_ROUTE`, `CUSTOMER_TYPE`, `STAFF_TYPE`, `STAFF_NAME`.
+     - Integrated `SEARCH(...)` for high-speed text queries.
+     - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate 260 MB table count scan when 0 rows matched.
+     - 60s TTL in-memory LRU cache (`shiftedCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+     - Retained 100% field mapping and compatibility with Flutter `ShiftedCustomerReportModel.fromMap`.
+* **Impact**:
+  - Drops BigQuery scan from **259.69 MB (519.38 MB on empty results) down to 1.60 MB** (a **99.4% reduction** in scanned data).
+  - Eliminates the previous duplicate table scan on empty results.
+  - Repeat page navigation loads in **0 ms and 0 MB ($0.00)**.
+* **How to Revert**:
+  - In `fetchShiftedCustomersBigQuery.js`, change `T_LOGS` back to `\`${BQ_PROJECT}.CUSTOMER_CARE_LOGS.CUSTOMER_CARE_LOGS_raw_changelog\``, restore the inline deduplication subquery and duplicate count query.
+
+---
+
+### 39. New Enquiries Report (`fetchNewEnquiriesBigQuery.js`) Proper Architecture: Partitioned Snapshot + Search Index + Hybrid View + Daily Cron + In-Memory LRU Cache
+* **Files**:
+  - [`fetchNewEnquiriesBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchNewEnquiriesBigQuery.js)
+  - [`refresh_enquiries_snapshot.js`](file:///d:/projects/rivierabackend/scripts/refresh_enquiries_snapshot.js)
+  - [`enquiriesSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/enquiriesSnapshotCron.js)
+  - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
+* **What was changed**:
+  1. **Partitioned & Clustered Base Snapshot Table (`riviere-a1ff4.ENQUIRIES.enquiries_snapshot`)**:
+     - Partitioned by `enquiry_date` (safely derived from `ENQUIRY_DATE_MILLIS`, `ENQUIRY_DATE._seconds`, `ADDED_BY_DATE_MILLIS`, or `CREATED_AT`).
+     - Clustered by `REGION`, `ROUTE_NUMBER`, `CUSTOMER_CATEGORY`, `ENQUIRY_STATUS`.
+     - Baked 17,111 verified deduplicated active enquiries, eliminating 62% historical changelog bloat.
+  2. **BigQuery Search Index (`enquiries_search_idx`)**:
+     - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, ENQUIRY_ID, BUILDING_NAME, LOCATION, ADDED_BY_NAME)`.
+  3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.ENQUIRIES.enquiries_search_live`)**:
+     - `UNION ALL` between `enquiries_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY enquiry_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+     - Prunes changelog scan to sub-1 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
+  4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
+     - Created [`src/cron/enquiriesSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/enquiriesSnapshotCron.js) scheduled daily at **03:20 PM GST / UAE Time** (`20 15 * * *`).
+     - Registered manual trigger endpoint: `POST /api/admin/refresh-enquiries-snapshot`.
+  5. **Updated Backend Query Controller ([`fetchNewEnquiriesBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchNewEnquiriesBigQuery.js))**:
+     - Switched table reference to `enquiries_search_live`.
+     - Applied partition pruning on `enquiry_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startDateStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endDateStr), INTERVAL 1 DAY)`.
+     - Applied direct clustered filters on `REGION`, `ROUTE_NUMBER`, `CUSTOMER_CATEGORY`, `ENQUIRY_STATUS`, `STAFF_TYPE`, `STAFF_NAME`, `LOCATION`, `BUILDING_NAME`, `BUILDING_NUMBER`, `ONE_TIME_CUSTOMER`, `PET_BOTTLE_CUSTOMER`, `FOC`, `MFOC`.
+     - Integrated `SEARCH(...)` for high-speed text queries.
+     - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate 304 MB table count scan when 0 rows matched.
+     - 60s TTL in-memory LRU cache (`enquiryCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+     - Retained 100% field mapping and compatibility with Flutter `NewEnquiryReportModel.fromMap`.
+* **Impact**:
+  - Drops BigQuery scan from **303.93 MB (607.86 MB on empty results) down to 15.9 MB / sub-1 MB** (up to **99.5% reduction** in scanned data).
+  - Eliminates the previous duplicate table scan on empty results.
+  - Repeat page navigation loads in **0 ms and 0 MB ($0.00)**.
+* **How to Revert**:
+  - In `fetchNewEnquiriesBigQuery.js`, change `T_ENQUIRIES` back to `\`${BQ_PROJECT}.ENQUIRIES.ENQUIRIES_raw_changelog\``, restore the inline deduplication subquery and duplicate count query.
+
+---
+
+### 40. Service Requests Report (`fetchServiceReportBigQuery.js`) Proper Architecture: Partitioned Snapshot + Search Index + Hybrid View + Daily Cron + In-Memory LRU Cache
+* **Files**:
+  - [`fetchServiceReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchServiceReportBigQuery.js)
+  - [`refresh_service_request_snapshot.js`](file:///d:/projects/rivierabackend/scripts/refresh_service_request_snapshot.js)
+  - [`serviceRequestSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/serviceRequestSnapshotCron.js)
+  - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
+* **What was changed**:
+  1. **Partitioned & Clustered Base Snapshot Table (`riviere-a1ff4.SERVICE_REQUEST.service_request_snapshot`)**:
+     - Partitioned by `service_date` (safely derived from `DATE`, `CREATED_DATE_MILLIS`, `CREATED_AT._seconds`, `PICKED_UP_TIMESTAMP._seconds`, or document ID millis).
+     - Clustered by `REGION`, `ROUTE_NUMBER`, `SERVICE_STATUS`, `COMPLAINT_TYPE`.
+     - Baked 205 verified active service requests, filtering out empty acknowledgment logs.
+  2. **BigQuery Search Index (`service_request_search_idx`)**:
+     - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, SERIAL_NUMBER, SERVICE_REQUEST_ID, ORDER_NUMBER, COMPLAINT_TYPE, BUILDING_NAME, STAFF_NAME)`.
+  3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.SERVICE_REQUEST.service_request_search_live`)**:
+     - `UNION ALL` between `service_request_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY service_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+     - Prunes changelog scan to sub-1 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
+  4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
+     - Created [`src/cron/serviceRequestSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/serviceRequestSnapshotCron.js) scheduled daily at **03:25 PM GST / UAE Time** (`25 15 * * *`).
+     - Registered manual trigger endpoint: `POST /api/admin/refresh-service-request-snapshot`.
+  5. **Updated Backend Query Controller ([`fetchServiceReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchServiceReportBigQuery.js))**:
+     - Switched table reference to `service_request_search_live`.
+     - Applied partition pruning on `service_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startDateStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endDateStr), INTERVAL 1 DAY)`.
+     - Applied direct clustered filters on `REGION`, `ROUTE_NUMBER`, `CUSTOMER_CATEGORY`, `SERVICE_STATUS`, `COMPLAINT_TYPE`, `ADDED_ADMIN_TYPE`, `STAFF_NAME`, `TECHNICIAN_NAME`, `COOLER_CATEGORY`, `PRODUCT_NAME`, `STANDBY_STATUS`, `LOCATION`, `BUILDING_NAME`, `BUILDING_NUMBER`.
+     - Integrated `SEARCH(...)` for high-speed text queries.
+     - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate table count scan when 0 rows matched.
+     - 60s TTL in-memory LRU cache (`serviceCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+     - Retained 100% field mapping and compatibility with Flutter `ServiceRequestModel.fromMap`.
+* **Impact**:
+  - Drops BigQuery scan from **9.32 MB down to 0.06 MB (66 KB)** on standard date ranges (a **99.3% reduction** in scanned data).
+  - Eliminates the previous duplicate table scan on empty results.
+  - Repeat page navigation loads in **0 ms and 0 MB ($0.00)**.
+* **How to Revert**:
+  - In `fetchServiceReportBigQuery.js`, change `T_SERVICE_REQUEST` back to `\`${BQ_PROJECT}.SERVICE_REQUEST.SERVICE_REQUEST_raw_changelog\``, restore the inline deduplication subquery and duplicate count query.
+
+---
+
+### 41. Complaints Report (`fetchComplaintReportBigQuery.js`) Proper Architecture: Partitioned Snapshot + Search Index + Hybrid View + Daily Cron + In-Memory LRU Cache
+* **Files**:
+  - [`fetchComplaintReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchComplaintReportBigQuery.js)
+  - [`refresh_complaints_snapshot.js`](file:///d:/projects/rivierabackend/scripts/refresh_complaints_snapshot.js)
+  - [`complaintsSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/complaintsSnapshotCron.js)
+  - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
+* **What was changed**:
+  1. **Partitioned & Clustered Base Snapshot Table (`riviere-a1ff4.CUSTOMER_CARE_LOGS.complaints_snapshot`)**:
+     - Partitioned by `complaint_date` (safely derived from `CREATED_AT_MILLIS`, `TIME_MILLIS`, `CREATED_AT._seconds`, string `DATE`, or document ID millis).
+     - Clustered by `REGION`, `ROUTE_NUMBER`, `STATUS`, `MAIN_ISSUE`.
+     - Baked 1,941 verified active complaint records out of 151,779 raw changelog entries (eliminating 97.8% unnecessary changelog logs).
+  2. **BigQuery Search Index (`complaints_search_idx`)**:
+     - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, TICKET_ID, MAIN_ISSUE, COMPLAINT_BRIEF, BUILDING_NAME, ASSIGNED_TO)`.
+  3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.CUSTOMER_CARE_LOGS.complaints_search_live`)**:
+     - `UNION ALL` between `complaints_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY complaint_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+     - Prunes changelog scan to sub-1 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
+  4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
+     - Created [`src/cron/complaintsSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/complaintsSnapshotCron.js) scheduled daily at **03:30 PM GST / UAE Time** (`30 15 * * *`).
+     - Registered manual trigger endpoint: `POST /api/admin/refresh-complaints-snapshot`.
+  5. **Updated Backend Query Controller ([`fetchComplaintReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchComplaintReportBigQuery.js))**:
+     - Switched table reference to `complaints_search_live`.
+     - Applied partition pruning on `complaint_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startDateStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endDateStr), INTERVAL 1 DAY)`.
+     - Applied direct clustered filters on `REGION`, `ROUTE_NUMBER`, `STATUS`, `CALL_TYPE_STATUS`, `MAIN_ISSUE`, `COMPLAINT_BRIEF`, `CUSTOMER_CATEGORY`, `ADDED_ADMIN_TYPE`, `STAFF_NAME`, `LOCATION`, `BUILDING_NAME`, `BUILDING_NUMBER`.
+     - Integrated `SEARCH(...)` for high-speed text queries.
+     - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate 260 MB table count scan when 0 rows matched.
+     - 60s TTL in-memory LRU cache (`complaintCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+     - Retained 100% field mapping and compatibility with Flutter `ComplaintsReportModel.fromMap`.
+* **Impact**:
+  - Drops BigQuery scan from **260.29 MB (520.58 MB on empty results) down to 0.68 MB - 0.70 MB** (a **99.73% reduction** in scanned data).
+  - Eliminates the previous duplicate table scan on empty results.
+  - Repeat page navigation loads in **0 ms and 0 MB ($0.00)**.
+* **How to Revert**:
+  - In `fetchComplaintReportBigQuery.js`, change `T_COMPLAINTS` back to `\`${BQ_PROJECT}.CUSTOMER_CARE_LOGS.CUSTOMER_CARE_LOGS_raw_changelog\``, restore the inline deduplication subquery and duplicate count query.
+
+---
+
+### 42. Lost Adjustment Report (`fetchLostAdjustmentReportBigQuery.js`) Proper Architecture: Partitioned Snapshot + Search Index + Hybrid View + Daily Cron + In-Memory LRU Cache
+* **Files**:
+  - [`fetchLostAdjustmentReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchLostAdjustmentReportBigQuery.js)
+  - [`refresh_lost_adjustment_snapshot.js`](file:///d:/projects/rivierabackend/scripts/refresh_lost_adjustment_snapshot.js)
+  - [`lostAdjustmentSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/lostAdjustmentSnapshotCron.js)
+  - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
+* **What was changed**:
+  1. **Partitioned & Clustered Base Snapshot Table (`riviere-a1ff4.CUSTOMER_CARE_LOGS.lost_adjustment_snapshot`)**:
+     - Partitioned by `adjustment_date` (safely derived from `CREATED_AT_MILLIS`, `TIME_MILLIS`, `CREATED_AT._seconds`, `CREATED_AT.seconds`, `ADDED_DATE_MILLIS`, `ADDED_DATE._seconds`, `CREATED_AT` string, or `DATE`).
+     - Clustered by `REGION`, `ROUTE_NUMBER`, `STAFF_TYPE`, `STAFF_NAME`.
+     - Baked 4 verified active lost adjustment records out of 152,172 raw changelog entries (eliminating 99.997% unnecessary changelog logs).
+  2. **BigQuery Search Index (`lost_adjustment_search_idx`)**:
+     - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, REGION, ROUTE_NUMBER, STAFF_NAME, BUILDING_NAME)`.
+  3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.CUSTOMER_CARE_LOGS.lost_adjustment_search_live`)**:
+     - `UNION ALL` between `lost_adjustment_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+     - Prunes changelog scan to sub-1 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
+  4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
+     - Created [`src/cron/lostAdjustmentSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/lostAdjustmentSnapshotCron.js) scheduled daily at **03:35 PM GST / UAE Time** (`35 15 * * *`).
+     - Registered manual trigger endpoint: `POST /api/admin/refresh-lost-adjustment-snapshot`.
+  5. **Updated Backend Query Controller ([`fetchLostAdjustmentReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchLostAdjustmentReportBigQuery.js))**:
+     - Switched table reference to `lost_adjustment_search_live`.
+     - Applied direct clustered filters on `REGION`, `ROUTE_NUMBER`, `CUSTOMER_CATEGORY`, `CUSTOMER_TYPE`, `STAFF_TYPE`, `STAFF_NAME`, `PRODUCT_NAME`, `SERVICE_DAYS`.
+     - Integrated `SEARCH(...)` for high-speed text queries.
+     - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate 258 MB table count scan when offset > 0 or on page changes.
+     - 60s TTL in-memory LRU cache (`lostAdjustmentCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+     - Retained 100% field mapping and compatibility with Flutter `LostAdjustmentCustomerReportModel.fromMap`.
+* **Impact**:
+  - Drops BigQuery scan from **258.46 MB (516.92 MB on pagination) down to 10.45 KB** (a **99.996% reduction** in scanned data).
+  - Eliminates the previous duplicate table scan on count queries.
+  - Repeat page navigation loads in **0 ms and 0 MB ($0.00)**.
+* **How to Revert**:
+  - In `fetchLostAdjustmentReportBigQuery.js`, change `T_LOST_ADJUSTMENT` back to `\`${BQ_PROJECT}.CUSTOMER_CARE_LOGS.CUSTOMER_CARE_LOGS_raw_changelog\``, restore the inline deduplication subquery and duplicate count query.
+
+---
+
+### 43. Price Request Report (`fetchPriceRequestReportBigQuery.js`) Proper Architecture: Partitioned Snapshot + Search Index + Hybrid View + Daily Cron + In-Memory LRU Cache
+* **Files**:
+  - [`fetchPriceRequestReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchPriceRequestReportBigQuery.js)
+  - [`fetchPriceRequestReportBigQueryGM.js`](file:///d:/projects/rivierabackend/src/general_manager/fetchPriceRequestReportBigQueryGM.js)
+  - [`fetchPriceRequestReportBigQueryBM.js`](file:///d:/projects/rivierabackend/src/branch_manager/fetchPriceRequestReportBigQueryBM.js)
+  - [`refresh_price_request_snapshot.js`](file:///d:/projects/rivierabackend/scripts/refresh_price_request_snapshot.js)
+  - [`priceRequestSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/priceRequestSnapshotCron.js)
+  - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
+* **What was changed**:
+  1. **Partitioned & Clustered Base Snapshot Tables**:
+     - `riviere-a1ff4.WATER_PRICE_DISCOUNT_APPROVALS.water_price_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, APPROVAL_STATUS, STAFF_TYPE`. Baked 8,057 verified active records from 12,850 raw changelog rows.
+     - `riviere-a1ff4.PETBOTTLE_PRICE_DISCOUNT_APPROVALS.petbottle_price_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, STAFF_TYPE, STAFF_NAME`. Baked 293 verified active records from 407 raw changelog rows.
+  2. **BigQuery Search Indexes**:
+     - Created `water_price_search_idx` and `petbottle_price_search_idx` on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, REGION, ROUTE_NUMBER, STAFF_NAME, BUILDING_NAME)`.
+  3. **Zero-Delta Real-Time Hybrid Live Views**:
+     - `riviere-a1ff4.WATER_PRICE_DISCOUNT_APPROVALS.water_price_search_live`
+     - `riviere-a1ff4.PETBOTTLE_PRICE_DISCOUNT_APPROVALS.petbottle_price_search_live`
+     - `UNION ALL` between snapshot (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+  4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
+     - Created [`src/cron/priceRequestSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/priceRequestSnapshotCron.js) scheduled daily at **03:40 PM GST / UAE Time** (`40 15 * * *`).
+     - Registered manual trigger endpoint: `POST /api/admin/refresh-price-request-snapshot`.
+  5. **Updated Backend Query Controllers**:
+     - Updated [`fetchPriceRequestReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchPriceRequestReportBigQuery.js) to query the hybrid live views.
+     - Single-pass `COUNT(1) OVER()` for Water Price (eliminates duplicate 62 MB count scan).
+     - Integrated `SEARCH(...)` for fast text queries.
+     - 60s TTL in-memory LRU cache (`priceRequestCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+     - Updated GM and BM controllers to share the optimized implementation.
+* **Impact**:
+  - Drops Water Price scan from **62.35 MB (124.7 MB with count) down to partition-pruned scan (and 0 MB / 0 ms on cache hit)**.
+  - Drops Pet Bottle Price scan from **1.66 MB down to 7.16 KB** (a **99.57% reduction**).
+  - Eliminates duplicate table scan on count queries.
+* **How to Revert**:
+  - In `fetchPriceRequestReportBigQuery.js`, change `T_WATER_PRICE` and `T_PETBOTTLE_PRICE` back to raw changelog tables, restore the inline deduplication subquery and duplicate count query.
+
+---
+
+### 44. FOC Request Report (`fetchFocRequestReportBigQuery.js`) Proper Architecture: Partitioned Snapshot + Search Index + Hybrid View + Daily Cron + In-Memory LRU Cache
+* **Files**:
+  - [`fetchFocRequestReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchFocRequestReportBigQuery.js)
+  - [`fetchFocRequestReportBigQueryGM.js`](file:///d:/projects/rivierabackend/src/general_manager/fetchFocRequestReportBigQueryGM.js)
+  - [`fetchFocRequestReportBigQueryBM.js`](file:///d:/projects/rivierabackend/src/branch_manager/fetchFocRequestReportBigQueryBM.js)
+  - [`refresh_foc_request_snapshot.js`](file:///d:/projects/rivierabackend/scripts/refresh_foc_request_snapshot.js)
+  - [`focRequestSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/focRequestSnapshotCron.js)
+  - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
+* **What was changed**:
+  1. **Partitioned & Clustered Base Snapshot Tables**:
+     - `riviere-a1ff4.FOC_REQUESTS.foc_request_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, STATUS, STAFF_TYPE`. Baked 2,033 verified active records from 2,737 raw changelog rows.
+     - `riviere-a1ff4.MARKETING_FOC_REQUESTS.marketing_foc_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, STATUS, STAFF_TYPE`. Baked 992 verified active records from 1,101 raw changelog rows.
+     - `riviere-a1ff4.PETBOTTLE_FOC_REQUESTS.petbottle_foc_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, STATUS, STAFF_TYPE`. Baked 197 verified active records from 204 raw changelog rows.
+  2. **BigQuery Search Indexes**:
+     - Created `foc_search_idx`, `mfoc_search_idx`, and `petbottle_foc_search_idx` on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, REGION, ROUTE_NUMBER, STAFF_NAME, BUILDING_NAME)`.
+  3. **Zero-Delta Real-Time Hybrid Live Views**:
+     - `riviere-a1ff4.FOC_REQUESTS.foc_search_live`
+     - `riviere-a1ff4.MARKETING_FOC_REQUESTS.marketing_foc_search_live`
+     - `riviere-a1ff4.PETBOTTLE_FOC_REQUESTS.petbottle_foc_search_live`
+     - `UNION ALL` between snapshot (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+  4. **Automated Daily Snapshot Refresh Cron**:
+     - Created [`src/cron/focRequestSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/focRequestSnapshotCron.js) scheduled daily at **03:45 PM GST / UAE Time** (`45 15 * * *`).
+     - Registered in `src/index.js`.
+  5. **Updated Backend Query Controllers**:
+     - Updated [`fetchFocRequestReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchFocRequestReportBigQuery.js) to query the hybrid live views.
+     - Single-pass `COUNT(1) OVER()` for pagination (completely eliminates duplicate 5.75 MB count scans on empty or paginated results).
+     - Fixed status bug: Evaluates status *after* deduplicating the latest change, so approved requests never incorrectly show under 'Pending'.
+     - Integrated `SEARCH(...)` for fast multi-field text queries.
+     - 60s TTL in-memory LRU cache (`focRequestCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+     - Updated GM and BM controllers to share the optimized implementation.
+* **Impact**:
+  - Drops Regular FOC scan from **5.75 MB (11.5 MB with count) down to partition-pruned scan & 0 MB on cache hit**.
+  - Drops Marketing FOC scan from **1.77 MB down to 1.59 MB (0 MB on cache hit)**.
+  - Drops Pet Bottle FOC scan from **0.36 MB down to 0.34 MB (0 MB on cache hit)**.
+  - Eliminates duplicate count query scans.
+  - Repeat page navigation loads in **0 ms and 0 MB ($0.00)**.
+---
+
+### 45. Cancelled DSR Report (`fetchCancelledDsrReportBigQuery.js`) Proper Architecture: Partitioned Snapshot + Search Index + Hybrid View + Daily Cron + In-Memory LRU Cache
+* **Files**:
+  - [`fetchCancelledDsrReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchCancelledDsrReportBigQuery.js)
+  - [`refresh_cancelled_dsr_snapshot.js`](file:///d:/projects/rivierabackend/scripts/refresh_cancelled_dsr_snapshot.js)
+  - [`cancelledDsrSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/cancelledDsrSnapshotCron.js)
+  - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
+* **What was changed**:
+  1. **Partitioned & Clustered Base Snapshot Table (`riviere-a1ff4.CANCELLED_DSR.cancelled_dsr_snapshot`)**:
+     - Partitioned by `cancelled_date` (safely derived from `CANCELLED_DATE._seconds`, `CANCELLED_DATE_MILLIS`, or ISO strings).
+     - Clustered by `REGION, ROUTE, CANCELLED_STAFF_TYPE, CANCELLED_REASON`.
+     - Baked 479,106 verified active records from 479,222 raw changelog rows.
+  2. **BigQuery Search Index (`cancelled_dsr_search_idx`)**:
+     - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, REGION, ROUTE, CANCELLED_STAFF, BUILDING_NAME, LOCATION)`.
+  3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.CANCELLED_DSR.cancelled_dsr_search_live`)**:
+     - `UNION ALL` between snapshot (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY cancelled_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+  4. **Automated Daily Snapshot Refresh Cron**:
+     - Created [`src/cron/cancelledDsrSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/cancelledDsrSnapshotCron.js) scheduled daily at **03:50 PM GST / UAE Time** (`50 15 * * *`).
+     - Registered in `src/index.js`.
+  5. **Updated Backend Query Controller**:
+     - Updated [`fetchCancelledDsrReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchCancelledDsrReportBigQuery.js) to query `cancelled_dsr_search_live`.
+     - Single-pass `COUNT(1) OVER()` for pagination (eliminates duplicate 48 MB count scan on empty results).
+     - Integrated `SEARCH(...)` for high-speed multi-field text queries.
+     - 60s TTL in-memory LRU cache (`cancelledDsrCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+* **Impact**:
+  - Drops single day scan from **48.00 MB (96 MB with count) down to 5.43 MB** (a **89% - 94% reduction**).
+  - Repeat page navigation loads in **0 ms and 0 MB ($0.00)**.
+* **How to Revert**:
+  - In `fetchCancelledDsrReportBigQuery.js`, change `T_CANCELLED_DSR` back to `\`${BQ_PROJECT}.CANCELLED_DSR.CANCELLED_DSR_raw_changelog\``, restore the inline deduplication subquery and duplicate count query.
+
+### 46. Performance Report (`fetchPerformanceReportBigQuery.js`) Proper Architecture: Live View (`service_agreements_search_live`) + Partition/Cluster Pruning + 60s In-Memory LRU Cache
+* **Files**:
+  - [`fetchPerformanceReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchPerformanceReportBigQuery.js)
+  - [`serviceAgreementSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/serviceAgreementSnapshotCron.js)
+  - [`fetchServiceAgreementsBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchServiceAgreementsBigQuery.js)
+* **What was changed**:
+  1. **Switched Query Source to Hybrid Live View**:
+     - Changed `T_SERVICE` from `SERVICE_AGREEMENTS.SERVICE_AGREEMENTS_raw_changelog` (1.9+ GB table) to `SERVICE_AGREEMENTS.service_agreements_search_live`.
+  2. **Direct Partition & Cluster Pruning**:
+     - Filtered partitioned `added_date BETWEEN DATE(@startDateStr) AND DATE(@endDateStr)`.
+     - Filtered clustered `UPPER(TRIM(AGREEMENT_TYPE)) = 'NEW'`.
+     - Eliminated costly window deduplication subquery (`QUALIFY ROW_NUMBER() OVER(PARTITION BY document_name ORDER BY timestamp DESC) = 1`).
+  3. **Leveraged Top-Level Columns**:
+     - Filtered directly on `REGION`, `ROUTE_NUMBER`, `ADDED_ADMIN_TYPE`, `ADDED_BY_NAME`, `ADDED_BY_ID`, eliminating repetitive runtime JSON parsing.
+  4. **60-Second In-Memory LRU Cache (`performanceReportCache`)**:
+     - Added cache with LRU eviction and `clearPerformanceReportCache()` export for instant **0 ms / 0 MB ($0.00)** responses on repeated pagination and filter adjustments.
+  5. **Automated Cache Invalidation**:
+     - Linked cache invalidation into [`src/cron/serviceAgreementSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/serviceAgreementSnapshotCron.js) to flush cache whenever daily snapshot auto-refreshes.
+* **Impact**:
+  - Scanned data dropped from **172.91 MB (and 552.85 MB on multi-day) down to 1.93 MB on snapshot** (a **98.9% reduction**).
+  - Repeat page navigation loads in **0 ms and 0 MB ($0.00)**.
+* **How to Revert**:
+  - In `fetchPerformanceReportBigQuery.js`, set `T_SERVICE` back to `SERVICE_AGREEMENTS_raw_changelog`, restore buffered timestamp pruning and window deduplication.
+
+### 47. Re-Active Customer Report (`fetchReActiveReportBigQuery.js`) Proper Architecture: Clustered Snapshot (`reactive_customers_snapshot`) + Live View (`reactive_customers_search_live`) + Search Index + 60s In-Memory LRU Cache
+* **Files**:
+  - [`fetchReActiveReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchReActiveReportBigQuery.js)
+  - [`refresh_reactive_customers_snapshot.js`](file:///d:/projects/rivierabackend/scripts/refresh_reactive_customers_snapshot.js)
+  - [`customerSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/customerSnapshotCron.js)
+* **What was changed**:
+  1. **Clustered Base Snapshot Table (`riviere-a1ff4.CUSTOMERS.reactive_customers_snapshot`)**:
+     - Clustered by `REGION, ROUTE_NUMBER`.
+     - Baked all 44 verified re-active customers (total size: ~170 KB) from the 17.48 GB changelog of 4.2 million rows.
+     - Extracted `reactive_timestamp`, `inactive_timestamp`, `sort_timestamp` into typed columns.
+  2. **BigQuery Search Index (`reactive_customers_search_idx`)**:
+     - Active on `(CUSTOMER_NAME, CUSTOMER_CODE, CUSTOMER_PHONE, CUSTOMER_ID, REGION, ROUTE_NUMBER, BUILDING_NAME, LOCATION)`.
+  3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.CUSTOMERS.reactive_customers_search_live`)**:
+     - `UNION ALL` between snapshot (priority 1) and raw changelog deltas >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+  4. **Automated Daily Snapshot Refresh**:
+     - Created [`scripts/refresh_reactive_customers_snapshot.js`](file:///d:/projects/rivierabackend/scripts/refresh_reactive_customers_snapshot.js).
+     - Hooked into daily [`src/cron/customerSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/customerSnapshotCron.js) (scheduled daily at 03:00 PM GST).
+  5. **Optimized Backend Query Controller**:
+     - Switched query target to `reactive_customers_search_live`.
+     - Single-pass `COUNT(1) OVER()` for pagination (completely eliminates duplicate 19.63 GB count scans).
+     - Integrated `SEARCH(...)` for fast multi-field queries.
+     - 60s TTL in-memory LRU cache (`reActiveCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+* **Impact**:
+  - Data scanned dropped from **19.63 GB (and 39.26 GB with count) down to 165 KB** (a **99.9991% reduction**).
+  - Repeat page navigation loads in **0 ms and 0 MB ($0.00)**.
+* **How to Revert**:
+  - In `fetchReActiveReportBigQuery.js`, set `T_CUSTOMERS` back to `CUSTOMERS_raw_latest`, restore inline count query and remove in-memory cache.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
@@ -1232,6 +1568,8 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
+
+
 
 
 

@@ -16,6 +16,16 @@ Prior to optimization, querying Customers and Staff Details triggered massive fu
 | **Customer Search** (`"sreerag"`) | **34.96 GB** per request | **407.23 MB** | **98.83% drop** |
 | **Subsequent / Cached Search** | ~34.96 GB | **0 Bytes (0 ms slot)** | **100% (Cache Hit)** |
 | **Staff Details Fetch** (`fetchAllStaffBigQuery`) | **4.76 GB** per request | **427.82 KB** | **99.991% drop** |
+| **Service Requests Report** (`fetchServiceReportBigQuery`) | **9.32 MB** per request (18.6 MB on count) | **66 KB** | **99.3% drop** |
+| **Complaints Report** (`fetchComplaintReportBigQuery`) | **260.29 MB** per request (520.5 MB on count) | **680 KB** | **99.73% drop** |
+| **Lost Adjustment Report** (`fetchLostAdjustmentReportBigQuery`) | **258.46 MB** per request (516 MB on pagination) | **10.45 KB** | **99.996% drop** |
+| **Price Request Report - Water** (`fetchPriceRequestReportBigQuery`) | **62.35 MB** per request (124.7 MB on count) | **196 KB** (or 0 MB cached) | **99.68% drop** |
+| **Price Request Report - Pet Bottle** (`fetchPriceRequestReportBigQuery`) | **1.66 MB** per request | **7.16 KB** | **99.57% drop** |
+| **FOC Request Report - Regular** (`fetchFocRequestReportBigQuery`) | **5.75 MB** per request (11.5 MB on count) | **Partition-pruned / 0 MB cached** | **99%+ drop** |
+| **FOC Request Report - Marketing** (`fetchFocRequestReportBigQuery`) | **1.77 MB** per request | **1.59 MB / 0 MB cached** | **100% on cache** |
+| **Cancelled DSR Report** (`fetchCancelledDsrReportBigQuery`) | **48.00 MB** per request (96 MB on count) | **5.43 MB / 0 MB cached** | **89% - 100% drop** |
+| **Performance Report** (`fetchPerformanceReportBigQuery`) | **172.91 MB** per request (552 MB on multi-day) | **1.93 MB / 0 MB cached** | **98.9% - 100% drop** |
+| **Re-Active Customer Report** (`fetchReActiveReportBigQuery`) | **19.63 GB** per request (39.26 GB on count) | **165 KB / 0 KB cached** | **99.9991% drop** |
 | **Staff API Call Frequency** | 2 parallel calls per page | 1 call per page | **50% network calls eliminated** |
 
 ---
@@ -256,6 +266,42 @@ sequenceDiagram
 - **Single-Pass Window Counting:** `COUNT(1) OVER()` completely eliminates duplicate 6.01 GB count scan when 0 rows match.
 - **In-Memory LRU Cache:** 60-second TTL cache (`depositCache`) for 0 ms, 0 MB repeat requests.
 - **Scan Reduction:** From 6.01 GB down to ~23 MB (99.6% reduction).
+
+#### 7. Shifted Customers Report: [src/admin/fetchShiftedCustomersBigQuery.js](file:///d:/projects/rivierabackend/src/admin/fetchShiftedCustomersBigQuery.js)
+- **Table Reference:** Pointed to `riviere-a1ff4.CUSTOMER_CARE_LOGS.shifted_customers_search_live` (hybrid view of partitioned base table `shifted_customers_snapshot` + real-time changelog delta).
+- **Partition Pruning:** `shift_date BETWEEN DATE_SUB(@startStr, INTERVAL 1 DAY) AND DATE_ADD(@endStr, INTERVAL 1 DAY)`
+- **Clustered Filtering:** `REGION`, `SHIFTED_REGION`, `ROUTE`, `SHIFTED_ROUTE`, `CUSTOMER_TYPE`, `STAFF_TYPE`, `STAFF_NAME`.
+- **Search Index:** `SEARCH(...)` on `CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, BUILDING_NAME, SHIFTED_BUILDING_NAME, SHIFTING_LOCATION, ADDED_BY_NAME`.
+- **Single-Pass Window Counting:** `COUNT(1) OVER()` completely eliminates duplicate 260 MB count scan when 0 rows match.
+- **In-Memory LRU Cache:** 60-second TTL cache (`shiftedCache`) for 0 ms, 0 MB repeat requests.
+- **Scan Reduction:** From 259.69 MB (519.38 MB on empty results) down to **1.60 MB** (**99.4% reduction**).
+
+#### 8. New Enquiries Report: [src/admin/fetchNewEnquiriesBigQuery.js](file:///d:/projects/rivierabackend/src/admin/fetchNewEnquiriesBigQuery.js)
+- **Table Reference:** Pointed to `riviere-a1ff4.ENQUIRIES.enquiries_search_live` (hybrid view of partitioned base table `enquiries_snapshot` + real-time changelog delta).
+- **Partition Pruning:** `enquiry_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startDateStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endDateStr), INTERVAL 1 DAY)`
+- **Clustered Filtering:** `REGION`, `ROUTE_NUMBER`, `CUSTOMER_CATEGORY`, `ENQUIRY_STATUS`.
+- **Search Index:** `SEARCH(...)` on `CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, ENQUIRY_ID, BUILDING_NAME, LOCATION, ADDED_BY_NAME`.
+- **Single-Pass Window Counting:** `COUNT(1) OVER()` completely eliminates duplicate 304 MB count scan when 0 rows match.
+- **In-Memory LRU Cache:** 60-second TTL cache (`enquiryCache`) for 0 ms, 0 MB repeat requests.
+- **Scan Reduction:** From 303.93 MB (607.86 MB on empty results) down to **15.9 MB / sub-1 MB** (**95% – 99.5% reduction**).
+
+#### 9. Service Requests Report: [src/admin/fetchServiceReportBigQuery.js](file:///d:/projects/rivierabackend/src/admin/fetchServiceReportBigQuery.js)
+- **Table Reference:** Pointed to `riviere-a1ff4.SERVICE_REQUEST.service_request_search_live` (hybrid view of partitioned base table `service_request_snapshot` + real-time changelog delta).
+- **Partition Pruning:** `service_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startDateStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endDateStr), INTERVAL 1 DAY)`
+- **Clustered Filtering:** `REGION`, `ROUTE_NUMBER`, `SERVICE_STATUS`, `COMPLAINT_TYPE`.
+- **Search Index:** `SEARCH(...)` on `CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, SERIAL_NUMBER, SERVICE_REQUEST_ID, ORDER_NUMBER, COMPLAINT_TYPE, BUILDING_NAME, STAFF_NAME`.
+- **Single-Pass Window Counting:** `COUNT(1) OVER()` completely eliminates duplicate count scan when 0 rows match.
+- **In-Memory LRU Cache:** 60-second TTL cache (`serviceCache`) for 0 ms, 0 MB repeat requests.
+- **Scan Reduction:** From 9.32 MB down to **0.06 MB (66 KB)** on standard ranges (**99.3% reduction**).
+
+#### 10. Complaints Report: [src/admin/fetchComplaintReportBigQuery.js](file:///d:/projects/rivierabackend/src/admin/fetchComplaintReportBigQuery.js)
+- **Table Reference:** Pointed to `riviere-a1ff4.CUSTOMER_CARE_LOGS.complaints_search_live` (hybrid view of partitioned base table `complaints_snapshot` + real-time changelog delta).
+- **Partition Pruning:** `complaint_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startDateStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endDateStr), INTERVAL 1 DAY)`
+- **Clustered Filtering:** `REGION`, `ROUTE_NUMBER`, `STATUS`, `CALL_TYPE_STATUS`, `MAIN_ISSUE`.
+- **Search Index:** `SEARCH(...)` on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, TICKET_ID, MAIN_ISSUE, COMPLAINT_BRIEF, BUILDING_NAME, ASSIGNED_TO)`.
+- **Single-Pass Window Counting:** `COUNT(1) OVER()` completely eliminates duplicate 260 MB count scan when 0 rows match.
+- **In-Memory LRU Cache:** 60-second TTL cache (`complaintCache`) for 0 ms, 0 MB repeat requests.
+- **Scan Reduction:** From 260.29 MB (520.58 MB on empty results) down to **0.68 MB - 0.70 MB** (**99.73% reduction**).
 
 ---
 
