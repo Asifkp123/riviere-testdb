@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Services/firestore_logger.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../Cashier(Web)/Controllers/cashierSettlementProvider.dart';
 import 'HeadCashierMainProvider.dart';
@@ -670,6 +671,39 @@ class AuthProviderForHC with ChangeNotifier {
           : (staffRegionId ?? '');
 
       await pro.fetchSalesExecutive(effectiveRegionIds);
+
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      String staffPhone = prefs.getString('staffPhoneNumber') ?? mobileController.text.trim();
+      if (staffPhone.isNotEmpty) {
+        try {
+          await adminPro.fetchAuthenticatedAdminPermissions(staffPhone);
+        } catch (e) {
+          print("Error fetching head cashier permissions in login: $e");
+        }
+      }
+
+      final headCashierDashboardProvider =
+          Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+      const List<MapEntry<int, String>> moduleTabs = [
+        MapEntry(0, 'dashboard'),
+        MapEntry(2, 'settlement_report'),
+        MapEntry(3, 'credit_settlement_report'),
+        MapEntry(4, 'corporate_customers'),
+        MapEntry(5, 'credit_sheet'),
+        MapEntry(6, 'bank_transfer'),
+        MapEntry(7, 'payment_link'),
+      ];
+
+      int initialIndex = 0;
+      if (!adminPro.canView('dashboard')) {
+        for (var entry in moduleTabs) {
+          if (adminPro.canView(entry.value)) {
+            initialIndex = entry.key;
+            break;
+          }
+        }
+      }
+      headCashierDashboardProvider.setSelectedIndex(initialIndex);
 
       callNextReplacement(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: staffRegion.toString(), adminRegionId: effectiveRegionIds,), context);
     } else {

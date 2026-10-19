@@ -70,6 +70,8 @@ class BankTransferModel {
   dynamic transactionImage; // Can be Blob (Uint8List) or String url depending on how it was saved
   String assignedTo;
   String addedByName;
+  String assignedRegionId;
+  String assignedRegion;
 
   BankTransferModel(
     this.id,
@@ -136,6 +138,8 @@ class BankTransferModel {
     this.status,
     this.transactionImage,
     this.assignedTo,
-    this.addedByName,
-  );
+    this.addedByName, [
+    this.assignedRegionId = '',
+    this.assignedRegion = '',
+  ]);
 }

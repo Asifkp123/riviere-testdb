@@ -1321,6 +1321,40 @@
 * **How to Revert**:
   - In each AddEnquiry screen, remove `showLinkIcon: true`, `latitude`, and `longitude` from `LocationTextfield_Widget`.
 
+### 36. Payment Link & Bank Transfer Screens Region Filter (Head Cashier)
+* **Files**:
+  - [`lib/Modules/Head Cashier/views/payment link/head_cashier_payment_link_screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/views/payment%20link/head_cashier_payment_link_screen.dart)
+  - [`lib/Modules/Head Cashier/views/bank transfer/head_cashier_bank_transfer_screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/views/bank%20transfer/head_cashier_bank_transfer_screen.dart)
+  - [`lib/Modules/Head Cashier/views/bank transfer/head_cashier_transfer_common_widgets.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/views/bank%20transfer/head_cashier_transfer_common_widgets.dart)
+  - [`lib/Modules/Head Cashier/Controllers/head_cashier_controllers.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart)
+  - [`lib/Modules/Head Cashier/model/BankTransferModel.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/model/BankTransferModel.dart)
+* **What was changed**:
+  1. In `head_cashier_payment_link_screen.dart` and `head_cashier_bank_transfer_screen.dart`:
+     - Added `TransferRegionChip` to `_buildFilterBar` allowing Head Cashier to filter Payment Links and Bank Transfers by region or 'All Regions'.
+     - Filtered tab badge counts by the selected region.
+     - Fetched head cashier's assigned regions via `provider.fetchPaymentLinkStaffRegions()` on page mount.
+  2. In `head_cashier_transfer_common_widgets.dart`:
+     - Added reusable `TransferRegionChip` component matching `TransferRouteChip` styling.
+  3. In `head_cashier_controllers.dart`:
+     - Added `fetchPaymentLinkStaffRegions()` to fetch `STAFF_DETAILS` by `STAFF_PHONE_NUMBER` and `STAFF_JOB_ROLE == 'Head Cashier'`, parsing `STAFF_REGION` (List or String) and `STAFF_REGION_ID`.
+     - Added `assignedRegionId` and `assignedRegion` extraction in `_parseTransferDoc`.
+     - Added `setPaymentLinkRegion`, `_paymentLinkSelectedRegion`, `_paymentLinkSelectedRegionId`, `_paymentLinkRegions`, `_paymentLinkRegionIds`.
+     - Added `setBankTransferRegion`, `_bankTransferSelectedRegion`, `_bankTransferSelectedRegionId`, `bankTransferRegions`, `bankTransferRegionIds`.
+     - In `_fetchTransferRecords`: Removed restrictive single `REGION_ID` equality clause for Bank Transfer queries (which failed when `staffRegionId` was comma-separated) and filtered records in-memory against Head Cashier's assigned region IDs and names using `ASSIGNED_REGION_ID` / `ASSIGNED_REGION`.
+     - Filtered `filteredPaymentLinks`, `paymentLinkRoutes`, `filteredBankTransfers`, `bankTransferRoutes`, and tab counts by matching against `ASSIGNED_REGION_ID` / `ASSIGNED_REGION`.
+     - Reset region selection in `clearBankTransferFilters()` and `clearPaymentLinkFilters()`.
+  4. In `BankTransferModel.dart`:
+     - Added optional `assignedRegionId` and `assignedRegion` fields with default empty string parameters.
+  5. In `head_cashier_payment_link_screen.dart`, `head_cashier_bank_transfer_screen.dart`, and `head_cashier_controllers.dart`:
+     - Refactored `paymentLinkRoutes` and `bankTransferRoutes`: Replaced client-side extraction from loaded table documents with dynamic route fetching from the `ROUTES` collection filtered by the selected `REGION_NAME` (with fallback to `REGION_ID`).
+     - Route list is strictly empty (`[]`) when no region is selected.
+     - Added `fetchPaymentLinkRoutesByRegion`, `clearPaymentLinkRoutesCache`, `fetchBankTransferRoutesByRegion`, `clearBankTransferRoutesCache`, and integrated loading indicators into `TransferRouteChip`.
+* **How to Revert**:
+  - Remove `TransferRegionChip` from `head_cashier_payment_link_screen.dart` and `head_cashier_bank_transfer_screen.dart`.
+  - Remove region filter checks from `filteredPaymentLinks`, `filteredBankTransfers`, and tab counts in `head_cashier_controllers.dart`.
+  - Revert `paymentLinkRoutes` and `bankTransferRoutes` in `head_cashier_controllers.dart` to extract routes from `_paymentLinks` and `_bankTransfers`.
+
+
 ---
 
 ## ⚡ Emergency Reversal Command / Prompt for AI

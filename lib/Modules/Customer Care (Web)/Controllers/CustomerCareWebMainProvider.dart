@@ -797,7 +797,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       {bool isEditDetails = false,
       String customerCode = '',
       String routeNo = '',
-      bool isReassign = false}) async {
+      bool isReassign = false,
+      String assignedRegion = '',
+      String assignedRegionId = ''}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addCustomerPhoneOrder',
     );
@@ -887,6 +889,172 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
         print(
             "⏱️ [addCustomerPhoneOrder] Edit old doc fetched: ${sw.elapsedMilliseconds} ms");
+      }
+
+      /// -------- ASSIGNED REGION & ASSIGNED REGION ID RESOLUTION --------
+      String effectiveAssignedRegion = assignedRegion;
+      String effectiveAssignedRegionId = assignedRegionId;
+
+      if (effectiveAssignedRegion.isEmpty || effectiveAssignedRegionId.isEmpty) {
+        if (selectedJobRoll.jobRollName == 'Route' ||
+            (selectedAgents.isEmpty && selectedExecutive.isEmpty)) {
+          final assignedRoute = (selectedPhoneOrderRouteId != null &&
+                  selectedPhoneOrderRouteId!.isNotEmpty)
+              ? selectedPhoneOrderRouteId!
+              : (routeNo.isNotEmpty
+                  ? routeNo
+                  : (customerData['ROUTE_NUMBER']?.toString() ?? ''));
+
+          if (effectiveAssignedRegion.isEmpty &&
+              selectedPhoneOrderRegionName != null &&
+              selectedPhoneOrderRegionName!.isNotEmpty) {
+            effectiveAssignedRegion = selectedPhoneOrderRegionName!;
+          }
+          if (effectiveAssignedRegionId.isEmpty &&
+              selectedPhoneOrderRegionId != null &&
+              selectedPhoneOrderRegionId!.isNotEmpty) {
+            effectiveAssignedRegionId = selectedPhoneOrderRegionId!;
+          }
+
+          if (effectiveAssignedRegion.isEmpty ||
+              effectiveAssignedRegionId.isEmpty) {
+            final matchedRoute = phoneOrderRoutesList.firstWhere(
+              (r) =>
+                  r['routeNumber']?.toString() == assignedRoute ||
+                  r['routeId']?.toString() == assignedRoute,
+              orElse: () => <String, dynamic>{},
+            );
+            if (matchedRoute.isNotEmpty) {
+              if (effectiveAssignedRegion.isEmpty) {
+                effectiveAssignedRegion =
+                    matchedRoute['regionName']?.toString() ?? '';
+              }
+              if (effectiveAssignedRegionId.isEmpty) {
+                effectiveAssignedRegionId =
+                    matchedRoute['regionId']?.toString() ?? '';
+              }
+            }
+          }
+
+          if (effectiveAssignedRegion.isEmpty ||
+              effectiveAssignedRegionId.isEmpty) {
+            try {
+              if (routeId.isNotEmpty) {
+                final rDoc = await db.collection('ROUTES').doc(routeId).get();
+                session.trackRead('ROUTES', 'get', 1);
+                if (rDoc.exists) {
+                  final rData = rDoc.data() as Map<String, dynamic>?;
+                  if (effectiveAssignedRegion.isEmpty) {
+                    effectiveAssignedRegion =
+                        rData?['REGION_NAME']?.toString() ?? '';
+                  }
+                  if (effectiveAssignedRegionId.isEmpty) {
+                    effectiveAssignedRegionId =
+                        rData?['REGION_ID']?.toString() ?? '';
+                  }
+                }
+              }
+              if ((effectiveAssignedRegion.isEmpty ||
+                      effectiveAssignedRegionId.isEmpty) &&
+                  assignedRoute.isNotEmpty) {
+                final q = await db
+                    .collection('ROUTES')
+                    .where('ROUTE_NO', isEqualTo: assignedRoute)
+                    .limit(1)
+                    .get();
+                session.trackRead('ROUTES', 'get', q.docs.length);
+                if (q.docs.isNotEmpty) {
+                  final rData = q.docs.first.data() as Map<String, dynamic>?;
+                  if (effectiveAssignedRegion.isEmpty) {
+                    effectiveAssignedRegion =
+                        rData?['REGION_NAME']?.toString() ?? '';
+                  }
+                  if (effectiveAssignedRegionId.isEmpty) {
+                    effectiveAssignedRegionId =
+                        rData?['REGION_ID']?.toString() ?? '';
+                  }
+                }
+              }
+            } catch (e) {
+              print("Error fetching route region in addCustomerPhoneOrder: $e");
+            }
+          }
+        } else {
+          // Assigned to staff (Sales Manager / Sales Executive)
+          Callbackmodel? targetStaff;
+          if (selectedAgents.isNotEmpty) {
+            targetStaff = selectedAgents.first;
+          } else if (selectedExecutive.isNotEmpty) {
+            targetStaff = selectedExecutive.first;
+          }
+
+          if (targetStaff != null) {
+            if (effectiveAssignedRegion.isEmpty &&
+                targetStaff.staffRegion.isNotEmpty) {
+              effectiveAssignedRegion = targetStaff.staffRegion;
+            }
+            if (effectiveAssignedRegionId.isEmpty &&
+                targetStaff.staffRegionId.isNotEmpty) {
+              effectiveAssignedRegionId = targetStaff.staffRegionId;
+            }
+
+            if (effectiveAssignedRegion.isEmpty ||
+                effectiveAssignedRegionId.isEmpty) {
+              try {
+                final staffDoc = await db
+                    .collection('STAFF_DETAILS')
+                    .doc(targetStaff.agentID)
+                    .get();
+                session.trackRead('STAFF_DETAILS', 'get', 1);
+                if (staffDoc.exists) {
+                  final sData = staffDoc.data() as Map<String, dynamic>;
+                  if (effectiveAssignedRegion.isEmpty) {
+                    if (sData['STAFF_REGION'] is List) {
+                      final list = sData['STAFF_REGION'] as List;
+                      effectiveAssignedRegion =
+                          list.isNotEmpty ? list.first.toString() : '';
+                    } else {
+                      effectiveAssignedRegion =
+                          sData['STAFF_REGION']?.toString() ?? '';
+                    }
+                  }
+                  if (effectiveAssignedRegionId.isEmpty) {
+                    if (sData['STAFF_REGION_ID'] is List) {
+                      final list = sData['STAFF_REGION_ID'] as List;
+                      effectiveAssignedRegionId =
+                          list.isNotEmpty ? list.first.toString() : '';
+                    } else {
+                      effectiveAssignedRegionId =
+                          sData['STAFF_REGION_ID']?.toString() ?? '';
+                    }
+                  }
+                }
+              } catch (e) {
+                print("Error fetching staff region in addCustomerPhoneOrder: $e");
+              }
+            }
+          }
+        }
+      }
+
+      // Preserve on edit if still empty
+      if (isEdit && oldDocData != null) {
+        if (effectiveAssignedRegion.isEmpty &&
+            oldDocData['ASSIGNED_REGION'] != null) {
+          effectiveAssignedRegion = oldDocData['ASSIGNED_REGION'].toString();
+        }
+        if (effectiveAssignedRegionId.isEmpty &&
+            oldDocData['ASSIGNED_REGION_ID'] != null) {
+          effectiveAssignedRegionId = oldDocData['ASSIGNED_REGION_ID'].toString();
+        }
+      }
+
+      // Fallback to customer's own region if not resolved
+      if (effectiveAssignedRegion.isEmpty) {
+        effectiveAssignedRegion = customerData['REGION']?.toString() ?? '';
+      }
+      if (effectiveAssignedRegionId.isEmpty) {
+        effectiveAssignedRegionId = customerData['REGION_ID']?.toString() ?? '';
       }
 
       Map<String, Map<String, dynamic>> convertProductsToMap(
@@ -987,6 +1155,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             : (selectedExecutive.isNotEmpty
                 ? selectedExecutive.map((a) => a.agentName).toList()
                 : (salesmanVal.isNotEmpty ? [salesmanVal] : [])),
+        'ASSIGNED_REGION': effectiveAssignedRegion,
+        'ASSIGNED_REGION_ID': effectiveAssignedRegionId,
         'STAFF_NAME': salesmanVal,
         'SALESMAN_NAME': salesmanVal,
         'SALESMAN': salesmanVal,
@@ -25104,11 +25274,28 @@ pageSize        : $pageSize
             if (!regionMatches) continue;
           }
 
+          String mRegion = '';
+          if (data['STAFF_REGION'] is List) {
+            final l = data['STAFF_REGION'] as List;
+            mRegion = l.isNotEmpty ? l.first.toString() : '';
+          } else {
+            mRegion = data['STAFF_REGION']?.toString() ?? '';
+          }
+          String mRegionId = '';
+          if (data['STAFF_REGION_ID'] is List) {
+            final l = data['STAFF_REGION_ID'] as List;
+            mRegionId = l.isNotEmpty ? l.first.toString() : '';
+          } else {
+            mRegionId = data['STAFF_REGION_ID']?.toString() ?? '';
+          }
+
           salesAgentList.add(
             Callbackmodel(
               agentName: data['STAFF_NAME'] ?? '',
               agentID: doc.id,
               agentPhone: data['STAFF_PHONE'] ?? '',
+              staffRegion: mRegion,
+              staffRegionId: mRegionId,
             ),
           );
         }
@@ -25117,11 +25304,28 @@ pageSize        : $pageSize
         if (salesAgentList.isEmpty && regTrim.isNotEmpty) {
           for (var doc in querySnapshot.docs) {
             Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            String fbRegion = '';
+            if (data['STAFF_REGION'] is List) {
+              final l = data['STAFF_REGION'] as List;
+              fbRegion = l.isNotEmpty ? l.first.toString() : '';
+            } else {
+              fbRegion = data['STAFF_REGION']?.toString() ?? '';
+            }
+            String fbRegionId = '';
+            if (data['STAFF_REGION_ID'] is List) {
+              final l = data['STAFF_REGION_ID'] as List;
+              fbRegionId = l.isNotEmpty ? l.first.toString() : '';
+            } else {
+              fbRegionId = data['STAFF_REGION_ID']?.toString() ?? '';
+            }
+
             salesAgentList.add(
               Callbackmodel(
                 agentName: data['STAFF_NAME'] ?? '',
                 agentID: doc.id,
                 agentPhone: data['STAFF_PHONE'] ?? '',
+                staffRegion: fbRegion,
+                staffRegionId: fbRegionId,
               ),
             );
           }
@@ -25248,12 +25452,29 @@ pageSize        : $pageSize
         final agentId = doc.id;
         if (!list.any((a) => a.agentID == agentId)) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          String eRegion = '';
+          if (data['STAFF_REGION'] is List) {
+            final l = data['STAFF_REGION'] as List;
+            eRegion = l.isNotEmpty ? l.first.toString() : '';
+          } else {
+            eRegion = data['STAFF_REGION']?.toString() ?? '';
+          }
+          String eRegionId = '';
+          if (data['STAFF_REGION_ID'] is List) {
+            final l = data['STAFF_REGION_ID'] as List;
+            eRegionId = l.isNotEmpty ? l.first.toString() : '';
+          } else {
+            eRegionId = data['STAFF_REGION_ID']?.toString() ?? '';
+          }
+
           list.add(
             Callbackmodel(
               agentName: data['STAFF_NAME'] ?? '',
               agentID: agentId,
               agentPhone:
                   data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
+              staffRegion: eRegion,
+              staffRegionId: eRegionId,
             ),
           );
         }
@@ -25426,11 +25647,28 @@ pageSize        : $pageSize
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
+          String eRegion = '';
+          if (data['STAFF_REGION'] is List) {
+            final l = data['STAFF_REGION'] as List;
+            eRegion = l.isNotEmpty ? l.first.toString() : '';
+          } else {
+            eRegion = data['STAFF_REGION']?.toString() ?? '';
+          }
+          String eRegionId = '';
+          if (data['STAFF_REGION_ID'] is List) {
+            final l = data['STAFF_REGION_ID'] as List;
+            eRegionId = l.isNotEmpty ? l.first.toString() : '';
+          } else {
+            eRegionId = data['STAFF_REGION_ID']?.toString() ?? '';
+          }
+
           final agentModel = Callbackmodel(
             agentName: data['STAFF_NAME'] ?? '',
             agentID: doc.id,
             agentPhone:
                 data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
+            staffRegion: eRegion,
+            staffRegionId: eRegionId,
           );
 
           if (!allSalesExecutiveList.any((a) => a.agentID == doc.id)) {
@@ -31295,10 +31533,27 @@ pageSize        : $pageSize
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
+          String eRegion = '';
+          if (data['STAFF_REGION'] is List) {
+            final l = data['STAFF_REGION'] as List;
+            eRegion = l.isNotEmpty ? l.first.toString() : '';
+          } else {
+            eRegion = data['STAFF_REGION']?.toString() ?? '';
+          }
+          String eRegionId = '';
+          if (data['STAFF_REGION_ID'] is List) {
+            final l = data['STAFF_REGION_ID'] as List;
+            eRegionId = l.isNotEmpty ? l.first.toString() : '';
+          } else {
+            eRegionId = data['STAFF_REGION_ID']?.toString() ?? '';
+          }
+
           final agentModel = Callbackmodel(
             agentName: data['STAFF_NAME'] ?? '',
             agentID: doc.id,
             agentPhone: data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
+            staffRegion: eRegion,
+            staffRegionId: eRegionId,
           );
 
           if (!allSalesExecutiveList.any((a) => a.agentID == doc.id)) {

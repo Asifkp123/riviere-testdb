@@ -1361,6 +1361,16 @@ class HeadCashierProvider with ChangeNotifier {
   String? _bankTransferSelectedRoute;
   String? get bankTransferSelectedRoute => _bankTransferSelectedRoute;
 
+  String? _bankTransferSelectedRegion;
+  String? get bankTransferSelectedRegion => _bankTransferSelectedRegion;
+
+  String? _bankTransferSelectedRegionId;
+  String? get bankTransferSelectedRegionId => _bankTransferSelectedRegionId;
+
+  List<String> get bankTransferRegions => _paymentLinkRegions;
+  List<String> get bankTransferRegionIds => _paymentLinkRegionIds;
+  Map<String, String> get bankTransferRegionNameToId => _paymentLinkRegionNameToId;
+
   DateTime? _bankTransferStartDate;
   DateTime? get bankTransferStartDate => _bankTransferStartDate;
 
@@ -1382,6 +1392,19 @@ class HeadCashierProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void setBankTransferRegion(String? region) {
+    _bankTransferSelectedRegion = region;
+    _bankTransferSelectedRegionId = region != null ? _paymentLinkRegionNameToId[region] : null;
+    _bankTransferSelectedRoute = null;
+
+    if (region == null || region.trim().isEmpty || region == 'All' || region == 'All Regions' || region == '__all__') {
+      _bankTransferRoutes = [];
+      notifyListeners();
+    } else {
+      fetchBankTransferRoutesByRegion(region, regionId: _bankTransferSelectedRegionId);
+    }
+  }
+
   void setBankTransferDates(DateTime? start, DateTime? end) {
     _bankTransferStartDate = start;
     _bankTransferEndDate = end;
@@ -1391,6 +1414,9 @@ class HeadCashierProvider with ChangeNotifier {
   void clearBankTransferFilters() {
     _bankTransferSearchQuery = '';
     _bankTransferSelectedRoute = null;
+    _bankTransferSelectedRegion = null;
+    _bankTransferSelectedRegionId = null;
+    _bankTransferRoutes = [];
     _bankTransferStartDate = null;
     _bankTransferEndDate = null;
     _bankTransferSelectedTab = 0;
@@ -1404,7 +1430,20 @@ class HeadCashierProvider with ChangeNotifier {
 
     return _bankTransfers.where((e) {
       if (e.status != status) return false;
-      if (_bankTransferSelectedRoute != null && e.route != _bankTransferSelectedRoute) return false;
+      if (_bankTransferSelectedRegion != null) {
+        final targetId = _bankTransferSelectedRegionId ?? _bankTransferSelectedRegion;
+        final targetName = _bankTransferSelectedRegion!.toLowerCase();
+        final matchesRegion = (targetId != null && targetId.isNotEmpty &&
+                (e.assignedRegionId == targetId || e.regionId == targetId)) ||
+            (e.assignedRegion.isNotEmpty && e.assignedRegion.toLowerCase() == targetName) ||
+            (e.assignedRegionId.isNotEmpty && e.assignedRegionId.toLowerCase() == targetName) ||
+            (e.region.isNotEmpty && e.region.toLowerCase() == targetName);
+        if (!matchesRegion) return false;
+      }
+      if (_bankTransferSelectedRoute != null &&
+          e.route.trim() != _bankTransferSelectedRoute!.trim()) {
+        return false;
+      }
       if (_bankTransferStartDate != null && e.date.isBefore(_bankTransferStartDate!)) return false;
       if (_bankTransferEndDate != null &&
           e.date.isAfter(_bankTransferEndDate!.add(const Duration(days: 1)))) return false;
@@ -1419,10 +1458,90 @@ class HeadCashierProvider with ChangeNotifier {
     }).toList();
   }
 
-  List<String> get bankTransferRoutes {
-    final routes = _bankTransfers.map((e) => e.route).toSet().toList();
-    routes.sort();
-    return routes;
+  List<String> _bankTransferRoutes = [];
+  List<String> get bankTransferRoutes => _bankTransferRoutes;
+  bool _isLoadingBankTransferRoutes = false;
+  bool get isLoadingBankTransferRoutes => _isLoadingBankTransferRoutes;
+  final Map<String, List<String>> _cachedBankTransferRoutesByRegion = {};
+
+  void clearBankTransferRoutesCache() {
+    _cachedBankTransferRoutesByRegion.clear();
+  }
+
+  Future<void> fetchBankTransferRoutesByRegion(String regionName, {String? regionId}) async {
+    final trimmedRegion = regionName.trim();
+    if (trimmedRegion.isEmpty || trimmedRegion == 'All' || trimmedRegion == 'All Regions' || trimmedRegion == '__all__') {
+      _bankTransferRoutes = [];
+      _bankTransferSelectedRoute = null;
+      notifyListeners();
+      return;
+    }
+
+    if (_cachedBankTransferRoutesByRegion.containsKey(trimmedRegion)) {
+      _bankTransferRoutes = List<String>.from(_cachedBankTransferRoutesByRegion[trimmedRegion]!);
+      if (_bankTransferSelectedRoute != null && !_bankTransferRoutes.contains(_bankTransferSelectedRoute)) {
+        _bankTransferSelectedRoute = null;
+      }
+      notifyListeners();
+      return;
+    }
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBankTransferRoutesByRegion',
+      customTag: trimmedRegion,
+    );
+    _isLoadingBankTransferRoutes = true;
+    notifyListeners();
+
+    try {
+      session.trackQuery('ROUTES', 'regionName: $trimmedRegion');
+      QuerySnapshot querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: trimmedRegion)
+          .get();
+
+      // If no routes found by region name, and regionId is provided, fallback to query by REGION_ID
+      if (querySnapshot.docs.isEmpty && regionId != null && regionId.trim().isNotEmpty && regionId.trim() != trimmedRegion) {
+        session.trackQuery('ROUTES', 'regionId: $regionId');
+        querySnapshot = await db
+            .collection("ROUTES")
+            .where("REGION_ID", isEqualTo: regionId.trim())
+            .get();
+      }
+
+      final Set<String> routesSet = {};
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final routeNo = (data?["ROUTE_NO"] ?? data?["ROUTE_NUMBER"] ?? "").toString().trim();
+        if (routeNo.isNotEmpty) {
+          routesSet.add(routeNo);
+        }
+      }
+
+      final routesList = routesSet.toList();
+      routesList.sort((a, b) {
+        final aNum = int.tryParse(a);
+        final bNum = int.tryParse(b);
+        if (aNum != null && bNum != null) {
+          return aNum.compareTo(bNum);
+        }
+        return a.compareTo(b);
+      });
+
+      _cachedBankTransferRoutesByRegion[trimmedRegion] = List<String>.from(routesList);
+      _bankTransferRoutes = routesList;
+      if (_bankTransferSelectedRoute != null && !_bankTransferRoutes.contains(_bankTransferSelectedRoute)) {
+        _bankTransferSelectedRoute = null;
+      }
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ Error fetching bank transfer routes for region $trimmedRegion: $e");
+      _bankTransferRoutes = [];
+    } finally {
+      _isLoadingBankTransferRoutes = false;
+      notifyListeners();
+      session.end();
+    }
   }
 
   void updateBankTransferStatusInList(String customerId, String status) {
@@ -1518,6 +1637,8 @@ class HeadCashierProvider with ChangeNotifier {
       data['TRANSACTION_IMAGE'],
       data['ASSIGNED_TO']?.toString() ?? '',
       data['ADDED_BY_NAME']?.toString() ?? data['STAFF_NAME']?.toString() ?? '',
+      data['ASSIGNED_REGION_ID']?.toString() ?? data['REGION_ID']?.toString() ?? '',
+      data['ASSIGNED_REGION']?.toString() ?? data['REGION']?.toString() ?? '',
     );
   }
 
@@ -1531,9 +1652,14 @@ class HeadCashierProvider with ChangeNotifier {
 
     Query query = db
         .collection('CUSTOMER_CARE_LOGS')
-        .where('REGION_ID', isEqualTo: regionId)
         .where('PAYMENT_TYPE', isEqualTo: paymentType)
         .where('CALL_TYPE', isEqualTo: 'PHONEORDER');
+
+    if (paymentType != 'Payment Link' && paymentType != 'Bank Transfer') {
+      if (regionId.isNotEmpty && !regionId.contains(',')) {
+        query = query.where('REGION_ID', isEqualTo: regionId);
+      }
+    }
 
     final querySnapshot = await query.get();
 
@@ -1544,6 +1670,17 @@ class HeadCashierProvider with ChangeNotifier {
         final model = _parseTransferDoc(doc);
         if (startDate != null && model.date.isBefore(startDate)) continue;
         if (endDate != null && model.date.isAfter(endDate.add(const Duration(days: 1)))) continue;
+
+        if (_paymentLinkRegionIds.isNotEmpty) {
+          final docAssignedRegionId = model.assignedRegionId.isNotEmpty ? model.assignedRegionId : model.regionId;
+          final docAssignedRegion = model.assignedRegion.isNotEmpty ? model.assignedRegion : model.region;
+          bool isAccessible = _paymentLinkRegionIds.contains(docAssignedRegionId) ||
+              _paymentLinkRegions.any((r) =>
+                  r.toLowerCase() == docAssignedRegion.toLowerCase() ||
+                  r.toLowerCase() == docAssignedRegionId.toLowerCase());
+          if (!isAccessible) continue;
+        }
+
         temp.add(model);
       }
     }
@@ -1551,6 +1688,7 @@ class HeadCashierProvider with ChangeNotifier {
   }
 
   Future<void> fetchBankTransfers() async {
+    if (_isLoadingBankTransfers) return;
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBankTransfers',
     );
@@ -1559,6 +1697,10 @@ class HeadCashierProvider with ChangeNotifier {
     notifyListeners();
 
     try {
+      if (_paymentLinkRegions.isEmpty) {
+        await fetchPaymentLinkStaffRegions();
+      }
+
       if (_bankTransferStartDate == null && _bankTransferEndDate == null) {
         final now = DateTime.now();
         _bankTransferStartDate = DateTime(now.year, now.month, now.day);
@@ -1604,6 +1746,21 @@ class HeadCashierProvider with ChangeNotifier {
   String? _paymentLinkSelectedRoute;
   String? get paymentLinkSelectedRoute => _paymentLinkSelectedRoute;
 
+  String? _paymentLinkSelectedRegion;
+  String? get paymentLinkSelectedRegion => _paymentLinkSelectedRegion;
+
+  String? _paymentLinkSelectedRegionId;
+  String? get paymentLinkSelectedRegionId => _paymentLinkSelectedRegionId;
+
+  List<String> _paymentLinkRegions = [];
+  List<String> get paymentLinkRegions => _paymentLinkRegions;
+
+  List<String> _paymentLinkRegionIds = [];
+  List<String> get paymentLinkRegionIds => _paymentLinkRegionIds;
+
+  final Map<String, String> _paymentLinkRegionNameToId = {};
+  Map<String, String> get paymentLinkRegionNameToId => _paymentLinkRegionNameToId;
+
   DateTime? _paymentLinkStartDate;
   DateTime? get paymentLinkStartDate => _paymentLinkStartDate;
 
@@ -1625,6 +1782,103 @@ class HeadCashierProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void setPaymentLinkRegion(String? region) {
+    _paymentLinkSelectedRegion = region;
+    _paymentLinkSelectedRegionId = region != null ? _paymentLinkRegionNameToId[region] : null;
+    _paymentLinkSelectedRoute = null;
+
+    if (region == null || region.trim().isEmpty || region == 'All' || region == 'All Regions' || region == '__all__') {
+      _paymentLinkRoutes = [];
+      notifyListeners();
+    } else {
+      fetchPaymentLinkRoutesByRegion(region, regionId: _paymentLinkSelectedRegionId);
+    }
+  }
+
+  Future<void> fetchPaymentLinkStaffRegions() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedPhone = prefs.getString('staffPhoneNumber') ??
+          prefs.getString('phoneNumber') ??
+          prefs.getString('phone') ??
+          '';
+
+      if (savedPhone.isNotEmpty) {
+        final snap = await db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_PHONE_NUMBER", isEqualTo: savedPhone)
+            .where("STAFF_JOB_ROLE", isEqualTo: "Head Cashier")
+            .get();
+
+        if (snap.docs.isNotEmpty) {
+          final data = snap.docs.first.data();
+          List<String> staffRegionList = [];
+          if (data["STAFF_REGION"] is List) {
+            staffRegionList = List<String>.from(
+                (data["STAFF_REGION"] as List).map((e) => e.toString().trim()).where((e) => e.isNotEmpty));
+          } else if (data["STAFF_REGION"] is String &&
+              (data["STAFF_REGION"] as String).trim().isNotEmpty) {
+            staffRegionList = [data["STAFF_REGION"].toString().trim()];
+          }
+
+          List<String> staffRegionIdList = [];
+          if (data["STAFF_REGION_ID"] is List) {
+            staffRegionIdList = List<String>.from(
+                (data["STAFF_REGION_ID"] as List).map((e) => e.toString().trim()).where((e) => e.isNotEmpty));
+          } else if (data["STAFF_REGION_ID"] is String &&
+              (data["STAFF_REGION_ID"] as String).trim().isNotEmpty) {
+            staffRegionIdList = [data["STAFF_REGION_ID"].toString().trim()];
+          }
+
+          // Fallback: If region IDs are missing, query REGIONS collection by name
+          if (staffRegionList.isNotEmpty &&
+              (staffRegionIdList.isEmpty || staffRegionIdList.length != staffRegionList.length)) {
+            try {
+              final regSnap = await db.collection("REGIONS").get();
+              Map<String, String> nameToId = {};
+              for (var doc in regSnap.docs) {
+                final d = doc.data();
+                final name = (d['REGION_NAME'] ?? doc.id).toString().trim().toLowerCase();
+                final id = (d['REGION_ID'] ?? doc.id).toString().trim();
+                nameToId[name] = id;
+              }
+              staffRegionIdList = staffRegionList
+                  .map((name) => nameToId[name.toLowerCase()] ?? name)
+                  .toList();
+            } catch (e) {
+              print("Error mapping regions in payment link: $e");
+            }
+          }
+
+          _paymentLinkRegions = staffRegionList;
+          _paymentLinkRegionIds = staffRegionIdList;
+          _paymentLinkRegionNameToId.clear();
+          for (int i = 0; i < staffRegionList.length; i++) {
+            _paymentLinkRegionNameToId[staffRegionList[i]] =
+                i < staffRegionIdList.length ? staffRegionIdList[i] : staffRegionList[i];
+          }
+          notifyListeners();
+        }
+      }
+
+      if (_paymentLinkRegions.isEmpty) {
+        final cached = prefs.getStringList('staffRegionList') ?? [];
+        final cachedIds = prefs.getStringList('staffRegionIdList') ?? [];
+        if (cached.isNotEmpty) {
+          _paymentLinkRegions = cached;
+          _paymentLinkRegionIds = cachedIds;
+          for (int i = 0; i < cached.length; i++) {
+            _paymentLinkRegionNameToId[cached[i]] =
+                i < cachedIds.length ? cachedIds[i] : cached[i];
+          }
+          notifyListeners();
+        }
+      }
+    } catch (e) {
+      print("Error fetching head cashier staff regions: $e");
+    }
+  }
+
   void setPaymentLinkDates(DateTime? start, DateTime? end) {
     _paymentLinkStartDate = start;
     _paymentLinkEndDate = end;
@@ -1634,6 +1888,9 @@ class HeadCashierProvider with ChangeNotifier {
   void clearPaymentLinkFilters() {
     _paymentLinkSearchQuery = '';
     _paymentLinkSelectedRoute = null;
+    _paymentLinkSelectedRegion = null;
+    _paymentLinkSelectedRegionId = null;
+    _paymentLinkRoutes = [];
     _paymentLinkStartDate = null;
     _paymentLinkEndDate = null;
     _paymentLinkSelectedTab = 0;
@@ -1647,6 +1904,16 @@ class HeadCashierProvider with ChangeNotifier {
 
     return _paymentLinks.where((e) {
       if (e.status != status) return false;
+      if (_paymentLinkSelectedRegion != null) {
+        final targetId = _paymentLinkSelectedRegionId ?? _paymentLinkSelectedRegion;
+        final targetName = _paymentLinkSelectedRegion!.toLowerCase();
+        final matchesRegion = (targetId != null && targetId.isNotEmpty &&
+                (e.assignedRegionId == targetId || e.regionId == targetId)) ||
+            (e.assignedRegion.isNotEmpty && e.assignedRegion.toLowerCase() == targetName) ||
+            (e.assignedRegionId.isNotEmpty && e.assignedRegionId.toLowerCase() == targetName) ||
+            (e.region.isNotEmpty && e.region.toLowerCase() == targetName);
+        if (!matchesRegion) return false;
+      }
       if (_paymentLinkSelectedRoute != null && e.route != _paymentLinkSelectedRoute) return false;
       if (_paymentLinkStartDate != null && e.date.isBefore(_paymentLinkStartDate!)) return false;
       if (_paymentLinkEndDate != null &&
@@ -1662,10 +1929,90 @@ class HeadCashierProvider with ChangeNotifier {
     }).toList();
   }
 
-  List<String> get paymentLinkRoutes {
-    final routes = _paymentLinks.map((e) => e.route).toSet().toList();
-    routes.sort();
-    return routes;
+  List<String> _paymentLinkRoutes = [];
+  List<String> get paymentLinkRoutes => _paymentLinkRoutes;
+  bool _isLoadingPaymentLinkRoutes = false;
+  bool get isLoadingPaymentLinkRoutes => _isLoadingPaymentLinkRoutes;
+  final Map<String, List<String>> _cachedPaymentLinkRoutesByRegion = {};
+
+  void clearPaymentLinkRoutesCache() {
+    _cachedPaymentLinkRoutesByRegion.clear();
+  }
+
+  Future<void> fetchPaymentLinkRoutesByRegion(String regionName, {String? regionId}) async {
+    final trimmedRegion = regionName.trim();
+    if (trimmedRegion.isEmpty || trimmedRegion == 'All' || trimmedRegion == 'All Regions' || trimmedRegion == '__all__') {
+      _paymentLinkRoutes = [];
+      _paymentLinkSelectedRoute = null;
+      notifyListeners();
+      return;
+    }
+
+    if (_cachedPaymentLinkRoutesByRegion.containsKey(trimmedRegion)) {
+      _paymentLinkRoutes = List<String>.from(_cachedPaymentLinkRoutesByRegion[trimmedRegion]!);
+      if (_paymentLinkSelectedRoute != null && !_paymentLinkRoutes.contains(_paymentLinkSelectedRoute)) {
+        _paymentLinkSelectedRoute = null;
+      }
+      notifyListeners();
+      return;
+    }
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchPaymentLinkRoutesByRegion',
+      customTag: trimmedRegion,
+    );
+    _isLoadingPaymentLinkRoutes = true;
+    notifyListeners();
+
+    try {
+      session.trackQuery('ROUTES', 'regionName: $trimmedRegion');
+      QuerySnapshot querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: trimmedRegion)
+          .get();
+
+      // If no routes found by region name, and regionId is provided, fallback to query by REGION_ID
+      if (querySnapshot.docs.isEmpty && regionId != null && regionId.trim().isNotEmpty && regionId.trim() != trimmedRegion) {
+        session.trackQuery('ROUTES', 'regionId: $regionId');
+        querySnapshot = await db
+            .collection("ROUTES")
+            .where("REGION_ID", isEqualTo: regionId.trim())
+            .get();
+      }
+
+      final Set<String> routesSet = {};
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final routeNo = (data?["ROUTE_NO"] ?? data?["ROUTE_NUMBER"] ?? "").toString().trim();
+        if (routeNo.isNotEmpty) {
+          routesSet.add(routeNo);
+        }
+      }
+
+      final routesList = routesSet.toList();
+      routesList.sort((a, b) {
+        final aNum = int.tryParse(a);
+        final bNum = int.tryParse(b);
+        if (aNum != null && bNum != null) {
+          return aNum.compareTo(bNum);
+        }
+        return a.compareTo(b);
+      });
+
+      _cachedPaymentLinkRoutesByRegion[trimmedRegion] = List<String>.from(routesList);
+      _paymentLinkRoutes = routesList;
+      if (_paymentLinkSelectedRoute != null && !_paymentLinkRoutes.contains(_paymentLinkSelectedRoute)) {
+        _paymentLinkSelectedRoute = null;
+      }
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ Error fetching payment link routes for region $trimmedRegion: $e");
+      _paymentLinkRoutes = [];
+    } finally {
+      _isLoadingPaymentLinkRoutes = false;
+      notifyListeners();
+      session.end();
+    }
   }
 
   void updatePaymentLinkStatusInList(String customerId, String status) {
@@ -1686,6 +2033,10 @@ class HeadCashierProvider with ChangeNotifier {
     notifyListeners();
 
     try {
+      if (_paymentLinkRegions.isEmpty) {
+        await fetchPaymentLinkStaffRegions();
+      }
+
       if (_paymentLinkStartDate == null && _paymentLinkEndDate == null) {
         final now = DateTime.now();
         _paymentLinkStartDate = DateTime(now.year, now.month, now.day);
