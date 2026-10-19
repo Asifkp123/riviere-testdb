@@ -1106,10 +1106,15 @@ class _ShiftCustomer_showDialogueState
                                                                 highlightedIndex ==
                                                                     index;
                                                             final sec = option.section ?? '';
+                                                            final route = (option.routeNumber.isNotEmpty)
+                                                                ? option.routeNumber
+                                                                : (provider.routeNo.isNotEmpty
+                                                                    ? provider.routeNo
+                                                                    : (provider.routeController.text.trim().isNotEmpty
+                                                                        ? provider.routeController.text.trim()
+                                                                        : widget.routeId));
                                                             final staffName =
-                                                                provider.sectionStaffMap[sec] ??
-                                                                provider.sectionStaffMap[sec.toLowerCase()] ??
-                                                                '';
+                                                                provider.getStaffForRouteAndSection(route, sec);
                                                             final subtitleText = [
                                                               if (sec.isNotEmpty)
                                                                 sec,
@@ -1420,10 +1425,15 @@ class _ShiftCustomer_showDialogueState
                                                                       highlightedIndex ==
                                                                           index;
                                                                   final sec = option.section ?? '';
+                                                                  final route = (option.routeNumber.isNotEmpty)
+                                                                      ? option.routeNumber
+                                                                      : (provider.routeNo.isNotEmpty
+                                                                          ? provider.routeNo
+                                                                          : (provider.routeController.text.trim().isNotEmpty
+                                                                              ? provider.routeController.text.trim()
+                                                                              : widget.routeId));
                                                                   final staffName =
-                                                                      provider.sectionStaffMap[sec] ??
-                                                                      provider.sectionStaffMap[sec.toLowerCase()] ??
-                                                                      '';
+                                                                      provider.getStaffForRouteAndSection(route, sec);
                                                                   final subtitleText = [
                                                                     if (option.buildingName.isNotEmpty)
                                                                       option.buildingName,

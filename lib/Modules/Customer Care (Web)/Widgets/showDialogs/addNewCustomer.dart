@@ -109,7 +109,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     final mobPro = context.read<MobileNumberProvider>();
     final salesPro = context.read<SalesExecutiveProvider>();
 
-    // carePro.fetchStaffForSections();
+    // Clear all providers, selections, and form fields immediately before fetching remote data
+    carePro.changeTab(0);
+    carePro.cleardata();
+    carePro.jobrollSelectionFalse();
+    mobPro.clearAll();
+    mobPro.setIsPrimaryWhatsapp(false);
+    salesPro.clearAllSelections();
+    _clearFormFields();
+    print('🧹 Providers and form fields cleared synchronously');
 
     print('📍 [Step 1] Fetching regions...');
     await carePro.getRegionsForAddNewCustomer();
@@ -119,22 +127,17 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
       return;
     }
 
-    mobPro.clearAll();
-    print('🧹 [Step 2] MobileNumberProvider cleared');
-
     print(
-        '📍 [Step 3] Fetching bottle price calculation, job roles & suppliers in parallel...');
+        '📍 [Step 2] Fetching bottle price calculation, job roles & suppliers in parallel...');
     await Future.wait([
       carePro.fetchBottlePriceCalculation("0"),
       carePro.fetchJobRolesForNewConnection(),
       carePro.getSuppliers(),
     ]);
-    print('✅ [Step 3] Bottle price, job roles & suppliers loaded');
+    print('✅ [Step 2] Bottle price, job roles & suppliers loaded');
 
     carePro.changeTab(0);
-    carePro.cleardata();
     carePro.jobrollSelectionFalse();
-    mobPro.setIsPrimaryWhatsapp(false);
 
     print('🎉 [loadInitialData] COMPLETE - All data loaded successfully');
   }
@@ -874,22 +877,26 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     _customerFormData.buildingLocationController.clear();
     _customerFormData.locationController.clear();
     _customerFormData.mainRoadController.clear();
-    setState(() {
-      _sameAsWhatsapp = true;
-      _doNotDisturb = false;
-      // _bottleCount = 11;
-      _selectedRegion = '';
-      _orderDate = DateTime.now();
-      _paymentType = 1;
-      _assignedType = 1;
-      _isVeryUrgentOrder = false;
-      _isBachelor = false;
-      _isExistingCustomer = false;
-      _isPetBottleCustomer = false;
-      _isSameAsMobile = false;
-      _customerVatType = null;
-      _followUpDate = null;
-    });
+    _effectiveDateController.clear();
+    if (mounted) {
+      setState(() {
+        _sameAsWhatsapp = false;
+        _doNotDisturb = false;
+        // _bottleCount = 11;
+        _selectedRegion = '';
+        _orderDate = DateTime.now();
+        _paymentType = 1;
+        _assignedType = 1;
+        _isVeryUrgentOrder = false;
+        _isBachelor = false;
+        _isExistingCustomer = false;
+        _isPetBottleCustomer = false;
+        _isSameAsMobile = false;
+        _customerVatType = null;
+        _followUpDate = null;
+        _isInHandProductsExpanded = false;
+      });
+    }
   }
 
   void _switchTab(int index, CustomerCareWebMainProvider tabProvider) {
@@ -1906,9 +1913,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             Consumer<CustomerCareWebMainProvider>(
                               builder: (context, p, _) {
                                 final sec = p.sectionNo ?? '';
-                                final staff = p.sectionStaffMap[sec] ??
-                                    p.sectionStaffMap[sec.toLowerCase()] ??
-                                    (p.salesmanName.isNotEmpty && p.salesmanName != '-'
+                                final route = p.routeNo.isNotEmpty ? p.routeNo : p.routeController.text.trim();
+                                final staffFromMap = p.getStaffForRouteAndSection(route, sec);
+                                final staff = staffFromMap.isNotEmpty
+                                    ? staffFromMap
+                                    : (p.salesmanName.isNotEmpty && p.salesmanName != '-'
                                         ? p.salesmanName
                                         : '');
                                 if (sec.isEmpty || staff.isEmpty) {
@@ -5171,32 +5180,7 @@ Widget _buildCategory(
                   region.isNotEmpty ? region : provider.regionName;
 
               // Get price based on region - prioritize region-specific price
-              ProductPrice priceData;
-
-              // Try exact match first
-              if (item.productPrices.containsKey(activeRegion)) {
-                priceData = item.productPrices[activeRegion]!;
-              } else {
-                // Try case-insensitive match
-                final regionKey = item.productPrices.keys.firstWhere(
-                  (key) =>
-                      key.toLowerCase().trim() ==
-                      activeRegion.toLowerCase().trim(),
-                  orElse: () => '',
-                );
-
-                if (regionKey.isNotEmpty) {
-                  priceData = item.productPrices[regionKey]!;
-                } else {
-                  // Use default/top-level PRICE as fallback
-                  if (item.productPrices.containsKey('_default')) {
-                    priceData = item.productPrices['_default']!;
-                  } else {
-                    priceData = ProductPrice(
-                        price: 0.0, offerPrice: 0.0, offPrice: 0.0);
-                  }
-                }
-              }
+              ProductPrice priceData = item.getPriceForRegion(activeRegion);
 
               final isFiveGallon = title.toLowerCase() == 'five gallon bottle' ||
                   item.productCategoryName.toLowerCase() == 'five gallon bottle' ||
@@ -5236,8 +5220,6 @@ Widget _buildCategory(
                     title,
                     activeRegion,
                   );
-
-                  provider.toggleDropdown();
                 },
                 child: Container(
                   height: 50,
@@ -5342,8 +5324,6 @@ Widget _buildCategoryForCoupon(
                     item.name,
                     "coupons",
                   );
-
-                  provider.toggleDropdown();
                 },
                 child: Container(
                   height: 50,
