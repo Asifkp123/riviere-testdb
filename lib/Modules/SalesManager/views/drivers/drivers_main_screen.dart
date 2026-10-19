@@ -46,6 +46,7 @@ class DriversMainScreen extends StatelessWidget {
                       onCategorySelected: (category) {
                         value.driverScreenSelectTab(category);
                         _searchController.clear();
+                        sale.clearDriverSearch();
                       },
                       onTabIndexChanged: (index) {
                         value.driverScreenSelectedTab;
@@ -149,14 +150,13 @@ class DriversMainScreen extends StatelessWidget {
   }
 
   Widget _getContentForSelectedCategory(String category,String addedById, BuildContext context) {
-    switch (category) {
-      case "Active ":
+    switch (category.trim()) {
+      case "Active":
         return activeDrivers(context,addedById);
       case "Vacation":
         return VacationDrivers(context);
       default:
         return activeDrivers(context,addedById);
-      // const Center(child: Text("No Data Available"));
     }
   }
 }

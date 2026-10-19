@@ -1265,17 +1265,26 @@ class SalesManagerMainProvider with ChangeNotifier {
   List<StaffDetailsClass> driverList = [];
   List<StaffDetailsClass> activedriverList = [];
   List<StaffDetailsClass> vacationdriverList = [];
+  String driverSearchQuery = '';
+  void clearDriverSearch() {
+    driverSearchQuery = '';
+    notifyListeners();
+  }
+
   List<StaffDetailsClass> searchDrivers(String query, BuildContext context) {
+    driverSearchQuery = query;
+    notifyListeners();
     SalesExecutiveScreenProvider provider = Provider.of(context, listen: false);
     final listToSearch = provider.driverScreenSelectedTab == 'Active'
         ? activedriverList
         : vacationdriverList;
 
     return listToSearch.where((driver) {
-      return driver.staffEmployeeId
-              .toLowerCase()
-              .contains(query.toLowerCase()) ||
-          driver.staffName.toLowerCase().contains(query.toLowerCase());
+      final q = query.toLowerCase();
+      return driver.staffEmployeeId.toLowerCase().contains(q) ||
+          driver.staffName.toLowerCase().contains(q) ||
+          driver.spareStaffStatus.toLowerCase().contains(q) ||
+          (driver.isSpareStaff && 'spare'.contains(q));
     }).toList();
   }
 
@@ -1343,6 +1352,23 @@ class SalesManagerMainProvider with ChangeNotifier {
           }
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
+          final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+          final bool isSpareBool = rawIsSpare == true ||
+              rawIsSpare?.toString().toLowerCase() == "true" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+
+          final String rawStatus = (map["STATUS"] ??
+                  (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO"
+                      ? "INACTIVE"
+                      : "ACTIVE"))
+              .toString()
+              .trim()
+              .toUpperCase();
+
+          final bool isSpare = isSpareBool && rawStatus == "ACTIVE";
+          final String spareStatus = isSpare ? "Spare" : "Not Spare Staff";
+
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             map['SECTION'] ?? '',
@@ -1366,8 +1392,10 @@ class SalesManagerMainProvider with ChangeNotifier {
             addedDate,
             vacationFrom,
             vacationTo,
-            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO" || rawStatus != "ACTIVE",
+            isSpareStaff: isSpare,
+            spareStaffStatus: spareStatus,
           );
 
           if (staff.vacationCustomer == 'On Vacation') continue;
@@ -1450,6 +1478,23 @@ class SalesManagerMainProvider with ChangeNotifier {
           }
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
+          final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+          final bool isSpareBool = rawIsSpare == true ||
+              rawIsSpare?.toString().toLowerCase() == "true" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+
+          final String rawStatus = (map["STATUS"] ??
+                  (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO"
+                      ? "INACTIVE"
+                      : "ACTIVE"))
+              .toString()
+              .trim()
+              .toUpperCase();
+
+          final bool isSpare = isSpareBool && rawStatus == "ACTIVE";
+          final String spareStatus = isSpare ? "Spare" : "Not Spare Staff";
+
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             map['SECTION'] ?? '',
@@ -1473,8 +1518,10 @@ class SalesManagerMainProvider with ChangeNotifier {
             addedDate,
             vacationFrom,
             vacationTo,
-            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO" || rawStatus != "ACTIVE",
+            isSpareStaff: isSpare,
+            spareStaffStatus: spareStatus,
           );
 
           if (staff.vacationCustomer != 'On Vacation') continue;
