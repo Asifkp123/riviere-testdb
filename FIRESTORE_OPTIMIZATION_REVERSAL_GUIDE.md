@@ -1357,6 +1357,31 @@
 
 ---
 
+### 40. Customer Consumption Report: Customer Category & Credit Customer Filtering Fix
+* **Files Affected**:
+  - [`customer_consumption_report_new.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/views/reportsScreen/customer_consumption_report_new.dart)
+  - [`admin_controllers.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart)
+  - Backend: `fetchCustomerConsumptionBigQuery.js` (`src/admin/fetchCustomerConsumptionBigQuery.js`)
+  - Backend: `src/index.js`
+* **What was changed**:
+  1. **BigQuery Backend SQL Filtering**:
+     - Added `customerCategoryQuery` support to `fetchCustomerConsumptionBigQuery.js`, matching directly on `CUSTOMER_CATEGORY`.
+     - In `customerTypeQuery`, added handlers for:
+       - `Credit Customer`: `(UPPER(COALESCE(JSON_VALUE(raw_data, '$.CREDIT_CUSTOMER'), 'NO')) = 'YES' OR LOWER(CUSTOMER_CATEGORY) LIKE '%credit%')`
+       - `Pet Bottle Customer`: `(PET_BOTTLE_CUSTOMER = 'YES' OR UPPER(COALESCE(JSON_VALUE(raw_data, '$.PET_BOTTLE_CUSTOMER'), 'NO')) = 'YES')`
+       - `One - time Customer`: `(UPPER(COALESCE(JSON_VALUE(raw_data, '$.ONE_TIME_CUSTOMER'), 'NO')) = 'YES' OR LOWER(CUSTOMER_CATEGORY) LIKE '%one%time%')`
+  2. **API Endpoint Parameters**:
+     - Updated `/api/admin/customer-consumption-report-bigquery` and `/api/admin/customer-consumption-report-bigquery/excel` in `index.js` to parse and forward `customerCategoryQuery`.
+  3. **Deployed to Cloud Run**:
+     - Deployed revised build to `riviere-clound-functions` service in project `riviere-a1ff4`.
+* **Impact**:
+  - Filtering by `Credit Customer` now accurately returns matching consumption records (2,120+ credit customer consumption records) instead of 0.
+  - Allows combining `Customer Category` (`Residence Customer`, `Corporate Customer`, `Camp Customer`, `Watchman`, `Shop`) with `Customer Type` (`Credit Customer`, `One - time Customer`, `Pet Bottle Customer`).
+* **How to Revert**:
+  - In `fetchCustomerConsumptionBigQuery.js`, revert dynamic filter 6b back to `CUSTOMER_CATEGORY = @customerTypeQuery`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
