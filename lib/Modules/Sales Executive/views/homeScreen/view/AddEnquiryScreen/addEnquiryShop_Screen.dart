@@ -1681,65 +1681,74 @@ print("sdfsdfsdfsdfsdfsdfds");
                       sizedBoxHT15,
                       Consumer<SalesExecutiveProvider>(
                         builder: (context, provider, child) {
-                          // final bool isNewCustomer =
-                          //     widget.callType.trim().toUpperCase().replaceAll('_', ' ') == "NEW CUSTOMER";
-                          //
-                          // if (isNewCustomer && provider.enquiryCustomerReferralCodeCt.text.isEmpty) {
-                          //   provider.enquiryCustomerReferralCodeCt.text = "Company";
-                          // }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF1F8FF),
+                                  borderRadius: BorderRadius.circular(14),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.blue.withOpacity(0.10),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                                child: TextFormField(
+                                  controller: provider.enquiryCustomerReferralCodeCt,
+                                  onChanged: provider.onReferralCodeChanged, // NEW
+                                  validator: (value) => null,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFF0D47A1),
+                                  ),
+                                  decoration: InputDecoration(
+                                    labelText: "Referral Code",
+                                    labelStyle: GoogleFonts.poppins(
+                                      fontSize: 13,
+                                      color: const Color(0xFF1565C0),
+                                    ),
+                                    prefixIcon: const Icon(
+                                      Icons.badge_outlined,
+                                      color: Color(0xFF1976D2),
+                                    ),
+                                    filled: true,
+                                    fillColor: Colors.transparent,
+                                    contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                      borderSide:
+                                      const BorderSide(color: Color(0xFF90CAF9), width: 1.2),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                      borderSide:
+                                      const BorderSide(color: Color(0xFF1976D2), width: 2),
+                                    ),
+                                    errorBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                      borderSide: const BorderSide(color: Colors.red, width: 1.2),
+                                    ),
+                                    focusedErrorBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                      borderSide: const BorderSide(color: Colors.red, width: 2),
+                                    ),
+                                  ),
+                                ),
+                              ),
 
-                          return Container(
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF1F8FF),
-                              borderRadius: BorderRadius.circular(14),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.blue.withOpacity(0.10),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: TextFormField(
-                              controller: provider.enquiryCustomerReferralCodeCt,
-                              validator: (value) => null,
-                              style: GoogleFonts.poppins(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFF0D47A1),
+                              // NEW: staff name box, expand down
+                              AnimatedSize(
+                                duration: const Duration(milliseconds: 250),
+                                curve: Curves.easeInOut,
+                                alignment: Alignment.topCenter,
+                                child: _buildReferralStaffBox(provider),
                               ),
-                              decoration: InputDecoration(
-                                labelText: "Referral Code",
-                                labelStyle: GoogleFonts.poppins(
-                                  fontSize: 13,
-                                  color: const Color(0xFF1565C0),
-                                ),
-                                prefixIcon: const Icon(
-                                  Icons.badge_outlined,
-                                  color: Color(0xFF1976D2),
-                                ),
-                                filled: true,
-                                fillColor: Colors.transparent,
-                                contentPadding:
-                                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                  borderSide: const BorderSide(color: Color(0xFF90CAF9), width: 1.2),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                  borderSide: const BorderSide(color: Color(0xFF1976D2), width: 2),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                  borderSide: const BorderSide(color: Colors.red, width: 1.2),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                  borderSide: const BorderSide(color: Colors.red, width: 2),
-                                ),
-                              ),
-                            ),
+                            ],
                           );
                         },
                       ),
@@ -2140,6 +2149,19 @@ print("sdfsdfsdfsdfsdfsdfds");
                                           text: 'Save as Enquiry',
                                           onPressed: () {
                                             void proceed() {
+                                              final refCode = value3
+                                                  .enquiryCustomerReferralCodeCt.text
+                                                  .trim();
+                                              if (refCode.isNotEmpty) {
+                                                if (value3.referralLoading) {
+                                                  showToast('Checking referral code — please wait');
+                                                  return;
+                                                }
+                                                if (value3.referralNotFound) {
+                                                  showToast('Referral code not found — enter a valid staff code');
+                                                  return;
+                                                }
+                                              }
                                               if(!value3.isOneTimeCustomer && !isSalesManager && value3.selectedDeliveryDays.isEmpty) {
                                                 showSnackbar(context, "Please select delivery days");
                                                 return;
@@ -2834,6 +2856,75 @@ Widget _phoneErrorText() {
         color: Colors.red.shade600,
         fontWeight: FontWeight.w500,
       ),
+    ),
+  );
+}
+Widget _buildReferralStaffBox(SalesExecutiveProvider provider) {
+  final hasText =
+      provider.enquiryCustomerReferralCodeCt.text.trim().isNotEmpty;
+  if (!hasText) return const SizedBox(width: double.infinity);
+
+  Color bg, border, fg;
+  IconData icon;
+  Widget content;
+
+  if (provider.referralLoading) {
+    bg = const Color(0xFFF1F8FF);
+    border = const Color(0xFF90CAF9);
+    fg = const Color(0xFF1565C0);
+    icon = Icons.search;
+    content = Row(
+      children: [
+        const SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        const SizedBox(width: 10),
+        Text("Checking...",
+            style: GoogleFonts.poppins(fontSize: 13, color: fg)),
+      ],
+    );
+  } else if (provider.referralNotFound) {
+    bg = const Color(0xFFFFEBEE);
+    border = const Color(0xFFEF9A9A);
+    fg = Colors.red.shade700;
+    icon = Icons.error_outline;
+    content = Text("No staff found",
+        style: GoogleFonts.poppins(
+            fontSize: 13, fontWeight: FontWeight.w600, color: fg));
+  } else {
+    bg = const Color(0xFFE8F5E9);
+    border = const Color(0xFFA5D6A7);
+    fg = const Color(0xFF2E7D32);
+    icon = Icons.verified_user_outlined;
+    content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text("Referred by",
+            style: GoogleFonts.poppins(fontSize: 11, color: fg)),
+        Text(provider.referralStaffName,
+            style: GoogleFonts.poppins(
+                fontSize: 15, fontWeight: FontWeight.w700, color: fg)),
+      ],
+    );
+  }
+
+  return Container(
+    width: double.infinity,
+    margin: const EdgeInsets.only(top: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: border, width: 1.2),
+    ),
+    child: Row(
+      children: [
+        Icon(icon, color: fg, size: 22),
+        const SizedBox(width: 10),
+        Expanded(child: content),
+      ],
     ),
   );
 }

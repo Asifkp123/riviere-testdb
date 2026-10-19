@@ -5272,7 +5272,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       BuildContext context,
       String? connectionAddedBy,
       String fromWhere,
-      List<ExistingProductModel> existingAccessoriesList) async {
+      List<ExistingProductModel> existingAccessoriesList)
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addNewCustomerForCC',
     );
@@ -5369,8 +5370,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["EMAIL_ID"] = emailController.text.trim();
       map["EMAIL_ID_LOWERCASE"] = emailController.text.trim().toLowerCase();
       map["REMARKS"] = remarkController.text.trim();
-      map["ADDED_BY_NAME"] = userName ?? "Unknown";
-      map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      // map["ADDED_BY_NAME"] = userName ?? "Unknown";
+      // map["ADDED_ADMIN_TYPE"] = "Customer Care";
       map["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
       map["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
       map["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
@@ -6385,8 +6386,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["EMAIL_ID"] = emailController.text.trim();
       map["EMAIL_ID_LOWERCASE"] = emailController.text.trim().toLowerCase();
       map["REMARKS"] = remarkController.text.trim();
-      map["ADDED_BY_NAME"] = userName ?? "Unknown";
-      map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      // map["ADDED_BY_NAME"] = userName ?? "Unknown";
+      // map["ADDED_ADMIN_TYPE"] = "Customer Care";
       map["REGION"] = regionName ?? "";
       map["REGION_ID"] = regionId ?? "";
       map["ROUTE_ID"] = routeID ?? "";
@@ -29337,7 +29338,8 @@ pageSize        : $pageSize
   ///dont remove
   Future<bool> submitData(
       BuildContext context, String documentId, String from,
-      {bool isReassign = false}) async {
+      {bool isReassign = false})
+  async {
     setIsSubmitting(true);
     PendingTasksProvider pendingTaskPro =
         Provider.of<PendingTasksProvider>(context, listen: false);
