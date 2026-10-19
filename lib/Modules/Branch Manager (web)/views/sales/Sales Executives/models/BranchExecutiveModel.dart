@@ -21,6 +21,9 @@ class BranchWiseExcecutiveModel {
   String userId = '';
 
   MemoryImage? salesManPhoto;
+  bool isSpareStaff;
+  bool isDeactivated;
+  String status;
 
 bool _isValidImageHeader(Uint8List bytes) {
   if (bytes.length < 4) return false;
@@ -45,6 +48,9 @@ bool _isValidImageHeader(Uint8List bytes) {
         String? base64Image,
         this.vacationFrom = '',
         this.vacationTo = '',
+        this.isSpareStaff = false,
+        this.isDeactivated = false,
+        this.status = '',
       }) {
     if (base64Image != null && base64Image.isNotEmpty) {
       try {

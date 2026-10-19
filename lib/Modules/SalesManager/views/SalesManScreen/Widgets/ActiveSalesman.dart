@@ -47,21 +47,21 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                       builder: (_) => const Center(child: CircularProgressIndicator(color: blue0DED,)),
                     );
 
-                    try {
-                      await Future.wait([
-                        // salesmanBySmPro.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end,),
-                         managerProvider.fetchSalesGraphDataForSalesMen(start,end,item.staffRouteId.first,item.staffRoute.first,item.staffRegionId,item.staffId,item.section),
+                    final firstRouteId = item.staffRouteId.isNotEmpty ? item.staffRouteId.first : '';
+                    final firstRoute = item.staffRoute.isNotEmpty ? item.staffRoute.first : '';
 
-                        managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), 'salesman',item.staffRoute.first,staffId: item.staffId,agreementType: "NEW"),
+                    try {
+                      final List<Future> futures = [
                         managerProvider.getRouteNumbersForChange(item.staffRegionId),
-                      ]);
+                      ];
+                      if (firstRouteId.isNotEmpty && firstRoute.isNotEmpty) {
+                        futures.add(managerProvider.fetchSalesGraphDataForSalesMen(start, end, firstRouteId, firstRoute, item.staffRegionId, item.staffId, item.section));
+                        futures.add(managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), 'salesman', firstRoute, staffId: item.staffId, agreementType: "NEW"));
+                      }
+                      await Future.wait(futures);
 
                       Navigator.of(context).pop();
-                      // print(salesmanBySmPro.pendingProgressItems.length);
-                      // print(salesmanBySmPro.cancelledProgressItems.length);
-                      // print(salesmanBySmPro.deliveredProgressItems.length);
 
-               print("wer4t56y7u8i90");
                       callNext(
                         SalesmanDetailsWithThreeTab(
                           vacationStatus: item.vacationCustomer,
@@ -80,8 +80,8 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                           addedByName: addedByName,
                           addedRegion: addedRegion,
                           staffRegionId: item.staffRegionId,
-                          routeId: item.staffRouteId.first,
-                          routeNumber: item.staffRoute.isNotEmpty ? item.staffRoute.first : '',
+                          routeId: firstRouteId,
+                          routeNumber: firstRoute,
                           staffSection: item.section,
                           from: "salesMen",
                         ),
@@ -144,22 +144,28 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text_Widget(
-                                          text: item.staffName,
-                                          fontSize: 14,
-                                          fontweight: FontWeight.w500,
-                                          color: black1111,
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text: item.staffName,
+                                            fontSize: 14,
+                                            fontweight: FontWeight.w500,
+                                            color: black1111,
+                                          ),
                                         ),
-                                        // InkWell(
-                                        //   onTap: () {
-                                        //     callNext(
-                                        //         EditSalesManForRoute(), context);
-                                        //   },
-                                        //   child: Image.asset(
-                                        //     "assets/images/edits.png",
-                                        //     scale: 4,
-                                        //   ),
-                                        // ),
+                                        if (item.isSpareStaff || item.spareStaffStatus == 'Spare' || item.spareStaffStatus == 'Spare Staff')
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                            decoration: BoxDecoration(
+                                              color: blue3F9D,
+                                              borderRadius: BorderRadius.circular(20),
+                                            ),
+                                            child: const Text_Widget(
+                                              text: "Spare",
+                                              fontSize: 10,
+                                              fontweight: FontWeight.w600,
+                                              color: whiteFFFF,
+                                            ),
+                                          ),
                                       ],
                                     ),
                                     RichText(

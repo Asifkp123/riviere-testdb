@@ -2146,6 +2146,8 @@ class BranchManagerProvider extends ChangeNotifier {
   List<StaffDetailsClass> filterActiveDriversListForBm = [];
   List<StaffDetailsClass> vacationDriversListForBm = [];
   List<StaffDetailsClass> filterVacationDriversListForBm = [];
+  List<StaffDetailsClass> inactiveDriversListForBm = [];
+  List<StaffDetailsClass> filterInactiveDriversListForBm = [];
 
   List<StaffDetailsClass> get driversListForBm => activeDriversListForBm;
   set driversListForBm(List<StaffDetailsClass> val) => activeDriversListForBm = val;
@@ -2160,6 +2162,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
   int activeDriversCount = 0;
   int vacationDriversCount = 0;
+  int inactiveDriversCount = 0;
   Future<void> getDriversForBm(String regionId,
       {required String statusType}) async {
         final session = FirestoreLogger.I.startSession(
@@ -2167,20 +2170,18 @@ class BranchManagerProvider extends ChangeNotifier {
         );
     loadingDriverLoader(true);
 
-    final isVacation = statusType == "On Vacation";
-    if (isVacation) {
-      vacationDriversListForBm.clear();
-      filterVacationDriversListForBm.clear();
-    } else {
-      activeDriversListForBm.clear();
-      filterActiveDriversListForBm.clear();
-    }
+    activeDriversListForBm.clear();
+    filterActiveDriversListForBm.clear();
+    vacationDriversListForBm.clear();
+    filterVacationDriversListForBm.clear();
+    inactiveDriversListForBm.clear();
+    filterInactiveDriversListForBm.clear();
 
     try {
       var query = db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-          .where("STATUS", whereIn: const ["ACTIVE", "VACATION"]);
+          .where("STATUS", whereIn: const ["ACTIVE", "VACATION", "INACTIVE", "DEACTIVATED"]);
 
       if (regionId.isNotEmpty && regionId != "all") {
         query = query.where("STAFF_REGION_ID", isEqualTo: regionId);
@@ -2191,6 +2192,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
       int active = 0;
       int vacation = 0;
+      int inactive = 0;
 
       if (data.docs.isNotEmpty) {
         for (var element in data.docs) {
@@ -2232,6 +2234,26 @@ class BranchManagerProvider extends ChangeNotifier {
           String vacationFrom = _getVacationStr(map['VACATION_FROM']);
           String vacationTo = _getVacationStr(map['VACATION_TO']);
 
+          final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+          final bool isSpareBool = rawIsSpare == true ||
+              rawIsSpare?.toString().toLowerCase() == "true" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+
+          final dynamic rawIsDeact = map["IS_DEACTIVATED"];
+          final bool isDeactBool = rawIsDeact == true ||
+              rawIsDeact?.toString().toLowerCase() == "true";
+          final String rawStatus = (map["STATUS"] ?? "").toString().trim().toUpperCase();
+          final bool activeCustomerNo =
+              map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO";
+
+          final bool isDeact = isDeactBool ||
+              rawStatus == "INACTIVE" ||
+              rawStatus == "DEACTIVATED" ||
+              activeCustomerNo;
+
+          final bool isSpare = !isDeact && rawStatus == "ACTIVE" && isSpareBool;
+
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             map['SECTION'] ?? '',
@@ -2255,11 +2277,16 @@ class BranchManagerProvider extends ChangeNotifier {
             addedDate,
             vacationFrom,
             vacationTo,
-            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+            isDeactivated: isDeact,
+            isSpareStaff: isSpare,
+            spareStaffStatus: isSpare ? "Spare Staff" : "Not Spare Staff",
           );
 
-          if (staff.vacationCustomer == 'On Vacation') {
+          if (isDeact) {
+            inactive++;
+            inactiveDriversListForBm.add(staff);
+          } else if (staff.vacationCustomer == 'On Vacation' || rawStatus == 'VACATION') {
             vacation++;
             vacationDriversListForBm.add(staff);
           } else {
@@ -2269,10 +2296,12 @@ class BranchManagerProvider extends ChangeNotifier {
         }
         filterActiveDriversListForBm = List.from(activeDriversListForBm);
         filterVacationDriversListForBm = List.from(vacationDriversListForBm);
+        filterInactiveDriversListForBm = List.from(inactiveDriversListForBm);
       }
 
       activeDriversCount = active;
       vacationDriversCount = vacation;
+      inactiveDriversCount = inactive;
 
       notifyListeners();
     } catch (e) {
@@ -2305,13 +2334,19 @@ class BranchManagerProvider extends ChangeNotifier {
     bool isLoadMore = false,
   }) async {
     final isVacation = statusType == "On Vacation";
-    final targetList = isVacation ? vacationDriversListForBm : activeDriversListForBm;
+    final isInactive = statusType == "INACTIVE" || statusType == "Inactive";
+    final targetList = isInactive
+        ? inactiveDriversListForBm
+        : isVacation
+            ? vacationDriversListForBm
+            : activeDriversListForBm;
     try {
       if (isLoadMore) {
         isLoadingMoreDrivers = true;
       } else {
         targetList.clear();
-        if (isVacation) filterVacationDriversListForBm.clear();
+        if (isInactive) filterInactiveDriversListForBm.clear();
+        else if (isVacation) filterVacationDriversListForBm.clear();
         else filterActiveDriversListForBm.clear();
         _lastDriverDoc = null;
         hasMoreDrivers = true;
@@ -2327,7 +2362,7 @@ class BranchManagerProvider extends ChangeNotifier {
         Query query = db
             .collection("STAFF_DETAILS")
             .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-            .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
+            .where("STATUS", whereIn: const ["ACTIVE", "VACATION", "INACTIVE", "DEACTIVATED"])
             .limit(10);
 
         if (selectedRegionIdForDriver.isNotEmpty &&
@@ -2387,6 +2422,26 @@ class BranchManagerProvider extends ChangeNotifier {
             String vacationFrom = _getVacationStr(map['VACATION_FROM']);
             String vacationTo = _getVacationStr(map['VACATION_TO']);
 
+            final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+            final bool isSpareBool = rawIsSpare == true ||
+                rawIsSpare?.toString().toLowerCase() == "true" ||
+                map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+                map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+
+            final dynamic rawIsDeact = map["IS_DEACTIVATED"];
+            final bool isDeactBool = rawIsDeact == true ||
+                rawIsDeact?.toString().toLowerCase() == "true";
+            final String rawStatus = (map["STATUS"] ?? "").toString().trim().toUpperCase();
+            final bool activeCustomerNo =
+                map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO";
+
+            final bool isDeact = isDeactBool ||
+                rawStatus == "INACTIVE" ||
+                rawStatus == "DEACTIVATED" ||
+                activeCustomerNo;
+
+            final bool isSpare = !isDeact && rawStatus == "ACTIVE" && isSpareBool;
+
             StaffDetailsClass staff = StaffDetailsClass(
               map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
               map['SECTION'] ?? '',
@@ -2410,22 +2465,29 @@ class BranchManagerProvider extends ChangeNotifier {
               addedDate,
               vacationFrom,
               vacationTo,
-              isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+              isDeactivated: isDeact,
+              isSpareStaff: isSpare,
+              spareStaffStatus: isSpare ? "Spare Staff" : "Not Spare Staff",
               (map['CREDIT_LIMIT'] is num
                   ? (map['CREDIT_LIMIT'] as num).toDouble()
                   : double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ??
                       0.0),
             );
 
-            if (statusType == "ACTIVE" &&
-                staff.vacationCustomer == 'On Vacation') continue;
-            if (statusType == "On Vacation" &&
-                staff.vacationCustomer != 'On Vacation') continue;
+            if (isInactive) {
+              if (!isDeact) continue;
+            } else if (isVacation) {
+              if (isDeact || (staff.vacationCustomer != 'On Vacation' && rawStatus != 'VACATION')) continue;
+            } else {
+              if (isDeact || staff.vacationCustomer == 'On Vacation' || rawStatus == 'VACATION') continue;
+            }
 
             targetList.add(staff);
           }
 
-          if (isVacation) {
+          if (isInactive) {
+            filterInactiveDriversListForBm = List.from(inactiveDriversListForBm);
+          } else if (isVacation) {
             filterVacationDriversListForBm = List.from(vacationDriversListForBm);
           } else {
             filterActiveDriversListForBm = List.from(activeDriversListForBm);
@@ -2464,15 +2526,28 @@ class BranchManagerProvider extends ChangeNotifier {
       final querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-          .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
+          .where("STATUS", whereIn: const ["ACTIVE", "VACATION", "INACTIVE", "DEACTIVATED"])
           .get();
           session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
       int active = 0;
       int vacation = 0;
+      int inactive = 0;
 
       for (var element in querySnapshot.docs) {
         final map = element.data();
+
+        final dynamic rawIsDeact = map["IS_DEACTIVATED"];
+        final bool isDeactBool = rawIsDeact == true ||
+            rawIsDeact?.toString().toLowerCase() == "true";
+        final String rawStatus = (map["STATUS"] ?? "").toString().trim().toUpperCase();
+        final bool activeCustomerNo =
+            map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO";
+
+        final bool isDeact = isDeactBool ||
+            rawStatus == "INACTIVE" ||
+            rawStatus == "DEACTIVATED" ||
+            activeCustomerNo;
 
         String _getVacationStr(dynamic val) {
           if (val == null) return '';
@@ -2506,9 +2581,12 @@ class BranchManagerProvider extends ChangeNotifier {
           _getVacationStr(map['VACATION_FROM']),
           _getVacationStr(map['VACATION_TO']),
           double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+          isDeactivated: isDeact,
         );
 
-        if (staff.vacationCustomer == 'On Vacation') {
+        if (isDeact) {
+          inactive++;
+        } else if (staff.vacationCustomer == 'On Vacation' || rawStatus == 'VACATION') {
           vacation++;
         } else {
           active++;
@@ -2517,10 +2595,11 @@ class BranchManagerProvider extends ChangeNotifier {
 
       activeDriversCount = active;
       vacationDriversCount = vacation;
+      inactiveDriversCount = inactive;
       notifyListeners();
 
       print(
-          'Active Drivers: $activeDriversCount, Vacation Drivers: $vacationDriversCount');
+          'Active Drivers: $activeDriversCount, Vacation Drivers: $vacationDriversCount, Inactive Drivers: $inactiveDriversCount');
     } catch (e) {
       print("Error fetching driver counts: $e");
     } finally {
@@ -2538,13 +2617,31 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   void searchDriver(String query) {
-    final lowerQuery = query.toLowerCase();
-    filterDriversListForBm = driversListForBm.where((staff) {
-      final nameMatch = staff.staffName.toLowerCase().contains(lowerQuery);
-      final empIdMatch =
-          staff.staffEmployeeId.toLowerCase().contains(lowerQuery);
-      return nameMatch || empIdMatch;
-    }).toList();
+    final lowerQuery = query.toLowerCase().trim();
+    if (lowerQuery.isEmpty) {
+      filterActiveDriversListForBm = List.from(activeDriversListForBm);
+      filterVacationDriversListForBm = List.from(vacationDriversListForBm);
+      filterInactiveDriversListForBm = List.from(inactiveDriversListForBm);
+    } else {
+      bool matches(StaffDetailsClass staff) {
+        final nameMatch = staff.staffName.toLowerCase().contains(lowerQuery);
+        final empIdMatch =
+            staff.staffEmployeeId.toLowerCase().contains(lowerQuery);
+        final phoneMatch =
+            staff.staffPhoneNumber.toLowerCase().contains(lowerQuery);
+        final emiratesMatch =
+            staff.staffEmiratesId.toLowerCase().contains(lowerQuery);
+        final spareMatch = staff.isSpareStaff && 'spare'.contains(lowerQuery);
+        return nameMatch || empIdMatch || phoneMatch || emiratesMatch || spareMatch;
+      }
+
+      filterActiveDriversListForBm =
+          activeDriversListForBm.where(matches).toList();
+      filterVacationDriversListForBm =
+          vacationDriversListForBm.where(matches).toList();
+      filterInactiveDriversListForBm =
+          inactiveDriversListForBm.where(matches).toList();
+    }
     notifyListeners();
   }
 
@@ -2556,6 +2653,9 @@ class BranchManagerProvider extends ChangeNotifier {
       driverSearchQuery = query;
 
       if (query.isEmpty) {
+        filterActiveDriversListForBm = List.from(activeDriversListForBm);
+        filterVacationDriversListForBm = List.from(vacationDriversListForBm);
+        filterInactiveDriversListForBm = List.from(inactiveDriversListForBm);
         filterDriversListForBm = List.from(driversListForBm);
         notifyListeners();
         return;
@@ -2605,6 +2705,26 @@ class BranchManagerProvider extends ChangeNotifier {
               .format((map['VACATION_TO'] as Timestamp).toDate());
         }
 
+        final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+        final bool isSpareBool = rawIsSpare == true ||
+            rawIsSpare?.toString().toLowerCase() == "true" ||
+            map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+            map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+
+        final dynamic rawIsDeact = map["IS_DEACTIVATED"];
+        final bool isDeactBool = rawIsDeact == true ||
+            rawIsDeact?.toString().toLowerCase() == "true";
+        final String rawStatus = (map["STATUS"] ?? "").toString().trim().toUpperCase();
+        final bool activeCustomerNo =
+            map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO";
+
+        final bool isDeact = isDeactBool ||
+            rawStatus == "INACTIVE" ||
+            rawStatus == "DEACTIVATED" ||
+            activeCustomerNo;
+
+        final bool isSpare = !isDeact && rawStatus == "ACTIVE" && isSpareBool;
+
         searchResults.add(
           StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -2629,7 +2749,9 @@ class BranchManagerProvider extends ChangeNotifier {
             addedDate,
             vacationFrom,
             vacationTo,
-            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+            isDeactivated: isDeact,
+            isSpareStaff: isSpare,
+            spareStaffStatus: isSpare ? "Spare Staff" : "Not Spare Staff",
             (map['CREDIT_LIMIT'] is num
                 ? (map['CREDIT_LIMIT'] as num).toDouble()
                 : double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ??
@@ -2638,6 +2760,9 @@ class BranchManagerProvider extends ChangeNotifier {
         );
       }
       filterDriversListForBm = searchResults;
+      filterActiveDriversListForBm = searchResults;
+      filterVacationDriversListForBm = searchResults;
+      filterInactiveDriversListForBm = searchResults;
 
       isLoadingDrivers = false;
       notifyListeners();

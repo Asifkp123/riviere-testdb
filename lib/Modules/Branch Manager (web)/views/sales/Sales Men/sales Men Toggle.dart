@@ -10,6 +10,7 @@ import '../../../../../Constants/myColors.dart';
 import '../../../Branch Controller/branchProvider.dart';
 import '../Provider/branchManager_sales_provider.dart';
 import 'Widgets/salesManActiveList.dart';
+import 'Widgets/salesManInactiveList.dart';
 import 'Widgets/salesManLeaveList.dart';
 import 'Widgets/salesManVacationList.dart';
 
@@ -80,15 +81,15 @@ class SalesMenToggle extends StatelessWidget {
                                           count: 50,
                                         ),
                                       ),
-                                      // const SizedBox(width: 8),
-                                      // Expanded(
-                                      //   child: _buildToggleButton(
-                                      //     context,
-                                      //     2,
-                                      //     'Leave',
-                                      //     count: 50,
-                                      //   ),
-                                      // ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: _buildToggleButton(
+                                          context,
+                                          2,
+                                          'Inactive',
+                                          count: 50,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -151,7 +152,7 @@ class SalesMenToggle extends StatelessWidget {
                           } else if (selectedIndex == 1) {
                             return SalesMenbuildVacationGrid(context);
                           } else if (selectedIndex == 2) {
-                            // return SalesMenbuildLeaveGrid(context);
+                            return SalesMenBuildInactiveGrid(context);
                           }
                           return const SizedBox();
                         }),
@@ -296,15 +297,15 @@ class SalesMenToggleGM extends StatelessWidget {
                                           count: 50,
                                         ),
                                       ),
-                                      // const SizedBox(width: 8),
-                                      // Expanded(
-                                      //   child: _buildToggleButton(
-                                      //     context,
-                                      //     2,
-                                      //     'Leave',
-                                      //     count: 50,
-                                      //   ),
-                                      // ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: _buildToggleButton(
+                                          context,
+                                          2,
+                                          'Inactive',
+                                          count: 50,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -368,7 +369,7 @@ class SalesMenToggleGM extends StatelessWidget {
                           } else if (selectedIndex == 1) {
                             return SalesMenbuildVacationGrid(context);
                           } else if (selectedIndex == 2) {
-                            // return SalesMenbuildLeaveGrid(context);
+                            return SalesMenBuildInactiveGridgm(context);
                           }
                           return const SizedBox();
                         }),
@@ -453,6 +454,8 @@ String _getStatusFromText(String text) {
       return 'ACTIVE';
     case 'Vacation':
       return 'VACATION';
+    case 'Inactive':
+      return 'INACTIVE';
     default:
       return 'ACTIVE';
   }
