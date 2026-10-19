@@ -52,13 +52,12 @@ class MenuScreen extends StatelessWidget {
                     onPressed: () {
                       admin.getActiveDriver(addedregion);
                       admin.getVacationDriver(addedregion);
+                      admin.getInactiveDriver(addedregion);
                       Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => DriversMainScreen(addedById: addedById,), // ✅ Correct usage
                         ),
-          
-          
                       );
                     }
           

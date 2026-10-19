@@ -113,6 +113,8 @@ class DriverTabBar extends StatelessWidget {
     final TabProvider = Provider.of<SalesExecutiveScreenProvider>(context);
     final salesMen = Provider.of<SalesManagerMainProvider>(context);
     String selectedTab = TabProvider.driverScreenSelectedTab;
+    final cleanSelected = selectedCategory.trim().toLowerCase();
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
@@ -126,17 +128,17 @@ class DriverTabBar extends StatelessWidget {
             child: MenuScreenTab(
               height: isWeb?40:30,
               text: "Active",
-              fontSize: font14,
+              fontSize: isWeb ? font14 : 12,
               fontweight: FontWeight.w400,
               text1: salesMen.activedriverList.length.toString(),
               onPressed: () {
                 TabProvider.driverScreenSelectTab("Active");
                 onCategorySelected("Active");
               },
-              backgroundColor: selectedCategory == "Active"
+              backgroundColor: cleanSelected == "active"
                   ? blue3F9D
                   : const Color.fromRGBO(243, 243, 243, 1),
-              textColor: selectedCategory == "Active" ? whiteFFFF : black0000,
+              textColor: cleanSelected == "active" ? whiteFFFF : black0000,
             ),
           ),
           sizedBoxWT10,
@@ -144,15 +146,33 @@ class DriverTabBar extends StatelessWidget {
             child: MenuScreenTab(
               height: isWeb?40:30,
               text: "Vacation",
-               text1: salesMen.vacationdriverList.length.toString(),
+              fontSize: isWeb ? font14 : 12,
+              text1: salesMen.vacationdriverList.length.toString(),
               onPressed: () {
                 TabProvider.driverScreenSelectTab("Vacation");
                 onCategorySelected("Vacation");
               },
-              backgroundColor: selectedCategory == "Vacation"
+              backgroundColor: cleanSelected == "vacation"
                   ? blue3F9D
                   : const Color.fromRGBO(243, 243, 243, 1),
-              textColor: selectedCategory == "Vacation" ? whiteFFFF : black0000,
+              textColor: cleanSelected == "vacation" ? whiteFFFF : black0000,
+            ),
+          ),
+          sizedBoxWT10,
+          Expanded(
+            child: MenuScreenTab(
+              height: isWeb?40:30,
+              text: "Inactive Staff",
+              fontSize: isWeb ? font14 : 11,
+              text1: salesMen.inactiveDriverList.length.toString(),
+              onPressed: () {
+                TabProvider.driverScreenSelectTab("Inactive Staff");
+                onCategorySelected("Inactive Staff");
+              },
+              backgroundColor: (cleanSelected == "inactive staff" || cleanSelected == "inactive")
+                  ? blue3F9D
+                  : const Color.fromRGBO(243, 243, 243, 1),
+              textColor: (cleanSelected == "inactive staff" || cleanSelected == "inactive") ? whiteFFFF : black0000,
             ),
           ),
         ],
@@ -230,6 +250,7 @@ class MenuScreenTab extends StatelessWidget {
   double? height;
   double? fontSize;
   double? radius;
+  EdgeInsetsGeometry? padding;
 
   MenuScreenTab({
     super.key,
@@ -245,6 +266,7 @@ class MenuScreenTab extends StatelessWidget {
     this.height,
     this.fontSize,
     this.radius,
+    this.padding,
   });
 
   @override
@@ -252,7 +274,7 @@ class MenuScreenTab extends StatelessWidget {
     return InkWell(
       onTap: onPressed,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 15),
+        padding: padding ?? EdgeInsets.symmetric(horizontal: width != null ? 15 : 4),
         height: height ?? 30,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
@@ -260,11 +282,14 @@ class MenuScreenTab extends StatelessWidget {
         ),
         child: Consumer<SalesExecutiveScreenProvider>(
             builder: (context1, val, child) {
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              val.driverScreenSelectedTab == text
+          final isSelected = val.driverScreenSelectedTab.trim().toLowerCase() == text.trim().toLowerCase() ||
+              (text.trim().toLowerCase().startsWith("inactive") && val.driverScreenSelectedTab.trim().toLowerCase().startsWith("inactive"));
+          return Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: isSelected
                   ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text_Widget(
                           text: text,
@@ -275,7 +300,7 @@ class MenuScreenTab extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.all(3),
                           child: Container(
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                                 vertical: 3, horizontal: 5),
                             decoration: BoxDecoration(
                                 color: white24,
@@ -295,7 +320,7 @@ class MenuScreenTab extends StatelessWidget {
                       fontweight: fontweight,
                       color: textColor,
                     ),
-            ],
+            ),
           );
         }),
       ),
