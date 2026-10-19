@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/myColors.dart';
@@ -9,21 +8,38 @@ import '../../../../../Providers/MainProvider.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 
 class CustomtabbarSalesexecutive extends StatelessWidget {
+  final List<String> categories;
   final Function(String) onCategorySelected;
-  const CustomtabbarSalesexecutive({super.key, required this.onCategorySelected});
+  const CustomtabbarSalesexecutive({
+    super.key,
+    required this.onCategorySelected,
+    this.categories = const ["Active", "Vacation", "Inactive"],
+  });
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-    var isWeb=width>600;
+    var isWeb = width > 600;
     return Consumer<SalesManagerMainProvider>(
-      builder: (context1,admin,child) {
+      builder: (context1, admin, child) {
         return Consumer<MainProvider>(
           builder: (context, provider, child) {
             String selectedCategory = provider.selectedCategoryExecutive;
 
+            String getCount(String cat) {
+              final lower = cat.trim().toLowerCase();
+              if (lower == "active") {
+                return admin.activeCountSalesMen.toString();
+              } else if (lower == "vacation") {
+                return admin.vacationCountSalesMan.toString();
+              } else if (lower == "inactive" || lower == "inactive staff") {
+                return admin.inactiveCountSalesMen.toString();
+              }
+              return "0";
+            }
+
             return Container(
-              height: isWeb?60:50,
+              height: isWeb ? 60 : 50,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
                 border: Border.all(color: Colors.grey.shade300),
@@ -32,38 +48,33 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: _buildTab(
-                      title: "Active",
-                      secondtext: admin.activeCountSalesMen.toString(),
-                      isSelected: selectedCategory == "Active",
-                      onTap: () {
-                        onCategorySelected("Active");
-                        provider.setSelectedCategoryExecutive("Active");
-                        provider.setPageIndex(0);
-                      },
+                children: categories.asMap().entries.map((entry) {
+                  final int index = entry.key;
+                  final String cat = entry.value;
+                  final bool isSelected =
+                      selectedCategory.trim().toLowerCase() == cat.trim().toLowerCase();
+
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(left: index > 0 ? 10.0 : 0.0),
+                      child: _buildTab(
+                        title: cat,
+                        secondtext: getCount(cat),
+                        isSelected: isSelected,
+                        onTap: () {
+                          onCategorySelected(cat);
+                          provider.setSelectedCategoryExecutive(cat);
+                          provider.setPageIndex(index);
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _buildTab(
-                      title: "Vacation",
-                      secondtext: admin.vacationCountSalesMan.toString(),
-                      isSelected: selectedCategory == "Vacation",
-                      onTap: () {
-                        onCategorySelected("Vacation");
-                        provider.setSelectedCategoryExecutive("Vacation");
-                        provider.setPageIndex(1);
-                      },
-                    ),
-                  ),
-                ],
+                  );
+                }).toList(),
               ),
             );
           },
         );
-      }
+      },
     );
   }
 

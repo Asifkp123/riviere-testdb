@@ -828,6 +828,32 @@ class SalesManagerMainProvider with ChangeNotifier {
       for (var element in datas.docs) {
         final map = element.data();
 
+        final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+        final bool isSpareBool = rawIsSpare == true ||
+            rawIsSpare?.toString().toLowerCase() == "true" ||
+            map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+            map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+
+        final dynamic rawIsDeact = map["IS_DEACTIVATED"];
+        final bool isDeactBool = rawIsDeact == true ||
+            rawIsDeact?.toString().toLowerCase() == "true";
+
+        final String rawStatus = (map["STATUS"] ??
+                (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO"
+                    ? "INACTIVE"
+                    : "ACTIVE"))
+            .toString()
+            .trim()
+            .toUpperCase();
+
+        final bool isDeact = (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO") ||
+            rawStatus == "INACTIVE" ||
+            rawStatus == "DEACTIVATED" ||
+            isDeactBool;
+
+        final bool isSpare = isSpareBool && rawStatus == "ACTIVE" && !isDeact;
+        final String spareStatus = isSpare ? "Spare" : "Not Spare Staff";
+
         final staff = StaffDetailsClass(
           map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
           map['SECTION'] ?? '',
@@ -839,7 +865,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
           map["STAFF_EMIRATES_ID"]?.toString() ?? '',
           map["STAFF_NAME"]?.toString() ?? '',
-          map["STAFF_IMAGE_BASE64"]?.toString() ?? '',
+          map["STAFF_IMAGE_BASE64"]?.toString() ?? map["STAFF_IMAGE"]?.toString() ?? '',
           map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
           map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
           map['STAFF_LATITUDE']?.toString() ?? '',
@@ -868,8 +894,10 @@ class SalesManagerMainProvider with ChangeNotifier {
               ? DateFormat('dd-MM-yyyy')
                   .format((map['VACATION_TO'] as Timestamp).toDate())
               : '',
-          isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
           double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+          isDeactivated: isDeact,
+          isSpareStaff: isSpare,
+          spareStaffStatus: spareStatus,
         );
         allSalesExecutivesForSearch.add(staff);
       }
@@ -3527,6 +3555,63 @@ class SalesManagerMainProvider with ChangeNotifier {
       filterSalesExecutiveListInactive = results;
     }
 
+    notifyListeners();
+  }
+
+  void searchSalesExecutiveForSM(String query, String type) {
+    final searchQuery = query.toLowerCase().trim();
+    final cleanType = type.trim().toLowerCase();
+
+    if (searchQuery.isEmpty) {
+      if (cleanType == 'active') {
+        filterSalesExecutiveListActive = List.from(salesExecutiveListAcitve);
+      } else if (cleanType == 'vacation') {
+        filterSalesExecutiveListVacation =
+            List.from(salesExecutiveListVacation);
+      } else if (cleanType == 'inactive' || cleanType == 'inactive staff') {
+        filterSalesExecutiveListInactive =
+            List.from(salesExecutiveListInactive);
+      }
+      notifyListeners();
+      return;
+    }
+
+    final results = allSalesExecutivesForSearch.where((enquiry) {
+      final isVacation =
+          enquiry.vacationCustomer?.toLowerCase() == 'on vacation';
+      if (cleanType == 'inactive' || cleanType == 'inactive staff') {
+        if (!enquiry.isDeactivated) return false;
+      } else if (cleanType == 'vacation') {
+        if (enquiry.isDeactivated || !isVacation) return false;
+      } else {
+        if (enquiry.isDeactivated || isVacation) return false;
+      }
+      return enquiry.staffName.toLowerCase().contains(searchQuery) ||
+          enquiry.staffPhoneNumber.toLowerCase().contains(searchQuery) ||
+          enquiry.staffEmployeeId.toLowerCase().contains(searchQuery) ||
+          (enquiry.isSpareStaff && 'spare'.contains(searchQuery));
+    }).toList();
+
+    if (cleanType == 'active') {
+      filterSalesExecutiveListActive = results;
+    } else if (cleanType == 'vacation') {
+      filterSalesExecutiveListVacation = results;
+    } else if (cleanType == 'inactive' || cleanType == 'inactive staff') {
+      filterSalesExecutiveListInactive = results;
+    }
+
+    notifyListeners();
+  }
+
+  void clearSalesExecutiveSearch(String category) {
+    final cleanType = category.trim().toLowerCase();
+    if (cleanType == 'active') {
+      filterSalesExecutiveListActive = List.from(salesExecutiveListAcitve);
+    } else if (cleanType == 'vacation') {
+      filterSalesExecutiveListVacation = List.from(salesExecutiveListVacation);
+    } else if (cleanType == 'inactive' || cleanType == 'inactive staff') {
+      filterSalesExecutiveListInactive = List.from(salesExecutiveListInactive);
+    }
     notifyListeners();
   }
 
