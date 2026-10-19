@@ -29566,6 +29566,7 @@ class AdminProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? routeNumber,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDayQuery,
     String? staffTypeQuery,
@@ -29612,8 +29613,15 @@ class AdminProvider with ChangeNotifier {
           routeNumber.trim().isNotEmpty) {
         queryParams['routeNumber'] = routeNumber.trim();
       }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
+      }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
           customerTypeQuery.trim().isNotEmpty) {
         queryParams['customerTypeQuery'] = customerTypeQuery.trim();
       }
@@ -29710,6 +29718,7 @@ class AdminProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? routeNumber,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDayQuery,
     String? staffTypeQuery,
@@ -29755,8 +29764,15 @@ class AdminProvider with ChangeNotifier {
           routeNumber.trim().isNotEmpty) {
         queryParams['routeNumber'] = routeNumber.trim();
       }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
+      }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
           customerTypeQuery.trim().isNotEmpty) {
         queryParams['customerTypeQuery'] = customerTypeQuery.trim();
       }
@@ -48616,6 +48632,7 @@ $st
     String? fromPetBottleFoc,
     String? petBottleFocQty,
     String? routeQuery,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDay,
     String? foc,
@@ -48695,8 +48712,15 @@ $st
           routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
       }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
+      }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
           customerTypeQuery.trim().isNotEmpty) {
         queryParams['customerTypeQuery'] = customerTypeQuery.trim();
       }
@@ -49213,6 +49237,7 @@ $st
     String? fromPetBottleFoc,
     String? petBottleFocQty,
     String? routeQuery,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDay,
     String? foc,
@@ -49291,8 +49316,15 @@ $st
           routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
       }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
+      }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
           customerTypeQuery.trim().isNotEmpty) {
         queryParams['customerTypeQuery'] = customerTypeQuery.trim();
       }
