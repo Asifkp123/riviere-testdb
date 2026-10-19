@@ -365,10 +365,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController rescheduleMessageController = TextEditingController();
 
   Future<void> selectRescheduleDate(BuildContext context) async {
+    final tomorrow = DateTime.now().add(const Duration(days: 1));
     DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: selectedRescheduleDate ?? DateTime.now(),
-      firstDate: DateTime.now(),
+      initialDate: selectedRescheduleDate != null &&
+              selectedRescheduleDate!.isAfter(DateTime.now())
+          ? selectedRescheduleDate!
+          : tomorrow,
+      firstDate: tomorrow,
       lastDate: DateTime(9999),
     );
 

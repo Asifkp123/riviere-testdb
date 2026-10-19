@@ -123,15 +123,15 @@ class RescheduleDeliveryButton extends StatelessWidget {
                     builder: (context32,salesmanPro,child) {
                       return InkWell(
                         onTap: () {
+                          final tomorrow = DateTime.now().add(const Duration(days: 1));
                           salesmanPro.selectDateDialogue(
                             context: context,
                             lastDate: DateTime(2100),
-                            firstDate:DateTime.now() ,
-                            initialDate:DateTime.now() ,
+                            firstDate: tomorrow,
+                            initialDate: tomorrow,
                             iconColor: blue3F9D,
                             onDateSelected: (DateTime selectedDate) async {
-                            salesmanPro.updateRescheduleDate(selectedDate);
-
+                              salesmanPro.updateRescheduleDate(selectedDate);
                             },
                           );
                         },
