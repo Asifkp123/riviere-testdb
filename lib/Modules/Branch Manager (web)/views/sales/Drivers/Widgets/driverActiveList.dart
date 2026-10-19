@@ -10,6 +10,7 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../Driver/Provider/Driver_provider.dart';
 import '../../../../Branch Controller/branchProvider.dart';
 import '../../../../Providers/branch_manager_provider.dart';
+export 'driverInactiveList.dart';
 
 Widget DriverBuildActiveGrid(BuildContext context) {
   final provider = Provider.of<DashboardScreenProviderForBM>(context);
@@ -56,9 +57,13 @@ Widget DriverBuildActiveGrid(BuildContext context) {
               return InkWell(
                 onTap: () {
                   bmPro.setSelectedDriverDetails(item);
-                  provider.showDriverActiveDetailScreen(item.staffRegionId,item.staffRoute.first,item.staffRouteId.first,item.staffId);
-                  driverPro.fetchDriverStatus(item.staffRouteId.first??'');
-                  driverPro.getDamageDataForSalesManager(item.staffRouteId.first??'');
+                  final firstRoute = item.staffRoute.isNotEmpty ? item.staffRoute.first : '';
+                  final firstRouteId = item.staffRouteId.isNotEmpty ? item.staffRouteId.first : '';
+                  provider.showDriverActiveDetailScreen(item.staffRegionId, firstRoute, firstRouteId, item.staffId);
+                  if (firstRouteId.isNotEmpty) {
+                    driverPro.fetchDriverStatus(firstRouteId);
+                    driverPro.getDamageDataForSalesManager(firstRouteId);
+                  }
                 },
                 child: Container(
                   decoration: BoxDecoration(
@@ -97,14 +102,36 @@ Widget DriverBuildActiveGrid(BuildContext context) {
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(
-                                        item.staffName,
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.black,
+                                      Flexible(
+                                        child: Text(
+                                          item.staffName,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.black,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
+                                      if (item.isSpareStaff) ...[
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFF3F51B5),
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: const Text(
+                                            "Spare",
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ],
                                   ),
                                   RichText(
@@ -282,16 +309,11 @@ Widget DriverBuildActiveGridGM(BuildContext context) {
                     onTap: () {
                       bmPro.setSelectedDriverDetails(item);
                       callNext(DriverViewActive(from: "GM",), context);
-                      // provider.showDriverActiveDetailScreen(
-                      //   item.staffRegionId,
-                      //   item.staffRoute.first,
-                      //   item.staffRouteId.first,
-                      //   item.staffId,
-                      // );
-                      driverPro.fetchDriverStatus(
-                          item.staffRouteId.first ?? '');
-                      driverPro.getDamageDataForSalesManager(
-                          item.staffRouteId.first ?? '');
+                      final firstRouteId = item.staffRouteId.isNotEmpty ? item.staffRouteId.first : '';
+                      if (firstRouteId.isNotEmpty) {
+                        driverPro.fetchDriverStatus(firstRouteId);
+                        driverPro.getDamageDataForSalesManager(firstRouteId);
+                      }
                     },
 
                     child: Container(
@@ -331,12 +353,41 @@ Widget DriverBuildActiveGridGM(BuildContext context) {
                                     crossAxisAlignment:
                                     CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        item.staffName,
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              item.staffName,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          if (item.isSpareStaff) ...[
+                                            const SizedBox(width: 8),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 8, vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFF3F51B5),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                              ),
+                                              child: const Text(
+                                                "Spare",
+                                                style: TextStyle(
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
                                       ),
                                       RichText(
                                         text: TextSpan(

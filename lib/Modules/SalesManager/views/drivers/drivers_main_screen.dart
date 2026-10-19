@@ -42,7 +42,7 @@ class DriversMainScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     DriverTabBar(
-                      categories: const ["Active", "Vacation", "InactiveS"],
+                      categories: const ["Active", "Vacation", "Inactive"],
                       selectedCategory: selected,
                       onCategorySelected: (category) {
                         value.driverScreenSelectTab(category);

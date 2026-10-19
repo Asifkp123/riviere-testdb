@@ -11,6 +11,7 @@ import '../../../../../Constants/myColors.dart';
 import '../../../Providers/branch_manager_provider.dart';
 import '../Provider/branchManager_sales_provider.dart';
 import 'Widgets/driverActiveList.dart';
+import 'Widgets/driverInactiveList.dart';
 import 'Widgets/driverLeaveList.dart';
 import 'Widgets/driverVacationList.dart';
 
@@ -85,6 +86,14 @@ class DriverToggle extends StatelessWidget {
                                             ),
                                           ),
                                           const SizedBox(width: 8),
+                                          Expanded(
+                                            child: _buildToggleButton(
+                                              context,
+                                              2,
+                                              'Inactive',regionId,
+                                              count: bmPro.inactiveDriversCount,
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     );
@@ -149,7 +158,7 @@ class DriverToggle extends StatelessWidget {
                             } else if (selectedIndex == 1) {
                               return DriverVacationGrid(context);
                             } else if (selectedIndex == 2) {
-                              return DriverBuildLeaveGrid(context);
+                              return DriverBuildInactiveGrid(context);
                             }
                             return const SizedBox();
                           },
@@ -182,7 +191,9 @@ class DriverToggle extends StatelessWidget {
           case 1:
             branchProvider.getDriversForBm(regionId, statusType: "On Vacation");
             break;
-
+          case 2:
+            branchProvider.getDriversForBm(regionId, statusType: "INACTIVE");
+            break;
           default:
             break;
         }
@@ -302,6 +313,14 @@ class DriverToggleGM extends StatelessWidget {
                                             ),
                                           ),
                                           const SizedBox(width: 8),
+                                          Expanded(
+                                            child: _buildToggleButton(
+                                              context,
+                                              2,
+                                              'Inactive',
+                                              count: bmPro.inactiveDriversCount,
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     );
@@ -366,7 +385,7 @@ class DriverToggleGM extends StatelessWidget {
                             } else if (selectedIndex == 1) {
                               return DriverVacationGrid(context);
                             } else if (selectedIndex == 2) {
-                              return DriverBuildLeaveGrid(context);
+                              return DriverBuildInactiveGridGM(context);
                             }
                             return const SizedBox();
                           },
@@ -399,7 +418,9 @@ class DriverToggleGM extends StatelessWidget {
           case 1:
             branchProvider.getDriversForGM( statusType: "On Vacation");
             break;
-
+          case 2:
+            branchProvider.getDriversForGM( statusType: "INACTIVE");
+            break;
           default:
             break;
         }
