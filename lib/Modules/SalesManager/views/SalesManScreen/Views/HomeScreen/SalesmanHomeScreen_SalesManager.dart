@@ -12,6 +12,7 @@ import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Salesman
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/ActiveSalesman.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/vacationedSalesMan.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/inactiveSalesman.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/widgets/driversTabbar.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
@@ -81,13 +82,19 @@ class _SalesmanHomeScreen_SalesManagerState
                 child: Column(
                   children: [
                     SalesMenTabBar(
-                      categories: const ["Active", "Vacation"],
+                      categories: const ["Active", "Vacation", "Inactive"],
                       selectedCategory: value.selectedSalesMenCategory,
                       onCategorySelected: (category) {
                         value.setSalesMenCategory(category);
                         admin.clearSalesmanList(category);
                         _controller.clear();
                         FocusScope.of(context).unfocus();
+                        if ((category.toLowerCase() == "inactive" ||
+                                category.toLowerCase() == "inactive staff") &&
+                            admin.salesExecutiveListInactive.isEmpty) {
+                          admin.getAllStaffInactive(
+                              widget.addedRegion, "Salesman");
+                        }
                       },
                       onTabIndexChanged: (index) {
                         value.setPageIndex;
@@ -189,6 +196,10 @@ class _SalesmanHomeScreen_SalesManagerState
             widget.addedRegion);
       case "Vacation":
         return VacationedSalesman(context, addedById, addedByName, addedByPhone,
+            widget.addedRegion);
+      case "Inactive":
+      case "Inactive Staff":
+        return InactiveSalesman(context, addedById, addedByName, addedByPhone,
             widget.addedRegion);
       default:
         return ActiveSalesman(context, addedById, addedByName, addedByPhone,
