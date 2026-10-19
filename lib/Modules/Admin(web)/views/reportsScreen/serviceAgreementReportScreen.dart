@@ -128,6 +128,8 @@ class _ServiceAgreementReportScreenState
           showServiceDay: true,
           showStaffType: true,
           showStaff: true,
+          showAddedByStaffType: true,
+          showAddedByStaff: true,
           // Disabled unused filters
           showLocation: false,
           showBuildingDetails: false,
@@ -167,6 +169,7 @@ class _ServiceAgreementReportScreenState
           customerCategories: const [
             'Residence Customer',
             'Corporate Customer',
+            'Camp Customer',
             'Watchman',
             'Shop',
           ],
@@ -194,6 +197,45 @@ class _ServiceAgreementReportScreenState
               .toSet()
               .toList()
             ..sort(),
+          addedByStaffTypes: const [
+            'SALESMAN',
+            'SALES EXECUTIVE',
+            'DRIVER',
+            'CUSTOMER CARE',
+          ],
+          addedByStaffs: {
+            ...adminPro.filterServiceAgreementReportList
+                .map((e) => e.referralByName)
+                .where((name) => name.isNotEmpty),
+            ...adminPro.salesManNames.where((n) => n != 'Salesman' && n != 'All'),
+            ...adminPro.salesExecutiveNames.where((n) => n != 'Sales Executive' && n != 'All'),
+          }.toList()..sort(),
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager ? effectiveRegion : region,
+              staffType,
+              route: route,
+            );
+          },
+          onGetStaffsByRegionAndType: (region, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager ? effectiveRegion : region,
+              staffType,
+            );
+          },
+          onGetAddedByStaffsByRegionRouteAndType: (region, route, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager ? effectiveRegion : region,
+              staffType,
+              route: route,
+            );
+          },
+          onGetAddedByStaffsByRegionAndType: (region, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager ? effectiveRegion : region,
+              staffType,
+            );
+          },
         );
       },
     );
@@ -238,6 +280,9 @@ class _ServiceAgreementReportScreenState
           result.serviceDay ?? 'Service Day');
       adminPro.setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
       adminPro.updateSelectedSalesManValue(result.staff ?? '');
+      adminPro.setSelectedAddedByStaffTypeReport(
+          result.addedByStaffType ?? 'Staff Type');
+      adminPro.updateSelectedAddedByStaffReport(result.addedByStaff ?? '');
 
       await adminPro.fetchServiceAgreementsFromBigQuery(
         customerTypeQuery: adminPro.selectedCustomerTypeForReport,
@@ -249,6 +294,9 @@ class _ServiceAgreementReportScreenState
         routeNumber: adminPro.selectedRouteNoForReport,
         serviceDayQuery: adminPro.selectedServiceDayForReport,
         staffType: adminPro.selectedStaffTypeReport,
+        salesManQuery: adminPro.selectedSalesMan,
+        addedByStaffType: adminPro.selectedAddedByStaffTypeReport,
+        addedByStaff: adminPro.selectedAddedByStaffReport,
         productName: custCare.selectedProductName.value?.productId,
         fromDate: adminPro.fromCustomerReportDate,
         toDate: adminPro.toCustomerReportDate,
@@ -353,7 +401,9 @@ class _ServiceAgreementReportScreenState
                                           appliedFilters.customerType != null ||
                                           appliedFilters.serviceDay != null ||
                                           appliedFilters.staffType != null ||
-                                          appliedFilters.staff != null))
+                                          appliedFilters.staff != null ||
+                                          appliedFilters.addedByStaffType != null ||
+                                          appliedFilters.addedByStaff != null))
                                   : (appliedFilters != null),
                             ),
                             const SizedBox(width: 10),
@@ -377,6 +427,12 @@ class _ServiceAgreementReportScreenState
                                       .selectedServiceDayForReport,
                                   staffType:
                                       filterProvider.selectedStaffTypeReport,
+                                  salesManQuery:
+                                      filterProvider.selectedSalesMan,
+                                  addedByStaffType:
+                                      filterProvider.selectedAddedByStaffTypeReport,
+                                  addedByStaff:
+                                      filterProvider.selectedAddedByStaffReport,
                                   productName: custCare
                                       .selectedProductName.value?.productId,
                                   fromDate:
@@ -417,6 +473,9 @@ class _ServiceAgreementReportScreenState
                                 filterProvider
                                     .setSelectedStaffTypeReport('Staff Type');
                                 filterProvider.updateSelectedSalesManValue('');
+                                filterProvider
+                                    .setSelectedAddedByStaffTypeReport('Staff Type');
+                                filterProvider.updateSelectedAddedByStaffReport('');
                                 filterProvider.agreementSearchController.clear();
                                 final now = DateTime.now();
                                 filterProvider.fetchServiceAgreementsFromBigQuery(
@@ -499,6 +558,12 @@ class _ServiceAgreementReportScreenState
                                         .selectedServiceDayForReport,
                                     staffType: filterProvider
                                         .selectedStaffTypeReport,
+                                    salesManQuery: filterProvider
+                                        .selectedSalesMan,
+                                    addedByStaffType: filterProvider
+                                        .selectedAddedByStaffTypeReport,
+                                    addedByStaff: filterProvider
+                                        .selectedAddedByStaffReport,
                                     productName: custCare
                                         .selectedProductName.value?.productId,
                                     fromDate: filterProvider
@@ -609,11 +674,24 @@ class NewAgreementTable extends StatelessWidget {
       );
     }
 
-    final displayList = agreementProvider.selectedSalesMan.isEmpty
-        ? agreementProvider.filterServiceAgreementReportList
-        : agreementProvider.filterServiceAgreementReportList
-            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
-            .toList();
+    final displayList =
+        agreementProvider.filterServiceAgreementReportList.where((e) {
+      if (agreementProvider.selectedSalesMan.isNotEmpty &&
+          e.addedByName != agreementProvider.selectedSalesMan) {
+        return false;
+      }
+      if (agreementProvider.selectedAddedByStaffReport.isNotEmpty &&
+          e.referralByName != agreementProvider.selectedAddedByStaffReport) {
+        return false;
+      }
+      if (agreementProvider.selectedAddedByStaffTypeReport != 'Staff Type' &&
+          agreementProvider.selectedAddedByStaffTypeReport.isNotEmpty &&
+          e.referralByStaffType.toLowerCase() !=
+              agreementProvider.selectedAddedByStaffTypeReport.toLowerCase()) {
+        return false;
+      }
+      return true;
+    }).toList();
 
     if (displayList.isEmpty) {
       return const Padding(
@@ -676,6 +754,18 @@ class NewAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Added By Staff Name',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
+              'Added By Staff Type',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Category',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -724,7 +814,7 @@ class NewAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Address',
+              'Location',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -800,6 +890,20 @@ class NewAgreementTable extends StatelessWidget {
                 )),
                 DataCell(Text(
                   model.addedByType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.referralByName,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.referralByStaffType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -991,11 +1095,24 @@ class ExtraAgreementTable extends StatelessWidget {
           )));
     }
 
-    final displayList = agreementProvider.selectedSalesMan.isEmpty
-        ? agreementProvider.filterServiceAgreementReportList
-        : agreementProvider.filterServiceAgreementReportList
-            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
-            .toList();
+    final displayList =
+        agreementProvider.filterServiceAgreementReportList.where((e) {
+      if (agreementProvider.selectedSalesMan.isNotEmpty &&
+          e.addedByName != agreementProvider.selectedSalesMan) {
+        return false;
+      }
+      if (agreementProvider.selectedAddedByStaffReport.isNotEmpty &&
+          e.referralByName != agreementProvider.selectedAddedByStaffReport) {
+        return false;
+      }
+      if (agreementProvider.selectedAddedByStaffTypeReport != 'Staff Type' &&
+          agreementProvider.selectedAddedByStaffTypeReport.isNotEmpty &&
+          e.referralByStaffType.toLowerCase() !=
+              agreementProvider.selectedAddedByStaffTypeReport.toLowerCase()) {
+        return false;
+      }
+      return true;
+    }).toList();
 
     if (displayList.isEmpty) {
       return const Padding(
@@ -1060,6 +1177,18 @@ class ExtraAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Added By Staff Name',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
+              'Added By Staff Type',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Category',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -1108,7 +1237,7 @@ class ExtraAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Address',
+              'Location',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -1185,6 +1314,20 @@ class ExtraAgreementTable extends StatelessWidget {
                 )),
                 DataCell(Text(
                   model.addedByType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.referralByName,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.referralByStaffType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -1311,11 +1454,24 @@ class ReturnAgreementTable extends StatelessWidget {
           )));
     }
 
-    final displayList = agreementProvider.selectedSalesMan.isEmpty
-        ? agreementProvider.filterServiceAgreementReportList
-        : agreementProvider.filterServiceAgreementReportList
-            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
-            .toList();
+    final displayList =
+        agreementProvider.filterServiceAgreementReportList.where((e) {
+      if (agreementProvider.selectedSalesMan.isNotEmpty &&
+          e.addedByName != agreementProvider.selectedSalesMan) {
+        return false;
+      }
+      if (agreementProvider.selectedAddedByStaffReport.isNotEmpty &&
+          e.referralByName != agreementProvider.selectedAddedByStaffReport) {
+        return false;
+      }
+      if (agreementProvider.selectedAddedByStaffTypeReport != 'Staff Type' &&
+          agreementProvider.selectedAddedByStaffTypeReport.isNotEmpty &&
+          e.referralByStaffType.toLowerCase() !=
+              agreementProvider.selectedAddedByStaffTypeReport.toLowerCase()) {
+        return false;
+      }
+      return true;
+    }).toList();
 
     if (displayList.isEmpty) {
       return const Padding(
@@ -1386,6 +1542,18 @@ class ReturnAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Added By Staff Name',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
+              'Added By Staff Type',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Category',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -1434,7 +1602,7 @@ class ReturnAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Address',
+              'Location',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -1521,6 +1689,20 @@ class ReturnAgreementTable extends StatelessWidget {
                 )),
                 DataCell(Text(
                   model.addedByType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.referralByName,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.referralByStaffType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -1647,11 +1829,24 @@ class LostAgreementTable extends StatelessWidget {
           )));
     }
 
-    final displayList = agreementProvider.selectedSalesMan.isEmpty
-        ? agreementProvider.filterServiceAgreementReportList
-        : agreementProvider.filterServiceAgreementReportList
-            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
-            .toList();
+    final displayList =
+        agreementProvider.filterServiceAgreementReportList.where((e) {
+      if (agreementProvider.selectedSalesMan.isNotEmpty &&
+          e.addedByName != agreementProvider.selectedSalesMan) {
+        return false;
+      }
+      if (agreementProvider.selectedAddedByStaffReport.isNotEmpty &&
+          e.referralByName != agreementProvider.selectedAddedByStaffReport) {
+        return false;
+      }
+      if (agreementProvider.selectedAddedByStaffTypeReport != 'Staff Type' &&
+          agreementProvider.selectedAddedByStaffTypeReport.isNotEmpty &&
+          e.referralByStaffType.toLowerCase() !=
+              agreementProvider.selectedAddedByStaffTypeReport.toLowerCase()) {
+        return false;
+      }
+      return true;
+    }).toList();
 
     if (displayList.isEmpty) {
       return const Padding(
@@ -1725,6 +1920,18 @@ class LostAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Added By Staff Name',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
+              'Added By Staff Type',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Category',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -1773,7 +1980,7 @@ class LostAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Address',
+              'Location',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -1863,6 +2070,20 @@ class LostAgreementTable extends StatelessWidget {
                 )),
                 DataCell(Text(
                   model.addedByType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.referralByName,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.referralByStaffType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -1989,11 +2210,24 @@ class CancelAgreementTable extends StatelessWidget {
           )));
     }
 
-    final displayList = agreementProvider.selectedSalesMan.isEmpty
-        ? agreementProvider.filterServiceAgreementReportList
-        : agreementProvider.filterServiceAgreementReportList
-            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
-            .toList();
+    final displayList =
+        agreementProvider.filterServiceAgreementReportList.where((e) {
+      if (agreementProvider.selectedSalesMan.isNotEmpty &&
+          e.addedByName != agreementProvider.selectedSalesMan) {
+        return false;
+      }
+      if (agreementProvider.selectedAddedByStaffReport.isNotEmpty &&
+          e.referralByName != agreementProvider.selectedAddedByStaffReport) {
+        return false;
+      }
+      if (agreementProvider.selectedAddedByStaffTypeReport != 'Staff Type' &&
+          agreementProvider.selectedAddedByStaffTypeReport.isNotEmpty &&
+          e.referralByStaffType.toLowerCase() !=
+              agreementProvider.selectedAddedByStaffTypeReport.toLowerCase()) {
+        return false;
+      }
+      return true;
+    }).toList();
 
     if (displayList.isEmpty) {
       return const Padding(
@@ -2064,6 +2298,18 @@ class CancelAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Added By Staff Name',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
+              'Added By Staff Type',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Category',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -2107,7 +2353,7 @@ class CancelAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Address',
+              'Location',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -2198,6 +2444,20 @@ class CancelAgreementTable extends StatelessWidget {
                 )),
                 DataCell(Text(
                   model.addedByType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.referralByName,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.referralByStaffType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -2503,6 +2763,9 @@ class paginationWidget extends StatelessWidget {
               routeNumber: provider.selectedRouteNoForReport,
               serviceDayQuery: provider.selectedServiceDayForReport,
               staffType: provider.selectedStaffTypeReport,
+              salesManQuery: provider.selectedSalesMan,
+              addedByStaffType: provider.selectedAddedByStaffTypeReport,
+              addedByStaff: provider.selectedAddedByStaffReport,
               productName: cust.selectedProductName.value?.productId,
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
@@ -2520,6 +2783,9 @@ class paginationWidget extends StatelessWidget {
               routeNumber: provider.selectedRouteNoForReport,
               serviceDayQuery: provider.selectedServiceDayForReport,
               staffType: provider.selectedStaffTypeReport,
+              salesManQuery: provider.selectedSalesMan,
+              addedByStaffType: provider.selectedAddedByStaffTypeReport,
+              addedByStaff: provider.selectedAddedByStaffReport,
               productName: cust.selectedProductName.value?.productId,
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
@@ -2537,6 +2803,9 @@ class paginationWidget extends StatelessWidget {
               routeNumber: provider.selectedRouteNoForReport,
               serviceDayQuery: provider.selectedServiceDayForReport,
               staffType: provider.selectedStaffTypeReport,
+              salesManQuery: provider.selectedSalesMan,
+              addedByStaffType: provider.selectedAddedByStaffTypeReport,
+              addedByStaff: provider.selectedAddedByStaffReport,
               productName: cust.selectedProductName.value?.productId,
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,

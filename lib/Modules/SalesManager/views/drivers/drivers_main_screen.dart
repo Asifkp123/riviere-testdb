@@ -6,6 +6,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/ActiveDrivers.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/DriverView.dart';
+import 'package:riviere/Modules/SalesManager/views/drivers/views/inactiveDrivers.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/vacationDivers.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/widgets/driversTabbar.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
@@ -41,11 +42,21 @@ class DriversMainScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     DriverTabBar(
-                      categories: const ["Active", "Vacation"],
+                      categories: const ["Active", "Vacation", "Inactive"],
                       selectedCategory: selected,
                       onCategorySelected: (category) {
                         value.driverScreenSelectTab(category);
-                        _searchController.clear();
+                        if (_searchController.text.isNotEmpty) {
+                          _searchController.clear();
+                        }
+                        sale.clearDriverSearch();
+                        if ((category.trim() == "Inactive Staff" || category.trim() == "Inactive") &&
+                            !sale.hasFetchedInactiveDriver &&
+                            sale.inactiveDriverList.isEmpty &&
+                            sale.driverRegion.isNotEmpty &&
+                            !sale.inactiveDriverLoading) {
+                          sale.getInactiveDriver(sale.driverRegion);
+                        }
                       },
                       onTabIndexChanged: (index) {
                         value.driverScreenSelectedTab;
@@ -149,14 +160,16 @@ class DriversMainScreen extends StatelessWidget {
   }
 
   Widget _getContentForSelectedCategory(String category,String addedById, BuildContext context) {
-    switch (category) {
-      case "Active ":
+    switch (category.trim()) {
+      case "Active":
         return activeDrivers(context,addedById);
       case "Vacation":
         return VacationDrivers(context);
+      case "Inactive Staff":
+      case "Inactive":
+        return inactiveDrivers(context, addedById);
       default:
         return activeDrivers(context,addedById);
-      // const Center(child: Text("No Data Available"));
     }
   }
 }

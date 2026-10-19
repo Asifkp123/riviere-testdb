@@ -1357,9 +1357,12 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                           Consumer<CustomerCareWebMainProvider>(
                             builder: (context, p, _) {
                               final sec = p.sectionNo ?? '';
-                              final staff = p.sectionStaffMap[sec] ??
-                                  p.sectionStaffMap[sec.toLowerCase()] ??
-                                  '';
+                              final route = p.routeNo.isNotEmpty ? p.routeNo : p.routeController.text.trim();
+                              final staff = p.getStaffForRouteAndSection(route, sec).isNotEmpty
+                                  ? p.getStaffForRouteAndSection(route, sec)
+                                  : (p.salesmanName.isNotEmpty && p.salesmanName != '-'
+                                      ? p.salesmanName
+                                      : '');
                               if (sec.isEmpty && staff.isEmpty) {
                                 return const SizedBox.shrink();
                               }

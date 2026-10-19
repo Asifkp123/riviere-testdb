@@ -19,6 +19,17 @@ class HeadCashierPaymentLinkScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<HeadCashierProvider>(context, listen: false);
+      if (provider.paymentLinkRegions.isEmpty) {
+        provider.fetchPaymentLinkStaffRegions();
+      }
+      if (provider.paymentLinkSelectedRegion != null &&
+          provider.paymentLinkRoutes.isEmpty &&
+          !provider.isLoadingPaymentLinkRoutes) {
+        provider.fetchPaymentLinkRoutesByRegion(
+          provider.paymentLinkSelectedRegion!,
+          regionId: provider.paymentLinkSelectedRegionId,
+        );
+      }
       if (!provider.hasFetchedPaymentLinks && !provider.isLoadingPaymentLinks) {
         provider.fetchPaymentLinks();
       }
@@ -78,11 +89,21 @@ class HeadCashierPaymentLinkScreen extends StatelessWidget {
         ),
         const SizedBox(width: 12),
 
+        // Region filter chip
+        TransferRegionChip(
+          label: provider.paymentLinkSelectedRegion ?? 'Region',
+          active: provider.paymentLinkSelectedRegion != null,
+          regions: provider.paymentLinkRegions,
+          onSelected: (r) => provider.setPaymentLinkRegion(r == '__all__' ? null : r),
+        ),
+        const SizedBox(width: 12),
+
         // Route filter chip
         TransferRouteChip(
           label: provider.paymentLinkSelectedRoute ?? 'Route',
           active: provider.paymentLinkSelectedRoute != null,
           routes: provider.paymentLinkRoutes,
+          isLoading: provider.isLoadingPaymentLinkRoutes,
           onSelected: (r) => provider.setPaymentLinkRoute(r == '__all__' ? null : r),
         ),
 
@@ -186,14 +207,26 @@ class HeadCashierPaymentLinkScreen extends StatelessWidget {
 
           final count = provider.paymentLinks.where((e) {
             if (e.status != _statuses[i]) return false;
-            if (provider.paymentLinkSelectedRoute != null && e.route != provider.paymentLinkSelectedRoute) return false;
+            if (provider.paymentLinkSelectedRegion != null) {
+              final targetId = provider.paymentLinkSelectedRegionId ?? provider.paymentLinkSelectedRegion;
+              final targetName = provider.paymentLinkSelectedRegion!.toLowerCase();
+              final matchesRegion = (targetId != null && targetId.isNotEmpty &&
+                      (e.assignedRegionId == targetId || e.regionId == targetId)) ||
+                  (e.assignedRegion.isNotEmpty && e.assignedRegion.toLowerCase() == targetName) ||
+                  (e.assignedRegionId.isNotEmpty && e.assignedRegionId.toLowerCase() == targetName) ||
+                  (e.region.isNotEmpty && e.region.toLowerCase() == targetName);
+              if (!matchesRegion) return false;
+            }
+            if (provider.paymentLinkSelectedRoute != null && e.route.trim() != provider.paymentLinkSelectedRoute!.trim()) return false;
             if (provider.paymentLinkStartDate != null && e.date.isBefore(provider.paymentLinkStartDate!)) return false;
             if (provider.paymentLinkEndDate != null &&
                 e.date.isAfter(provider.paymentLinkEndDate!.add(const Duration(days: 1)))) return false;
             if (provider.paymentLinkSearchQuery.isNotEmpty) {
               return e.customerName.toLowerCase().contains(provider.paymentLinkSearchQuery) ||
                   e.referenceNo.toLowerCase().contains(provider.paymentLinkSearchQuery) ||
-                  e.bankName.toLowerCase().contains(provider.paymentLinkSearchQuery);
+                  e.bankName.toLowerCase().contains(provider.paymentLinkSearchQuery) ||
+                  e.customerPhone.toLowerCase().contains(provider.paymentLinkSearchQuery) ||
+                  e.customerId.toLowerCase().contains(provider.paymentLinkSearchQuery);
             }
             return true;
           }).length;

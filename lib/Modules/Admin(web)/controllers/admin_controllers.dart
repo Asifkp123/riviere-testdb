@@ -29566,6 +29566,7 @@ class AdminProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? routeNumber,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDayQuery,
     String? staffTypeQuery,
@@ -29612,8 +29613,15 @@ class AdminProvider with ChangeNotifier {
           routeNumber.trim().isNotEmpty) {
         queryParams['routeNumber'] = routeNumber.trim();
       }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
+      }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
           customerTypeQuery.trim().isNotEmpty) {
         queryParams['customerTypeQuery'] = customerTypeQuery.trim();
       }
@@ -29710,6 +29718,7 @@ class AdminProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? routeNumber,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDayQuery,
     String? staffTypeQuery,
@@ -29755,8 +29764,15 @@ class AdminProvider with ChangeNotifier {
           routeNumber.trim().isNotEmpty) {
         queryParams['routeNumber'] = routeNumber.trim();
       }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
+      }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
           customerTypeQuery.trim().isNotEmpty) {
         queryParams['customerTypeQuery'] = customerTypeQuery.trim();
       }
@@ -38621,6 +38637,19 @@ $st
     fetchCancelledDsrStaffNames(staffType: type);
   }
 
+  String selectedAddedByStaffTypeReport = 'Staff Type';
+  String selectedAddedByStaffReport = '';
+
+  void setSelectedAddedByStaffTypeReport(String type) {
+    selectedAddedByStaffTypeReport = type;
+    notifyListeners();
+  }
+
+  void updateSelectedAddedByStaffReport(String name) {
+    selectedAddedByStaffReport = name;
+    notifyListeners();
+  }
+
   // Staff names for the DSR Cancelled Report Select Staff dropdown
   List<String> cancelledDsrStaffNames = [];
   final Map<String, List<String>> _cachedCancelledDsrStaffNamesMap = {};
@@ -45040,6 +45069,8 @@ $st
     String? productName,
     String? routeNumber,
     String? staffType,
+    String? addedByStaffType,
+    String? addedByStaff,
     DateTime? fromDate,
     DateTime? toDate,
     String? serviceAgreementType,
@@ -45081,6 +45112,10 @@ $st
           'productName': productName,
         if (staffType != null && staffType != "Staff Type")
           'staffType': staffType,
+        if (addedByStaffType != null && addedByStaffType != "Staff Type" && addedByStaffType.isNotEmpty)
+          'addedByStaffType': addedByStaffType,
+        if (addedByStaff != null && addedByStaff != "Select Staff" && addedByStaff.isNotEmpty)
+          'addedByStaff': addedByStaff,
         if (serviceAgreementType != null && serviceAgreementType.isNotEmpty)
           'serviceAgreementType': serviceAgreementType,
       };
@@ -45851,6 +45886,8 @@ $st
     _selectedRouteNoForReport = 'Route';
     selectedServiceDayForReport = "Service Day";
     selectedStaffTypeReport = 'Staff Type';
+    selectedAddedByStaffTypeReport = 'Staff Type';
+    selectedAddedByStaffReport = '';
     fromCustomerReportDate = DateTime.now();
     toCustomerReportDate = DateTime.now();
     _selectedServiceAgreementFilter = "NEW";
@@ -46007,6 +46044,16 @@ $st
       if (selectedStaffTypeReport != "Staff Type" &&
           selectedStaffTypeReport.trim().isNotEmpty) {
         queryParams['staffType'] = selectedStaffTypeReport.trim();
+      }
+      if (selectedAddedByStaffTypeReport != "Staff Type" &&
+          selectedAddedByStaffTypeReport != "All" &&
+          selectedAddedByStaffTypeReport.trim().isNotEmpty) {
+        queryParams['addedByStaffType'] = selectedAddedByStaffTypeReport.trim();
+      }
+      if (selectedAddedByStaffReport.trim().isNotEmpty &&
+          selectedAddedByStaffReport != "Select Staff" &&
+          selectedAddedByStaffReport != "All") {
+        queryParams['addedByStaff'] = selectedAddedByStaffReport.trim();
       }
       if (filter.isNotEmpty) {
         queryParams['serviceAgreementType'] = filter;
@@ -48585,6 +48632,7 @@ $st
     String? fromPetBottleFoc,
     String? petBottleFocQty,
     String? routeQuery,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDay,
     String? foc,
@@ -48608,6 +48656,8 @@ $st
     bool? consumptionStatus,
     String? staffType,
     String? staffName,
+    String? addedByStaffType,
+    String? addedByStaff,
     bool isIndividual = false,
     bool exactMatch = false,
   }) async {
@@ -48662,8 +48712,15 @@ $st
           routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
       }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
+      }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
           customerTypeQuery.trim().isNotEmpty) {
         queryParams['customerTypeQuery'] = customerTypeQuery.trim();
       }
@@ -48679,6 +48736,16 @@ $st
       }
       if (staffName != null && staffName.trim().isNotEmpty) {
         queryParams['staffName'] = staffName.trim();
+      }
+      if (addedByStaffType != null &&
+          addedByStaffType != "Staff Type" &&
+          addedByStaffType.trim().isNotEmpty) {
+        queryParams['addedByStaffType'] = addedByStaffType.trim();
+      }
+      if (addedByStaff != null &&
+          addedByStaff != "Select Staff" &&
+          addedByStaff.trim().isNotEmpty) {
+        queryParams['addedByStaff'] = addedByStaff.trim();
       }
       if (consumptionStatus == true) {
         queryParams['consumptionStatus'] = 'true';
@@ -48781,6 +48848,7 @@ $st
     String? queryText,
     String? regionQuery,
     String? routeQuery,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDayQuery,
     String? statusQuery,
@@ -48834,6 +48902,12 @@ $st
           routeQuery != "All" &&
           routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
       }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
@@ -48973,6 +49047,7 @@ $st
     String? queryText,
     String? regionQuery,
     String? routeQuery,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDayQuery,
     String? statusQuery,
@@ -49023,6 +49098,12 @@ $st
           routeQuery != "All" &&
           routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
       }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
@@ -49156,6 +49237,7 @@ $st
     String? fromPetBottleFoc,
     String? petBottleFocQty,
     String? routeQuery,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDay,
     String? foc,
@@ -49179,6 +49261,8 @@ $st
     bool? consumptionStatus,
     String? staffType,
     String? staffName,
+    String? addedByStaffType,
+    String? addedByStaff,
     bool isIndividual = false,
     bool exactMatch = false,
   }) async {
@@ -49232,8 +49316,15 @@ $st
           routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
       }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
+      }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
           customerTypeQuery.trim().isNotEmpty) {
         queryParams['customerTypeQuery'] = customerTypeQuery.trim();
       }
@@ -49249,6 +49340,16 @@ $st
       }
       if (staffName != null && staffName.trim().isNotEmpty) {
         queryParams['staffName'] = staffName.trim();
+      }
+      if (addedByStaffType != null &&
+          addedByStaffType != "Staff Type" &&
+          addedByStaffType.trim().isNotEmpty) {
+        queryParams['addedByStaffType'] = addedByStaffType.trim();
+      }
+      if (addedByStaff != null &&
+          addedByStaff != "Select Staff" &&
+          addedByStaff.trim().isNotEmpty) {
+        queryParams['addedByStaff'] = addedByStaff.trim();
       }
       if (consumptionStatus == true) {
         queryParams['consumptionStatus'] = 'true';
@@ -50591,20 +50692,26 @@ $st
       /// ---------------- FIXED HEADERS ----------------
       final headers = [
         'Sl',
+        'Date',
         'Region',
         'Route',
+        'Staff Type',
+        'Staff Name',
+        'Added By Staff Type',
+        'Added By Staff Name',
         'Total Consumption',
+        'Joined Date',
         'Customer Type',
         'Customer Name',
         'Customer ID',
         'Mobile Number',
         'Service Day',
+        'Customer Price',
         'DSR Bottles',
         'Building Name',
         'Building Number',
         'Floor',
         'Room Number',
-        'Active Date',
       ];
 
       /// ---------------- TITLE ----------------
@@ -50653,20 +50760,34 @@ $st
       for (var settlement in excelDataList) {
         final rowData = [
           (rowIndex - 3).toString(),
+          settlement.activeDate ?? '',
           settlement.region ?? '',
           settlement.route ?? '',
+          settlement.addedByDesignation ?? '',
+          settlement.addedByName ?? '',
+          settlement.referralByStaffType.isNotEmpty
+              ? settlement.referralByStaffType
+              : '-',
+          settlement.referralByName.isNotEmpty
+              ? settlement.referralByName
+              : '-',
           settlement.totalConsumption.toString() ?? '',
+          settlement.customerJoinedDate ?? '',
           settlement.customerType ?? '',
           settlement.customerName ?? '',
-          settlement.customerID ?? '',
+          settlement.customerCode.trim().isNotEmpty
+              ? settlement.customerCode.trim()
+              : (settlement.customerID.trim().isNotEmpty
+                  ? settlement.customerID.trim()
+                  : '-'),
           settlement.customerPhone ?? '',
           settlement.serviceDay ?? '',
+          settlement.customerPrice.toStringAsFixed(2),
           settlement.dsrBottles.toString() ?? '',
           settlement.buildingName ?? '',
           settlement.buildingNumber ?? '',
           settlement.floor ?? '',
           settlement.roomNumber ?? '',
-          settlement.activeDate,
         ];
 
         /// Fixed columns
@@ -51705,6 +51826,7 @@ $st
     String? queryText,
     String? regionQuery,
     String? routeQuery,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDay,
     String? staffType,
@@ -51748,6 +51870,12 @@ $st
           routeQuery != "All" &&
           routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
       }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&
@@ -51838,6 +51966,7 @@ $st
     String? queryText,
     String? regionQuery,
     String? routeQuery,
+    String? customerCategoryQuery,
     String? customerTypeQuery,
     String? serviceDay,
     String? staffType,
@@ -51875,6 +52004,12 @@ $st
           routeQuery != "All" &&
           routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery != "Customer Category" &&
+          customerCategoryQuery != "All" &&
+          customerCategoryQuery.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
       }
       if (customerTypeQuery != null &&
           customerTypeQuery != "Customer Type" &&

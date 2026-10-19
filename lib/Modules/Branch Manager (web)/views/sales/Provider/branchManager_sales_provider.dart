@@ -25,6 +25,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   List<BranchSalesManModel> filterActiveBranchWiseSalesManList = [];
   List<BranchSalesManModel> vacationBranchWiseSalesManList = [];
   List<BranchSalesManModel> filterVacationBranchWiseSalesManList = [];
+  List<BranchSalesManModel> inactiveBranchWiseSalesManList = [];
+  List<BranchSalesManModel> filterInactiveBranchWiseSalesManList = [];
 
   List<BranchSalesManModel> get branchWiseSalesManList => activeBranchWiseSalesManList;
   set branchWiseSalesManList(List<BranchSalesManModel> val) => activeBranchWiseSalesManList = val;
@@ -97,14 +99,13 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBranchWiseSalesMan',
     );
-    final isVacation = status == 'VACATION';
-    if (isVacation) {
-      vacationBranchWiseSalesManList.clear();
-      filterVacationBranchWiseSalesManList.clear();
-    } else {
-      activeBranchWiseSalesManList.clear();
-      filterActiveBranchWiseSalesManList.clear();
-    }
+    activeBranchWiseSalesManList.clear();
+    filterActiveBranchWiseSalesManList.clear();
+    vacationBranchWiseSalesManList.clear();
+    filterVacationBranchWiseSalesManList.clear();
+    inactiveBranchWiseSalesManList.clear();
+    filterInactiveBranchWiseSalesManList.clear();
+
     loaderBool = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -115,17 +116,28 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         .collection('STAFF_DETAILS')
         .where("STAFF_REGION_ID", isEqualTo: regionID)
         .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
-        .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
         .get();
-        session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
+    session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
+
+    int active = 0;
+    int vacation = 0;
+    int inactive = 0;
 
     if (querySnapshot.docs.isNotEmpty) {
       for (var element in querySnapshot.docs) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
-        bool onVacation = _isStaffOnVacation(map);
-        if (status == 'ACTIVE' && onVacation) continue;
-        if (status == 'VACATION' && !onVacation) continue;
+        bool isDeactivated = _isStaffDeactivated(map);
+        bool onVacation = !isDeactivated && _isStaffOnVacation(map);
+        bool isSpare = _isStaffSpare(map);
+
+        if (isDeactivated) {
+          inactive++;
+        } else if (onVacation) {
+          vacation++;
+        } else {
+          active++;
+        }
 
         List<String> routes = [];
         if (map["STAFF_ROUTE"] is List) {
@@ -161,23 +173,34 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           base64Image: base64Image,
           vacationFrom: _getVacationString(map, 'VACATION_FROM'),
           vacationTo: _getVacationString(map, 'VACATION_TO'),
+          isSpareStaff: isSpare,
+          isDeactivated: isDeactivated,
+          status: map['STATUS'] ?? '',
         );
 
-        if (isVacation) {
+        if (isDeactivated) {
+          inactiveBranchWiseSalesManList.add(model);
+        } else if (onVacation) {
           vacationBranchWiseSalesManList.add(model);
         } else {
           activeBranchWiseSalesManList.add(model);
         }
       }
 
-      if (isVacation) {
-        filterVacationBranchWiseSalesManList = List.from(vacationBranchWiseSalesManList);
-      } else {
-        filterActiveBranchWiseSalesManList = List.from(activeBranchWiseSalesManList);
-      }
+      filterActiveBranchWiseSalesManList = List.from(activeBranchWiseSalesManList);
+      filterVacationBranchWiseSalesManList = List.from(vacationBranchWiseSalesManList);
+      filterInactiveBranchWiseSalesManList = List.from(inactiveBranchWiseSalesManList);
+
+      countMap['ACTIVE'] = active;
+      countMap['VACATION'] = vacation;
+      countMap['INACTIVE'] = inactive;
+
       loaderBool = false;
       notifyListeners();
     } else {
+      countMap['ACTIVE'] = 0;
+      countMap['VACATION'] = 0;
+      countMap['INACTIVE'] = 0;
       loaderBool = false;
       notifyListeners();
     }
@@ -195,108 +218,106 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     String status, {
     bool isLoadMore = false,
   }) async {
-    final isVacation = status == 'VACATION';
-    final targetList = isVacation ? vacationBranchWiseSalesManList : activeBranchWiseSalesManList;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBranchWiseSalesManGM',
+    );
     try {
       if (isLoadMore) {
         isLoadingMoreSalesmen = true;
       } else {
-        targetList.clear();
-        if (isVacation) filterVacationBranchWiseSalesManList.clear();
-        else filterActiveBranchWiseSalesManList.clear();
         _lastSalesmanDoc = null;
         hasMoreSalesmen = true;
         loaderBool = true;
       }
       notifyListeners();
 
-      int initialTargetCount = 20;
-      int startingLength = targetList.length;
+      Query currentQuery = db
+          .collection('STAFF_DETAILS')
+          .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman');
 
-      bool keepFetching = true;
-      while (keepFetching) {
-        Query currentQuery = db
-            .collection('STAFF_DETAILS')
-            .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
-            .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
-            .limit(10);
+      final querySnapshot = await currentQuery.get();
+      session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
-        if (_lastSalesmanDoc != null) {
-          currentQuery = currentQuery.startAfterDocument(_lastSalesmanDoc!);
+      if (!isLoadMore) {
+        activeBranchWiseSalesManList.clear();
+        vacationBranchWiseSalesManList.clear();
+        inactiveBranchWiseSalesManList.clear();
+      }
+
+      int active = 0;
+      int vacation = 0;
+      int inactive = 0;
+
+      for (var element in querySnapshot.docs) {
+        final map = element.data() as Map<String, dynamic>;
+
+        bool isDeactivated = _isStaffDeactivated(map);
+        bool onVacation = !isDeactivated && _isStaffOnVacation(map);
+        bool isSpare = _isStaffSpare(map);
+
+        if (isDeactivated) {
+          inactive++;
+        } else if (onVacation) {
+          vacation++;
+        } else {
+          active++;
         }
 
-        final querySnapshot = await currentQuery.get();
+        List<String> routes = [];
+        if (map["STAFF_ROUTE"] is List) {
+          routes = List<String>.from(map["STAFF_ROUTE"]);
+        } else if (map["STAFF_ROUTE"] != null) {
+          routes = [map["STAFF_ROUTE"].toString()];
+        }
 
-        if (querySnapshot.docs.isNotEmpty) {
-          _lastSalesmanDoc = querySnapshot.docs.last;
+        List<String> routeIds = [];
+        if (map["STAFF_ROUTE_ID"] is List) {
+          routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+        } else if (map["STAFF_ROUTE_ID"] != null) {
+          routeIds = [map["STAFF_ROUTE_ID"].toString()];
+        }
 
-          if (querySnapshot.docs.length < 10) {
-            hasMoreSalesmen = false;
-          }
+        final model = BranchSalesManModel(
+          element.id,
+          map["STAFF_ID"] ?? "",
+          map["STAFF_NAME"] ?? "",
+          map["STAFF_PHONE_NUMBER"] ?? "",
+          routes,
+          routeIds,
+          map["STAFF_REGION"] ?? "",
+          map["STAFF_REGION_ID"] ?? "",
+          false,
+          (map["CREDIT_LIMIT"] ?? 0).toDouble(),
+          map["STAFF_JOB_ROLE"] ?? "",
+          map["STAFF_EMPLOYEE_ID"] ?? "",
+          map["STAFF_EMIRATES_ID"] ?? "",
+          map["SECTION"] ?? "",
+          base64Image: map["STAFF_IMAGE_BASE64"],
+          vacationFrom: _getVacationString(map, 'VACATION_FROM'),
+          vacationTo: _getVacationString(map, 'VACATION_TO'),
+          isSpareStaff: isSpare,
+          isDeactivated: isDeactivated,
+          status: map['STATUS'] ?? '',
+        );
 
-          for (var element in querySnapshot.docs) {
-            final map = element.data() as Map<String, dynamic>;
-
-            bool onVacation = _isStaffOnVacation(map);
-            if (status == 'ACTIVE' && onVacation) continue;
-            if (status == 'VACATION' && !onVacation) continue;
-
-            List<String> routes = [];
-            if (map["STAFF_ROUTE"] is List) {
-              routes = List<String>.from(map["STAFF_ROUTE"]);
-            }
-
-            List<String> routeIds = [];
-            if (map["STAFF_ROUTE_ID"] is List) {
-              routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
-            }
-
-            targetList.add(
-              BranchSalesManModel(
-                element.id,
-                map["STAFF_ID"] ?? "",
-                map["STAFF_NAME"] ?? "",
-                map["STAFF_PHONE_NUMBER"] ?? "",
-                routes,
-                routeIds,
-                map["STAFF_REGION"] ?? "",
-                map["STAFF_REGION_ID"] ?? "",
-                false,
-                (map["CREDIT_LIMIT"] ?? 0).toDouble(),
-                map["STAFF_JOB_ROLE"] ?? "",
-                map["STAFF_EMPLOYEE_ID"] ?? "",
-                map["STAFF_EMIRATES_ID"] ?? "",
-                map["SECTION"] ?? "",
-                base64Image: map["STAFF_IMAGE_BASE64"],
-                vacationFrom: _getVacationString(map, 'VACATION_FROM'),
-                vacationTo: _getVacationString(map, 'VACATION_TO'),
-              ),
-            );
-          }
-
-          if (isVacation) {
-            filterVacationBranchWiseSalesManList = List.from(vacationBranchWiseSalesManList);
-          } else {
-            filterActiveBranchWiseSalesManList = List.from(activeBranchWiseSalesManList);
-          }
-
-          if (!hasMoreSalesmen) {
-            keepFetching = false;
-          } else if (isLoadMore) {
-            if (targetList.length > startingLength) {
-              keepFetching = false;
-            }
-          } else {
-            if (targetList.length >= initialTargetCount) {
-              keepFetching = false;
-            }
-          }
+        if (isDeactivated) {
+          inactiveBranchWiseSalesManList.add(model);
+        } else if (onVacation) {
+          vacationBranchWiseSalesManList.add(model);
         } else {
-          hasMoreSalesmen = false;
-          keepFetching = false;
+          activeBranchWiseSalesManList.add(model);
         }
       }
 
+      filterActiveBranchWiseSalesManList = List.from(activeBranchWiseSalesManList);
+      filterVacationBranchWiseSalesManList = List.from(vacationBranchWiseSalesManList);
+      filterInactiveBranchWiseSalesManList = List.from(inactiveBranchWiseSalesManList);
+
+      countMap['ACTIVE'] = active;
+      countMap['VACATION'] = vacation;
+      countMap['INACTIVE'] = inactive;
+
+      hasMoreSalesmen = false;
       isLoadingMoreSalesmen = false;
       loaderBool = false;
       notifyListeners();
@@ -305,6 +326,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       loaderBool = false;
       notifyListeners();
       print("Salesman fetch error: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -316,7 +339,10 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       salesManSearchQuery = query;
 
       if (query.isEmpty) {
-        filterBranchWiseSalesManList = List.from(branchWiseSalesManList);
+        filterActiveBranchWiseSalesManList = List.from(activeBranchWiseSalesManList);
+        filterVacationBranchWiseSalesManList = List.from(vacationBranchWiseSalesManList);
+        filterInactiveBranchWiseSalesManList = List.from(inactiveBranchWiseSalesManList);
+        filterBranchWiseSalesManList = List.from(activeBranchWiseSalesManList);
         notifyListeners();
         return;
       }
@@ -336,6 +362,23 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final map = doc.data() as Map<String, dynamic>;
+        bool isDeactivated = _isStaffDeactivated(map);
+        bool onVacation = !isDeactivated && _isStaffOnVacation(map);
+        bool isSpare = _isStaffSpare(map);
+
+        List<String> routes = [];
+        if (map["STAFF_ROUTE"] is List) {
+          routes = List<String>.from(map["STAFF_ROUTE"]);
+        } else if (map["STAFF_ROUTE"] != null) {
+          routes = [map["STAFF_ROUTE"].toString()];
+        }
+
+        List<String> routeIds = [];
+        if (map["STAFF_ROUTE_ID"] is List) {
+          routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+        } else if (map["STAFF_ROUTE_ID"] != null) {
+          routeIds = [map["STAFF_ROUTE_ID"].toString()];
+        }
 
         searchResults.add(
           BranchSalesManModel(
@@ -343,8 +386,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             map["STAFF_ID"] ?? "",
             map["STAFF_NAME"] ?? "",
             map["STAFF_PHONE_NUMBER"] ?? "",
-            List<String>.from(map["STAFF_ROUTE"] ?? []),
-            List<String>.from(map["STAFF_ROUTE_ID"] ?? []),
+            routes,
+            routeIds,
             map["STAFF_REGION"] ?? "",
             map["STAFF_REGION_ID"] ?? "",
             false,
@@ -356,10 +399,16 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             base64Image: map["STAFF_IMAGE_BASE64"],
             vacationFrom: _getVacationString(map, 'VACATION_FROM'),
             vacationTo: _getVacationString(map, 'VACATION_TO'),
+            isSpareStaff: isSpare,
+            isDeactivated: isDeactivated,
+            status: map['STATUS'] ?? '',
           ),
         );
       }
-      filterBranchWiseSalesManList = searchResults;
+      filterActiveBranchWiseSalesManList = searchResults.where((e) => !e.isDeactivated && e.vacationFrom.isEmpty).toList();
+      filterVacationBranchWiseSalesManList = searchResults.where((e) => !e.isDeactivated && e.vacationFrom.isNotEmpty).toList();
+      filterInactiveBranchWiseSalesManList = searchResults.where((e) => e.isDeactivated).toList();
+      filterBranchWiseSalesManList = filterActiveBranchWiseSalesManList;
 
       loaderBool = false;
       notifyListeners();
@@ -374,12 +423,13 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
   void searchBranchSalesMan(String query) {
     query = query.toLowerCase().trim();
-    print(' JRFR ' + ' KERFRMF ' + query);
     if (query.isEmpty) {
-      // If search is empty, show full list
-      filterBranchWiseSalesManList = List.from(branchWiseSalesManList);
+      filterActiveBranchWiseSalesManList = List.from(activeBranchWiseSalesManList);
+      filterVacationBranchWiseSalesManList = List.from(vacationBranchWiseSalesManList);
+      filterInactiveBranchWiseSalesManList = List.from(inactiveBranchWiseSalesManList);
+      filterBranchWiseSalesManList = List.from(activeBranchWiseSalesManList);
     } else {
-      filterBranchWiseSalesManList = branchWiseSalesManList.where((salesman) {
+      bool matches(BranchSalesManModel salesman) {
         final name = salesman.staffName.toLowerCase();
         final id = salesman.staffId.toLowerCase();
         final phone = salesman.staffPhone.toLowerCase();
@@ -387,13 +437,17 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         final routes =
             salesman.routeNumber.map((r) => r.toLowerCase()).join(" ");
 
-        // Return true if query matches name, id, phone, or route numbers
         return name.contains(query) ||
             id.contains(query) ||
             phone.contains(query) ||
             empID.contains(query) ||
             routes.contains(query);
-      }).toList();
+      }
+
+      filterActiveBranchWiseSalesManList = activeBranchWiseSalesManList.where(matches).toList();
+      filterVacationBranchWiseSalesManList = vacationBranchWiseSalesManList.where(matches).toList();
+      filterInactiveBranchWiseSalesManList = inactiveBranchWiseSalesManList.where(matches).toList();
+      filterBranchWiseSalesManList = filterActiveBranchWiseSalesManList;
     }
     notifyListeners();
   }
@@ -401,6 +455,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   Map<String, int> countMap = {
     'ACTIVE': 0,
     'VACATION': 0,
+    'INACTIVE': 0,
     'LEAVE': 0,
   };
 
@@ -416,15 +471,17 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         .collection('STAFF_DETAILS')
         .where("STAFF_REGION_ID", isEqualTo: regionID)
         .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
-        .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
         .get();
     session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
     int active = 0;
     int vacation = 0;
+    int inactive = 0;
     for (var element in querySnapshot.docs) {
       final map = element.data() as Map<String, dynamic>;
-      if (_isStaffOnVacation(map)) {
+      if (_isStaffDeactivated(map)) {
+        inactive++;
+      } else if (_isStaffOnVacation(map)) {
         vacation++;
       } else {
         active++;
@@ -432,6 +489,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     }
     countMap['ACTIVE'] = active;
     countMap['VACATION'] = vacation;
+    countMap['INACTIVE'] = inactive;
 
     notifyListeners();
 
@@ -443,22 +501,22 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSalesManCountGM',
     );
-    // SharedPreferences prefs = await SharedPreferences.getInstance();
-    // String regionID = prefs.getString('regionId') ?? '';
 
     // Active Salesmen count
     final querySnapshot = await db
         .collection('STAFF_DETAILS')
         .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
-        .where("STATUS", whereIn: const ["ACTIVE", "VACATION"])
         .get();
     session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
     int active = 0;
     int vacation = 0;
+    int inactive = 0;
     for (var element in querySnapshot.docs) {
       final map = element.data() as Map<String, dynamic>;
-      if (_isStaffOnVacation(map)) {
+      if (_isStaffDeactivated(map)) {
+        inactive++;
+      } else if (_isStaffOnVacation(map)) {
         vacation++;
       } else {
         active++;
@@ -466,6 +524,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     }
     countMap['ACTIVE'] = active;
     countMap['VACATION'] = vacation;
+    countMap['INACTIVE'] = inactive;
 
     notifyListeners();
 
@@ -2041,11 +2100,36 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   List<BranchWiseExcecutiveModel> filterActiveBranchWiseExcecutivesList = [];
   List<BranchWiseExcecutiveModel> vacationBranchWiseExcecutivesList = [];
   List<BranchWiseExcecutiveModel> filterVacationBranchWiseExcecutivesList = [];
+  List<BranchWiseExcecutiveModel> inactiveBranchWiseExcecutivesList = [];
+  List<BranchWiseExcecutiveModel> filterInactiveBranchWiseExcecutivesList = [];
 
   List<BranchWiseExcecutiveModel> get branchWiseExcecutivesList => activeBranchWiseExcecutivesList;
   set branchWiseExcecutivesList(List<BranchWiseExcecutiveModel> val) => activeBranchWiseExcecutivesList = val;
   List<BranchWiseExcecutiveModel> get filterBranchWiseExcecutivesList => filterActiveBranchWiseExcecutivesList;
   set filterBranchWiseExcecutivesList(List<BranchWiseExcecutiveModel> val) => filterActiveBranchWiseExcecutivesList = val;
+
+  bool _isStaffSpare(Map<String, dynamic> data) {
+    final dynamic rawIsSpare = data["IS_SPARE_STAFF"];
+    final bool isSpareBool = rawIsSpare == true ||
+        rawIsSpare?.toString().toLowerCase() == "true" ||
+        data["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+        data["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+    final String rawStatus = (data["STATUS"] ?? "").toString().trim().toUpperCase();
+    return rawStatus == "ACTIVE" && isSpareBool;
+  }
+
+  bool _isStaffDeactivated(Map<String, dynamic> data) {
+    final dynamic rawIsDeact = data["IS_DEACTIVATED"];
+    final bool isDeactBool = rawIsDeact == true ||
+        rawIsDeact?.toString().toLowerCase() == "true";
+    final String rawStatus = (data["STATUS"] ?? "").toString().trim().toUpperCase();
+    final bool activeCustomerNo =
+        data["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO";
+    return isDeactBool ||
+        rawStatus == "INACTIVE" ||
+        rawStatus == "DEACTIVATED" ||
+        activeCustomerNo;
+  }
 
   Future<void> _loadImagesInBackground() async {
     // Images are now populated directly during primary query fetching
@@ -2056,38 +2140,42 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRegionWiseExcecutives',
     );
-    final isVacation = status == 'VACATION';
-    if (isVacation) {
-      vacationBranchWiseExcecutivesList.clear();
-      filterVacationBranchWiseExcecutivesList.clear();
-    } else {
-      activeBranchWiseExcecutivesList.clear();
-      filterActiveBranchWiseExcecutivesList.clear();
-    }
+    activeBranchWiseExcecutivesList.clear();
+    filterActiveBranchWiseExcecutivesList.clear();
+    vacationBranchWiseExcecutivesList.clear();
+    filterVacationBranchWiseExcecutivesList.clear();
+    inactiveBranchWiseExcecutivesList.clear();
+    filterInactiveBranchWiseExcecutivesList.clear();
+
     excecutiveLoader = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionID = prefs.getString('regionId').toString();
+    String regionID = prefs.getString('regionId') ?? prefs.getString('regionID') ?? '';
     try {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_REGION_ID', isEqualTo: regionID)
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-          .where('STATUS', whereIn: const ["ACTIVE", "VACATION"])
           .get();
       session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-        bool onVacation = _isStaffOnVacation(data);
-        if (status == 'ACTIVE' && onVacation) continue;
-        if (status == 'VACATION' && !onVacation) continue;
+        bool isDeactivated = _isStaffDeactivated(data);
+        bool onVacation = !isDeactivated && _isStaffOnVacation(data);
 
         String routeNo = '';
-        if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'].isNotEmpty) {
-          routeNo = (data['STAFF_ROUTE'] as List).join(', ');
+        List<String> routeList = [];
+        if (data['STAFF_ROUTE'] is List) {
+          routeList = List<String>.from(data['STAFF_ROUTE']);
+          routeNo = routeList.join(', ');
+        } else if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'].toString().isNotEmpty) {
+          routeNo = data['STAFF_ROUTE'].toString();
+          routeList = [routeNo];
         }
+
+        bool isSpare = _isStaffSpare(data);
 
         final model = BranchWiseExcecutiveModel(
           doc.id,
@@ -2102,22 +2190,30 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           base64Image: data['STAFF_IMAGE_BASE64'] ?? '',
           vacationFrom: _getVacationString(data, 'VACATION_FROM'),
           vacationTo: _getVacationString(data, 'VACATION_TO'),
+          isSpareStaff: isSpare,
+          isDeactivated: isDeactivated,
+          status: data['STATUS'] ?? '',
         )
           ..userId = data['STAFF_ID'] ?? ''
-          ..routeList = List<String>.from(data['STAFF_ROUTE'] ?? []);
+          ..routeList = routeList;
 
-        if (isVacation) {
+        if (isDeactivated) {
+          inactiveBranchWiseExcecutivesList.add(model);
+        } else if (onVacation) {
           vacationBranchWiseExcecutivesList.add(model);
         } else {
           activeBranchWiseExcecutivesList.add(model);
         }
       }
 
-      if (isVacation) {
-        filterVacationBranchWiseExcecutivesList = List.from(vacationBranchWiseExcecutivesList);
-      } else {
-        filterActiveBranchWiseExcecutivesList = List.from(activeBranchWiseExcecutivesList);
-      }
+      filterActiveBranchWiseExcecutivesList = List.from(activeBranchWiseExcecutivesList);
+      filterVacationBranchWiseExcecutivesList = List.from(vacationBranchWiseExcecutivesList);
+      filterInactiveBranchWiseExcecutivesList = List.from(inactiveBranchWiseExcecutivesList);
+
+      salesExecutiveCountBranchWiseMap['ACTIVE'] = activeBranchWiseExcecutivesList.length;
+      salesExecutiveCountBranchWiseMap['VACATION'] = vacationBranchWiseExcecutivesList.length;
+      salesExecutiveCountBranchWiseMap['INACTIVE'] = inactiveBranchWiseExcecutivesList.length;
+
       excecutiveLoader = false;
       notifyListeners();
     } catch (e) {
@@ -2147,8 +2243,6 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
   Future getRegionWiseExcecutivesGM(String status,
       {bool isLoadMore = false}) async {
-    final isVacation = status == 'VACATION';
-    final targetList = isVacation ? vacationBranchWiseExcecutivesList : activeBranchWiseExcecutivesList;
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRegionWiseExcecutivesGM',
     );
@@ -2156,105 +2250,100 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       if (isLoadMore) {
         isLoadingMoreExecutives = true;
       } else {
-        targetList.clear();
-        if (isVacation) filterVacationBranchWiseExcecutivesList.clear();
-        else filterActiveBranchWiseExcecutivesList.clear();
         _lastExecutiveDoc = null;
         hasMoreExecutives = true;
         excecutiveLoader = true;
       }
       notifyListeners();
 
-      int initialTargetCount = 20;
-      int startingLength = targetList.length;
+      Query query = db.collection('STAFF_DETAILS');
+      if (selectedRegionIdForExecutive.isNotEmpty &&
+          selectedRegionIdForExecutive != "all") {
+        query = query
+            .where('STAFF_REGION_ID', isEqualTo: selectedRegionIdForExecutive)
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
+      } else {
+        query = query
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
+      }
 
-      bool keepFetching = true;
-      while (keepFetching) {
-        Query query = db.collection('STAFF_DETAILS');
-        if (selectedRegionIdForExecutive.isNotEmpty &&
-            selectedRegionIdForExecutive != "all") {
-          query = query
-              .where('STAFF_REGION_ID', isEqualTo: selectedRegionIdForExecutive)
-              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-              .where('STATUS', whereIn: const ["ACTIVE", "VACATION"])
-              .orderBy('STAFF_REGION_ID')
-              .limit(10);
+      QuerySnapshot querySnapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
+
+      if (!isLoadMore) {
+        activeBranchWiseExcecutivesList.clear();
+        vacationBranchWiseExcecutivesList.clear();
+        inactiveBranchWiseExcecutivesList.clear();
+      }
+
+      int active = 0;
+      int vacation = 0;
+      int inactive = 0;
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        bool isDeactivated = _isStaffDeactivated(data);
+        bool onVacation = !isDeactivated && _isStaffOnVacation(data);
+
+        if (isDeactivated) {
+          inactive++;
+        } else if (onVacation) {
+          vacation++;
         } else {
-          query = query
-              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-              .where('STATUS', whereIn: const ["ACTIVE", "VACATION"])
-              .limit(10);
+          active++;
         }
 
-        if (_lastExecutiveDoc != null) {
-          query = query.startAfterDocument(_lastExecutiveDoc!);
+        String routeNo = '';
+        List<String> routeList = [];
+        if (data['STAFF_ROUTE'] is List) {
+          routeList = List<String>.from(data['STAFF_ROUTE']);
+          routeNo = routeList.join(', ');
+        } else if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'].toString().isNotEmpty) {
+          routeNo = data['STAFF_ROUTE'].toString();
+          routeList = [routeNo];
         }
 
-        QuerySnapshot querySnapshot = await query.get();
-        session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
+        bool isSpare = _isStaffSpare(data);
 
-        if (querySnapshot.docs.isNotEmpty) {
-          _lastExecutiveDoc = querySnapshot.docs.last;
+        final model = BranchWiseExcecutiveModel(
+          doc.id,
+          data['STAFF_NAME'] ?? '',
+          data['STAFF_EMPLOYEE_ID'] ?? '',
+          data['STAFF_PHONE_NUMBER'] ?? '',
+          routeNo,
+          data['STAFF_EMIRATES_ID'] ?? '',
+          data['STAFF_REGION_ID'] ?? '',
+          data['STAFF_REGION'] ?? '',
+          data['STAFF_JOB_ROLE'] ?? '',
+          base64Image: data['STAFF_IMAGE_BASE64'] ?? '',
+          vacationFrom: _getVacationString(data, 'VACATION_FROM'),
+          vacationTo: _getVacationString(data, 'VACATION_TO'),
+          isSpareStaff: isSpare,
+          isDeactivated: isDeactivated,
+          status: data['STATUS'] ?? '',
+        )
+          ..userId = data['STAFF_ID'] ?? ''
+          ..routeList = routeList;
 
-          if (querySnapshot.docs.length < 10) {
-            hasMoreExecutives = false;
-          }
-
-          for (var doc in querySnapshot.docs) {
-            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-            bool onVacation = _isStaffOnVacation(data);
-            if (status == 'ACTIVE' && onVacation) continue;
-            if (status == 'VACATION' && !onVacation) continue;
-            String routeNo = '';
-
-            if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'].isNotEmpty) {
-              routeNo = (data['STAFF_ROUTE'] as List).join(', ');
-            }
-
-            targetList.add(
-              BranchWiseExcecutiveModel(
-                doc.id,
-                data['STAFF_NAME'] ?? '',
-                data['STAFF_EMPLOYEE_ID'] ?? '',
-                data['STAFF_PHONE_NUMBER'] ?? '',
-                routeNo,
-                data['STAFF_EMIRATES_ID'] ?? '',
-                data['STAFF_REGION_ID'] ?? '',
-                data['STAFF_REGION'] ?? '',
-                data['STAFF_JOB_ROLE'] ?? '',
-                base64Image: data['STAFF_IMAGE_BASE64'] ?? '',
-                vacationFrom: _getVacationString(data, 'VACATION_FROM'),
-                vacationTo: _getVacationString(data, 'VACATION_TO'),
-              )
-                ..userId = data['STAFF_ID'] ?? ''
-                ..routeList = List<String>.from(data['STAFF_ROUTE'] ?? []),
-            );
-          }
-
-          if (isVacation) {
-            filterVacationBranchWiseExcecutivesList = List.from(vacationBranchWiseExcecutivesList);
-          } else {
-            filterActiveBranchWiseExcecutivesList = List.from(activeBranchWiseExcecutivesList);
-          }
-
-          if (!hasMoreExecutives) {
-            keepFetching = false;
-          } else if (isLoadMore) {
-            if (targetList.length > startingLength) {
-              keepFetching = false;
-            }
-          } else {
-            if (targetList.length >= initialTargetCount) {
-              keepFetching = false;
-            }
-          }
+        if (isDeactivated) {
+          inactiveBranchWiseExcecutivesList.add(model);
+        } else if (onVacation) {
+          vacationBranchWiseExcecutivesList.add(model);
         } else {
-          hasMoreExecutives = false;
-          keepFetching = false;
+          activeBranchWiseExcecutivesList.add(model);
         }
       }
 
+      filterActiveBranchWiseExcecutivesList = List.from(activeBranchWiseExcecutivesList);
+      filterVacationBranchWiseExcecutivesList = List.from(vacationBranchWiseExcecutivesList);
+      filterInactiveBranchWiseExcecutivesList = List.from(inactiveBranchWiseExcecutivesList);
+
+      salesExecutiveCountBranchWiseMap['ACTIVE'] = active;
+      salesExecutiveCountBranchWiseMap['VACATION'] = vacation;
+      salesExecutiveCountBranchWiseMap['INACTIVE'] = inactive;
+
+      hasMoreExecutives = false;
       excecutiveLoader = false;
       isLoadingMoreExecutives = false;
       notifyListeners();
@@ -2271,6 +2360,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   Map<String, int> salesExecutiveCountBranchWiseMap = {
     'ACTIVE': 0,
     'VACATION': 0,
+    'INACTIVE': 0,
   };
 
   Future<void> getSalesExcecutiveCount() async {
@@ -2285,15 +2375,17 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         .collection('STAFF_DETAILS')
         .where('STAFF_REGION_ID', isEqualTo: regionID)
         .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-        .where('STATUS', whereIn: const ["ACTIVE", "VACATION"])
         .get();
     session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
     int active = 0;
     int vacation = 0;
+    int inactive = 0;
     for (var doc in querySnapshot.docs) {
       final map = doc.data() as Map<String, dynamic>;
-      if (_isStaffOnVacation(map)) {
+      if (_isStaffDeactivated(map)) {
+        inactive++;
+      } else if (_isStaffOnVacation(map)) {
         vacation++;
       } else {
         active++;
@@ -2301,6 +2393,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     }
     salesExecutiveCountBranchWiseMap['ACTIVE'] = active;
     salesExecutiveCountBranchWiseMap['VACATION'] = vacation;
+    salesExecutiveCountBranchWiseMap['INACTIVE'] = inactive;
 
     notifyListeners();
 
@@ -2315,8 +2408,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     try {
       Query baseQuery = db
           .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-          .where('STATUS', whereIn: const ["ACTIVE", "VACATION"]);
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
 
       if (selectedRegionIdForExecutive.isNotEmpty &&
           selectedRegionIdForExecutive != "all") {
@@ -2331,9 +2423,12 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
       int active = 0;
       int vacation = 0;
+      int inactive = 0;
       for (var doc in querySnapshot.docs) {
         final map = doc.data() as Map<String, dynamic>;
-        if (_isStaffOnVacation(map)) {
+        if (_isStaffDeactivated(map)) {
+          inactive++;
+        } else if (_isStaffOnVacation(map)) {
           vacation++;
         } else {
           active++;
@@ -2341,6 +2436,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       }
       salesExecutiveCountBranchWiseMap['ACTIVE'] = active;
       salesExecutiveCountBranchWiseMap['VACATION'] = vacation;
+      salesExecutiveCountBranchWiseMap['INACTIVE'] = inactive;
 
       notifyListeners();
 
@@ -2354,11 +2450,14 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
   void searchBranchWiseExecutives(String query) {
     if (query.isEmpty) {
-      filterBranchWiseExcecutivesList = List.from(branchWiseExcecutivesList);
+      filterActiveBranchWiseExcecutivesList = List.from(activeBranchWiseExcecutivesList);
+      filterVacationBranchWiseExcecutivesList = List.from(vacationBranchWiseExcecutivesList);
+      filterInactiveBranchWiseExcecutivesList = List.from(inactiveBranchWiseExcecutivesList);
+      filterBranchWiseExcecutivesList = List.from(activeBranchWiseExcecutivesList);
     } else {
-      final lowerQuery = query.toLowerCase();
+      final lowerQuery = query.toLowerCase().trim();
 
-      filterBranchWiseExcecutivesList = branchWiseExcecutivesList.where((exec) {
+      bool matches(BranchWiseExcecutiveModel exec) {
         final nameMatch = exec.name.toLowerCase().contains(lowerQuery);
         final empIDMatch = exec.empID.toLowerCase().contains(lowerQuery);
         final phoneMatch = exec.phoneNumber.toLowerCase().contains(lowerQuery);
@@ -2371,7 +2470,12 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             phoneMatch ||
             routeMatch ||
             emiratesMatch;
-      }).toList();
+      }
+
+      filterActiveBranchWiseExcecutivesList = activeBranchWiseExcecutivesList.where(matches).toList();
+      filterVacationBranchWiseExcecutivesList = vacationBranchWiseExcecutivesList.where(matches).toList();
+      filterInactiveBranchWiseExcecutivesList = inactiveBranchWiseExcecutivesList.where(matches).toList();
+      filterBranchWiseExcecutivesList = filterActiveBranchWiseExcecutivesList;
     }
 
     notifyListeners(); // only if this is inside a ChangeNotifier
@@ -2388,6 +2492,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       searchQueryNew = query;
 
       if (query.isEmpty) {
+        filterActiveBranchWiseExcecutivesList = List.from(activeBranchWiseExcecutivesList);
+        filterVacationBranchWiseExcecutivesList = List.from(vacationBranchWiseExcecutivesList);
+        filterInactiveBranchWiseExcecutivesList = List.from(inactiveBranchWiseExcecutivesList);
         filterBranchWiseExcecutivesList = List.from(branchWiseExcecutivesList);
         notifyListeners();
         return;
@@ -2420,9 +2527,17 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         String routeNo = '';
-        if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'].isNotEmpty) {
-          routeNo = (data['STAFF_ROUTE'] as List).join(', ');
+        List<String> routeList = [];
+        if (data['STAFF_ROUTE'] is List) {
+          routeList = List<String>.from(data['STAFF_ROUTE']);
+          routeNo = routeList.join(', ');
+        } else if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'].toString().isNotEmpty) {
+          routeNo = data['STAFF_ROUTE'].toString();
+          routeList = [routeNo];
         }
+
+        bool isSpare = _isStaffSpare(data);
+        bool isDeactivated = _isStaffDeactivated(data);
 
         searchResults.add(
           BranchWiseExcecutiveModel(
@@ -2438,12 +2553,18 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             base64Image: data['STAFF_IMAGE_BASE64'] ?? '',
             vacationFrom: _getVacationString(data, 'VACATION_FROM'),
             vacationTo: _getVacationString(data, 'VACATION_TO'),
+            isSpareStaff: isSpare,
+            isDeactivated: isDeactivated,
+            status: data['STATUS'] ?? '',
           )
             ..userId = data['STAFF_ID'] ?? ''
-            ..routeList = List<String>.from(data['STAFF_ROUTE'] ?? []),
+            ..routeList = routeList,
         );
       }
 
+      filterActiveBranchWiseExcecutivesList = searchResults.where((e) => !e.isDeactivated && e.vacationFrom.isEmpty).toList();
+      filterVacationBranchWiseExcecutivesList = searchResults.where((e) => !e.isDeactivated && e.vacationFrom.isNotEmpty).toList();
+      filterInactiveBranchWiseExcecutivesList = searchResults.where((e) => e.isDeactivated).toList();
       filterBranchWiseExcecutivesList = searchResults;
 
       excecutiveLoader = false;

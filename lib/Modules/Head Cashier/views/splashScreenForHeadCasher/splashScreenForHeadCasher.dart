@@ -13,6 +13,7 @@ import '../../Controllers/headCashierDashboardScreenController.dart';
 import '../DashboardScreen/homeScreenForHeadCashier.dart';
 import '../LoginScreen/loginScreenForHC.dart';
 import 'package:riviere/Services/firestore_logger.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 
 class SplashScreenForHeadCashier extends StatefulWidget {
   const SplashScreenForHeadCashier({super.key});
@@ -110,6 +111,12 @@ class _SplashScreenForHeadCashierState
           Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
       final cashPro =
           Provider.of<CashierSettlementProvider>(context, listen: false);
+      final adminPro =
+          Provider.of<AdminProvider>(context, listen: false);
+
+      String effectiveRegionIds = staffRegionIdList.isNotEmpty
+          ? staffRegionIdList.join(',')
+          : (savedRegionId ?? '');
 
       await headCashierProvider.initAccessibleRegions(
         regionNames: staffRegionList,
@@ -117,12 +124,36 @@ class _SplashScreenForHeadCashierState
       );
       await headCashierProvider.loadCurrentUserHeadCashierData();
 
-      String effectiveRegionIds = staffRegionIdList.isNotEmpty
-          ? staffRegionIdList.join(',')
-          : (savedRegionId ?? '');
-
       await cashPro.fetchRoutes(effectiveRegionIds);
       await pro.fetchSalesExecutive(effectiveRegionIds);
+
+      try {
+        await adminPro.fetchAuthenticatedAdminPermissions(savedPhone);
+      } catch (e) {
+        print("Error pre-fetching admin permissions in splash: $e");
+      }
+
+      // Set initial accessible tab so inaccessible screens are not displayed
+      const List<MapEntry<int, String>> moduleTabs = [
+        MapEntry(0, 'dashboard'),
+        MapEntry(2, 'settlement_report'),
+        MapEntry(3, 'credit_settlement_report'),
+        MapEntry(4, 'corporate_customers'),
+        MapEntry(5, 'credit_sheet'),
+        MapEntry(6, 'bank_transfer'),
+        MapEntry(7, 'payment_link'),
+      ];
+
+      int initialIndex = 0;
+      if (!adminPro.canView('dashboard')) {
+        for (var entry in moduleTabs) {
+          if (adminPro.canView(entry.value)) {
+            initialIndex = entry.key;
+            break;
+          }
+        }
+      }
+      headCashierDashboardProvider.setSelectedIndex(initialIndex);
 
       FirestoreLogger.I.setGlobalContext(
         userId: savedPhone,

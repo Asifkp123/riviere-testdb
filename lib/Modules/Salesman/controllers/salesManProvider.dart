@@ -1565,6 +1565,13 @@ class SalesManProvider extends ChangeNotifier {
   Future<void> rescheduleTicketTask(
       String docId, DateTime rescheduledDate, String remark) async {
     print("Rescheduling task $docId to $rescheduledDate");
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final targetDateOnly = DateTime(rescheduledDate.year, rescheduledDate.month, rescheduledDate.day);
+    if (!targetDateOnly.isAfter(today)) {
+      throw Exception("Same day or past date reschedule is not allowed. Please select a future date.");
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'rescheduleTicketTask',
     );
@@ -1583,8 +1590,12 @@ class SalesManProvider extends ChangeNotifier {
         "PHONE_ORDER_RESCHEDULED_DATE":
             DateFormat('dd-MM-yyyy').format(rescheduledDate),
         "DELIVERY_DATE": DateFormat('dd-MM-yyyy').format(rescheduledDate),
+        "EFFECTIVE_DATE": Timestamp.fromDate(rescheduledDate),
         "DATE": DateFormat('yyyy-MM-dd')
             .format(rescheduledDate), // Update main date field
+        "RESCHEDULED_ACTION_DATE": Timestamp.fromDate(now),
+        "RESCHEDULED_ACTION_DATE_STR": DateFormat('yyyy-MM-dd').format(now),
+        "RESCHEDULED_BY_DATE": Timestamp.fromDate(now),
         "REMARKS": remark,
         "RESCHEDULED_REMARK": remark,
         "RESCHEDULED_MESSAGE": remark,
@@ -6808,18 +6819,13 @@ class SalesManProvider extends ChangeNotifier {
   }
   Stream<int> getNotViewedPendingOrdersStreamSalesMan(
       String routeNumber, String regionId, String currentUserId) {
-    debugPrint(
-        "⚡ [PHONE_ORDERS STREAM CALL SALESMAN #${++_debugSalesManCallCount}] "
-            "getNotViewedPendingOrdersStreamSalesMan called with route: $routeNumber, "
-            "regionId: $regionId, userId: $currentUserId");
+    // debugPrint(
 
     if (_cachedPendingOrdersStreamSalesMan != null &&
         _cachedRouteSalesMan == routeNumber &&
         _cachedRegionSalesMan == regionId &&
         _cachedUserIdSalesMan == currentUserId) {
-      debugPrint(
-          "⚡ [PHONE_ORDERS STREAM CACHE HIT SALESMAN] "
-              "Returning existing stream for route: $routeNumber");
+
 
       return _cachedPendingOrdersStreamSalesMan!;
     }
@@ -10071,7 +10077,7 @@ class SalesManProvider extends ChangeNotifier {
       cancelAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
       // Base sales data
 
-      populateBaseSalesData(salesMap, userData, customerData, key);
+      await populateBaseSalesData(salesMap, userData, customerData, key);
 
       await processPetBottles(
           salesMap, customerData, key, fromWhere, phoneOrderId);
@@ -10446,6 +10452,16 @@ class SalesManProvider extends ChangeNotifier {
             (pName.contains("cooler") && pName.contains("coupon"));
       });
       salesMap["PRODUCTS"] = productsMapToBills;
+
+      if (!salesMap.containsKey("JOINED_DATE") || salesMap["JOINED_DATE"] == null) {
+        if (customerData.joinedDate != null) {
+          salesMap["JOINED_DATE"] = Timestamp.fromDate(customerData.joinedDate!);
+        } else if (customerData.customerJoinedDate != null) {
+          salesMap["JOINED_DATE"] = Timestamp.fromDate(customerData.customerJoinedDate!);
+        } else {
+          salesMap["JOINED_DATE"] = Timestamp.fromDate(DateTime.now());
+        }
+      }
 
       await db
           .collection("BILLS")
@@ -11027,14 +11043,115 @@ class SalesManProvider extends ChangeNotifier {
     safeAdd("SECTION", customerData.section);
     safeAdd("FLOOR", customerData.floor);
     safeAdd("CUSTOMER_CODE", customerData.customerCode);
-    final effectiveJoinedDate =
-        customerData.joinedDate ?? customerData.customerJoinedDate;
-    if (effectiveJoinedDate != null) {
-      safeAdd("CUSTOMER_JOINED_DATE",
-          Timestamp.fromDate(effectiveJoinedDate));
-      safeAdd("CUSTOMER_CREATED_DATE",
-          Timestamp.fromDate(effectiveJoinedDate));
+
+    // Fetch customer JOINED_DATE and referral data from CUSTOMERS collection
+    dynamic custJoinedDate;
+    String customerDocId = customerData.customerId.trim();
+    if (customerDocId.isEmpty && customerData.enquiryId.trim().isNotEmpty) {
+      customerDocId = customerData.enquiryId.trim();
     }
+    if (customerDocId.isNotEmpty) {
+      try {
+        DocumentSnapshot custDoc =
+            await db.collection("CUSTOMERS").doc(customerDocId).get();
+        if (!custDoc.exists && customerData.enquiryId.trim().isNotEmpty) {
+          final enqCustDoc = await db
+              .collection("CUSTOMERS")
+              .doc(customerData.enquiryId.trim())
+              .get();
+          if (enqCustDoc.exists) {
+            custDoc = enqCustDoc;
+          }
+        }
+        if (custDoc.exists && custDoc.data() != null) {
+          final cData = custDoc.data() as Map<String, dynamic>;
+          if (cData["JOINED_DATE"] != null) {
+            custJoinedDate = cData["JOINED_DATE"];
+          } else if (cData["CUSTOMER_JOINED_DATE"] != null) {
+            custJoinedDate = cData["CUSTOMER_JOINED_DATE"];
+          }
+
+          // Referral fields: take ADDED_BY_NAME as REFERAL_BY_NAME and ADDED_ADMIN_TYPE as REFERAL_BY_STAFF_TYPE
+          String refName = (cData["REFERAL_BY_NAME"] ?? "").toString().trim();
+          if (refName.isEmpty) {
+            refName = (cData["ADDED_BY_NAME"] ?? "").toString().trim();
+          }
+
+          String refStaffType = (cData["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
+          if (refStaffType.isEmpty) {
+            refStaffType = (cData["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
+          }
+
+          if (refName.isNotEmpty) {
+            salesMap["REFERAL_BY_NAME"] = refName;
+          }
+          if (refStaffType.isNotEmpty) {
+            salesMap["REFERAL_BY_STAFF_TYPE"] = refStaffType;
+          }
+
+          String refCode = (cData["REFERRAL_CODE"] ?? "").toString().trim();
+          if (refCode.isNotEmpty && refCode.toLowerCase() != "company") {
+            salesMap["REFERRAL_CODE"] = refCode;
+          }
+
+          print("DEBUG: Normal sale bill referral from CUSTOMERS: NAME=${salesMap["REFERAL_BY_NAME"]}, TYPE=${salesMap["REFERAL_BY_STAFF_TYPE"]}");
+        }
+      } catch (e) {
+        print("Error fetching customer data in populateBaseSalesData: $e");
+      }
+    }
+
+    // Fallbacks from in-memory customerData if not already set from Firestore
+    if (!salesMap.containsKey("REFERAL_BY_NAME") || (salesMap["REFERAL_BY_NAME"] ?? "").toString().trim().isEmpty) {
+      String refName = customerData.referralByName.trim();
+      if (refName.isEmpty) {
+        refName = customerData.addedByName.trim();
+      }
+      if (refName.isNotEmpty) {
+        salesMap["REFERAL_BY_NAME"] = refName;
+      }
+    }
+
+    if (!salesMap.containsKey("REFERAL_BY_STAFF_TYPE") || (salesMap["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim().isEmpty) {
+      String refStaffType = customerData.referralByStaffType.trim();
+      if (refStaffType.isEmpty) {
+        refStaffType = (customerData.addedByType ?? "").trim();
+      }
+      if (refStaffType.isNotEmpty) {
+        salesMap["REFERAL_BY_STAFF_TYPE"] = refStaffType;
+      }
+    }
+
+    if (!salesMap.containsKey("REFERRAL_CODE") &&
+        customerData.referralCode.trim().isNotEmpty &&
+        customerData.referralCode.trim().toLowerCase() != "company") {
+      salesMap["REFERRAL_CODE"] = customerData.referralCode.trim();
+    }
+
+    if (custJoinedDate == null && customerData.joinedDate != null) {
+      custJoinedDate = Timestamp.fromDate(customerData.joinedDate!);
+    }
+    if (custJoinedDate == null && customerData.customerJoinedDate != null) {
+      custJoinedDate = Timestamp.fromDate(customerData.customerJoinedDate!);
+    }
+    if (custJoinedDate == null) {
+      custJoinedDate = Timestamp.fromDate(DateTime.now());
+    }
+
+    if (custJoinedDate is DateTime) {
+      custJoinedDate = Timestamp.fromDate(custJoinedDate);
+    } else if (custJoinedDate is int) {
+      custJoinedDate = Timestamp.fromMillisecondsSinceEpoch(custJoinedDate);
+    } else if (custJoinedDate is String) {
+      final parsed = DateTime.tryParse(custJoinedDate);
+      if (parsed != null) {
+        custJoinedDate = Timestamp.fromDate(parsed);
+      }
+    }
+
+    salesMap["JOINED_DATE"] = custJoinedDate;
+    salesMap["CUSTOMER_JOINED_DATE"] = custJoinedDate;
+    safeAdd("CUSTOMER_CREATED_DATE", custJoinedDate);
     safeAdd("CREDIT_CUSTOMER", customerData.isCreditCustomer);
     safeAdd("APPROVED_CREDIT_CUSTOMER", customerData.approvedCreditCustomer);
     Timestamp getUAETimestamp() {
@@ -19387,78 +19504,74 @@ class SalesManProvider extends ChangeNotifier {
               .get();
           snapshots = await Future.wait([q1, q2, q3]);
         } else if (status == "Pending") {
-          if (isToday) {
-            final q3 = db
-                .collection("CUSTOMER_CARE_LOGS")
-                .where("CALL_TYPE", whereIn: [
-                  "TICKET",
-                  "SHIFT_LOCATION",
-                  "OTHERCALL",
-                  "PRODUCT RETURN",
-                  "Replacement",
-                  "LostAdjustment",
-                  "CancelAgreement",
-                  "LostAgreement",
-                  "NEW CUSTOMER",
-                  "NEW_CONNECTION",
-                  "ENQUIRY",
-                  "Quality",
-                  "Other",
-                  "EXISTING CUSTOMER",
-                  "EXISTING_CUSTOMER"
-                ])
-                .where("REGION_ID", isEqualTo: regionId)
-                .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-                .where("CALLED_STATUS", isEqualTo: "Rescheduled")
-                .get();
-            final q4 = db
-                .collection("CUSTOMER_CARE_LOGS")
-                .where("CALL_TYPE", whereIn: [
-                  "TICKET",
-                  "SHIFT_LOCATION",
-                  "OTHERCALL",
-                  "PRODUCT RETURN",
-                  "Replacement",
-                  "LostAdjustment",
-                  "CancelAgreement",
-                  "LostAgreement",
-                  "NEW CUSTOMER",
-                  "NEW_CONNECTION",
-                  "ENQUIRY",
-                  "Quality",
-                  "Other",
-                  "EXISTING CUSTOMER",
-                  "EXISTING_CUSTOMER"
-                ])
-                .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-                .where("CALLED_STATUS", isEqualTo: "Rescheduled")
-                .get();
-            final q5 = db
-                .collection("CUSTOMER_CARE_LOGS")
-                .where("CALL_TYPE", whereIn: [
-                  "TICKET",
-                  "SHIFT_LOCATION",
-                  "OTHERCALL",
-                  "PRODUCT RETURN",
-                  "Replacement",
-                  "LostAdjustment",
-                  "CancelAgreement",
-                  "LostAgreement",
-                  "NEW CUSTOMER",
-                  "NEW_CONNECTION",
-                  "ENQUIRY",
-                  "Quality",
-                  "Other",
-                  "EXISTING CUSTOMER",
-                  "EXISTING_CUSTOMER"
-                ])
-                .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-                .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
-                .get();
-            snapshots = await Future.wait([q1, q2, q3, q4, q5]);
-          } else {
-            snapshots = await Future.wait([q1, q2]);
-          }
+          final q3 = db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+                "Replacement",
+                "LostAdjustment",
+                "CancelAgreement",
+                "LostAgreement",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
+                "Quality",
+                "Other",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
+              ])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("CALLED_STATUS", isEqualTo: "Rescheduled")
+              .get();
+          final q4 = db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+                "Replacement",
+                "LostAdjustment",
+                "CancelAgreement",
+                "LostAgreement",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
+                "Quality",
+                "Other",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
+              ])
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("CALLED_STATUS", isEqualTo: "Rescheduled")
+              .get();
+          final q5 = db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+                "Replacement",
+                "LostAdjustment",
+                "CancelAgreement",
+                "LostAgreement",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
+                "Quality",
+                "Other",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
+              ])
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
+              .get();
+          snapshots = await Future.wait([q1, q2, q3, q4, q5]);
         } else {
           snapshots = await Future.wait([q1, q2]);
         }
@@ -19514,56 +19627,52 @@ class SalesManProvider extends ChangeNotifier {
               .get();
           snapshots = await Future.wait([q1, q2]);
         } else if (status == "Pending") {
-          if (isToday) {
-            final q2 = db
-                .collection("CUSTOMER_CARE_LOGS")
-                .where("CALL_TYPE", whereIn: [
-                  "TICKET",
-                  "SHIFT_LOCATION",
-                  "OTHERCALL",
-                  "PRODUCT RETURN",
-                  "Replacement",
-                  "LostAdjustment",
-                  "CancelAgreement",
-                  "LostAgreement",
-                  "NEW CUSTOMER",
-                  "NEW_CONNECTION",
-                  "ENQUIRY",
-                  "Quality",
-                  "Other",
-                  "EXISTING CUSTOMER",
-                  "EXISTING_CUSTOMER"
-                ])
-                .where("REGION_ID", isEqualTo: regionId)
-                .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
-                .where("CALLED_STATUS", isEqualTo: "Rescheduled")
-                .get();
-            final q3 = db
-                .collection("CUSTOMER_CARE_LOGS")
-                .where("CALL_TYPE", whereIn: [
-                  "TICKET",
-                  "SHIFT_LOCATION",
-                  "OTHERCALL",
-                  "PRODUCT RETURN",
-                  "Replacement",
-                  "LostAdjustment",
-                  "CancelAgreement",
-                  "LostAgreement",
-                  "NEW CUSTOMER",
-                  "NEW_CONNECTION",
-                  "ENQUIRY",
-                  "Quality",
-                  "Other",
-                  "EXISTING CUSTOMER",
-                  "EXISTING_CUSTOMER"
-                ])
-                .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
-                .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
-                .get();
-            snapshots = await Future.wait([q1, q2, q3]);
-          } else {
-            snapshots.add(await q1);
-          }
+          final q2 = db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+                "Replacement",
+                "LostAdjustment",
+                "CancelAgreement",
+                "LostAgreement",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
+                "Quality",
+                "Other",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
+              ])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
+              .where("CALLED_STATUS", isEqualTo: "Rescheduled")
+              .get();
+          final q3 = db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: [
+                "TICKET",
+                "SHIFT_LOCATION",
+                "OTHERCALL",
+                "PRODUCT RETURN",
+                "Replacement",
+                "LostAdjustment",
+                "CancelAgreement",
+                "LostAgreement",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
+                "Quality",
+                "Other",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
+              ])
+              .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
+              .get();
+          snapshots = await Future.wait([q1, q2, q3]);
         } else {
           snapshots.add(await q1);
         }
@@ -19711,10 +19820,38 @@ class SalesManProvider extends ChangeNotifier {
           }
         }
 
+        // 3. Get action date (when the reschedule action was performed)
+        DateTime? parsedActionDate;
+        if (data['RESCHEDULED_ACTION_DATE'] != null) {
+          var actRaw = data['RESCHEDULED_ACTION_DATE'];
+          if (actRaw is Timestamp) {
+            parsedActionDate = actRaw.toDate();
+          } else if (actRaw is String) {
+            parsedActionDate = parseDate(actRaw.trim());
+          }
+        } else if (data['RESCHEDULED_BY_DATE'] != null) {
+          var actRaw = data['RESCHEDULED_BY_DATE'];
+          if (actRaw is Timestamp) {
+            parsedActionDate = actRaw.toDate();
+          } else if (actRaw is String) {
+            parsedActionDate = parseDate(actRaw.trim());
+          }
+        } else if (data['UPDATED_AT'] != null &&
+            data['UPDATED_AT'] is Timestamp) {
+          parsedActionDate = (data['UPDATED_AT'] as Timestamp).toDate();
+        } else if (data['UPDATED_BY_DATE_MILLI'] != null &&
+            data['UPDATED_BY_DATE_MILLI'] is int) {
+          parsedActionDate = DateTime.fromMillisecondsSinceEpoch(
+              data['UPDATED_BY_DATE_MILLI']);
+        }
+
         // Normalize dates to DateTime for comparison
         DateTime? parsedCreation = parseDate(creationDateStr);
         DateTime? parsedTarget = parseDate(rescheduledTargetDateStr);
         DateTime? parsedToday = parseDate(todayDate);
+
+        // Fallback for action date
+        parsedActionDate ??= parsedCreation;
 
         DateTime? parsedEffectiveDate;
         if (data['EFFECTIVE_DATE'] != null) {
@@ -19726,44 +19863,35 @@ class SalesManProvider extends ChangeNotifier {
           }
         }
 
-        if (parsedEffectiveDate != null) {
-          if (status == "Pending") {
-            if (parsedToday != null) {
-              shouldAdd = parsedEffectiveDate.year == parsedToday.year &&
-                  parsedEffectiveDate.month == parsedToday.month &&
-                  parsedEffectiveDate.day == parsedToday.day;
-            }
-          } else if (status == "Rescheduled") {
-            if (isRescheduledTask) {
-              if (parsedToday != null && parsedTarget != null) {
-                shouldAdd = parsedTarget.year == parsedToday.year &&
-                    parsedTarget.month == parsedToday.month &&
-                    parsedTarget.day == parsedToday.day;
-              }
-            }
+        if (status == "Rescheduled") {
+          // In "Rescheduled" tab, ONLY list tasks whose reschedule action was done on the selected date
+          if (isRescheduledTask &&
+              parsedActionDate != null &&
+              parsedToday != null) {
+            shouldAdd = parsedActionDate.year == parsedToday.year &&
+                parsedActionDate.month == parsedToday.month &&
+                parsedActionDate.day == parsedToday.day;
           }
         } else if (status == "Pending") {
+          // In "Pending" tab:
           if (isRescheduledTask) {
-            // Rescheduled task shows in Pending on the target rescheduled date
-            if (parsedTarget != null && parsedToday != null) {
-              shouldAdd = parsedTarget.year == parsedToday.year &&
-                  parsedTarget.month == parsedToday.month &&
-                  parsedTarget.day == parsedToday.day;
+            // A rescheduled task ONLY appears in Pending on its TARGET rescheduled date
+            DateTime? targetDate = parsedTarget ??
+                (data['EFFECTIVE_DATE'] != null ? parsedEffectiveDate : null) ??
+                parsedCreation;
+            if (targetDate != null && parsedToday != null) {
+              shouldAdd = targetDate.year == parsedToday.year &&
+                  targetDate.month == parsedToday.month &&
+                  targetDate.day == parsedToday.day;
             }
           } else {
-            // Normal pending task shows in Pending on its creation/regular date
-            if (parsedCreation != null && parsedToday != null) {
-              shouldAdd = parsedCreation.year == parsedToday.year &&
-                  parsedCreation.month == parsedToday.month &&
-                  parsedCreation.day == parsedToday.day;
-            }
-          }
-        } else if (status == "Rescheduled") {
-          if (isRescheduledTask) {
-            if (parsedToday != null && parsedTarget != null) {
-              shouldAdd = parsedTarget.year == parsedToday.year &&
-                  parsedTarget.month == parsedToday.month &&
-                  parsedTarget.day == parsedToday.day;
+            // Non-rescheduled tasks only appear in "Pending" tab on their creation/effective date
+            DateTime? effectiveOrCreation =
+                parsedEffectiveDate ?? parsedCreation;
+            if (effectiveOrCreation != null && parsedToday != null) {
+              shouldAdd = effectiveOrCreation.year == parsedToday.year &&
+                  effectiveOrCreation.month == parsedToday.month &&
+                  effectiveOrCreation.day == parsedToday.day;
             }
           }
         }
@@ -20757,7 +20885,7 @@ class SalesManProvider extends ChangeNotifier {
       }
     }
     productsMapToBills.addAll(returnProductsMap);
-    populateBaseSalesData(salesMap, userData, customerData, key);
+    await populateBaseSalesData(salesMap, userData, customerData, key);
     updateFiveGallonBottle(
       updateReturnFiveGallonBottleMap,
       fiveGallonReturnDeposit,
@@ -20922,7 +21050,7 @@ class SalesManProvider extends ChangeNotifier {
 
     productsMapToBills.addAll(extraProductMap);
 
-    populateBaseSalesData(salesMap, userData, customerData, key);
+    await populateBaseSalesData(salesMap, userData, customerData, key);
 
     updateFiveGallonBottle(
       updateReturnFiveGallonBottleMap,
@@ -25421,7 +25549,8 @@ class SalesManProvider extends ChangeNotifier {
     BuildContext context,
     TransferModel transfer,
     String currentSalesmanId,
-  ) async {
+  )
+  async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -25465,6 +25594,11 @@ class SalesManProvider extends ChangeNotifier {
       if (addedDate.length < 10) {
         throw Exception('ADDED_DATE missing on transfer');
       }
+      await _revertCashierToStaffOnReject(
+        transferId: transfer.id,
+        staffId: currentSalesmanId,
+        isUnloading: transfer.type == 'UNLOADING',
+      );
       final String stockDocId = '${currentSalesmanId}_${addedDate.substring(0, 10)}';
 
 // update() = doc must exist, else error and nothing below runs
@@ -25586,7 +25720,180 @@ class SalesManProvider extends ChangeNotifier {
       );
     }
   }
+  Future<void> _revertCashierToStaffOnReject({
+    required String? transferId,
+    required String staffId,
+    bool isUnloading = false,
+  })
+  async {
+    final db = FirebaseFirestore.instance;
 
+    // Firestore number -> int (null safe)
+    int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+
+    if (transferId == null || transferId.isEmpty) {
+      print('C2S REJECT REVERT: transferId null/empty, skip');
+      return;
+    }
+
+    // ---- transfer doc: cashier, date, coupon qty ----
+    final transferRef = db.collection('STOCK_TRANSFER').doc(transferId);
+    final transferSnap = await transferRef.get();
+    if (!transferSnap.exists) {
+      print('C2S REJECT REVERT: transfer $transferId not found');
+      return;
+    }
+    final Map<String, dynamic> tData = transferSnap.data() ?? {};
+
+    // already approved / rejected -> do nothing (no double revert)
+    if (tData['TRANSFER_STATUS'] != 'Pending') {
+      print('C2S REJECT REVERT: status=${tData['TRANSFER_STATUS']}, skip');
+      return;
+    }
+
+    final String cashierId = (tData['ADDED_BY'] ?? '').toString();
+    final String addedDate = (tData['ADDED_DATE'] ?? '').toString();
+    if (cashierId.isEmpty || addedDate.length < 10) {
+      print('C2S REJECT REVERT: cashierId/ADDED_DATE missing, skip');
+      return;
+    }
+    final String date = addedDate.substring(0, 10);
+
+    // couponId -> quantity (same count added at transfer time)
+    final Map<String, int> qtyMap = {};
+    final dynamic rawList = tData['COUPONS'];
+    if (rawList is List) {
+      for (final c in rawList) {
+        if (c is Map) {
+          final String id = (c['couponId'] ?? '').toString();
+          if (id.isEmpty) continue;
+          qtyMap[id] = (qtyMap[id] ?? 0) + n(c['quantity']);
+        }
+      }
+    }
+    if (qtyMap.isEmpty) {
+      print('C2S REJECT REVERT: no coupons in transfer, skip');
+      return;
+    }
+
+    // same day docs written at transfer time
+    final cashierRef = db.collection('COUPON_STOCKS').doc('${cashierId}_$date');
+    final staffRef = db.collection('COUPON_STOCKS').doc('${staffId}_$date');
+    print('C2S REJECT REVERT transfer=$transferId cashierDoc=${cashierRef.id} '
+        'staffDoc=${staffRef.id} isUnloading=$isUnloading');
+
+    await db.runTransaction((tx) async {
+      // all reads first
+      final tSnap = await tx.get(transferRef);
+      if (tSnap.data()?['TRANSFER_STATUS'] != 'Pending') {
+        print('C2S REJECT REVERT: status changed, skip');
+        return;
+      }
+      final cSnap = await tx.get(cashierRef);
+      final sSnap = await tx.get(staffRef);
+
+      // ---------- CASHIER ----------
+      // sending : sent -= qty, current += qty, rejected += qty
+      // unloading: unloaded -= qty, current -= qty
+      if (cSnap.exists) {
+        final Map cData = cSnap.data() ?? {};
+        final Map cCoupons =
+        cData['COUPONS'] is Map ? cData['COUPONS'] as Map : {};
+        final Map cPending = cData['PENDING_COUPONS'] is Map
+            ? cData['PENDING_COUPONS'] as Map
+            : {};
+
+        final Map<String, dynamic> cUpdates = {};
+        qtyMap.forEach((id, q) {
+          final dynamic c = cCoupons[id];
+          if (c is! Map) {
+            print('  [CASHIER REVERT] coupon=$id not in cashier doc, skip');
+            return;
+          }
+          final int oldCurrent = n(c['current']);
+          late final int newCurrent;
+
+          if (isUnloading) {
+            int newUnloaded = n(c['unloaded']) - q;
+            if (newUnloaded < 0) newUnloaded = 0;
+            newCurrent = oldCurrent - q;
+            cUpdates['COUPONS.$id.unloaded'] = newUnloaded;
+          } else {
+            int newSent = n(c['sent']) - q;
+            if (newSent < 0) newSent = 0;
+            newCurrent = oldCurrent + q;
+            cUpdates['COUPONS.$id.sent'] = newSent;
+            cUpdates['COUPONS.$id.rejected'] = n(c['rejected']) + q;
+          }
+          cUpdates['COUPONS.$id.current'] = newCurrent;
+
+          // cashier pending stock follows current (same as transfer time)
+          if (cPending[id] is Map) {
+            cUpdates['PENDING_COUPONS.$id.stock'] = newCurrent;
+          }
+          print('  [CASHIER REVERT] coupon=$id current=$oldCurrent -> '
+              '$newCurrent');
+        });
+
+        if (cUpdates.isNotEmpty) {
+          tx.update(cashierRef, cUpdates);
+        }
+      }
+
+      // ---------- STAFF ----------
+      // sending : loaded -= qty, current -= qty
+      // unloading: unloaded -= qty, current += qty
+      // pending entry -> Rejected
+      if (sSnap.exists) {
+        final Map sData = sSnap.data() ?? {};
+        final Map sCoupons =
+        sData['COUPONS'] is Map ? sData['COUPONS'] as Map : {};
+        final Map sPending = sData['PENDING_COUPONS'] is Map
+            ? sData['PENDING_COUPONS'] as Map
+            : {};
+
+        final Map<String, dynamic> sUpdates = {};
+        qtyMap.forEach((id, q) {
+          final dynamic s = sCoupons[id];
+          if (s is! Map) {
+            print('  [STAFF REVERT] coupon=$id not in staff doc, skip');
+            return;
+          }
+          final int oldCurrent = n(s['current']);
+          late final int newCurrent;
+          int remainingLoaded = n(s['loaded']);
+
+          if (isUnloading) {
+            int newUnloaded = n(s['unloaded']) - q;
+            if (newUnloaded < 0) newUnloaded = 0;
+            newCurrent = oldCurrent + q;
+            sUpdates['COUPONS.$id.unloaded'] = newUnloaded;
+          } else {
+            int newLoaded = n(s['loaded']) - q;
+            if (newLoaded < 0) newLoaded = 0;
+            remainingLoaded = newLoaded;
+            newCurrent = oldCurrent - q;
+            sUpdates['COUPONS.$id.loaded'] = newLoaded;
+          }
+          sUpdates['COUPONS.$id.current'] = newCurrent;
+
+          // Rejected only if staff has no other load left for this coupon
+          final dynamic p = sPending[id];
+          if (p is Map && p['status'] == 'Pending' && remainingLoaded <= 0) {
+            sUpdates['PENDING_COUPONS.$id.status'] = 'Rejected';
+          }
+          print('  [STAFF REVERT] coupon=$id current=$oldCurrent -> '
+              '$newCurrent');
+        });
+
+        if (sUpdates.isNotEmpty) {
+          tx.update(staffRef, sUpdates);
+        }
+      }
+    });
+
+    print('C2S REJECT REVERT done transfer=$transferId');
+  }
   // ================= updateCashierStockForSalesman =================
   Future<void> updateCashierStockForSalesman(
     String cashierId,

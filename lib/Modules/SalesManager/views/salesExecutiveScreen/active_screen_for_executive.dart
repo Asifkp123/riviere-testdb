@@ -2,21 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/sale_executive_screen_info.dart';
 
 import '../../../../../Constants/SizedBox.dart';
-import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
-import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 
-Widget activeExecutive(BuildContext context,String addedid,String addedName,String addedPhone,String addedRegion){
-
+Widget activeExecutive(BuildContext context, String addedid, String addedName, String addedPhone, String addedRegion) {
   var width = MediaQuery.of(context).size.width;
-  var height = MediaQuery.of(context).size.height;
   return Consumer<SalesManagerMainProvider>(
     builder: (context1,admin,child) {
       return Column(
@@ -25,13 +19,13 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
               ? Center(
                   child:Image.asset('assets/loading.gif', scale: 4.5),
                 )
-              :admin.salesExecutiveListAcitve.isNotEmpty?
+              :admin.filterSalesExecutiveListActive.isNotEmpty?
           ListView.builder(
             shrinkWrap: true,
-            itemCount: admin.salesExecutiveListAcitve.length,
+            itemCount: admin.filterSalesExecutiveListActive.length,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
-              final item = admin.salesExecutiveListAcitve[index];
+              final item = admin.filterSalesExecutiveListActive[index];
               return   InkWell(
                 onTap: () {
                   final todayMidnight = DateTime(
@@ -112,17 +106,32 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text_Widget(
-                                      text: item.staffName,
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                      color: black1111,
+                                    Expanded(
+                                      child: Text_Widget(
+                                        text: item.staffName,
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w500,
+                                        color: black1111,
+                                      ),
                                     ),
-                                    // InkWell(
-                                    //   onTap: () {
-                                    //     callNext(EditSalesExecutiveForRoute(), context);
-                                    //   },
-                                    //     child: Image.asset("assets/images/edits.png",scale: 4,)),
+                                    if (item.isSpareStaff ||
+                                        item.spareStaffStatus == 'Spare' ||
+                                        item.spareStaffStatus == 'Spare Staff')
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: blue3F9D,
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                        ),
+                                        child: const Text_Widget(
+                                          text: "Spare",
+                                          fontSize: 11,
+                                          fontweight: FontWeight.w600,
+                                          color: whiteFFFF,
+                                        ),
+                                      ),
                                   ],
                                 ),
 

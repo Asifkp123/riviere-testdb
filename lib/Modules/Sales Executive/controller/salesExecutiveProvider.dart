@@ -3820,8 +3820,18 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["CUSTOMER_TAX_CATEGORY"] = customerVatType;
       enquiryMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
 
+      final String refCode = enquiryCustomerReferralCodeCt.text.trim();
       enquiryMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
-      enquiryMap["REFERRAL_CODE"] = enquiryCustomerReferralCodeCt.text;
+      enquiryMap["REFERRAL_CODE"] = refCode;
+      if (refCode.isNotEmpty && refCode.toLowerCase() != "company") {
+        final refDetails = await getReferralStaffDetails(refCode);
+        if ((refDetails["REFERAL_BY_NAME"] ?? "").isNotEmpty) {
+          enquiryMap["REFERAL_BY_NAME"] = refDetails["REFERAL_BY_NAME"]!;
+        }
+        if ((refDetails["REFERAL_BY_STAFF_TYPE"] ?? "").isNotEmpty) {
+          enquiryMap["REFERAL_BY_STAFF_TYPE"] = refDetails["REFERAL_BY_STAFF_TYPE"]!;
+        }
+      }
 
       enquiryMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
       List<String> phoneNumbers = customerPhoneControllers
@@ -5969,8 +5979,18 @@ class SalesExecutiveProvider with ChangeNotifier {
         // }
       }
 
+      final String refCode = enquiryCustomerReferralCodeCt.text.trim();
       enquiryMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
-      enquiryMap["REFERRAL_CODE"] = enquiryCustomerReferralCodeCt.text;
+      enquiryMap["REFERRAL_CODE"] = refCode;
+      if (refCode.isNotEmpty && refCode.toLowerCase() != "company") {
+        final refDetails = await getReferralStaffDetails(refCode);
+        if ((refDetails["REFERAL_BY_NAME"] ?? "").isNotEmpty) {
+          enquiryMap["REFERAL_BY_NAME"] = refDetails["REFERAL_BY_NAME"]!;
+        }
+        if ((refDetails["REFERAL_BY_STAFF_TYPE"] ?? "").isNotEmpty) {
+          enquiryMap["REFERAL_BY_STAFF_TYPE"] = refDetails["REFERAL_BY_STAFF_TYPE"]!;
+        }
+      }
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim())
           .toList();
@@ -7491,26 +7511,28 @@ class SalesExecutiveProvider with ChangeNotifier {
         (enqSnap.data()?["REFERRAL_CODE"] ?? "").toString().trim();
         print("REF code from ENQUIRIES = '$refCode'");
 
-        if (refCode.isNotEmpty) {
-          final staffSnap = await db
-              .collection("STAFF_DETAILS")
-              .where("STAFF_EMPLOYEE_ID", isEqualTo: refCode)
-              .limit(1)
-              .get();
-          print("REF docs found = ${staffSnap.docs.length}");
-
-          if (staffSnap.docs.isNotEmpty) {
-            final sd = staffSnap.docs.first.data();
-            final String refStaffId =
-            (sd["STAFF_ID"] ?? staffSnap.docs.first.id).toString();
-            print("REF staffId = '$refStaffId'");
+        if (refCode.isNotEmpty && refCode.toLowerCase() != "company") {
+          final refDetails = await getReferralStaffDetails(refCode);
+          if (refDetails.isNotEmpty) {
+            final String refStaffId = refDetails["STAFF_ID"] ?? "";
+            final String refName = refDetails["REFERAL_BY_NAME"] ?? "";
+            final String refStaffType = refDetails["REFERAL_BY_STAFF_TYPE"] ?? "";
 
             await db.collection("CUSTOMERS").doc(finalCustomerDocId).set({
-              "ADDED_BY_ID": refStaffId,
+              if (refStaffId.isNotEmpty) "ADDED_BY_ID": refStaffId,
               "REFERRAL_CODE": refCode,
-              "ADDED_BY_NAME": (sd["STAFF_NAME"] ?? "").toString(),
+              if (refName.isNotEmpty) "ADDED_BY_NAME": refName,
+              if (refName.isNotEmpty) "REFERAL_BY_NAME": refName,
+              if (refStaffType.isNotEmpty) "REFERAL_BY_STAFF_TYPE": refStaffType,
             }, SetOptions(merge: true));
             session.trackWrite("CUSTOMERS", finalCustomerDocId);
+
+            if (refName.isNotEmpty || refStaffType.isNotEmpty) {
+              await db.collection("ENQUIRIES").doc(key).set({
+                if (refName.isNotEmpty) "REFERAL_BY_NAME": refName,
+                if (refStaffType.isNotEmpty) "REFERAL_BY_STAFF_TYPE": refStaffType,
+              }, SetOptions(merge: true));
+            }
           }
         }
       } catch (e) {
@@ -7537,6 +7559,59 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.end();
     }
   }
+  Future<Map<String, String>> getReferralStaffDetails(String rawRefCode) async {
+    final refCode = rawRefCode.trim();
+    if (refCode.isEmpty || refCode.toLowerCase() == "company") {
+      return {};
+    }
+    try {
+      var staffSnap = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_EMPLOYEE_ID", isEqualTo: refCode)
+          .limit(1)
+          .get();
+
+      Map<String, dynamic>? staffData;
+      if (staffSnap.docs.isNotEmpty) {
+        staffData = staffSnap.docs.first.data();
+      } else if (refCode != refCode.toUpperCase()) {
+        final upperSnap = await db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_EMPLOYEE_ID", isEqualTo: refCode.toUpperCase())
+            .limit(1)
+            .get();
+        if (upperSnap.docs.isNotEmpty) {
+          staffData = upperSnap.docs.first.data();
+        }
+      }
+
+      if (staffData == null) {
+        final docSnap = await db.collection("STAFF_DETAILS").doc(refCode).get();
+        if (docSnap.exists && docSnap.data() != null) {
+          staffData = docSnap.data();
+        }
+      }
+
+      if (staffData != null) {
+        final String name = (staffData["STAFF_NAME"] ?? "").toString().trim();
+        final String staffType = (staffData["STAFF_JOB_ROLE"] ??
+            staffData["STAFF_TYPE"] ??
+            staffData["DESIGNATION"] ??
+            "").toString().trim();
+        final String staffId = (staffData["STAFF_ID"] ?? staffData["STAFF_EMPLOYEE_ID"] ?? "").toString().trim();
+        return {
+          "REFERAL_BY_NAME": name,
+          "REFERAL_BY_STAFF_TYPE": staffType,
+          "STAFF_ID": staffId,
+          "REFERRAL_CODE": refCode,
+        };
+      }
+    } catch (e) {
+      debugPrint("Referral staff fetch error: $e");
+    }
+    return {};
+  }
+
   Future<String> getReferralStaffId() async {
     final code = enquiryCustomerReferralCodeCt.text.trim();
     if (code.isEmpty) return "";
@@ -7575,8 +7650,18 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["ENQUIRY_STATUS"] = "SALE";
       enquiryMap["TOTAL_AMOUNT"] = 0;
       enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
+      final String refCode = enquiryCustomerReferralCodeCt.text.trim();
       enquiryMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
-      enquiryMap["REFERRAL_CODE"] = enquiryCustomerReferralCodeCt.text;
+      enquiryMap["REFERRAL_CODE"] = refCode;
+      if (refCode.isNotEmpty && refCode.toLowerCase() != "company") {
+        final refDetails = await getReferralStaffDetails(refCode);
+        if ((refDetails["REFERAL_BY_NAME"] ?? "").isNotEmpty) {
+          enquiryMap["REFERAL_BY_NAME"] = refDetails["REFERAL_BY_NAME"]!;
+        }
+        if ((refDetails["REFERAL_BY_STAFF_TYPE"] ?? "").isNotEmpty) {
+          enquiryMap["REFERAL_BY_STAFF_TYPE"] = refDetails["REFERAL_BY_STAFF_TYPE"]!;
+        }
+      }
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim())
           .toList();
@@ -8217,6 +8302,62 @@ class SalesExecutiveProvider with ChangeNotifier {
       "JOINED_DATE": Timestamp.fromDate(now),
       "CUSTOMER_JOINED_DATE": Timestamp.fromDate(now),
     });
+
+    String refName = customerData.referralByName.trim();
+    String refStaffType = customerData.referralByStaffType.trim();
+    String refCode = customerData.referralCode.trim();
+
+    if (refCode.isEmpty) {
+      refCode = enquiryCustomerReferralCodeCt.text.trim();
+    }
+
+    String lookupEnquiryId = enquiryId.isNotEmpty ? enquiryId : customerData.enquiryId;
+    if (lookupEnquiryId.isEmpty) {
+      lookupEnquiryId = documentId;
+    }
+
+    if ((refCode.isEmpty || refName.isEmpty || refStaffType.isEmpty) && lookupEnquiryId.isNotEmpty) {
+      try {
+        final enqSnap = await db.collection("ENQUIRIES").doc(lookupEnquiryId).get();
+        if (enqSnap.exists) {
+          final enqData = enqSnap.data();
+          if (refCode.isEmpty) {
+            refCode = (enqData?["REFERRAL_CODE"] ?? "").toString().trim();
+          }
+          if (refName.isEmpty) {
+            refName = (enqData?["REFERAL_BY_NAME"] ?? "").toString().trim();
+          }
+          if (refStaffType.isEmpty) {
+            refStaffType = (enqData?["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
+          }
+        }
+      } catch (e) {
+        print("Error checking enquiry referral in enquiryToBillsFromContinue: $e");
+      }
+    }
+
+    if ((refName.isEmpty || refStaffType.isEmpty) &&
+        refCode.isNotEmpty &&
+        refCode.toLowerCase() != "company") {
+      final refDetails = await getReferralStaffDetails(refCode);
+      if (refName.isEmpty && (refDetails["REFERAL_BY_NAME"] ?? "").isNotEmpty) {
+        refName = refDetails["REFERAL_BY_NAME"]!;
+      }
+      if (refStaffType.isEmpty && (refDetails["REFERAL_BY_STAFF_TYPE"] ?? "").isNotEmpty) {
+        refStaffType = refDetails["REFERAL_BY_STAFF_TYPE"]!;
+      }
+    }
+
+    if (refName.isNotEmpty) {
+      salesMap["REFERAL_BY_NAME"] = refName;
+    }
+    if (refStaffType.isNotEmpty) {
+      salesMap["REFERAL_BY_STAFF_TYPE"] = refStaffType;
+    }
+    if (refCode.isNotEmpty && refCode.toLowerCase() != "company") {
+      salesMap["REFERRAL_CODE"] = refCode;
+    }
+
     Map<String, dynamic> serviceAgreementMap =
         Map<String, dynamic>.from(salesMap);
     serviceAgreementMap.remove("STATUS");
@@ -8290,15 +8431,50 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     log("CUSTOMER DOC DATA: $customerDocData");
 
+    dynamic custJoinedDate;
+    if (customerDocCheck.exists && customerDocData != null) {
+      if (customerDocData["JOINED_DATE"] != null) {
+        custJoinedDate = customerDocData["JOINED_DATE"];
+      } else if (customerDocData["CUSTOMER_JOINED_DATE"] != null) {
+        custJoinedDate = customerDocData["CUSTOMER_JOINED_DATE"];
+      }
+    }
+    if (custJoinedDate == null && customerData.joinedDate != null) {
+      custJoinedDate = Timestamp.fromDate(customerData.joinedDate!);
+    }
+    if (custJoinedDate == null && customerData.customerJoinedDate != null) {
+      custJoinedDate = Timestamp.fromDate(customerData.customerJoinedDate!);
+    }
+    if (custJoinedDate == null) {
+      custJoinedDate = Timestamp.fromDate(now);
+    }
+
+    if (custJoinedDate is DateTime) {
+      custJoinedDate = Timestamp.fromDate(custJoinedDate);
+    } else if (custJoinedDate is int) {
+      custJoinedDate = Timestamp.fromMillisecondsSinceEpoch(custJoinedDate);
+    } else if (custJoinedDate is String) {
+      final parsed = DateTime.tryParse(custJoinedDate);
+      if (parsed != null) {
+        custJoinedDate = Timestamp.fromDate(parsed);
+      }
+    }
+
+    salesMap["JOINED_DATE"] = custJoinedDate;
+    salesMap["CUSTOMER_JOINED_DATE"] = custJoinedDate;
+
     String enquiryStatus = "FALSE";
 
     Map<String, dynamic> customerUpdates = {
       "IS_NEW_CUSTOMER_ENQUIRY": enquiryStatus,
       "LAST_SERVICE_DATE": DateTime.now(),
       "LAST_SERVICE_QUANTITY": depositQuantity + facilityQuantity,
-      "JOINED_DATE": Timestamp.fromDate(now),
-      "CUSTOMER_JOINED_DATE": Timestamp.fromDate(now),
     };
+
+    if (customerDocData == null || (customerDocData["JOINED_DATE"] == null && customerDocData["CUSTOMER_JOINED_DATE"] == null)) {
+      customerUpdates["JOINED_DATE"] = custJoinedDate;
+      customerUpdates["CUSTOMER_JOINED_DATE"] = custJoinedDate;
+    }
 
     if ((approvedMarketingFocBottles ?? 0) > 0) {
       customerUpdates.addAll({
@@ -8333,8 +8509,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       await db.collection("ENQUIRIES").doc(enquiryId).update({
         "AGREEMENT_ID": "Nw$documentId",
         "COUPON_DETAILS": couponDetailsList,
-        "JOINED_DATE": Timestamp.fromDate(now),
-        "CUSTOMER_JOINED_DATE": Timestamp.fromDate(now),
+        "JOINED_DATE": custJoinedDate,
+        "CUSTOMER_JOINED_DATE": custJoinedDate,
       });
     }
     if (taskId.isNotEmpty) {
@@ -12701,12 +12877,20 @@ class SalesExecutiveProvider with ChangeNotifier {
     _searchController.clear();
     searchAllCustomersList.clear();
     filterCustomersList = customersList;
+    hasMoreCustomerSearchResults = false;
+    isLoadingMoreCustomers = false;
+    _customerSearchOffset = 0;
+    _lastSearchQuery = "";
     notifyListeners();
   }
 
   void clearAllCustomerSearch() {
     _searchController.clear();
     searchAllCustomersList.clear();
+    hasMoreCustomerSearchResults = false;
+    isLoadingMoreCustomers = false;
+    _customerSearchOffset = 0;
+    _lastSearchQuery = "";
     notifyListeners();
   }
 
@@ -12854,6 +13038,17 @@ class SalesExecutiveProvider with ChangeNotifier {
   int _searchCounter = 0;
   bool _disposed = false;
 
+  // Infinite scroll customer search state
+  static const int _customerSearchLimit = 100;
+  int _customerSearchOffset = 0;
+  bool hasMoreCustomerSearchResults = false;
+  bool isLoadingMoreCustomers = false;
+  String _lastSearchFromWhere = "";
+  String _lastSearchUserId = "";
+  String _lastSearchRegionId = "";
+  String _lastSearchRoute = "";
+  String _lastSearchQuery = "";
+
   // Use this single method - it handles both debouncing and race conditions
   void searchCustomers(String fromWhere, String userId, String regionId,
       String route, String query) {
@@ -12864,10 +13059,22 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (query.trim().isEmpty) {
       customersList.clear();
       searchAllCustomersList.clear();
+      hasMoreCustomerSearchResults = false;
+      isLoadingMoreCustomers = false;
+      _customerSearchOffset = 0;
+      _lastSearchQuery = "";
       loadingCustomersOff();
       notifyListeners();
       return;
     }
+
+    _lastSearchFromWhere = fromWhere;
+    _lastSearchUserId = userId;
+    _lastSearchRegionId = regionId;
+    _lastSearchRoute = route;
+    _lastSearchQuery = query.trim();
+    _customerSearchOffset = 0;
+    hasMoreCustomerSearchResults = false;
 
     // Show loading immediately
     loadingCustomersOn();
@@ -12875,13 +13082,42 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     // Debounce the actual search
     _debounceTimer = Timer(const Duration(milliseconds: 300), () {
-      _performSearchApi(fromWhere, userId, regionId, route, query.trim());
+      _performSearchApi(fromWhere, userId, regionId, route, query.trim(),
+          isLoadMore: false);
     });
   }
 
+  Future<void> loadMoreSearchCustomers() async {
+    if (isLoadingMoreCustomers ||
+        isLoadingCustomers ||
+        !hasMoreCustomerSearchResults ||
+        _lastSearchQuery.isEmpty) {
+      return;
+    }
+
+    isLoadingMoreCustomers = true;
+    notifyListeners();
+
+    try {
+      await _performSearchApi(
+        _lastSearchFromWhere,
+        _lastSearchUserId,
+        _lastSearchRegionId,
+        _lastSearchRoute,
+        _lastSearchQuery,
+        isLoadMore: true,
+      );
+    } finally {
+      isLoadingMoreCustomers = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> _performSearchApi(String fromWhere, String userId,
-      String regionId, String route, String query) async {
-    final currentSearchId = ++_searchCounter;
+      String regionId, String route, String query,
+      {bool isLoadMore = false}) async {
+    final currentSearchId = isLoadMore ? _searchCounter : ++_searchCounter;
+    final int requestOffset = isLoadMore ? _customerSearchOffset : 0;
 
     try {
       final uri = Uri.parse('$backendUrl/api/search-customers');
@@ -12896,6 +13132,8 @@ class SalesExecutiveProvider with ChangeNotifier {
               'regionId': regionId,
               'route': route,
               'queryText': query,
+              'limit': _customerSearchLimit,
+              'offset': requestOffset,
             }),
           )
           .timeout(const Duration(seconds: 15));
@@ -12915,21 +13153,41 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       final Map<String, dynamic> body = jsonDecode(response.body);
       final List<dynamic> rawList = body['customersList'] ?? [];
+      final bool? serverHasMore = body['hasMore'] as bool?;
 
-      customersList.clear();
-      searchAllCustomersList = List<EnquiryModel>.from(
+      final newItems = List<EnquiryModel>.from(
         rawList.map(
           (item) => EnquiryModel.fromMap(Map<String, dynamic>.from(item)),
         ),
       );
+
+      if (isLoadMore) {
+        searchAllCustomersList.addAll(newItems);
+        _customerSearchOffset += newItems.length;
+      } else {
+        customersList.clear();
+        searchAllCustomersList = newItems;
+        _customerSearchOffset = newItems.length;
+      }
+
+      if (serverHasMore != null) {
+        hasMoreCustomerSearchResults = serverHasMore;
+      } else {
+        hasMoreCustomerSearchResults = newItems.length >= _customerSearchLimit;
+      }
     } catch (e) {
       print('Error searching customers: $e');
-      customersList.clear();
-      searchAllCustomersList.clear();
+      if (!isLoadMore) {
+        customersList.clear();
+        searchAllCustomersList.clear();
+        hasMoreCustomerSearchResults = false;
+      }
     } finally {
       // Only update UI if this is still the latest search and we're not disposed
       if (!_disposed && currentSearchId == _searchCounter) {
-        loadingCustomersOff();
+        if (!isLoadMore) {
+          loadingCustomersOff();
+        }
         notifyListeners();
       }
     }
@@ -28158,7 +28416,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     BuildContext context,
     TransferModel transfer,
     String currentExecutiveId,
-  ) async {
+  )
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'rejectExecutiveCouponTransfer',
       customTag: transfer.id,
@@ -28199,7 +28458,11 @@ class SalesExecutiveProvider with ChangeNotifier {
           );
         },
       );
-
+      await _revertCashierToStaffOnReject(
+        transferId: transfer.id,
+        staffId: currentExecutiveId,
+        isUnloading: transfer.type == 'UNLOADING',
+      );
       await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .doc(transfer.id)
@@ -28320,7 +28583,180 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.end();
     }
   }
+  Future<void> _revertCashierToStaffOnReject({
+    required String? transferId,
+    required String staffId,
+    bool isUnloading = false,
+  })
+  async {
+    final db = FirebaseFirestore.instance;
 
+    // Firestore number -> int (null safe)
+    int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+
+    if (transferId == null || transferId.isEmpty) {
+      print('C2S REJECT REVERT: transferId null/empty, skip');
+      return;
+    }
+
+    // ---- transfer doc: cashier, date, coupon qty ----
+    final transferRef = db.collection('STOCK_TRANSFER').doc(transferId);
+    final transferSnap = await transferRef.get();
+    if (!transferSnap.exists) {
+      print('C2S REJECT REVERT: transfer $transferId not found');
+      return;
+    }
+    final Map<String, dynamic> tData = transferSnap.data() ?? {};
+
+    // already approved / rejected -> do nothing (no double revert)
+    if (tData['TRANSFER_STATUS'] != 'Pending') {
+      print('C2S REJECT REVERT: status=${tData['TRANSFER_STATUS']}, skip');
+      return;
+    }
+
+    final String cashierId = (tData['ADDED_BY'] ?? '').toString();
+    final String addedDate = (tData['ADDED_DATE'] ?? '').toString();
+    if (cashierId.isEmpty || addedDate.length < 10) {
+      print('C2S REJECT REVERT: cashierId/ADDED_DATE missing, skip');
+      return;
+    }
+    final String date = addedDate.substring(0, 10);
+
+    // couponId -> quantity (same count added at transfer time)
+    final Map<String, int> qtyMap = {};
+    final dynamic rawList = tData['COUPONS'];
+    if (rawList is List) {
+      for (final c in rawList) {
+        if (c is Map) {
+          final String id = (c['couponId'] ?? '').toString();
+          if (id.isEmpty) continue;
+          qtyMap[id] = (qtyMap[id] ?? 0) + n(c['quantity']);
+        }
+      }
+    }
+    if (qtyMap.isEmpty) {
+      print('C2S REJECT REVERT: no coupons in transfer, skip');
+      return;
+    }
+
+    // same day docs written at transfer time
+    final cashierRef = db.collection('COUPON_STOCKS').doc('${cashierId}_$date');
+    final staffRef = db.collection('COUPON_STOCKS').doc('${staffId}_$date');
+    print('C2S REJECT REVERT transfer=$transferId cashierDoc=${cashierRef.id} '
+        'staffDoc=${staffRef.id} isUnloading=$isUnloading');
+
+    await db.runTransaction((tx) async {
+      // all reads first
+      final tSnap = await tx.get(transferRef);
+      if (tSnap.data()?['TRANSFER_STATUS'] != 'Pending') {
+        print('C2S REJECT REVERT: status changed, skip');
+        return;
+      }
+      final cSnap = await tx.get(cashierRef);
+      final sSnap = await tx.get(staffRef);
+
+      // ---------- CASHIER ----------
+      // sending : sent -= qty, current += qty, rejected += qty
+      // unloading: unloaded -= qty, current -= qty
+      if (cSnap.exists) {
+        final Map cData = cSnap.data() ?? {};
+        final Map cCoupons =
+        cData['COUPONS'] is Map ? cData['COUPONS'] as Map : {};
+        final Map cPending = cData['PENDING_COUPONS'] is Map
+            ? cData['PENDING_COUPONS'] as Map
+            : {};
+
+        final Map<String, dynamic> cUpdates = {};
+        qtyMap.forEach((id, q) {
+          final dynamic c = cCoupons[id];
+          if (c is! Map) {
+            print('  [CASHIER REVERT] coupon=$id not in cashier doc, skip');
+            return;
+          }
+          final int oldCurrent = n(c['current']);
+          late final int newCurrent;
+
+          if (isUnloading) {
+            int newUnloaded = n(c['unloaded']) - q;
+            if (newUnloaded < 0) newUnloaded = 0;
+            newCurrent = oldCurrent - q;
+            cUpdates['COUPONS.$id.unloaded'] = newUnloaded;
+          } else {
+            int newSent = n(c['sent']) - q;
+            if (newSent < 0) newSent = 0;
+            newCurrent = oldCurrent + q;
+            cUpdates['COUPONS.$id.sent'] = newSent;
+            cUpdates['COUPONS.$id.rejected'] = n(c['rejected']) + q;
+          }
+          cUpdates['COUPONS.$id.current'] = newCurrent;
+
+          // cashier pending stock follows current (same as transfer time)
+          if (cPending[id] is Map) {
+            cUpdates['PENDING_COUPONS.$id.stock'] = newCurrent;
+          }
+          print('  [CASHIER REVERT] coupon=$id current=$oldCurrent -> '
+              '$newCurrent');
+        });
+
+        if (cUpdates.isNotEmpty) {
+          tx.update(cashierRef, cUpdates);
+        }
+      }
+
+      // ---------- STAFF ----------
+      // sending : loaded -= qty, current -= qty
+      // unloading: unloaded -= qty, current += qty
+      // pending entry -> Rejected
+      if (sSnap.exists) {
+        final Map sData = sSnap.data() ?? {};
+        final Map sCoupons =
+        sData['COUPONS'] is Map ? sData['COUPONS'] as Map : {};
+        final Map sPending = sData['PENDING_COUPONS'] is Map
+            ? sData['PENDING_COUPONS'] as Map
+            : {};
+
+        final Map<String, dynamic> sUpdates = {};
+        qtyMap.forEach((id, q) {
+          final dynamic s = sCoupons[id];
+          if (s is! Map) {
+            print('  [STAFF REVERT] coupon=$id not in staff doc, skip');
+            return;
+          }
+          final int oldCurrent = n(s['current']);
+          late final int newCurrent;
+          int remainingLoaded = n(s['loaded']);
+
+          if (isUnloading) {
+            int newUnloaded = n(s['unloaded']) - q;
+            if (newUnloaded < 0) newUnloaded = 0;
+            newCurrent = oldCurrent + q;
+            sUpdates['COUPONS.$id.unloaded'] = newUnloaded;
+          } else {
+            int newLoaded = n(s['loaded']) - q;
+            if (newLoaded < 0) newLoaded = 0;
+            remainingLoaded = newLoaded;
+            newCurrent = oldCurrent - q;
+            sUpdates['COUPONS.$id.loaded'] = newLoaded;
+          }
+          sUpdates['COUPONS.$id.current'] = newCurrent;
+
+          // Rejected only if staff has no other load left for this coupon
+          final dynamic p = sPending[id];
+          if (p is Map && p['status'] == 'Pending' && remainingLoaded <= 0) {
+            sUpdates['PENDING_COUPONS.$id.status'] = 'Rejected';
+          }
+          print('  [STAFF REVERT] coupon=$id current=$oldCurrent -> '
+              '$newCurrent');
+        });
+
+        if (sUpdates.isNotEmpty) {
+          tx.update(staffRef, sUpdates);
+        }
+      }
+    });
+
+    print('C2S REJECT REVERT done transfer=$transferId');
+  }
   Future<void> updateCashierStockForExecutive(
     String cashierId,
     String regionId,

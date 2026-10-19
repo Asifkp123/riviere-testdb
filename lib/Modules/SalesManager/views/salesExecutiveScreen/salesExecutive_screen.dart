@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
-import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/resigned_screen_for_executive.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/inactive_screen_for_executive.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/sale_executive_screen_info.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/vacation_screen_for_executive.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/widgets/customtabbar_salesexecutive.dart';
@@ -10,15 +9,7 @@ import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/widgets/
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
-import '../../../../Providers/storeManagerProvider.dart';
-import '../../../../Widgets/searchBar_Widget.dart';
-import '../../../Store Manager/views/Inventory/inventory_in.dart';
-import '../../../Store Manager/views/Inventory/inventory_out.dart';
-import '../../../Store Manager/views/Inventory/inventory_warehouse.dart';
 import '../Customers/widgets/searchWidgetWithAutoComplete.dart';
-import '../SalesManScreen/Widgets/ActiveSalesman.dart';
-import '../drivers/views/ActiveDrivers.dart';
-import '../drivers/widgets/driversTabbar.dart';
 import 'active_screen_for_executive.dart';
 
 class SalesManagerSalesExecutiveScreen extends StatefulWidget {
@@ -61,6 +52,17 @@ class _SalesManagerSalesExecutiveScreenState
 
     return Consumer<SalesManagerMainProvider>(
       builder: (context1, admin, child) {
+        final filteredSearchList = admin.allSalesExecutivesForSearch.where((s) {
+          if (selectedCategory.trim().toLowerCase() == "inactive" ||
+              selectedCategory.trim().toLowerCase() == "inactive staff") {
+            return s.isDeactivated;
+          } else if (selectedCategory.trim().toLowerCase() == "vacation") {
+            return !s.isDeactivated && s.vacationCustomer == 'On Vacation';
+          } else {
+            return !s.isDeactivated && s.vacationCustomer != 'On Vacation';
+          }
+        }).toList();
+
         return Scaffold(
           backgroundColor: whiteF4F4,
           body: Padding(
@@ -69,15 +71,26 @@ class _SalesManagerSalesExecutiveScreenState
               child: Column(
                 children: [
                   CustomtabbarSalesexecutive(
-                    onCategorySelected: (category) =>
-                        mprovider.setSelectedCategoryExecutive(category),
+                    categories: const ["Active", "Vacation", "Inactive"],
+                    onCategorySelected: (category) {
+                      mprovider.setSelectedCategoryExecutive(category);
+                      admin.clearSalesExecutiveSearch(category);
+                      if ((category.trim().toLowerCase() == "inactive" ||
+                              category.trim().toLowerCase() == "inactive staff") &&
+                          admin.salesExecutiveListInactive.isEmpty) {
+                        admin.getAllStaffInactive(
+                            widget.addedregion, "Sales Executive");
+                      }
+                    },
                   ),
                   sizedBoxHT15,
                   SalesExecutiveSearchBarForSalesManagerSalesExecutives(
-                    // Use the full unfiltered list – fetched without pagination limit
-                    customersListSalesExecutive: admin.allSalesExecutivesForSearch,
+                    customersListSalesExecutive: filteredSearchList,
                     label: "Search Name ,EMP ID",
                     textColor: grey9B9B,
+                    onChanged: (query) {
+                      admin.searchSalesExecutiveForSM(query, selectedCategory);
+                    },
                     onCustomerSelected: (salseExicutive) {
                       admin.getPhoneOrdersCount(widget.addedById);
                       Navigator.push(
@@ -86,19 +99,19 @@ class _SalesManagerSalesExecutiveScreenState
                           builder: (context) => SaleExecutiveScreenInfo(
                             vacationStatus: salseExicutive.vacationCustomer,
                             userId: widget.addedById,
-                            staffEMPID: salseExicutive.staffEmployeeId ?? '',
-                            staffEID: salseExicutive.staffEmiratesId ?? '',
-                            staffPhoneNumber:
-                                salseExicutive.staffPhoneNumber ?? '',
+                            staffEMPID: salseExicutive.staffEmployeeId,
+                            staffEID: salseExicutive.staffEmiratesId,
+                            staffPhoneNumber: salseExicutive.staffPhoneNumber,
                             staffImage: salseExicutive.settingsimage,
-                            staffName: salseExicutive.staffName ?? '',
-                            staffRoutes:
-                                salseExicutive.staffRoute.join(",") ?? "",
-                            staffId: salseExicutive.staffId ?? '',
-                            status: salseExicutive.staffPhoneNumber ?? "",
-                            staffLatitude: salseExicutive.stafflatitude ?? "",
-                            staffLongitude: salseExicutive.stafflongitude ?? "",
-                            staffRegion: salseExicutive.staffRegion ?? "",
+                            staffName: salseExicutive.staffName,
+                            staffRoutes: salseExicutive.staffRoute.join(","),
+                            staffId: salseExicutive.staffId,
+                            status: salseExicutive.staffPhoneNumber.isNotEmpty
+                                ? salseExicutive.staffPhoneNumber
+                                : salseExicutive.staffId,
+                            staffLatitude: salseExicutive.stafflatitude,
+                            staffLongitude: salseExicutive.stafflongitude,
+                            staffRegion: salseExicutive.staffRegion,
                             staffRegionId: salseExicutive.staffRegionId,
                           ),
                         ),
@@ -131,15 +144,20 @@ class _SalesManagerSalesExecutiveScreenState
     String addedPhone,
     String addedRegion,
   ) {
-    switch (category) {
+    switch (category.trim()) {
       case "Active":
         return activeExecutive(
             context, addedId, addedName, addedPhone, addedRegion);
       case "Vacation":
         return VacationExecutive(
             context, addedId, addedName, addedPhone, addedRegion);
+      case "Inactive":
+      case "Inactive Staff":
+        return inactiveExecutive(
+            context, addedId, addedName, addedPhone, addedRegion);
       default:
-        return const Center(child: Text("Not Available"));
+        return activeExecutive(
+            context, addedId, addedName, addedPhone, addedRegion);
     }
   }
 }

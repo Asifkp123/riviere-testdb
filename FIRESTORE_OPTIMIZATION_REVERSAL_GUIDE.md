@@ -1096,6 +1096,39 @@
 * **How to Revert**:
   - In `salesExecutiveProvider.dart`, restore unconditional `checkWaterPriceChange()` triggers in `addEnquiry` and `addEnquiryForExistingCustomer`.
 
+### 31. Enquiry Referral Staff Details in BILLS Collection
+* **Files**:
+  - `lib/Modules/Sales Executive/controller/salesExecutiveProvider.dart`
+  - `lib/Modules/Sales Executive/models/customerDetailsModel.dart`
+* **What was changed**:
+  1. In `customerDetailsModel.dart`:
+     - Added `referralByName` and `referralByStaffType` fields, included in constructor, `copyWith`, `clone`, and parsed in `fromMap` (`REFERAL_BY_NAME`, `REFERAL_BY_STAFF_TYPE`).
+  2. In `salesExecutiveProvider.dart`:
+     - Added helper `getReferralStaffDetails(rawRefCode)` to look up staff name and job role from `STAFF_DETAILS` by `STAFF_EMPLOYEE_ID` (and document ID fallback).
+     - In `addEnquiry`, `addCustomersFromEnquiries`, and `addExistingCustomerProducts`: resolved referral code and stored `REFERAL_BY_NAME` and `REFERAL_BY_STAFF_TYPE` on `enquiryMap` for `ENQUIRIES`.
+     - In `addEnquiryFromContinue`: updated `CUSTOMERS` and `ENQUIRIES` with `REFERAL_BY_NAME` and `REFERAL_BY_STAFF_TYPE`.
+     - In `enquiryToBillsFromContinue`: resolved `refName` (`REFERAL_BY_NAME`) and `refStaffType` (`REFERAL_BY_STAFF_TYPE`) from `customerData`, `ENQUIRIES` snapshot, or `STAFF_DETAILS`, and added them to `salesMap` before writing to `BILLS` and `SERVICE_AGREEMENTS`.
+* **How to Revert**:
+  - Remove `getReferralStaffDetails` and remove the referral name/staff type assignment lines in `salesExecutiveProvider.dart` and `customerDetailsModel.dart`.
+
+### 32. Customer JOINED_DATE in BILLS Collection on Sale
+* **Files**:
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart`
+  - `lib/Modules/Sales Executive/controller/salesExecutiveProvider.dart`
+  - `lib/Modules/Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart`
+* **What was changed**:
+  1. In `salesManProvider.dart`:
+     - In `populateBaseSalesData`: Fetched the customer document directly from the `CUSTOMERS` collection (`customerDocId`, fallback `enquiryId`), read `JOINED_DATE` (fallback `CUSTOMER_JOINED_DATE`), converted to `Timestamp` format, and added `JOINED_DATE` and `CUSTOMER_JOINED_DATE` to `salesMap`.
+     - In `addDailySales`: Ensured `await populateBaseSalesData(...)` is awaited and verified `salesMap["JOINED_DATE"]` is populated before writing to `BILLS`.
+     - In `processAgreementProductReturn` and `processExtraAgreementForStandby`: Awaited `populateBaseSalesData`.
+  2. In `salesExecutiveProvider.dart`:
+     - In `enquiryToBillsFromContinue`: Fetched customer document from `CUSTOMERS` collection; if `JOINED_DATE` exists, preserved that date and set `salesMap["JOINED_DATE"] = custJoinedDate` for `BILLS`, and avoided overwriting existing customer joined dates with `now`.
+  3. In `sales_details_screen.dart`:
+     - Awaited `salesmanPro.addDailySales(...)` inside `handleSale` to ensure clean asynchronous completion.
+* **How to Revert**:
+  - In `salesManProvider.dart`, remove `salesMap["JOINED_DATE"]` assignment and customer lookup in `populateBaseSalesData`.
+  - In `salesExecutiveProvider.dart`, restore unconditional `"JOINED_DATE": Timestamp.fromDate(now)` in `enquiryToBillsFromContinue`.
+
 ---
 
 ### 34. Service Agreements Partitioned Snapshot, Hybrid Live View & Search Index Architecture
@@ -1222,6 +1255,130 @@
   - Repeat page navigation loads in **0 ms and 0 MB ($0.00)**.
 * **How to Revert**:
   - In `fetchDepositReportBigQuery.js`, change `T_BILLS` back to `\`${BQ_PROJECT}.BILLS.BILLS_raw_changelog\``, restore `GROUP BY document_name` with `HAVING`, and restore the duplicate count query.
+
+
+---
+
+### 38. Normal Sale Referral Metadata in `BILLS` (`salesManProvider.dart`)
+* **Files**:
+  - [`salesManProvider.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart)
+* **What was changed**:
+  - In `populateBaseSalesData` (called by `addDailySales`), extracted `ADDED_BY_NAME` as `REFERAL_BY_NAME` and `ADDED_ADMIN_TYPE` as `REFERAL_BY_STAFF_TYPE` (with priority to existing `REFERAL_BY_NAME` / `REFERAL_BY_STAFF_TYPE` if previously present) from the `CUSTOMERS` document `cData`.
+  - Added in-memory fallbacks from `customerData.addedByName` / `customerData.addedByType` if the customer document was unavailable.
+  - Attached these fields to `salesMap` before persisting to `BILLS` and `STOCK_TRANSFER`.
+* **Impact**:
+  - Automatically enriches normal sale bills with referral attribution matching enquiry-based sales without adding any extra Firestore queries (uses existing `custDoc` fetch in `populateBaseSalesData`).
+* **How to Revert**:
+  - In `salesManProvider.dart` within `populateBaseSalesData`, remove the referral assignment block (lines setting `REFERAL_BY_NAME` and `REFERAL_BY_STAFF_TYPE` on `salesMap`).
+
+---
+
+### 39. Customer Consumption Report Columns, Added By Filters, & Camp Customer (`customer_consumption_report_new.dart`, `admin_controllers.dart`, Backend)
+* **Files Affected**:
+  - [`customer_consumption_report_new.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/views/reportsScreen/customer_consumption_report_new.dart)
+  - [`admin_controllers.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart)
+  - Backend: `index.js` (`/api/admin/customer-consumption-report-bigquery` and `/excel`)
+  - Backend: `fetchCustomerConsumptionBigQuery.js`
+* **What was changed**:
+  1. **New Columns in Table & Excel**:
+     - Added `Added By Staff Type` (`REFERAL_BY_STAFF_TYPE` / `model.referralByStaffType`).
+     - Added `Added By Staff Name` (`REFERAL_BY_NAME` / `model.referralByName`).
+     - Standardized `Joined Date` column header and mapping (`JOINED_DATE` or `CUSTOMER_JOINED_DATE` / `model.customerJoinedDate`).
+  2. **Separate Filters for Added By Staff**:
+     - Enabled `showAddedByStaffType: true` and `showAddedByStaff: true` in `ReportFilterDialog`.
+     - Populated staff dropdowns with `adminPro.salesManNames`, `adminPro.salesExecutiveNames`, `adminPro.phoneOrderStaffList`, and dynamic region/route/type loaders (`onGetAddedByStaffsByRegionAndType`, `onGetStaffsByRegionAndType`).
+     - Forwarded `addedByStaffType` and `addedByStaff` in `_fetchData` and `_exportExcel` calls.
+     - Added BigQuery SQL dynamic filters for `addedByStaff` and `addedByStaffType` against `raw_data`.
+  3. **Camp Customer Filter**:
+     - Added `'Camp Customer'` to `customerTypes` filter list.
+* **Impact**:
+  - Provides clear visibility and filtering on who brought or referred each customer in the Customer Consumption Report across both screen table and downloaded Excel spreadsheets.
+* **How to Revert**:
+  - In `customer_consumption_report_new.dart`, remove `'Added By Staff Type'` and `'Added By Staff Name'` from `columns`, `colWidths`, and `_buildCell` row list. Disable `showAddedByStaffType` and `showAddedByStaff` in `ReportFilterDialog`.
+  - In `index.js`, remove the extra headers and row mappings.
+  - In `fetchCustomerConsumptionBigQuery.js`, remove `addedByStaff` and `addedByStaffType` dynamic SQL filters.
+
+---
+
+### 35. Location Field Google Maps Redirection Link Icon
+* **Files**:
+  - [`lib/Widgets/locationTextfield_Widget.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Widgets/locationTextfield_Widget.dart)
+  - [`lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryResidence_Screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryResidence_Screen.dart)
+  - [`lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryWatchman_Screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryWatchman_Screen.dart)
+  - [`lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnqCorporate_Screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addEnqCorporate_Screen.dart)
+  - [`lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryCamp_Screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryCamp_Screen.dart)
+  - [`lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryShop_Screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryShop_Screen.dart)
+  - [`lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/add_enquiry_residence_screen_demo.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/add_enquiry_residence_screen_demo.dart)
+* **What was changed**:
+  1. In `locationTextfield_Widget.dart`:
+     - Added `showLinkIcon` (default `false`), `linkIcon` (default `Icons.link`), `latitude`, `longitude`, and `onLinkPressed` optional callback.
+     - Implemented `_openGoogleMaps(context)` which directly opens the assigned location in Google Maps (supporting Google Maps URLs, exact `$lat,$lng` coordinates, parsed coordinates from text, or text address searches).
+     - Rendered link icon alongside the existing map picker button (`assets/mapButton.png`) when `showLinkIcon` is enabled or when `openExternalLink && isMapLink`.
+  2. In `addEnquiryResidence_Screen.dart`, `addEnquiryWatchman_Screen.dart`, `addEnqCorporate_Screen.dart`, `addEnquiryCamp_Screen.dart`, `addEnquiryShop_Screen.dart`, and `add_enquiry_residence_screen_demo.dart`:
+     - Enabled `showLinkIcon: true` and passed `latitude: provider.enquiryBuildingLocationLatitude` and `longitude: provider.enquiryBuildingLocationLongitude`.
+* **Impact**:
+  - Adds a clickable link icon to the Building Location field in `EnquiryButtonTabScreen` across all customer category tabs that opens the assigned coordinates or address in Google Maps, while keeping the map picker button, validation, and all other existing features intact.
+* **How to Revert**:
+  - In each AddEnquiry screen, remove `showLinkIcon: true`, `latitude`, and `longitude` from `LocationTextfield_Widget`.
+
+### 36. Payment Link & Bank Transfer Screens Region Filter (Head Cashier)
+* **Files**:
+  - [`lib/Modules/Head Cashier/views/payment link/head_cashier_payment_link_screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/views/payment%20link/head_cashier_payment_link_screen.dart)
+  - [`lib/Modules/Head Cashier/views/bank transfer/head_cashier_bank_transfer_screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/views/bank%20transfer/head_cashier_bank_transfer_screen.dart)
+  - [`lib/Modules/Head Cashier/views/bank transfer/head_cashier_transfer_common_widgets.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/views/bank%20transfer/head_cashier_transfer_common_widgets.dart)
+  - [`lib/Modules/Head Cashier/Controllers/head_cashier_controllers.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart)
+  - [`lib/Modules/Head Cashier/model/BankTransferModel.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/model/BankTransferModel.dart)
+* **What was changed**:
+  1. In `head_cashier_payment_link_screen.dart` and `head_cashier_bank_transfer_screen.dart`:
+     - Added `TransferRegionChip` to `_buildFilterBar` allowing Head Cashier to filter Payment Links and Bank Transfers by region or 'All Regions'.
+     - Filtered tab badge counts by the selected region.
+     - Fetched head cashier's assigned regions via `provider.fetchPaymentLinkStaffRegions()` on page mount.
+  2. In `head_cashier_transfer_common_widgets.dart`:
+     - Added reusable `TransferRegionChip` component matching `TransferRouteChip` styling.
+  3. In `head_cashier_controllers.dart`:
+     - Added `fetchPaymentLinkStaffRegions()` to fetch `STAFF_DETAILS` by `STAFF_PHONE_NUMBER` and `STAFF_JOB_ROLE == 'Head Cashier'`, parsing `STAFF_REGION` (List or String) and `STAFF_REGION_ID`.
+     - Added `assignedRegionId` and `assignedRegion` extraction in `_parseTransferDoc`.
+     - Added `setPaymentLinkRegion`, `_paymentLinkSelectedRegion`, `_paymentLinkSelectedRegionId`, `_paymentLinkRegions`, `_paymentLinkRegionIds`.
+     - Added `setBankTransferRegion`, `_bankTransferSelectedRegion`, `_bankTransferSelectedRegionId`, `bankTransferRegions`, `bankTransferRegionIds`.
+     - In `_fetchTransferRecords`: Removed restrictive single `REGION_ID` equality clause for Bank Transfer queries (which failed when `staffRegionId` was comma-separated) and filtered records in-memory against Head Cashier's assigned region IDs and names using `ASSIGNED_REGION_ID` / `ASSIGNED_REGION`.
+     - Filtered `filteredPaymentLinks`, `paymentLinkRoutes`, `filteredBankTransfers`, `bankTransferRoutes`, and tab counts by matching against `ASSIGNED_REGION_ID` / `ASSIGNED_REGION`.
+     - Reset region selection in `clearBankTransferFilters()` and `clearPaymentLinkFilters()`.
+  4. In `BankTransferModel.dart`:
+     - Added optional `assignedRegionId` and `assignedRegion` fields with default empty string parameters.
+  5. In `head_cashier_payment_link_screen.dart`, `head_cashier_bank_transfer_screen.dart`, and `head_cashier_controllers.dart`:
+     - Refactored `paymentLinkRoutes` and `bankTransferRoutes`: Replaced client-side extraction from loaded table documents with dynamic route fetching from the `ROUTES` collection filtered by the selected `REGION_NAME` (with fallback to `REGION_ID`).
+     - Route list is strictly empty (`[]`) when no region is selected.
+     - Added `fetchPaymentLinkRoutesByRegion`, `clearPaymentLinkRoutesCache`, `fetchBankTransferRoutesByRegion`, `clearBankTransferRoutesCache`, and integrated loading indicators into `TransferRouteChip`.
+* **How to Revert**:
+  - Remove `TransferRegionChip` from `head_cashier_payment_link_screen.dart` and `head_cashier_bank_transfer_screen.dart`.
+  - Remove region filter checks from `filteredPaymentLinks`, `filteredBankTransfers`, and tab counts in `head_cashier_controllers.dart`.
+  - Revert `paymentLinkRoutes` and `bankTransferRoutes` in `head_cashier_controllers.dart` to extract routes from `_paymentLinks` and `_bankTransfers`.
+
+
+---
+
+### 40. Customer Consumption Report: Customer Category & Credit Customer Filtering Fix
+* **Files Affected**:
+  - [`customer_consumption_report_new.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/views/reportsScreen/customer_consumption_report_new.dart)
+  - [`admin_controllers.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart)
+  - Backend: `fetchCustomerConsumptionBigQuery.js` (`src/admin/fetchCustomerConsumptionBigQuery.js`)
+  - Backend: `src/index.js`
+* **What was changed**:
+  1. **BigQuery Backend SQL Filtering**:
+     - Added `customerCategoryQuery` support to `fetchCustomerConsumptionBigQuery.js`, matching directly on `CUSTOMER_CATEGORY`.
+     - In `customerTypeQuery`, added handlers for:
+       - `Credit Customer`: `(UPPER(COALESCE(JSON_VALUE(raw_data, '$.CREDIT_CUSTOMER'), 'NO')) = 'YES' OR LOWER(CUSTOMER_CATEGORY) LIKE '%credit%')`
+       - `Pet Bottle Customer`: `(PET_BOTTLE_CUSTOMER = 'YES' OR UPPER(COALESCE(JSON_VALUE(raw_data, '$.PET_BOTTLE_CUSTOMER'), 'NO')) = 'YES')`
+       - `One - time Customer`: `(UPPER(COALESCE(JSON_VALUE(raw_data, '$.ONE_TIME_CUSTOMER'), 'NO')) = 'YES' OR LOWER(CUSTOMER_CATEGORY) LIKE '%one%time%')`
+  2. **API Endpoint Parameters**:
+     - Updated `/api/admin/customer-consumption-report-bigquery` and `/api/admin/customer-consumption-report-bigquery/excel` in `index.js` to parse and forward `customerCategoryQuery`.
+  3. **Deployed to Cloud Run**:
+     - Deployed revised build to `riviere-clound-functions` service in project `riviere-a1ff4`.
+* **Impact**:
+  - Filtering by `Credit Customer` now accurately returns matching consumption records (2,120+ credit customer consumption records) instead of 0.
+  - Allows combining `Customer Category` (`Residence Customer`, `Corporate Customer`, `Camp Customer`, `Watchman`, `Shop`) with `Customer Type` (`Credit Customer`, `One - time Customer`, `Pet Bottle Customer`).
+* **How to Revert**:
+  - In `fetchCustomerConsumptionBigQuery.js`, revert dynamic filter 6b back to `CUSTOMER_CATEGORY = @customerTypeQuery`.
 
 ---
 

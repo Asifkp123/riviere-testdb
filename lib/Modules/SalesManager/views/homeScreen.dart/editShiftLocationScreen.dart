@@ -152,6 +152,90 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
     );
   }
 
+  Future<void> _directToGoogleMaps(BuildContext context, MapProvider mapPro, String displayLoc) async {
+    String cleanDisplayLoc = displayLoc.trim();
+
+    final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+    final isRawCoords = RegExp(r'^-?\d+\.?\d*,\s*-?\d+\.?\d*$').hasMatch(cleanDisplayLoc);
+    if ((isRawCoords || cleanDisplayLoc.isEmpty) && salesExPro.enquiryCustomerLocationCt.text.trim().isNotEmpty) {
+      final ctLoc = salesExPro.enquiryCustomerLocationCt.text.trim();
+      if (_isValidShiftingLocation(ctLoc)) {
+        cleanDisplayLoc = ctLoc;
+      }
+    }
+
+    // 1. If it's a Google Maps URL, open it directly
+    if (isGoogleMapsUrl(cleanDisplayLoc)) {
+      await openGoogleMapsLocation(cleanDisplayLoc);
+      return;
+    }
+
+    // 2. If mapPro has a selectedLocation with valid coordinates, direct to it
+    if (mapPro.selectedLocation != null &&
+        _isValidCoordinates(mapPro.selectedLocation!.latitude, mapPro.selectedLocation!.longitude)) {
+      await openGoogleMapsLocation(
+          '${mapPro.selectedLocation!.latitude},${mapPro.selectedLocation!.longitude}');
+      return;
+    }
+
+    // 3. Direct coordinates from cleanDisplayLoc text (decimal or DMS)
+    final parsed = parseLatLngFromUrlOrText(cleanDisplayLoc);
+    if (parsed != null && _isValidCoordinates(parsed.latitude, parsed.longitude)) {
+      await openGoogleMapsLocation('${parsed.latitude},${parsed.longitude}');
+      return;
+    }
+
+    // 4. Check direct numeric coordinates from taskData
+    double? lat = widget.taskData.shiftedStreetLat ?? widget.taskData.latitude;
+    double? lng = widget.taskData.shiftedStreetLong ?? widget.taskData.longitude;
+    if (_isValidCoordinates(lat, lng)) {
+      await openGoogleMapsLocation('$lat,$lng');
+      return;
+    }
+
+    // 5. If cleanDisplayLoc is a non-empty location address / name
+    if (_isValidShiftingLocation(cleanDisplayLoc)) {
+      await openGoogleMapsLocation(cleanDisplayLoc);
+      return;
+    }
+
+    // 6. Check taskData shiftingLocation, shiftedLocation, or location
+    final candidates = [
+      widget.taskData.shiftingLocation,
+      widget.taskData.shiftedLocation,
+      widget.taskData.location,
+      widget.taskData.buildingLocation,
+    ];
+    for (final c in candidates) {
+      if (c != null && _isValidShiftingLocation(c)) {
+        await openGoogleMapsLocation(c.trim());
+        return;
+      }
+    }
+
+    // 7. Check if Customer Message contains a Google Maps URL
+    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final msgText = provider.messageController.text;
+    if (msgText.isNotEmpty) {
+      final urlRegex = RegExp(r'https?://[^\s<>"]+');
+      final match = urlRegex.firstMatch(msgText);
+      if (match != null && isGoogleMapsUrl(match.group(0)!)) {
+        await openGoogleMapsLocation(match.group(0)!);
+        return;
+      }
+    }
+
+    // 8. If no assigned location found
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No assigned location found to open in Google Maps'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1260,6 +1344,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                             final bool isMapUrl = isGoogleMapsUrl(displayLoc);
 
                                             void openMapPicker() => _openMapPicker(context, mapPro, displayLoc);
+                                            void openGoogleMaps() => _directToGoogleMaps(context, mapPro, displayLoc);
 
                                             return InkWell(
                                               onTap: openMapPicker,
@@ -1284,9 +1369,29 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                         textOverflow: TextOverflow.ellipsis,
                                                       ),
                                                     ),
-                                                    InkWell(
-                                                      onTap: openMapPicker,
-                                                      child: Image.asset("assets/mapButton.png"),
+                                                    Row(
+                                                      mainAxisSize: MainAxisSize.min,
+                                                      children: [
+                                                        Tooltip(
+                                                          message: "Open in Google Maps",
+                                                          child: InkWell(
+                                                            onTap: openGoogleMaps,
+                                                            child: const Padding(
+                                                              padding: EdgeInsets.symmetric(horizontal: 4),
+                                                              child: Icon(
+                                                                Icons.link,
+                                                                color: Color(0xFF3F9DD1),
+                                                                size: 20,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        const SizedBox(width: 4),
+                                                        InkWell(
+                                                          onTap: openMapPicker,
+                                                          child: Image.asset("assets/mapButton.png"),
+                                                        ),
+                                                      ],
                                                     ),
                                                   ],
                                                 ),
@@ -1878,6 +1983,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                   final bool isMapUrl = isGoogleMapsUrl(displayLoc);
 
                                                   void openMapPicker() => _openMapPicker(context, mapPro, displayLoc);
+                                                  void openGoogleMaps() => _directToGoogleMaps(context, mapPro, displayLoc);
 
                                                   return InkWell(
                                                     onTap: openMapPicker,
@@ -1922,9 +2028,29 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                            },
                                                          ),
                                                        ),
-                                                       InkWell(
-                                                         onTap: openMapPicker,
-                                                         child: Image.asset("assets/mapButton.png"),
+                                                       Row(
+                                                         mainAxisSize: MainAxisSize.min,
+                                                         children: [
+                                                           Tooltip(
+                                                             message: "Open in Google Maps",
+                                                             child: InkWell(
+                                                               onTap: openGoogleMaps,
+                                                               child: const Padding(
+                                                                 padding: EdgeInsets.symmetric(horizontal: 4),
+                                                                 child: Icon(
+                                                                   Icons.link,
+                                                                   color: Color(0xFF3F9DD1),
+                                                                   size: 20,
+                                                                 ),
+                                                               ),
+                                                             ),
+                                                           ),
+                                                           const SizedBox(width: 4),
+                                                           InkWell(
+                                                             onTap: openMapPicker,
+                                                             child: Image.asset("assets/mapButton.png"),
+                                                           ),
+                                                         ],
                                                        ),
                                                      ],
                                                    ),

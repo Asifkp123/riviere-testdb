@@ -232,6 +232,7 @@ class SalesExecutiveSearchBarForSalesManagerSalesExecutives extends StatefulWidg
   final Color? iconColor;
   final Color? borderColor;
   final double? borderRadius;
+  final ValueChanged<String>? onChanged;
 
   const SalesExecutiveSearchBarForSalesManagerSalesExecutives({
     Key? key,
@@ -244,6 +245,7 @@ class SalesExecutiveSearchBarForSalesManagerSalesExecutives extends StatefulWidg
     this.iconColor,
     this.borderColor,
     this.borderRadius,
+    this.onChanged,
   }) : super(key: key);
 
   @override
@@ -271,6 +273,7 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
   }
 
   void _onSearchChanged() {
+    widget.onChanged?.call(_controller.text);
     if (_controller.text.isEmpty) {
       setState(() {
         _filteredCustomers = [];
@@ -282,11 +285,12 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
     final query = _controller.text.toLowerCase();
     final results = widget.customersListSalesExecutive.where((customer) {
 
-      return (customer.staffName?.toLowerCase().contains(query) ?? false) ||
-          (customer.staffPhoneNumber?.toLowerCase().contains(query) ?? false) ||
-          (customer.staffEmployeeId?.toLowerCase().contains(query) ?? false) ||
-          (customer.staffEmiratesId?.toLowerCase().contains(query) ?? false) ||
-          (customer.staffWhatsappNumber?.toLowerCase().contains(query) ?? false);
+      return (customer.staffName.toLowerCase().contains(query)) ||
+          (customer.staffPhoneNumber.toLowerCase().contains(query)) ||
+          (customer.staffEmployeeId.toLowerCase().contains(query)) ||
+          (customer.staffEmiratesId.toLowerCase().contains(query)) ||
+          (customer.staffWhatsappNumber.toLowerCase().contains(query)) ||
+          (customer.isSpareStaff && 'spare'.contains(query));
     }).toList();
 
     setState(() {
@@ -301,6 +305,7 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
       _filteredCustomers = [];
       _showSuggestions = false;
     });
+    widget.onChanged?.call('');
   }
 
   void _selectCustomer(StaffDetailsClass customer) {
@@ -408,11 +413,42 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
               itemBuilder: (context, index) {
                 final customer = _filteredCustomers[index];
                 return ListTile(
-                  title: Text(
-                    customer.staffName ?? 'No Name',
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
-                    ),
+                  title: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          customer.staffName.isNotEmpty ? customer.staffName : 'No Name',
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      if (customer.isSpareStaff)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: blue3F9D,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Text(
+                            "Spare",
+                            style: TextStyle(fontSize: 10, color: whiteFFFF, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      if (customer.isDeactivated)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.red.shade50,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.red.shade200),
+                          ),
+                          child: Text(
+                            "Inactive",
+                            style: TextStyle(fontSize: 10, color: Colors.red.shade700, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                    ],
                   ),
                   subtitle: Text(
                     '${customer.staffPhoneNumber} | Route - ${customer.staffRoute.join(",")}',

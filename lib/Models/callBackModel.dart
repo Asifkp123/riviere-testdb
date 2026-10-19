@@ -9,10 +9,18 @@ class Callbackmodel {
   /// The phone number of the agent.
   final String agentPhone;
 
+  /// The region of the staff/agent.
+  final String staffRegion;
+
+  /// The region ID of the staff/agent.
+  final String staffRegionId;
+
   Callbackmodel({
     required this.agentName,
     required this.agentID,
     required this.agentPhone,
+    this.staffRegion = '',
+    this.staffRegionId = '',
   });
 
   /// Creates a [Callbackmodel] from a JSON map (e.g., from Firestore).
@@ -21,6 +29,12 @@ class Callbackmodel {
       agentName: json['agentName'] ?? '',
       agentID: json['agentID'] ?? '',
       agentPhone: json['agentPhone'] ?? '',
+      staffRegion: json['STAFF_REGION']?.toString() ??
+          json['staffRegion']?.toString() ??
+          '',
+      staffRegionId: json['STAFF_REGION_ID']?.toString() ??
+          json['staffRegionId']?.toString() ??
+          '',
     );
   }
 
@@ -30,11 +44,13 @@ class Callbackmodel {
       'agentName': agentName,
       'agentID': agentID,
       'agentPhone': agentPhone,
+      'staffRegion': staffRegion,
+      'staffRegionId': staffRegionId,
     };
   }
 
   @override
   String toString() {
-    return 'Callbackmodel(agentName: $agentName, agentID: $agentID, agentPhone: $agentPhone)';
+    return 'Callbackmodel(agentName: $agentName, agentID: $agentID, agentPhone: $agentPhone, staffRegion: $staffRegion, staffRegionId: $staffRegionId)';
   }
 }

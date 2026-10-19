@@ -18,6 +18,16 @@ Widget activeDrivers(BuildContext context,String addedById) {
 
       return Consumer3<SalesManagerMainProvider,SalesExecutiveProvider,DriverProvider>(
         builder: (context1,sales,exe,driver,child) {
+          final query = sales.driverSearchQuery.trim().toLowerCase();
+          final displayedDrivers = query.isEmpty
+              ? sales.activedriverList
+              : sales.activedriverList.where((d) {
+                  return d.staffEmployeeId.toLowerCase().contains(query) ||
+                      d.staffName.toLowerCase().contains(query) ||
+                      d.spareStaffStatus.toLowerCase().contains(query) ||
+                      (d.isSpareStaff && 'spare'.contains(query));
+                }).toList();
+
           return SafeArea(
             child: Column(
               children: [
@@ -25,25 +35,36 @@ Widget activeDrivers(BuildContext context,String addedById) {
                 const Center(
                   child: CircularProgressIndicator(),
                 ):
-                sales.activedriverList.isNotEmpty?
+                displayedDrivers.isNotEmpty?
                 ListView.builder(
                   shrinkWrap: true,
-                  itemCount: sales.activedriverList.length,
+                  itemCount: displayedDrivers.length,
                   physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (context15, index) {
-                    final item = sales.activedriverList[index];
+                    final item = displayedDrivers[index];
+                    final bool isSpare = item.isSpareStaff ||
+                        item.spareStaffStatus == 'Spare' ||
+                        item.spareStaffStatus == 'Spare Staff';
+
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: InkWell(
                         onTap: () {
                           final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                          provider.fetchDailyClosingStatus(item.staffRouteId.first,item.staffRegionId);
+                          final firstRouteId = item.staffRouteId.isNotEmpty ? item.staffRouteId.first : '';
+                          final firstRoute = item.staffRoute.isNotEmpty ? item.staffRoute.first : '';
+
+                          if (firstRouteId.isNotEmpty) {
+                            provider.fetchDailyClosingStatus(firstRouteId, item.staffRegionId);
+                            driver.fetchDriverStatus(firstRouteId);
+                            driver.getDamageDataForSalesManager(firstRouteId);
+                          }
                           provider.fetchAccountClosingStatusSalesMen(item.staffId);
                           provider.getRouteNumbersForChange(item.staffRegionId);
-                          debugPrint("ssssssssss : ${item.staffRoute.first}, ${item.staffRegionId} ,${item.staffId} ");
-                          sales.listenToUnseenNotificationCount(item.staffRoute.first,item.staffRegionId,item.staffId);
-                          driver.fetchDriverStatus(item.staffRouteId.first);
-                          driver.getDamageDataForSalesManager(item.staffRouteId.first);
+                          debugPrint("ssssssssss : $firstRoute, ${item.staffRegionId} ,${item.staffId} ");
+                          if (firstRoute.isNotEmpty) {
+                            sales.listenToUnseenNotificationCount(firstRoute, item.staffRegionId, item.staffId);
+                          }
                           callNext(Driverview(
                             addedById: addedById,
                             staffName: item.staffName??"",
@@ -56,7 +77,7 @@ Widget activeDrivers(BuildContext context,String addedById) {
                             staffLongitude: item.stafflongitude??"",
                             staffregion: item.staffRegion??"",
                             staffJobRole: item.staffJobRole??"",
-                            staffRouteId: item.staffRouteId.first,
+                            staffRouteId: firstRouteId,
                             staffregionId: item.staffRegionId,
                             staffId: item.staffId??"",
                           ), context);
@@ -111,21 +132,28 @@ Widget activeDrivers(BuildContext context,String addedById) {
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
-                                              Text_Widget(
-                                                text: item.staffName,
-                                                fontSize: 14,
-                                                fontweight: FontWeight.w500,
-                                                color: black1111,
+                                              Expanded(
+                                                child: Text_Widget(
+                                                  text: item.staffName,
+                                                  fontSize: 14,
+                                                  fontweight: FontWeight.w500,
+                                                  color: black1111,
+                                                ),
                                               ),
-                                              // InkWell(
-                                              //   onTap: () {
-                                              //     callNext(EditDriverForRoute(), context);
-                                              //   },
-                                              //   child: Image.asset(
-                                              //     "assets/images/edits.png",
-                                              //     scale: 4,
-                                              //   ),
-                                              // ),
+                                              if (isSpare)
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                                  decoration: BoxDecoration(
+                                                    color: blue3F9D,
+                                                    borderRadius: BorderRadius.circular(20),
+                                                  ),
+                                                  child: const Text_Widget(
+                                                    text: "Spare",
+                                                    fontSize: 11,
+                                                    fontweight: FontWeight.w600,
+                                                    color: whiteFFFF,
+                                                  ),
+                                                ),
                                             ],
                                           ),
                                           RichText(
@@ -158,7 +186,8 @@ Widget activeDrivers(BuildContext context,String addedById) {
                                             color: grey5454,
                                           ),
                                           sizedBoxHT3,
-                                          Row( mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text_Widget(
                                                 text: "EID ${item.staffEmiratesId}",
@@ -166,7 +195,6 @@ Widget activeDrivers(BuildContext context,String addedById) {
                                                 fontweight: FontWeight.w400,
                                                 color: grey5454,
                                               ),
-            
                                             ],
                                           ),
                                         ],
@@ -242,7 +270,7 @@ Widget activeDrivers(BuildContext context,String addedById) {
                                       ),
                                     ),
                                   ),
-            
+
                               ],
                             ),
                           ),

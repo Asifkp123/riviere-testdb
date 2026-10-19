@@ -1463,6 +1463,9 @@ class _BuildingLocationField extends StatelessWidget {
               focusNode: focusNode,
               controller: provider.enquiryCustomerBuildingLocationCt,
               readOnly: true,
+              showLinkIcon: true,
+              latitude: data.lat,
+              longitude: data.lng,
               onPressed: () {
                 callNext(DetailedMapScreen(
                   initialLocation: (data.lat != 0 && data.lng != 0)

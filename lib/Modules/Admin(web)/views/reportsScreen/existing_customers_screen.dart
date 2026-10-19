@@ -41,7 +41,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
     'Route',
     'Customer Type',
     'Customer Name',
-    'Customer Code',
+    'Customer Code/ID',
     'Phone Number',
     'Service Day',
     'DSR Bottles',
@@ -83,6 +83,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
       queryText: adminPro.searchControllerforCustomerReport.text,
       regionQuery: appliedFilters?.region,
       routeQuery: appliedFilters?.route,
+      customerCategoryQuery: appliedFilters?.customerCategory,
       customerTypeQuery: appliedFilters?.customerType,
       serviceDayQuery: appliedFilters?.serviceDay,
       statusQuery: adminPro.selectedCustomerStatus,
@@ -95,7 +96,10 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
       location: appliedFilters?.location,
       buildingName: appliedFilters?.buildingName,
       buildingNumber: appliedFilters?.buildingNumber,
-      fromPetBottle: appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
+      fromPetBottle: appliedFilters?.customerType == 'Pet Bottle Customer' ||
+              appliedFilters?.isPetBottleCustomer == true
+          ? "Yes"
+          : null,
       fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true
           ? (appliedFilters?.petBottleFocQty ?? "All")
           : null,
@@ -215,6 +219,9 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
               staffType,
             );
           },
+          showCustomerCategory: true,
+          showCustomerType: true,
+          showPetBottleCustomer: false,
           serviceDays: const [
             'Sunday',
             'Monday',
@@ -225,11 +232,15 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
             'Saturday',
           ],
           regions: adminPro.regionListForRepost,
-          customerTypes: const [
+          customerCategories: const [
             'Residence Customer',
             'Corporate customer',
+            'Camp Customer',
             'Watchman',
             'Shop',
+          ],
+          customerTypes: const [
+            'Pet Bottle Customer',
             'Credit Customer',
             'One - time Customer',
           ],
@@ -343,6 +354,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                       queryText: adminPro.searchControllerforCustomerReport.text,
                                       regionQuery: appliedFilters?.region,
                                       routeQuery: appliedFilters?.route,
+                                      customerCategoryQuery: appliedFilters?.customerCategory,
                                       customerTypeQuery: appliedFilters?.customerType,
                                       serviceDayQuery: appliedFilters?.serviceDay,
                                       statusQuery: adminPro.selectedCustomerStatus,
@@ -355,7 +367,10 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                       location: appliedFilters?.location,
                                       buildingName: appliedFilters?.buildingName,
                                       buildingNumber: appliedFilters?.buildingNumber,
-                                      fromPetBottle: appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
+                                      fromPetBottle: appliedFilters?.customerType == 'Pet Bottle Customer' ||
+                                              appliedFilters?.isPetBottleCustomer == true
+                                          ? "Yes"
+                                          : null,
                                       fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true
                                           ? (appliedFilters?.petBottleFocQty ?? "All")
                                           : null,
@@ -477,7 +492,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
       100, // Route
       150, // Customer Type
       200, // Customer Name
-      120, // Customer Code
+      150, // Customer Code/ID
       130, // Phone Number
       120, // Service Day
       100, // DSR Bottles
@@ -643,7 +658,9 @@ List<List<String>> convertCustomerReportToRows(
       report.route,
       report.customerCategory,
       report.customerName,
-      report.customerCode.isNotEmpty ? report.customerCode : report.customerId,
+      report.customerCode.trim().isNotEmpty
+          ? report.customerCode.trim()
+          : report.customerId,
       report.customerPhone,
       formatServiceDays(report.serviceDay),
       report.dsrBottles.toString(),

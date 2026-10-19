@@ -47,7 +47,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
     'Added Date',
     'Region',
     'Route',
-    'Customer Type',
+    'Customer Category',
     'Customer Name',
     'Customer ID',
     'Phone Number',
@@ -55,7 +55,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
     'DSR Bottles',
     'Foc',
     'M-Foc',
-    'Address',
+    'Location',
     'Building Name',
     'Building Number',
     'Floor',
@@ -92,7 +92,10 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
     adminPro.fetchCustomersReportFromBigQuery(
       page: page,
       pageSize: rowsPerPage,
-      fromPetBottle: appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
+      fromPetBottle: appliedFilters?.customerType == 'Pet Bottle Customer' ||
+              appliedFilters?.isPetBottleCustomer == true
+          ? "Yes"
+          : null,
       fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true
           ? (appliedFilters?.petBottleFocQty ?? "All")
           : null,
@@ -105,6 +108,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       statusQuery: appliedFilters?.status ?? adminPro.selectedCustomerStatus,
       salesExecutiveQuery: appliedFilters?.staff,
       routeNumber: appliedFilters?.route,
+      customerCategoryQuery: appliedFilters?.customerCategory,
       customerTypeQuery: appliedFilters?.customerType,
       serviceDayQuery: appliedFilters?.serviceDay,
       regionQuery: effectiveRegion,
@@ -130,6 +134,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
           showDate: true,
           showRegion: !isBranchManager,
           showRoute: true,
+          showCustomerCategory: true,
           showCustomerType: true,
           showStatus: true,
           showStaffType: true,
@@ -145,7 +150,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
           showConsumptionBottle: false,
           showDsrBottles: true,
           showPrice: false,
-          showPetBottleCustomer: true,
+          showPetBottleCustomer: false,
           showPetBottleFoc: true,
           regions: adminPro.regionListForRepost,
           routes: adminPro.getRoutesByRegion(context, effectiveRegion ?? 'Region'),
@@ -166,14 +171,17 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
             'Friday',
             'Saturday',
           ],
-          customerTypes: const [
+          customerCategories: const [
             'Residence Customer',
             'Corporate Customer',
             'Camp Customer',
             'Watchman',
             'Shop',
+          ],
+          customerTypes: const [
             'Credit Customer',
             'One - time Customer',
+            'Pet Bottle Customer',
           ],
           statuses: const [
             'On Vacation',
@@ -349,6 +357,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                              (appliedFilters!.route != null ||
                                                  appliedFilters!.serviceDay != null ||
                                                  appliedFilters!.staff != null ||
+                                                 appliedFilters!.customerCategory != null ||
                                                  appliedFilters!.customerType != null ||
                                                   appliedFilters!.status != null ||
                                                  appliedFilters!.staffType != null ||
@@ -373,11 +382,12 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                      isLoading: adminPro.isDownloadingExcel,
                                      onTap: () => adminPro
                                          .downloadAllCustomersReportBigQueryAsExcel(
-                                       fromPetBottle:
-                                           appliedFilters?.isPetBottleCustomer ==
+                                       fromPetBottle: appliedFilters?.customerType ==
+                                                   'Pet Bottle Customer' ||
+                                               appliedFilters?.isPetBottleCustomer ==
                                                    true
-                                               ? "Yes"
-                                               : null,
+                                           ? "Yes"
+                                           : null,
                                        fromPetBottleFoc:
                                            appliedFilters?.isPetBottleFoc == true
                                                ? (appliedFilters
@@ -395,6 +405,8 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                        salesExecutiveQuery:
                                            appliedFilters?.staff,
                                        routeNumber: appliedFilters?.route,
+                                       customerCategoryQuery:
+                                           appliedFilters?.customerCategory,
                                        customerTypeQuery:
                                            appliedFilters?.customerType,
                                        serviceDayQuery:
@@ -496,7 +508,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       120, // Added Date
       120, // Region
       100, // Route
-      150, // Customer Type
+      150, // Customer Category
       200, // Customer Name
       120, // Customer ID
       130, // Phone Number
@@ -504,7 +516,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       100, // DSR Bottles
       80, // Foc
       80, // M-Foc
-      250, // Address
+      250, // Location
       150, // Building Name
       120, // Building Number
       80, // Floor

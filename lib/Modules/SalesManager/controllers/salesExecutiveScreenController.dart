@@ -16,6 +16,7 @@ class SalesExecutiveScreenProvider with ChangeNotifier {
 
   String get driverScreenSelectedTab => _driverScreenSelectedTab;
   void driverScreenSelectTab(String tab) {
+    if (_driverScreenSelectedTab == tab) return;
     _driverScreenSelectedTab = tab;
     notifyListeners();
   }

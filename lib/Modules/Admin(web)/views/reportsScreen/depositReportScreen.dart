@@ -108,6 +108,7 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
       queryText: searchController.text.trim(),
       regionQuery: effectiveRegion,
       routeQuery: appliedFilters?.route,
+      customerCategoryQuery: appliedFilters?.customerCategory,
       customerTypeQuery: appliedFilters?.customerType,
       serviceDay: appliedFilters?.serviceDay,
       buildingName: appliedFilters?.buildingName,
@@ -133,6 +134,7 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
           showDate: true,
           showRegion: !isBranchManager,
           showRoute: true,
+          showCustomerCategory: true,
           showCustomerType: true,
           showServiceDay: true,
           showBuildingDetails: true,
@@ -168,11 +170,15 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
             }
             return adminPro.getRoutesByRegion(context, region);
           },
-          customerTypes: const [
+          customerCategories: const [
             'Residence Customer',
             'Corporate customer',
+            'Camp Customer',
             'Watchman',
             'Shop',
+          ],
+          customerTypes: const [
+            'Credit Customer',
           ],
           serviceDays: const [
             'Monday',
@@ -302,6 +308,7 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
       queryText: searchController.text.trim(),
       regionQuery: effectiveRegion,
       routeQuery: appliedFilters?.route,
+      customerCategoryQuery: appliedFilters?.customerCategory,
       customerTypeQuery: appliedFilters?.customerType,
       serviceDay: appliedFilters?.serviceDay,
       staffType: appliedFilters?.staffType,

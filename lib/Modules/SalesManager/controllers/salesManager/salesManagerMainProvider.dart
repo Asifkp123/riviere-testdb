@@ -798,6 +798,9 @@ class SalesManagerMainProvider with ChangeNotifier {
   List<StaffDetailsClass> filterSalesExecutiveListActive = [];
   List<StaffDetailsClass> salesExecutiveListVacation = [];
   List<StaffDetailsClass> filterSalesExecutiveListVacation = [];
+  List<StaffDetailsClass> salesExecutiveListInactive = [];
+  List<StaffDetailsClass> filterSalesExecutiveListInactive = [];
+  int inactiveCountSalesMen = 0;
   List<StaffDetailsClass> salesMenList = [];
 
   // Full list for search (no pagination limit)
@@ -825,6 +828,32 @@ class SalesManagerMainProvider with ChangeNotifier {
       for (var element in datas.docs) {
         final map = element.data();
 
+        final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+        final bool isSpareBool = rawIsSpare == true ||
+            rawIsSpare?.toString().toLowerCase() == "true" ||
+            map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+            map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+
+        final dynamic rawIsDeact = map["IS_DEACTIVATED"];
+        final bool isDeactBool = rawIsDeact == true ||
+            rawIsDeact?.toString().toLowerCase() == "true";
+
+        final String rawStatus = (map["STATUS"] ??
+                (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO"
+                    ? "INACTIVE"
+                    : "ACTIVE"))
+            .toString()
+            .trim()
+            .toUpperCase();
+
+        final bool isDeact = (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO") ||
+            rawStatus == "INACTIVE" ||
+            rawStatus == "DEACTIVATED" ||
+            isDeactBool;
+
+        final bool isSpare = isSpareBool && rawStatus == "ACTIVE" && !isDeact;
+        final String spareStatus = isSpare ? "Spare" : "Not Spare Staff";
+
         final staff = StaffDetailsClass(
           map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
           map['SECTION'] ?? '',
@@ -836,7 +865,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
           map["STAFF_EMIRATES_ID"]?.toString() ?? '',
           map["STAFF_NAME"]?.toString() ?? '',
-          map["STAFF_IMAGE_BASE64"]?.toString() ?? '',
+          map["STAFF_IMAGE_BASE64"]?.toString() ?? map["STAFF_IMAGE"]?.toString() ?? '',
           map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
           map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
           map['STAFF_LATITUDE']?.toString() ?? '',
@@ -865,8 +894,10 @@ class SalesManagerMainProvider with ChangeNotifier {
               ? DateFormat('dd-MM-yyyy')
                   .format((map['VACATION_TO'] as Timestamp).toDate())
               : '',
-          isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
           double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+          isDeactivated: isDeact,
+          isSpareStaff: isSpare,
+          spareStaffStatus: spareStatus,
         );
         allSalesExecutivesForSearch.add(staff);
       }
@@ -1024,6 +1055,30 @@ class SalesManagerMainProvider with ChangeNotifier {
         print("Last document updated for pagination.");
         for (var element in datas.docs) {
           final map = element.data() as Map<String, dynamic>;
+
+          final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+          final bool isSpareBool = rawIsSpare == true ||
+              rawIsSpare?.toString().toLowerCase() == "true" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+
+          final String rawStatus = (map["STATUS"] ??
+                  (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO"
+                      ? "INACTIVE"
+                      : "ACTIVE"))
+              .toString()
+              .trim()
+              .toUpperCase();
+
+          final bool isDeact = (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO") ||
+              rawStatus == "INACTIVE" ||
+              rawStatus == "DEACTIVATED" ||
+              (map["IS_DEACTIVATED"] == true) ||
+              (map["IS_DEACTIVATED"]?.toString().toLowerCase() == "true");
+
+          final bool isSpare = isSpareBool && rawStatus == "ACTIVE" && !isDeact;
+          final String spareStatus = isSpare ? "Spare" : "Not Spare Staff";
+
           final staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             map['SECTION'] ?? '',
@@ -1064,10 +1119,13 @@ class SalesManagerMainProvider with ChangeNotifier {
                 ? DateFormat('dd-MM-yyyy')
                     .format((map['VACATION_TO'] as Timestamp).toDate())
                 : '',
-            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+            isDeactivated: isDeact,
+            isSpareStaff: isSpare,
+            spareStaffStatus: spareStatus,
           );
 
+          if (isDeact) continue;
           if (staff.vacationCustomer == 'On Vacation') continue;
 
           salesExecutiveListAcitve.add(staff);
@@ -1149,6 +1207,30 @@ class SalesManagerMainProvider with ChangeNotifier {
           }
 // In SalesManagerMainProvider
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
+
+          final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+          final bool isSpareBool = rawIsSpare == true ||
+              rawIsSpare?.toString().toLowerCase() == "true" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+
+          final String rawStatus = (map["STATUS"] ??
+                  (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO"
+                      ? "INACTIVE"
+                      : "ACTIVE"))
+              .toString()
+              .trim()
+              .toUpperCase();
+
+          final bool isDeact = (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO") ||
+              rawStatus == "INACTIVE" ||
+              rawStatus == "DEACTIVATED" ||
+              (map["IS_DEACTIVATED"] == true) ||
+              (map["IS_DEACTIVATED"]?.toString().toLowerCase() == "true");
+
+          final bool isSpare = isSpareBool && rawStatus == "ACTIVE" && !isDeact;
+          final String spareStatus = isSpare ? "Spare" : "Not Spare Staff";
+
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             map['SECTION'] ?? '',
@@ -1172,10 +1254,13 @@ class SalesManagerMainProvider with ChangeNotifier {
             addedDate,
             vacationFrom,
             vacationTo,
-            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+            isDeactivated: isDeact,
+            isSpareStaff: isSpare,
+            spareStaffStatus: spareStatus,
           );
 
+          if (isDeact) continue;
           if (staff.vacationCustomer != 'On Vacation') continue;
           salesExecutiveListVacation.add(staff);
         }
@@ -1195,11 +1280,137 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
+  Future<void> getAllStaffInactive(String region, String jobRole) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getAllStaffInactive',
+    );
+    try {
+      _isLoadingEmployee = true;
+      notifyListeners();
+
+      salesExecutiveListInactive.clear();
+      filterSalesExecutiveListInactive.clear();
+
+      var datas = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
+          .where("STAFF_REGION", isEqualTo: region)
+          .get();
+      session.trackRead("STAFF_DETAILS", "STAFF_JOB_ROLE == $jobRole && STAFF_REGION == $region", datas.docs.length);
+
+      if (datas.docs.isNotEmpty) {
+        for (var element in datas.docs) {
+          Map<String, dynamic> map = element.data();
+
+          List<String> routes = [];
+          List<String> routeIds = [];
+
+          if (map["STAFF_ROUTE"] is List) {
+            routes = List<String>.from(map["STAFF_ROUTE"]);
+          } else if (map["STAFF_ROUTE"] != null) {
+            routes = [map["STAFF_ROUTE"].toString()];
+          }
+
+          if (map["STAFF_ROUTE_ID"] is List) {
+            routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+          } else if (map["STAFF_ROUTE_ID"] != null) {
+            routeIds = [map["STAFF_ROUTE_ID"].toString()];
+          }
+          String addedDate = '';
+          if (map['ADDED_TIME'] != null) {
+            if (map['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy')
+                  .format((map['ADDED_TIME'] as Timestamp).toDate());
+            } else if (map['ADDED_TIME'] is String) {
+              addedDate = map['ADDED_TIME'];
+            }
+          }
+          String vacationFrom = '';
+          String vacationTo = '';
+
+          if (map['VACATION_FROM'] != null &&
+              map['VACATION_FROM'] is Timestamp) {
+            vacationFrom = DateFormat('dd-MM-yyyy')
+                .format((map['VACATION_FROM'] as Timestamp).toDate());
+          }
+
+          if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
+            vacationTo = DateFormat('dd-MM-yyyy')
+                .format((map['VACATION_TO'] as Timestamp).toDate());
+          }
+
+          final String rawStatus = (map["STATUS"] ??
+                  (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO"
+                      ? "INACTIVE"
+                      : "ACTIVE"))
+              .toString()
+              .trim()
+              .toUpperCase();
+
+          final bool isDeact = (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO") ||
+              rawStatus == "INACTIVE" ||
+              rawStatus == "DEACTIVATED" ||
+              (map["IS_DEACTIVATED"] == true) ||
+              (map["IS_DEACTIVATED"]?.toString().toLowerCase() == "true");
+
+          if (!isDeact) continue;
+
+          StaffDetailsClass staff = StaffDetailsClass(
+            map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            map['SECTION'] ?? '',
+            map['TRANSFER_TO_ROUTE_ID'] ?? '',
+            map["STAFF_JOB_ROLE"]?.toString() ?? '',
+            map["STAFF_ID"]?.toString() ?? '',
+            map["STAFF_REGION"]?.toString() ?? '',
+            map["STAFF_REGION_ID"]?.toString() ?? '',
+            map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
+            map["STAFF_EMIRATES_ID"]?.toString() ?? '',
+            map["STAFF_NAME"]?.toString() ?? '',
+            map["STAFF_IMAGE_BASE64"]?.toString() ?? map["STAFF_IMAGE"]?.toString() ?? '',
+            map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
+            map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+            map['STAFF_LATITUDE']?.toString() ?? '',
+            map['STAFF_LONGITUDE']?.toString() ?? '',
+            routes,
+            routeIds,
+            map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+            map['VACATION_STATUS'] ?? '',
+            addedDate,
+            vacationFrom,
+            vacationTo,
+            double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+            isDeactivated: true,
+            isSpareStaff: false,
+            spareStaffStatus: "Not Spare Staff",
+          );
+
+          salesExecutiveListInactive.add(staff);
+        }
+        filterSalesExecutiveListInactive = salesExecutiveListInactive;
+        inactiveCountSalesMen = salesExecutiveListInactive.length;
+        notifyListeners();
+      } else {
+        salesExecutiveListInactive.clear();
+        filterSalesExecutiveListInactive.clear();
+        inactiveCountSalesMen = 0;
+      }
+    } catch (e) {
+      print("Error fetching inactive staff details: $e");
+    } finally {
+      session.end();
+      _isLoadingEmployee = false;
+      notifyListeners();
+    }
+  }
+
   clearSalesmanList(String type) {
-    if (type == "Active") {
+    final cleanType = type.trim().toLowerCase();
+    if (cleanType == "active") {
       filterSalesExecutiveListActive = salesExecutiveListAcitve;
-    } else {
+    } else if (cleanType == "vacation") {
       filterSalesExecutiveListVacation = salesExecutiveListVacation;
+    } else if (cleanType == "inactive" || cleanType == "inactive staff") {
+      filterSalesExecutiveListInactive = salesExecutiveListInactive;
     }
     notifyListeners();
   }
@@ -1216,6 +1427,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     activeCountSalesMen = 0;
     vacationCountSalesMan = 0;
+    inactiveCountSalesMen = 0;
 
     try {
       int totalCount = 0;
@@ -1256,6 +1468,11 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     await getAllStaffActive(region, jobRole);
     await getAllStaffVacation(region, jobRole);
+    await getAllStaffInactive(region, jobRole);
+
+    inactiveCountSalesMen = salesExecutiveListInactive.length;
+    final remainingActive = activeCountSalesMen - inactiveCountSalesMen;
+    activeCountSalesMen = remainingActive > 0 ? remainingActive : salesExecutiveListAcitve.length;
 
     _isLoading = false;
     notifyListeners();
@@ -1265,17 +1482,33 @@ class SalesManagerMainProvider with ChangeNotifier {
   List<StaffDetailsClass> driverList = [];
   List<StaffDetailsClass> activedriverList = [];
   List<StaffDetailsClass> vacationdriverList = [];
+  List<StaffDetailsClass> inactiveDriverList = [];
+  String driverRegion = '';
+  String driverSearchQuery = '';
+  bool inactiveDriverLoading = false;
+  bool hasFetchedInactiveDriver = false;
+
+  void clearDriverSearch() {
+    if (driverSearchQuery.isEmpty) return;
+    driverSearchQuery = '';
+    notifyListeners();
+  }
+
   List<StaffDetailsClass> searchDrivers(String query, BuildContext context) {
+    driverSearchQuery = query;
+    notifyListeners();
     SalesExecutiveScreenProvider provider = Provider.of(context, listen: false);
-    final listToSearch = provider.driverScreenSelectedTab == 'Active'
+    final selectedTab = provider.driverScreenSelectedTab.trim().toLowerCase();
+    final listToSearch = selectedTab == 'active'
         ? activedriverList
-        : vacationdriverList;
+        : (selectedTab == 'vacation' ? vacationdriverList : inactiveDriverList);
 
     return listToSearch.where((driver) {
-      return driver.staffEmployeeId
-              .toLowerCase()
-              .contains(query.toLowerCase()) ||
-          driver.staffName.toLowerCase().contains(query.toLowerCase());
+      final q = query.toLowerCase();
+      return driver.staffEmployeeId.toLowerCase().contains(q) ||
+          driver.staffName.toLowerCase().contains(q) ||
+          driver.spareStaffStatus.toLowerCase().contains(q) ||
+          (driver.isSpareStaff && 'spare'.contains(q));
     }).toList();
   }
 
@@ -1284,6 +1517,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   Future<void> getActiveDriver(
     String region,
   ) async {
+    driverRegion = region;
     driverDataloading = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       notifyListeners();
@@ -1293,6 +1527,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     );
     try {
       activedriverList.clear();
+      vacationdriverList.clear();
+      inactiveDriverList.clear();
 
       var datas = await db
           .collection("STAFF_DETAILS")
@@ -1343,6 +1579,29 @@ class SalesManagerMainProvider with ChangeNotifier {
           }
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
+          final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+          final bool isSpareBool = rawIsSpare == true ||
+              rawIsSpare?.toString().toLowerCase() == "true" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+
+          final String rawStatus = (map["STATUS"] ??
+                  (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO"
+                      ? "INACTIVE"
+                      : "ACTIVE"))
+              .toString()
+              .trim()
+              .toUpperCase();
+
+          final bool isDeact = (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO") ||
+              rawStatus == "INACTIVE" ||
+              rawStatus == "DEACTIVATED" ||
+              (map["IS_DEACTIVATED"] == true) ||
+              (map["IS_DEACTIVATED"]?.toString().toLowerCase() == "true");
+
+          final bool isSpare = isSpareBool && rawStatus == "ACTIVE" && !isDeact;
+          final String spareStatus = isSpare ? "Spare" : "Not Spare Staff";
+
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             map['SECTION'] ?? '',
@@ -1366,11 +1625,20 @@ class SalesManagerMainProvider with ChangeNotifier {
             addedDate,
             vacationFrom,
             vacationTo,
-            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+            isDeactivated: isDeact,
+            isSpareStaff: isSpare,
+            spareStaffStatus: spareStatus,
           );
 
-          if (staff.vacationCustomer == 'On Vacation') continue;
+          if (isDeact) {
+            inactiveDriverList.add(staff);
+            continue;
+          }
+          if (staff.vacationCustomer == 'On Vacation') {
+            vacationdriverList.add(staff);
+            continue;
+          }
 
           activedriverList.add(staff);
         }
@@ -1381,6 +1649,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       print("Error fetching Driver details: $e");
     } finally {
       session.end();
+      hasFetchedInactiveDriver = true;
       Future.microtask(() {
         driverDataloading = false;
         notifyListeners();
@@ -1391,6 +1660,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   Future<void> getVacationDriver(
     String region,
   ) async {
+    driverRegion = region;
     driverDataloading = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       notifyListeners();
@@ -1450,6 +1720,29 @@ class SalesManagerMainProvider with ChangeNotifier {
           }
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
+          final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+          final bool isSpareBool = rawIsSpare == true ||
+              rawIsSpare?.toString().toLowerCase() == "true" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+
+          final String rawStatus = (map["STATUS"] ??
+                  (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO"
+                      ? "INACTIVE"
+                      : "ACTIVE"))
+              .toString()
+              .trim()
+              .toUpperCase();
+
+          final bool isDeact = (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO") ||
+              rawStatus == "INACTIVE" ||
+              rawStatus == "DEACTIVATED" ||
+              (map["IS_DEACTIVATED"] == true) ||
+              (map["IS_DEACTIVATED"]?.toString().toLowerCase() == "true");
+
+          final bool isSpare = isSpareBool && rawStatus == "ACTIVE" && !isDeact;
+          final String spareStatus = isSpare ? "Spare" : "Not Spare Staff";
+
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             map['SECTION'] ?? '',
@@ -1473,10 +1766,13 @@ class SalesManagerMainProvider with ChangeNotifier {
             addedDate,
             vacationFrom,
             vacationTo,
-            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+            isDeactivated: isDeact,
+            isSpareStaff: isSpare,
+            spareStaffStatus: spareStatus,
           );
 
+          if (isDeact) continue;
           if (staff.vacationCustomer != 'On Vacation') continue;
 
           vacationdriverList.add(staff);
@@ -1489,6 +1785,151 @@ class SalesManagerMainProvider with ChangeNotifier {
     } finally {
       session.end();
       Future.microtask(() {
+        driverDataloading = false;
+        notifyListeners();
+      });
+    }
+  }
+
+  Future<void> getInactiveDriver(
+    String region,
+  ) async {
+    if (inactiveDriverLoading) return;
+    driverRegion = region;
+    inactiveDriverLoading = true;
+    if (inactiveDriverList.isEmpty) {
+      driverDataloading = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        notifyListeners();
+      });
+    }
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getInactiveDriver',
+    );
+    try {
+      inactiveDriverList.clear();
+
+      var datas = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+          .where("STAFF_REGION", isEqualTo: region)
+          .get();
+      session.trackRead("STAFF_DETAILS", "STAFF_JOB_ROLE == Driver && STAFF_REGION == $region", datas.docs.length);
+
+      if (datas.docs.isNotEmpty) {
+        for (var element in datas.docs) {
+          Map<String, dynamic> map = element.data();
+
+          List<String> cleanRoutes(dynamic raw) {
+            List<String> list = [];
+            if (raw is List) {
+              list = raw.map((e) => e?.toString() ?? '').toList();
+            } else if (raw != null) {
+              list = [raw.toString()];
+            }
+            return list
+                .map((r) => r
+                    .replaceAll('[', '')
+                    .replaceAll(']', '')
+                    .replaceAll('"', '')
+                    .replaceAll("'", '')
+                    .trim())
+                .where((r) {
+                  final lower = r.toLowerCase();
+                  return lower.isNotEmpty && lower != 'null' && lower != 'none' && lower != 'n/a';
+                })
+                .toList();
+          }
+
+          List<String> routes = cleanRoutes(map["STAFF_ROUTE"]);
+          List<String> routeIds = cleanRoutes(map["STAFF_ROUTE_ID"]);
+          String addedDate = '';
+          if (map['ADDED_TIME'] != null) {
+            if (map['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy')
+                  .format((map['ADDED_TIME'] as Timestamp).toDate());
+            } else if (map['ADDED_TIME'] is String) {
+              addedDate = map['ADDED_TIME'];
+            }
+          }
+          String vacationFrom = '';
+          String vacationTo = '';
+
+          if (map['VACATION_FROM'] != null &&
+              map['VACATION_FROM'] is Timestamp) {
+            vacationFrom = DateFormat('dd-MM-yyyy')
+                .format((map['VACATION_FROM'] as Timestamp).toDate());
+          }
+
+          if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
+            vacationTo = DateFormat('dd-MM-yyyy')
+                .format((map['VACATION_TO'] as Timestamp).toDate());
+          }
+          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
+
+          final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+          final bool isSpareBool = rawIsSpare == true ||
+              rawIsSpare?.toString().toLowerCase() == "true" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+              map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+
+          final String rawStatus = (map["STATUS"] ??
+                  (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO"
+                      ? "INACTIVE"
+                      : "ACTIVE"))
+              .toString()
+              .trim()
+              .toUpperCase();
+
+          final bool isDeact = (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO") ||
+              rawStatus == "INACTIVE" ||
+              rawStatus == "DEACTIVATED" ||
+              (map["IS_DEACTIVATED"] == true) ||
+              (map["IS_DEACTIVATED"]?.toString().toLowerCase() == "true");
+
+          if (!isDeact) continue;
+
+          StaffDetailsClass staff = StaffDetailsClass(
+            map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            map['SECTION'] ?? '',
+            map['TRANSFER_TO_ROUTE_ID'] ?? '',
+            map["STAFF_JOB_ROLE"]?.toString() ?? '',
+            map["STAFF_ID"]?.toString() ?? '',
+            map["STAFF_REGION"]?.toString() ?? '',
+            map["STAFF_REGION_ID"]?.toString() ?? '',
+            map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
+            map["STAFF_EMIRATES_ID"]?.toString() ?? '',
+            map["STAFF_NAME"]?.toString() ?? '',
+            map["STAFF_IMAGE"]?.toString() ?? '',
+            map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
+            map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+            map['STAFF_LATITUDE']?.toString() ?? '',
+            map['STAFF_LONGITUDE']?.toString() ?? '',
+            routes,
+            routeIds,
+            map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+            map['VACATION_STATUS'] ?? '',
+            addedDate,
+            vacationFrom,
+            vacationTo,
+            double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+            isDeactivated: true,
+            isSpareStaff: isSpareBool,
+            spareStaffStatus: isSpareBool ? "Spare" : "Not Spare Staff",
+          );
+
+          inactiveDriverList.add(staff);
+        }
+      } else {
+        print("No Inactive Driver records found in Firebase");
+      }
+    } catch (e) {
+      print("Error fetching Inactive Driver details: $e");
+    } finally {
+      session.end();
+      hasFetchedInactiveDriver = true;
+      Future.microtask(() {
+        inactiveDriverLoading = false;
         driverDataloading = false;
         notifyListeners();
       });
@@ -3006,6 +3447,30 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       for (var element in datas.docs) {
         final map = element.data();
+
+        final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+        final bool isSpareBool = rawIsSpare == true ||
+            rawIsSpare?.toString().toLowerCase() == "true" ||
+            map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare staff" ||
+            map["SPARE_STAFF_STATUS"]?.toString().trim().toLowerCase() == "spare";
+
+        final String rawStatus = (map["STATUS"] ??
+                (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO"
+                    ? "INACTIVE"
+                    : "ACTIVE"))
+            .toString()
+            .trim()
+            .toUpperCase();
+
+        final bool isDeact = (map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO") ||
+            rawStatus == "INACTIVE" ||
+            rawStatus == "DEACTIVATED" ||
+            (map["IS_DEACTIVATED"] == true) ||
+            (map["IS_DEACTIVATED"]?.toString().toLowerCase() == "true");
+
+        final bool isSpare = isSpareBool && rawStatus == "ACTIVE" && !isDeact;
+        final String spareStatus = isSpare ? "Spare" : "Not Spare Staff";
+
         final staff = StaffDetailsClass(
           map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
           map['SECTION'] ?? '',
@@ -3046,8 +3511,10 @@ class SalesManagerMainProvider with ChangeNotifier {
               ? DateFormat('dd-MM-yyyy')
                   .format((map['VACATION_TO'] as Timestamp).toDate())
               : '',
-          isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
           double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+          isDeactivated: isDeact,
+          isSpareStaff: isSpare,
+          spareStaffStatus: spareStatus,
         );
         allSalesmenForSearch.add(staff);
       }
@@ -3065,36 +3532,105 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   void searchSalesmanForSM(String query, String type) {
     final searchQuery = query.toLowerCase().trim();
+    final cleanType = type.trim().toLowerCase();
 
     if (searchQuery.isEmpty) {
       // When query is cleared, restore the paginated display lists
-      if (type.toLowerCase() == 'active') {
+      if (cleanType == 'active') {
         filterSalesExecutiveListActive = List.from(salesExecutiveListAcitve);
-      } else {
+      } else if (cleanType == 'vacation') {
         filterSalesExecutiveListVacation =
             List.from(salesExecutiveListVacation);
+      } else if (cleanType == 'inactive' || cleanType == 'inactive staff') {
+        filterSalesExecutiveListInactive =
+            List.from(salesExecutiveListInactive);
       }
       notifyListeners();
       return;
     }
 
-    // Filter from the full unpagin ated list
+    // Filter from the full unpaginated list
     final results = allSalesmenForSearch.where((enquiry) {
       final isVacation =
           enquiry.vacationCustomer?.toLowerCase() == 'on vacation';
-      if (type.toLowerCase() == 'active' && isVacation) return false;
-      if (type.toLowerCase() != 'active' && !isVacation) return false;
+      if (cleanType == 'inactive' || cleanType == 'inactive staff') {
+        if (!enquiry.isDeactivated) return false;
+      } else if (cleanType == 'vacation') {
+        if (enquiry.isDeactivated || !isVacation) return false;
+      } else {
+        if (enquiry.isDeactivated || isVacation) return false;
+      }
       return enquiry.staffName.toLowerCase().contains(searchQuery) ||
           enquiry.staffPhoneNumber.toLowerCase().contains(searchQuery) ||
-          enquiry.staffEmployeeId.toLowerCase().contains(searchQuery);
+          enquiry.staffEmployeeId.toLowerCase().contains(searchQuery) ||
+          (enquiry.isSpareStaff && 'spare'.contains(searchQuery));
     }).toList();
 
-    if (type.toLowerCase() == 'active') {
+    if (cleanType == 'active') {
       filterSalesExecutiveListActive = results;
-    } else {
+    } else if (cleanType == 'vacation') {
       filterSalesExecutiveListVacation = results;
+    } else if (cleanType == 'inactive' || cleanType == 'inactive staff') {
+      filterSalesExecutiveListInactive = results;
     }
 
+    notifyListeners();
+  }
+
+  void searchSalesExecutiveForSM(String query, String type) {
+    final searchQuery = query.toLowerCase().trim();
+    final cleanType = type.trim().toLowerCase();
+
+    if (searchQuery.isEmpty) {
+      if (cleanType == 'active') {
+        filterSalesExecutiveListActive = List.from(salesExecutiveListAcitve);
+      } else if (cleanType == 'vacation') {
+        filterSalesExecutiveListVacation =
+            List.from(salesExecutiveListVacation);
+      } else if (cleanType == 'inactive' || cleanType == 'inactive staff') {
+        filterSalesExecutiveListInactive =
+            List.from(salesExecutiveListInactive);
+      }
+      notifyListeners();
+      return;
+    }
+
+    final results = allSalesExecutivesForSearch.where((enquiry) {
+      final isVacation =
+          enquiry.vacationCustomer?.toLowerCase() == 'on vacation';
+      if (cleanType == 'inactive' || cleanType == 'inactive staff') {
+        if (!enquiry.isDeactivated) return false;
+      } else if (cleanType == 'vacation') {
+        if (enquiry.isDeactivated || !isVacation) return false;
+      } else {
+        if (enquiry.isDeactivated || isVacation) return false;
+      }
+      return enquiry.staffName.toLowerCase().contains(searchQuery) ||
+          enquiry.staffPhoneNumber.toLowerCase().contains(searchQuery) ||
+          enquiry.staffEmployeeId.toLowerCase().contains(searchQuery) ||
+          (enquiry.isSpareStaff && 'spare'.contains(searchQuery));
+    }).toList();
+
+    if (cleanType == 'active') {
+      filterSalesExecutiveListActive = results;
+    } else if (cleanType == 'vacation') {
+      filterSalesExecutiveListVacation = results;
+    } else if (cleanType == 'inactive' || cleanType == 'inactive staff') {
+      filterSalesExecutiveListInactive = results;
+    }
+
+    notifyListeners();
+  }
+
+  void clearSalesExecutiveSearch(String category) {
+    final cleanType = category.trim().toLowerCase();
+    if (cleanType == 'active') {
+      filterSalesExecutiveListActive = List.from(salesExecutiveListAcitve);
+    } else if (cleanType == 'vacation') {
+      filterSalesExecutiveListVacation = List.from(salesExecutiveListVacation);
+    } else if (cleanType == 'inactive' || cleanType == 'inactive staff') {
+      filterSalesExecutiveListInactive = List.from(salesExecutiveListInactive);
+    }
     notifyListeners();
   }
 

@@ -31,8 +31,22 @@ class CustomersScreen extends StatelessWidget {
     var isWeb=width>600;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      body: SingleChildScrollView(
-        child: Column(
+      body: NotificationListener<ScrollNotification>(
+        onNotification: (ScrollNotification scrollInfo) {
+          if (scrollInfo.metrics.pixels >=
+              scrollInfo.metrics.maxScrollExtent - 250) {
+            final saleExPro =
+                Provider.of<SalesExecutiveProvider>(context, listen: false);
+            if (saleExPro.hasMoreCustomerSearchResults &&
+                !saleExPro.isLoadingMoreCustomers &&
+                !saleExPro.isLoadingCustomers) {
+              saleExPro.loadMoreSearchCustomers();
+            }
+          }
+          return false;
+        },
+        child: SingleChildScrollView(
+          child: Column(
           children: [
             Consumer3<MainProvider,SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
                 builder: (context48, value,salesExPro,salesExHomePro,child) {
@@ -159,7 +173,7 @@ class CustomersScreen extends StatelessWidget {
             }),
           ],
         ),
-      ),
+      )),
     );
   }
 }
