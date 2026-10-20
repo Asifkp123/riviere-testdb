@@ -83,10 +83,12 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
 
   Future<void> _extractLocationFromUrl(String urlString) async {
     debugPrint("🗺️ _extractLocationFromUrl: $urlString");
-    if (mounted) setState(() => _isLoading = true);
+    if (!mounted) return;
+    setState(() => _isLoading = true);
 
     try {
       final LatLng? extractedLatLng = await resolveGoogleMapsCoordinates(urlString);
+      if (!mounted) return;
 
       if (extractedLatLng != null) {
         debugPrint("✅ Successfully extracted LatLng: $extractedLatLng");
@@ -100,6 +102,7 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
         await _getCurrentLocation();
       }
     } catch (e) {
+      if (!mounted) return;
       debugPrint("Error in _extractLocationFromUrl: $e");
       if (widget.initialLocation != null &&
           (widget.initialLocation!.latitude.abs() > 0.0001 || widget.initialLocation!.longitude.abs() > 0.0001)) {
@@ -139,11 +142,14 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
   }
 
   Future<void> _getCurrentLocation() async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
     try {
       LocationPermission permission = await Geolocator.checkPermission();
+      if (!mounted) return;
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
+        if (!mounted) return;
         if (permission == LocationPermission.denied) {
           _showSnackBar('Location permissions are denied', context);
           _ensureFallbackLocation();
@@ -161,10 +167,12 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
         locationSettings: AndroidSettings(accuracy: LocationAccuracy.high),
         desiredAccuracy: LocationAccuracy.high,
       );
+      if (!mounted) return;
 
       final LatLng location = LatLng(position.latitude, position.longitude);
       _updateSelectedLocation(location);
     } catch (e) {
+      if (!mounted) return;
       _showSnackBar('Error getting location: $e', context);
       _ensureFallbackLocation();
     } finally {
@@ -173,7 +181,8 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
   }
 
   void _ensureFallbackLocation() {
-    if (_selectedLocation == null && mounted) {
+    if (!mounted) return;
+    if (_selectedLocation == null) {
       const fallback = LatLng(25.2048, 55.2708);
       _selectedLocation = fallback;
       _markers = {
@@ -185,11 +194,13 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
           infoWindow: const InfoWindow(title: 'Selected Location'),
         ),
       };
+      if (mounted) setState(() {});
       _mapController?.moveCamera(CameraUpdate.newLatLngZoom(fallback, 12));
     }
   }
 
   Future<void> _updateSelectedLocation(LatLng location) async {
+    if (!mounted) return;
     _selectedLocation = location;
     _markers = {
       Marker(
@@ -208,6 +219,7 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
         location.latitude,
         location.longitude,
       );
+      if (!mounted) return;
 
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks[0];
@@ -237,10 +249,12 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
 
   Future<void> _searchLocation(String query) async {
     if (query.isEmpty) return;
+    if (!mounted) return;
 
     setState(() => _isLoading = true);
     try {
       List<Location> locations = await locationFromAddress(query);
+      if (!mounted) return;
       if (locations.isNotEmpty) {
         final location = LatLng(
           locations.first.latitude,
@@ -251,13 +265,16 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
         _mapController?.moveCamera(CameraUpdate.newLatLngZoom(location, 15));
       }
     } catch (e) {
-      _showSnackBar('Error searching location: $e',context);
+      if (mounted) {
+        _showSnackBar('Error searching location: $e', context);
+      }
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   void _showSnackBar(String message,BuildContext context) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );

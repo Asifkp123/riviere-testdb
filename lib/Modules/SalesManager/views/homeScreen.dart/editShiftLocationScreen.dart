@@ -241,7 +241,10 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
     super.initState();
     final mapPro = Provider.of<MapProvider>(context, listen: false);
     mapPro.setSkipAutoLocation(true);
-    mapPro.clearMapControllers();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      mapPro.clearMapControllers();
+    });
     // Load regions first, then fetch and populate data
     _loadRegionsAndData();
   }
