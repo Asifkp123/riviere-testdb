@@ -17,6 +17,9 @@ import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
 import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../Controllers/store_manager_web_controller.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/modal/couponModel.dart' hide CouponModel;
+import 'package:riviere/Modules/SalesManager/modalClass/coupenModel.dart';
+import '../../../Common/web_coupon_camera_scanner_dialog.dart';
 import '../homeScreen/home_screen.dart';
 import 'inventory_warehouse_transferPreview.dart';
 
@@ -162,16 +165,66 @@ class wareHouseTransferScreen extends StatelessWidget {
                                     break;
                                   }
                                 }
-                                // Check coupon controllers
+                                // Check coupon controllers (Bulk or Serialized)
                                 if (!hasAtLeastOneValue) {
-                                  for (var controller in provider.couponQuantityControllers.values) {
-                                    if (controller.text.isNotEmpty) {
-                                      hasAtLeastOneValue = true;
-                                      break;
+                                  if (provider.isWarehouseSerializedTransfer) {
+                                    final entries = provider.getWarehouseSerializedTransferEntries();
+                                    for (var entry in entries) {
+                                      if (entry.coupon == null) continue;
+                                      for (var r in entry.ranges) {
+                                        final s = int.tryParse(r.startController.text.trim());
+                                        final end = int.tryParse(r.endController.text.trim());
+                                        if (s != null && end != null && s > 0 && end >= s) {
+                                          hasAtLeastOneValue = true;
+                                          break;
+                                        }
+                                      }
+                                      if (hasAtLeastOneValue) break;
+                                    }
+                                  } else {
+                                    for (var controller in provider.couponQuantityControllers.values) {
+                                      if (controller.text.isNotEmpty && (int.tryParse(controller.text) ?? 0) > 0) {
+                                        hasAtLeastOneValue = true;
+                                        break;
+                                      }
                                     }
                                   }
                                 }
-                                if (!hasAtLeastOneValue) {
+
+                                // Additional validation for Serialized transfer if active
+                                if (provider.isWarehouseSerializedTransfer) {
+                                  final entries = provider.getWarehouseSerializedTransferEntries();
+                                  for (int i = 0; i < entries.length; i++) {
+                                    final entry = entries[i];
+                                    bool anyRangeFilled = entry.ranges.any((r) =>
+                                        r.startController.text.trim().isNotEmpty ||
+                                        r.endController.text.trim().isNotEmpty);
+                                    if (anyRangeFilled && entry.coupon == null) {
+                                      errorMessage = 'Please select a coupon series for Series #${i + 1}';
+                                      break;
+                                    }
+                                    for (int r = 0; r < entry.ranges.length; r++) {
+                                      final range = entry.ranges[r];
+                                      final sText = range.startController.text.trim();
+                                      final eText = range.endController.text.trim();
+                                      if (sText.isNotEmpty || eText.isNotEmpty) {
+                                        final s = int.tryParse(sText);
+                                        final e = int.tryParse(eText);
+                                        if (s == null || e == null || s <= 0) {
+                                          errorMessage = 'Please enter valid positive book numbers for Range #${r + 1} in Series #${i + 1}';
+                                          break;
+                                        }
+                                        if (e < s) {
+                                          errorMessage = 'Start book cannot be greater than end book in Range #${r + 1}';
+                                          break;
+                                        }
+                                      }
+                                    }
+                                    if (errorMessage != null) break;
+                                  }
+                                }
+
+                                if (!hasAtLeastOneValue && errorMessage == null) {
                                   errorMessage = 'Please enter at least one quantity';
                                 }
                               }
@@ -537,45 +590,564 @@ class wareHouseTransferScreen extends StatelessWidget {
                                           },
                                         ),
 
-                                        sizedBoxHT10,
-                                        Align(
-                                          alignment: Alignment.centerLeft,
-                                          child: Text_Widget(
-                                            text: "Coupons",
-                                            fontSize: font16,
-                                            fontweight: wt400,
-                                            color: black1111,
-                                          ),
-                                        ),
-                                        sizedBoxHT10,
-                                        ListView.builder(
-                                          shrinkWrap: true,
-                                          physics: const NeverScrollableScrollPhysics(),
-                                          itemCount: value1.regionCoupons.length,
-                                          itemBuilder: (context, index) {
-                                            final coupon = value1.regionCoupons[index];
-                                            final focusIndex = petBottlesLoadingList.length + accessoriesLoadingList.length + 2 + index;
-                                            value1.couponQuantityControllers.putIfAbsent(
-                                              coupon.couponId,
-                                                  () => TextEditingController(),
-                                            );
-                                            return Padding(
-                                              padding: const EdgeInsets.only(bottom: 10),
-                                              child: ProductsWidget(
-                                                controller: value1.couponQuantityControllers[coupon.couponId],
-                                                iconData: Icons.arrow_upward_outlined,
-                                                productColor: greenFFBA,
-                                                backgroundColor: Colors.white,
-                                                quantityBoxColor: whiteF7F7,
-                                                bottleText: coupon.name,
-                                                packageImagePath: 'assets/icons/package-received.png',
-                                                focusNode: value1.getFocusNode(focusIndex),
-                                                fieldIndex: focusIndex,
-                                                onSubmitted: (_) => value1.handleEnterKey(fieldIndex: focusIndex),
+                                        sizedBoxHT15,
+                                        // Coupons Header with Unlocked Mode Toggle (Bulk vs Serialized)
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: "Coupons",
+                                              fontSize: font16,
+                                              fontweight: wt600,
+                                              color: black1111,
+                                            ),
+                                            // Serialized vs Bulk Toggle Pills
+                                            Container(
+                                              padding: const EdgeInsets.all(3),
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(9),
+                                                color: greyF3F3,
+                                                border: Border.all(color: greyEBEB),
                                               ),
-                                            );
-                                          },
+                                              child: Row(
+                                                children: [
+                                                  // Bulk Transfer Pill
+                                                  InkWell(
+                                                    onTap: () {
+                                                      if (value1.isWarehouseSerializedTransfer) {
+                                                        value1.setWarehouseSerializedTransfer(false);
+                                                      }
+                                                    },
+                                                    borderRadius: BorderRadius.circular(7),
+                                                    child: Container(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                                      decoration: BoxDecoration(
+                                                        color: !value1.isWarehouseSerializedTransfer ? blue3F9D : Colors.transparent,
+                                                        borderRadius: BorderRadius.circular(7),
+                                                      ),
+                                                      child: Row(
+                                                        children: [
+                                                          Icon(
+                                                            Icons.format_list_numbered,
+                                                            size: 14,
+                                                            color: !value1.isWarehouseSerializedTransfer ? Colors.white : grey5454,
+                                                          ),
+                                                          const SizedBox(width: 5),
+                                                          Text(
+                                                            'Bulk Quantity',
+                                                            style: TextStyle(
+                                                              fontSize: 12,
+                                                              fontWeight: FontWeight.bold,
+                                                              color: !value1.isWarehouseSerializedTransfer ? Colors.white : grey5454,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 4),
+                                                  // Serialized Transfer Pill (UNLOCKED!)
+                                                  InkWell(
+                                                    onTap: () {
+                                                      if (!value1.isWarehouseSerializedTransfer) {
+                                                        value1.setWarehouseSerializedTransfer(true);
+                                                      }
+                                                    },
+                                                    borderRadius: BorderRadius.circular(7),
+                                                    child: Container(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                                      decoration: BoxDecoration(
+                                                        color: value1.isWarehouseSerializedTransfer ? blue3F9D : Colors.transparent,
+                                                        borderRadius: BorderRadius.circular(7),
+                                                      ),
+                                                      child: Row(
+                                                        children: [
+                                                          Icon(
+                                                            Icons.qr_code_scanner,
+                                                            size: 14,
+                                                            color: value1.isWarehouseSerializedTransfer ? Colors.white : grey5454,
+                                                          ),
+                                                          const SizedBox(width: 5),
+                                                          Text(
+                                                            'Serialized (Book Range)',
+                                                            style: TextStyle(
+                                                              fontSize: 12,
+                                                              fontWeight: FontWeight.bold,
+                                                              color: value1.isWarehouseSerializedTransfer ? Colors.white : grey5454,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
                                         ),
+                                        sizedBoxHT10,
+
+                                        // Mode 1: Bulk Transfer (By Quantity)
+                                        if (!value1.isWarehouseSerializedTransfer)
+                                          ListView.builder(
+                                            shrinkWrap: true,
+                                            physics: const NeverScrollableScrollPhysics(),
+                                            itemCount: value1.regionCoupons.length,
+                                            itemBuilder: (context, index) {
+                                              final coupon = value1.regionCoupons[index];
+                                              final focusIndex = petBottlesLoadingList.length + accessoriesLoadingList.length + 2 + index;
+                                              value1.couponQuantityControllers.putIfAbsent(
+                                                coupon.couponId,
+                                                () => TextEditingController(),
+                                              );
+                                              return Padding(
+                                                padding: const EdgeInsets.only(bottom: 10),
+                                                child: ProductsWidget(
+                                                  controller: value1.couponQuantityControllers[coupon.couponId],
+                                                  iconData: Icons.arrow_upward_outlined,
+                                                  productColor: greenFFBA,
+                                                  backgroundColor: Colors.white,
+                                                  quantityBoxColor: whiteF7F7,
+                                                  bottleText: coupon.name,
+                                                  packageImagePath: 'assets/icons/package-received.png',
+                                                  focusNode: value1.getFocusNode(focusIndex),
+                                                  fieldIndex: focusIndex,
+                                                  onSubmitted: (_) => value1.handleEnterKey(fieldIndex: focusIndex),
+                                                ),
+                                              );
+                                            },
+                                          ),
+
+                                        // Mode 2: Serialized Transfer (By Book Range / Barcode Scanning)
+                                        if (value1.isWarehouseSerializedTransfer)
+                                          Container(
+                                            padding: const EdgeInsets.all(14),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(color: whiteEBEB, width: 1.2),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: Color(0x0A000000),
+                                                  blurRadius: 6,
+                                                  offset: Offset(0, 2),
+                                                ),
+                                              ],
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                // Subheader with Add Series button
+                                                Row(
+                                                  children: [
+                                                    CircleAvatar(
+                                                      backgroundColor: blueDBF3.withValues(alpha: 0.5),
+                                                      radius: 14,
+                                                      child: const Icon(Icons.menu_book, color: blue3F9D, size: 16),
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    const Expanded(
+                                                      child: Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        children: [
+                                                          Text(
+                                                            'Serialized Book Range Transfer',
+                                                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: black1111),
+                                                          ),
+                                                          Text(
+                                                            'Define book ranges or scan coupon barcodes to transfer to target warehouse',
+                                                            style: TextStyle(fontSize: 11, color: grey5454),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    OutlinedButton.icon(
+                                                      onPressed: () {
+                                                        value1.addWarehouseSerializedTransferEntry();
+                                                      },
+                                                      icon: const Icon(Icons.add, size: 14, color: blue3F9D),
+                                                      label: const Text(
+                                                        'Add Series',
+                                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: blue3F9D),
+                                                      ),
+                                                      style: OutlinedButton.styleFrom(
+                                                        side: const BorderSide(color: blue3F9D),
+                                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 14),
+
+                                                // Series entries list
+                                                Builder(
+                                                  builder: (context) {
+                                                    final entries = value1.getWarehouseSerializedTransferEntries();
+                                                    return ListView.separated(
+                                                      shrinkWrap: true,
+                                                      physics: const NeverScrollableScrollPhysics(),
+                                                      itemCount: entries.length,
+                                                      separatorBuilder: (context, _) => const SizedBox(height: 14),
+                                                      itemBuilder: (context, sIdx) {
+                                                        final entry = entries[sIdx];
+                                                        final coupon = entry.coupon;
+
+                                                        int seriesTotalBooks = 0;
+                                                        int seriesValidRanges = 0;
+                                                        for (final r in entry.ranges) {
+                                                          final s = int.tryParse(r.startController.text.trim());
+                                                          final end = int.tryParse(r.endController.text.trim());
+                                                          if (s != null && end != null && s > 0 && end >= s && coupon != null) {
+                                                            seriesTotalBooks += (end - s + 1);
+                                                            seriesValidRanges++;
+                                                          }
+                                                        }
+                                                        final hasValidRange = seriesTotalBooks > 0;
+
+                                                        final selectedCoupon = value1.regionCoupons.any((c) => c.couponId == entry.coupon?.couponId)
+                                                            ? value1.regionCoupons.firstWhere((c) => c.couponId == entry.coupon?.couponId)
+                                                            : null;
+
+                                                        return Container(
+                                                          padding: const EdgeInsets.all(12),
+                                                          decoration: BoxDecoration(
+                                                            color: whiteF7F7,
+                                                            borderRadius: BorderRadius.circular(10),
+                                                            border: Border.all(
+                                                              color: hasValidRange ? blue3F9D.withValues(alpha: 0.35) : whiteE6E6,
+                                                              width: hasValidRange ? 1.4 : 1,
+                                                            ),
+                                                          ),
+                                                          child: Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: [
+                                                              // Row with Entry Badge and Remove Series Button
+                                                              Row(
+                                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                children: [
+                                                                  Row(
+                                                                    children: [
+                                                                      Container(
+                                                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                                        decoration: BoxDecoration(
+                                                                          color: blue3F9D.withValues(alpha: 0.12),
+                                                                          borderRadius: BorderRadius.circular(6),
+                                                                        ),
+                                                                        child: Text(
+                                                                          'Series #${sIdx + 1}',
+                                                                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: blue3F9D),
+                                                                        ),
+                                                                      ),
+                                                                      if (hasValidRange) ...[
+                                                                        const SizedBox(width: 8),
+                                                                        Container(
+                                                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                                          decoration: BoxDecoration(
+                                                                            color: Colors.green.withValues(alpha: 0.12),
+                                                                            borderRadius: BorderRadius.circular(6),
+                                                                          ),
+                                                                          child: Text(
+                                                                            '$seriesTotalBooks Books Ready ($seriesValidRanges ${seriesValidRanges == 1 ? "range" : "ranges"})',
+                                                                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.green),
+                                                                          ),
+                                                                        ),
+                                                                      ],
+                                                                    ],
+                                                                  ),
+                                                                  if (entries.length > 1)
+                                                                    InkWell(
+                                                                      onTap: () {
+                                                                        value1.removeWarehouseSerializedTransferEntry(sIdx);
+                                                                      },
+                                                                      borderRadius: BorderRadius.circular(6),
+                                                                      child: const Padding(
+                                                                        padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                                                        child: Row(
+                                                                          children: [
+                                                                            Icon(Icons.delete_outline, size: 14, color: Colors.red),
+                                                                            SizedBox(width: 4),
+                                                                            Text('Remove', style: TextStyle(fontSize: 11, color: Colors.red, fontWeight: FontWeight.w600)),
+                                                                          ],
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                ],
+                                                              ),
+                                                              const SizedBox(height: 10),
+
+                                                              // Dropdown to select coupon series
+                                                              const Text(
+                                                                'Select Coupon Series',
+                                                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: grey5454),
+                                                              ),
+                                                              const SizedBox(height: 4),
+                                                              Container(
+                                                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                                                                decoration: BoxDecoration(
+                                                                  color: whiteFFFF,
+                                                                  borderRadius: BorderRadius.circular(8),
+                                                                  border: Border.all(color: whiteE6E6),
+                                                                ),
+                                                                child: DropdownButtonHideUnderline(
+                                                                  child: DropdownButton<CouponModel>(
+                                                                    isExpanded: true,
+                                                                    icon: const Icon(Icons.keyboard_arrow_down, color: grey5454, size: 20),
+                                                                    value: selectedCoupon,
+                                                                    hint: const Text('Choose a coupon series...', style: TextStyle(color: grey5454, fontSize: 12)),
+                                                                    items: value1.regionCoupons.map((couponItem) {
+                                                                      final seriesName = (couponItem.serialNumber.trim().isNotEmpty
+                                                                              ? couponItem.serialNumber.trim()
+                                                                              : couponItem.name.split(' ').first)
+                                                                          .toUpperCase();
+                                                                      final leafCount = couponItem.leafCount > 0 ? couponItem.leafCount : 11;
+                                                                      return DropdownMenuItem<CouponModel>(
+                                                                        value: couponItem,
+                                                                        child: Row(
+                                                                          children: [
+                                                                            Text(couponItem.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: black1111)),
+                                                                            const SizedBox(width: 8),
+                                                                            Container(
+                                                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                                                              decoration: BoxDecoration(
+                                                                                color: blueDBF3.withValues(alpha: 0.5),
+                                                                                borderRadius: BorderRadius.circular(4),
+                                                                              ),
+                                                                              child: Text('Series: $seriesName', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: blue3F9D)),
+                                                                            ),
+                                                                            const SizedBox(width: 6),
+                                                                            Container(
+                                                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                                                              decoration: BoxDecoration(
+                                                                                color: greyF3F3,
+                                                                                borderRadius: BorderRadius.circular(4),
+                                                                              ),
+                                                                              child: Text('$leafCount Leafs', style: const TextStyle(fontSize: 10, color: grey5454)),
+                                                                            ),
+                                                                          ],
+                                                                        ),
+                                                                      );
+                                                                    }).toList(),
+                                                                    onChanged: (val) {
+                                                                      entry.coupon = val;
+                                                                      value1.notify();
+                                                                    },
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              const SizedBox(height: 12),
+
+                                                              // Ranges Section Header
+                                                              Row(
+                                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                children: [
+                                                                  const Text('Book Number Ranges', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: grey5454)),
+                                                                  Text('${entry.ranges.length} ${entry.ranges.length == 1 ? "range" : "ranges"}', style: const TextStyle(fontSize: 11, color: grey8585)),
+                                                                ],
+                                                              ),
+                                                              const SizedBox(height: 6),
+
+                                                              // Ranges list
+                                                              ListView.separated(
+                                                                shrinkWrap: true,
+                                                                physics: const NeverScrollableScrollPhysics(),
+                                                                itemCount: entry.ranges.length,
+                                                                separatorBuilder: (context, _) => const SizedBox(height: 8),
+                                                                itemBuilder: (context, rIdx) {
+                                                                  final range = entry.ranges[rIdx];
+                                                                  final rStart = int.tryParse(range.startController.text.trim());
+                                                                  final rEnd = int.tryParse(range.endController.text.trim());
+                                                                  final hasRange = rStart != null && rEnd != null && rStart > 0 && rEnd >= rStart && coupon != null;
+
+                                                                  return Container(
+                                                                    padding: const EdgeInsets.all(10),
+                                                                    decoration: BoxDecoration(
+                                                                      color: whiteFFFF,
+                                                                      borderRadius: BorderRadius.circular(8),
+                                                                      border: Border.all(
+                                                                        color: hasRange ? blue3F9D.withValues(alpha: 0.35) : whiteE6E6,
+                                                                      ),
+                                                                    ),
+                                                                    child: Column(
+                                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                                      children: [
+                                                                        Row(
+                                                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                          children: [
+                                                                            Row(
+                                                                              children: [
+                                                                                Container(
+                                                                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                                                  decoration: BoxDecoration(
+                                                                                    color: blueDBF3.withValues(alpha: 0.5),
+                                                                                    borderRadius: BorderRadius.circular(4),
+                                                                                  ),
+                                                                                  child: Text('Range #${rIdx + 1}', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: blue3F9D)),
+                                                                                ),
+                                                                                const SizedBox(width: 8),
+                                                                                // Camera Scan Button
+                                                                                InkWell(
+                                                                                  onTap: () async {
+                                                                                    final startScanned = await WebCouponCameraScannerDialog.scanSingle(
+                                                                                      context,
+                                                                                      title: '1. Scan START Book',
+                                                                                      subtitle: coupon != null ? coupon.name : 'Align start coupon barcode in frame',
+                                                                                      leafCount: coupon?.leafCount ?? 11,
+                                                                                      keepSeries: false,
+                                                                                    );
+                                                                                    if (startScanned == null || startScanned.isEmpty || !context.mounted) return;
+                                                                                    range.startController.text = cleanCouponBarcode(startScanned, leafCount: coupon?.leafCount ?? 11, keepSeries: false);
+
+                                                                                    if (!context.mounted) return;
+                                                                                    final endScanned = await WebCouponCameraScannerDialog.scanSingle(
+                                                                                      context,
+                                                                                      title: '2. Scan END Book',
+                                                                                      subtitle: coupon != null ? coupon.name : 'Align end coupon barcode in frame',
+                                                                                      leafCount: coupon?.leafCount ?? 11,
+                                                                                      keepSeries: false,
+                                                                                    );
+                                                                                    if (endScanned != null && endScanned.isNotEmpty && context.mounted) {
+                                                                                      range.endController.text = cleanCouponBarcode(endScanned, leafCount: coupon?.leafCount ?? 11, keepSeries: false);
+                                                                                    }
+                                                                                    value1.notify();
+                                                                                  },
+                                                                                  borderRadius: BorderRadius.circular(4),
+                                                                                  child: Container(
+                                                                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                                                    decoration: BoxDecoration(
+                                                                                      color: blue3F9D.withValues(alpha: 0.1),
+                                                                                      borderRadius: BorderRadius.circular(4),
+                                                                                      border: Border.all(color: blue3F9D.withValues(alpha: 0.3)),
+                                                                                    ),
+                                                                                    child: const Row(
+                                                                                      mainAxisSize: MainAxisSize.min,
+                                                                                      children: [
+                                                                                        Icon(Icons.camera_alt_outlined, size: 12, color: blue3F9D),
+                                                                                        SizedBox(width: 4),
+                                                                                        Text('Scan Camera', style: TextStyle(fontSize: 10, color: blue3F9D, fontWeight: FontWeight.bold)),
+                                                                                      ],
+                                                                                    ),
+                                                                                  ),
+                                                                                ),
+                                                                                if (hasRange) ...[
+                                                                                  const SizedBox(width: 8),
+                                                                                  Text(
+                                                                                    '${rEnd - rStart + 1} Books (${(rEnd - rStart + 1) * (coupon.leafCount > 0 ? coupon.leafCount : 11)} Leafs)',
+                                                                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.green),
+                                                                                  ),
+                                                                                ],
+                                                                              ],
+                                                                            ),
+                                                                            if (entry.ranges.length > 1)
+                                                                              InkWell(
+                                                                                onTap: () {
+                                                                                  entry.removeRange(rIdx);
+                                                                                  value1.notify();
+                                                                                },
+                                                                                borderRadius: BorderRadius.circular(4),
+                                                                                child: const Padding(
+                                                                                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                                                                  child: Row(
+                                                                                    children: [
+                                                                                      Icon(Icons.close, size: 14, color: Colors.red),
+                                                                                      SizedBox(width: 2),
+                                                                                      Text('Remove', style: TextStyle(fontSize: 10, color: Colors.red)),
+                                                                                    ],
+                                                                                  ),
+                                                                                ),
+                                                                              ),
+                                                                          ],
+                                                                        ),
+                                                                        const SizedBox(height: 8),
+
+                                                                        // Start and End text inputs
+                                                                        Row(
+                                                                          children: [
+                                                                            Expanded(
+                                                                              child: TextFormField(
+                                                                                controller: range.startController,
+                                                                                focusNode: range.startFocusNode,
+                                                                                keyboardType: TextInputType.number,
+                                                                                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                                                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                                                                                decoration: InputDecoration(
+                                                                                  isDense: true,
+                                                                                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                                                                  labelText: 'Start Book #',
+                                                                                  labelStyle: const TextStyle(fontSize: 11, color: grey5454),
+                                                                                  hintText: 'e.g. 101',
+                                                                                  prefixIcon: const Icon(Icons.numbers, size: 16, color: grey5454),
+                                                                                  filled: true,
+                                                                                  fillColor: whiteF7F7,
+                                                                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: whiteE6E6)),
+                                                                                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: whiteE6E6)),
+                                                                                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: blue3F9D, width: 1.5)),
+                                                                                ),
+                                                                                onChanged: (val) {
+                                                                                  value1.notify();
+                                                                                },
+                                                                              ),
+                                                                            ),
+                                                                            const SizedBox(width: 8),
+                                                                            Expanded(
+                                                                              child: TextFormField(
+                                                                                controller: range.endController,
+                                                                                focusNode: range.endFocusNode,
+                                                                                keyboardType: TextInputType.number,
+                                                                                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                                                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                                                                                decoration: InputDecoration(
+                                                                                  isDense: true,
+                                                                                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                                                                  labelText: 'End Book #',
+                                                                                  labelStyle: const TextStyle(fontSize: 11, color: grey5454),
+                                                                                  hintText: 'e.g. 150',
+                                                                                  prefixIcon: const Icon(Icons.numbers, size: 16, color: grey5454),
+                                                                                  filled: true,
+                                                                                  fillColor: whiteF7F7,
+                                                                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: whiteE6E6)),
+                                                                                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: whiteE6E6)),
+                                                                                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: blue3F9D, width: 1.5)),
+                                                                                ),
+                                                                                onChanged: (val) {
+                                                                                  value1.notify();
+                                                                                },
+                                                                              ),
+                                                                            ),
+                                                                          ],
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  );
+                                                                },
+                                                              ),
+                                                              const SizedBox(height: 8),
+
+                                                              // Add Range Button within Series
+                                                              Align(
+                                                                alignment: Alignment.centerLeft,
+                                                                child: TextButton.icon(
+                                                                  onPressed: () {
+                                                                    entry.addRange();
+                                                                    value1.notify();
+                                                                  },
+                                                                  icon: const Icon(Icons.add, size: 14, color: blue3F9D),
+                                                                  label: const Text(
+                                                                    'Add Another Range for this Series',
+                                                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: blue3F9D),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  },
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                       ],
                                     ),
                                   sizedBoxHT10,

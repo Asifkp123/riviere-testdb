@@ -5411,7 +5411,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       BuildContext context,
       String? connectionAddedBy,
       String fromWhere,
-      List<ExistingProductModel> existingAccessoriesList) async {
+      List<ExistingProductModel> existingAccessoriesList)
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addNewCustomerForCC',
     );
@@ -5508,8 +5509,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["EMAIL_ID"] = emailController.text.trim();
       map["EMAIL_ID_LOWERCASE"] = emailController.text.trim().toLowerCase();
       map["REMARKS"] = remarkController.text.trim();
-      map["ADDED_BY_NAME"] = userName ?? "Unknown";
-      map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      // map["ADDED_BY_NAME"] = userName ?? "Unknown";
+      // map["ADDED_ADMIN_TYPE"] = "Customer Care";
       map["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
       map["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
       map["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
@@ -6524,8 +6525,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["EMAIL_ID"] = emailController.text.trim();
       map["EMAIL_ID_LOWERCASE"] = emailController.text.trim().toLowerCase();
       map["REMARKS"] = remarkController.text.trim();
-      map["ADDED_BY_NAME"] = userName ?? "Unknown";
-      map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      // map["ADDED_BY_NAME"] = userName ?? "Unknown";
+      // map["ADDED_ADMIN_TYPE"] = "Customer Care";
       map["REGION"] = regionName ?? "";
       map["REGION_ID"] = regionId ?? "";
       map["ROUTE_ID"] = routeID ?? "";
@@ -17453,14 +17454,16 @@ pageSize        : $pageSize
         'ASSIGNED_STAFF_NAME': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentName).toList()
             : selectedExecutive.map((a) => a.agentName).toList(),
-        'ASSIGNED_ROUTE': selectedRole == 'Route'
-            ? (selectedPhoneOrderRouteId != null &&
-                    selectedPhoneOrderRouteId!.isNotEmpty
-                ? selectedPhoneOrderRouteId!
+        'ASSIGNED_ROUTE': selectedRole == 'Sales Manager'
+            ? ''
+            : (selectedRole == 'Route'
+                ? (selectedPhoneOrderRouteId != null &&
+                        selectedPhoneOrderRouteId!.isNotEmpty
+                    ? selectedPhoneOrderRouteId!
+                    : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
+                        .toString())
                 : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
-                    .toString())
-            : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
-                .toString(),
+                    .toString()),
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': getUAETimestamp(),
@@ -17754,7 +17757,9 @@ pageSize        : $pageSize
         'SELECTED_CHANNEL': selectedActionLabel,
       };
 
-      if (selectedPhoneOrderRouteId != null &&
+      if (selectedRole == 'Sales Manager') {
+        ticketData['ASSIGNED_ROUTE'] = '';
+      } else if (selectedPhoneOrderRouteId != null &&
           selectedPhoneOrderRouteId!.isNotEmpty) {
         ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
       } else {
@@ -18099,10 +18104,12 @@ pageSize        : $pageSize
       List<String> assignedStaffIds = [];
       List<String> assignedStaffNames = [];
       List<String> assignedExecutiveNames = [];
-      String assignedRoute = (selectedPhoneOrderRouteId != null &&
-              selectedPhoneOrderRouteId!.isNotEmpty)
-          ? selectedPhoneOrderRouteId!
-          : (customerData['ROUTE_NUMBER']?.toString() ?? '');
+      String assignedRoute = selectedRole == 'Sales Manager'
+          ? ''
+          : ((selectedPhoneOrderRouteId != null &&
+                  selectedPhoneOrderRouteId!.isNotEmpty)
+              ? selectedPhoneOrderRouteId!
+              : (customerData['ROUTE_NUMBER']?.toString() ?? ''));
 
       if (selectedRole == 'Sales Manager') {
         assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
@@ -18341,10 +18348,12 @@ pageSize        : $pageSize
       List<String> assignedStaffIds = [];
       List<String> assignedStaffNames = [];
       List<String> assignedExecutiveNames = [];
-      String assignedRoute = (selectedPhoneOrderRouteId != null &&
-          selectedPhoneOrderRouteId!.isNotEmpty)
-          ? selectedPhoneOrderRouteId!
-          : (customerData['ROUTE_NUMBER']?.toString() ?? '');
+      String assignedRoute = selectedRole == 'Sales Manager'
+          ? ''
+          : ((selectedPhoneOrderRouteId != null &&
+                  selectedPhoneOrderRouteId!.isNotEmpty)
+              ? selectedPhoneOrderRouteId!
+              : (customerData['ROUTE_NUMBER']?.toString() ?? ''));
 
       if (selectedRole == 'Sales Manager') {
         assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
@@ -18636,13 +18645,15 @@ pageSize        : $pageSize
       List<String> assignedStaffIds = [];
       List<String> assignedStaffNames = [];
       List<String> assignedExecutiveNames = [];
-      String assignedRoute = (selectedPhoneOrderRouteId != null &&
-              selectedPhoneOrderRouteId!.isNotEmpty)
-          ? selectedPhoneOrderRouteId!
-          : (customerData['ROUTE_NUMBER']?.toString() ??
-              oldDocData?['ROUTE_NUMBER']?.toString() ??
-              oldDocData?['ASSIGNED_ROUTE']?.toString() ??
-              '');
+      String assignedRoute = selectedJobRoll.jobRollName == 'Sales Manager'
+          ? ''
+          : ((selectedPhoneOrderRouteId != null &&
+                  selectedPhoneOrderRouteId!.isNotEmpty)
+              ? selectedPhoneOrderRouteId!
+              : (customerData['ROUTE_NUMBER']?.toString() ??
+                  oldDocData?['ROUTE_NUMBER']?.toString() ??
+                  oldDocData?['ASSIGNED_ROUTE']?.toString() ??
+                  ''));
 
       if (selectedJobRoll.jobRollName == 'Sales Manager') {
         assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
@@ -29539,7 +29550,8 @@ pageSize        : $pageSize
   ///dont remove
   Future<bool> submitData(
       BuildContext context, String documentId, String from,
-      {bool isReassign = false}) async {
+      {bool isReassign = false})
+  async {
     setIsSubmitting(true);
     PendingTasksProvider pendingTaskPro =
         Provider.of<PendingTasksProvider>(context, listen: false);

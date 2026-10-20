@@ -1185,6 +1185,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   void dispose() {
     _disposed = true;
     _debounceTimer?.cancel();
+    _referralDebounce?.cancel();
     focSubscription?.cancel();
     _fiveGallonSubscription?.cancel();
     stockTransferSubscription?.cancel();
@@ -3663,7 +3664,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           : (prefs.getString('job_role') ??
               prefs.getString('staffJobRole') ??
               prefs.getString('loginType'));
-
+      print("DEBUG loginUserNamEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEe=$loginUserName role=$loginJobRole id=$loginUserId");
       // Set enquiryId
       enquiryId = docId;
       final session = FirestoreLogger.I.startSession(
@@ -5916,7 +5917,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       String docId,
       String addedType,
       String fromWhere,
-      String loginUserType) async {
+      String loginUserType)
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addCustomersFromEnquiries',
       customTag: 'doc-$docId',
@@ -7108,7 +7110,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> addNewCustomerFromEnquiriesList(
-      String enquiryId, String customerId) async {
+      String enquiryId, String customerId)
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addNewCustomerFromEnquiriesList',
       customTag: 'enquiry-$enquiryId-cust-$customerId',
@@ -7144,6 +7147,20 @@ class SalesExecutiveProvider with ChangeNotifier {
         final joinedTimestamp = Timestamp.fromDate(now);
         data["JOINED_DATE"] = joinedTimestamp;
         data["CUSTOMER_JOINED_DATE"] = joinedTimestamp;
+        final prefs = await SharedPreferences.getInstance();
+
+        String? loginUserName = prefs.getString('userName');
+        String? loginJobRole = prefs.getString('job_role') ??
+            prefs.getString('staffJobRole') ??
+            prefs.getString('loginType');
+
+        data["ADDED_BY_NAME"] = loginUserName ?? "";
+        data["ADDED_ADMIN_TYPE"] = loginJobRole ?? "";
+
+        await db.collection("ENQUIRIES").doc(enquiryId).set({
+          "ADDED_BY_NAME": loginUserName ?? "",
+          "ADDED_ADMIN_TYPE": loginJobRole ?? "",
+        }, SetOptions(merge: true));
         await db
             .collection("CUSTOMERS")
             .doc(customerId)
@@ -7626,6 +7643,58 @@ class SalesExecutiveProvider with ChangeNotifier {
       return (d["STAFF_ID"] ?? snap.docs.first.id).toString();
     } catch (e) {
       print("Referral fetch error: $e");
+      return "";
+    }
+  }
+  // ===== NEW: referral staff name preview =====
+  Timer? _referralDebounce;
+  bool referralLoading = false;
+  String referralStaffName = "";
+  bool referralNotFound = false;
+
+  void onReferralCodeChanged(String value) {
+    _referralDebounce?.cancel();
+    final code = value.trim();
+
+    if (code.isEmpty) {
+      referralLoading = false;
+      referralStaffName = "";
+      referralNotFound = false;
+      notifyListeners();
+      return;
+
+    }
+
+    referralLoading = true;
+    referralStaffName = "";
+    referralNotFound = false;
+    notifyListeners();
+
+    _referralDebounce = Timer(const Duration(milliseconds: 600), () async {
+      final name = await getReferralStaffName(code);
+
+
+      if (enquiryCustomerReferralCodeCt.text.trim() != code) return;
+
+      referralLoading = false;
+      referralStaffName = name;
+      referralNotFound = name.isEmpty;
+      notifyListeners();
+    });
+  }
+
+  Future<String> getReferralStaffName(String code) async {
+    try {
+      final snap = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_EMPLOYEE_ID", isEqualTo: code)
+          .limit(1)
+          .get();
+      if (snap.docs.isEmpty) return "";
+      final d = snap.docs.first.data();
+      return (d["STAFF_NAME"] ?? "").toString();
+    } catch (e) {
+      print("Referral name fetch error: $e");
       return "";
     }
   }
@@ -8224,12 +8293,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "ADDED_BY_NAME": loginUserName!,
       "ADDED_BY_PHONE": loginPhoneNumber,
       "ADDED_ADMIN_TYPE": loginJobRole!.toUpperCase(),
-      "ADDED_BY_DESIGNATION": (customerData.addedByType != null && customerData.addedByType!.isNotEmpty)
-          ? customerData.addedByType!.toUpperCase()
-          : (loginJobRole ?? "n").toUpperCase(),
-      // "ADDED_BY_DESIGNATION_NEW": (customerData.addedByType != null && customerData.addedByType!.isNotEmpty)
-      //     ? customerData.addedByType!.toUpperCase()
-      //     : (loginJobRole ?? "n").toUpperCase(),
+      "ADDED_BY_DESIGNATION": (loginJobRole ?? "n").toUpperCase(),
       if (loginJobRole.toUpperCase() == "SALES EXECUTIVE" &&
           customerData.addedByType != null &&
           customerData.addedByType!.toUpperCase() == "CUSTOMER CARE")
@@ -28192,7 +28256,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
 
-  /// new coupon logic code............
+  /// new coupon logic code............ sreerag
   // Future<void> approveExecutiveCouponTransfer(
   //     BuildContext context,
   //     TransferModel transfer,
