@@ -2826,6 +2826,15 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
         for (var element in querySnapshot.docs) {
           final data = element.data() as Map<String, dynamic>;
+          final String assignedRole =
+              (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')
+                  .toString()
+                  .trim()
+                  .replaceAll(' ', '')
+                  .toLowerCase();
+          if (assignedRole == 'salesmanager') {
+            continue;
+          }
           allServiceRequestsList
               .add(ServiceRequestSalesMan.fromFirestore(data));
         }
@@ -2884,6 +2893,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
           session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
 
       _pendingserviceRequests = querySnapshot.docs
+          .where((doc) {
+            final data = doc.data();
+            final String assignedRole =
+                (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')
+                    .toString()
+                    .trim()
+                    .replaceAll(' ', '')
+                    .toLowerCase();
+            return assignedRole != 'salesmanager';
+          })
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
       _pendingserviceRequests.sort((a, b) => a.createdDate.compareTo(b.createdDate));
@@ -2929,6 +2948,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
           session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
 
       _pendingserviceRequests = querySnapshot.docs
+          .where((doc) {
+            final data = doc.data();
+            final String assignedRole =
+                (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')
+                    .toString()
+                    .trim()
+                    .replaceAll(' ', '')
+                    .toLowerCase();
+            return assignedRole != 'salesmanager';
+          })
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
       _pendingserviceRequests.sort((a, b) => a.createdDate.compareTo(b.createdDate));

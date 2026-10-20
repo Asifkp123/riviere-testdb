@@ -17454,14 +17454,16 @@ pageSize        : $pageSize
         'ASSIGNED_STAFF_NAME': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentName).toList()
             : selectedExecutive.map((a) => a.agentName).toList(),
-        'ASSIGNED_ROUTE': selectedRole == 'Route'
-            ? (selectedPhoneOrderRouteId != null &&
-                    selectedPhoneOrderRouteId!.isNotEmpty
-                ? selectedPhoneOrderRouteId!
+        'ASSIGNED_ROUTE': selectedRole == 'Sales Manager'
+            ? ''
+            : (selectedRole == 'Route'
+                ? (selectedPhoneOrderRouteId != null &&
+                        selectedPhoneOrderRouteId!.isNotEmpty
+                    ? selectedPhoneOrderRouteId!
+                    : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
+                        .toString())
                 : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
-                    .toString())
-            : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
-                .toString(),
+                    .toString()),
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': getUAETimestamp(),
@@ -17755,7 +17757,9 @@ pageSize        : $pageSize
         'SELECTED_CHANNEL': selectedActionLabel,
       };
 
-      if (selectedPhoneOrderRouteId != null &&
+      if (selectedRole == 'Sales Manager') {
+        ticketData['ASSIGNED_ROUTE'] = '';
+      } else if (selectedPhoneOrderRouteId != null &&
           selectedPhoneOrderRouteId!.isNotEmpty) {
         ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
       } else {
@@ -18100,10 +18104,12 @@ pageSize        : $pageSize
       List<String> assignedStaffIds = [];
       List<String> assignedStaffNames = [];
       List<String> assignedExecutiveNames = [];
-      String assignedRoute = (selectedPhoneOrderRouteId != null &&
-              selectedPhoneOrderRouteId!.isNotEmpty)
-          ? selectedPhoneOrderRouteId!
-          : (customerData['ROUTE_NUMBER']?.toString() ?? '');
+      String assignedRoute = selectedRole == 'Sales Manager'
+          ? ''
+          : ((selectedPhoneOrderRouteId != null &&
+                  selectedPhoneOrderRouteId!.isNotEmpty)
+              ? selectedPhoneOrderRouteId!
+              : (customerData['ROUTE_NUMBER']?.toString() ?? ''));
 
       if (selectedRole == 'Sales Manager') {
         assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
@@ -18342,10 +18348,12 @@ pageSize        : $pageSize
       List<String> assignedStaffIds = [];
       List<String> assignedStaffNames = [];
       List<String> assignedExecutiveNames = [];
-      String assignedRoute = (selectedPhoneOrderRouteId != null &&
-          selectedPhoneOrderRouteId!.isNotEmpty)
-          ? selectedPhoneOrderRouteId!
-          : (customerData['ROUTE_NUMBER']?.toString() ?? '');
+      String assignedRoute = selectedRole == 'Sales Manager'
+          ? ''
+          : ((selectedPhoneOrderRouteId != null &&
+                  selectedPhoneOrderRouteId!.isNotEmpty)
+              ? selectedPhoneOrderRouteId!
+              : (customerData['ROUTE_NUMBER']?.toString() ?? ''));
 
       if (selectedRole == 'Sales Manager') {
         assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
@@ -18637,13 +18645,15 @@ pageSize        : $pageSize
       List<String> assignedStaffIds = [];
       List<String> assignedStaffNames = [];
       List<String> assignedExecutiveNames = [];
-      String assignedRoute = (selectedPhoneOrderRouteId != null &&
-              selectedPhoneOrderRouteId!.isNotEmpty)
-          ? selectedPhoneOrderRouteId!
-          : (customerData['ROUTE_NUMBER']?.toString() ??
-              oldDocData?['ROUTE_NUMBER']?.toString() ??
-              oldDocData?['ASSIGNED_ROUTE']?.toString() ??
-              '');
+      String assignedRoute = selectedJobRoll.jobRollName == 'Sales Manager'
+          ? ''
+          : ((selectedPhoneOrderRouteId != null &&
+                  selectedPhoneOrderRouteId!.isNotEmpty)
+              ? selectedPhoneOrderRouteId!
+              : (customerData['ROUTE_NUMBER']?.toString() ??
+                  oldDocData?['ROUTE_NUMBER']?.toString() ??
+                  oldDocData?['ASSIGNED_ROUTE']?.toString() ??
+                  ''));
 
       if (selectedJobRoll.jobRollName == 'Sales Manager') {
         assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();

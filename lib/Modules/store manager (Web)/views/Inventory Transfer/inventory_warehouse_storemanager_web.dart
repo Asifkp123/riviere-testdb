@@ -658,8 +658,12 @@ class inventoryPending extends StatelessWidget {
                             if (transfer.otherProducts != null)
                               ...List.generate(transfer.otherProducts!.length, (index) {
                                 var product = transfer.otherProducts![index];
+                                final isSer = product['IS_SERIALIZED'] == true;
+                                final extra = isSer && product['START_BOOK'] != null
+                                    ? " (${product['SERIES_NAME']} #${product['START_BOOK']}-#${product['END_BOOK']})"
+                                    : "";
                                 return {
-                                  'label': product['productName'] ?? 'Product ${index + 1}',
+                                  'label': "${product['productName'] ?? 'Product ${index + 1}'}$extra",
                                   'count': (product['quantity'] ?? 0).toString(),
                                 };
                               }),
@@ -1081,8 +1085,12 @@ class inventoryPending extends StatelessWidget {
                             if (transfer.otherProducts != null)
                               ...List.generate(transfer.otherProducts!.length, (index) {
                                 var product = transfer.otherProducts![index];
+                                final isSer = product['IS_SERIALIZED'] == true;
+                                final extra = isSer && product['START_BOOK'] != null
+                                    ? " (${product['SERIES_NAME']} #${product['START_BOOK']}-#${product['END_BOOK']})"
+                                    : "";
                                 return {
-                                  'label': product['productName'] ?? 'Product ${index + 1}',
+                                  'label': "${product['productName'] ?? 'Product ${index + 1}'}$extra",
                                   'count': (product['quantity'] ?? 0).toString(),
                                 };
                               }),
@@ -1341,8 +1349,12 @@ class inventoryApproved extends StatelessWidget {
                             if (transfer.otherProducts != null)
                               ...List.generate(transfer.otherProducts!.length, (index) {
                                 var product = transfer.otherProducts![index];
+                                final isSer = product['IS_SERIALIZED'] == true;
+                                final extra = isSer && product['START_BOOK'] != null
+                                    ? " (${product['SERIES_NAME']} #${product['START_BOOK']}-#${product['END_BOOK']})"
+                                    : "";
                                 return {
-                                  'label': product['productName'] ?? 'Product ${index + 1}',
+                                  'label': "${product['productName'] ?? 'Product ${index + 1}'}$extra",
                                   'count': (product['quantity'] ?? 0).toString(),
                                 };
                               }),
@@ -1636,8 +1648,12 @@ class inventoryApproved extends StatelessWidget {
                             if (transfer.otherProducts != null)
                               ...List.generate(transfer.otherProducts!.length, (index) {
                                 var product = transfer.otherProducts![index];
+                                final isSer = product['IS_SERIALIZED'] == true;
+                                final extra = isSer && product['START_BOOK'] != null
+                                    ? " (${product['SERIES_NAME']} #${product['START_BOOK']}-#${product['END_BOOK']})"
+                                    : "";
                                 return {
-                                  'label': product['productName'] ?? 'Product ${index + 1}',
+                                  'label': "${product['productName'] ?? 'Product ${index + 1}'}$extra",
                                   'count': (product['quantity'] ?? 0).toString(),
                                 };
                               }),
@@ -1814,8 +1830,12 @@ class inventoryRejected extends StatelessWidget {
                             if (transfer.otherProducts != null)
                               ...List.generate(transfer.otherProducts!.length, (index) {
                                 var product = transfer.otherProducts![index];
+                                final isSer = product['IS_SERIALIZED'] == true;
+                                final extra = isSer && product['START_BOOK'] != null
+                                    ? " (${product['SERIES_NAME']} #${product['START_BOOK']}-#${product['END_BOOK']})"
+                                    : "";
                                 return {
-                                  'label': product['productName'] ?? 'Product ${index + 1}',
+                                  'label': "${product['productName'] ?? 'Product ${index + 1}'}$extra",
                                   'count': (product['quantity'] ?? 0).toString(),
                                 };
                               }),
@@ -2109,8 +2129,12 @@ class inventoryRejected extends StatelessWidget {
                             if (transfer.otherProducts != null)
                               ...List.generate(transfer.otherProducts!.length, (index) {
                                 var product = transfer.otherProducts![index];
+                                final isSer = product['IS_SERIALIZED'] == true;
+                                final extra = isSer && product['START_BOOK'] != null
+                                    ? " (${product['SERIES_NAME']} #${product['START_BOOK']}-#${product['END_BOOK']})"
+                                    : "";
                                 return {
-                                  'label': product['productName'] ?? 'Product ${index + 1}',
+                                  'label': "${product['productName'] ?? 'Product ${index + 1}'}$extra",
                                   'count': (product['quantity'] ?? 0).toString(),
                                 };
                               }),
