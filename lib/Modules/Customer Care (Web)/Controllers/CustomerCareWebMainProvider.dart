@@ -6242,11 +6242,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         );
       } else {
         batch.set(
-          db.collection("CUSTOMERS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
-        batch.set(
           db.collection("EXISTING_CUSTOMER").doc(id),
           map,
           SetOptions(merge: true),
