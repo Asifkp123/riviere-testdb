@@ -89,7 +89,7 @@ class SalesByCreditExcelService {
         'Customer Name',
         'Route',
         'Mobile number',
-        'Customer Id',
+        'Customer Code',
         'Product',
         'Qty',
         'Price',
@@ -181,7 +181,7 @@ class SalesByCreditExcelService {
 
         sheet
             .getRangeByIndex(currentRow, 5)
-            .setText((row['customer id'] ?? '').toString());
+            .setText((row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString());
         sheet.getRangeByIndex(currentRow, 5).cellStyle = dataStyle;
 
         sheet.getRangeByIndex(currentRow, 6).setText(productNamesStr);

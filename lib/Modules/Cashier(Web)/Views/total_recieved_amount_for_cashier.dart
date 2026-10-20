@@ -525,7 +525,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Customer Name',
       'Mobile number',
       'Route',
-      'Customer Id',
+      'Customer Code',
       'Product',
       'Price',
       'Qty',
@@ -545,7 +545,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Customer Name': 2.0,
       'Mobile number': 1.6,
       'Route': 1.5,
-      'Customer Id': 1.5,
+      'Customer Code': 1.5,
       'Product': 2.8,
       'Price': 1.0,
       'Qty': 0.9,
@@ -603,7 +603,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
 
     final flexMap = {
       'SL No.': 0.7, 'Customer Name': 2.0, 'Mobile number': 1.6,'Route': 1.5,
-      'Customer Id': 1.5, 'Product': 2.8, 'Price': 1.0, 'Qty': 0.9,
+      'Customer Code': 1.5, 'Product': 2.8, 'Price': 1.0, 'Qty': 0.9,
       'Online': 1.1, 'Cash': 1.1, 'Card': 1.1, 'Coupon': 1.1, 'Total': 1.2, 'Time': 1.2,
     };
 
@@ -770,7 +770,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               _buildCell(i == 0 ? (row['customer name'] ?? '') : '', flexMap['Customer Name']!, alignLeft: true),
               _buildCell(i == 0 ? (row['customer phone'] ?? '') : '', flexMap['Mobile number']!),
               _buildCell(i == 0 ? (row['route'] ?? '') : '', flexMap['Route']!),
-              _buildCell(i == 0 ? (row['customer id'] ?? '') : '', flexMap['Customer Id']!),
+              _buildCell(i == 0 ? (row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '') : '', flexMap['Customer Code']!),
               _buildCell(product['productName'] ?? '', flexMap['Product']!, alignLeft: true),
               _buildCell(((product['price'] ?? 0) as num).toDouble().toStringAsFixed(2), flexMap['Price']!),
               _buildCell((product['qty'] ?? 0).toString(), flexMap['Qty']!),
@@ -821,7 +821,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Customer Name',
       'Mobile number',
       'Route',
-      'Customer Id',
+      'Customer Code',
       'Product',
       'Price',
       'Qty',
@@ -1019,7 +1019,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         sheet.getRangeByIndex(rowIndex, 2).setText(i == 0 ? (row['customer name'] ?? '').toString() : '');
         sheet.getRangeByIndex(rowIndex, 3).setText(i == 0 ? (row['customer phone'] ?? '').toString() : '');
         sheet.getRangeByIndex(rowIndex, 4).setText(i == 0 ? (row['route'] ?? '').toString() : '');
-        sheet.getRangeByIndex(rowIndex, 5).setText(i == 0 ? (row['customer id'] ?? '').toString() : '');
+        sheet.getRangeByIndex(rowIndex, 5).setText(i == 0 ? (row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString() : '');
         sheet.getRangeByIndex(rowIndex, 6).setText((product['productName'] ?? '').toString());
         sheet.getRangeByIndex(rowIndex, 7).setNumber(((product['price'] ?? 0) as num).toDouble());
         sheet.getRangeByIndex(rowIndex, 8).setNumber(((product['qty'] ?? 0) as num).toDouble());

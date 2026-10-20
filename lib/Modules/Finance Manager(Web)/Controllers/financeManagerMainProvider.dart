@@ -10980,7 +10980,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
           customersByCashReceivedList = List<Map<String, dynamic>>.from(
-              listData.map((item) => Map<String, dynamic>.from(item)));
+              listData.map((item) {
+                final m = Map<String, dynamic>.from(item);
+                m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? m['customer id'] ?? '';
+                return m;
+              }));
           print(
               "✅ [FM Telemetry] fetchCustomersByCashReceivedForHC completed: ${customersByCashReceivedList.length} items");
         } else {
@@ -12006,7 +12010,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
           customersByCashReceivedList = List<Map<String, dynamic>>.from(
-              listData.map((item) => Map<String, dynamic>.from(item)));
+              listData.map((item) {
+                final m = Map<String, dynamic>.from(item);
+                m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? m['customer id'] ?? '';
+                return m;
+              }));
           print(
               "✅ [FM Telemetry] fetchCustomersByCashReceivedForBM completed: ${customersByCashReceivedList.length} items");
         } else {
@@ -12278,6 +12286,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
@@ -12451,6 +12460,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
@@ -12522,6 +12532,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         'customer name': data["CUSTOMER_NAME"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
+        'customer code': data["CUSTOMER_CODE"] ?? "",
         'by cash': data["CASH"] ?? 0,
         'by card': data["CARD"] ?? 0,
         'totalAmount': data["GRAND_TOTAL"] ?? 0,
@@ -13280,7 +13291,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
           customersByPaymentTypeList = List<Map<String, dynamic>>.from(
-              listData.map((item) => Map<String, dynamic>.from(item)));
+              listData.map((item) {
+                final m = Map<String, dynamic>.from(item);
+                m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? m['customer id'] ?? '';
+                return m;
+              }));
           print(
               "✅ [FM Telemetry] fetchCustomersByPaymentType completed: ${customersByPaymentTypeList.length} items");
         } else {
@@ -13381,6 +13396,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'totalAmount': totalAmount,
           'time': data["ADDED_BY_DATE"].toDate(),
         });
@@ -14148,7 +14164,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
           customersByPaymentTypeList = List<Map<String, dynamic>>.from(
-              listData.map((item) => Map<String, dynamic>.from(item)));
+              listData.map((item) {
+                final m = Map<String, dynamic>.from(item);
+                m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? m['customer id'] ?? '';
+                return m;
+              }));
           print(
               "✅ [FM Telemetry] fetchCustomersByPaymentTypeForBM completed: ${customersByPaymentTypeList.length} items");
         } else {
@@ -14575,6 +14595,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         'route': data["ROUTE_NUMBER"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
+        'customer code': data["CUSTOMER_CODE"] ?? "",
         'totalAmount': totalAmount,
         'time': data["ADDED_BY_DATE"] != null
             ? data["ADDED_BY_DATE"].toDate()
@@ -14750,6 +14771,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
@@ -14766,6 +14788,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
@@ -15666,8 +15689,11 @@ Future<void> fetchDepositReturns(
           final d = json['data'];
           totalDepositReturnCount = d['totalDepositReturnCount'] ?? 0;
           depositReturnList = List<Map<String, dynamic>>.from(
-              (d['depositReturnList'] as List)
-                  .map((e) => Map<String, dynamic>.from(e)));
+              (d['depositReturnList'] as List).map((e) {
+                final m = Map<String, dynamic>.from(e);
+                m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? m['customer id'] ?? '';
+                return m;
+              }));
           print(
               "✅ [FM Telemetry] fetchDepositReturns completed: ${depositReturnList.length} items");
         } else {
@@ -15716,6 +15742,7 @@ Future<void> fetchDepositReturns(
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'totalAmount': amount,
           'time': data["ADDED_BY_DATE"],
           'payment_type': data["PAYMENT_TYPE"] ?? [],
@@ -15861,8 +15888,11 @@ Future<void> fetchDepositReturns(
           final d = json['data'];
           totalDepositReturnCount = d['totalDepositReturnCount'] ?? 0;
           depositReturnList = List<Map<String, dynamic>>.from(
-              (d['depositReturnList'] as List)
-                  .map((e) => Map<String, dynamic>.from(e)));
+              (d['depositReturnList'] as List).map((e) {
+                final m = Map<String, dynamic>.from(e);
+                m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? m['customer id'] ?? '';
+                return m;
+              }));
         } else {
           throw Exception(
               json['message'] ?? 'Failed to load region-wise deposit returns');
@@ -15918,6 +15948,7 @@ Future<void> fetchDepositReturns(
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'totalAmount': amount,
           'time': data["ADDED_BY_DATE"],
           'payment_type': data["PAYMENT_TYPE"] ?? [],
@@ -16180,8 +16211,14 @@ Future<void> fetchDepositReturns(
               (d['totalSalesByCreditAmount'] ?? 0.0).toDouble();
           totalCreditCount = d['totalCreditCount'] ?? 0;
           customersCreditList = List<Map<String, dynamic>>.from(
-              (d['customersCreditList'] as List)
-                  .map((e) => Map<String, dynamic>.from(e)));
+              (d['customersCreditList'] as List).map((e) {
+            final m = Map<String, dynamic>.from(e);
+            m['customer code'] = m['customer code'] ??
+                m['CUSTOMER_CODE'] ??
+                m['customer id'] ??
+                '';
+            return m;
+          }));
           print(
               "✅ [FM Telemetry] fetchCustomersCredit completed: ${customersCreditList.length} items");
         } else {
@@ -16251,6 +16288,7 @@ Future<void> fetchDepositReturns(
         'customer name': data["CUSTOMER_NAME"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
+        'customer code': data["CUSTOMER_CODE"] ?? "",
         'by cash': data["CASH"] ?? 0,
         'by card': data["CARD"] ?? 0,
         'totalAmount': grandTotalAmount,
@@ -16513,8 +16551,14 @@ Future<void> fetchDepositReturns(
               (d['totalSalesByCreditAmount'] ?? 0.0).toDouble();
           totalCreditCount = d['totalCreditCount'] ?? 0;
           customersCreditList = List<Map<String, dynamic>>.from(
-              (d['customersCreditList'] as List)
-                  .map((e) => Map<String, dynamic>.from(e)));
+              (d['customersCreditList'] as List).map((e) {
+            final m = Map<String, dynamic>.from(e);
+            m['customer code'] = m['customer code'] ??
+                m['CUSTOMER_CODE'] ??
+                m['customer id'] ??
+                '';
+            return m;
+          }));
         } else {
           throw Exception(
               json['message'] ?? 'Failed to load region credit customers');
@@ -16668,6 +16712,7 @@ Future<void> fetchDepositReturns(
         'customer name': data["CUSTOMER_NAME"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
+        'customer code': data["CUSTOMER_CODE"] ?? "",
         'by cash': data["CASH"] ?? 0,
         'by card': data["CARD"] ?? 0,
         'totalAmount': grandTotalAmount,

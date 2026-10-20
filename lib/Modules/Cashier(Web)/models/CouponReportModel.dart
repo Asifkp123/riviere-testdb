@@ -46,6 +46,7 @@ class CouponReportModelNew {
 class BillDetail {
   final String customerName;
   final String customerPhone;
+  final String customerCode;
   final int quantity;
   final double totalPrice;
   final DateTime time;
@@ -53,6 +54,7 @@ class BillDetail {
   BillDetail({
     required this.customerName,
     required this.customerPhone,
+    this.customerCode = '',
     required this.quantity,
     required this.totalPrice,
     required this.time,
