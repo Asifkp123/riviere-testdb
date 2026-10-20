@@ -6,43 +6,29 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
-import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/transferReportForDriver.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
-import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../../../Widgets/calendarBox_Widget.dart';
-import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Driver/Provider/Driver_provider.dart';
-import '../../../../Driver/views/salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
-import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
-import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
-import '../../../../Sales Executive/views/salesReportScreen/reports_Screen.dart';
 import '../../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
-import '../../../../Store Operator/modals/class.dart';
-import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../../controllers/salesExecutiveScreenController.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
-import '../../salesExecutiveScreen/Customers/Customers_salesexecutive.dart';
 import '../../salesExecutiveScreen/phone_orders_screen.dart';
-import '../../salesExecutiveScreen/salesExecutiveReportScreen/salesExecutiveReports_Screen.dart';
-import '../../salesExecutiveScreen/vehicle_status.dart';
 import '../../salesExecutiveScreen/widgets/customtabbar_for_salesenquiries.dart';
 import 'StatisticsView/salesManagerDriverAssigned.dart';
 import 'customers_for_route.dart';
@@ -58,7 +44,7 @@ class SaleExecutiveForRoute extends StatefulWidget {
   final int? damageCount;
   final String? routeId;
   final String? staffId;
-  SaleExecutiveForRoute({
+  const SaleExecutiveForRoute({
     super.key,
     required this.userId,
     this.executive,
@@ -418,7 +404,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                           color: blue2C3F,
                                         ),
                                         sizedBoxWT5,
-                                        if (widget.executive != null && widget.executive!.staffRoute != null)
+                                        if (widget.executive != null)
                                           ...widget.executive!.staffRoute.map(
                                                 (route) => Padding(
                                                   padding: const EdgeInsets.only(right: 1.0),
@@ -438,7 +424,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                     ),
                                                   ),
                                                 ),
-                                          ).toList(),
+                                          ),
                                       ],
                                     ),
                                   ),
@@ -466,7 +452,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                       borderRadius: BorderRadius.circular(12),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: grey.withOpacity(0.1),
+                                          color: grey.withValues(alpha: 0.1),
                                           spreadRadius: 0,
                                           blurRadius: 2,
                                           offset: const Offset(0, 0),
@@ -553,7 +539,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                     ),
                                     sizedBoxWT5,
                                     widget.isDriver
-                                        ? SizedBox()
+                                        ? const SizedBox()
                                         : Expanded(
                                             child: _buildColumn(
                                                 "Referrals",
@@ -564,12 +550,11 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                       SalesManagerMainProvider>(
                                                   context,
                                                   listen: false);
-                                              if (widget.executive != null &&
-                                                  widget.executive!.staffId != null) {
+                                              if (widget.executive != null) {
                                                 // print("Selected Staff ID: ${executive!.staffId}");
                                                 // print("Is Sales Executive: $isSalesExecutive");
                                                 // print("Is Sales Men: $isSalesMen");
-                                                provider.getCustomersExecutive( widget.executive!.staffId!);
+                                                provider.getCustomersExecutive( widget.executive!.staffId);
                                                 // provider.getCustomers(
                                                 //     widget.executive!.staffId!,
                                                 //     widget.isSalesExecutive,
@@ -928,8 +913,8 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                             return Column(
                                 children: [
                                   Container(
-                                    padding: EdgeInsets.all(10),
-                                    margin: EdgeInsets.symmetric(horizontal: 8),
+                                    padding: const EdgeInsets.all(10),
+                                    margin: const EdgeInsets.symmetric(horizontal: 8),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(12),
@@ -1074,7 +1059,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
           
                                           child: _buildIconColumn(
                                             iconWidget:
-                                                Icon(Icons.receipt, color: Colors.white),
+                                                const Icon(Icons.receipt, color: Colors.white),
                                             label: "Transfer\nReport",
                                           ),
                                         ),
@@ -1100,7 +1085,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                               children: [
                                                 sizedBoxHT10,
                                                 Container(
-                                                  padding: EdgeInsets.symmetric(vertical: 15),
+                                                  padding: const EdgeInsets.symmetric(vertical: 15),
                                                   decoration: BoxDecoration(
                                                       color: whiteFFFF,
                                                       borderRadius: BorderRadius.circular(8)),
@@ -1196,7 +1181,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                                       CrossAxisAlignment.start,
                                                                       children: [
                                                                         driverPro.istockLoading?
-                                                                        Text("Loading...",style: TextStyle(color: Colors.white,fontSize: 12),) :
+                                                                        const Text("Loading...",style: TextStyle(color: Colors.white,fontSize: 12),) :
                                                                         FittedBox(
                                                                           child: Text_Widget(
                                                                             text: '${driverPro.driverCurrentStatus!.filledFiveGallonStock}',
@@ -1235,7 +1220,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                                       CrossAxisAlignment.start,
                                                                       children: [
                                                                         driverPro.istockLoading?
-                                                                        Text("Loading...",style: TextStyle(color: Colors.white,fontSize: 12),) :
+                                                                        const Text("Loading...",style: TextStyle(color: Colors.white,fontSize: 12),) :
                                                                         FittedBox(
                                                                           child: Text_Widget(
                                                                             text: '${driverPro.driverCurrentStatus!.emptyFiveGallonStock}',
@@ -1366,7 +1351,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                           ),
                                                           const Spacer(),
                                                           driverPro.istockLoading?
-                                                          Text("Loading...",style: TextStyle(color: Colors.black,fontSize: 13),) :
+                                                          const Text("Loading...",style: TextStyle(color: Colors.black,fontSize: 13),) :
                                                           Text_Widget(
                                                             text: '${petBottle.stock}',
                                                             fontSize: font16,
@@ -1440,7 +1425,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                           ),
                                                           const Spacer(),
                                                           driverPro.istockLoading?
-                                                          Text("Loading...",style: TextStyle(color: Colors.black,fontSize: 13),) :
+                                                          const Text("Loading...",style: TextStyle(color: Colors.black,fontSize: 13),) :
                                                           Text_Widget(
                                                             text: '${accessory.stock}',
                                                             fontSize: font16,
@@ -1517,7 +1502,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                           ),
                                                           const Spacer(),
                                                           driverPro.istockLoading?
-                                                          Text("Loading...",style: TextStyle(color: Colors.black,fontSize: 13),) :
+                                                          const Text("Loading...",style: TextStyle(color: Colors.black,fontSize: 13),) :
                                                           Text_Widget(
                                                             text: '${otherItem.stock}',
                                                             fontSize: font16,
@@ -1567,11 +1552,11 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
           ),
           child: Center(child: iconWidget),
         ),
-        SizedBox(height: 5),
+        const SizedBox(height: 5),
         Text(
           label,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 10, color: Colors.black),
+          style: const TextStyle(fontSize: 10, color: Colors.black),
         ),
       ],
     );
@@ -1710,14 +1695,14 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                         ),
                         sizedBoxHT3,
                         item.dndStatus=="YES"?
-                        Align(
+                        const Align(
                           alignment: Alignment.topRight,
                           child: Icon(
                             Icons.remove_circle,
                             size: 12,
                             color: red30000,
                           ),
-                        ):SizedBox(),
+                        ):const SizedBox(),
                         sizedBoxHT5,
 
                         Row(
@@ -1835,14 +1820,14 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                           ),
                           sizedBoxHT3,
                           item.dndStatus=="YES"?
-                          Align(
+                          const Align(
                             alignment: Alignment.topRight,
                             child: Icon(
                               Icons.remove_circle,
                               size: 12,
                               color: red30000,
                             ),
-                          ):SizedBox(),
+                          ):const SizedBox(),
                           sizedBoxHT5,
                           CustomerCardWidget(
                             showContactButtons: true,
@@ -1919,14 +1904,14 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                           ),
                           sizedBoxHT3,
                           item.dndStatus=="YES"?
-                          Align(
+                          const Align(
                             alignment: Alignment.topRight,
                             child: Icon(
                               Icons.remove_circle,
                               size: 12,
                               color: red30000,
                             ),
-                          ):SizedBox(),
+                          ):const SizedBox(),
                           sizedBoxHT5,
 
                           Row(
@@ -1990,15 +1975,15 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          padding: EdgeInsets.all(10),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: Colors.blue,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, color: Colors.white),
         ),
-        SizedBox(height: 5),
-        Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+        const SizedBox(height: 5),
+        Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
       ],
     );
   }
@@ -2055,7 +2040,7 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
                         onPressed: () async {
                           if (value.changeroutes.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
+                              const SnackBar(
                                 backgroundColor: Colors.red,
                                 content: Text('Please select a valid route'),
                               ),
@@ -2077,7 +2062,7 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
                           value.driverForRouteSelect(route);
 
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
+                            const SnackBar(
                               backgroundColor: Colors.green,
                               content: Text('Route updated'),
                             ),
@@ -2099,7 +2084,7 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
 
 class CustomerCardWidget extends StatelessWidget {
 
-  CustomerCardWidget({
+  const CustomerCardWidget({
     super.key,
     this.items,
     this.showContactButtons,
@@ -2273,8 +2258,8 @@ class CustomerCardWidget extends StatelessWidget {
                             Column(
                               children: [
                                 showContactButtons == true
-                                    ? SizedBox()
-                                    : SizedBox(),
+                                    ? const SizedBox()
+                                    : const SizedBox(),
                               ],
                             ),
                             Text_Widget(
