@@ -78,11 +78,18 @@ class SalesDetailsScreen extends StatefulWidget {
 class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
   // Map<String, String> couponImages = {};
   bool isLoaded = false;
+  SalesExecutiveProvider? _salesEx;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _salesEx = Provider.of<SalesExecutiveProvider>(context, listen: false);
+  }
+
   @override
   void dispose() {
-    final salesEx = Provider.of<SalesExecutiveProvider>(context, listen: false);
-    salesEx.clearScannedRedeemedLeafs();
-    salesEx.clearScannedCouponBooksForSale();
+    _salesEx?.clearScannedRedeemedLeafs();
+    _salesEx?.clearScannedCouponBooksForSale();
     super.dispose();
   }
 

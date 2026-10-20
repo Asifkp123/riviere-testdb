@@ -1,20 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/modelsScreen/percentage_Model.dart';
-import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../../../Widgets/customerCardWidget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
-import 'package:provider/provider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Admin(web)/models/adminModels.dart';
-import '../../../../Driver/Provider/Driver_provider.dart';
-import '../../../../Sales Executive/models/EnquiryModel.dart';
-import '../../../controllers/Route_Controllers.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import 'active_customer_details_for_route.dart';
 
@@ -151,7 +147,7 @@ class CustomersForRoute extends StatelessWidget {
             child: Column(
               children: [
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   child: SearchBar_Widget(
                     label: "Search Customer",
                     textColor: grey5454,
@@ -162,7 +158,7 @@ class CustomersForRoute extends StatelessWidget {
                     },
                     suffixIcon: customerProvider.isSearchingForExecutive
                         ? IconButton(
-                      icon: Icon(Icons.clear, color: grey5454),
+                      icon: const Icon(Icons.clear, color: grey5454),
                       onPressed: () {
                         searchController.clear();
                         customerProvider.searchCustomersForExecutive('');
@@ -176,7 +172,7 @@ class CustomersForRoute extends StatelessWidget {
                   child:  customerProvider.filteredCustomerListForExecutiveCurtomer.isEmpty ?Center(
                     child: (
                         customerProvider.isSearchingForExecutive
-                        ? Image.asset('assets/loading.gif', scale: 5):Center(
+                        ? Image.asset('assets/loading.gif', scale: 5):const Center(
                       child: Text(
                         "No Customer",
                         style: TextStyle(
@@ -208,7 +204,7 @@ class CustomersForRoute extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                                 child: CustomerCardWidget(
                                   showContactButtons: true,
                                   items: customerItem,
@@ -236,7 +232,7 @@ class CustomersForRoute extends StatelessWidget {
 
 
 class CustomerCardWidget extends StatelessWidget {
-  CustomerCardWidget({
+  const CustomerCardWidget({
     super.key,
     this.items,
     this.showContactButtons,
@@ -420,8 +416,8 @@ class CustomerCardWidget extends StatelessWidget {
                             Column(
                               children: [
                                 showContactButtons == true
-                                    ? SizedBox()
-                                    : SizedBox(),
+                                    ? const SizedBox()
+                                    : const SizedBox(),
                               ],
                             ),
                             Text_Widget(
