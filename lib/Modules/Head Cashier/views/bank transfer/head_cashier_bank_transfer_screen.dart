@@ -223,6 +223,49 @@ class _HeadCashierBankTransferScreenState
           ),
         ),
         const Spacer(),
+        // Excel download button
+        InkWell(
+          onTap: provider.isExportingBankTransferExcel
+              ? null
+              : () => provider.exportBankTransfersToExcel(context),
+          borderRadius: BorderRadius.circular(30),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              border: Border.all(color: const Color(0xFF27AE60), width: 1),
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: Row(
+              children: [
+                if (provider.isExportingBankTransferExcel)
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(Color(0xFF27AE60)),
+                    ),
+                  )
+                else
+                  Image.asset(
+                    "assets/images/vscode-icons_file-type-excel.png",
+                    width: 18,
+                    height: 18,
+                  ),
+                const SizedBox(width: 6),
+                Text_Widget(
+                  text: 'Excel',
+                  fontSize: 13,
+                  fontweight: wt500,
+                  color: const Color(0xFF27AE60),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+
         // Refresh button
         InkWell(
           onTap: provider.clearBankTransferFilters,
