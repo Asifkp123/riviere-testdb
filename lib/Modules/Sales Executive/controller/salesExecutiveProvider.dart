@@ -28141,184 +28141,15 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
 
-  // Future<void> approveExecutiveCouponTransfer(
-  //   BuildContext context,
-  //   TransferModel transfer,
-  //   String currentExecutiveId,
-  // )
-  // async {
-  //   print(
-  //       "[approveExecutiveCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentExecutiveId=$currentExecutiveId");
-  //
-  //   bool? confirm = await showDialog<bool>(
-  //     context: context,
-  //     builder: (BuildContext context) {
-  //       return AlertDialog(
-  //         title: const Text('Confirm Approval'),
-  //         content: const Text(
-  //             'Are you sure you want to approve this coupon transfer?'),
-  //         actions: [
-  //           TextButton(
-  //             onPressed: () => Navigator.of(context).pop(false),
-  //             child: const Text('Cancel'),
-  //           ),
-  //           TextButton(
-  //             onPressed: () => Navigator.of(context).pop(true),
-  //             child: const Text('OK'),
-  //           ),
-  //         ],
-  //       );
-  //     },
-  //   );
-  //
-  //   print(
-  //       "[approveExecutiveCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
-  //
-  //   if (confirm != true) {
-  //     print(
-  //         "[approveExecutiveCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
-  //     return;
-  //   }
-  //
-  //   try {
-  //     showDialog(
-  //       context: context,
-  //       barrierDismissible: false,
-  //       builder: (context) {
-  //         return Center(
-  //           child: Image.asset('assets/loading.gif', scale: 4.5),
-  //         );
-  //       },
-  //     );
-  //
-  //     print(
-  //         "[approveExecutiveCouponTransfer] STEP 3 - calling backend API transferId=${transfer.id} currentExecutiveId=$currentExecutiveId url=$backendUrl/api/approve-executive-coupon-transfer");
-  //
-  //     final response = await http.post(
-  //       Uri.parse('$backendUrl/api/approve-executive-coupon-transfer'),
-  //       headers: {'Content-Type': 'application/json'},
-  //       body: jsonEncode({
-  //         'transferId': transfer.id,
-  //         'currentExecutiveId': currentExecutiveId,
-  //       }),
-  //     );
-  //
-  //     print(
-  //         "[approveExecutiveCouponTransfer] STEP 4 - API response statusCode=${response.statusCode} body=${response.body}");
-  //
-  //     final responseData = jsonDecode(response.body);
-  //
-  //     if (response.statusCode == 200 && responseData['success'] == true) {
-  //       print(
-  //           "[approveExecutiveCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentExecutiveId=$currentExecutiveId");
-  //
-  //       // Finalize COUPON_BOOK_TRANSFERS and COUPONBOOKS on approval
-  //       try {
-  //         final cbtDoc = await FirebaseFirestore.instance
-  //             .collection('COUPON_BOOK_TRANSFERS')
-  //             .doc(transfer.id)
-  //             .get();
-  //         if (cbtDoc.exists) {
-  //           final cbtData = cbtDoc.data()!;
-  //           final bIds = cbtData['bookIds'];
-  //           final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
-  //               (transfer.type == 'UNLOADING') ||
-  //               (cbtData['toHolderRole'] == 'Cashier') ||
-  //               (cbtData['toHolderType'] == 'CASHIER');
-  //           final cbtBatch = FirebaseFirestore.instance.batch();
-  //           cbtBatch.update(cbtDoc.reference, {
-  //             'status': 'Approved',
-  //             'approvedBy': currentExecutiveId,
-  //             'approvedAt': FieldValue.serverTimestamp(),
-  //           });
-  //           if (bIds is List) {
-  //             for (var bId in bIds) {
-  //               if (bId != null) {
-  //                 final bRef = FirebaseFirestore.instance
-  //                     .collection('COUPONBOOKS')
-  //                     .doc(bId.toString());
-  //                 if (isUnload) {
-  //                   cbtBatch.update(bRef, {
-  //                     'currentHolderId': cbtData['toHolderId'] ?? transfer.addedBy,
-  //                     'currentHolderName': cbtData['toHolderName'] ?? transfer.addedByName ?? 'Cashier',
-  //                     'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
-  //                     'currentHolderType': 'CASHIER',
-  //                     'status': 'WITH_CASHIER',
-  //                     'pendingTransferId': FieldValue.delete(),
-  //                     'pendingRecipientId': FieldValue.delete(),
-  //                     'pendingRecipientName': FieldValue.delete(),
-  //                     'lastTransferredAt': FieldValue.serverTimestamp(),
-  //                   });
-  //                 } else {
-  //                   cbtBatch.update(bRef, {
-  //                     'currentHolderId': currentExecutiveId,
-  //                     'currentHolderName': transfer.transferToStaffName ?? '',
-  //                     'currentHolderRole': 'Sales Executive',
-  //                     'currentHolderType': 'SALES_EXECUTIVE',
-  //                     'status': 'WITH_STAFF',
-  //                     'pendingTransferId': FieldValue.delete(),
-  //                     'pendingRecipientId': FieldValue.delete(),
-  //                     'pendingRecipientName': FieldValue.delete(),
-  //                     'lastTransferredAt': FieldValue.serverTimestamp(),
-  //                   });
-  //                 }
-  //               }
-  //             }
-  //           }
-  //           await cbtBatch.commit();
-  //         }
-  //       } catch (e) {
-  //         debugPrint("Error finalizing COUPONBOOKS on executive approval: $e");
-  //       }
-  //
-  //       Navigator.of(context).pop();
-  //       executiveCouponPendingList.removeWhere((t) => t.id == transfer.id);
-  //       transfer.transferStatus = 'Approved';
-  //       transfer.approvedBy = currentExecutiveId;
-  //       executiveCouponApprovedList.insert(0, transfer);
-  //
-  //       notifyListeners();
-  //
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         const SnackBar(
-  //           content: Text('Coupon transfer approved successfully'),
-  //           backgroundColor: Colors.green,
-  //         ),
-  //       );
-  //     } else {
-  //       print(
-  //           "[approveExecutiveCouponTransfer] STEP 5 - BACKEND RETURNED FAILURE transferId=${transfer.id} message=${responseData['message']} error=${responseData['error']}");
-  //
-  //       Navigator.of(context).pop();
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(
-  //             content: Text(
-  //                 'Error: ${responseData['message'] ?? 'Approval failed'}')),
-  //       );
-  //     }
-  //   } catch (e) {
-  //     print(
-  //         "[approveExecutiveCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentExecutiveId=$currentExecutiveId error=$e");
-  //
-  //     Navigator.of(context).pop();
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(content: Text('Error: ${e.toString()}')),
-  //     );
-  //   }
-  // }
-
-
-  /// new coupon logic code............ sreerag
   Future<void> approveExecutiveCouponTransfer(
-      BuildContext context,
-      TransferModel transfer,
-      String currentExecutiveId,
-      )
+    BuildContext context,
+    TransferModel transfer,
+    String currentExecutiveId,
+  )
   async {
-    print('>>> EXE-APPROVE STEP 1 dialog transferId=${transfer.id} '
-        'executive=$currentExecutiveId');
+    print(
+        "[approveExecutiveCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentExecutiveId=$currentExecutiveId");
 
-    // ---------------- 1. CONFIRMATION ----------------
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -28340,193 +28171,362 @@ class SalesExecutiveProvider with ChangeNotifier {
       },
     );
 
-    print('>>> EXE-APPROVE STEP 2 confirm=$confirm');
-    if (confirm != true) return;
+    print(
+        "[approveExecutiveCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
 
-    final db = FirebaseFirestore.instance;
+    if (confirm != true) {
+      print(
+          "[approveExecutiveCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
+      return;
+    }
 
     try {
-      // ---------------- 2. COUPON_STOCKS (executive latest doc) ----------------
-      int n(dynamic v) => (v as num?)?.toInt() ?? 0;
-
-      final latestSnap = await db
-          .collection('COUPON_STOCKS')
-          .where(FieldPath.documentId, isGreaterThan: '${currentExecutiveId}_')
-          .where(FieldPath.documentId,
-          isLessThan: '${currentExecutiveId}_\uf8ff')
-          .orderBy(FieldPath.documentId, descending: true)
-          .limit(1)
-          .get();
-
-      if (latestSnap.docs.isEmpty) {
-        print(
-            '>>> EXE-APPROVE no COUPON_STOCKS doc for executive=$currentExecutiveId');
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Error: stock document not found')),
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) {
+          return Center(
+            child: Image.asset('assets/loading.gif', scale: 4.5),
           );
-        }
-        return;
-      }
-
-      final DocumentReference<Map<String, dynamic>> targetRef =
-          latestSnap.docs.first.reference;
-      print('>>> EXE-APPROVE STEP 3 executive=$currentExecutiveId '
-          'latestDoc=${targetRef.id}');
-
-      await db.runTransaction((tx) async {
-        final snap = await tx.get(targetRef);
-        final data = snap.data() ?? {};
-
-        final Map coupons =
-        data['COUPONS'] is Map ? data['COUPONS'] as Map : {};
-        final Map pending = data['PENDING_COUPONS'] is Map
-            ? data['PENDING_COUPONS'] as Map
-            : {};
-
-        // PENDING_COUPONS.stock = COUPONS.current, status = Approved
-        final bool isUnloadTransfer = transfer.type == 'UNLOADING';
-        final Map<String, dynamic> updates = {};
-        pending.forEach((id, p) {
-          if (p is Map && (p['status'] == 'Pending' || isUnloadTransfer)) {
-            final dynamic c = coupons[id];
-            final int cur = c is Map ? n(c['current']) : 0;
-            print('>>> SM-APPROVE coupon=$id stock=$cur');
-            updates['PENDING_COUPONS.$id.stock'] = cur;
-            if (!isUnloadTransfer) {
-              updates['PENDING_COUPONS.$id.status'] = 'Approved';
-            }
-          }
-        });
-
-        if (updates.isNotEmpty) {
-          updates['TRANSFER_STATUS'] = 'Approved';
-          updates['APPROVED_BY'] = currentExecutiveId;
-          tx.update(targetRef, updates);
-        }
-        print('>>> EXE-APPROVE doc=${targetRef.id} '
-            'updatedFields=${updates.length}');
-      });
-
-      // ---------------- 3. STOCK_TRANSFER status -> Approved ----------------
-      final String cashierId = transfer.addedBy ?? '';
-      final Map<String, dynamic> statusData = {
-        'TRANSFER_STATUS': 'Approved',
-        'APPROVED_BY': currentExecutiveId,
-        'APPROVED_DATE': FieldValue.serverTimestamp(),
-      };
-
-      final statusBatch = db.batch();
-      statusBatch.set(
-        db.collection('STOCK_TRANSFER').doc(transfer.id),
-        statusData,
-        SetOptions(merge: true),
+        },
       );
-      if (cashierId.isNotEmpty) {
-        statusBatch.set(
-          db
-              .collection('STOCKS')
-              .doc(cashierId)
-              .collection('STOCK_TRANSFER')
-              .doc(transfer.id),
-          statusData,
-          SetOptions(merge: true),
-        );
-      }
-      statusBatch.set(
-        db
-            .collection('STOCKS')
-            .doc(currentExecutiveId)
-            .collection('STOCK_TRANSFER')
-            .doc(transfer.id),
-        statusData,
-        SetOptions(merge: true),
-      );
-      await statusBatch.commit();
-      print('>>> EXE-APPROVE STEP 4 STOCK_TRANSFER status Approved');
 
-      // ---------------- 4. COUPONBOOKS finalize (existing logic) ----------------
-      try {
-        final cbtDoc =
-        await db.collection('COUPON_BOOK_TRANSFERS').doc(transfer.id).get();
-        if (cbtDoc.exists) {
-          final cbtData = cbtDoc.data()!;
-          final bIds = cbtData['bookIds'];
-          final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
-              (transfer.type == 'UNLOADING') ||
-              (cbtData['toHolderRole'] == 'Cashier') ||
-              (cbtData['toHolderType'] == 'CASHIER');
-          final cbtBatch = db.batch();
-          cbtBatch.update(cbtDoc.reference, {
-            'status': 'Approved',
-            'approvedBy': currentExecutiveId,
-            'approvedAt': FieldValue.serverTimestamp(),
-          });
-          if (bIds is List) {
-            for (var bId in bIds) {
-              if (bId == null) continue;
-              final bRef = db.collection('COUPONBOOKS').doc(bId.toString());
-              if (isUnload) {
-                cbtBatch.update(bRef, {
-                  'currentHolderId':
-                  cbtData['toHolderId'] ?? transfer.addedBy,
-                  'currentHolderName': cbtData['toHolderName'] ??
-                      transfer.addedByName ??
-                      'Cashier',
-                  'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
-                  'currentHolderType': 'CASHIER',
-                  'status': 'WITH_CASHIER',
-                  'pendingTransferId': FieldValue.delete(),
-                  'pendingRecipientId': FieldValue.delete(),
-                  'pendingRecipientName': FieldValue.delete(),
-                  'lastTransferredAt': FieldValue.serverTimestamp(),
-                });
-              } else {
-                cbtBatch.update(bRef, {
-                  'currentHolderId': currentExecutiveId,
-                  'currentHolderName': transfer.transferToStaffName ?? '',
-                  'currentHolderRole': 'Sales Executive',
-                  'currentHolderType': 'SALES_EXECUTIVE',
-                  'status': 'WITH_STAFF',
-                  'pendingTransferId': FieldValue.delete(),
-                  'pendingRecipientId': FieldValue.delete(),
-                  'pendingRecipientName': FieldValue.delete(),
-                  'lastTransferredAt': FieldValue.serverTimestamp(),
-                });
+      print(
+          "[approveExecutiveCouponTransfer] STEP 3 - calling backend API transferId=${transfer.id} currentExecutiveId=$currentExecutiveId url=$backendUrl/api/approve-executive-coupon-transfer");
+
+      final response = await http.post(
+        Uri.parse('$backendUrl/api/approve-executive-coupon-transfer'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'transferId': transfer.id,
+          'currentExecutiveId': currentExecutiveId,
+        }),
+      );
+
+      print(
+          "[approveExecutiveCouponTransfer] STEP 4 - API response statusCode=${response.statusCode} body=${response.body}");
+
+      final responseData = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && responseData['success'] == true) {
+        print(
+            "[approveExecutiveCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentExecutiveId=$currentExecutiveId");
+
+        // Finalize COUPON_BOOK_TRANSFERS and COUPONBOOKS on approval
+        try {
+          final cbtDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc(transfer.id)
+              .get();
+          if (cbtDoc.exists) {
+            final cbtData = cbtDoc.data()!;
+            final bIds = cbtData['bookIds'];
+            final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+                (transfer.type == 'UNLOADING') ||
+                (cbtData['toHolderRole'] == 'Cashier') ||
+                (cbtData['toHolderType'] == 'CASHIER');
+            final cbtBatch = FirebaseFirestore.instance.batch();
+            cbtBatch.update(cbtDoc.reference, {
+              'status': 'Approved',
+              'approvedBy': currentExecutiveId,
+              'approvedAt': FieldValue.serverTimestamp(),
+            });
+            if (bIds is List) {
+              for (var bId in bIds) {
+                if (bId != null) {
+                  final bRef = FirebaseFirestore.instance
+                      .collection('COUPONBOOKS')
+                      .doc(bId.toString());
+                  if (isUnload) {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': cbtData['toHolderId'] ?? transfer.addedBy,
+                      'currentHolderName': cbtData['toHolderName'] ?? transfer.addedByName ?? 'Cashier',
+                      'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
+                      'currentHolderType': 'CASHIER',
+                      'status': 'WITH_CASHIER',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  } else {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': currentExecutiveId,
+                      'currentHolderName': transfer.transferToStaffName ?? '',
+                      'currentHolderRole': 'Sales Executive',
+                      'currentHolderType': 'SALES_EXECUTIVE',
+                      'status': 'WITH_STAFF',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  }
+                }
               }
             }
+            await cbtBatch.commit();
           }
-          await cbtBatch.commit();
+        } catch (e) {
+          debugPrint("Error finalizing COUPONBOOKS on executive approval: $e");
         }
-      } catch (e) {
-        debugPrint('Error finalizing COUPONBOOKS on executive approval: $e');
-      }
 
-      // ---------------- 5. LIST REMOVE ----------------
-      executiveCouponPendingList.removeWhere((t) => t.id == transfer.id);
-      transfer.transferStatus = 'Approved';
-      transfer.approvedBy = currentExecutiveId;
-      executiveCouponApprovedList.insert(0, transfer);
-      notifyListeners();
-      print('>>> EXE-APPROVE STEP 5 list updated, DONE');
+        Navigator.of(context).pop();
+        executiveCouponPendingList.removeWhere((t) => t.id == transfer.id);
+        transfer.transferStatus = 'Approved';
+        transfer.approvedBy = currentExecutiveId;
+        executiveCouponApprovedList.insert(0, transfer);
 
-      if (context.mounted) {
+        notifyListeners();
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Coupon transfer approved successfully'),
             backgroundColor: Colors.green,
           ),
         );
-      }
-    } catch (e, st) {
-      print('>>> EXE-APPROVE EXCEPTION transferId=${transfer.id} error=$e\n$st');
-      if (context.mounted) {
+      } else {
+        print(
+            "[approveExecutiveCouponTransfer] STEP 5 - BACKEND RETURNED FAILURE transferId=${transfer.id} message=${responseData['message']} error=${responseData['error']}");
+
+        Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${e.toString()}')),
+          SnackBar(
+              content: Text(
+                  'Error: ${responseData['message'] ?? 'Approval failed'}')),
         );
       }
+    } catch (e) {
+      print(
+          "[approveExecutiveCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentExecutiveId=$currentExecutiveId error=$e");
+
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: ${e.toString()}')),
+      );
     }
   }
+
+
+  /// new coupon logic code............ sreerag
+  // Future<void> approveExecutiveCouponTransfer(
+  //     BuildContext context,
+  //     TransferModel transfer,
+  //     String currentExecutiveId,
+  //     )
+  // async {
+  //   print('>>> EXE-APPROVE STEP 1 dialog transferId=${transfer.id} '
+  //       'executive=$currentExecutiveId');
+  //
+  //   // ---------------- 1. CONFIRMATION ----------------
+  //   bool? confirm = await showDialog<bool>(
+  //     context: context,
+  //     builder: (BuildContext context) {
+  //       return AlertDialog(
+  //         title: const Text('Confirm Approval'),
+  //         content: const Text(
+  //             'Are you sure you want to approve this coupon transfer?'),
+  //         actions: [
+  //           TextButton(
+  //             onPressed: () => Navigator.of(context).pop(false),
+  //             child: const Text('Cancel'),
+  //           ),
+  //           TextButton(
+  //             onPressed: () => Navigator.of(context).pop(true),
+  //             child: const Text('OK'),
+  //           ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  //
+  //   print('>>> EXE-APPROVE STEP 2 confirm=$confirm');
+  //   if (confirm != true) return;
+  //
+  //   final db = FirebaseFirestore.instance;
+  //
+  //   try {
+  //     // ---------------- 2. COUPON_STOCKS (executive latest doc) ----------------
+  //     int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+  //
+  //     final latestSnap = await db
+  //         .collection('COUPON_STOCKS')
+  //         .where(FieldPath.documentId, isGreaterThan: '${currentExecutiveId}_')
+  //         .where(FieldPath.documentId,
+  //         isLessThan: '${currentExecutiveId}_\uf8ff')
+  //         .orderBy(FieldPath.documentId, descending: true)
+  //         .limit(1)
+  //         .get();
+  //
+  //     if (latestSnap.docs.isEmpty) {
+  //       print(
+  //           '>>> EXE-APPROVE no COUPON_STOCKS doc for executive=$currentExecutiveId');
+  //       if (context.mounted) {
+  //         ScaffoldMessenger.of(context).showSnackBar(
+  //           const SnackBar(content: Text('Error: stock document not found')),
+  //         );
+  //       }
+  //       return;
+  //     }
+  //
+  //     final DocumentReference<Map<String, dynamic>> targetRef =
+  //         latestSnap.docs.first.reference;
+  //     print('>>> EXE-APPROVE STEP 3 executive=$currentExecutiveId '
+  //         'latestDoc=${targetRef.id}');
+  //
+  //     await db.runTransaction((tx) async {
+  //       final snap = await tx.get(targetRef);
+  //       final data = snap.data() ?? {};
+  //
+  //       final Map coupons =
+  //       data['COUPONS'] is Map ? data['COUPONS'] as Map : {};
+  //       final Map pending = data['PENDING_COUPONS'] is Map
+  //           ? data['PENDING_COUPONS'] as Map
+  //           : {};
+  //
+  //       // PENDING_COUPONS.stock = COUPONS.current, status = Approved
+  //       final bool isUnloadTransfer = transfer.type == 'UNLOADING';
+  //       final Map<String, dynamic> updates = {};
+  //       pending.forEach((id, p) {
+  //         if (p is Map && (p['status'] == 'Pending' || isUnloadTransfer)) {
+  //           final dynamic c = coupons[id];
+  //           final int cur = c is Map ? n(c['current']) : 0;
+  //           print('>>> SM-APPROVE coupon=$id stock=$cur');
+  //           updates['PENDING_COUPONS.$id.stock'] = cur;
+  //           if (!isUnloadTransfer) {
+  //             updates['PENDING_COUPONS.$id.status'] = 'Approved';
+  //           }
+  //         }
+  //       });
+  //
+  //       if (updates.isNotEmpty) {
+  //         updates['TRANSFER_STATUS'] = 'Approved';
+  //         updates['APPROVED_BY'] = currentExecutiveId;
+  //         tx.update(targetRef, updates);
+  //       }
+  //       print('>>> EXE-APPROVE doc=${targetRef.id} '
+  //           'updatedFields=${updates.length}');
+  //     });
+  //
+  //     // ---------------- 3. STOCK_TRANSFER status -> Approved ----------------
+  //     final String cashierId = transfer.addedBy ?? '';
+  //     final Map<String, dynamic> statusData = {
+  //       'TRANSFER_STATUS': 'Approved',
+  //       'APPROVED_BY': currentExecutiveId,
+  //       'APPROVED_DATE': FieldValue.serverTimestamp(),
+  //     };
+  //
+  //     final statusBatch = db.batch();
+  //     statusBatch.set(
+  //       db.collection('STOCK_TRANSFER').doc(transfer.id),
+  //       statusData,
+  //       SetOptions(merge: true),
+  //     );
+  //     if (cashierId.isNotEmpty) {
+  //       statusBatch.set(
+  //         db
+  //             .collection('STOCKS')
+  //             .doc(cashierId)
+  //             .collection('STOCK_TRANSFER')
+  //             .doc(transfer.id),
+  //         statusData,
+  //         SetOptions(merge: true),
+  //       );
+  //     }
+  //     statusBatch.set(
+  //       db
+  //           .collection('STOCKS')
+  //           .doc(currentExecutiveId)
+  //           .collection('STOCK_TRANSFER')
+  //           .doc(transfer.id),
+  //       statusData,
+  //       SetOptions(merge: true),
+  //     );
+  //     await statusBatch.commit();
+  //     print('>>> EXE-APPROVE STEP 4 STOCK_TRANSFER status Approved');
+  //
+  //     // ---------------- 4. COUPONBOOKS finalize (existing logic) ----------------
+  //     try {
+  //       final cbtDoc =
+  //       await db.collection('COUPON_BOOK_TRANSFERS').doc(transfer.id).get();
+  //       if (cbtDoc.exists) {
+  //         final cbtData = cbtDoc.data()!;
+  //         final bIds = cbtData['bookIds'];
+  //         final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+  //             (transfer.type == 'UNLOADING') ||
+  //             (cbtData['toHolderRole'] == 'Cashier') ||
+  //             (cbtData['toHolderType'] == 'CASHIER');
+  //         final cbtBatch = db.batch();
+  //         cbtBatch.update(cbtDoc.reference, {
+  //           'status': 'Approved',
+  //           'approvedBy': currentExecutiveId,
+  //           'approvedAt': FieldValue.serverTimestamp(),
+  //         });
+  //         if (bIds is List) {
+  //           for (var bId in bIds) {
+  //             if (bId == null) continue;
+  //             final bRef = db.collection('COUPONBOOKS').doc(bId.toString());
+  //             if (isUnload) {
+  //               cbtBatch.update(bRef, {
+  //                 'currentHolderId':
+  //                 cbtData['toHolderId'] ?? transfer.addedBy,
+  //                 'currentHolderName': cbtData['toHolderName'] ??
+  //                     transfer.addedByName ??
+  //                     'Cashier',
+  //                 'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
+  //                 'currentHolderType': 'CASHIER',
+  //                 'status': 'WITH_CASHIER',
+  //                 'pendingTransferId': FieldValue.delete(),
+  //                 'pendingRecipientId': FieldValue.delete(),
+  //                 'pendingRecipientName': FieldValue.delete(),
+  //                 'lastTransferredAt': FieldValue.serverTimestamp(),
+  //               });
+  //             } else {
+  //               cbtBatch.update(bRef, {
+  //                 'currentHolderId': currentExecutiveId,
+  //                 'currentHolderName': transfer.transferToStaffName ?? '',
+  //                 'currentHolderRole': 'Sales Executive',
+  //                 'currentHolderType': 'SALES_EXECUTIVE',
+  //                 'status': 'WITH_STAFF',
+  //                 'pendingTransferId': FieldValue.delete(),
+  //                 'pendingRecipientId': FieldValue.delete(),
+  //                 'pendingRecipientName': FieldValue.delete(),
+  //                 'lastTransferredAt': FieldValue.serverTimestamp(),
+  //               });
+  //             }
+  //           }
+  //         }
+  //         await cbtBatch.commit();
+  //       }
+  //     } catch (e) {
+  //       debugPrint('Error finalizing COUPONBOOKS on executive approval: $e');
+  //     }
+  //
+  //     // ---------------- 5. LIST REMOVE ----------------
+  //     executiveCouponPendingList.removeWhere((t) => t.id == transfer.id);
+  //     transfer.transferStatus = 'Approved';
+  //     transfer.approvedBy = currentExecutiveId;
+  //     executiveCouponApprovedList.insert(0, transfer);
+  //     notifyListeners();
+  //     print('>>> EXE-APPROVE STEP 5 list updated, DONE');
+  //
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text('Coupon transfer approved successfully'),
+  //           backgroundColor: Colors.green,
+  //         ),
+  //       );
+  //     }
+  //   } catch (e, st) {
+  //     print('>>> EXE-APPROVE EXCEPTION transferId=${transfer.id} error=$e\n$st');
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(content: Text('Error: ${e.toString()}')),
+  //       );
+  //     }
+  //   }
+  // }
 
   Future<void> rejectExecutiveCouponTransfer(
     BuildContext context,

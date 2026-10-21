@@ -46259,7 +46259,8 @@ $st
   }
 
   Future<void> getDownLoadExcelForFilter(
-      String filter, BuildContext context) async {
+      String filter, BuildContext context)
+  async {
     if (isDownlodeServiceAgreementExcel) return;
     isDownlodeServiceAgreementExcel = true;
     serviceAgreementExcelProgress = 0.0;
@@ -46267,7 +46268,7 @@ $st
 
     try {
       final custPro =
-          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
       final now = DateTime.now();
       final fromDate =
@@ -46283,7 +46284,6 @@ $st
       final queryParams = <String, String>{
         'startDate': fromDateStr,
         'endDate': toDateStr,
-        'limit': '100',
       };
 
       final searchText = agreementSearchController.text.trim();
@@ -46336,167 +46336,54 @@ $st
         queryParams['serviceAgreementType'] = filter;
       }
 
-      // Fetch page 0 first to determine totalPages & totalCount
-      queryParams['page'] = '0';
-      final firstUri = Uri.parse(
-              "$backendUrl/api/admin/service-agreements-report-bigquery")
+      final uri = Uri.parse(
+          "$backendUrl/api/admin/service-agreements-report-bigquery/excel")
           .replace(queryParameters: queryParams);
+      print("📥 SA Excel request: $uri");
 
-      final firstResponse = await http.get(firstUri);
-      if (firstResponse.statusCode != 200) {
-        throw Exception(
-            'Server returned status code: ${firstResponse.statusCode}');
+      // Server streams the file; wait up to 15 minutes
+      serviceAgreementExcelProgress = 50.0;
+      notifyListeners();
+      final response = await http.get(uri).timeout(const Duration(minutes: 15));
+
+      if (response.statusCode != 200) {
+        String msg = 'Server returned status code: ${response.statusCode}';
+        try {
+          final j = jsonDecode(response.body);
+          if (j['message'] != null) msg = j['message'].toString();
+        } catch (_) {}
+        throw Exception(msg);
       }
 
-      final firstJson = jsonDecode(firstResponse.body);
-      if (firstJson['success'] != true) {
-        throw Exception(firstJson['message'] ?? 'Failed to fetch data');
+      final Uint8List bytes = response.bodyBytes;
+      if (bytes.isEmpty) {
+        throw Exception('Empty file received from server');
       }
 
-      final int totalCount = firstJson['totalCount'] ?? 0;
-      final int totalPages = firstJson['totalPages'] ??
-          ((totalCount / 100).ceil().clamp(1, 1 << 31));
-
-      if (totalCount == 0) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('No service agreements found to export'),
-              backgroundColor: Colors.orange,
-            ),
-          );
-        }
-        return;
-      }
-
-      // For <= 10,000 records, export as XLSX.
-      // For > 10,000 records, export as CSV (with Excel UTF-8 BOM) to prevent browser memory crashes!
-      final bool useCsv = totalCount > 10000;
-      final headers = _getServiceAgreementExcelHeaders(filter);
-
-      excelLib.Excel? excel;
-      excelLib.Sheet? sheet;
-      StringBuffer? csvBuffer;
-
-      if (!useCsv) {
-        excel = excelLib.Excel.createExcel();
-        final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
-        sheet = excel[sheetName];
-        sheet.appendRow(headers);
-        for (int i = 0; i < headers.length; i++) {
-          var cell = sheet.cell(
-            excelLib.CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0),
-          );
-          cell.cellStyle = excelLib.CellStyle(
-            bold: true,
-            horizontalAlign: excelLib.HorizontalAlign.Center,
-          );
-        }
-      } else {
-        csvBuffer = StringBuffer();
-        csvBuffer.writeln(headers.map(_escapeCsv).join(','));
-      }
-
-      int serialNumber = 1;
-
-      void appendRecord(Map<String, dynamic> raw) {
-        final agreement = ServiceAgreementModel.fromMap(raw, serialNumber);
-        final row = _mapServiceAgreementToExcelRow(agreement, filter, serialNumber++);
-        if (useCsv) {
-          csvBuffer!.writeln(row.map(_escapeCsv).join(','));
-        } else {
-          sheet!.appendRow(row);
-        }
-      }
-
-      // Process Page 0
-      final List<dynamic> firstBatchData = firstJson['data'] ?? [];
-      for (final raw in firstBatchData) {
-        appendRecord(Map<String, dynamic>.from(raw));
-      }
-
-      serviceAgreementExcelProgress = (1 / totalPages) * 100;
+      serviceAgreementExcelProgress = 100.0;
       notifyListeners();
 
-      // Parallel batch fetching for remaining pages (batches of 10 concurrent requests)
-      const int batchSize = 10;
-      for (int i = 1; i < totalPages; i += batchSize) {
-        final int end = (i + batchSize < totalPages) ? i + batchSize : totalPages;
-        final pageFutures = <Future<http.Response>>[];
-
-        for (int p = i; p < end; p++) {
-          final pMap = Map<String, String>.from(queryParams)..['page'] = p.toString();
-          final pageUri = Uri.parse(
-                  "$backendUrl/api/admin/service-agreements-report-bigquery")
-              .replace(queryParameters: pMap);
-          pageFutures.add(http.get(pageUri));
-        }
-
-        final responses = await Future.wait(pageFutures);
-        for (final res in responses) {
-          if (res.statusCode == 200) {
-            try {
-              final pageJson = jsonDecode(res.body);
-              if (pageJson['success'] == true) {
-                final List<dynamic> batchData = pageJson['data'] ?? [];
-                for (final raw in batchData) {
-                  appendRecord(Map<String, dynamic>.from(raw));
-                }
-              }
-            } catch (_) {}
-          }
-        }
-
-        serviceAgreementExcelProgress = (end / totalPages) * 100;
-        notifyListeners();
-      }
-
       if (kIsWeb) {
-        Uint8List bytes;
-        String fileName;
+        final fileName =
+            "service_agreements_${filter.toLowerCase()}_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
 
-        if (useCsv) {
-          final bom = [0xEF, 0xBB, 0xBF];
-          final csvBytes = utf8.encode(csvBuffer.toString());
-          bytes = Uint8List.fromList([...bom, ...csvBytes]);
-          fileName =
-              "service_agreements_${filter.toLowerCase()}_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.csv";
-          final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
-          final url = html.Url.createObjectUrlFromBlob(blob);
-          final anchor = html.AnchorElement(href: url)
-            ..setAttribute("download", fileName)
-            ..style.display = 'none';
-          html.document.body?.children.add(anchor);
-          anchor.click();
-          anchor.remove();
-          html.Url.revokeObjectUrl(url);
-        } else {
-          final List<int>? fileBytes = excel!.save();
-          if (fileBytes != null) {
-            bytes = Uint8List.fromList(fileBytes);
-            fileName =
-                "service_agreements_${filter.toLowerCase()}_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
-            final blob = html.Blob(
-              [bytes],
-              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            );
-            final url = html.Url.createObjectUrlFromBlob(blob);
-            final anchor = html.AnchorElement(href: url)
-              ..setAttribute("download", fileName)
-              ..style.display = 'none';
-            html.document.body?.children.add(anchor);
-            anchor.click();
-            anchor.remove();
-            html.Url.revokeObjectUrl(url);
-          }
-        }
-
-        final int exportedCount = serialNumber - 1;
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                  'Service Agreements ($filter) report downloaded successfully ($exportedCount records)!'),
+                  'Service Agreements ($filter) report downloaded successfully!'),
               backgroundColor: Colors.green,
             ),
           );
@@ -49488,7 +49375,8 @@ $st
     String? buildingNumber,
     DateTime? fromDate,
     DateTime? toDate,
-  }) async {
+  })
+  async {
     if (_isDownloadingExcel) return;
     _isDownloadingExcel = true;
     notifyListeners();
@@ -49648,7 +49536,7 @@ $st
       notifyListeners();
     }
   }
-
+  String? exportErrorMessage;
   Future<void> downloadCustomerConsumptionReportBigQueryAsExcel({
     String? queryText,
     String? regionQuery,
@@ -49684,9 +49572,11 @@ $st
     String? addedByStaff,
     bool isIndividual = false,
     bool exactMatch = false,
-  }) async {
+  })
+  async {
     if (isDownlodeCunsumptionExcel) return;
     isDownlodeCunsumptionExcel = true;
+    exportErrorMessage = null;
     notifyListeners();
 
     try {
@@ -49703,23 +49593,23 @@ $st
 
       if (fromDate != null && toDate != null) {
         queryParams['startDate'] =
-            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
         queryParams['endDate'] =
-            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+        "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
       }
 
       if (createdStartDate != null && createdEndDate != null) {
         queryParams['createdStartDate'] =
-            "${createdStartDate.year}-${createdStartDate.month.toString().padLeft(2, '0')}-${createdStartDate.day.toString().padLeft(2, '0')}";
+        "${createdStartDate.year}-${createdStartDate.month.toString().padLeft(2, '0')}-${createdStartDate.day.toString().padLeft(2, '0')}";
         queryParams['createdEndDate'] =
-            "${createdEndDate.year}-${createdEndDate.month.toString().padLeft(2, '0')}-${createdEndDate.day.toString().padLeft(2, '0')}";
+        "${createdEndDate.year}-${createdEndDate.month.toString().padLeft(2, '0')}-${createdEndDate.day.toString().padLeft(2, '0')}";
       }
 
       if (purchaseStartDate != null && purchaseEndDate != null) {
         queryParams['purchaseStartDate'] =
-            "${purchaseStartDate.year}-${purchaseStartDate.month.toString().padLeft(2, '0')}-${purchaseStartDate.day.toString().padLeft(2, '0')}";
+        "${purchaseStartDate.year}-${purchaseStartDate.month.toString().padLeft(2, '0')}-${purchaseStartDate.day.toString().padLeft(2, '0')}";
         queryParams['purchaseEndDate'] =
-            "${purchaseEndDate.year}-${purchaseEndDate.month.toString().padLeft(2, '0')}-${purchaseEndDate.day.toString().padLeft(2, '0')}";
+        "${purchaseEndDate.year}-${purchaseEndDate.month.toString().padLeft(2, '0')}-${purchaseEndDate.day.toString().padLeft(2, '0')}";
       }
 
       if (queryText != null && queryText.trim().isNotEmpty) {
@@ -49822,10 +49712,18 @@ $st
       }
 
       final uri = Uri.parse(
-              "$backendUrl/api/admin/customer-consumption-report-bigquery/excel")
+          "$backendUrl/api/admin/customer-consumption-report-bigquery/excel")
           .replace(queryParameters: queryParams);
 
-      final response = await http.get(uri);
+      final sw = Stopwatch()..start();
+      print("📤 EXPORT request: $uri");
+
+      final response = await http.get(uri).timeout(
+        const Duration(minutes: 15),
+      );
+
+      print(
+          "📥 EXPORT status=${response.statusCode} bytes=${response.bodyBytes.length} time=${sw.elapsed}");
 
       if (response.statusCode == 200) {
         final bytes = response.bodyBytes;
@@ -49846,11 +49744,13 @@ $st
           html.Url.revokeObjectUrl(url);
         }
       } else {
+        print("❌ EXPORT body: ${response.body}");
         throw Exception(
             'Failed to download Excel: status code ${response.statusCode}');
       }
     } catch (e, st) {
       print("Error downloading BigQuery customer consumption excel: $e\n$st");
+      exportErrorMessage = e.toString();
     } finally {
       isDownlodeCunsumptionExcel = false;
       notifyListeners();
