@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../Constants/fontSize.dart';
@@ -66,6 +67,121 @@ class CustomersScreenGM extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Column(
               children: [
+                Consumer<MainProvider>(
+                  builder: (context, regionProvider, child) {
+                    if (regionProvider.isLoadingRegions) {
+                      return Container(
+                        height: 50,
+                        margin: const EdgeInsets.symmetric(horizontal: 30),
+                        alignment: Alignment.center,
+                        child: const CircularProgressIndicator(),
+                      );
+                    }
+
+                    if (regionProvider.regions.isEmpty) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (!regionProvider.isLoadingRegions &&
+                            regionProvider.regions.isEmpty) {
+                          regionProvider.fetchRegionsForGM();
+                        }
+                      });
+                      return const SizedBox(
+                        height: 50,
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+
+                    return Consumer<CustomerCareWebMainProvider>(
+                      builder: (context, custPro, child) {
+                        return Container(
+                          height: 50,
+                          margin: const EdgeInsets.only(bottom: 16),
+                          width: double.infinity,
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            child: Wrap(
+                              spacing: 10.0,
+                              runSpacing: 8.0,
+                              alignment: WrapAlignment.start,
+                              children: regionProvider.regions.map((region) {
+                                final isSelected =
+                                    custPro.selectedRegionNameForCustomerGM ==
+                                        region["name"];
+
+                                return InkWell(
+                                  hoverColor: Colors.transparent,
+                                  splashColor: Colors.transparent,
+                                  highlightColor: Colors.transparent,
+                                  focusColor: Colors.transparent,
+                                  onTap: () async {
+                                    String currentStatus = provider
+                                                .currentCustomerTab ==
+                                            'Active Customers'
+                                        ? 'ACTIVE'
+                                        : (provider.currentCustomerTab ==
+                                                'On Vacation'
+                                            ? 'VACATION'
+                                            : 'INACTIVE');
+
+                                    custPro.selectRegionForCustomerGM(
+                                      region["name"]!,
+                                      region["id"]!,
+                                      currentStatus,
+                                    );
+                                  },
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 20, vertical: 10),
+                                        decoration: BoxDecoration(
+                                          color: isSelected
+                                              ? blue3F9D
+                                              : whiteFFFF,
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                          border: Border.all(
+                                            color: isSelected
+                                                ? blue3F9D
+                                                : grey5454.withOpacity(0.3),
+                                            width: 1.5,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          region["name"]!,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: isSelected
+                                                ? whiteFFFF
+                                                : grey5454,
+                                          ),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding:
+                                            const EdgeInsets.only(left: 8),
+                                        child: Image.asset(
+                                          "assets/images/location.png",
+                                          color: isSelected
+                                              ? blue3F9D
+                                              : black1111,
+                                          height: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
                 FilterButtonsGM(),
                 provider.currentCustomerTab == 'Active Customers'
                     ? ActiveCustomersScreenGM()

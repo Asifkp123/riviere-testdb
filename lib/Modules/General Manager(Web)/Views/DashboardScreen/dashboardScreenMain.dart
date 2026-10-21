@@ -198,6 +198,10 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           break;
 
         case 2:
+          mainpro.fetchRegionsForGM();
+          bmpsalero.searchQueryGM = '';
+          bmpsalero.selectedRegionIdForRoute = 'all';
+          bmpsalero.selectedRegionNameForRoute = 'All';
           bmpsalero.fetchRouteGM();
           print("➡ Normal & Static Screen");
           break;
@@ -213,8 +217,11 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           break;
 
         case 4:
+          mainpro.fetchRegionsForGM();
           bmpsalero.salesManSearchQuery = '';
           bmpsalero.salesManSearchController.clear();
+          bmpsalero.selectedRegionIdForSalesMan = 'all';
+          bmpsalero.selectedRegionNameForSalesMan = 'All';
           bmpsalero.getSalesManCountGM();
           branchController.updateSelectedSalesmenBmIndex(0);
           bmpsalero.fetchBranchWiseSalesManGM('ACTIVE');
@@ -234,6 +241,9 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           break;
 
         case 6:
+          mainpro.fetchRegionsForGM();
+          provider.selectedRegionIdForCustomerGM = 'all';
+          provider.selectedRegionNameForCustomerGM = 'All';
           provider2.updateCustomerTab('Active Customers');
           provider.refreshBmViewCustomersGM('ACTIVE');
           print("➡ Customers Toggle");
