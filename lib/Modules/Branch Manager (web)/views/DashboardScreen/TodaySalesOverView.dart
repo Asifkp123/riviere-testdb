@@ -21,33 +21,274 @@ import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.da
 import '../../../SalesManager/views/homeScreen.dart/home_screen.dart';
 import '../../../SalesManager/views/homeScreen.dart/route_Screen.dart';
 import '../../../SalesManager/views/homeScreen.dart/gm_route_screen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../Branch Controller/authProviderForBM.dart';
 import '../../Branch Controller/dashboardScreenProviderforBM.dart';
 
-class SalesOverviewBM extends StatelessWidget {
-  String addedRegion;
-  SalesOverviewBM({
+class SalesOverviewBM extends StatefulWidget {
+  final String addedRegion;
+  const SalesOverviewBM({
     super.key,
     required this.addedRegion,
   });
 
   @override
+  State<SalesOverviewBM> createState() => _SalesOverviewBMState();
+}
+
+class _SalesOverviewBMState extends State<SalesOverviewBM> {
+  String _selectedRegionId = '';
+  String _selectedRegionName = '';
+  List<Map<String, String>> _assignedRegions = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedRegionId = widget.addedRegion;
+    _selectedRegionName = widget.addedRegion;
+    _loadAssignedRegions();
+  }
+
+  @override
+  void didUpdateWidget(covariant SalesOverviewBM oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.addedRegion != widget.addedRegion) {
+      _loadAssignedRegions();
+    }
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = prefs.getString('region') ?? '';
+      final singleId = prefs.getString('regionId') ?? '';
+      if (singleRegion.isNotEmpty) {
+        names = [singleRegion];
+        ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching regions in SalesOverviewBM: $e");
+      }
+    }
+
+    List<Map<String, String>> regions = [];
+    for (int i = 0; i < names.length; i++) {
+      regions.add({
+        'name': names[i],
+        'id': i < ids.length ? ids[i] : '',
+      });
+    }
+
+    String selectedId = '';
+    String selectedName = '';
+
+    // Match widget.addedRegion by ID or Name
+    final matchById = regions.firstWhere(
+      (r) => r['id'] == widget.addedRegion,
+      orElse: () => {},
+    );
+    if (matchById.isNotEmpty) {
+      selectedId = matchById['id'] ?? '';
+      selectedName = matchById['name'] ?? '';
+    } else {
+      final matchByName = regions.firstWhere(
+        (r) => r['name'] == widget.addedRegion,
+        orElse: () => {},
+      );
+      if (matchByName.isNotEmpty) {
+        selectedId = matchByName['id'] ?? '';
+        selectedName = matchByName['name'] ?? '';
+      } else if (regions.isNotEmpty) {
+        selectedId = regions.first['id'] ?? widget.addedRegion;
+        selectedName = regions.first['name'] ?? widget.addedRegion;
+      } else {
+        selectedId = widget.addedRegion;
+        selectedName = widget.addedRegion;
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _assignedRegions = regions;
+        _selectedRegionId = selectedId;
+        _selectedRegionName = selectedName;
+      });
+    }
+  }
+
+  Future<void> _onRegionSelected(Map<String, String> region) async {
+    if (_selectedRegionId == region['id'] && _selectedRegionName == region['name']) {
+      return;
+    }
+    setState(() {
+      _selectedRegionName = region['name'] ?? '';
+      _selectedRegionId = region['id'] ?? '';
+    });
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+
+    try {
+      final homePro = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+      final managerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
+
+      DateTime day = managerPro.homeSelectedDate;
+      DateTime first = DateTime(day.year, day.month, day.day);
+      DateTime last = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      await homePro.fetchTodayDeliveriesCountBM(_selectedRegionId, first, last);
+    } catch (e) {
+      print("Error changing region in SalesOverviewBM: $e");
+    } finally {
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<RouteProvider>(context);
     final value =
         Provider.of<DashboardScreenProviderForBM>(context, listen: false);
     var width = MediaQuery.of(context).size.width;
-    var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: SingleChildScrollView(
         child: Column(
           children: [
+            sizedBoxHT10,
+            if (_assignedRegions.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Container(
+                  height: 50,
+                  margin: const EdgeInsets.only(bottom: 15),
+                  width: double.infinity,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: Wrap(
+                      spacing: 10.0,
+                      runSpacing: 8.0,
+                      alignment: WrapAlignment.start,
+                      children: _assignedRegions.map((region) {
+                        final isSelected = (_selectedRegionId.isNotEmpty &&
+                                _selectedRegionId == region["id"]) ||
+                            (_selectedRegionName.isNotEmpty &&
+                                _selectedRegionName == region["name"]);
+
+                        return InkWell(
+                          onTap: () => _onRegionSelected(region),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: isSelected ? blue3F9D : whiteFFFF,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? blue3F9D
+                                        : grey5454.withOpacity(0.3),
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Text(
+                                  region["name"] ?? '',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: isSelected ? whiteFFFF : grey5454,
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 8),
+                                child: Image.asset(
+                                  "assets/images/location.png",
+                                  color: isSelected ? blue3F9D : black1111,
+                                  height: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
+              ),
+            ],
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Container(
-                margin: EdgeInsets.symmetric(vertical: 10),
-                padding: EdgeInsets.all(16),
+                margin: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(12),
@@ -59,7 +300,7 @@ class SalesOverviewBM extends StatelessWidget {
                         value.hideTodaysSalesOverviewScreen();
                       },
                       child: Container(
-                        padding: EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             border: Border.all(color: greyF4F5),
@@ -73,7 +314,7 @@ class SalesOverviewBM extends StatelessWidget {
                                     1, 1), // Changes position of shadow
                               ),
                             ]),
-                        child: Icon(
+                        child: const Icon(
                           CupertinoIcons.back,
                           size: 25,
                           color: black0000,
@@ -133,7 +374,9 @@ class SalesOverviewBM extends StatelessWidget {
                         ),
                         child: buildHorizontalCalendar(
                           context: context,
-                          staffRegion: addedRegion,
+                          staffRegion: _selectedRegionName.isNotEmpty
+                              ? _selectedRegionName
+                              : widget.addedRegion,
                           selectedDate: managerPro.homeSelectedDate,
                           currentMonth: managerPro.homeCurrentMonth,
                           scrollController: calendarScrollController,
@@ -148,7 +391,7 @@ class SalesOverviewBM extends StatelessWidget {
                             showDialog(
                               context: context,
                               barrierDismissible: false,
-                              builder: (_) => Center(
+                              builder: (_) => const Center(
                                 child: CircularProgressIndicator(),
                               ),
                             );
@@ -160,8 +403,11 @@ class SalesOverviewBM extends StatelessWidget {
                                 DateTime(date.year, date.month, date.day);
                             final last = first.add(const Duration(
                                 hours: 23, minutes: 59, seconds: 59));
+                            final effectiveRegionId = _selectedRegionId.isNotEmpty
+                                ? _selectedRegionId
+                                : widget.addedRegion;
                             await homePro.fetchTodayDeliveriesCountBM(
-                                addedRegion, first, last);
+                                effectiveRegionId, first, last);
                             // await homePro.fetchAllTabsCount(addedById,addedRegion,first, last);
                             // managerPro.productWiseSalesTotalAmount(regionId, first, last);
                             // managerPro.fetchProductSalesReportForSm(regionId: addedRegion, regionName: addedRegion, startDate: first, endDate: last);
@@ -179,8 +425,14 @@ class SalesOverviewBM extends StatelessWidget {
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(
                               hours: 23, seconds: 59, minutes: 59, milliseconds: 999));
+                          final effectiveRegionId = _selectedRegionId.isNotEmpty
+                              ? _selectedRegionId
+                              : widget.addedRegion;
+                          final effectiveRegionName = _selectedRegionName.isNotEmpty
+                              ? _selectedRegionName
+                              : widget.addedRegion;
                           mainPro.fetchTodayDeliveriesCountProgress(
-                              addedRegion, firstDate, endDate);
+                              effectiveRegionId, firstDate, endDate);
                           final authPro =
                               Provider.of<AuthProviderForBM>(context, listen: false);
                           final addedById = authPro.bmDetails?.id ?? "";
@@ -191,8 +443,8 @@ class SalesOverviewBM extends StatelessWidget {
                                 addedById: addedById,
                                 addedByName: addedByName,
                                 addedByPhone: addedByPhone,
-                                addedRegion: addedRegion,
-                                addedRegionId: addedRegion,
+                                addedRegion: effectiveRegionName,
+                                addedRegionId: effectiveRegionId,
                               ),
                               context);
                         },

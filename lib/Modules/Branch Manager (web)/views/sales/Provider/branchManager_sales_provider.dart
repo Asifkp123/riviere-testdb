@@ -3231,16 +3231,18 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> getDashBoardCountRegionWise() async {
+  Future<void> getDashBoardCountRegionWise({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getDashBoardCountRegionWise',
     );
     try {
       final prefs = await SharedPreferences.getInstance();
-      final regionID = prefs.getString('regionId') ?? '';
+      final regionID = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? '');
       print("═══════════════════════════════════════════════");
       print("🚀 getDashBoardCountRegionWise START");
-      print("📍 regionID from SharedPreferences = '$regionID'");
+      print("📍 regionID = '$regionID'");
       print("📍 regionID length = ${regionID.length}");
 
       if (regionID.isEmpty) {

@@ -243,6 +243,32 @@ class _BMProfileScreenState extends State<BMProfileScreen> {
                         icon: Icons.location_city_outlined,
                         label: 'Region Details',
                         value: profile.region,
+                        customValue: profile.regions.length > 1
+                            ? Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: profile.regions.map((r) {
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFEAF4FF),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                          color: const Color(0xFFB9D8FF)),
+                                    ),
+                                    child: Text(
+                                      r,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF1E3A5F),
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                              )
+                            : null,
                       ),
                     ],
                   ),
@@ -259,8 +285,10 @@ class _BMProfileScreenState extends State<BMProfileScreen> {
     required IconData icon,
     required String label,
     required String value,
+    Widget? customValue,
   }) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           padding: const EdgeInsets.all(10),
@@ -283,15 +311,16 @@ class _BMProfileScreenState extends State<BMProfileScreen> {
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
-                value,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              customValue ??
+                  Text(
+                    value,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
             ],
           ),
         ),
