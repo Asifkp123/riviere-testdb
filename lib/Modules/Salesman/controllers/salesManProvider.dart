@@ -7034,6 +7034,16 @@ class SalesManProvider extends ChangeNotifier {
           final Map<String, dynamic> uniqueMap = {};
           for (var doc in snapshot.docs) {
             final data = doc.data();
+
+            // Exclude tasks assigned to Sales Manager from Salesman/Driver view
+            final String assignedRole =
+                (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')
+                    .toString()
+                    .trim()
+                    .replaceAll(' ', '')
+                    .toLowerCase();
+            if (assignedRole == 'salesmanager') continue;
+
             final callType = data['CALL_TYPE']?.toString() ?? '';
             if (!allowedCallTypes.contains(callType)) continue;
 
@@ -7168,7 +7178,16 @@ class SalesManProvider extends ChangeNotifier {
         }
 
         sub2 = serviceQuery.snapshots().listen((snapshot) {
-          countServiceReq = snapshot.docs.length;
+          countServiceReq = snapshot.docs.where((doc) {
+            final data = doc.data();
+            final String assignedRole =
+                (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')
+                    .toString()
+                    .trim()
+                    .replaceAll(' ', '')
+                    .toLowerCase();
+            return assignedRole != 'salesmanager';
+          }).length;
           update();
         }, onError: (e) {
           debugPrint("Error in SERVICE_REQUEST count stream: $e");

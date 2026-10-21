@@ -100,20 +100,31 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                     showLoaderDialog(context);
                     loaderShown = true;
 
+                    final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
+                        ? provider.selectedPhoneOrderRegionName!
+                        : (from == 'newcustomer'
+                            ? provider.regionName
+                            : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName));
+
                     if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
-                      await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId, region: provider.regionName);
+                      await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId, region: targetRegion);
                       hideLoader(context);
                       loaderShown = false;
                       selectStaffList(context,'', jobRolesList: provider.jobRollsList);
                     }
 
                     else if(provider.jobRollsList[index].jobRollName=='Route'){
+                      if (from == 'newcustomer' && provider.routeController.text.trim().isNotEmpty) {
+                        provider.selectedPhoneOrderRouteId = provider.routeController.text.trim();
+                      } else if (from != 'newcustomer') {
+                        provider.routeController.clear();
+                      }
                       await provider.fetchRoutesData(context);
                       hideLoader(context);
                       loaderShown = false;
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (context.mounted) {
-                          showRouteSelectionAlert(context, provider, jobRolesList: provider.jobRollsList);
+                          showRouteSelectionAlert(context, provider, customerRegion: targetRegion, jobRolesList: provider.jobRollsList);
                         }
                       });
                     }
@@ -125,7 +136,7 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                       print("${value.selectedCustomerRouteId}635gfjwefjwevfjewvfjh");
                       if(from=="newcustomer")
                         {
-                          await provider.fetchSalesExecitiveAddCustomer('', context, region: provider.regionName);
+                          await provider.fetchSalesExecitiveAddCustomer('', context, region: targetRegion);
                         }
                       else
                         {
@@ -216,7 +227,7 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
             for (int i = 0; i < provider.fetchOtherCallJobRolesList.length; i += 4)
               Row(
                 children: [
-          !provider.showRouteDropdown? SizedBox():routeSelectionDropdown(context, provider),
+          !provider.showRouteDropdown? const SizedBox():routeSelectionDropdown(context, provider, customerRegion: context.read<ActivityLogsProvider>().selectedCustomerRegion),
                   for (int j = 0; j < 4 && (i + j) < provider.fetchOtherCallJobRolesList.length; j++) ...[
                     _buildCheckbox(context, provider, i + j,from,routeId,routeNo),
                     if (j < 4 && (i + j + 1) < provider.fetchOtherCallJobRolesList.length) sizedBoxWT25,
@@ -257,13 +268,19 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
 
 
                         if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Sales Manager'){
-                        await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId, region: provider.regionName);
+                        final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
+                            ? provider.selectedPhoneOrderRegionName!
+                            : (from == 'newcustomer'
+                                ? provider.regionName
+                                : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName));
+                        await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId, region: targetRegion);
                         hideLoader(context);
 
                         selectStaffList(context,'', jobRolesList: provider.fetchOtherCallJobRolesList);
                       }
                         else  if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Route'  ) {
                         print("efffffffffff");
+                        provider.routeController.clear();
                         await provider.fetchRoutesData(context);
 
                         print("efffffffffff");
@@ -278,7 +295,7 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
 
                         print("ssssssssssss");
 
-                        showRouteSelectionAlert(context23, provider, jobRolesList: provider.fetchOtherCallJobRolesList);
+                        showRouteSelectionAlert(context23, provider, customerRegion: value.selectedCustomerRegion, jobRolesList: provider.fetchOtherCallJobRolesList);
                         // }
                         // });
                       }
@@ -354,16 +371,42 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
 }
 Widget routeSelectionDropdown(
     BuildContext context,
-    CustomerCareWebMainProvider provider,
-    ) {
+    CustomerCareWebMainProvider provider, {
+    String? customerRegion,
+}) {
   String searchQuery = '';
 
   return StatefulBuilder(
     builder: (context, setState) {
+      final targetRegion = (customerRegion != null && customerRegion.trim().isNotEmpty)
+          ? customerRegion.trim().toLowerCase()
+          : (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.trim().isNotEmpty)
+              ? provider.selectedPhoneOrderRegionName!.trim().toLowerCase()
+              : provider.regionName.trim().isNotEmpty
+                  ? provider.regionName.trim().toLowerCase()
+                  : provider.regionId.trim().toLowerCase();
+
       final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
         final routeNumber =
             route['routeNumber']?.toString().toLowerCase() ?? '';
-        return routeNumber.contains(searchQuery.toLowerCase());
+        final routeRegionId = route['regionId']?.toString().trim().toLowerCase() ?? '';
+        final routeRegionName = route['regionName']?.toString().trim().toLowerCase() ?? '';
+
+        bool matchesRegion = true;
+        if (targetRegion.isNotEmpty) {
+          final cleanTarget = targetRegion.replaceAll(' ', '');
+          final cleanRouteRegion = routeRegionName.replaceAll(' ', '');
+          final cleanRouteRegionId = routeRegionId.replaceAll(' ', '');
+
+          matchesRegion = (routeRegionName == targetRegion ||
+              routeRegionId == targetRegion ||
+              cleanRouteRegion == cleanTarget ||
+              cleanRouteRegionId == cleanTarget ||
+              routeRegionName.contains(targetRegion) ||
+              targetRegion.contains(routeRegionName));
+        }
+
+        return matchesRegion && routeNumber.contains(searchQuery.toLowerCase());
       }).toList();
 
       return Container(
@@ -536,21 +579,28 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
                   if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Route' && 
                       newValue == true &&
                       isRouteAllowed) {
+                    provider.routeController.clear();
                     await provider.fetchRoutesData(context);
                     // Show route selection alert only once when checkbox is checked
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (context.mounted) {
-                        showRouteSelectionAlert(context, provider, jobRolesList: provider.fetchRaiseTicketJobRolesList);
+                        showRouteSelectionAlert(context, provider, customerRegion: value.selectedCustomerRegion, jobRolesList: provider.fetchRaiseTicketJobRolesList);
                       }
                     });
                   }
 
+                  final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
+                      ? provider.selectedPhoneOrderRegionName!
+                      : (from == 'newcustomer'
+                          ? provider.regionName
+                          : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName));
+
                   if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Sales Manager') {
-                    await provider.fetchSalesMangerData('', context, value.selectedCustomerRouteId, region: provider.regionName);
+                    await provider.fetchSalesMangerData('', context, value.selectedCustomerRouteId, region: targetRegion);
                     selectStaffList(context, '', jobRolesList: provider.fetchRaiseTicketJobRolesList);
                   } else if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Sales Executive') {
                     if (from == "newcustomer") {
-                      await provider.fetchSalesExecitiveAddCustomer('', context, region: provider.regionName);
+                      await provider.fetchSalesExecitiveAddCustomer('', context, region: targetRegion);
                     } else {
                       String selectedRouteNo = (provider.selectedPhoneOrderRouteId != null &&
                               provider.selectedPhoneOrderRouteId!.isNotEmpty)

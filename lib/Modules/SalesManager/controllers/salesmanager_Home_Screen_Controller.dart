@@ -655,16 +655,24 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             allowedStatusesForSm.contains(status);
       }).toList();
 
+      bool matchesAddedBy(dynamic raw, List<String> targets) {
+        if (raw is List) {
+          return raw.any((item) => targets.contains(item.toString()));
+        } else if (raw != null) {
+          return targets.contains(raw.toString());
+        }
+        return false;
+      }
+
       final filteredSnapshot2Docs = snapshot2.docs.where((doc) {
         final data = doc.data() as Map<String, dynamic>?;
-        final addedBy = data?['ADDED_BY']?.toString();
-        return addedBy == "Salesman" || addedBy == "Customer Care";
+        return matchesAddedBy(data?['ADDED_BY'], ["Salesman", "Customer Care"]);
       }).toList();
 
       final filteredSnapshot3Docs = snapshot3.docs.where((doc) {
         final data = doc.data() as Map<String, dynamic>?;
-        final addedBy = data?['ADDED_BY']?.toString();
-        return addedBy == "Salesman" || addedBy == "Sales Executive" || addedBy == "Driver";
+        return matchesAddedBy(
+            data?['ADDED_BY'], ["Salesman", "Sales Executive", "Driver"]);
       }).toList();
 
       List<QueryDocumentSnapshot> allDocs = [
@@ -1297,14 +1305,28 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               .collection('CUSTOMER_LOGS')
               .doc(docId)
               .set(updateMap, SetOptions(merge: true));
+          final String rootDocId =
+              docId.contains('_') ? docId.split('_').first : docId;
           await FirebaseFirestore.instance
               .collection('SERVICE_REQUEST')
               .doc(docId)
               .set(updateMap, SetOptions(merge: true));
+          if (docId != rootDocId) {
+            await FirebaseFirestore.instance
+                .collection('SERVICE_REQUEST')
+                .doc(rootDocId)
+                .set(updateMap, SetOptions(merge: true));
+          }
           await FirebaseFirestore.instance
               .collection('CUSTOMER_CARE_PENDING_TASKS')
               .doc(docId)
-              .set(updateMap, SetOptions(merge: true));
+              .delete();
+          if (docId != rootDocId) {
+            await FirebaseFirestore.instance
+                .collection('CUSTOMER_CARE_PENDING_TASKS')
+                .doc(rootDocId)
+                .delete();
+          }
 
           try {
             final enqSnap = await FirebaseFirestore.instance
@@ -1634,7 +1656,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final String orderNumber = (existingData['ORDER_NUMBER'] ?? '').toString();
 
       if (isReassign) {
-        final String newLogId = "${taskId}_${DateTime.now().millisecondsSinceEpoch}";
+        final String rootTaskId =
+            taskId.contains('_') ? taskId.split('_').first : taskId;
+        final String newLogId =
+            "${rootTaskId}_${DateTime.now().millisecondsSinceEpoch}";
         final Map<String, dynamic> newTaskData = {
           ...existingData,
           ...taskMap,
@@ -1666,23 +1691,27 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           'ACTIVE_LOG_ID': newLogId,
           'STATUS': 'PENDING',
           'CALL_TYPE_STATUS': 'REQUESTED',
+          'REJECTION_REMARK': FieldValue.delete(),
         };
-        parentUpdate.remove('REJECTION_REMARK');
 
         await FirebaseFirestore.instance
             .collection('TICKETS')
-            .doc(taskId)
+            .doc(rootTaskId)
             .set(parentUpdate, SetOptions(merge: true));
 
         await FirebaseFirestore.instance
             .collection('SERVICE_REQUEST')
-            .doc(taskId)
+            .doc(rootTaskId)
             .set(parentUpdate, SetOptions(merge: true));
 
         if (callType == "PHONEORDER") {
-          await phoneRef.set({
+          await FirebaseFirestore.instance
+              .collection('PHONE_ORDERS')
+              .doc(rootTaskId)
+              .set({
             ...phoneMap,
             'ACTIVE_LOG_ID': newLogId,
+            'REJECTION_REMARK': FieldValue.delete(),
           }, SetOptions(merge: true));
         }
 
@@ -1693,20 +1722,36 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             'STATUS': 'PENDING',
             'CALL_TYPE_STATUS': 'REQUESTED',
             'ACKNOWLEDGMENT_STATUS': 'PENDING',
+            'REJECTION_REMARK': FieldValue.delete(),
           };
-          customerReassignUpdate.remove('REJECTION_REMARK');
           await FirebaseFirestore.instance
               .collection('CUSTOMERS')
-              .doc(taskId)
+              .doc(rootTaskId)
               .set(customerReassignUpdate, SetOptions(merge: true));
         }
 
-        // Delete from CUSTOMER_CARE_PENDING_TASKS because it has been reassigned
+        // Delete from CUSTOMER_CARE_PENDING_TASKS because it has been reassigned to Route
         await FirebaseFirestore.instance
             .collection('CUSTOMER_CARE_PENDING_TASKS')
             .doc(taskId)
             .delete();
+        if (taskId != rootTaskId) {
+          await FirebaseFirestore.instance
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(rootTaskId)
+              .delete();
+        }
+        if (origActiveLogId.isNotEmpty &&
+            origActiveLogId != taskId &&
+            origActiveLogId != rootTaskId) {
+          await FirebaseFirestore.instance
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(origActiveLogId)
+              .delete();
+        }
       } else {
+        final String rootTaskId =
+            taskId.contains('_') ? taskId.split('_').first : taskId;
         await docRef.set(taskMap, SetOptions(merge: true));
         await FirebaseFirestore.instance
             .collection('CUSTOMER_LOGS')
@@ -1716,10 +1761,30 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .collection('SERVICE_REQUEST')
             .doc(taskId)
             .set(taskMap, SetOptions(merge: true));
+        if (taskId != rootTaskId) {
+          await FirebaseFirestore.instance
+              .collection('SERVICE_REQUEST')
+              .doc(rootTaskId)
+              .set(taskMap, SetOptions(merge: true));
+        }
         await FirebaseFirestore.instance
             .collection('CUSTOMER_CARE_PENDING_TASKS')
             .doc(taskId)
-            .set(taskMap, SetOptions(merge: true));
+            .delete();
+        if (taskId != rootTaskId) {
+          await FirebaseFirestore.instance
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(rootTaskId)
+              .delete();
+        }
+        if (origActiveLogId.isNotEmpty &&
+            origActiveLogId != taskId &&
+            origActiveLogId != rootTaskId) {
+          await FirebaseFirestore.instance
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(origActiveLogId)
+              .delete();
+        }
         await phoneRef.set(phoneMap, SetOptions(merge: true));
         if (callType == "NEW_CONNECTION") {
           await FirebaseFirestore.instance
@@ -2042,15 +2107,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       session.trackUpdate("CUSTOMER_CARE_LOGS", requestId, 1);
 
-      await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(requestId).set({
-        'CUSTOMER_STATUS': 'ASSIGNED',
-        'ASSIGNED_BY': addedByName,
-        'ASSIGNED_BY_ID': addedById,
-        'ASSIGNED_AT': DateTime.now(),
-        'ACKNOWLEDGMENT_STATUS': 'PENDING',
-      }, SetOptions(merge: true));
-
-      session.trackUpdate("CUSTOMER_CARE_PENDING_TASKS", requestId, 1);
+      await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(requestId).delete();
 
       await db.collection('PHONE_ORDERS').doc("CCE_$requestId").set({
         'CUSTOMER_STATUS': 'ASSIGNED',

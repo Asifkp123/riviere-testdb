@@ -1524,6 +1524,14 @@ class PendingTaskProviderNew extends ChangeNotifier {
       // 4. Fetch job roles
       print("4. Calling fetchShiftLocationJobRoles()...");
       await provider.fetchShiftLocationJobRoles();
+
+      // 5. Load in-hand product data
+      if (activity.customerId.isNotEmpty) {
+        print("5. Calling loadInHandProductData()...");
+        final custPro =
+            Provider.of<CustomerDetailsProvider>(context, listen: false);
+        await custPro.loadInHandProductData(activity.customerId);
+      }
     } catch (e) {
       print("Error in _handleLocationShiftEdit: $e");
     } finally {
