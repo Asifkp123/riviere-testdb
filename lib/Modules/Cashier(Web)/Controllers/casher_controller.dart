@@ -22925,7 +22925,7 @@ class CashierProvider with ChangeNotifier {
 //     }
 //   }
 
-// NEW FUNCTION .......................
+
 
   Future<void> _updateCouponStocks({
     required String staffId,
@@ -23004,8 +23004,7 @@ class CashierProvider with ChangeNotifier {
         final int yU = n(ym['unloaded']);
         final int yS = n(ym['sale']);
         final int yC = n(ym['current']);
-        print('  [YESTERDAY] coupon=$id loaded=$yL unloaded=$yU sale=$yS '
-            'current=$yC (check ${yL - yU - yS})');
+        print('  [YESTERDAY] coupon=$id loaded=$yL unloaded=$yU sale=$yS ''current=$yC (check ${yL - yU - yS})');
 
         // base stock: today's running current, else yesterday closing current
         final Map tm = inToday ? t : const {};
@@ -24048,7 +24047,7 @@ class CashierProvider with ChangeNotifier {
           };
         });
 
-        // ===== STAFF (no sent): current = yesterday + loaded - unloaded =====
+        // ===== STAFF (no sent): current = yesterday + loaded - unloaded - sale =====
         final Map<String, dynamic> staffCouponsMap = {};
         agg.forEach((id, e) {
           final int q = e['qty'] as int;
@@ -24067,14 +24066,17 @@ class CashierProvider with ChangeNotifier {
 
           final int loaded = n(tm['loaded']) + (isUnloading ? 0 : q);
           final int unloaded = n(tm['unloaded']) + (isUnloading ? q : 0);
+          final int sale = n(tm['sale']); // CHANGED: keep sold count
 
-          final int current = yesterdayCurrent + loaded - unloaded;
+          // CHANGED: sale also subtracted
+          final int current = yesterdayCurrent + loaded - unloaded - sale;
           final int todayCurrent = (inToday && tm.containsKey('today_current'))
               ? n(tm['today_current'])
               : current;
 
+          // CHANGED: log shows sale
           print('>>> C2S [STAFF $staffId] coupon=$id inToday=$inToday '
-              'current = $yesterdayCurrent + $loaded - $unloaded = $current');
+              'current = $yesterdayCurrent + $loaded - $unloaded - $sale = $current');
 
           staffCouponsMap[id] = {
             'couponId': e['couponId'],
@@ -24082,6 +24084,7 @@ class CashierProvider with ChangeNotifier {
             'ITEM_CODE': e['ITEM_CODE'],
             'loaded': loaded,
             'unloaded': unloaded,
+            'sale': sale, // CHANGED: sale kept in map
             'current': current,
             'today_current': todayCurrent,
             'yesterday_current': yesterdayCurrent,
@@ -24107,7 +24110,7 @@ class CashierProvider with ChangeNotifier {
         print('>>> C2S WRITE cashier -> $cashierTodayDocId : '
             '${cashierCouponsMap.map((k, v) => MapEntry(k, "cur=${v['current']} sent=${v['sent']}"))}');
         print('>>> C2S WRITE staff   -> $staffTodayDocId : '
-            '${staffCouponsMap.map((k, v) => MapEntry(k, "cur=${v['current']} loaded=${v['loaded']}"))}');
+            '${staffCouponsMap.map((k, v) => MapEntry(k, "cur=${v['current']} loaded=${v['loaded']} sale=${v['sale']}"))}');
 
         // cashier PENDING_COUPONS: stock = current (only coupons already in pending)
         final Map cashierPendingOld =

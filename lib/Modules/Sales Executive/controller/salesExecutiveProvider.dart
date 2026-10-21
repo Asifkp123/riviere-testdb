@@ -8603,11 +8603,60 @@ class SalesExecutiveProvider with ChangeNotifier {
           .doc("${customerData.route}_$key")
           .set(stockTransferMap);
     }
-
+    _sendEnquiryCouponSaleToBackend(
+      staffId: loginUserId ?? '',
+      billId: "${customerData.route}_$documentId",
+      salesMap: salesMap,
+    );
     isContinueEnquiry = false;
     notifyListeners();
   }
+  void _sendEnquiryCouponSaleToBackend({
+    required String staffId,
+    required String billId,
+    required Map<String, dynamic> salesMap,
+  }) {
+    try {
+      // bill COUPON_BOOK == YES only
+      if (salesMap['COUPON_BOOK'] != 'YES') return;
 
+      final dynamic couponData = salesMap['COUPON_DATA'];
+      if (couponData is! Map || staffId.isEmpty) return;
+
+      final List<Map<String, dynamic>> coupons = [];
+      couponData.forEach((name, v) {
+        if (v is Map) {
+          final String id =
+          (v['COUPON_ID'] ?? v['PRODUCT_ID'] ?? '').toString();
+          final int qty = (v['QUANTITY'] as num?)?.toInt() ?? 0;
+          if (id.isNotEmpty && qty > 0) {
+            coupons.add({'couponId': id, 'quantity': qty});
+          }
+        }
+      });
+      if (coupons.isEmpty) return;
+
+      final url = Uri.parse("$backendUrl/api/coupon-sale-stock");
+
+      // no await: flow not blocked. errors only printed.
+      http
+          .post(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'staffId': staffId,
+          'billId': billId,
+          'coupons': coupons,
+        }),
+      )
+          .then((r) => print('ENQ COUPON SALE API ${r.statusCode}: ${r.body}'))
+          .catchError((e) {
+        print('ENQ COUPON SALE API ERROR: $e');
+      });
+    } catch (e) {
+      print('ENQ COUPON SALE PREP ERROR: $e');
+    }
+  }
   Future<void> addOtherCallCompletedStatus(String taskId) async {
     print(
         "🔍 [DEBUG] Entering addOtherCallCompletedStatus for taskId: $taskId");

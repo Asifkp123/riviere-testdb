@@ -212,8 +212,27 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   DocumentSnapshot? _lastSalesmanDoc;
   int salesmenLimit = 3;
   String salesManSearchQuery = '';
-  final TextEditingController salesManSearchController =
-      TextEditingController();
+  final TextEditingController salesManSearchController = TextEditingController();
+  String selectedRegionIdForSalesMan = 'all';
+  String selectedRegionNameForSalesMan = 'All';
+
+  void selectRegionForSalesManGM(
+      String regionName, String regionId, String currentStatus) {
+    selectedRegionNameForSalesMan = regionName;
+    selectedRegionIdForSalesMan = regionId;
+    salesManSearchQuery = '';
+    salesManSearchController.clear();
+    activeBranchWiseSalesManList.clear();
+    filterActiveBranchWiseSalesManList.clear();
+    vacationBranchWiseSalesManList.clear();
+    filterVacationBranchWiseSalesManList.clear();
+    inactiveBranchWiseSalesManList.clear();
+    filterInactiveBranchWiseSalesManList.clear();
+    notifyListeners();
+    getSalesManCountGM();
+    fetchBranchWiseSalesManGM(currentStatus);
+  }
+
   Future<void> fetchBranchWiseSalesManGM(
     String status, {
     bool isLoadMore = false,
@@ -234,6 +253,12 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       Query currentQuery = db
           .collection('STAFF_DETAILS')
           .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman');
+
+      if (selectedRegionIdForSalesMan.isNotEmpty &&
+          selectedRegionIdForSalesMan != 'all') {
+        currentQuery = currentQuery.where('STAFF_REGION_ID',
+            isEqualTo: selectedRegionIdForSalesMan);
+      }
 
       final querySnapshot = await currentQuery.get();
       session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
@@ -405,6 +430,12 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           ),
         );
       }
+      if (selectedRegionIdForSalesMan.isNotEmpty &&
+          selectedRegionIdForSalesMan != 'all') {
+        searchResults = searchResults
+            .where((e) => e.regionId == selectedRegionIdForSalesMan)
+            .toList();
+      }
       filterActiveBranchWiseSalesManList = searchResults.where((e) => !e.isDeactivated && e.vacationFrom.isEmpty).toList();
       filterVacationBranchWiseSalesManList = searchResults.where((e) => !e.isDeactivated && e.vacationFrom.isNotEmpty).toList();
       filterInactiveBranchWiseSalesManList = searchResults.where((e) => e.isDeactivated).toList();
@@ -503,10 +534,17 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     );
 
     // Active Salesmen count
-    final querySnapshot = await db
+    Query countQuery = db
         .collection('STAFF_DETAILS')
-        .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
-        .get();
+        .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman');
+
+    if (selectedRegionIdForSalesMan.isNotEmpty &&
+        selectedRegionIdForSalesMan != 'all') {
+      countQuery = countQuery.where('STAFF_REGION_ID',
+          isEqualTo: selectedRegionIdForSalesMan);
+    }
+
+    final querySnapshot = await countQuery.get();
     session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
     int active = 0;
@@ -2632,6 +2670,15 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   bool isLoadingMoreRoutesGM = false;
   int routesLimitGM = 8;
   List<RouteDataModel> allBranchRoutesList = [];
+  String selectedRegionIdForRoute = 'all';
+  String selectedRegionNameForRoute = 'All';
+
+  void selectRegionForRouteGM(String regionName, String regionId) {
+    selectedRegionNameForRoute = regionName;
+    selectedRegionIdForRoute = regionId;
+    searchQueryGM = '';
+    fetchRouteGM();
+  }
   Future<void> fetchRouteGM({bool isLoadMore = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRouteGM',
@@ -2650,6 +2697,11 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       notifyListeners();
 
       Query query = db.collection("ROUTES");
+
+      if (selectedRegionIdForRoute.isNotEmpty &&
+          selectedRegionIdForRoute != 'all') {
+        query = query.where("REGION_ID", isEqualTo: selectedRegionIdForRoute);
+      }
 
       query = query.limit(routesLimitGM);
 
@@ -2723,6 +2775,12 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
     try {
       Query searchQuery = db.collection("ROUTES");
+
+      if (selectedRegionIdForRoute.isNotEmpty &&
+          selectedRegionIdForRoute != 'all') {
+        searchQuery = searchQuery.where("REGION_ID",
+            isEqualTo: selectedRegionIdForRoute);
+      }
 
       final querySnapshot = await searchQuery.get();
       session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
@@ -3231,16 +3289,18 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> getDashBoardCountRegionWise() async {
+  Future<void> getDashBoardCountRegionWise({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getDashBoardCountRegionWise',
     );
     try {
       final prefs = await SharedPreferences.getInstance();
-      final regionID = prefs.getString('regionId') ?? '';
+      final regionID = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? '');
       print("═══════════════════════════════════════════════");
       print("🚀 getDashBoardCountRegionWise START");
-      print("📍 regionID from SharedPreferences = '$regionID'");
+      print("📍 regionID = '$regionID'");
       print("📍 regionID length = ${regionID.length}");
 
       if (regionID.isEmpty) {

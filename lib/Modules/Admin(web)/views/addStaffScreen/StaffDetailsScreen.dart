@@ -137,6 +137,14 @@ class StaffDetailsPage extends StatelessWidget {
                         "customer care manager",
                       ].contains(staffJobRole.toLowerCase());
                       final isHeadCashier = staffJobRole.toLowerCase() == "head cashier" || staffValue.selectedJobRole.toLowerCase() == "head cashier";
+                      final isMultiRegion = [
+                        "head cashier",
+                        "branch manager",
+                      ].contains(staffJobRole.toLowerCase()) ||
+                      [
+                        "head cashier",
+                        "branch manager",
+                      ].contains(staffValue.selectedJobRole.toLowerCase());
                       final isAdmin = staffJobRole.toLowerCase() == "admin" || staffValue.selectedJobRole.toLowerCase() == "admin";
                       return Column(
                         children: [
@@ -305,7 +313,7 @@ class StaffDetailsPage extends StatelessWidget {
                                       child: Consumer<AdminProvider>(
                                         builder:
                                             (context, categoryProvider, child) {
-                                          if (isHeadCashier) {
+                                          if (isMultiRegion) {
                                             final displayRegions = staffValue.selectedHeadCashierRegions.isNotEmpty
                                                 ? staffValue.selectedHeadCashierRegions.join(', ')
                                                 : (staffRegion.isNotEmpty ? staffRegion : 'No Region Assigned');
@@ -661,7 +669,7 @@ class StaffDetailsPage extends StatelessWidget {
                                             final currentRoutes = adminProvider
                                                 .selectedRoutes
                                                 .join(",");
-                                            final currentRegion = isHeadCashier && adminProvider.selectedHeadCashierRegions.isNotEmpty
+                                            final currentRegion = isMultiRegion && adminProvider.selectedHeadCashierRegions.isNotEmpty
                                                 ? adminProvider.selectedHeadCashierRegions.join(", ")
                                                 : staffRegion;
                                             callNext(

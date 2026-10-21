@@ -10553,6 +10553,13 @@ class SalesManProvider extends ChangeNotifier {
           .collection("TRANSACTIONS")
           .doc("${billRoute}_$key")
           .set(salesMap, SetOptions(merge: true));
+
+      // NEW: coupon sale -> staff COUPON_STOCKS (backend, no await)
+      _sendCouponSaleToBackend(
+        staffId: (userData["userId"] ?? "").toString(),
+        billId: "${billRoute}_$key",
+        salesMap: salesMap,
+      );
       //sins
       // update coupon book new added to customer
       // Check existing customer coupons to decide full store vs partial update
@@ -10929,7 +10936,52 @@ class SalesManProvider extends ChangeNotifier {
         // rethrow;
     }
   }
+  void _sendCouponSaleToBackend({
+    required String staffId,
+    required String billId,
+    required Map<String, dynamic> salesMap,
+  }) {
+    try {
 
+      if (salesMap['COUPON_BOOK'] != 'YES') return;
+
+      final dynamic couponData = salesMap['COUPON_DATA'];
+      if (couponData is! Map || staffId.isEmpty) return;
+
+      final List<Map<String, dynamic>> coupons = [];
+      couponData.forEach((name, v) {
+        if (v is Map) {
+          final String id =
+          (v['COUPON_ID'] ?? v['PRODUCT_ID'] ?? '').toString();
+          final int qty = (v['QUANTITY'] as num?)?.toInt() ?? 0;
+          if (id.isNotEmpty && qty > 0) {
+            coupons.add({'couponId': id, 'quantity': qty});
+          }
+        }
+      });
+      if (coupons.isEmpty) return;
+
+      final url = Uri.parse("$backendUrl/api/coupon-sale-stock");
+
+
+      http
+          .post(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'staffId': staffId,
+          'billId': billId,
+          'coupons': coupons,
+        }),
+      )
+          .then((r) => print('COUPON SALE API ${r.statusCode}: ${r.body}'))
+          .catchError((e) {
+        print('COUPON SALE API ERROR: $e');
+      });
+    } catch (e) {
+      print('COUPON SALE PREP ERROR: $e');
+    }
+  }
   void removeCustomerFromFilter(String customerId) {
     print("🗑️ removeCustomerFromFilter called for: $customerId");
     if (filterSalesBuildingsData == null) {

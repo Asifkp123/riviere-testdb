@@ -1,4 +1,5 @@
 import 'package:animated_text_kit/animated_text_kit.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,7 +28,7 @@ import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../Providers/branch_manager_provider.dart';
 import '../EnquiriesScreen.dart';
-import '../sales/Provider/branchManager_sales_provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
 
 class Product {
   final String image;
@@ -103,9 +104,21 @@ final List<Product> accessoriesData = [
   ),
 ];
 
-class HomeScreenForBranchManager extends StatelessWidget {
-  String? regionId;
-  String? regionName;
+class HomeScreenForBranchManager extends StatefulWidget {
+  final String? regionId;
+  final String? regionName;
+
+  const HomeScreenForBranchManager({super.key, this.regionId, this.regionName});
+
+  @override
+  State<HomeScreenForBranchManager> createState() => _HomeScreenForBranchManagerState();
+}
+
+class _HomeScreenForBranchManagerState extends State<HomeScreenForBranchManager> {
+  String _selectedRegionId = '';
+  String _selectedRegionName = '';
+  List<Map<String, String>> _assignedRegions = [];
+
   List<String> images = ["assets/images/notePad.png"];
   List<String> productType = [
     'Building',
@@ -115,7 +128,140 @@ class HomeScreenForBranchManager extends StatelessWidget {
     'PetBottles'
   ];
 
-  HomeScreenForBranchManager({super.key,this.regionId,this.regionName});
+  @override
+  void initState() {
+    super.initState();
+    _selectedRegionId = widget.regionId ?? '';
+    _selectedRegionName = widget.regionName ?? '';
+    _loadAssignedRegions();
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = widget.regionName ?? prefs.getString('region') ?? '';
+      final singleId = widget.regionId ?? prefs.getString('regionId') ?? '';
+      if (singleRegion.isNotEmpty) {
+        names = [singleRegion];
+        ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching regions in homeScreen: $e");
+      }
+    }
+
+    List<Map<String, String>> regions = [];
+    for (int i = 0; i < names.length; i++) {
+      regions.add({
+        'name': names[i],
+        'id': i < ids.length ? ids[i] : '',
+      });
+    }
+
+    if (mounted) {
+      setState(() {
+        _assignedRegions = regions;
+        if (_selectedRegionName.isEmpty && regions.isNotEmpty) {
+          _selectedRegionName = regions.first['name'] ?? '';
+          _selectedRegionId = regions.first['id'] ?? '';
+        }
+      });
+      if (_selectedRegionId.isNotEmpty) {
+        final branchProvider = Provider.of<BranchManagerProvider>(context, listen: false);
+        branchProvider.fetchCurrentStockStatus(
+          regionId: _selectedRegionId,
+          regionName: _selectedRegionName,
+        );
+      }
+    }
+  }
+
+  void _onRegionSelected(Map<String, String> region) {
+    if (_selectedRegionId == region['id'] && _selectedRegionName == region['name']) {
+      return;
+    }
+    setState(() {
+      _selectedRegionName = region['name'] ?? '';
+      _selectedRegionId = region['id'] ?? '';
+    });
+
+    final bmSalesPro = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    final branchProvider = Provider.of<BranchManagerProvider>(context, listen: false);
+
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+    bmSalesPro.getDashBoardCountRegionWise(regionId: _selectedRegionId);
+    branchProvider.fetchCurrentStockStatus(
+      regionId: _selectedRegionId,
+      regionName: _selectedRegionName,
+    );
+    branchProvider.fetchManagerSalesReport(_selectedRegionId, firstDate, endDate);
+    bmSalesPro.fetchProductSalesAmount(
+      regionId: _selectedRegionId,
+      regionName: _selectedRegionName,
+      startDate: firstDate,
+      endDate: endDate,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -151,6 +297,61 @@ class HomeScreenForBranchManager extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.start,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                if (_assignedRegions.isNotEmpty) ...[
+                                  Container(
+                                    height: 50,
+                                    margin: const EdgeInsets.only(bottom: 15, left: 8, right: 8),
+                                    width: double.infinity,
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      physics: const AlwaysScrollableScrollPhysics(),
+                                      child: Wrap(
+                                        spacing: 10.0,
+                                        runSpacing: 8.0,
+                                        alignment: WrapAlignment.start,
+                                        children: _assignedRegions.map((region) {
+                                          final isSelected = _selectedRegionName == region["name"];
+
+                                          return InkWell(
+                                            onTap: () => _onRegionSelected(region),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                                  decoration: BoxDecoration(
+                                                    color: isSelected ? blue3F9D : whiteFFFF,
+                                                    borderRadius: BorderRadius.circular(14),
+                                                    border: Border.all(
+                                                      color: isSelected ? blue3F9D : grey5454.withOpacity(0.3),
+                                                      width: 1.5,
+                                                    ),
+                                                  ),
+                                                  child: Text(
+                                                    region["name"] ?? '',
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 14,
+                                                      fontWeight: FontWeight.w500,
+                                                      color: isSelected ? whiteFFFF : grey5454,
+                                                    ),
+                                                  ),
+                                                ),
+                                                Padding(
+                                                  padding: const EdgeInsets.only(left: 8),
+                                                  child: Image.asset(
+                                                    "assets/images/location.png",
+                                                    color: isSelected ? blue3F9D : black1111,
+                                                    height: 14,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                                 Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
                                     builder: (context55,  managerPro,homePro, _) {
                                       return
@@ -180,8 +381,13 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                                                 ),
                                                 onPressed: () async {
-                                                  SharedPreferences prefs = await SharedPreferences.getInstance();
-                                                  String regionID = prefs.getString('regionId').toString();
+                                                  String regionID = _selectedRegionId.isNotEmpty
+                                                      ? _selectedRegionId
+                                                      : (widget.regionId ?? '');
+                                                  if (regionID.isEmpty) {
+                                                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                                                    regionID = prefs.getString('regionId') ?? '';
+                                                  }
                                                   showDialog(
                                                     context: context,
                                                     barrierDismissible: false,
@@ -320,10 +526,10 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                   DateTime day = salesManagerPro.homeSelectedDate;
                                                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                                                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                                  // salesManagerPro.fetchEnquiries(regionId??'',firstDate,endDate);
-                                                  salesManagerPro.clearEnquiryFilters(regionId??'');
-                                                  salesManagerPro.fetchEnquiriesPaginated(regionId??'',isRefresh: true);
-                                                  callNext(NewEnqueryScrennBM(addedRegion:regionId??''), context);
+                                                  final effectiveRegionId = _selectedRegionId.isNotEmpty ? _selectedRegionId : (widget.regionId ?? '');
+                                                  salesManagerPro.clearEnquiryFilters(effectiveRegionId);
+                                                  salesManagerPro.fetchEnquiriesPaginated(effectiveRegionId,isRefresh: true);
+                                                  callNext(NewEnqueryScrennBM(addedRegion:effectiveRegionId), context);
                                                 },
                                                 child: Container(
                                                   width: 150,
@@ -395,14 +601,15 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                               DateTime firstDate = DateTime(now.year, now.month, now.day);
                                               DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
                                               smPro.selectedRoute="All";
-                                              smPro.fetchSalesManagerRoutes(regionId??'',);
+                                              final effectiveRegionId = _selectedRegionId.isNotEmpty ? _selectedRegionId : (widget.regionId ?? '');
+                                              smPro.fetchSalesManagerRoutes(effectiveRegionId);
                                               mainpro.fetchServiceAgreementsForSalesManager(
-                                                regionId??'',
+                                                effectiveRegionId,
                                                 "NEW",
                                                 firstDate,
                                                 endDate,
                                               );
-                                              provider.showServiceAgreementScreen(regionId??"",'','','home',);
+                                              provider.showServiceAgreementScreen(effectiveRegionId,'','','home',);
                                               // callNext(const AssignedToMeScreen(), context);
                                             },
                                             child: Container(
@@ -465,7 +672,8 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                           child: InkWell(
                                             onTap: () {
                                               final salesManagerPro =Provider.of<BranchManagerProvider>(context, listen: false);
-                                              provider.showMissingAdjustmentScreen(regionId??'',"","home");
+                                              final effectiveRegionId = _selectedRegionId.isNotEmpty ? _selectedRegionId : (widget.regionId ?? '');
+                                              provider.showMissingAdjustmentScreen(effectiveRegionId,"","home");
                                               DateTime day = DateTime.now();
                                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -474,8 +682,8 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                               salesManagerPro.fetchRoutesForMissing();
                                               salesManagerPro.resetShortageToDefault();
                                               salesManagerPro.setRouteCategoryForMissingOrExcessAdjust("Missing");
-                                              salesManagerPro.fetchMissingProductsRegion(firstDate,endDate,regionId??'',"All","Pending");
-                                              salesManagerPro.fetchMissingCountsRegion(firstDate,endDate,regionId??'','All');                                   },
+                                              salesManagerPro.fetchMissingProductsRegion(firstDate,endDate,effectiveRegionId,"All","Pending");
+                                              salesManagerPro.fetchMissingCountsRegion(firstDate,endDate,effectiveRegionId,'All');                                   },
                                             child: Container(
                                               width: 150,
                                               padding:
@@ -537,16 +745,18 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                             return Expanded(
                                               child: InkWell(
                                                 onTap: () {
-                                                  print("regionname."+regionName!);
+                                                  final effectiveRegionId = _selectedRegionId.isNotEmpty ? _selectedRegionId : (widget.regionId ?? '');
+                                                  final effectiveRegionName = _selectedRegionName.isNotEmpty ? _selectedRegionName : (widget.regionName ?? '');
+                                                  print("regionname."+effectiveRegionName);
                                                   smMainPro.selectRouteNumber("All");
-                                                  smMainPro.getSalesManagerRoutesAndExecutives(regionId ?? '',);
-                                                  provider.showProductWiseSalesReportScreen( regionId??'',regionName??'',"",'','');
+                                                  smMainPro.getSalesManagerRoutesAndExecutives(effectiveRegionId);
+                                                  provider.showProductWiseSalesReportScreen(effectiveRegionId,effectiveRegionName,"",'','');
                                                   DateTime day = DateTime.now();
                                                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                                                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                                   smMainPro.setSalesReportFromDate(day);
                                                   smMainPro.setSalesReportToDate(day);
-                                                  smMainPro.fetchProductSalesReportForSmAllData(regionId: regionId??'', startDate: firstDate, endDate: endDate,regionName: regionName??'');
+                                                  smMainPro.fetchProductSalesReportForSmAllData(regionId: effectiveRegionId, startDate: firstDate, endDate: endDate,regionName: effectiveRegionName);
 
                                                 },
                                                 child: Container(
@@ -745,10 +955,19 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                 sizedBoxHT10,
                                 Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 15),
-                                  child: Text(
-                                    "Store",
-                                    style: TextStyle(
-                                        fontSize: font14, color: Colors.black),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        _selectedRegionName.isNotEmpty
+                                            ? "Store ($_selectedRegionName)"
+                                            : "Store",
+                                        style: TextStyle(
+                                            fontSize: font14,
+                                            fontWeight: wt600,
+                                            color: Colors.black),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 sizedBoxHT10,
@@ -770,6 +989,21 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                     stopPauseOnTap: true,
                                   ),
                                 )
+                                    :
+                                value.errorMessage.isNotEmpty
+                                    ? Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+                                        child: Center(
+                                          child: Text(
+                                            value.errorMessage,
+                                            style: GoogleFonts.inter(
+                                              fontSize: 14,
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ),
+                                      )
                                     :
                                 Consumer<BranchManagerProvider>(
                                     builder:  (context, inventoryProvider, child) {
