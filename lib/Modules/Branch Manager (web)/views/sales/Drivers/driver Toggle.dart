@@ -490,7 +490,7 @@ class DriverToggleGM extends StatelessWidget {
                             if (selectedIndex == 0) {
                               return DriverBuildActiveGridGM(context);
                             } else if (selectedIndex == 1) {
-                              return DriverVacationGrid(context);
+                              return DriverBuildVacationGridGM(context);
                             } else if (selectedIndex == 2) {
                               return DriverBuildInactiveGridGM(context);
                             }

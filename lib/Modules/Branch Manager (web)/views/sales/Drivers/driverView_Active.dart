@@ -308,7 +308,9 @@ class DriverViewActive extends StatelessWidget {
                                                                       .circular(18),
                                                             ),
                                                             child: Text(
-                                                              bmPro.driverItem.staffRoute.first,
+                                                              bmPro.driverItem.staffRoute.isNotEmpty
+                                                                  ? bmPro.driverItem.staffRoute.first
+                                                                  : 'None',
                                                               style: const TextStyle(
                                                                 fontSize: 12,
                                                                 fontWeight:
@@ -401,15 +403,16 @@ class DriverViewActive extends StatelessWidget {
                                                         DateTime endDate =
                                                         firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                                                         salesManPro.updatePhoneOrderDate(now);
+                                                        final routeNumber = bmPro.driverItem.staffRoute.isNotEmpty ? bmPro.driverItem.staffRoute.first : '';
                                                         await salesManPro.fetchPhoneOrdersForSalesMan(bmPro.driverItem.staffRegionId,'Salesman',
-                                                            bmPro.driverItem.staffRoute[0], "PENDING",firstDate,endDate);
+                                                            routeNumber, "PENDING",firstDate,endDate);
                                                         salesHomePro.selectCategoryPhoneOrder('Pending');
                                                         callNext(
                                                             PhoneOrderScreen(
                                                               addedByName: bmPro.driverItem.staffName,
                                                               addedById: bmPro.driverItem.staffId,
                                                               addedByPhone: bmPro.driverItem.staffPhoneNumber,
-                                                              userRouteNumber: bmPro.driverItem.staffRoute[0],
+                                                              userRouteNumber: routeNumber,
                                                               fromWhere: 'BRANCH_MANAGER',
                                                               userDesignation: 'Salesman',
                                                             ),
