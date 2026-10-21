@@ -11706,9 +11706,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
     debugPrint('Customer enquiryid $enquiryId');
     try {
-      final docSnapshot = await db.collection('ENQUIRIES').doc(enquiryId).get();
+      var docSnapshot = await db.collection('ENQUIRIES').doc(enquiryId).get();
+      if (!docSnapshot.exists) {
+        docSnapshot = await db.collection('CUSTOMER_CARE_LOGS').doc(enquiryId).get();
+      }
       session.trackRead('ENQUIRIES', enquiryId);
-      if (docSnapshot.exists) {
+      if (docSnapshot.exists && docSnapshot.data() != null) {
         debugPrint('Customer with phone $enquiryId exist');
         try {
           final data = docSnapshot.data();
