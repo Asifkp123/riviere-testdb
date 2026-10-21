@@ -5979,7 +5979,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             : currentSupplierController.text.trim();
         map["CUSTOMER_PRICE"] =
             int.tryParse(bottlePriceController.text.trim()) ?? 0;
-        map["CUSTOMER_STATUS"] = "ACTIVE";
+        map["CUSTOMER_STATUS"] = "PENDING";
         map["TIME"] = formattedTime;
 
         final Map<String, Map<String, dynamic>> accessoryProductsMap = {};
