@@ -345,26 +345,82 @@ class AuthProviderForBM with ChangeNotifier {
       String staffId= map["STAFF_ID"]??"";
       String staffName= map["STAFF_NAME"]??"";
       String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
-      String staffRegion= map["STAFF_REGION"]??"";
-      String staffRegionId= map["STAFF_REGION_ID"]??"";
       String staffJobRole= map["STAFF_JOB_ROLE"]??"";
+
+      List<String> assignedRegionNames = [];
+      if (map["STAFF_REGION"] is List) {
+        assignedRegionNames = (map["STAFF_REGION"] as List)
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      } else if (map["STAFF_REGION"] != null &&
+          map["STAFF_REGION"].toString().isNotEmpty) {
+        assignedRegionNames = map["STAFF_REGION"]
+            .toString()
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      }
+
+      List<String> assignedRegionIds = [];
+      if (map["STAFF_REGION_ID"] is List) {
+        assignedRegionIds = (map["STAFF_REGION_ID"] as List)
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      } else if (map["STAFF_REGION_ID"] != null &&
+          map["STAFF_REGION_ID"].toString().isNotEmpty) {
+        assignedRegionIds = map["STAFF_REGION_ID"]
+            .toString()
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      }
+
+      if (assignedRegionNames.isNotEmpty &&
+          (assignedRegionIds.isEmpty ||
+              assignedRegionIds.length != assignedRegionNames.length)) {
+        try {
+          final snap = await db.collection('REGIONS').get();
+          Map<String, String> nameToId = {};
+          for (var doc in snap.docs) {
+            final data = doc.data();
+            final rName = (data['REGION_NAME'] ?? doc.id).toString().trim().toLowerCase();
+            final rId = (data['REGION_ID'] ?? doc.id).toString().trim();
+            nameToId[rName] = rId;
+          }
+          assignedRegionIds = assignedRegionNames
+              .map((n) => nameToId[n.toLowerCase()] ?? n)
+              .toList();
+        } catch (e) {
+          print("Error fetching regions mapping for BM: $e");
+        }
+      }
+
+      String staffRegion = assignedRegionNames.isNotEmpty
+          ? assignedRegionNames.first
+          : (map["STAFF_REGION"]?.toString() ?? "");
+      String staffRegionId = assignedRegionIds.isNotEmpty
+          ? assignedRegionIds.first
+          : (map["STAFF_REGION_ID"]?.toString() ?? "");
+
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
       prefs.setString('employeeId', map["STAFF_EMPLOYEE_ID"]??"");
       prefs.setString('phoneNumber', staffPhone);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
+      prefs.setStringList('bmRegionNames', assignedRegionNames);
+      prefs.setStringList('bmRegionIds', assignedRegionIds);
       prefs.setString('job_role', staffJobRole);
       prefs.setString('phoneNumber', phoneNumber!);
       prefs.setString('loginType', 'BranchManager');
       bmDetails = BranchManagerDetails(staffId,staffName,staffPhone,staffRegion);
       bmProvider.fetchRoutesByRegion(staffRegion);
       bmProvider.fetchRegions();
-      ///asif commented coupon
-      // salesManPro.fetchCoupons(staffRegionId);
-      // bmProvider.getAllProductsForCurrentReport();
       bmProvider.fetchCurrentStockStatus();
-      // bmProvider.fetchSalesExecutives();
       bmProvider.fetchManagerSalesReport(staffRegionId,firstDate,endDate);
       bmSale.getDashBoardCountRegionWise();
       bmSale.fetchProductSalesAmount(regionId: staffRegionId,regionName:staffRegion,startDate: firstDate,endDate: endDate);

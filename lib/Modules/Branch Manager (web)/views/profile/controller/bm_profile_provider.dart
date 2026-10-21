@@ -26,19 +26,32 @@ class BMProfileProvider with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
 
       final userid = prefs.getString('userId');
+      final phone = prefs.getString('phoneNumber');
 
-      if (userid == null || userid.isEmpty) {
+      if ((userid == null || userid.isEmpty) && (phone == null || phone.isEmpty)) {
         _errorMessage = 'User ID not found.';
         return;
       }
 
-      final query = await FirebaseFirestore.instance
-          .collection('STAFF_DETAILS')
-          .where('STAFF_ID', isEqualTo: userid)
-          .limit(1)
-          .get();
+      QuerySnapshot<Map<String, dynamic>>? query;
+      if (userid != null && userid.isNotEmpty) {
+        query = await FirebaseFirestore.instance
+            .collection('STAFF_DETAILS')
+            .where('STAFF_ID', isEqualTo: userid)
+            .limit(1)
+            .get();
+      }
 
-      if (query.docs.isNotEmpty) {
+      if ((query == null || query.docs.isEmpty) && phone != null && phone.isNotEmpty) {
+        query = await FirebaseFirestore.instance
+            .collection('STAFF_DETAILS')
+            .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+            .limit(1)
+            .get();
+      }
+
+      if (query != null && query.docs.isNotEmpty) {
         _profileModel = BMProfileModel.fromMap(
           query.docs.first.data(),
         );

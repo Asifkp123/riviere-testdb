@@ -288,11 +288,13 @@ class AddStaffPage extends StatelessWidget {
                                     child: Consumer<AdminProvider>(
                                       builder:
                                           (context, categoryProvider, child) {
-                                        final isHeadCashier = categoryProvider
-                                                .selectedJobRole
-                                                .toLowerCase() ==
-                                            "head cashier";
-                                        if (isHeadCashier) {
+                                        final isMultiRegionRole = [
+                                          "head cashier",
+                                          "branch manager",
+                                        ].contains(categoryProvider
+                                            .selectedJobRole
+                                            .toLowerCase());
+                                        if (isMultiRegionRole) {
                                           return HeadCashierRegionMultiSelect(
                                             enabled: categoryProvider.regionEditable,
                                           );
@@ -1449,7 +1451,8 @@ class AddStaffPage extends StatelessWidget {
                                         (!isCustomerCare &&
                                             staffValue.staffWhatsappController.text.isEmpty) ||
                                         (!isRegionNotRequired &&
-                                            (staffValue.selectedJobRole.toLowerCase() == "head cashier"
+                                            (["head cashier", "branch manager"]
+                                                    .contains(staffValue.selectedJobRole.toLowerCase())
                                                 ? staffValue.selectedHeadCashierRegions.isEmpty
                                                 : staffValue.selectedRegion.isEmpty)) ||
                                         staffValue
