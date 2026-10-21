@@ -222,7 +222,7 @@ class _HeadCashierBankTransferDetailsScreenState
                                 });
                                 try {
                                   final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
-                                  await pro.updateBankTransferStatus(customer.id, 'APPROVED');
+                                  await pro.updateBankTransferStatus(customer.id, 'APPROVED', widget.moduleKey);
                                   final hcPro = Provider.of<HeadCashierProvider>(context, listen: false);
                                   hcPro.updateBankTransferStatusInList(customer.customerId, 'APPROVED');
                                   hcPro.updatePaymentLinkStatusInList(customer.customerId, 'APPROVED');
@@ -268,7 +268,7 @@ class _HeadCashierBankTransferDetailsScreenState
                                 });
                                 try {
                                   final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
-                                  await pro.updateBankTransferStatus(customer.id, 'REJECTED');
+                                  await pro.updateBankTransferStatus(customer.id, 'REJECTED', widget.moduleKey);
                                   final hcPro = Provider.of<HeadCashierProvider>(context, listen: false);
                                   hcPro.updateBankTransferStatusInList(customer.customerId, 'REJECTED');
                                   hcPro.updatePaymentLinkStatusInList(customer.customerId, 'REJECTED');

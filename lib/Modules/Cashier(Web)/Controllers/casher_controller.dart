@@ -11876,6 +11876,25 @@ class CashierProvider with ChangeNotifier {
         'cardType':
             (data["CARD_TYPE"] is Map) ? (data["CARD_TYPE"]["TYPE"] ?? "") : "",
         'CARD_TYPE': data["CARD_TYPE"],
+        'REFERENCE_CODE': (data["REFERENCE_CODE"] ??
+                data["reference_code"] ??
+                data["referenceCode"] ??
+                data["PAYMENT_REFERENCE"] ??
+                data["REFERENCE_NO"] ??
+                data["REF_CODE"] ??
+                "")
+            .toString()
+            .trim(),
+        'PAYMENT_LINK_STATUS': (data["PAYMENT_LINK_STATUS"] ?? "").toString().trim(),
+        'BANK_TRANSFER_STATUS': (data["BANK_TRANSFER_STATUS"] ?? "").toString().trim(),
+        'paymentStatus': (data["PAYMENT_LINK_STATUS"] ??
+                data["BANK_TRANSFER_STATUS"] ??
+                data["PAYMENT_STATUS"] ??
+                data["paymentStatus"] ??
+                "")
+            .toString()
+            .trim(),
+        'billId': doc.id,
         'time': data["ADDED_BY_DATE"] != null
             ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
             : DateTime.now(),
@@ -12589,6 +12608,25 @@ class CashierProvider with ChangeNotifier {
         'cardType':
             (data["CARD_TYPE"] is Map) ? (data["CARD_TYPE"]["TYPE"] ?? "") : "",
         'CARD_TYPE': data["CARD_TYPE"],
+        'REFERENCE_CODE': (data["REFERENCE_CODE"] ??
+                data["reference_code"] ??
+                data["referenceCode"] ??
+                data["PAYMENT_REFERENCE"] ??
+                data["REFERENCE_NO"] ??
+                data["REF_CODE"] ??
+                "")
+            .toString()
+            .trim(),
+        'PAYMENT_LINK_STATUS': (data["PAYMENT_LINK_STATUS"] ?? "").toString().trim(),
+        'BANK_TRANSFER_STATUS': (data["BANK_TRANSFER_STATUS"] ?? "").toString().trim(),
+        'paymentStatus': (data["PAYMENT_LINK_STATUS"] ??
+                data["BANK_TRANSFER_STATUS"] ??
+                data["PAYMENT_STATUS"] ??
+                data["paymentStatus"] ??
+                "")
+            .toString()
+            .trim(),
+        'billId': doc.id,
         'time': parseDateSafely(data["ADDED_BY_DATE"]),
       });
     }

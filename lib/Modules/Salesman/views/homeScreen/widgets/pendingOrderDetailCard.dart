@@ -918,6 +918,13 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             }
 
             if (!context.mounted) return;
+            if (customerData.referenceCode.isNotEmpty && salesmanPro.referenceCode.isEmpty) {
+              salesmanPro.referenceCode = customerData.referenceCode;
+            }
+            if (customerData.bankTransferStatus.isNotEmpty && salesmanPro.bankTransferStatus.isEmpty) {
+              salesmanPro.bankTransferStatus = customerData.bankTransferStatus;
+              salesmanPro.paymentLinkStatus = customerData.bankTransferStatus;
+            }
             print("hehehehehasdasdasdsade "+customerDetailsModel.customerId!);
             callNext(
               SalesDetailsScreen(
