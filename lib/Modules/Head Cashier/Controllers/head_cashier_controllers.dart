@@ -17,8 +17,9 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:excel/excel.dart';
 
 import '../../../Services/firestore_logger.dart';
+import 'package:riviere/Modules/Head Cashier/Services/bank_transfer/head_cashier_bank_transfer_excel.dart';
+import 'package:riviere/Modules/Head Cashier/Services/payment_link/head_cashier_payment_link_excel.dart';
 import '../model/StaffNameModel.dart';
-import 'HeadCashierMainProvider.dart';
 
 class HeadCashierProvider with ChangeNotifier {
   HeadCashierProvider() {
@@ -1349,6 +1350,9 @@ class HeadCashierProvider with ChangeNotifier {
   bool _isLoadingBankTransfers = false;
   bool get isLoadingBankTransfers => _isLoadingBankTransfers;
 
+  bool _isExportingBankTransferExcel = false;
+  bool get isExportingBankTransferExcel => _isExportingBankTransferExcel;
+
   bool _hasFetchedBankTransfers = false;
   bool get hasFetchedBankTransfers => _hasFetchedBankTransfers;
 
@@ -1725,6 +1729,60 @@ class HeadCashierProvider with ChangeNotifier {
     }
   }
 
+  Future<void> exportBankTransfersToExcel(BuildContext context) async {
+    final rows = filteredBankTransfers;
+    if (rows.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No bank transfer records to export'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+      return;
+    }
+
+    if (_isExportingBankTransferExcel) return;
+    _isExportingBankTransferExcel = true;
+    notifyListeners();
+
+    try {
+      final statuses = ['Pending', 'Approved', 'Rejected'];
+      final status = statuses[_bankTransferSelectedTab];
+      await HeadCashierBankTransferExcelService.exportBankTransfers(
+        records: rows,
+        status: status,
+        region: _bankTransferSelectedRegion,
+        route: _bankTransferSelectedRoute,
+        startDate: _bankTransferStartDate,
+        endDate: _bankTransferEndDate,
+      );
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Bank Transfer Excel downloaded successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e, st) {
+      print("❌ Error exporting bank transfer excel: $e\n$st");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to export Excel: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      _isExportingBankTransferExcel = false;
+      notifyListeners();
+    }
+  }
+
   // ——————————————————————————————————————————————————————————————————————————————
   // Payment Link Logic & State
   // ——————————————————————————————————————————————————————————————————————————————
@@ -1733,6 +1791,9 @@ class HeadCashierProvider with ChangeNotifier {
 
   bool _isLoadingPaymentLinks = false;
   bool get isLoadingPaymentLinks => _isLoadingPaymentLinks;
+
+  bool _isExportingPaymentLinkExcel = false;
+  bool get isExportingPaymentLinkExcel => _isExportingPaymentLinkExcel;
 
   bool _hasFetchedPaymentLinks = false;
   bool get hasFetchedPaymentLinks => _hasFetchedPaymentLinks;
@@ -2058,6 +2119,60 @@ class HeadCashierProvider with ChangeNotifier {
       _isLoadingPaymentLinks = false;
       notifyListeners();
       session.end();
+    }
+  }
+
+  Future<void> exportPaymentLinksToExcel(BuildContext context) async {
+    final rows = filteredPaymentLinks;
+    if (rows.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No payment link records to export'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+      return;
+    }
+
+    if (_isExportingPaymentLinkExcel) return;
+    _isExportingPaymentLinkExcel = true;
+    notifyListeners();
+
+    try {
+      final statuses = ['Pending', 'Approved', 'Rejected'];
+      final status = statuses[_paymentLinkSelectedTab];
+      await HeadCashierPaymentLinkExcelService.exportPaymentLinks(
+        records: rows,
+        status: status,
+        region: _paymentLinkSelectedRegion,
+        route: _paymentLinkSelectedRoute,
+        startDate: _paymentLinkStartDate,
+        endDate: _paymentLinkEndDate,
+      );
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Payment Link Excel downloaded successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e, st) {
+      print("❌ Error exporting payment link excel: $e\n$st");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to export Excel: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      _isExportingPaymentLinkExcel = false;
+      notifyListeners();
     }
   }
 }

@@ -422,7 +422,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
       'Customer Name',
       'Route',
       'Mobile number',
-      'Customer Id',
+      'Customer Code',
       'Product',
       'Qty',
       'Price',
@@ -435,7 +435,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
       'Customer Name': 1.8,
       'Route': 1.2,
       'Mobile number': 1.4,
-      'Customer Id': 1.3,
+      'Customer Code': 1.3,
       'Product': 2.5, // More space for long product names
       'Qty': 0.8,
       'Price': 0.9,
@@ -493,7 +493,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
       'Customer Name': 1.8,
       'Route': 1.2,
       'Mobile number': 1.4,
-      'Customer Id': 1.3,
+      'Customer Code': 1.3,
       'Product': 2.5,
       'Qty': 0.8,
       'Price': 0.9,
@@ -554,8 +554,12 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
             // Mobile Number
             _buildCell(i: 0, text: row['customer phone'] ?? '', flex: flexMap['Mobile number']!, align: Alignment.center),
 
-            // Customer ID
-            _buildCell(i: 0, text: row['customer id'] ?? '', flex: flexMap['Customer Id']!, align: Alignment.center),
+            // Customer Code
+            _buildCell(
+                i: 0,
+                text: (row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString(),
+                flex: flexMap['Customer Code']!,
+                align: Alignment.center),
 
             // Product Name (stacked list, top-aligned)
             Expanded(

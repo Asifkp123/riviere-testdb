@@ -38,7 +38,7 @@ import 'package:riviere/Modules/Store Operator/modals/class.dart';
 import '../Services/cashier_homescreen_excel_service.dart';
 import '../Services/regionsalesreport/region_sales_report_excel_service.dart';
 import '../Services/regionsalesreport/region_sales_report_pdf_service.dart';
-import '../models/CouponReportModel.dart';
+import 'package:riviere/Modules/Cashier(Web)/models/CouponReportModel.dart';
 import '../models/cashSettleMentModel.dart';
 import '../models/searchRoute_Model.dart';
 import '../models/credit_settlement_model.dart';
@@ -4055,6 +4055,7 @@ class CashierProvider with ChangeNotifier {
 
           customersByCashReceivedList = dataList.map((item) {
             final mapItem = Map<String, dynamic>.from(item);
+            mapItem['customer code'] = mapItem['customer code'] ?? mapItem['CUSTOMER_CODE'] ?? mapItem['customer id'] ?? '';
             // Parse time from String to DateTime
             if (mapItem['time'] != null) {
               mapItem['time'] = DateTime.tryParse(mapItem['time'].toString()) ??
@@ -4150,6 +4151,7 @@ class CashierProvider with ChangeNotifier {
           customersByCashReceivedList.clear();
           for (final item in rawList) {
             final map = Map<String, dynamic>.from(item as Map);
+            map['customer code'] = map['customer code'] ?? map['CUSTOMER_CODE'] ?? map['customer id'] ?? '';
 
             // 'time' comes back as an ISO date string from JSON - convert back
             // to DateTime so the rest of the UI code doesn't need to change.
@@ -5456,6 +5458,7 @@ class CashierProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'totalAmount': amount,
           // 'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
           'time': data["ADDED_BY_DATE"] ?? '',
@@ -5543,6 +5546,7 @@ class CashierProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'totalAmount': amount,
           // 'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
           'time': data["ADDED_BY_DATE"] ?? '',
@@ -5611,7 +5615,11 @@ class CashierProvider with ChangeNotifier {
           if (data['depositReturnList'] != null) {
             final List<dynamic> list = data['depositReturnList'];
             depositReturnList =
-                list.map((item) => Map<String, dynamic>.from(item)).toList();
+                list.map((item) {
+                  final m = Map<String, dynamic>.from(item);
+                  m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? m['customer id'] ?? '';
+                  return m;
+                }).toList();
           }
 
           // Parse totals
@@ -5882,6 +5890,7 @@ class CashierProvider with ChangeNotifier {
                 'route': rawDoc['route'] ?? '',
                 'customer phone': rawDoc['customer phone'] ?? '',
                 'customer id': rawDoc['customer id'] ?? '',
+                'customer code': rawDoc['customer code'] ?? rawDoc['CUSTOMER_CODE'] ?? rawDoc['customer id'] ?? '',
                 'totalAmount': (rawDoc['totalAmount'] ?? 0.0).toDouble(),
                 'time': timeVal,
                 'payment_type': rawDoc['payment_type'] ?? [],
@@ -11856,6 +11865,7 @@ class CashierProvider with ChangeNotifier {
         'route': data["ROUTE_NUMBER"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
+        'customer code': data["CUSTOMER_CODE"] ?? "",
         'totalAmount': totalAmount,
         // 'time': data["ADDED_BY_DATE"] != null
         //     ? data["ADDED_BY_DATE"].toDate()
@@ -11947,6 +11957,7 @@ class CashierProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
@@ -12126,6 +12137,7 @@ class CashierProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
@@ -12142,6 +12154,7 @@ class CashierProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
@@ -12568,6 +12581,7 @@ class CashierProvider with ChangeNotifier {
         'route': data["ROUTE_NUMBER"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
+        'customer code': data["CUSTOMER_CODE"] ?? "",
         'totalAmount': totalAmount,
         'products': productsList,
         'paymentMethod':
@@ -12654,6 +12668,7 @@ class CashierProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
@@ -12831,6 +12846,7 @@ class CashierProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
@@ -12845,6 +12861,7 @@ class CashierProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
@@ -13306,6 +13323,7 @@ class CashierProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
@@ -13497,6 +13515,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'customer code': data["CUSTOMER_CODE"] ?? "",
             'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
@@ -13578,6 +13597,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'customer code': data["CUSTOMER_CODE"] ?? "",
             'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
@@ -13663,6 +13683,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'customer code': data["CUSTOMER_CODE"] ?? "",
             'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': totalPrice,
             'by card': 0.0,
@@ -13884,6 +13905,7 @@ class CashierProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
@@ -14238,6 +14260,7 @@ class CashierProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
@@ -14429,6 +14452,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'customer code': data["CUSTOMER_CODE"] ?? "",
             'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
@@ -14510,6 +14534,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'customer code': data["CUSTOMER_CODE"] ?? "",
             'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
@@ -14595,6 +14620,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'customer code': data["CUSTOMER_CODE"] ?? "",
             'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': totalPrice,
             'by card': 0.0,
@@ -14816,6 +14842,7 @@ class CashierProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
@@ -15045,6 +15072,7 @@ class CashierProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'by cash': data["CASH"] ?? 0,
           'by card': data["CARD"] ?? 0,
           'totalAmount': grandTotalAmount,
@@ -15293,6 +15321,7 @@ class CashierProvider with ChangeNotifier {
           'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'customer code': data["CUSTOMER_CODE"] ?? "",
           'by cash': data["CASH"] ?? 0,
           'by card': data["CARD"] ?? 0,
           'totalAmount': grandTotalAmount,
@@ -15615,6 +15644,10 @@ class CashierProvider with ChangeNotifier {
                 mapItem['products'] = <Map<String, dynamic>>[];
               }
 
+              mapItem['customer code'] = mapItem['customer code'] ??
+                  mapItem['CUSTOMER_CODE'] ??
+                  mapItem['customer id'] ??
+                  '';
               return mapItem;
             }).toList();
           }
@@ -15907,6 +15940,10 @@ class CashierProvider with ChangeNotifier {
                 'route': rawDoc['route'] ?? '',
                 'customer phone': rawDoc['customer phone'] ?? '',
                 'customer id': rawDoc['customer id'] ?? '',
+                'customer code': rawDoc['customer code'] ??
+                    rawDoc['CUSTOMER_CODE'] ??
+                    rawDoc['customer id'] ??
+                    '',
                 'by cash': rawDoc['by cash'] ?? 0,
                 'by card': rawDoc['by card'] ?? 0,
                 'totalAmount': (rawDoc['totalAmount'] ?? 0.0).toDouble(),
@@ -18556,6 +18593,7 @@ class CashierProvider with ChangeNotifier {
         final String customerPhone =
             (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
         final String customerName = data["CUSTOMER_NAME"] ?? "Unknown";
+        final String customerCode = (data["CUSTOMER_CODE"] ?? "").toString();
         // final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
         final saleDate = data["ADDED_BY_DATE"] != null
             ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
@@ -18588,6 +18626,7 @@ class CashierProvider with ChangeNotifier {
           final billDetail = BillDetail(
             customerName: customerName,
             customerPhone: customerPhone,
+            customerCode: customerCode,
             quantity: redeemedCount,
             totalPrice: lineTotal,
             time: saleDate,
@@ -18736,6 +18775,7 @@ class CashierProvider with ChangeNotifier {
           final billDetail = BillDetail(
             customerName: data["CUSTOMER_NAME"] ?? "Unknown",
             customerPhone: customerPhone,
+            customerCode: (data["CUSTOMER_CODE"] ?? "").toString(),
             quantity: redeemedCount,
             totalPrice: lineTotal,
             time: saleDate,
@@ -18864,6 +18904,7 @@ class CashierProvider with ChangeNotifier {
           final billDetail = BillDetail(
             customerName: data["CUSTOMER_NAME"] ?? "Unknown",
             customerPhone: customerPhone,
+            customerCode: (data["CUSTOMER_CODE"] ?? "").toString(),
             quantity: redeemedCount,
             totalPrice: lineTotal,
             time: saleDate,
@@ -18974,6 +19015,7 @@ class CashierProvider with ChangeNotifier {
         final billDetail = BillDetail(
           customerName: data["CUSTOMER_NAME"] ?? "Unknown",
           customerPhone: customerPhone,
+          customerCode: (data["CUSTOMER_CODE"] ?? "").toString(),
           quantity: couponCount,
           totalPrice: lineTotal,
           time: saleDate,
@@ -19291,6 +19333,7 @@ class CashierProvider with ChangeNotifier {
               return BillDetail(
                 customerName: d['customerName'] ?? '',
                 customerPhone: d['customerPhone'] ?? '',
+                customerCode: (d['customerCode'] ?? d['customer code'] ?? d['CUSTOMER_CODE'] ?? '').toString(),
                 quantity: d['quantity'] ?? 0,
                 totalPrice: (d['totalPrice'] ?? 0.0).toDouble(),
                 time: d['time'] != null
@@ -19571,6 +19614,7 @@ class CashierProvider with ChangeNotifier {
                   detailsList.add(BillDetail(
                     customerName: detailMap['customerName'] ?? 'Unknown',
                     customerPhone: detailMap['customerPhone'] ?? '',
+                    customerCode: (detailMap['customerCode'] ?? detailMap['customer code'] ?? detailMap['CUSTOMER_CODE'] ?? '').toString(),
                     quantity: detailMap['quantity'] ?? 0,
                     totalPrice: (detailMap['totalPrice'] ?? 0.0).toDouble(),
                     time: timeVal,
@@ -27801,6 +27845,7 @@ print("Sdasdasdasdasdasdas");
           'customer name': '',
           'customer phone': '',
           'customer id': '',
+          'customer code': data['CUSTOMER_CODE'] ?? '',
           'products': [
             {
               'productName': 'Coupon Missing',
@@ -27862,6 +27907,7 @@ print("Sdasdasdasdasdasdas");
           'customer name': '',
           'customer phone': '',
           'customer id': '',
+          'customer code': data['CUSTOMER_CODE'] ?? '',
           'products': [
             {
               'productName': 'Coupon Missing',

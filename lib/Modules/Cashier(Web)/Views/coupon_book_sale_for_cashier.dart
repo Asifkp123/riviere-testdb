@@ -15,7 +15,7 @@ import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
-import '../models/CouponReportModel.dart';
+import 'package:riviere/Modules/Cashier(Web)/models/CouponReportModel.dart';
 
 class CouponSaleForCashier extends StatelessWidget {
   String fromWhere;
@@ -331,6 +331,13 @@ class CouponSaleForCashier extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Text(
+                    "Customer Code",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
                     "Phone",
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
@@ -378,6 +385,13 @@ class CouponSaleForCashier extends StatelessWidget {
                     flex: 3,
                     child: Text(
                       detail.customerName,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      detail.customerCode.isEmpty ? '-' : detail.customerCode,
                       style: TextStyle(fontSize: 12),
                     ),
                   ),

@@ -805,7 +805,7 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
       'Customer Name',
       'Route',
       'Mobile number',
-      'Customer Id',
+      'Customer Code',
       'Product',
       'Price',
       'Qty',
@@ -819,7 +819,7 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
       'Customer Name': 2,
       'Route': 1.2,
       'Mobile number': 1.5,
-      'Customer Id': 1.2,
+      'Customer Code': 1.2,
       'Product': 2.4,
       'Price': 1,
       'Qty': 0.8,
@@ -913,7 +913,10 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
           _buildTopAlignedCell(iText: [row['customer name'] ?? ''], flex: 2, left: true),
           _buildTopAlignedCell(iText: [row['route'] ?? ''], flex: 1.2, center: true),
           _buildTopAlignedCell(iText: [row['customer phone'] ?? ''], flex: 1.5, center: true),
-          _buildTopAlignedCell(iText: [row['customer id'] ?? ''], flex: 1.2, center: true),
+          _buildTopAlignedCell(
+              iText: [(row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString()],
+              flex: 1.2,
+              center: true),
 
           // Product (multi-line)
           _buildTopAlignedCell(
@@ -1449,7 +1452,7 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
       'Customer Name',
       'Route',
       'Mobile number',
-      'Customer Id',
+      'Customer Code',
       'Product',
       'Price',
       'Qty',
@@ -1463,7 +1466,7 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
       'Customer Name': 2,
       'Route': 1.2,
       'Mobile number': 1.5,
-      'Customer Id': 1.2,
+      'Customer Code': 1.2,
       'Product': 2,
       'Price': 1,
       'Qty': 0.8,
@@ -1525,8 +1528,17 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
               _buildCell(i == 0 ? (row['route'] ?? '') : '', flex: 1.2, center: true),
               // Mobile number
               _buildCell(i == 0 ? (row['customer phone'] ?? '') : '', flex: 1.5, center: true),
-              // Customer Id
-              _buildCell(i == 0 ? (row['customer id'] ?? '') : '', flex: 1.2, center: true),
+              // Customer Code
+              _buildCell(
+                  i == 0
+                      ? (row['customer code'] ??
+                              row['CUSTOMER_CODE'] ??
+                              row['customer id'] ??
+                              '')
+                          .toString()
+                      : '',
+                  flex: 1.2,
+                  center: true),
               // Product (name only – Type ഇ ഇ )
               Expanded(
                 flex: 2,

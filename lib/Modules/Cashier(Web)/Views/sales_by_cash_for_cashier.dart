@@ -676,7 +676,7 @@ class SalesByCashForCashier extends StatelessWidget {
       'Customer Name',
       'Route',
       'Mobile number',
-      'Customer Id',
+      'Customer Code',
       'Product',
       'Price',
       'Qty',
@@ -689,7 +689,7 @@ class SalesByCashForCashier extends StatelessWidget {
       'Customer Name': 2,
       'Route': 1.2,
       'Mobile number': 1.5,
-      'Customer Id': 1.2,
+      'Customer Code': 1.2,
       'Product': 2,
       'Price': 1,
       'Qty': 0.8,
@@ -755,7 +755,7 @@ class SalesByCashForCashier extends StatelessWidget {
               _buildCell(i == 0 ? (row['route'] ?? '') : '', flex: 1.2, center: true),
               _buildCell(i == 0 ? (row['customer phone'] ?? '') : '',
                   flex: 1.5, center: true),
-              _buildCell(i == 0 ? (row['customer id'] ?? '') : '',
+              _buildCell(i == 0 ? (row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '') : '',
                   flex: 1.2, center: true),
               _buildCell(product['productName'] ?? '',
                   flex: 2, left: true),
@@ -1230,7 +1230,7 @@ class DepositReturn extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = ['SL No.', 'Customer Name', 'Route', 'Mobile number', 'Customer Id', 'Product', 'Amount', 'Time'];
+    const headers = ['SL No.', 'Customer Name', 'Route', 'Mobile number', 'Customer Code', 'Product', 'Amount', 'Time'];
     return Container(
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1314,7 +1314,7 @@ class DepositReturn extends StatelessWidget {
             flex: 1,
             child: Align(
               alignment: Alignment.center,
-              child: Text(row['customer id'] ?? '', style:GoogleFonts.poppins(
+              child: Text(row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '', style:GoogleFonts.poppins(
                 textStyle:  TextStyle(
                   fontSize: 14,
                   fontWeight:wt500,

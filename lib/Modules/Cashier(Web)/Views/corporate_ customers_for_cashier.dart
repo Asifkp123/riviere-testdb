@@ -502,7 +502,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
       'SL No.',
       'Customer Name',
       'Mobile number',
-      'Customer Id',
+      'Customer Code',
       'Product',
       'Price',
       'Qty',
@@ -514,7 +514,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
       'SL No.': 0.5,
       'Customer Name': 2,
       'Mobile number': 1.5,
-      'Customer Id': 1.2,
+      'Customer Code': 1.2,
       'Product': 2.2, // 👈 slightly more space for product names
       'Price': 1,
       'Qty': 0.8,
@@ -594,9 +594,9 @@ class CorporateCustomersForCashier extends StatelessWidget {
             flex: 1.5,
           ),
 
-          // Customer ID
+          // Customer Code
           _buildMultiLineCell(
-            texts: [row['customer id'] ?? ''],
+            texts: [(row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString()],
             alignment: Alignment.center,
             flex: 1.2,
           ),

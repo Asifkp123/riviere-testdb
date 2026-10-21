@@ -257,18 +257,36 @@ class _EnquiryCustomerDetailsScreenState
                                                           prefs.getString(
                                                                   'job_role') ??
                                                               '';
-                                                      final CustomerDetailsModel?
+                                                      CustomerDetailsModel?
                                                           customerDetailsModel;
                                                       if (widget.callType == "EXISTING CUSTOMER" ||
                                                           widget.callType ==
                                                               "EXISTING_CUSTOMER" ||
                                                           widget.callType ==
                                                               "NEW_CONNECTION") {
-                                                        customerDetailsModel =
+                                                        CustomerDetailsModel? fetched =
                                                             await provider
                                                                 .getCustomerDetailsFromCustomers(widget
                                                                     .customerData
                                                                     .customerId);
+                                                        if (fetched == null) {
+                                                          final targetId = widget.customerData.enquiryId.isNotEmpty
+                                                              ? widget.customerData.enquiryId
+                                                              : (widget.taskId.isNotEmpty
+                                                                  ? widget.taskId
+                                                                  : widget.customerData.customerId);
+                                                          fetched = await provider
+                                                              .getCustomerDetailsFromEnquiriesDepositPrice(targetId);
+                                                          if (fetched == null && widget.taskId.isNotEmpty) {
+                                                            fetched = await provider
+                                                                .getCustomerDetailsFromEnquiriesDepositPrice(widget.taskId);
+                                                          }
+                                                          if (fetched == null && widget.customerData.customerId.isNotEmpty) {
+                                                            fetched = await provider
+                                                                .getCustomerDetailsFromEnquiriesDepositPrice(widget.customerData.customerId);
+                                                          }
+                                                        }
+                                                        customerDetailsModel = fetched;
                                                       } else {
                                                         customerDetailsModel =
                                                             await provider

@@ -17,7 +17,6 @@ import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
 import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../Controllers/store_manager_web_controller.dart';
-import 'package:riviere/Modules/store%20manager%20(Web)/modal/couponModel.dart' hide CouponModel;
 import 'package:riviere/Modules/SalesManager/modalClass/coupenModel.dart';
 import '../../../Common/web_coupon_camera_scanner_dialog.dart';
 import '../homeScreen/home_screen.dart';
@@ -360,6 +359,18 @@ class wareHouseTransferScreen extends StatelessWidget {
                           ),
                           child: Consumer<StoreManagerWebProvider>(
                             builder: (context, provider, child) {
+                              final availableRegions = provider.regionNames
+                                  .where((name) =>
+                                      name.trim().isNotEmpty &&
+                                      name != provider.currentStaffDetails?.staffRegion)
+                                  .toSet()
+                                  .toList();
+
+                              final selectedRegionValue =
+                                  availableRegions.contains(provider.selectedRegion)
+                                      ? provider.selectedRegion
+                                      : null;
+
                               return Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10),
                                 decoration: BoxDecoration(
@@ -368,11 +379,11 @@ class wareHouseTransferScreen extends StatelessWidget {
                                 child: DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
                                     isExpanded: true,
-                                    icon: provider.selected.isEmpty
+                                    icon: provider.selectedRegion.isEmpty
                                         ? const Icon(Icons.keyboard_arrow_down, color: grey5454)
                                         : GestureDetector(
                                       onTap: () {
-                                        provider.selectType('');
+                                        provider.selectTypee('');
                                       },
                                       child: const Icon(Icons.clear, size: 19, color: grey5454),
                                     ),
@@ -386,14 +397,13 @@ class wareHouseTransferScreen extends StatelessWidget {
                                         height: 0,
                                       ),
                                     ),
-                                    value: provider.regionNames.contains(provider.selectedRegion) ? provider.selectedRegion : null,
+                                    value: selectedRegionValue,
                                     onChanged: (String? newValue) {
                                       if (newValue != null) {
                                         provider.selectTypee(newValue);
                                       }
                                     },
-                                    items: provider.regionNames
-                                        .where((value) => value != provider.currentStaffDetails?.staffRegion)
+                                    items: availableRegions
                                         .map<DropdownMenuItem<String>>((String value) {
                                       return DropdownMenuItem<String>(
                                         value: value,
@@ -805,8 +815,14 @@ class wareHouseTransferScreen extends StatelessWidget {
                                                         }
                                                         final hasValidRange = seriesTotalBooks > 0;
 
-                                                        final selectedCoupon = value1.regionCoupons.any((c) => c.couponId == entry.coupon?.couponId)
-                                                            ? value1.regionCoupons.firstWhere((c) => c.couponId == entry.coupon?.couponId)
+                                                        final uniqueCoupons = <String, CouponModel>{};
+                                                        for (final c in value1.regionCoupons) {
+                                                          if (c.couponId.isNotEmpty && !uniqueCoupons.containsKey(c.couponId)) {
+                                                            uniqueCoupons[c.couponId] = c;
+                                                          }
+                                                        }
+                                                        final selectedCouponId = uniqueCoupons.containsKey(entry.coupon?.couponId)
+                                                            ? entry.coupon?.couponId
                                                             : null;
 
                                                         return Container(
@@ -890,19 +906,19 @@ class wareHouseTransferScreen extends StatelessWidget {
                                                                   border: Border.all(color: whiteE6E6),
                                                                 ),
                                                                 child: DropdownButtonHideUnderline(
-                                                                  child: DropdownButton<CouponModel>(
+                                                                  child: DropdownButton<String>(
                                                                     isExpanded: true,
                                                                     icon: const Icon(Icons.keyboard_arrow_down, color: grey5454, size: 20),
-                                                                    value: selectedCoupon,
+                                                                    value: selectedCouponId,
                                                                     hint: const Text('Choose a coupon series...', style: TextStyle(color: grey5454, fontSize: 12)),
-                                                                    items: value1.regionCoupons.map((couponItem) {
+                                                                    items: uniqueCoupons.values.map((couponItem) {
                                                                       final seriesName = (couponItem.serialNumber.trim().isNotEmpty
                                                                               ? couponItem.serialNumber.trim()
                                                                               : couponItem.name.split(' ').first)
                                                                           .toUpperCase();
                                                                       final leafCount = couponItem.leafCount > 0 ? couponItem.leafCount : 11;
-                                                                      return DropdownMenuItem<CouponModel>(
-                                                                        value: couponItem,
+                                                                      return DropdownMenuItem<String>(
+                                                                        value: couponItem.couponId,
                                                                         child: Row(
                                                                           children: [
                                                                             Text(couponItem.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: black1111)),
@@ -929,7 +945,7 @@ class wareHouseTransferScreen extends StatelessWidget {
                                                                       );
                                                                     }).toList(),
                                                                     onChanged: (val) {
-                                                                      entry.coupon = val;
+                                                                      entry.coupon = val != null ? uniqueCoupons[val] : null;
                                                                       value1.notify();
                                                                     },
                                                                   ),
