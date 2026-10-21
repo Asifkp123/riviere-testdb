@@ -1362,6 +1362,7 @@ class HeadCashierMainProvider with ChangeNotifier {
                 return BillDetail(
                   customerName: bdMap['customerName'] ?? "Unknown",
                   customerPhone: bdMap['customerPhone'] ?? "",
+                  customerCode: (bdMap['customerCode'] ?? bdMap['customer code'] ?? bdMap['CUSTOMER_CODE'] ?? "").toString(),
                   quantity: (bdMap['quantity'] ?? 0) as int,
                   totalPrice: (bdMap['totalPrice'] ?? 0.0).toDouble(),
                   time: bdMap['time'] != null
@@ -8700,6 +8701,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             } else {
               mapItem['products'] = <Map<String, dynamic>>[];
             }
+            mapItem['customer code'] = mapItem['customer code'] ?? mapItem['CUSTOMER_CODE'] ?? mapItem['customer id'] ?? '';
             return mapItem;
           }).toList();
 
@@ -8827,6 +8829,7 @@ class HeadCashierMainProvider with ChangeNotifier {
                 'route': rawCustomer['route'] ?? rawCustomer['ROUTE_NUMBER'] ?? '',
                 'customer phone': rawCustomer['customer phone'] ?? rawCustomer['CUSTOMER_PHONE'] ?? '',
                 'customer id': rawCustomer['customer id'] ?? rawCustomer['CUSTOMER_ID'] ?? '',
+                'customer code': rawCustomer['customer code'] ?? rawCustomer['CUSTOMER_CODE'] ?? rawCustomer['customer id'] ?? '',
                 'totalAmount': (rawCustomer['totalAmount'] ?? rawCustomer['TOTAL_BILL_AMOUNT'] ?? 0).toDouble(),
                 'time': timeVal,
                 'products': productsList,

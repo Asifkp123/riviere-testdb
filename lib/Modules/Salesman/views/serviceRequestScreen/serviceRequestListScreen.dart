@@ -547,8 +547,23 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       salesmanPro
                                           .getCustomerDetails(
                                               myTicketModelSm.customerId)
-                                          .then((customerDetailsModel) {
+                                          .then((customerDetailsModel) async {
                                         print("this two calledddddd");
+
+                                        if (customerDetailsModel == null) {
+                                          customerDetailsModel = await provider
+                                              .getCustomerDetailsFromEnquiries(
+                                                  myTicketModelSm.docId);
+                                          if (customerDetailsModel == null &&
+                                              myTicketModelSm
+                                                  .customerId.isNotEmpty) {
+                                            customerDetailsModel =
+                                                await provider
+                                                    .getCustomerDetailsFromEnquiries(
+                                                        myTicketModelSm
+                                                            .customerId);
+                                          }
+                                        }
 
                                         Navigator.pop(context);
                                         if (customerDetailsModel != null) {

@@ -2,7 +2,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../models/CouponReportModel.dart';
-import 'package:riviere/Modules/Sales%20Executive/models/salesReportModelForSe.dart';
+import '../../Sales Executive/models/salesReportModelForSe.dart';
 
 import 'package:universal_html/html.dart' as html;
 

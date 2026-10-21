@@ -750,6 +750,7 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
               child: Row(
                 children: [
                   _buildDetailHeaderCell('Customer Name', flex: 2, left: true),
+                  _buildDetailHeaderCell('Customer Code', flex: 1.2),
                   _buildDetailHeaderCell('Mobile number', flex: 1.4),
                   // _buildDetailHeaderCell('Invoice Id', flex: 1.2),
                   _buildDetailHeaderCell('Quantity', flex: 1),
@@ -778,6 +779,11 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                       detail.customerName,
                       flex: 2,
                       left: true,
+                    ),
+                    _buildDetailCell(
+                      detail.customerCode.isEmpty ? '-' : detail.customerCode,
+                      flex: 1.2,
+                      center: true,
                     ),
                     _buildDetailCell(
                       detail.phone.isEmpty ? '-' : detail.phone,
@@ -1037,6 +1043,7 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
         summary.details.add(
           _CouponSaleDetail(
             customerName: report.customerName,
+            customerCode: report.customerCode,
             invoiceId: report.invoiceId,
             saleDate: report.saleDate,
             quantity: quantity,
@@ -1087,6 +1094,7 @@ class _CouponSummary {
 class _CouponSaleDetail {
   _CouponSaleDetail({
     required this.customerName,
+    this.customerCode = '',
     required this.invoiceId,
     required this.saleDate,
     required this.quantity,
@@ -1095,6 +1103,7 @@ class _CouponSaleDetail {
   });
 
   final String customerName;
+  final String customerCode;
   final String invoiceId;
   final DateTime saleDate;
   final double quantity;

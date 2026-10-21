@@ -87,7 +87,7 @@ class DepositReturnExcelService {
         'Customer Name',
         'Route',
         'Mobile number',
-        'Customer Id',
+        'Customer Code',
         'Product',
         'Amount',
         'Time'
@@ -133,7 +133,7 @@ class DepositReturnExcelService {
 
         sheet
             .getRangeByIndex(currentRow, 5)
-            .setText((row['customer id'] ?? '').toString());
+            .setText((row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString());
         sheet.getRangeByIndex(currentRow, 5).cellStyle = dataStyle;
 
         sheet.getRangeByIndex(currentRow, 6).setText(productText);

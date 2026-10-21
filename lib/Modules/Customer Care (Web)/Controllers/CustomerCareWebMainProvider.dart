@@ -5979,7 +5979,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             : currentSupplierController.text.trim();
         map["CUSTOMER_PRICE"] =
             int.tryParse(bottlePriceController.text.trim()) ?? 0;
-        map["CUSTOMER_STATUS"] = "ACTIVE";
+        map["CUSTOMER_STATUS"] = "PENDING";
         map["TIME"] = formattedTime;
 
         final Map<String, Map<String, dynamic>> accessoryProductsMap = {};
@@ -6241,11 +6241,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           SetOptions(merge: true),
         );
       } else {
-        batch.set(
-          db.collection("CUSTOMERS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
         batch.set(
           db.collection("EXISTING_CUSTOMER").doc(id),
           map,

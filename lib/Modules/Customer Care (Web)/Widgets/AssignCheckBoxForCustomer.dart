@@ -34,14 +34,26 @@ class Assigncheckboxforcustomer extends StatelessWidget {
           return const Center(child: Text('No job roles available'));
         }
 
+        final displayIndices = <int>[];
+        for (int idx = 0; idx < provider.jobRollsList.length; idx++) {
+          final role = provider.jobRollsList[idx];
+          if (role.jobRollName == 'Sales Executive' &&
+              from != 'newcustomer' &&
+              from != 'edit' &&
+              from != 'new_connection') {
+            continue;
+          }
+          displayIndices.add(idx);
+        }
+
         return Column(
           children: [
-            for (int i = 0; i < provider.jobRollsList.length; i += 4)
+            for (int i = 0; i < displayIndices.length; i += 4)
               Row(
                 children: [
-                  for (int j = 0; j < 4 && (i + j) < provider.jobRollsList.length; j++) ...[
-                    _buildCheckbox(context, provider, i + j,from),
-                    if (j < 4 && (i + j + 1) < provider.jobRollsList.length) sizedBoxWT25,
+                  for (int j = 0; j < 4 && (i + j) < displayIndices.length; j++) ...[
+                    _buildCheckbox(context, provider, displayIndices[i + j], from),
+                    if (j < 4 && (i + j + 1) < displayIndices.length) sizedBoxWT25,
                   ],
                 ],
               ),

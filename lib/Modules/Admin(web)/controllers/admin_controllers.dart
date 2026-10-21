@@ -40,6 +40,7 @@ import '../../../Constants/my_functions.dart';
 import '../../../Models/productModel.dart' as pm;
 import '../../../Providers/MainProvider.dart';
 import '../../../utils/api_urls.dart';
+import '../../../utils/extention.dart';
 import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
@@ -45982,10 +45983,286 @@ $st
   }
 
   bool isDownlodeServiceAgreementExcel = false;
+  double serviceAgreementExcelProgress = 0.0;
+
+  String _buildProductAndQuantityStringForAgreement(ServiceAgreementModel model) {
+    final List<String> productLines = [];
+
+    if ((model.fiveGallonBottle?['DEPOSIT'] ?? 0) > 0) {
+      productLines
+          .add("Five Gallon - Deposit (${model.fiveGallonBottle?['DEPOSIT']})");
+    }
+    if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
+      productLines
+          .add("Five Gallon - Facility (${model.fiveGallonBottle?['FACILITY']})");
+    }
+    if ((model.fiveGallonBottle?['TOTAL_COUNT'] ?? 0) > 0 &&
+        (model.fiveGallonBottle?['DEPOSIT'] ?? 0) == 0 &&
+        (model.fiveGallonBottle?['FACILITY'] ?? 0) == 0) {
+      productLines
+          .add("Five Gallon (${model.fiveGallonBottle?['TOTAL_COUNT']})");
+    }
+
+    if (model.products != null) {
+      model.products!.forEach((key, value) {
+        if (value is Map<String, dynamic>) {
+          final String name = value['NAME']?.toString() ?? key;
+          final int quantity = value['QUANTITY'] ?? 0;
+          if (quantity > 0) {
+            productLines.add("$name ($quantity)");
+          }
+        }
+      });
+    }
+
+    return productLines.join(", ");
+  }
+
+  List<String> _getServiceAgreementExcelHeaders(String filter) {
+    final upper = filter.toUpperCase();
+    if (upper == 'EXTRA') {
+      return [
+        'SL',
+        'Region',
+        'Route',
+        'Date & Time',
+        'Extra Bottles',
+        'Staff',
+        'Staff Type',
+        'Added By Staff Name',
+        'Added By Staff Type',
+        'Customer Category',
+        'Customer Type',
+        'Customer Name',
+        'Customer ID',
+        'Phone Number',
+        'Email',
+        'Service Day',
+        'DSR Bottles',
+        'Address',
+        'Building Name',
+        'Building Number',
+        'Floor',
+        'Room Number',
+        'Products & Quantity',
+      ];
+    } else if (upper == 'RETURN') {
+      return [
+        'SL',
+        'Region',
+        'Route',
+        'Date & Time',
+        'Returned Bottles',
+        'Remarks',
+        'Staff',
+        'Staff Type',
+        'Added By Staff Name',
+        'Added By Staff Type',
+        'Customer Category',
+        'Customer Type',
+        'Customer Name',
+        'Customer ID',
+        'Phone Number',
+        'Email',
+        'Service Day',
+        'DSR Bottles',
+        'Address',
+        'Building Name',
+        'Building Number',
+        'Floor',
+        'Room Number',
+        'Products & Quantity',
+      ];
+    } else if (upper == 'LOST') {
+      return [
+        'SL',
+        'Region',
+        'Route',
+        'Date & Time',
+        'Lost Bottles',
+        'Remarks',
+        'Staff',
+        'Staff Type',
+        'Added By Staff Name',
+        'Added By Staff Type',
+        'Customer Category',
+        'Customer Type',
+        'Customer Name',
+        'Customer ID',
+        'Phone Number',
+        'Email',
+        'Service Day',
+        'DSR Bottles',
+        'Address',
+        'Building Name',
+        'Building Number',
+        'Floor',
+        'Room Number',
+        'Products & Quantity',
+      ];
+    } else if (upper == 'CANCEL') {
+      return [
+        'SL',
+        'Region',
+        'Route',
+        'Date & Time',
+        'Cancelled Bottles',
+        'Remarks',
+        'Staff',
+        'Staff Type',
+        'Added By Staff Name',
+        'Added By Staff Type',
+        'Customer Category',
+        'Customer Type',
+        'Customer Name',
+        'Customer ID',
+        'Phone Number',
+        'Email',
+        'Service Day',
+        'DSR Bottles',
+        'Address',
+        'Building Name',
+        'Building Number',
+        'Floor',
+        'Room Number',
+        'Products & Quantity',
+      ];
+    }
+
+    return [
+      'SL',
+      'Region',
+      'Route',
+      'Date & Time',
+      'Staff',
+      'Staff Type',
+      'Added By Staff Name',
+      'Added By Staff Type',
+      'Customer Category',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Email',
+      'Service Day',
+      'DSR Bottles',
+      'Address',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+      'Products & Quantity',
+    ];
+  }
+
+  List<dynamic> _mapServiceAgreementToExcelRow(
+      ServiceAgreementModel model, String filter, int serial) {
+    final upper = filter.toUpperCase();
+    final prodStr = _buildProductAndQuantityStringForAgreement(model);
+
+    if (upper == 'EXTRA') {
+      final extraBottles = (model.extraDeposit + model.extraFacility).toString();
+      return [
+        serial.toString(),
+        model.region,
+        model.route,
+        model.addedByDateString,
+        extraBottles,
+        model.addedByName,
+        model.addedByType,
+        model.referralByName,
+        model.referralByStaffType,
+        model.customerCategory.isNotEmpty
+            ? model.customerCategory
+            : model.customerType,
+        model.determinedCustomerType,
+        model.customerName,
+        model.customerId,
+        model.customerPhone,
+        model.customerEmail,
+        model.serviceDay.toShortDays(),
+        model.dsrBottle.toString(),
+        model.streetName ?? '',
+        model.buildingName,
+        model.buildingNumber,
+        model.floorNumber ?? '',
+        model.roomNumber ?? '',
+        prodStr,
+      ];
+    } else if (upper == 'RETURN' || upper == 'LOST' || upper == 'CANCEL') {
+      final bottleCount = model.requiredBottle.toString();
+      return [
+        serial.toString(),
+        model.region,
+        model.route,
+        model.addedByDateString,
+        bottleCount,
+        model.remark,
+        model.addedByName,
+        model.addedByType,
+        model.referralByName,
+        model.referralByStaffType,
+        model.customerCategory.isNotEmpty
+            ? model.customerCategory
+            : model.customerType,
+        model.determinedCustomerType,
+        model.customerName,
+        model.customerId,
+        model.customerPhone,
+        model.customerEmail,
+        model.serviceDay.toShortDays(),
+        model.dsrBottle.toString(),
+        model.streetName ?? '',
+        model.buildingName,
+        model.buildingNumber,
+        model.floorNumber ?? '',
+        model.roomNumber ?? '',
+        prodStr,
+      ];
+    }
+
+    return [
+      serial.toString(),
+      model.region,
+      model.route,
+      model.addedByDateString,
+      model.addedByName,
+      model.addedByType,
+      model.referralByName,
+      model.referralByStaffType,
+      model.customerCategory.isNotEmpty
+          ? model.customerCategory
+          : model.customerType,
+      model.determinedCustomerType,
+      model.customerName,
+      model.customerId,
+      model.customerPhone,
+      model.customerEmail,
+      model.serviceDay.toShortDays(),
+      model.dsrBottle.toString(),
+      model.streetName ?? '',
+      model.buildingName,
+      model.buildingNumber,
+      model.floorNumber ?? '',
+      model.roomNumber ?? '',
+      prodStr,
+    ];
+  }
+
+  String _escapeCsv(dynamic val) {
+    if (val == null) return '';
+    final s = val.toString();
+    if (s.contains(',') || s.contains('"') || s.contains('\n') || s.contains('\r')) {
+      return '"${s.replaceAll('"', '""')}"';
+    }
+    return s;
+  }
+
   Future<void> getDownLoadExcelForFilter(
       String filter, BuildContext context) async {
     if (isDownlodeServiceAgreementExcel) return;
     isDownlodeServiceAgreementExcel = true;
+    serviceAgreementExcelProgress = 0.0;
     notifyListeners();
 
     try {
@@ -46006,7 +46283,7 @@ $st
       final queryParams = <String, String>{
         'startDate': fromDateStr,
         'endDate': toDateStr,
-        'isExport': 'true',
+        'limit': '100',
       };
 
       final searchText = agreementSearchController.text.trim();
@@ -46059,43 +46336,185 @@ $st
         queryParams['serviceAgreementType'] = filter;
       }
 
-      final uri = Uri.parse(
-              "$backendUrl/api/admin/service-agreements-report-bigquery/excel")
+      // Fetch page 0 first to determine totalPages & totalCount
+      queryParams['page'] = '0';
+      final firstUri = Uri.parse(
+              "$backendUrl/api/admin/service-agreements-report-bigquery")
           .replace(queryParameters: queryParams);
 
-      final response = await http.get(uri);
+      final firstResponse = await http.get(firstUri);
+      if (firstResponse.statusCode != 200) {
+        throw Exception(
+            'Server returned status code: ${firstResponse.statusCode}');
+      }
 
-      if (response.statusCode == 200) {
-        final bytes = response.bodyBytes;
-        final fileName =
-            "service_agreements_${filter.toLowerCase()}_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+      final firstJson = jsonDecode(firstResponse.body);
+      if (firstJson['success'] != true) {
+        throw Exception(firstJson['message'] ?? 'Failed to fetch data');
+      }
 
-        if (kIsWeb) {
-          final blob = html.Blob(
-            [bytes],
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      final int totalCount = firstJson['totalCount'] ?? 0;
+      final int totalPages = firstJson['totalPages'] ??
+          ((totalCount / 100).ceil().clamp(1, 1 << 31));
+
+      if (totalCount == 0) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('No service agreements found to export'),
+              backgroundColor: Colors.orange,
+            ),
           );
-          final url = html.Url.createObjectUrlFromBlob(blob);
+        }
+        return;
+      }
 
-          html.AnchorElement(href: url)
-            ..setAttribute("download", fileName)
-            ..click();
+      // For <= 10,000 records, export as XLSX.
+      // For > 10,000 records, export as CSV (with Excel UTF-8 BOM) to prevent browser memory crashes!
+      final bool useCsv = totalCount > 10000;
+      final headers = _getServiceAgreementExcelHeaders(filter);
 
-          html.Url.revokeObjectUrl(url);
+      excelLib.Excel? excel;
+      excelLib.Sheet? sheet;
+      StringBuffer? csvBuffer;
+
+      if (!useCsv) {
+        excel = excelLib.Excel.createExcel();
+        final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+        sheet = excel[sheetName];
+        sheet.appendRow(headers);
+        for (int i = 0; i < headers.length; i++) {
+          var cell = sheet.cell(
+            excelLib.CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0),
+          );
+          cell.cellStyle = excelLib.CellStyle(
+            bold: true,
+            horizontalAlign: excelLib.HorizontalAlign.Center,
+          );
         }
       } else {
-        throw Exception(
-            'Failed to download Excel: status code ${response.statusCode}');
+        csvBuffer = StringBuffer();
+        csvBuffer.writeln(headers.map(_escapeCsv).join(','));
+      }
+
+      int serialNumber = 1;
+
+      void appendRecord(Map<String, dynamic> raw) {
+        final agreement = ServiceAgreementModel.fromMap(raw, serialNumber);
+        final row = _mapServiceAgreementToExcelRow(agreement, filter, serialNumber++);
+        if (useCsv) {
+          csvBuffer!.writeln(row.map(_escapeCsv).join(','));
+        } else {
+          sheet!.appendRow(row);
+        }
+      }
+
+      // Process Page 0
+      final List<dynamic> firstBatchData = firstJson['data'] ?? [];
+      for (final raw in firstBatchData) {
+        appendRecord(Map<String, dynamic>.from(raw));
+      }
+
+      serviceAgreementExcelProgress = (1 / totalPages) * 100;
+      notifyListeners();
+
+      // Parallel batch fetching for remaining pages (batches of 10 concurrent requests)
+      const int batchSize = 10;
+      for (int i = 1; i < totalPages; i += batchSize) {
+        final int end = (i + batchSize < totalPages) ? i + batchSize : totalPages;
+        final pageFutures = <Future<http.Response>>[];
+
+        for (int p = i; p < end; p++) {
+          final pMap = Map<String, String>.from(queryParams)..['page'] = p.toString();
+          final pageUri = Uri.parse(
+                  "$backendUrl/api/admin/service-agreements-report-bigquery")
+              .replace(queryParameters: pMap);
+          pageFutures.add(http.get(pageUri));
+        }
+
+        final responses = await Future.wait(pageFutures);
+        for (final res in responses) {
+          if (res.statusCode == 200) {
+            try {
+              final pageJson = jsonDecode(res.body);
+              if (pageJson['success'] == true) {
+                final List<dynamic> batchData = pageJson['data'] ?? [];
+                for (final raw in batchData) {
+                  appendRecord(Map<String, dynamic>.from(raw));
+                }
+              }
+            } catch (_) {}
+          }
+        }
+
+        serviceAgreementExcelProgress = (end / totalPages) * 100;
+        notifyListeners();
+      }
+
+      if (kIsWeb) {
+        Uint8List bytes;
+        String fileName;
+
+        if (useCsv) {
+          final bom = [0xEF, 0xBB, 0xBF];
+          final csvBytes = utf8.encode(csvBuffer.toString());
+          bytes = Uint8List.fromList([...bom, ...csvBytes]);
+          fileName =
+              "service_agreements_${filter.toLowerCase()}_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.csv";
+          final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
+          final url = html.Url.createObjectUrlFromBlob(blob);
+          final anchor = html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..style.display = 'none';
+          html.document.body?.children.add(anchor);
+          anchor.click();
+          anchor.remove();
+          html.Url.revokeObjectUrl(url);
+        } else {
+          final List<int>? fileBytes = excel!.save();
+          if (fileBytes != null) {
+            bytes = Uint8List.fromList(fileBytes);
+            fileName =
+                "service_agreements_${filter.toLowerCase()}_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+            final blob = html.Blob(
+              [bytes],
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            );
+            final url = html.Url.createObjectUrlFromBlob(blob);
+            final anchor = html.AnchorElement(href: url)
+              ..setAttribute("download", fileName)
+              ..style.display = 'none';
+            html.document.body?.children.add(anchor);
+            anchor.click();
+            anchor.remove();
+            html.Url.revokeObjectUrl(url);
+          }
+        }
+
+        final int exportedCount = serialNumber - 1;
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                  'Service Agreements ($filter) report downloaded successfully ($exportedCount records)!'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
       }
     } catch (e, st) {
       print("Error downloading service agreements Excel: $e\n$st");
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to download report: $e')),
+          SnackBar(
+            content: Text('Failed to download report: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {
       isDownlodeServiceAgreementExcel = false;
+      serviceAgreementExcelProgress = 0.0;
       notifyListeners();
     }
   }

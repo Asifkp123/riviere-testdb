@@ -47,6 +47,15 @@ class _ServiceRequestForCustomerCareState
   void initState() {
     super.initState();
     _fetchSerialNumber();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final carePro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      carePro.jobrollSelectionFalse();
+      carePro.selectedAgents.clear();
+      carePro.selectedExecutive.clear();
+      carePro.selectedPhoneOrderRouteId = null;
+      carePro.fetchJobRoles();
+    });
   }
 
   Future<void> _fetchSerialNumber() async {

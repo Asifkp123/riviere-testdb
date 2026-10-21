@@ -465,7 +465,7 @@ class BottleLossForCashier extends StatelessWidget {
       'Customer Name',
       'Route',
       'Mobile Number',
-      'Customer Id',
+      'Customer Code',
       'Product',
       'Quantity',
       'Price',
@@ -478,7 +478,7 @@ class BottleLossForCashier extends StatelessWidget {
       'Customer Name': 2.0,
       'Route': 1.2,
       'Mobile Number': 1.5,
-      'Customer Id': 1.2,
+      'Customer Code': 1.2,
       'Product': 2.4, // a bit more room for long names
       'Quantity': 0.8,
       'Price': 1.0,
@@ -564,9 +564,9 @@ print("${productList.length}wfffffffffffffffffff");
             center: true,
           ),
 
-          // Customer Id
+          // Customer Code
           _buildMultiLineCell(
-            texts: [row['customer id'] ?? ''],
+            texts: [(row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString()],
             flex: 1.2,
             center: true,
           ),

@@ -492,6 +492,8 @@ class _ServiceAgreementReportScreenState
                             ExcelDownloadButton(
                               isLoading: filterProvider
                                   .isDownlodeServiceAgreementExcel,
+                              progress: filterProvider
+                                  .serviceAgreementExcelProgress,
                               onTap: () {
                                 if (isBranchManager && effectiveRegion != null) {
                                   filterProvider

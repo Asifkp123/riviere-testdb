@@ -139,7 +139,7 @@ class CashierSalesExcelHelper {
         'Customer Name',
         'Route',
         'Mobile number',
-        'Customer Id',
+        'Customer Code',
         'Product',
         'Price (AED)',
         'Qty',
@@ -171,7 +171,7 @@ class CashierSalesExcelHelper {
           final String custName = i == 0 ? (row['customer name'] ?? '').toString() : '';
           final String route = i == 0 ? (row['route'] ?? '').toString() : '';
           final String phone = i == 0 ? (row['customer phone'] ?? '').toString() : '';
-          final String custId = i == 0 ? (row['customer id'] ?? '').toString() : '';
+          final String custId = i == 0 ? (row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString() : '';
           final String prodName = (product['productName'] ?? '').toString();
           final String price = (product['price'] ?? 0).toStringAsFixed(2);
           final String qty = (product['qty'] ?? 0).toString();
@@ -233,7 +233,7 @@ class CashierSalesExcelHelper {
         'Customer Name',
         'Route',
         'Mobile number',
-        'Customer Id',
+        'Customer Code',
         'Product',
         'Price (AED)',
         'Qty',
@@ -292,7 +292,7 @@ class CashierSalesExcelHelper {
           final String custName = i == 0 ? (row['customer name'] ?? '').toString() : '';
           final String route = i == 0 ? (row['route'] ?? '').toString() : '';
           final String phone = i == 0 ? (row['customer phone'] ?? '').toString() : '';
-          final String custId = i == 0 ? (row['customer id'] ?? '').toString() : '';
+          final String custId = i == 0 ? (row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString() : '';
           final String prodName = (product['productName'] ?? '-').toString();
           final String price = (product['price'] ?? 0).toStringAsFixed(2);
           final String qty = (product['qty'] ?? 0).toString();
@@ -348,7 +348,7 @@ class CashierSalesExcelHelper {
         'SL No.',
         'Customer Name',
         'Mobile number',
-        'Customer Id',
+        'Customer Code',
         'Product',
         'Price (AED)',
         'Qty',
@@ -378,7 +378,7 @@ class CashierSalesExcelHelper {
           final String slNo = i == 0 ? '${index + 1}' : '';
           final String custName = i == 0 ? (row['customer name'] ?? '').toString() : '';
           final String phone = i == 0 ? (row['customer phone'] ?? '').toString() : '';
-          final String custId = i == 0 ? (row['customer id'] ?? '').toString() : '';
+          final String custId = i == 0 ? (row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString() : '';
           final String prodName = (product['productName'] ?? '-').toString();
           final String price = (product['price'] ?? 0).toStringAsFixed(2);
           final String qty = (product['qty'] ?? 0).toString();
