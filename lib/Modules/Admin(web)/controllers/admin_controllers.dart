@@ -6020,12 +6020,14 @@ class AdminProvider with ChangeNotifier {
         staffDetails["CUSTOMER_CARE_TYPE"] = _selectedCustomerCareType;
       }
 
-      // Add region/route only if role requires
       final bool isFieldRole = !nonFieldRoles.contains(_selectedJobRole);
-      final bool isHeadCashier = _selectedJobRole.toLowerCase() == "head cashier";
+      final bool isMultiRegionRole = [
+        "head cashier",
+        "branch manager",
+      ].contains(_selectedJobRole.toLowerCase());
       final routesForRole = isFieldRole ? _selectedRoutes : <String>[];
-      if (isHeadCashier) {
-        final headCashierRegionIds = _selectedHeadCashierRegions
+      if (isMultiRegionRole) {
+        final multiRegionIds = _selectedHeadCashierRegions
             .map((rName) => regionByName[rName] ?? '')
             .where((id) => id.isNotEmpty)
             .toList();
@@ -6034,7 +6036,7 @@ class AdminProvider with ChangeNotifier {
             .toList();
 
         staffDetails.addAll({
-          "STAFF_REGION_ID": headCashierRegionIds,
+          "STAFF_REGION_ID": multiRegionIds,
           "STAFF_REGION": _selectedHeadCashierRegions,
           "STAFF_REGION_UPPERCASE": headCashierRegionUppercase,
           "STAFF_ROUTE": _selectedRoutes,
@@ -6112,14 +6114,14 @@ class AdminProvider with ChangeNotifier {
         };
 
         if (!nonFieldRoles.contains(_selectedJobRole)) {
-          if (isHeadCashier) {
-            final headCashierRegionIds = _selectedHeadCashierRegions
+          if (isMultiRegionRole) {
+            final multiRegionIds = _selectedHeadCashierRegions
                 .map((rName) => regionByName[rName] ?? '')
                 .where((id) => id.isNotEmpty)
                 .toList();
             stockData.addAll({
               "REGION_NAME": _selectedHeadCashierRegions,
-              "REGION_ID": headCashierRegionIds,
+              "REGION_ID": multiRegionIds,
               "ROUTE": _selectedRoutes,
               "ROUTE_ID": selectedRouteIds,
             });
@@ -9899,10 +9901,13 @@ class AdminProvider with ChangeNotifier {
 
       // Add region/route if field role
       final bool isFieldRole = !nonFieldRoles.contains(_selectedJobRole);
-      final bool isHeadCashier = _selectedJobRole.toLowerCase() == "head cashier";
+      final bool isMultiRegionRole = [
+        "head cashier",
+        "branch manager",
+      ].contains(_selectedJobRole.toLowerCase());
       final routesForRole = isFieldRole ? _selectedRoutes : <String>[];
-      if (isHeadCashier) {
-        final headCashierRegionIds = _selectedHeadCashierRegions
+      if (isMultiRegionRole) {
+        final multiRegionIds = _selectedHeadCashierRegions
             .map((rName) => regionByName[rName] ?? '')
             .where((id) => id.isNotEmpty)
             .toList();
@@ -9911,7 +9916,7 @@ class AdminProvider with ChangeNotifier {
             .toList();
 
         editStaff.addAll({
-          "STAFF_REGION_ID": headCashierRegionIds,
+          "STAFF_REGION_ID": multiRegionIds,
           "STAFF_REGION": _selectedHeadCashierRegions,
           "STAFF_REGION_UPPERCASE": headCashierRegionUppercase,
           "STAFF_ROUTE": _selectedRoutes,
@@ -10020,14 +10025,14 @@ class AdminProvider with ChangeNotifier {
         };
 
         if (!nonFieldRoles.contains(_selectedJobRole)) {
-          if (isHeadCashier) {
-            final headCashierRegionIds = _selectedHeadCashierRegions
+          if (isMultiRegionRole) {
+            final multiRegionIds = _selectedHeadCashierRegions
                 .map((rName) => regionByName[rName] ?? '')
                 .where((id) => id.isNotEmpty)
                 .toList();
             stockData.addAll({
               "REGION_NAME": _selectedHeadCashierRegions,
-              "REGION_ID": headCashierRegionIds,
+              "REGION_ID": multiRegionIds,
               "ROUTE": _selectedRoutes,
               "ROUTE_ID": selectedRouteIds,
             });

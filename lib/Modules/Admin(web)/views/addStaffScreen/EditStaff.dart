@@ -53,7 +53,11 @@ class _StaffEditPageState extends State<StaffEditPage> {
         adminProvider.updateRegionForAddCustomer(widget.staffRegion);
       }
 
-      if (widget.staffJobRole.toLowerCase() == "head cashier" && widget.staffRegion.isNotEmpty) {
+      final isMultiRegionRole = [
+        "head cashier",
+        "branch manager",
+      ].contains(widget.staffJobRole.toLowerCase());
+      if (isMultiRegionRole && widget.staffRegion.isNotEmpty) {
         final regions = widget.staffRegion
             .split(',')
             .map((e) => e.trim())
@@ -450,7 +454,11 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           ),
                                           child: Consumer<AdminProvider>(
                                             builder: (context, categoryProvider, child) {
-                                              if (categoryProvider.selectedJobRole.toLowerCase() == "head cashier") {
+                                              final isMultiRegionRole = [
+                                                "head cashier",
+                                                "branch manager",
+                                              ].contains(categoryProvider.selectedJobRole.toLowerCase());
+                                              if (isMultiRegionRole) {
                                                 return HeadCashierRegionMultiSelect(
                                                   enabled: categoryProvider.regionEditable,
                                                 );
@@ -1464,7 +1472,8 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           (!isCustomerCare&& staffValue.staffPhoneNumberController.text.isEmpty) ||
                                           (!isCustomerCare&&staffValue.staffWhatsappController.text.isEmpty) ||
                                           (!isRegionNotRequired &&
-                                              (staffValue.selectedJobRole.toLowerCase() == "head cashier"
+                                              (["head cashier", "branch manager"]
+                                                      .contains(staffValue.selectedJobRole.toLowerCase())
                                                   ? staffValue.selectedHeadCashierRegions.isEmpty
                                                   : staffValue.selectedRegion.isEmpty)) ||
                                           staffValue.selectedEmployeeType.isEmpty ||
