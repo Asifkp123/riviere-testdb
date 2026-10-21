@@ -224,6 +224,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
         case 5:
           branchProvider.driverSearchQuery = '';
           branchProvider.driverSearchController.clear();
+          mainpro.fetchRegionsForGM();
           bmpsalero.fetchRoutesByRegionGM();
           branchProvider.getDriverCountGM();
           // bmpsalero.getBranchAllNewCustomers('','');
