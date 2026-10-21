@@ -10475,6 +10475,13 @@ class SalesManProvider extends ChangeNotifier {
           .collection("TRANSACTIONS")
           .doc("${billRoute}_$key")
           .set(salesMap, SetOptions(merge: true));
+
+      // NEW: coupon sale -> staff COUPON_STOCKS (backend, no await)
+      _sendCouponSaleToBackend(
+        staffId: (userData["userId"] ?? "").toString(),
+        billId: "${billRoute}_$key",
+        salesMap: salesMap,
+      );
       //sins
       // update coupon book new added to customer
       // Check existing customer coupons to decide full store vs partial update
@@ -10851,7 +10858,52 @@ class SalesManProvider extends ChangeNotifier {
         // rethrow;
     }
   }
+  void _sendCouponSaleToBackend({
+    required String staffId,
+    required String billId,
+    required Map<String, dynamic> salesMap,
+  }) {
+    try {
 
+      if (salesMap['COUPON_BOOK'] != 'YES') return;
+
+      final dynamic couponData = salesMap['COUPON_DATA'];
+      if (couponData is! Map || staffId.isEmpty) return;
+
+      final List<Map<String, dynamic>> coupons = [];
+      couponData.forEach((name, v) {
+        if (v is Map) {
+          final String id =
+          (v['COUPON_ID'] ?? v['PRODUCT_ID'] ?? '').toString();
+          final int qty = (v['QUANTITY'] as num?)?.toInt() ?? 0;
+          if (id.isNotEmpty && qty > 0) {
+            coupons.add({'couponId': id, 'quantity': qty});
+          }
+        }
+      });
+      if (coupons.isEmpty) return;
+
+      final url = Uri.parse("$backendUrl/api/coupon-sale-stock");
+
+
+      http
+          .post(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'staffId': staffId,
+          'billId': billId,
+          'coupons': coupons,
+        }),
+      )
+          .then((r) => print('COUPON SALE API ${r.statusCode}: ${r.body}'))
+          .catchError((e) {
+        print('COUPON SALE API ERROR: $e');
+      });
+    } catch (e) {
+      print('COUPON SALE PREP ERROR: $e');
+    }
+  }
   void removeCustomerFromFilter(String customerId) {
     print("🗑️ removeCustomerFromFilter called for: $customerId");
     if (filterSalesBuildingsData == null) {
@@ -25169,185 +25221,15 @@ class SalesManProvider extends ChangeNotifier {
 
 
   /// backed code sreerag commented..... for new coupon logic COUPON_STOCK
-  Future<void> approveSalesmanCouponTransfer(
-    BuildContext context,
-    TransferModel transfer,
-    String currentSalesmanId,
-  )
-  async {
-    print(
-        "[approveSalesmanCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
-
-    bool? confirm = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Confirm Approval'),
-          content: const Text(
-              'Are you sure you want to approve this coupon transfer?'),
-          actions: [
-            TextButton(
-
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('OK'),
-            ),
-          ],
-        );
-      },
-    );
-
-    print(
-        "[approveSalesmanCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
-
-    if (confirm != true) {
-      print(
-          "[approveSalesmanCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
-      return;
-    }
-
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) {
-          return Center(
-            child: Image.asset('assets/loading.gif', scale: 4.5),
-          );
-        },
-      );
-
-      print(
-          "[approveSalesmanCouponTransfer] STEP 3 - calling backend API transferId=${transfer.id} currentSalesmanId=$currentSalesmanId url=$backendUrl/api/approve-salesman-coupon-transfer");
-
-      final response = await http.post(
-        Uri.parse('$backendUrl/api/approve-salesman-coupon-transfer'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'transferId': transfer.id,
-          'currentSalesmanId': currentSalesmanId,
-        }),
-      );
-
-      print(
-          "[approveSalesmanCouponTransfer] STEP 4 - API response statusCode=${response.statusCode} body=${response.body}");
-
-      final responseData = jsonDecode(response.body);
-
-      if (response.statusCode == 200 && responseData['success'] == true) {
-        print(
-            "[approveSalesmanCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
-
-        // Finalize COUPON_BOOK_TRANSFERS and COUPONBOOKS on approval
-        try {
-          final cbtDoc = await FirebaseFirestore.instance
-              .collection('COUPON_BOOK_TRANSFERS')
-              .doc(transfer.id)
-              .get();
-          if (cbtDoc.exists) {
-            final cbtData = cbtDoc.data()!;
-            final bIds = cbtData['bookIds'];
-            final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
-                (transfer.type == 'UNLOADING');
-            final cbtBatch = FirebaseFirestore.instance.batch();
-            cbtBatch.update(cbtDoc.reference, {
-              'status': 'Approved',
-              'approvedBy': currentSalesmanId,
-              'approvedAt': FieldValue.serverTimestamp(),
-            });
-            if (bIds is List) {
-              for (var bId in bIds) {
-                if (bId != null) {
-                  final bRef = FirebaseFirestore.instance
-                      .collection('COUPONBOOKS')
-                      .doc(bId.toString());
-                  if (isUnload) {
-                    cbtBatch.update(bRef, {
-                      'currentHolderId': cbtData['toHolderId'] ?? transfer.addedBy,
-                      'currentHolderName': cbtData['toHolderName'] ?? transfer.addedByName ?? 'Cashier',
-                      'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
-                      'currentHolderType': 'CASHIER',
-                      'status': 'WITH_CASHIER',
-                      'pendingTransferId': FieldValue.delete(),
-                      'pendingRecipientId': FieldValue.delete(),
-                      'pendingRecipientName': FieldValue.delete(),
-                      'lastTransferredAt': FieldValue.serverTimestamp(),
-                    });
-                  } else {
-                    cbtBatch.update(bRef, {
-                      'currentHolderId': currentSalesmanId,
-                      'currentHolderName': transfer.transferToStaffName ?? '',
-                      'currentHolderRole': 'Salesman',
-                      'currentHolderType': 'SALESMAN',
-                      'status': 'WITH_STAFF',
-                      'pendingTransferId': FieldValue.delete(),
-                      'pendingRecipientId': FieldValue.delete(),
-                      'pendingRecipientName': FieldValue.delete(),
-                      'lastTransferredAt': FieldValue.serverTimestamp(),
-                    });
-                  }
-                }
-              }
-            }
-            await cbtBatch.commit();
-          }
-        } catch (e) {
-          debugPrint("Error finalizing COUPONBOOKS on salesman approval: $e");
-        }
-
-        Navigator.of(context).pop();
-
-        salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
-        transfer.transferStatus = 'Approved';
-        transfer.approvedBy = currentSalesmanId;
-        salesmanCouponApprovedList.insert(0, transfer);
-
-        notifyListeners();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Coupon transfer approved successfully'),
-            backgroundColor: Colors.green,
-          ),
-        );
-      } else {
-        print(
-            "[approveSalesmanCouponTransfer] STEP 5 - BACKEND RETURNED FAILURE transferId=${transfer.id} message=${responseData['message']} error=${responseData['error']}");
-
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(
-                  'Error: ${responseData['message'] ?? 'Approval failed'}')),
-        );
-      }
-    } catch (e) {
-      print(
-          "[approveSalesmanCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentSalesmanId=$currentSalesmanId error=$e");
-
-      Navigator.of(context).pop();
-      print("Error approving transfer: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: ${e.toString()}')),
-      );
-    }
-  }
-
-
-  /// new coupon logic code .................
   // Future<void> approveSalesmanCouponTransfer(
-  //     BuildContext context,
-  //     TransferModel transfer,
-  //     String currentSalesmanId,
-  //     )
+  //   BuildContext context,
+  //   TransferModel transfer,
+  //   String currentSalesmanId,
+  // )
   // async {
-  //   print('>>> SM-APPROVE STEP 1 dialog transferId=${transfer.id} '
-  //       'salesman=$currentSalesmanId');
+  //   print(
+  //       "[approveSalesmanCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
   //
-  //   // ---------------- 1. CONFIRMATION ----------------
   //   bool? confirm = await showDialog<bool>(
   //     context: context,
   //     builder: (BuildContext context) {
@@ -25357,6 +25239,7 @@ class SalesManProvider extends ChangeNotifier {
   //             'Are you sure you want to approve this coupon transfer?'),
   //         actions: [
   //           TextButton(
+  //
   //             onPressed: () => Navigator.of(context).pop(false),
   //             child: const Text('Cancel'),
   //           ),
@@ -25369,191 +25252,360 @@ class SalesManProvider extends ChangeNotifier {
   //     },
   //   );
   //
-  //   print('>>> SM-APPROVE STEP 2 confirm=$confirm');
-  //   if (confirm != true) return;
+  //   print(
+  //       "[approveSalesmanCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
   //
-  //   final db = FirebaseFirestore.instance;
+  //   if (confirm != true) {
+  //     print(
+  //         "[approveSalesmanCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
+  //     return;
+  //   }
   //
   //   try {
-  //     // ---------------- 2. COUPON_STOCKS (staff latest doc) ----------------
-  //     int n(dynamic v) => (v as num?)?.toInt() ?? 0;
-  //
-  //     // latest doc of this staff: COUPON_STOCKS/{staffId}_{date}
-  //     final latestSnap = await db
-  //         .collection('COUPON_STOCKS')
-  //         .where(FieldPath.documentId, isGreaterThan: '${currentSalesmanId}_')
-  //         .where(FieldPath.documentId,
-  //         isLessThan: '${currentSalesmanId}_\uf8ff')
-  //         .orderBy(FieldPath.documentId, descending: true)
-  //         .limit(1)
-  //         .get();
-  //
-  //     if (latestSnap.docs.isEmpty) {
-  //       print('>>> SM-APPROVE no COUPON_STOCKS doc for staff=$currentSalesmanId');
-  //       if (context.mounted) {
-  //         ScaffoldMessenger.of(context).showSnackBar(
-  //           const SnackBar(content: Text('Error: stock document not found')),
+  //     showDialog(
+  //       context: context,
+  //       barrierDismissible: false,
+  //       builder: (context) {
+  //         return Center(
+  //           child: Image.asset('assets/loading.gif', scale: 4.5),
   //         );
-  //       }
-  //       return;
-  //     }
-  //
-  //     final DocumentReference<Map<String, dynamic>> targetRef =
-  //         latestSnap.docs.first.reference;
-  //     print('>>> SM-APPROVE STEP 3 staff=$currentSalesmanId '
-  //         'latestDoc=${targetRef.id}');
-  //
-  //     await db.runTransaction((tx) async {
-  //       final snap = await tx.get(targetRef);
-  //       final data = snap.data() ?? {};
-  //
-  //       final Map coupons =
-  //       data['COUPONS'] is Map ? data['COUPONS'] as Map : {};
-  //       final Map pending = data['PENDING_COUPONS'] is Map
-  //           ? data['PENDING_COUPONS'] as Map
-  //           : {};
-  //
-  //       // PENDING_COUPONS.stock = COUPONS.current, status = Approved
-  //       final bool isUnloadTransfer = transfer.type == 'UNLOADING';
-  //       final Map<String, dynamic> updates = {};
-  //       pending.forEach((id, p) {
-  //         if (p is Map && (p['status'] == 'Pending' || isUnloadTransfer)) {
-  //           final dynamic c = coupons[id];
-  //           final int cur = c is Map ? n(c['current']) : 0;
-  //           print('>>> SM-APPROVE coupon=$id stock=$cur');
-  //           updates['PENDING_COUPONS.$id.stock'] = cur;
-  //           if (!isUnloadTransfer) {
-  //             updates['PENDING_COUPONS.$id.status'] = 'Approved';
-  //           }
-  //         }
-  //       });
-  //
-  //       if (updates.isNotEmpty) {
-  //         updates['TRANSFER_STATUS'] = 'Approved';
-  //         updates['APPROVED_BY'] = currentSalesmanId;
-  //         tx.update(targetRef, updates);
-  //       }
-  //       print('>>> SM-APPROVE doc=${targetRef.id} '
-  //           'updatedFields=${updates.length}');
-  //     });
-  //
-  //     // ---------------- 3. STOCK_TRANSFER status -> Approved ----------------
-  //     final String cashierId = transfer.addedBy ?? '';
-  //     final Map<String, dynamic> statusData = {
-  //       'TRANSFER_STATUS': 'Approved',
-  //       'APPROVED_BY': currentSalesmanId,
-  //       'APPROVED_DATE': FieldValue.serverTimestamp(),
-  //     };
-  //
-  //     final statusBatch = db.batch();
-  //     statusBatch.set(
-  //       db.collection('STOCK_TRANSFER').doc(transfer.id),
-  //       statusData,
-  //       SetOptions(merge: true),
+  //       },
   //     );
-  //     if (cashierId.isNotEmpty) {
-  //       statusBatch.set(
-  //         db
-  //             .collection('STOCKS')
-  //             .doc(cashierId)
-  //             .collection('STOCK_TRANSFER')
-  //             .doc(transfer.id),
-  //         statusData,
-  //         SetOptions(merge: true),
-  //       );
-  //     }
-  //     statusBatch.set(
-  //       db
-  //           .collection('STOCKS')
-  //           .doc(currentSalesmanId)
-  //           .collection('STOCK_TRANSFER')
-  //           .doc(transfer.id),
-  //       statusData,
-  //       SetOptions(merge: true),
-  //     );
-  //     await statusBatch.commit();
-  //     print('>>> SM-APPROVE STEP 4 STOCK_TRANSFER status Approved');
   //
-  //     // ---------------- 4. COUPONBOOKS finalize (existing logic) ----------------
-  //     try {
-  //       final cbtDoc =
-  //       await db.collection('COUPON_BOOK_TRANSFERS').doc(transfer.id).get();
-  //       if (cbtDoc.exists) {
-  //         final cbtData = cbtDoc.data()!;
-  //         final bIds = cbtData['bookIds'];
-  //         final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
-  //             (transfer.type == 'UNLOADING');
-  //         final cbtBatch = db.batch();
-  //         cbtBatch.update(cbtDoc.reference, {
-  //           'status': 'Approved',
-  //           'approvedBy': currentSalesmanId,
-  //           'approvedAt': FieldValue.serverTimestamp(),
-  //         });
-  //         if (bIds is List) {
-  //           for (var bId in bIds) {
-  //             if (bId == null) continue;
-  //             final bRef = db.collection('COUPONBOOKS').doc(bId.toString());
-  //             if (isUnload) {
-  //               cbtBatch.update(bRef, {
-  //                 'currentHolderId':
-  //                 cbtData['toHolderId'] ?? transfer.addedBy,
-  //                 'currentHolderName': cbtData['toHolderName'] ??
-  //                     transfer.addedByName ??
-  //                     'Cashier',
-  //                 'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
-  //                 'currentHolderType': 'CASHIER',
-  //                 'status': 'WITH_CASHIER',
-  //                 'pendingTransferId': FieldValue.delete(),
-  //                 'pendingRecipientId': FieldValue.delete(),
-  //                 'pendingRecipientName': FieldValue.delete(),
-  //                 'lastTransferredAt': FieldValue.serverTimestamp(),
-  //               });
-  //             } else {
-  //               cbtBatch.update(bRef, {
-  //                 'currentHolderId': currentSalesmanId,
-  //                 'currentHolderName': transfer.transferToStaffName ?? '',
-  //                 'currentHolderRole': 'Salesman',
-  //                 'currentHolderType': 'SALESMAN',
-  //                 'status': 'WITH_STAFF',
-  //                 'pendingTransferId': FieldValue.delete(),
-  //                 'pendingRecipientId': FieldValue.delete(),
-  //                 'pendingRecipientName': FieldValue.delete(),
-  //                 'lastTransferredAt': FieldValue.serverTimestamp(),
-  //               });
+  //     print(
+  //         "[approveSalesmanCouponTransfer] STEP 3 - calling backend API transferId=${transfer.id} currentSalesmanId=$currentSalesmanId url=$backendUrl/api/approve-salesman-coupon-transfer");
+  //
+  //     final response = await http.post(
+  //       Uri.parse('$backendUrl/api/approve-salesman-coupon-transfer'),
+  //       headers: {'Content-Type': 'application/json'},
+  //       body: jsonEncode({
+  //         'transferId': transfer.id,
+  //         'currentSalesmanId': currentSalesmanId,
+  //       }),
+  //     );
+  //
+  //     print(
+  //         "[approveSalesmanCouponTransfer] STEP 4 - API response statusCode=${response.statusCode} body=${response.body}");
+  //
+  //     final responseData = jsonDecode(response.body);
+  //
+  //     if (response.statusCode == 200 && responseData['success'] == true) {
+  //       print(
+  //           "[approveSalesmanCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
+  //
+  //       // Finalize COUPON_BOOK_TRANSFERS and COUPONBOOKS on approval
+  //       try {
+  //         final cbtDoc = await FirebaseFirestore.instance
+  //             .collection('COUPON_BOOK_TRANSFERS')
+  //             .doc(transfer.id)
+  //             .get();
+  //         if (cbtDoc.exists) {
+  //           final cbtData = cbtDoc.data()!;
+  //           final bIds = cbtData['bookIds'];
+  //           final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+  //               (transfer.type == 'UNLOADING');
+  //           final cbtBatch = FirebaseFirestore.instance.batch();
+  //           cbtBatch.update(cbtDoc.reference, {
+  //             'status': 'Approved',
+  //             'approvedBy': currentSalesmanId,
+  //             'approvedAt': FieldValue.serverTimestamp(),
+  //           });
+  //           if (bIds is List) {
+  //             for (var bId in bIds) {
+  //               if (bId != null) {
+  //                 final bRef = FirebaseFirestore.instance
+  //                     .collection('COUPONBOOKS')
+  //                     .doc(bId.toString());
+  //                 if (isUnload) {
+  //                   cbtBatch.update(bRef, {
+  //                     'currentHolderId': cbtData['toHolderId'] ?? transfer.addedBy,
+  //                     'currentHolderName': cbtData['toHolderName'] ?? transfer.addedByName ?? 'Cashier',
+  //                     'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
+  //                     'currentHolderType': 'CASHIER',
+  //                     'status': 'WITH_CASHIER',
+  //                     'pendingTransferId': FieldValue.delete(),
+  //                     'pendingRecipientId': FieldValue.delete(),
+  //                     'pendingRecipientName': FieldValue.delete(),
+  //                     'lastTransferredAt': FieldValue.serverTimestamp(),
+  //                   });
+  //                 } else {
+  //                   cbtBatch.update(bRef, {
+  //                     'currentHolderId': currentSalesmanId,
+  //                     'currentHolderName': transfer.transferToStaffName ?? '',
+  //                     'currentHolderRole': 'Salesman',
+  //                     'currentHolderType': 'SALESMAN',
+  //                     'status': 'WITH_STAFF',
+  //                     'pendingTransferId': FieldValue.delete(),
+  //                     'pendingRecipientId': FieldValue.delete(),
+  //                     'pendingRecipientName': FieldValue.delete(),
+  //                     'lastTransferredAt': FieldValue.serverTimestamp(),
+  //                   });
+  //                 }
+  //               }
   //             }
   //           }
+  //           await cbtBatch.commit();
   //         }
-  //         await cbtBatch.commit();
+  //       } catch (e) {
+  //         debugPrint("Error finalizing COUPONBOOKS on salesman approval: $e");
   //       }
-  //     } catch (e) {
-  //       debugPrint('Error finalizing COUPONBOOKS on salesman approval: $e');
-  //     }
   //
-  //     // ---------------- 5. LIST REMOVE ----------------
-  //     salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
-  //     transfer.transferStatus = 'Approved';
-  //     transfer.approvedBy = currentSalesmanId;
-  //     salesmanCouponApprovedList.insert(0, transfer);
-  //     notifyListeners();
-  //     print('>>> SM-APPROVE STEP 5 list updated, DONE');
+  //       Navigator.of(context).pop();
   //
-  //     if (context.mounted) {
+  //       salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
+  //       transfer.transferStatus = 'Approved';
+  //       transfer.approvedBy = currentSalesmanId;
+  //       salesmanCouponApprovedList.insert(0, transfer);
+  //
+  //       notifyListeners();
+  //
   //       ScaffoldMessenger.of(context).showSnackBar(
   //         const SnackBar(
   //           content: Text('Coupon transfer approved successfully'),
   //           backgroundColor: Colors.green,
   //         ),
   //       );
-  //     }
-  //   } catch (e, st) {
-  //     print('>>> SM-APPROVE EXCEPTION transferId=${transfer.id} error=$e\n$st');
-  //     if (context.mounted) {
+  //     } else {
+  //       print(
+  //           "[approveSalesmanCouponTransfer] STEP 5 - BACKEND RETURNED FAILURE transferId=${transfer.id} message=${responseData['message']} error=${responseData['error']}");
+  //
+  //       Navigator.of(context).pop();
   //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(content: Text('Error: ${e.toString()}')),
+  //         SnackBar(
+  //             content: Text(
+  //                 'Error: ${responseData['message'] ?? 'Approval failed'}')),
   //       );
   //     }
+  //   } catch (e) {
+  //     print(
+  //         "[approveSalesmanCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentSalesmanId=$currentSalesmanId error=$e");
+  //
+  //     Navigator.of(context).pop();
+  //     print("Error approving transfer: $e");
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text('Error: ${e.toString()}')),
+  //     );
   //   }
   // }
+
+
+  /// new coupon logic code .................
+  Future<void> approveSalesmanCouponTransfer(
+      BuildContext context,
+      TransferModel transfer,
+      String currentSalesmanId,
+      )
+  async {
+    print('>>> SM-APPROVE STEP 1 dialog transferId=${transfer.id} '
+        'salesman=$currentSalesmanId');
+
+    // ---------------- 1. CONFIRMATION ----------------
+    bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Confirm Approval'),
+          content: const Text(
+              'Are you sure you want to approve this coupon transfer?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+
+    print('>>> SM-APPROVE STEP 2 confirm=$confirm');
+    if (confirm != true) return;
+
+    final db = FirebaseFirestore.instance;
+
+    try {
+      // ---------------- 2. COUPON_STOCKS (staff latest doc) ----------------
+      int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+
+      // latest doc of this staff: COUPON_STOCKS/{staffId}_{date}
+      final latestSnap = await db
+          .collection('COUPON_STOCKS')
+          .where(FieldPath.documentId, isGreaterThan: '${currentSalesmanId}_')
+          .where(FieldPath.documentId,
+          isLessThan: '${currentSalesmanId}_\uf8ff')
+          .orderBy(FieldPath.documentId, descending: true)
+          .limit(1)
+          .get();
+
+      if (latestSnap.docs.isEmpty) {
+        print('>>> SM-APPROVE no COUPON_STOCKS doc for staff=$currentSalesmanId');
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Error: stock document not found')),
+          );
+        }
+        return;
+      }
+
+      final DocumentReference<Map<String, dynamic>> targetRef =
+          latestSnap.docs.first.reference;
+      print('>>> SM-APPROVE STEP 3 staff=$currentSalesmanId '
+          'latestDoc=${targetRef.id}');
+
+      await db.runTransaction((tx) async {
+        final snap = await tx.get(targetRef);
+        final data = snap.data() ?? {};
+
+        final Map coupons =
+        data['COUPONS'] is Map ? data['COUPONS'] as Map : {};
+        final Map pending = data['PENDING_COUPONS'] is Map
+            ? data['PENDING_COUPONS'] as Map
+            : {};
+
+        // PENDING_COUPONS.stock = COUPONS.current, status = Approved
+        final bool isUnloadTransfer = transfer.type == 'UNLOADING';
+        final Map<String, dynamic> updates = {};
+        pending.forEach((id, p) {
+          if (p is Map && (p['status'] == 'Pending' || isUnloadTransfer)) {
+            final dynamic c = coupons[id];
+            final int cur = c is Map ? n(c['current']) : 0;
+            print('>>> SM-APPROVE coupon=$id stock=$cur');
+            updates['PENDING_COUPONS.$id.stock'] = cur;
+            if (!isUnloadTransfer) {
+              updates['PENDING_COUPONS.$id.status'] = 'Approved';
+            }
+          }
+        });
+
+        if (updates.isNotEmpty) {
+          updates['TRANSFER_STATUS'] = 'Approved';
+          updates['APPROVED_BY'] = currentSalesmanId;
+          tx.update(targetRef, updates);
+        }
+        print('>>> SM-APPROVE doc=${targetRef.id} '
+            'updatedFields=${updates.length}');
+      });
+
+      // ---------------- 3. STOCK_TRANSFER status -> Approved ----------------
+      final String cashierId = transfer.addedBy ?? '';
+      final Map<String, dynamic> statusData = {
+        'TRANSFER_STATUS': 'Approved',
+        'APPROVED_BY': currentSalesmanId,
+        'APPROVED_DATE': FieldValue.serverTimestamp(),
+      };
+
+      final statusBatch = db.batch();
+      statusBatch.set(
+        db.collection('STOCK_TRANSFER').doc(transfer.id),
+        statusData,
+        SetOptions(merge: true),
+      );
+      if (cashierId.isNotEmpty) {
+        statusBatch.set(
+          db
+              .collection('STOCKS')
+              .doc(cashierId)
+              .collection('STOCK_TRANSFER')
+              .doc(transfer.id),
+          statusData,
+          SetOptions(merge: true),
+        );
+      }
+      statusBatch.set(
+        db
+            .collection('STOCKS')
+            .doc(currentSalesmanId)
+            .collection('STOCK_TRANSFER')
+            .doc(transfer.id),
+        statusData,
+        SetOptions(merge: true),
+      );
+      await statusBatch.commit();
+      print('>>> SM-APPROVE STEP 4 STOCK_TRANSFER status Approved');
+
+      // ---------------- 4. COUPONBOOKS finalize (existing logic) ----------------
+      try {
+        final cbtDoc =
+        await db.collection('COUPON_BOOK_TRANSFERS').doc(transfer.id).get();
+        if (cbtDoc.exists) {
+          final cbtData = cbtDoc.data()!;
+          final bIds = cbtData['bookIds'];
+          final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+              (transfer.type == 'UNLOADING');
+          final cbtBatch = db.batch();
+          cbtBatch.update(cbtDoc.reference, {
+            'status': 'Approved',
+            'approvedBy': currentSalesmanId,
+            'approvedAt': FieldValue.serverTimestamp(),
+          });
+          if (bIds is List) {
+            for (var bId in bIds) {
+              if (bId == null) continue;
+              final bRef = db.collection('COUPONBOOKS').doc(bId.toString());
+              if (isUnload) {
+                cbtBatch.update(bRef, {
+                  'currentHolderId':
+                  cbtData['toHolderId'] ?? transfer.addedBy,
+                  'currentHolderName': cbtData['toHolderName'] ??
+                      transfer.addedByName ??
+                      'Cashier',
+                  'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
+                  'currentHolderType': 'CASHIER',
+                  'status': 'WITH_CASHIER',
+                  'pendingTransferId': FieldValue.delete(),
+                  'pendingRecipientId': FieldValue.delete(),
+                  'pendingRecipientName': FieldValue.delete(),
+                  'lastTransferredAt': FieldValue.serverTimestamp(),
+                });
+              } else {
+                cbtBatch.update(bRef, {
+                  'currentHolderId': currentSalesmanId,
+                  'currentHolderName': transfer.transferToStaffName ?? '',
+                  'currentHolderRole': 'Salesman',
+                  'currentHolderType': 'SALESMAN',
+                  'status': 'WITH_STAFF',
+                  'pendingTransferId': FieldValue.delete(),
+                  'pendingRecipientId': FieldValue.delete(),
+                  'pendingRecipientName': FieldValue.delete(),
+                  'lastTransferredAt': FieldValue.serverTimestamp(),
+                });
+              }
+            }
+          }
+          await cbtBatch.commit();
+        }
+      } catch (e) {
+        debugPrint('Error finalizing COUPONBOOKS on salesman approval: $e');
+      }
+
+      // ---------------- 5. LIST REMOVE ----------------
+      salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
+      transfer.transferStatus = 'Approved';
+      transfer.approvedBy = currentSalesmanId;
+      salesmanCouponApprovedList.insert(0, transfer);
+      notifyListeners();
+      print('>>> SM-APPROVE STEP 5 list updated, DONE');
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Coupon transfer approved successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e, st) {
+      print('>>> SM-APPROVE EXCEPTION transferId=${transfer.id} error=$e\n$st');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: ${e.toString()}')),
+        );
+      }
+    }
+  }
 
 
   Future<void> rejectSalesmanCouponTransfer(
