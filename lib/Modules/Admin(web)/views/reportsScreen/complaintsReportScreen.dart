@@ -49,17 +49,54 @@ class _ComplaintsReportScreenState extends State<ComplaintsReportScreen> {
       widget.userRole == 'Branch Manager' ||
       (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
 
-  String? get effectiveRegion =>
-      isBranchManager ? widget.branchRegion : appliedFilters?.region;
+  String? get effectiveRegion {
+    if (appliedFilters?.region != null && appliedFilters!.region!.isNotEmpty) {
+      return appliedFilters!.region;
+    }
+    if (isBranchManager) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adminPro.bmRegionNames.isNotEmpty
+              ? adminPro.bmRegionNames.first
+              : null);
+    }
+    return null;
+  }
 
   @override
   void initState() {
     super.initState();
     appliedFilters = _getTodayDefaultFilter();
-    if (isBranchManager && widget.branchRegion != null) {
-      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
+      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion) ??
+          ReportFilterModel(region: widget.branchRegion);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (isBranchManager) {
+        final regions = await adminPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (appliedFilters?.region == null ||
+              appliedFilters!.region!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                appliedFilters = (appliedFilters ?? _getTodayDefaultFilter())
+                    .copyWith(region: defaultReg);
+              });
+            }
+          }
+        }
+      }
+      if (adminPro.regionListForRepost.length <= 1) {
+        adminPro.fetchRegionsFromFirestore();
+      }
       _fetchData(page: 0);
     });
   }
@@ -127,10 +164,12 @@ class _ComplaintsReportScreenState extends State<ComplaintsReportScreen> {
       builder: (context) {
         return ReportFilterDialog(
           initialFilter: isBranchManager
-              ? (appliedFilters?.copyWith(region: widget.branchRegion) ??
-                  ReportFilterModel(region: widget.branchRegion))
+              ? (appliedFilters ??
+                  (effectiveRegion != null
+                      ? ReportFilterModel(region: effectiveRegion)
+                      : null))
               : appliedFilters,
-          showRegion: !isBranchManager,
+          showRegion: true,
           showDate: true,
           showRoute: true,
           showCustomerType: true,
@@ -154,14 +193,17 @@ class _ComplaintsReportScreenState extends State<ComplaintsReportScreen> {
           showConsumptionBottle: false,
           showDsrBottles: false,
           showOthers: false,
-          routes: adminPro.getRoutesByRegion(context, effectiveRegion ?? 'Region'),
+          routes: adminPro.getRoutesByRegion(
+              context, (appliedFilters?.region ?? effectiveRegion) ?? 'Region'),
           onGetRoutesByRegion: (region) {
             return adminPro.getRoutesByRegion(
               context,
-              isBranchManager ? (widget.branchRegion ?? 'Region') : (region ?? 'Region'),
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
             );
           },
-          regions: adminPro.regionListForRepost,
+          regions: isBranchManager
+              ? adminPro.bmRegionNames
+              : adminPro.regionListForRepost,
           customerTypes: const [
             'Residence Customer',
             'Corporate customer',
@@ -233,9 +275,7 @@ class _ComplaintsReportScreenState extends State<ComplaintsReportScreen> {
 
     if (result != null) {
       setState(() {
-        appliedFilters = isBranchManager
-            ? result.copyWith(region: widget.branchRegion)
-            : result;
+        appliedFilters = result;
         currentPage = 1;
       });
       _fetchData(page: 0);
@@ -335,7 +375,50 @@ class _ComplaintsReportScreenState extends State<ComplaintsReportScreen> {
                       const SizedBox(width: 10),
                       ReportFilterButton(
                         onTap: _openFilterDialog,
-                        hasActiveFilters: appliedFilters != null && appliedFilters!.hasAnyFilter,
+                        hasActiveFilters: isBranchManager
+                            ? (appliedFilters != null &&
+                                ((appliedFilters!.region != null &&
+                                        appliedFilters!.region !=
+                                            (widget.branchRegion ??
+                                                (adminPro.bmRegionNames.isNotEmpty
+                                                    ? adminPro.bmRegionNames.first
+                                                    : null))) ||
+                                    (appliedFilters!.dateRange != null &&
+                                        !DateUtils.isSameDay(
+                                            appliedFilters!.dateRange!.start,
+                                            _getTodayDefaultFilter().dateRange!.start)) ||
+                                    appliedFilters!.route != null ||
+                                    appliedFilters!.customerType != null ||
+                                    appliedFilters!.staffType != null ||
+                                    appliedFilters!.staff != null ||
+                                    appliedFilters!.complaintType != null ||
+                                    appliedFilters!.serviceStatus != null ||
+                                    appliedFilters!.location != null ||
+                                    appliedFilters!.buildingName != null ||
+                                    appliedFilters!.buildingNumber != null ||
+                                    appliedFilters!.serviceDay != null ||
+                                    appliedFilters!.price != null ||
+                                    appliedFilters!.isFoc == true ||
+                                    appliedFilters!.isMfoc == true))
+                            : (appliedFilters != null &&
+                                (appliedFilters!.region != null ||
+                                    (appliedFilters!.dateRange != null &&
+                                        !DateUtils.isSameDay(
+                                            appliedFilters!.dateRange!.start,
+                                            _getTodayDefaultFilter().dateRange!.start)) ||
+                                    appliedFilters!.route != null ||
+                                    appliedFilters!.customerType != null ||
+                                    appliedFilters!.staffType != null ||
+                                    appliedFilters!.staff != null ||
+                                    appliedFilters!.complaintType != null ||
+                                    appliedFilters!.serviceStatus != null ||
+                                    appliedFilters!.location != null ||
+                                    appliedFilters!.buildingName != null ||
+                                    appliedFilters!.buildingNumber != null ||
+                                    appliedFilters!.serviceDay != null ||
+                                    appliedFilters!.price != null ||
+                                    appliedFilters!.isFoc == true ||
+                                    appliedFilters!.isMfoc == true)),
                       ),
                       const SizedBox(width: 10),
                       ReportSearchButton(
@@ -347,11 +430,18 @@ class _ComplaintsReportScreenState extends State<ComplaintsReportScreen> {
                       const Spacer(),
                       RefreshButton(
                         onTap: () {
+                          final defaultRegion = isBranchManager
+                              ? (widget.branchRegion ??
+                                  (adminPro.bmRegionNames.isNotEmpty
+                                      ? adminPro.bmRegionNames.first
+                                      : null))
+                              : null;
                           setState(() {
                             searchController.clear();
                             appliedFilters = _getTodayDefaultFilter();
-                            if (isBranchManager && widget.branchRegion != null) {
-                              appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+                            if (defaultRegion != null) {
+                              appliedFilters = appliedFilters?.copyWith(
+                                  region: defaultRegion);
                             }
                             currentPage = 1;
                           });

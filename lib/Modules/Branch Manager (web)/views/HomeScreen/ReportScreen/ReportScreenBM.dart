@@ -103,11 +103,23 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
         // ComingSoonScreen(),
 
         // ServiceReportScreen(),
-      ServiceReportScreen(),
-      ComplaintsReportScreen(),
+      ServiceReportScreen(
+        userRole: widget.userRole,
+        branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
+      ),
+      ComplaintsReportScreen(
+        userRole: widget.userRole,
+        branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
+      ),
                 // AccessoriesTrackingReportScreen(),
         // ComingSoonScreen(),
-      CouponCustomersReport(),
+      CouponCustomersReport(
+        userRole: widget.userRole,
+        branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
+      ),
                 // ComingSoonScreen(),
         // ComingSoonScreen(),
         // ComingSoonScreen(),
