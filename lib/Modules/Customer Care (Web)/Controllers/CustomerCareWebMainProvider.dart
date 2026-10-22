@@ -3016,7 +3016,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (building.buildingNumber.isNotEmpty) {
       buildingNumberController.text = building.buildingNumber;
     } else {
-      buildingsList.clear();
       buildingNumberController.clear();
     }
     if (building.buildingLocation.isNotEmpty) {
