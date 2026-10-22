@@ -64,9 +64,11 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
         branchRegionId: widget.regionId,
       ),
 
-        ///comment for future
-        //     ComingSoonScreen(),
-      CompanyAdjustmentReportScreen(),
+      CompanyAdjustmentReportScreen(
+        userRole: widget.userRole,
+        branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
+      ),
       ReportFileScreen(
         userRole: widget.userRole,
         branchRegion: widget.regionName,
