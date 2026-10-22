@@ -93,7 +93,11 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
         branchRegion: widget.regionName,
         branchRegionId: widget.regionId,
       ),
-      NewEnquiriesReportScreen(),
+      NewEnquiriesReportScreen(
+        userRole: widget.userRole,
+        branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
+      ),
           // NewReferalsReportScreen(),
         // ComingSoonScreen(),
         // ComingSoonScreen(),
