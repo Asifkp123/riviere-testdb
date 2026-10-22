@@ -78,7 +78,11 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
         branchRegion: widget.regionName,
         branchRegionId: widget.regionId,
       ),
-      DepositReportScreen(),
+      DepositReportScreen(
+        userRole: widget.userRole,
+        branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
+      ),
       ShiftedCustomersReportScreen(
         userRole: widget.userRole,
         branchRegion: widget.regionName,
