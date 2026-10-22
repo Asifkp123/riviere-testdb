@@ -11,7 +11,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
         "Customers": "TechNova Solutions",
         "Bottle": '8',
         "Penalty": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Payment Mode": "Cash",
         "Time": "12:40 PM"
       },
@@ -19,7 +19,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
         "Customers": "BrightFuture Innovations",
         "Bottle": '8',
         "Penalty": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Payment Mode": "Cash",
         "Time": "12:40 PM"
       },
@@ -27,7 +27,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
         "Customers": "Quantum Dynamics",
         "Bottle": '8',
         "Penalty": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Payment Mode": "Cash",
         "Time": "12:40 PM"
       },
@@ -35,7 +35,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
         "Customers": "EcoWave Technologies",
         "Bottle": '8',
         "Penalty": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Payment Mode": "Cash",
         "Time": "12:40 PM"
       },
@@ -43,7 +43,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
         "Customers": "NextGen Enterprises",
         "Bottle": '8',
         "Penalty": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Payment Mode": "Cash",
         "Time": "12:40 PM"
       },
@@ -51,7 +51,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
         "Customers": "Visionary Labs",
         "Bottle": '8',
         "Penalty": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Payment Mode": "Cash",
         "Time": "12:40 PM"
       },
@@ -59,7 +59,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
         "Customers": "Pinnacle Systems",
         "Bottle": '8',
         "Penalty": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Payment Mode": "Cash",
         "Time": "12:40 PM"
       },
@@ -67,7 +67,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
         "Customers": "Synergy Corp",
         "Bottle": '8',
         "Penalty": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Payment Mode": "Cash",
         "Time": "12:40 PM"
       },
@@ -75,7 +75,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
         "Customers": "Apex Solutions",
         "Bottle": '8',
         "Penalty": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Payment Mode": "Cash",
         "Time": "12:40 PM"
       },
@@ -83,7 +83,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
         "Customers": "Horizon Ventures",
         "Bottle": '8',
         "Penalty": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Payment Mode": "Cash",
         "Time": "12:40 PM"
       },
@@ -91,7 +91,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
         "Customers": "Vertex Innovations",
         "Bottle": '8',
         "Penalty": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Payment Mode": "Cash",
         "Time": "12:40 PM"
       },
@@ -99,7 +99,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
         "Customers": "Catalyst Technologies",
         "Bottle": '8',
         "Penalty": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Payment Mode": "Cash",
         "Time": "12:40 PM"
       },
@@ -107,7 +107,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
         "Customers": "Total",
         "Bottle": '96',
         "Penalty": "480 AED",
-        "Customer ID": "",
+        "Customer Code": "",
         "Payment Mode": "",
         "Time": ""
       }
@@ -154,7 +154,7 @@ class TableDataForPenaltyCashierForHeadCashier extends StatelessWidget {
       'Customers',
       'Bottle',
       'Penalty',
-      'Customer Id',
+      'Customer Code',
       'Payment Mode',
       'Time',
     ];

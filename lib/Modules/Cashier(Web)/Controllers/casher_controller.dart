@@ -4075,6 +4075,8 @@ class CashierProvider with ChangeNotifier {
             return mapItem;
           }).toList();
 
+          await _enrichCustomerCodes(customersByCashReceivedList);
+
           print(
               "✅ [HC Telemetry] fetchCustomersByCashReceivedForHC completed: ${customersByCashReceivedList.length} records");
         } else {
@@ -4169,6 +4171,8 @@ class CashierProvider with ChangeNotifier {
             customersByCashReceivedList.add(map);
           }
 
+          await _enrichCustomerCodes(customersByCashReceivedList);
+
           notifyListeners();
         } else {
           debugPrint(
@@ -4187,8 +4191,192 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  ///select date for coupon details
   final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  Future<void> _enrichCustomerCodes(List<Map<String, dynamic>> list) async {
+    final idsToFetch = <String>{};
+    for (var item in list) {
+      final code = (item['customer code'] ?? item['CUSTOMER_CODE'] ?? '').toString().trim();
+      final id = (item['customer id'] ?? item['CUSTOMER_ID'] ?? '').toString().trim();
+      if (id.isNotEmpty && (code.isEmpty || code == id)) {
+        idsToFetch.add(id);
+      }
+    }
+
+    if (idsToFetch.isEmpty) return;
+
+    final Map<String, String> resolved = {};
+    final idList = idsToFetch.toList();
+
+    // Direct document lookups using doc(id).get() in parallel chunks of 20
+    for (var i = 0; i < idList.length; i += 20) {
+      final chunk = idList.sublist(i, (i + 20 > idList.length) ? idList.length : i + 20);
+      final results = await Future.wait(
+        chunk.map((id) async {
+          try {
+            final doc = await db.collection("CUSTOMERS").doc(id).get();
+            if (doc.exists && doc.data() != null) {
+              final data = doc.data()!;
+              final code = (data['CUSTOMER_CODE'] ??
+                      data['CUSTOMER_NUMBER'] ??
+                      data['CUST_CODE'] ??
+                      data['customerCode'] ??
+                      data['customer_code'] ??
+                      '')
+                  .toString()
+                  .trim();
+              if (code.isNotEmpty) {
+                return MapEntry(id, code);
+              }
+            }
+          } catch (e) {
+            debugPrint("Error fetching customer doc $id: $e");
+          }
+          return null;
+        }),
+      );
+
+      for (var entry in results) {
+        if (entry != null) {
+          resolved[entry.key] = entry.value;
+        }
+      }
+    }
+
+    // Fallback: For any IDs not found by doc id, query by CUSTOMER_ID field
+    final remainingIds = idList.where((id) => !resolved.containsKey(id)).toList();
+    if (remainingIds.isNotEmpty) {
+      for (var i = 0; i < remainingIds.length; i += 10) {
+        final chunk = remainingIds.sublist(i, (i + 10 > remainingIds.length) ? remainingIds.length : i + 10);
+        try {
+          final snap = await db
+              .collection("CUSTOMERS")
+              .where("CUSTOMER_ID", whereIn: chunk)
+              .get();
+          for (var doc in snap.docs) {
+            final data = doc.data();
+            final custId = (data['CUSTOMER_ID'] ?? doc.id).toString().trim();
+            final code = (data['CUSTOMER_CODE'] ??
+                    data['CUSTOMER_NUMBER'] ??
+                    data['CUST_CODE'] ??
+                    data['customerCode'] ??
+                    data['customer_code'] ??
+                    '')
+                .toString()
+                .trim();
+            if (code.isNotEmpty) {
+              resolved[custId] = code;
+              resolved[doc.id] = code;
+            }
+          }
+        } catch (e) {
+          debugPrint("Error fetching by CUSTOMER_ID in CUSTOMERS: $e");
+        }
+      }
+    }
+
+    // Update list with resolved customer codes
+    for (var item in list) {
+      final id = (item['customer id'] ?? item['CUSTOMER_ID'] ?? '').toString().trim();
+      if (resolved.containsKey(id) && resolved[id]!.isNotEmpty) {
+        item['customer code'] = resolved[id]!;
+        item['CUSTOMER_CODE'] = resolved[id]!;
+      } else if (item['customer code'] == id || (item['customer code'] ?? '').toString().trim().isEmpty) {
+        item['customer code'] = '-';
+        item['CUSTOMER_CODE'] = '-';
+      }
+    }
+  }
+
+  Future<void> _enrichCouponReportCustomerCodes(List<SalesReportModelForSe> list) async {
+    final idsToFetch = <String>{};
+    for (var item in list) {
+      final code = item.customerCode.trim();
+      final id = item.customerId.trim();
+      if (id.isNotEmpty && (code.isEmpty || code == id || code == '-')) {
+        idsToFetch.add(id);
+      }
+    }
+
+    if (idsToFetch.isEmpty) return;
+
+    final Map<String, String> resolved = {};
+    final idList = idsToFetch.toList();
+
+    for (var i = 0; i < idList.length; i += 20) {
+      final chunk = idList.sublist(i, (i + 20 > idList.length) ? idList.length : i + 20);
+      final results = await Future.wait(
+        chunk.map((id) async {
+          try {
+            final doc = await db.collection("CUSTOMERS").doc(id).get();
+            if (doc.exists && doc.data() != null) {
+              final data = doc.data()!;
+              final code = (data['CUSTOMER_CODE'] ??
+                      data['CUSTOMER_NUMBER'] ??
+                      data['CUST_CODE'] ??
+                      data['customerCode'] ??
+                      data['customer_code'] ??
+                      '')
+                  .toString()
+                  .trim();
+              if (code.isNotEmpty) {
+                return MapEntry(id, code);
+              }
+            }
+          } catch (e) {
+            debugPrint("Error fetching customer doc $id: $e");
+          }
+          return null;
+        }),
+      );
+
+      for (var entry in results) {
+        if (entry != null) {
+          resolved[entry.key] = entry.value;
+        }
+      }
+    }
+
+    final remainingIds = idList.where((id) => !resolved.containsKey(id)).toList();
+    if (remainingIds.isNotEmpty) {
+      for (var i = 0; i < remainingIds.length; i += 10) {
+        final chunk = remainingIds.sublist(i, (i + 10 > remainingIds.length) ? remainingIds.length : i + 10);
+        try {
+          final snap = await db
+              .collection("CUSTOMERS")
+              .where("CUSTOMER_ID", whereIn: chunk)
+              .get();
+          for (var doc in snap.docs) {
+            final data = doc.data();
+            final custId = (data['CUSTOMER_ID'] ?? doc.id).toString().trim();
+            final code = (data['CUSTOMER_CODE'] ??
+                    data['CUSTOMER_NUMBER'] ??
+                    data['CUST_CODE'] ??
+                    data['customerCode'] ??
+                    data['customer_code'] ??
+                    '')
+                .toString()
+                .trim();
+            if (code.isNotEmpty) {
+              resolved[custId] = code;
+              resolved[doc.id] = code;
+            }
+          }
+        } catch (e) {
+          debugPrint("Error fetching by CUSTOMER_ID in CUSTOMERS: $e");
+        }
+      }
+    }
+
+    for (var item in list) {
+      final id = item.customerId.trim();
+      if (resolved.containsKey(id) && resolved[id]!.isNotEmpty) {
+        item.customerCode = resolved[id]!;
+      } else if (item.customerCode == id || item.customerCode.isEmpty) {
+        item.customerCode = '-';
+      }
+    }
+  }
   bool isLoadingSettlements = false;
   TextEditingController searchController = TextEditingController();
   TextEditingController recivedAmountController = TextEditingController();
@@ -5620,6 +5808,7 @@ class CashierProvider with ChangeNotifier {
                   m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? m['customer id'] ?? '';
                   return m;
                 }).toList();
+            await _enrichCustomerCodes(depositReturnList);
           }
 
           // Parse totals
@@ -15688,6 +15877,7 @@ class CashierProvider with ChangeNotifier {
                   '';
               return mapItem;
             }).toList();
+            await _enrichCustomerCodes(customersCreditList);
           }
 
           // Parse totals
@@ -15993,6 +16183,7 @@ class CashierProvider with ChangeNotifier {
           }
 
           customersCreditList = parsedList;
+          await _enrichCustomerCodes(customersCreditList);
         } else {
           print("API returned success: false or empty response");
         }
@@ -16465,6 +16656,7 @@ class CashierProvider with ChangeNotifier {
           couponBookSaleReportList = List<SalesReportModelForSe>.from(
               (d['couponBookSaleReportList'] as List).map((e) =>
                   SalesReportModelForSe.fromMap(Map<String, dynamic>.from(e))));
+          await _enrichCouponReportCustomerCodes(couponBookSaleReportList);
           print(
               "✅ [FM Telemetry] fetchCouponBookSalesForCash completed: ${couponBookSaleReportList.length} items");
         } else {
@@ -16991,6 +17183,7 @@ class CashierProvider with ChangeNotifier {
           couponBookSaleReportList = List<SalesReportModelForSe>.from(
               (d['couponBookSaleReportList'] as List).map((e) =>
                   SalesReportModelForSe.fromMap(Map<String, dynamic>.from(e))));
+          await _enrichCouponReportCustomerCodes(couponBookSaleReportList);
           print(
               "✅ [FM Telemetry] fetchCouponBookSalesForFinAll completed: ${couponBookSaleReportList.length} items");
         } else {

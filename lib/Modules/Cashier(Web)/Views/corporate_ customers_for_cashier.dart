@@ -596,7 +596,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
 
           // Customer Code
           _buildMultiLineCell(
-            texts: [(row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString()],
+            texts: [(((row['customer code'] ?? row['CUSTOMER_CODE'] ?? '').toString().trim().isNotEmpty) ? (row['customer code'] ?? row['CUSTOMER_CODE']).toString().trim() : '-')],
             alignment: Alignment.center,
             flex: 1.2,
           ),

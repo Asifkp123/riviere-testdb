@@ -566,7 +566,7 @@ print("${productList.length}wfffffffffffffffffff");
 
           // Customer Code
           _buildMultiLineCell(
-            texts: [(row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString()],
+            texts: [(((row['customer code'] ?? row['CUSTOMER_CODE'] ?? '').toString().trim().isNotEmpty) ? (row['customer code'] ?? row['CUSTOMER_CODE']).toString().trim() : '-')],
             flex: 1.2,
             center: true,
           ),

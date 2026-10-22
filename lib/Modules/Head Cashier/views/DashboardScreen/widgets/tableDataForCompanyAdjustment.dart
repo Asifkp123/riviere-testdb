@@ -11,84 +11,84 @@ class TableDataForCompanyAdjustmentForHeadCashier extends StatelessWidget {
         "Customers": "TechNova Solutions",
         "Bottle": '2',
         "Adjustment": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Time": "12:40 PM"
       },
       {
         "Customers": "BrightFuture Innovations",
         "Bottle": '2',
         "Adjustment": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Time": "12:40 PM"
       },
       {
         "Customers": "Quantum Dynamics",
         "Bottle": '2',
         "Adjustment": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Time": "12:40 PM"
       },
       {
         "Customers": "EcoWave Technologies",
         "Bottle": '2',
         "Adjustment": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Time": "12:40 PM"
       },
       {
         "Customers": "NextGen Enterprises",
         "Bottle": '2',
         "Adjustment": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Time": "12:40 PM"
       },
       {
         "Customers": "Visionary Labs",
         "Bottle": '2',
         "Adjustment": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Time": "12:40 PM"
       },
       {
         "Customers": "Pinnacle Systems",
         "Bottle": '2',
         "Adjustment": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Time": "12:40 PM"
       },
       {
         "Customers": "Synergy Corp",
         "Bottle": '2',
         "Adjustment": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Time": "12:40 PM"
       },
       {
         "Customers": "Apex Solutions",
         "Bottle": '2',
         "Adjustment": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Time": "12:40 PM"
       },
       {
         "Customers": "Horizon Ventures",
         "Bottle": '2',
         "Adjustment": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Time": "12:40 PM"
       },
       {
         "Customers": "Vertex Innovations",
         "Bottle": '2',
         "Adjustment": "40 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Time": "12:40 PM"
       },
       {
         "Customers": "Total",
         "Bottle": '12',
         "Adjustment": "480 AED",
-        "Customer ID": "",
+        "Customer Code": "",
         "Time": ""
       }
     ];
@@ -134,7 +134,7 @@ class TableDataForCompanyAdjustmentForHeadCashier extends StatelessWidget {
       'Customers',
       'Bottle',
       'Adjustment',
-      'Customer Id',
+      'Customer Code',
       'Time',
     ];
     return Container(

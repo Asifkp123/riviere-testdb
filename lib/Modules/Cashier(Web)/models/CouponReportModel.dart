@@ -59,4 +59,23 @@ class BillDetail {
     required this.totalPrice,
     required this.time,
   });
+
+  BillDetail copyWith({
+    String? customerName,
+    String? customerPhone,
+    String? customerCode,
+    int? quantity,
+    double? totalPrice,
+    DateTime? time,
+  }) {
+    return BillDetail(
+      customerName: customerName ?? this.customerName,
+      customerPhone: customerPhone ?? this.customerPhone,
+      customerCode: customerCode ?? this.customerCode,
+      quantity: quantity ?? this.quantity,
+      totalPrice: totalPrice ?? this.totalPrice,
+      time: time ?? this.time,
+    );
+  }
 }
+
