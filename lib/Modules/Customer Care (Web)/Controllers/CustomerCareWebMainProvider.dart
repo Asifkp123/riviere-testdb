@@ -20104,6 +20104,16 @@ pageSize        : $pageSize
     }
   }
 
+  String selectedRegionIdForCustomerGM = 'all';
+  String selectedRegionNameForCustomerGM = 'All';
+
+  void selectRegionForCustomerGM(
+      String regionName, String regionId, String currentStatus) {
+    selectedRegionNameForCustomerGM = regionName;
+    selectedRegionIdForCustomerGM = regionId;
+    refreshBmViewCustomersGM(currentStatus);
+  }
+
   Future<void> fetchInitialCustomersBranchWiseGM() async {
     _isLoading = true;
     notifyListeners();
@@ -20135,6 +20145,12 @@ pageSize        : $pageSize
           .collection('CUSTOMERS')
           // .where("REGION_ID", isEqualTo: regionID)
           .where("CUSTOMER_STATUS", isEqualTo: selectedStatus);
+
+      if (selectedRegionIdForCustomerGM.isNotEmpty &&
+          selectedRegionIdForCustomerGM != 'all') {
+        baseQuery = baseQuery.where("REGION_ID",
+            isEqualTo: selectedRegionIdForCustomerGM);
+      }
       print(' FKMRELKFNERLNF ');
 
       final query = _searchQuery?.toLowerCase().trim() ?? '';
@@ -20238,6 +20254,12 @@ pageSize        : $pageSize
 
       // Remove any existing status condition from baseQuery
       firestore.Query countBaseQuery = db.collection('CUSTOMERS');
+
+      if (selectedRegionIdForCustomerGM.isNotEmpty &&
+          selectedRegionIdForCustomerGM != 'all') {
+        countBaseQuery = countBaseQuery.where("REGION_ID",
+            isEqualTo: selectedRegionIdForCustomerGM);
+      }
 
       int activeCount = 0;
       int inactiveCount = 0;
@@ -20550,6 +20572,16 @@ pageSize        : $pageSize
         baseQuery = db.collection('CUSTOMERS');
       } else {
         baseQuery = db.collection('CUSTOMERS');
+      }
+
+      if (selectedStatus != null && selectedStatus.isNotEmpty) {
+        baseQuery =
+            baseQuery.where('CUSTOMER_STATUS', isEqualTo: selectedStatus);
+      }
+      if (selectedRegionIdForCustomerGM.isNotEmpty &&
+          selectedRegionIdForCustomerGM != 'all') {
+        baseQuery = baseQuery.where("REGION_ID",
+            isEqualTo: selectedRegionIdForCustomerGM);
       }
 
       // ðŸ”¹ Pagination query

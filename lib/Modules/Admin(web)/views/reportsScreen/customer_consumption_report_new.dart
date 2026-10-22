@@ -406,6 +406,11 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       isIndividual: isIndividualMode,
       exactMatch: isIndividualMode,
     );
+    if (adminPro.exportErrorMessage != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Export failed: ${adminPro.exportErrorMessage}")),
+      );
+    }
   }
 
   @override

@@ -1,9 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/staticViewList.dart';
+import '../../../../../Providers/MainProvider.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
@@ -173,6 +175,112 @@ class NormalAndStaticGM extends StatelessWidget {
           body: SingleChildScrollView(
             child: Column(
               children: [
+                const SizedBox(height: 20),
+                Consumer<MainProvider>(
+                  builder: (context, regionProvider, child) {
+                    if (regionProvider.isLoadingRegions) {
+                      return Container(
+                        height: 50,
+                        margin: const EdgeInsets.symmetric(horizontal: 30),
+                        alignment: Alignment.center,
+                        child: const CircularProgressIndicator(),
+                      );
+                    }
+
+                    if (regionProvider.regions.isEmpty) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (!regionProvider.isLoadingRegions &&
+                            regionProvider.regions.isEmpty) {
+                          regionProvider.fetchRegionsForGM();
+                        }
+                      });
+                      return const SizedBox(
+                        height: 50,
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+
+                    return Consumer<BranchManagerSalesProvider>(
+                      builder: (context, routePro, child) {
+                        return Container(
+                          height: 50,
+                          margin: const EdgeInsets.symmetric(horizontal: 17),
+                          width: double.infinity,
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            child: Wrap(
+                              spacing: 10.0,
+                              runSpacing: 8.0,
+                              alignment: WrapAlignment.start,
+                              children: regionProvider.regions.map((region) {
+                                final isSelected =
+                                    routePro.selectedRegionNameForRoute ==
+                                        region["name"];
+
+                                return InkWell(
+                                  hoverColor: Colors.transparent,
+                                  splashColor: Colors.transparent,
+                                  highlightColor: Colors.transparent,
+                                  focusColor: Colors.transparent,
+                                  onTap: () async {
+                                    routePro.selectRegionForRouteGM(
+                                      region["name"]!,
+                                      region["id"]!,
+                                    );
+                                  },
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 20, vertical: 10),
+                                        decoration: BoxDecoration(
+                                          color: isSelected
+                                              ? blue3F9D
+                                              : whiteFFFF,
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                          border: Border.all(
+                                            color: isSelected
+                                                ? blue3F9D
+                                                : grey5454.withOpacity(0.3),
+                                            width: 1.5,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          region["name"]!,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: isSelected
+                                                ? whiteFFFF
+                                                : grey5454,
+                                          ),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding:
+                                            const EdgeInsets.only(left: 8),
+                                        child: Image.asset(
+                                          "assets/images/location.png",
+                                          color: isSelected
+                                              ? blue3F9D
+                                              : black1111,
+                                          height: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                   child: Container(

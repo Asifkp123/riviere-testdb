@@ -1404,22 +1404,18 @@ class RouteDetailScreenForBM extends StatelessWidget {
 
                         // ✅ Now you can use the full model
                         bmPro.setSelectedDriverDetails(item);
+                        final firstRoute = item.staffRoute.isNotEmpty ? item.staffRoute.first : '';
+                        final firstRouteId = item.staffRouteId.isNotEmpty ? item.staffRouteId.first : '';
                         provider.showDriverActiveDetailScreen(
                             item.staffRegionId,
-                            item.staffRoute.first,
-                            item.staffRouteId.first,
+                            firstRoute,
+                            firstRouteId,
                             item.staffId);
 
-                        driverPro.fetchDriverStatus(
-                          item.staffRouteId.isNotEmpty
-                              ? item.staffRouteId.first
-                              : '',
-                        );
-                        driverPro.getDamageDataForSalesManager(
-                          item.staffRouteId.isNotEmpty
-                              ? item.staffRouteId.first
-                              : '',
-                        );
+                        if (firstRouteId.isNotEmpty) {
+                          driverPro.fetchDriverStatus(firstRouteId);
+                          driverPro.getDamageDataForSalesManager(firstRouteId);
+                        }
                       },
                       child: Container(
                         padding: const EdgeInsets.all(8),

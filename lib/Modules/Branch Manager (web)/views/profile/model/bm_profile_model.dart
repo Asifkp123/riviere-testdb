@@ -7,6 +7,7 @@ class BMProfileModel {
   final String loginNumber;
   final String designation;
   final String region;
+  final List<String> regions;
   final String? imageStr;
 
   BMProfileModel({
@@ -16,6 +17,7 @@ class BMProfileModel {
     required this.loginNumber,
     required this.designation,
     required this.region,
+    this.regions = const [],
     this.imageStr,
   });
 
@@ -27,13 +29,27 @@ class BMProfileModel {
   }
 
   factory BMProfileModel.fromMap(Map<String, dynamic> map) {
+    String parsedRegion = "";
+    List<String> parsedRegionsList = [];
+    if (map['STAFF_REGION'] is List) {
+      parsedRegionsList = (map['STAFF_REGION'] as List)
+          .map((e) => e.toString().trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      parsedRegion = parsedRegionsList.join(', ');
+    } else if (map['STAFF_REGION'] != null) {
+      parsedRegion = map['STAFF_REGION'].toString().trim();
+      parsedRegionsList = parsedRegion.isNotEmpty ? [parsedRegion] : [];
+    }
+
     return BMProfileModel(
-      fullName: map['STAFF_NAME'] ?? "",
-      firstName: map['FIRST_NAME'] ?? "",
-      empId: map['STAFF_EMPLOYEE_ID'] ?? "",
-      loginNumber: map['STAFF_PHONE_NUMBER'] ?? "",
-      designation: map['STAFF_JOB_ROLE'] ?? "",
-      region: map['STAFF_REGION'] ?? "",
+      fullName: map['STAFF_NAME']?.toString() ?? "",
+      firstName: map['FIRST_NAME']?.toString() ?? "",
+      empId: map['STAFF_EMPLOYEE_ID']?.toString() ?? "",
+      loginNumber: map['STAFF_PHONE_NUMBER']?.toString() ?? "",
+      designation: map['STAFF_JOB_ROLE']?.toString() ?? "",
+      region: parsedRegion.isNotEmpty ? parsedRegion : "N/A",
+      regions: parsedRegionsList,
       imageStr: map['STAFF_IMAGE']?.toString(),
     );
   }
@@ -48,6 +64,7 @@ class BMProfileModel {
       designation:
           staff.staffJobRole.isNotEmpty ? staff.staffJobRole : 'Branch Manager',
       region: staff.staffRegion.isNotEmpty ? staff.staffRegion : 'N/A',
+      regions: staff.staffRegion.isNotEmpty ? [staff.staffRegion] : [],
       imageStr: staff.staffImage,
     );
   }

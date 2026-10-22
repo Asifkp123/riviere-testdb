@@ -2327,6 +2327,25 @@ class BranchManagerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void selectRegionForDriverGM(
+      String regionName, String regionId, String currentStatus) {
+    selectedRegionNameForDriver = regionName;
+    selectedRegionIdForDriver = regionId;
+    driverSearchQuery = '';
+    driverSearchController.clear();
+    activeDriversListForBm.clear();
+    filterActiveDriversListForBm.clear();
+    vacationDriversListForBm.clear();
+    filterVacationDriversListForBm.clear();
+    inactiveDriversListForBm.clear();
+    filterInactiveDriversListForBm.clear();
+    _lastDriverDoc = null;
+    hasMoreDrivers = true;
+    notifyListeners();
+    getDriverCountGM();
+    getDriversForGM(statusType: currentStatus);
+  }
+
   String driverSearchQuery = '';
   final TextEditingController driverSearchController = TextEditingController();
   Future<void> getDriversForGM({
@@ -2523,19 +2542,25 @@ class BranchManagerProvider extends ChangeNotifier {
       functionName: 'getDriverCountGM',
     );
     try {
-      final querySnapshot = await db
+      Query<Map<String, dynamic>> baseQuery = db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-          .where("STATUS", whereIn: const ["ACTIVE", "VACATION", "INACTIVE", "DEACTIVATED"])
-          .get();
-          session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
+          .where("STATUS", whereIn: const ["ACTIVE", "VACATION", "INACTIVE", "DEACTIVATED"]);
+
+      if (selectedRegionIdForDriver.isNotEmpty &&
+          selectedRegionIdForDriver != 'all') {
+        baseQuery = baseQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionIdForDriver);
+      }
+
+      final querySnapshot = await baseQuery.get();
+      session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
       int active = 0;
       int vacation = 0;
       int inactive = 0;
 
       for (var element in querySnapshot.docs) {
-        final map = element.data();
+        final Map<String, dynamic> map = element.data();
 
         final dynamic rawIsDeact = map["IS_DEACTIVATED"];
         final bool isDeactBool = rawIsDeact == true ||
@@ -2759,6 +2784,12 @@ class BranchManagerProvider extends ChangeNotifier {
           ),
         );
       }
+      if (selectedRegionIdForDriver.isNotEmpty &&
+          selectedRegionIdForDriver != 'all') {
+        searchResults = searchResults
+            .where((s) => s.staffRegionId == selectedRegionIdForDriver)
+            .toList();
+      }
       filterDriversListForBm = searchResults;
       filterActiveDriversListForBm = searchResults;
       filterVacationDriversListForBm = searchResults;
@@ -2791,22 +2822,45 @@ class BranchManagerProvider extends ChangeNotifier {
   List<ProductClass> allProducts = [];
   Map<String, Map<String, dynamic>> othersData = {};
   Map<String, Map<String, dynamic>> couponsData = {};
-  Future<void> fetchCurrentStockStatus() async {
+  Future<void> fetchCurrentStockStatus({String? regionId, String? regionName}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCurrentStockStatus',
     );
-    print("Fetching current stock status...");
+    print("Fetching current stock status for regionId: $regionId, regionName: $regionName...");
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId').toString();
+      String regionID = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
       isLoadingCurrent = true;
+      errorMessage = "";
+
+      fiveGallonData['filled'] = 0;
+      fiveGallonData['empty'] = 0;
+      fiveGallonData['damaged'] = 0;
+      fiveGallonData['scrapped'] = 0;
+      fiveGallonData['damageRemaining'] = 0;
+      petBottlesData.clear();
+      accessoriesData.clear();
+      othersData.clear();
+      couponsData.clear();
       notifyListeners();
+
       QuerySnapshot warehouseSnapshot = await db
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
           .where("REGION_ID", isEqualTo: regionID)
           .get();
-          session.trackRead('STOCKS', 'query', warehouseSnapshot.docs.length);
+      session.trackRead('STOCKS', 'query', warehouseSnapshot.docs.length);
+
+      if (warehouseSnapshot.docs.isEmpty && regionName != null && regionName.isNotEmpty) {
+        warehouseSnapshot = await db
+            .collection("STOCKS")
+            .where("TYPE", isEqualTo: "WAREHOUSE")
+            .where("REGION", isEqualTo: regionName)
+            .get();
+        session.trackRead('STOCKS', 'query', warehouseSnapshot.docs.length);
+      }
 
       if (warehouseSnapshot.docs.isEmpty) {
         errorMessage = "Warehouse not found for your region";
@@ -2825,8 +2879,8 @@ class BranchManagerProvider extends ChangeNotifier {
         fiveGallonData['empty'] =
             warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
 
-        await fetchScrapStock();
-        await fetchDamageStock();
+        await fetchScrapStock(regionId: regionID);
+        await fetchDamageStock(regionId: regionID);
         notifyListeners();
         await _setupProductsSubscription(warehouseId);
       } catch (e) {
@@ -3090,13 +3144,15 @@ class BranchManagerProvider extends ChangeNotifier {
     session.end();
   }
 
-  Future<void> fetchDamageStock() async {
+  Future<void> fetchDamageStock({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchDamageStock',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId').toString();
+      String regionID = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
 
       QuerySnapshot damageSnapshot = await db
           .collection('MARK_DAMAGE')
@@ -3135,13 +3191,15 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchScrapStock() async {
+  Future<void> fetchScrapStock({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchScrapStock',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId').toString();
+      String regionID = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
       // QuerySnapshot scrapSnapshot = await db
       //     .collection('SCRAPPED_BOTTLES')
       //     .where('REGION_ID', isEqualTo: regionID)

@@ -8839,6 +8839,24 @@ class HeadCashierMainProvider with ChangeNotifier {
                 'paymentMethod': cardTypeVal,
                 'payment_method': rawCustomer['payment_method'] ?? cardTypeVal,
                 'BANK_TYPE': rawCustomer['BANK_TYPE'],
+                'REFERENCE_CODE': (rawCustomer['REFERENCE_CODE'] ??
+                        rawCustomer['reference_code'] ??
+                        rawCustomer['referenceCode'] ??
+                        rawCustomer['PAYMENT_REFERENCE'] ??
+                        rawCustomer['REFERENCE_NO'] ??
+                        rawCustomer['REF_CODE'] ??
+                        '')
+                    .toString()
+                    .trim(),
+                'PAYMENT_LINK_STATUS': (rawCustomer['PAYMENT_LINK_STATUS'] ?? '').toString().trim(),
+                'BANK_TRANSFER_STATUS': (rawCustomer['BANK_TRANSFER_STATUS'] ?? '').toString().trim(),
+                'paymentStatus': (rawCustomer['PAYMENT_LINK_STATUS'] ??
+                        rawCustomer['BANK_TRANSFER_STATUS'] ??
+                        rawCustomer['PAYMENT_STATUS'] ??
+                        rawCustomer['paymentStatus'] ??
+                        '')
+                    .toString()
+                    .trim(),
                 if (rawCustomer.containsKey('by cash'))
                   'by cash': (rawCustomer['by cash'] ?? 0).toDouble(),
                 if (rawCustomer.containsKey('by card'))
@@ -9924,11 +9942,11 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updateBankTransferStatus(String phoneOrderId, String status) async {
+  Future<void> updateBankTransferStatus(String phoneOrderId, String status, [String type = '']) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateBankTransferStatus',
     );
-    print("🔥 [HC Telemetry] updateBankTransferStatus started (phoneOrderId=$phoneOrderId, status=$status)");
+    print("🔥 [HC Telemetry] updateBankTransferStatus started (phoneOrderId=$phoneOrderId, status=$status, type=$type)");
     try {
       final db = FirebaseFirestore.instance;
       final updateData = {
@@ -9941,6 +9959,49 @@ class HeadCashierMainProvider with ChangeNotifier {
       batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), updateData, SetOptions(merge: true));
       batch.set(db.collection('CUSTOMER_LOGS').doc(phoneOrderId), updateData, SetOptions(merge: true));
       batch.set(db.collection('CUSTOMER_CARE_LOGS').doc(phoneOrderId), updateData, SetOptions(merge: true));
+
+      final String trimmedId = phoneOrderId.trim();
+      if (trimmedId.isNotEmpty) {
+        final billsQuery = await db
+            .collection('BILLS')
+            .where('PHONE_ORDER_ID', isEqualTo: trimmedId)
+            .get();
+
+        var docs = billsQuery.docs;
+        if (docs.isEmpty) {
+          final int? intId = int.tryParse(trimmedId);
+          if (intId != null) {
+            final intQuery = await db
+                .collection('BILLS')
+                .where('PHONE_ORDER_ID', isEqualTo: intId)
+                .get();
+            docs = intQuery.docs;
+          }
+        }
+
+        if (docs.isNotEmpty) {
+          final bool isPaymentLink = type.toLowerCase().contains('payment');
+          final String statusField =
+              isPaymentLink ? 'PAYMENT_LINK_STATUS' : 'BANK_TRANSFER_STATUS';
+
+          for (var doc in docs) {
+            final data = doc.data();
+            String targetField = statusField;
+            final paymentTypeStr = (data['PAYMENT_TYPE'] ?? '').toString().toUpperCase();
+            if (paymentTypeStr.contains('PAYMENT LINK') || paymentTypeStr.contains('PAYMENT_LINK')) {
+              targetField = 'PAYMENT_LINK_STATUS';
+            } else if (paymentTypeStr.contains('BANK TRANSFER') || paymentTypeStr.contains('BANK_TRANSFER')) {
+              targetField = 'BANK_TRANSFER_STATUS';
+            }
+            batch.set(
+              doc.reference,
+              {targetField: status},
+              SetOptions(merge: true),
+            );
+          }
+          session.trackWrite('BILLS', 'status: $status');
+        }
+      }
 
       session.trackWrite('PHONE_ORDERS/CUSTOMER_LOGS/CUSTOMER_CARE_LOGS', 'status: $status');
       await batch.commit();
