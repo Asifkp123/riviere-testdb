@@ -14,7 +14,6 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_f
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/utils/extention.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Customer Care (Web)/modalClass/modals.dart';
@@ -41,57 +40,60 @@ class _ServiceAgreementReportScreenState
   final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
       ValueNotifier<ReportFilterModel?>(null);
 
-  String? _detectedBranchRegion;
-
   bool get isBranchManager =>
       widget.userRole == 'Branch Manager' ||
-      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty) ||
-      (_detectedBranchRegion != null && _detectedBranchRegion!.isNotEmpty);
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
 
-  String? get effectiveRegion =>
-      isBranchManager
-          ? (widget.branchRegion ?? _detectedBranchRegion)
-          : _appliedFiltersNotifier.value?.region;
+  String? get effectiveRegion {
+    if (_appliedFiltersNotifier.value?.region != null &&
+        _appliedFiltersNotifier.value!.region!.isNotEmpty) {
+      return _appliedFiltersNotifier.value!.region;
+    }
+    if (isBranchManager) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adminPro.bmRegionNames.isNotEmpty
+              ? adminPro.bmRegionNames.first
+              : null);
+    }
+    return null;
+  }
 
   @override
   void initState() {
     super.initState();
-    if (widget.branchRegion != null && widget.branchRegion!.isNotEmpty) {
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
       _appliedFiltersNotifier.value =
           ReportFilterModel(region: widget.branchRegion);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
-
-      if (widget.branchRegion != null && widget.branchRegion!.isNotEmpty) {
-        _detectedBranchRegion = widget.branchRegion;
-      } else {
-        final prefs = await SharedPreferences.getInstance();
-        final loginType = prefs.getString('loginType');
-        final staffRegion = prefs.getString('region');
-        if (loginType == 'BranchManager' || widget.userRole == 'Branch Manager') {
-          if (staffRegion != null && staffRegion.isNotEmpty) {
-            _detectedBranchRegion = staffRegion;
+      if (isBranchManager) {
+        final regions = await adminPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (_appliedFiltersNotifier.value?.region == null ||
+            _appliedFiltersNotifier.value!.region!.isEmpty) {
+          final defaultReg = widget.branchRegion ??
+              (regions.isNotEmpty ? regions.first : null);
+          if (defaultReg != null && defaultReg.isNotEmpty) {
             _appliedFiltersNotifier.value =
-                ReportFilterModel(region: staffRegion);
-            if (mounted) setState(() {});
+                (_appliedFiltersNotifier.value ?? const ReportFilterModel())
+                    .copyWith(region: defaultReg);
           }
         }
-      }
 
-      if (isBranchManager && effectiveRegion != null) {
-        adminPro.selectedRegionForCustomerReport = effectiveRegion!;
-      }
+        if (effectiveRegion != null && effectiveRegion!.isNotEmpty) {
+          adminPro.selectedRegionForCustomerReport = effectiveRegion!;
+        }
 
-      adminPro.fetchStaffForPhoneOrderFilter();
-      if (adminPro.regionListForRepost.length <= 1) {
-        adminPro.fetchRegionsFromFirestore();
-      }
-
-      if (isBranchManager && effectiveRegion != null) {
         if (adminPro.filterServiceAgreementReportList.isEmpty &&
             !adminPro.isLoadingServiceAgreements) {
           final now = DateTime.now();
+          if (!mounted) return;
           adminPro.setSelectedServiceAgreementFilter("NEW", context);
           await adminPro.fetchServiceAgreementsFromBigQuery(
             regionQuery: effectiveRegion,
@@ -100,6 +102,11 @@ class _ServiceAgreementReportScreenState
             toDate: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
           );
         }
+      }
+
+      adminPro.fetchStaffForPhoneOrderFilter();
+      if (adminPro.regionListForRepost.length <= 1) {
+        adminPro.fetchRegionsFromFirestore();
       }
     });
   }
@@ -114,13 +121,15 @@ class _ServiceAgreementReportScreenState
       barrierColor: Colors.black.withOpacity(0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: isBranchManager && effectiveRegion != null
-              ? (_appliedFiltersNotifier.value?.copyWith(region: effectiveRegion) ??
-                  ReportFilterModel(region: effectiveRegion))
+          initialFilter: isBranchManager
+              ? (_appliedFiltersNotifier.value ??
+                  (effectiveRegion != null
+                      ? ReportFilterModel(region: effectiveRegion)
+                      : null))
               : _appliedFiltersNotifier.value,
           // Enabled filters for Service Agreement Report
           showDate: true,
-          showRegion: !isBranchManager,
+          showRegion: true,
           showRoute: true,
           showProduct: true,
           showCustomerCategory: true,
@@ -144,18 +153,21 @@ class _ServiceAgreementReportScreenState
           showPrice: false,
           showOthers: false,
           // Dynamic data options
-          regions: adminPro.regionListForRepost,
-          routes: isBranchManager && effectiveRegion != null
-              ? adminPro.getRoutesByRegion(context, effectiveRegion!)
-              : (adminPro.routeDetailsList
-                  .map((e) => e.routeNo)
-                  .where((no) => no.isNotEmpty)
-                  .toSet()
-                  .toList()
-                ..sort()),
+          regions: isBranchManager
+              ? adminPro.bmRegionNames
+              : adminPro.regionListForRepost,
+          routes: adminPro.getRoutesByRegion(
+              context,
+              (_appliedFiltersNotifier.value?.region ?? effectiveRegion) ??
+                  'Region'),
           onGetRoutesByRegion: (region) {
-            final targetRegion = isBranchManager ? effectiveRegion : region;
-            if (targetRegion == null || targetRegion == 'All' || targetRegion == 'Region') {
+            final activeRegion = region ??
+                (_appliedFiltersNotifier.value?.region ?? effectiveRegion);
+            if (activeRegion == null || activeRegion == 'All' || activeRegion == 'Region') {
+              if (isBranchManager) {
+                return adminPro.getRoutesByRegion(
+                    context, effectiveRegion ?? 'Region');
+              }
               return adminPro.routeDetailsList
                   .map((e) => e.routeNo)
                   .where((no) => no.isNotEmpty)
@@ -163,7 +175,7 @@ class _ServiceAgreementReportScreenState
                   .toList()
                 ..sort();
             }
-            return adminPro.getRoutesByRegion(context, targetRegion);
+            return adminPro.getRoutesByRegion(context, activeRegion);
           },
           products: adminPro.existingCustomersProductList,
           customerCategories: const [
@@ -211,28 +223,36 @@ class _ServiceAgreementReportScreenState
             ...adminPro.salesExecutiveNames.where((n) => n != 'Sales Executive' && n != 'All'),
           }.toList()..sort(),
           onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            final activeRegion = region ??
+                (_appliedFiltersNotifier.value?.region ?? effectiveRegion);
             return adminPro.getStaffsByRegionAndType(
-              isBranchManager ? effectiveRegion : region,
+              activeRegion ?? 'Region',
               staffType,
               route: route,
             );
           },
           onGetStaffsByRegionAndType: (region, staffType) {
+            final activeRegion = region ??
+                (_appliedFiltersNotifier.value?.region ?? effectiveRegion);
             return adminPro.getStaffsByRegionAndType(
-              isBranchManager ? effectiveRegion : region,
+              activeRegion ?? 'Region',
               staffType,
             );
           },
           onGetAddedByStaffsByRegionRouteAndType: (region, route, staffType) {
+            final activeRegion = region ??
+                (_appliedFiltersNotifier.value?.region ?? effectiveRegion);
             return adminPro.getStaffsByRegionAndType(
-              isBranchManager ? effectiveRegion : region,
+              activeRegion ?? 'Region',
               staffType,
               route: route,
             );
           },
           onGetAddedByStaffsByRegionAndType: (region, staffType) {
+            final activeRegion = region ??
+                (_appliedFiltersNotifier.value?.region ?? effectiveRegion);
             return adminPro.getStaffsByRegionAndType(
-              isBranchManager ? effectiveRegion : region,
+              activeRegion ?? 'Region',
               staffType,
             );
           },
@@ -241,14 +261,7 @@ class _ServiceAgreementReportScreenState
     );
 
     if (result != null) {
-      final applied = isBranchManager && effectiveRegion != null
-          ? result.copyWith(region: effectiveRegion)
-          : result;
-      _appliedFiltersNotifier.value = applied.hasAnyFilter
-          ? applied
-          : (isBranchManager && effectiveRegion != null
-              ? ReportFilterModel(region: effectiveRegion)
-              : null);
+      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
 
       if (result.dateRange != null) {
         adminPro.fromCustomerReportDate = result.dateRange!.start;
@@ -258,9 +271,7 @@ class _ServiceAgreementReportScreenState
         adminPro.toCustomerReportDate = null;
       }
       adminPro.selectedRegionForCustomerReport =
-          isBranchManager && effectiveRegion != null
-              ? effectiveRegion!
-              : (result.region ?? 'Region');
+          result.region ?? (isBranchManager ? (effectiveRegion ?? 'Region') : 'Region');
       adminPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
       if (result.product != null && result.product != 'Product') {
         try {
@@ -394,7 +405,13 @@ class _ServiceAgreementReportScreenState
                                   context, filterProvider, custCare),
                               hasActiveFilters: isBranchManager
                                   ? (appliedFilters != null &&
-                                      (appliedFilters.dateRange != null ||
+                                      ((appliedFilters.region != null &&
+                                              appliedFilters.region !=
+                                                  (widget.branchRegion ??
+                                                      (filterProvider.bmRegionNames.isNotEmpty
+                                                          ? filterProvider.bmRegionNames.first
+                                                          : null))) ||
+                                          appliedFilters.dateRange != null ||
                                           appliedFilters.route != null ||
                                           appliedFilters.product != null ||
                                           appliedFilters.customerCategory != null ||
@@ -446,19 +463,20 @@ class _ServiceAgreementReportScreenState
                             const Spacer(),
                             RefreshButton(
                               onTap: () {
+                                final defaultRegion = isBranchManager
+                                    ? (widget.branchRegion ??
+                                        (filterProvider.bmRegionNames.isNotEmpty
+                                            ? filterProvider.bmRegionNames.first
+                                            : null))
+                                    : null;
                                 _appliedFiltersNotifier.value =
-                                    isBranchManager && effectiveRegion != null
-                                        ? ReportFilterModel(region: effectiveRegion)
+                                    defaultRegion != null
+                                        ? ReportFilterModel(region: defaultRegion)
                                         : null;
                                 filterProvider.clearServiceAgreementReports();
                                 custCare.selectedProductName.value = null;
-                                if (isBranchManager && effectiveRegion != null) {
-                                  filterProvider.selectedRegionForCustomerReport =
-                                      effectiveRegion!;
-                                } else {
-                                  filterProvider.selectedRegionForCustomerReport =
-                                      'Region';
-                                }
+                                filterProvider.selectedRegionForCustomerReport =
+                                    defaultRegion ?? 'Region';
                                 filterProvider
                                     .setSelectedRouteForCustomerReport('Route');
                                 filterProvider
@@ -481,7 +499,7 @@ class _ServiceAgreementReportScreenState
                                 filterProvider.fetchServiceAgreementsFromBigQuery(
                                   serviceAgreementType: filterProvider
                                       .selectedServiceAgreementFilter,
-                                  regionQuery: isBranchManager ? effectiveRegion : null,
+                                  regionQuery: defaultRegion,
                                   fromDate: DateTime(now.year, now.month, now.day),
                                   toDate: DateTime(
                                       now.year, now.month, now.day, 23, 59, 59, 999),

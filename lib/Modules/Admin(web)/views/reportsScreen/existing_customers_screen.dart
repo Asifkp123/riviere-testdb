@@ -13,7 +13,16 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_s
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 
 class ExistingCustomersScreen extends StatefulWidget {
-  const ExistingCustomersScreen({super.key});
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
+
+  const ExistingCustomersScreen({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
 
   @override
   State<ExistingCustomersScreen> createState() =>
@@ -24,6 +33,23 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
   ReportFilterModel? appliedFilters;
   int currentPage = 1;
   int rowsPerPage = 50;
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion {
+    if (appliedFilters?.region != null && appliedFilters!.region!.isNotEmpty) {
+      return appliedFilters!.region;
+    }
+    if (isBranchManager) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adminPro.bmRegionNames.isNotEmpty
+              ? adminPro.bmRegionNames.first
+              : null);
+    }
+    return null;
+  }
 
   static ReportFilterModel _getTodayDefaultFilter() {
     final now = DateTime.now();
@@ -63,12 +89,42 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
   void initState() {
     super.initState();
     appliedFilters = _getTodayDefaultFilter();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
+      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion) ??
+          ReportFilterModel(region: widget.branchRegion);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (isBranchManager) {
+        final regions = await adminPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (appliedFilters?.region == null ||
+              appliedFilters!.region!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                appliedFilters = (appliedFilters ?? _getTodayDefaultFilter())
+                    .copyWith(region: defaultReg);
+              });
+            }
+          }
+        }
+      }
+
       adminPro.fetchStaffForPhoneOrderFilter();
       adminPro.fetchAndAddSalesExecutiveNames();
       adminPro.fetchAndAddSalesManNames();
       adminPro.getRouteDetails();
+      if (adminPro.regionListForRepost.length <= 1) {
+        adminPro.fetchRegionsFromFirestore();
+      }
       _fetchData(page: 0);
     });
   }
@@ -81,7 +137,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
       page: targetPage,
       pageSize: rowsPerPage,
       queryText: adminPro.searchControllerforCustomerReport.text,
-      regionQuery: appliedFilters?.region,
+      regionQuery: effectiveRegion,
       routeQuery: appliedFilters?.route,
       customerCategoryQuery: appliedFilters?.customerCategory,
       customerTypeQuery: appliedFilters?.customerType,
@@ -197,25 +253,33 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
       context: context,
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: appliedFilters,
+          initialFilter: isBranchManager
+              ? (appliedFilters ??
+                  (effectiveRegion != null
+                      ? ReportFilterModel(region: effectiveRegion)
+                      : null))
+              : appliedFilters,
           showRegion: true,
           showLocation: true,
           showCreatedDate: true,
           showPurchaseDate: false,
-          routes: adminPro.getRoutesByRegion(context, appliedFilters?.region ?? 'Region'),
+          routes: adminPro.getRoutesByRegion(
+              context,
+              (appliedFilters?.region ?? effectiveRegion) ?? 'Region'),
           onGetRoutesByRegion: (region) {
-            return adminPro.getRoutesByRegion(context, region ?? 'Region');
+            return adminPro.getRoutesByRegion(
+                context, region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region');
           },
           onGetStaffsByRegionRouteAndType: (region, route, staffType) {
             return adminPro.getStaffsByRegionAndType(
-              region ?? 'Region',
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
               staffType,
               route: route,
             );
           },
           onGetStaffsByRegionAndType: (region, staffType) {
             return adminPro.getStaffsByRegionAndType(
-              region ?? 'Region',
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
               staffType,
             );
           },
@@ -231,7 +295,9 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
             'Friday',
             'Saturday',
           ],
-          regions: adminPro.regionListForRepost,
+          regions: isBranchManager
+              ? adminPro.bmRegionNames
+              : adminPro.regionListForRepost,
           customerCategories: const [
             'Residence Customer',
             'Corporate customer',
@@ -279,7 +345,16 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
   void _onRefresh() {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
     setState(() {
+      final defaultRegion = isBranchManager
+          ? (widget.branchRegion ??
+              (adminPro.bmRegionNames.isNotEmpty
+                  ? adminPro.bmRegionNames.first
+                  : null))
+          : null;
       appliedFilters = _getTodayDefaultFilter();
+      if (defaultRegion != null) {
+        appliedFilters = appliedFilters?.copyWith(region: defaultRegion);
+      }
       currentPage = 1;
       adminPro.searchControllerforCustomerReport.clear();
     });
@@ -335,7 +410,31 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                   const SizedBox(width: 10),
                                   ReportFilterButton(
                                     onTap: _openFilterDialog,
-                                    hasActiveFilters: appliedFilters != null,
+                                    hasActiveFilters: isBranchManager
+                                        ? (appliedFilters != null &&
+                                            ((appliedFilters!.region != null &&
+                                                    appliedFilters!.region !=
+                                                        (widget.branchRegion ??
+                                                            (adminPro.bmRegionNames.isNotEmpty
+                                                                ? adminPro.bmRegionNames.first
+                                                                : null))) ||
+                                                appliedFilters!.route != null ||
+                                                appliedFilters!.serviceDay != null ||
+                                                appliedFilters!.staff != null ||
+                                                appliedFilters!.customerCategory != null ||
+                                                appliedFilters!.customerType != null ||
+                                                appliedFilters!.status != null ||
+                                                appliedFilters!.staffType != null ||
+                                                appliedFilters!.location != null ||
+                                                appliedFilters!.buildingName != null ||
+                                                appliedFilters!.buildingNumber != null ||
+                                                appliedFilters!.product != null ||
+                                                appliedFilters!.isFoc ||
+                                                appliedFilters!.isMfoc ||
+                                                appliedFilters!.isPetBottleCustomer ||
+                                                appliedFilters!.isPetBottleFoc ||
+                                                appliedFilters!.dsrBottles != null))
+                                        : appliedFilters != null,
                                   ),
                                   const SizedBox(width: 10),
                                   
@@ -352,7 +451,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                     onTap: () => adminPro
                                         .downloadExistingCustomersBigQueryAsExcel(
                                       queryText: adminPro.searchControllerforCustomerReport.text,
-                                      regionQuery: appliedFilters?.region,
+                                      regionQuery: effectiveRegion,
                                       routeQuery: appliedFilters?.route,
                                       customerCategoryQuery: appliedFilters?.customerCategory,
                                       customerTypeQuery: appliedFilters?.customerType,
@@ -394,6 +493,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                               // APPLIED FILTER PILLS
                               ReportAppliedFiltersWidget(
                                 appliedFilters: appliedFilters,
+                                showRegion: !isBranchManager,
                                 staffLabel: 'Added By',
                               ),
 
