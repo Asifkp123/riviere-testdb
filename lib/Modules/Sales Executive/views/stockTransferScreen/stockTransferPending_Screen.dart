@@ -644,7 +644,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                   if (exeProv.isItemLoading(item.docId ?? '')) {
                     return Center(
                       child: Image.asset(
-                        'assets/loading.gif',
+                        'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                         scale: 5,
                       ),
                     );
@@ -652,7 +652,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
 
                   return Center(
                     child: Image.asset(
-                      'assets/loading.gif',
+                      'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                       scale: 5,
                     ),
                   );
@@ -664,7 +664,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                       child: isCancelLoading
                           ? Center(
                         child: Image.asset(
-                          'assets/loading.gif',
+                          'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                           scale: 5,
                         ),
                       )

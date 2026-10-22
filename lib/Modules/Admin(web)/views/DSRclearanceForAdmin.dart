@@ -512,7 +512,8 @@ Widget otherContentForPhoneOrders(BuildContext context, int index) {
       if (isLoading) {
         return  Center(
             child: Image.asset(
-              'assets/loading.gif',
+              // 'assets/loading.gif',
+              'assets/loading-ezgif.com-gif-to-webp-converter.webp',
               scale: 6,
             ));
       }

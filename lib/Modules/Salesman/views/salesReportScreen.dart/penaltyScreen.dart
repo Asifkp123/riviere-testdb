@@ -149,7 +149,7 @@ class PenaltyScreen extends StatelessWidget {
               Consumer<SaleReportScreenProvider>(
                   builder: (context88, provider, child) {
                     return provider.isLoadingPenaltyPayments?
-                    Image.asset('assets/loading.gif', scale: 4.5,):
+                    Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):
                     provider.filterPenaltyReportList.isEmpty?SizedBox(
                       height: height/2,
                       child: Column(

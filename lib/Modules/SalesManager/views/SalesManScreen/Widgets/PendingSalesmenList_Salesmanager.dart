@@ -172,7 +172,7 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
             Consumer2<SalesManagerMainProvider,SalesmenHomescreenProvider>(
             builder: (context56, provider,salesHomePro, child) {
     if (provider.isBuildingLoad) {
-    return Image.asset('assets/loading.gif', scale: 4.5,);
+    return Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,);
     }
     final buildingsData = provider.filterSalesBuildingsSMData;
     if (buildingsData == null || buildingsData.buildings.isEmpty) {

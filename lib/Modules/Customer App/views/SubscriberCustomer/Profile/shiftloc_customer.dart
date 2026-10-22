@@ -82,7 +82,7 @@ class ShiftlocCustomer extends StatelessWidget {
                             child: Column(
                               children: [
                                 Image.asset(
-                                  "assets/gif/loc.gif", // Assuming this is the illustration
+                                  "assets/gif/assets/gif/loc-ezgif.com-gif-to-webp-converter.webp", // Assuming this is the illustration
                                   height: 180,
                                   fit: BoxFit.contain,
                                 ),

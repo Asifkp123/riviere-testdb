@@ -25,7 +25,7 @@ String addedByPhone,String addedRegion) {
       builder: (context1,sales,salesmanBySmPro,child) {
       return Column(
         children: [
-          sales.isLoadingStaff? Image.asset('assets/loading.gif', scale: 4.5,):
+          sales.isLoadingStaff? Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):
           sales.filterSalesExecutiveListVacation.isNotEmpty?
           ListView.builder(
             shrinkWrap: true,

@@ -124,7 +124,7 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
         height: double.infinity,
         decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/splash.gif'),
+            image: AssetImage('assets/splashScreenRiviera.webp'),
             fit: BoxFit.cover,
           ),
         ),

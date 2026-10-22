@@ -248,7 +248,7 @@ class CurrentStatusScreen extends StatelessWidget {
                           return  Center(
                             child: Padding(
                               padding: const EdgeInsets.only(top: 110),
-                              child: Image.asset('assets/loading.gif', scale: 4.5,),
+                              child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,),
                             ),
                           ); // or a placeholder widget
                         }
@@ -477,7 +477,7 @@ class CurrentStatusScreen extends StatelessWidget {
                             builder: (context13, salesReportPro, salesmanPro, child) {
                               return salesmanPro.isLoadingSalesmanCouponPending
                                   ? Center(
-                                child: Image.asset('assets/loading.gif', scale: 4.5),
+                                child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5),
                               )
                                   : InkWell(
                                 onTap: () async {

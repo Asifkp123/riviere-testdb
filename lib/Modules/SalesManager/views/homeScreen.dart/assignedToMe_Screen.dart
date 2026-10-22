@@ -217,7 +217,7 @@ Widget pending(
         builder: (context, provider, child) {
       if (provider.pendingPhoneOrdersLoading) {
         return Center(
-          child: Image.asset('assets/loading.gif', scale: 5),
+          child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5),
         );
       }
 
@@ -373,7 +373,7 @@ Widget pending(
                                         builder: (BuildContext context) {
                                           return Center(
                                               child: Image.asset(
-                                                  'assets/loading.gif',
+                                                  'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                                   scale: 5));
                                         },
                                       );
@@ -1614,7 +1614,7 @@ class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
                   Expanded(
                     child: provider.routesLoading
                         ? Center(
-                            child: Image.asset('assets/loading.gif', scale: 5))
+                            child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5))
                         : filteredRoutes.isEmpty
                             ? Center(
                                 child: Text(
@@ -1672,7 +1672,7 @@ class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
                   Expanded(
                     child: provider.loadingExecutives
                         ? Center(
-                            child: Image.asset('assets/loading.gif', scale: 5))
+                            child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5))
                         : filteredExecutives.isEmpty
                             ? Center(
                                 child: Text(

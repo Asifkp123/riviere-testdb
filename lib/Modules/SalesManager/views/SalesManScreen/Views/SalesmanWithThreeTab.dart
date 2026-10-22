@@ -662,7 +662,7 @@ class _SalesmanDetailsWithThreeTabState
                             barrierDismissible: false,
                             builder: (_) => Center(
                               child:
-                                  Image.asset('assets/loading.gif', scale: 4.5),
+                                  Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5),
                             ),
                           );
 
@@ -1125,7 +1125,7 @@ class _SalesmanDetailsWithThreeTabState
                     if (provider.pendingProgressItemsSalesMen.isEmpty ||
                         provider.cancelledProgressItemsSalesMen.isEmpty ||
                         provider.deliveredProgressItemsSalesMen.isEmpty) {
-                      return Image.asset('assets/loading.gif', scale: 4.5);
+                      return Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5);
                     }
 
                     return ListView.separated(

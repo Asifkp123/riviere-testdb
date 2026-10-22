@@ -430,7 +430,7 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
 
     if (isLoading) {
       return Center(
-        child: Image.asset('assets/loading.gif', scale: 4.5),
+        child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5),
       );
     }
 

@@ -45,7 +45,7 @@ class NotificationScreenCA extends StatelessWidget {
             return custPro.isLoadingNotification
                 ? Center(
                     child: Image.asset(
-                      'assets/loading.gif',
+                      'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                       scale: 4.5,
                     ),
                   )

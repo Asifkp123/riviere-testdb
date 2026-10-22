@@ -181,7 +181,7 @@ print("region name............."+staffRegion!);
                           builder: (BuildContext context) {
                             return Center(
                               child: Image.asset(
-                                'assets/loading.gif',
+                                'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                 scale: 5,
                               ),
                             );

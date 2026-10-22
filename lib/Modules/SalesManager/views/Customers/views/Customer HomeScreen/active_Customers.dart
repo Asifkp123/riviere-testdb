@@ -124,7 +124,7 @@ Widget activeCustomers(BuildContext context,String addedRegion,String userName,S
           ),
         ),
       )
-          : (provider.isCustomerLoading?Image.asset('assets/loading.gif', scale: 5):const Text("No customers.."));
+          : (provider.isCustomerLoading?Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5):const Text("No customers.."));
     },
   );
 }

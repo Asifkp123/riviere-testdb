@@ -91,6 +91,7 @@ class ReportFilterDialog extends StatefulWidget {
   // ------------------------------------------------------------
 
   final List<String> regions;
+  final List<String>? shiftedRegions;
   final List<String> customerCategories;
   final List<String> customerTypes;
   final List<String> staffTypes;
@@ -106,6 +107,7 @@ class ReportFilterDialog extends StatefulWidget {
   const ReportFilterDialog({
     super.key,
     this.initialFilter,
+    this.shiftedRegions,
     this.showDate = true,
     this.showRoute = true,
     this.showShiftedRoute = false,
@@ -934,7 +936,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                     if (widget.showShiftedRegion) ...[
                       ChipFilterWidget(
                         heading: 'Shifted Region',
-                        items: widget.regions,
+                        items: widget.shiftedRegions ?? widget.regions,
                         selectedValue: selectedShiftedRegion,
                         onChanged: (value) {
                           setState(() {

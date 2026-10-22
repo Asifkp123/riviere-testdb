@@ -461,7 +461,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
               builder: (context15, salesExPro, mainPro, child) {
             return salesExPro.isLoadingCustomers
                 ? Image.asset(
-                    'assets/loading.gif',
+                    'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                     scale: 4.5,
                   )
                 : salesExPro.searchAllCustomersList.isEmpty
@@ -514,7 +514,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                     builder: (context) {
                                       return Center(
                                         child: Image.asset(
-                                          'assets/loading.gif',
+                                          'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                           scale: 4.5,
                                         ),
                                       );

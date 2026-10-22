@@ -31,7 +31,7 @@ class Update extends StatelessWidget {
           height: double.infinity,
           decoration: const BoxDecoration(
               image: DecorationImage(
-                  image: AssetImage('assets/splash.gif'), fit: BoxFit.cover)),
+                  image: AssetImage('assets/splashScreenRiviera.webp'), fit: BoxFit.cover)),
           child: LayoutBuilder(
             builder: (context, constraints) {
               return SingleChildScrollView(
@@ -217,7 +217,7 @@ class _UpdateNewLockState extends State<UpdateNewLock> {
           height: double.infinity,
           decoration: const BoxDecoration(
             image: DecorationImage(
-              image: AssetImage('assets/splash.gif'),
+              image: AssetImage('assets/splashScreenRiviera.webp'),
               fit: BoxFit.cover,
             ),
           ),

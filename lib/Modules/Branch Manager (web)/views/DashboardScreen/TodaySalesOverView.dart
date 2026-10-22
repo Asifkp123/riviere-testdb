@@ -925,7 +925,7 @@ class _SalesOverviewBMState extends State<SalesOverviewBM> {
                         if (provider.pendingProgressItems.isEmpty ||
                             provider.cancelledProgressItems.isEmpty ||
                             provider.deliveredProgressItems.isEmpty) {
-                          return Image.asset('assets/loading.gif', scale: 4.5);
+                          return Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5);
                         }
 
                         return ListView.separated(
@@ -2139,7 +2139,7 @@ class SalesOverviewGM extends StatelessWidget {
                           if (provider.pendingProgressItems.isEmpty ||
                               provider.cancelledProgressItems.isEmpty ||
                               provider.deliveredProgressItems.isEmpty) {
-                            return Image.asset('assets/loading.gif',
+                            return Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                 scale: 4.5);
                           }
 

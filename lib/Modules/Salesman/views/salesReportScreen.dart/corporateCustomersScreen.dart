@@ -155,7 +155,7 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                     }).toList();
         
                     return provider.isLoadingCorporatePayments?
-                    Image.asset('assets/loading.gif', scale: 4.5,):
+                    Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):
                     filteredList.isEmpty?SizedBox(
                       height: height/2,
                       child: Column(

@@ -2096,7 +2096,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                 padding:
                 const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 child:  value.isValidating
-                    ? Center(child: Image.asset('assets/loading.gif', scale:5))
+                    ? Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale:5))
                     : PrimaryButton_Widget(
                   text: 'Continue',
                   onPressed: ()async {
@@ -4409,7 +4409,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   /// details page stock transfer
                   child:   value.isValidating
-                      ? Center(child: Image.asset('assets/loading.gif', scale:5))
+                      ? Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale:5))
                       :PrimaryButton_Widget(
                     text: 'Continue',
                     onPressed: () async{

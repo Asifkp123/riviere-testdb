@@ -92,7 +92,7 @@ class CreditCustomerDetailedScreen extends StatelessWidget {
               Consumer<SalesExecutiveProvider>(
                   builder: (context45, provider, child) {
                     return   provider.isLoadCreditReport?
-                    Image.asset('assets/loading.gif', scale: 4.5,):
+                    Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):
                     provider.filterCreditCustomerList.isEmpty?SizedBox(
                       height: height/2,
                       child: Column(

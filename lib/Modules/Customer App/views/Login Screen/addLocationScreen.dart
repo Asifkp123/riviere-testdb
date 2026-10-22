@@ -25,7 +25,8 @@ class Addlocationscreen extends StatelessWidget {
           width: width,
           decoration: const BoxDecoration(
             image: DecorationImage(
-                image:AssetImage("assets/gif/customerAppbg.gif") ,
+                // image:AssetImage("assets/gif/customerAppbg.gif") ,
+                image:AssetImage("assets/gif/customerAppbgWeb.gif") ,
               fit: BoxFit.fill,
 
             ),

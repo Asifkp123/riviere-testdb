@@ -140,7 +140,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
             builder: (context56, provider,salesExPro, child) {
           return
             salesExPro.isLoadSalesReport?
-          Image.asset('assets/loading.gif', scale: 4.5,):
+          Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):
             salesExPro.filterSalesReportListForSe.isEmpty?SizedBox(
             height: height/2,
             child: Column(

@@ -186,7 +186,7 @@ class SalesmanAssignedDriverScreen extends StatelessWidget {
                       Consumer2<DriverProvider,MainProvider>(
                         builder: (context56, driverPro,mainPro,child) {
                           if (driverPro.isBuildingLoad) {
-                            return Image.asset('assets/loading.gif', scale: 4.5,);
+                            return Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,);
                           }
                           final buildingsData = driverPro.filterSharedBuildingsData;
                           if (buildingsData == null || buildingsData.buildings.isEmpty) {

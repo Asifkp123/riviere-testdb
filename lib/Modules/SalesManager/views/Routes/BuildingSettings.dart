@@ -131,7 +131,7 @@ class BuildingSettings extends StatelessWidget {
                 sizedBoxHT20,
                 Expanded(
                   child: provider.isLoadingForBuildingSettings
-                      ?  Image.asset('assets/loading.gif', scale: 4.5)
+                      ?  Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5)
                       : provider.buildingSettingsList.isEmpty
                           ? Center(child: Text("No Buildings Found",style: GoogleFonts.poppins(fontSize: 15,color: Colors.grey,fontWeight: FontWeight.w500),))
                           : ListView.builder(

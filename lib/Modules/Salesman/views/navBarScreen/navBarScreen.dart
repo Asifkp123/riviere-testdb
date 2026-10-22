@@ -442,7 +442,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           barrierDismissible: false,
                           builder: (BuildContext context) {
                             return Image.asset(
-                              'assets/loading.gif',
+                              'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                             );
                           },
                         );
