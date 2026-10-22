@@ -33,7 +33,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
     return Consumer<SalesManagerMainProvider>(
       builder: (context56, provider, child) {
         // if (provider.isBuildingLoad) {
-        //   return Image.asset('assets/loading.gif', scale: 4.5,);
+        //   return Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,);
         // }
         print( provider.buildingNames.length.toString()+' JKRRKFRF '+region);
         return ListView.builder(

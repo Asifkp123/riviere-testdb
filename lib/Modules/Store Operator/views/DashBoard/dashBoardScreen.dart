@@ -39,7 +39,7 @@ class dashBoardScreen extends StatelessWidget {
           int totalBottles = value1.fiveGallonData['filled']! +
               value1.fiveGallonData['empty']!;
           return  value1.isDashLoading?
-          Center(child: Image.asset('assets/loading.gif', scale:5,)):Scaffold(
+          Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale:5,)):Scaffold(
             backgroundColor: whiteF4F4,
             body: RefreshIndicator(
               onRefresh: () async {
@@ -327,7 +327,7 @@ class dashBoardScreen extends StatelessWidget {
                                           barrierDismissible: false,
                                           builder: (BuildContext context) {
                                             return Center(
-                                              child: Image.asset('assets/loading.gif', scale: 5),
+                                              child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5),
                                             );
                                           },
                                         );

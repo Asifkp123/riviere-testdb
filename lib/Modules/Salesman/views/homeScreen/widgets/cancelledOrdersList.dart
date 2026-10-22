@@ -36,7 +36,7 @@ class CancelledOrdersList extends StatelessWidget {
     return Consumer<SalesManProvider>(
         builder: (context84,salesmanPro,child) {
         return salesmanPro.phoneOrderLoader?
-        Image.asset('assets/loading.gif', scale: 4.5,):
+        Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):
         salesmanPro.filterSaleManPhoneOrdersList.isEmpty?SizedBox(
           height: height/2,
           child: Column(
@@ -82,7 +82,7 @@ class CancelledOrdersList extends StatelessWidget {
                       builder: (dialogContext) => WillPopScope(
                         onWillPop: () async => false,
                         child: Center(
-                          child: Image.asset('assets/loading.gif', scale: 5),
+                          child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5),
                         ),
                       ),
                     );
@@ -136,7 +136,7 @@ class RescheduledOrdersList extends StatelessWidget {
     return Consumer<SalesManProvider>(
         builder: (context84,salesmanPro,child) {
         return salesmanPro.phoneOrderLoader?
-        Image.asset('assets/loading.gif', scale: 4.5,):
+        Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):
         salesmanPro.filterSaleManPhoneOrdersList.isEmpty?SizedBox(
           height: height/2,
           child: Column(
@@ -182,7 +182,7 @@ class RescheduledOrdersList extends StatelessWidget {
                       builder: (dialogContext) => WillPopScope(
                         onWillPop: () async => false,
                         child: Center(
-                          child: Image.asset('assets/loading.gif', scale: 5),
+                          child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5),
                         ),
                       ),
                     );

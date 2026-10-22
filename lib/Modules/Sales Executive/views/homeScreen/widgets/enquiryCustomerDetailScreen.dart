@@ -2261,7 +2261,7 @@ class _EnquiryCustomerDetailsScreenState
                                           barrierDismissible: false,
                                           builder: (context) => Center(
                                             child: Image.asset(
-                                                'assets/loading.gif',
+                                                'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                                 scale: 5),
                                           ),
                                         );

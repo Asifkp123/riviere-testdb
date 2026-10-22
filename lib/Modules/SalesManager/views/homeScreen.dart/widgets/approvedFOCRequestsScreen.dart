@@ -522,7 +522,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
             builder: (context25, val, child) {
               if (val.isLoading) {
                 return Center(
-                    child: Image.asset('assets/loading.gif', scale: 4.5));
+                    child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5));
               }
               List<FOCCombinedModel> customerType = val.originalList;
               if (customerType.isNotEmpty) {

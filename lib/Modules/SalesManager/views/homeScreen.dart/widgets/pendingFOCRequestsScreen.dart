@@ -427,7 +427,7 @@ class PendingFocRequestsScreen extends StatelessWidget {
           builder: (context58, val, routePro, child) {
             if (val.isLoading) {
               return Center(
-                  child: Image.asset('assets/loading.gif', scale: 4.5));
+                  child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5));
             }
             if (val.originalList.isNotEmpty) {
               return ListView.separated(

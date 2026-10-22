@@ -180,7 +180,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
               return  provider.isRouteProgressLoading?SizedBox(
                 height: height / 2,
                 child:  Center(
-                  child:  Image.asset('assets/loading.gif', scale: 4.5)
+                  child:  Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5)
                 ),
               ):
                 provider.filteredrouteProgressBarsCount.isNotEmpty?

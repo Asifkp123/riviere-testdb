@@ -408,7 +408,7 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
                                 barrierDismissible: false,
                                 builder: (BuildContext context) {
                                   return Center(
-                                    child: Image.asset('assets/loading.gif'),
+                                    child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp'),
                                   );
                                 },
                               );

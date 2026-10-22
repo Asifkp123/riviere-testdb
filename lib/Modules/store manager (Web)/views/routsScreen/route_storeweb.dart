@@ -673,7 +673,7 @@ class _RouteStorewebState extends State<RouteStoreweb> {
           child: authProvider.routeListLoader
               ? Center(
                   child: Image.asset(
-                    'assets/loading.gif',
+                    'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                     scale: 3,
                   ),
                 )

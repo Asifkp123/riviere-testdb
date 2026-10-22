@@ -310,7 +310,7 @@ class SalesByCardScreenForSalesman extends StatelessWidget {
               Consumer<SaleReportScreenProvider>(
                   builder: (context88, provider, child) {
                 return provider.isLoadingCardPayments?
-                Image.asset('assets/loading.gif', scale: 4.5,):
+                Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):
                 provider.filterSalesByCardList.isEmpty?SizedBox(
                   height: height/2,
                   child: Column(
@@ -844,7 +844,7 @@ class SalesByOnlineScreenForSalesman extends StatelessWidget {
               Consumer<SaleReportScreenProvider>(
                   builder: (context88, provider, child) {
                     return provider.isLoadingOnlinePayments
-                        ? Image.asset('assets/loading.gif', scale: 4.5)
+                        ? Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5)
                         : provider.filterSalesByOnlineList.isEmpty
                         ? SizedBox(
                       height: height / 2,

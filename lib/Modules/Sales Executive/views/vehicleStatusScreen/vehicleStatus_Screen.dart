@@ -1967,7 +1967,7 @@ class _MarkDamagePageState extends State<MarkDamagePage> with SingleTickerProvid
                                         child: Dialog(
                                           backgroundColor: Colors.transparent,
                                           child: Center(
-                                            child: Image.asset('assets/loading.gif', scale: 5),
+                                            child: Image.asset(  'assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5),
                                           ),
                                         ),
                                       );

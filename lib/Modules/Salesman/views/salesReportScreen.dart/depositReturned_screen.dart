@@ -91,7 +91,7 @@ class DepositReturnedScreen extends StatelessWidget {
               Consumer<SaleReportScreenProvider>(
                   builder: (context45, provider, child) {
                     return   provider.isLoadDepositReturnedReport?
-                    Image.asset('assets/loading.gif', scale: 4.5,):
+                    Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):
                     provider.filterDepositReturnedList.isEmpty?SizedBox(
                       height: height/2,
                       child: Column(

@@ -55,7 +55,7 @@ class _StatsGridState extends State<StatsGrid> {
       barrierDismissible: false,
       builder: (_) {
         return Center(
-          child: Image.asset('assets/loading.gif'),
+          child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp'),
         );
       },
     );
@@ -457,7 +457,7 @@ class _StatsGridState extends State<StatsGrid> {
                                         ),
                                         sizedBoxHT10,
                                         Image.asset(
-                                          'assets/loading.gif',
+                                          'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                           height: 25,
                                           width: 25,
                                         ),
@@ -495,7 +495,7 @@ class _StatsGridState extends State<StatsGrid> {
                                         ),
                                         sizedBoxHT10,
                                         Image.asset(
-                                          'assets/loading.gif',
+                                          'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                           height: 25,
                                           width: 25,
                                         ),
@@ -534,7 +534,7 @@ class _StatsGridState extends State<StatsGrid> {
                                         ),
                                         sizedBoxHT10,
                                         Image.asset(
-                                          'assets/loading.gif',
+                                          'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                           height: 25,
                                           width: 25,
                                         ),

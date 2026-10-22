@@ -183,7 +183,7 @@ class PetBottleDiscountPriceWidget extends StatelessWidget {
           child: Consumer<SalesManagerHomeScreenProvider>(
               builder: (context, smHPro, __){
                 return smHPro.isFetchingPetBottleDiscounts?
-                Center(child: Image.asset('assets/loading.gif', scale:5)):
+                Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale:5)):
                 smHPro.petBottleDiscountApprovalList.isNotEmpty?
                 ListView.separated(
                     shrinkWrap: true,

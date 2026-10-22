@@ -688,7 +688,7 @@ class RoutePendingScreen extends StatelessWidget {
                               showDialog(
                                 context: context,
                                 barrierDismissible: false,
-                                builder: (context) => Center(child: Image.asset('assets/loading.gif', scale: 5)),
+                                builder: (context) => Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5)),
                               );
 
                               List<Map<String, dynamic>> productsWithStock = await provider.checkRouteStock(routeid ?? routeNumber);

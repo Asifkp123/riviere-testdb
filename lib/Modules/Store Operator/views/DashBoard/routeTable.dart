@@ -58,7 +58,7 @@ class _RouteStatsTablePageState extends State<RouteStatsTablePage> {
           builder: (context, provider, child) {
             if (provider.isLoading) {
               return  Center(
-                  child:  Center(child: Image.asset('assets/loading.gif', scale:5,)),
+                  child:  Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale:5,)),
               );
             }
             if (provider.routeStatsList.isEmpty) {

@@ -2152,7 +2152,7 @@ final isWeb=width>600;
           padding:
           const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child:  value.isValidating
-              ? Center(child: Image.asset('assets/loading.gif', scale:5))
+              ? Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale:5))
               : PrimaryButton_Widget(
             text: 'Continue',
             onPressed: () async{

@@ -66,7 +66,7 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
             builder: (context56, provider, child) {
               return
                 provider.isLoadSalesReport?
-                Image.asset('assets/loading.gif', scale: 4.5,):
+                Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):
                 provider.filterSalesReportListForSalesman.isEmpty?SizedBox(
                   height: height/2,
                   child: Column(

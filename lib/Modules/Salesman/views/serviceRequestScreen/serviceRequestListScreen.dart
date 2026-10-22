@@ -540,7 +540,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         builder: (BuildContext context) {
                                           return Center(
                                               child: Image.asset(
-                                                  'assets/loading.gif',
+                                                  'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                                   scale: 5));
                                         },
                                       );
@@ -845,7 +845,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         builder: (BuildContext context) {
                                           return Center(
                                               child: Image.asset(
-                                                  'assets/loading.gif',
+                                                  'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                                   scale: 5));
                                         },
                                       );
@@ -960,7 +960,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           barrierDismissible: false,
                                           builder: (_) => Center(
                                             child: Image.asset(
-                                                'assets/loading.gif',
+                                                'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                                 scale: 5),
                                           ),
                                         );
@@ -1019,7 +1019,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           barrierDismissible: false,
                                           builder: (_) => Center(
                                             child: Image.asset(
-                                                'assets/loading.gif',
+                                                'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                                 scale: 5),
                                           ),
                                         );
@@ -1078,7 +1078,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           barrierDismissible: false,
                                           builder: (_) => Center(
                                             child: Image.asset(
-                                                'assets/loading.gif',
+                                                'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                                 scale: 5),
                                           ),
                                         );
@@ -1478,7 +1478,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                               builder: (_) =>
                                                                   Center(
                                                                 child: Image.asset(
-                                                                    'assets/loading.gif',
+                                                                    'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                                                     scale: 4.5),
                                                               ),
                                                             );
@@ -3737,7 +3737,7 @@ void showLoaderDialog(BuildContext context) {
     builder: (BuildContext context) {
       return Center(
         child: Image.asset(
-          'assets/loading.gif',
+          'assets/loading-ezgif.com-gif-to-webp-converter.webp',
           height: 300,
           width: 300,
         ),

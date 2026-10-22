@@ -259,7 +259,8 @@ class _RegisterComplaintScreenState extends State<RegisterComplaintScreen> {
               const SizedBox(height: 20),
               Center(
                 child: Image.asset(
-                  "assets/gif/complaintReg.gif",
+                  // "assets/gif/complaintReg.gif",
+                  "assets/gif/complaintReg-ezgif.com-gif-to-webp-converter.webp",
                   scale: 7,
                 ),
               ),

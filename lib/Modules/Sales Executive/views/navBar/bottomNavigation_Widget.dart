@@ -478,7 +478,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
                       color: whiteF7F7,
                       child: Center(
                           child: Image.asset(
-                        'assets/loading.gif',
+                        'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                         scale: 10,
                       )))
                   : pages[mainProvider.selectedIndex];

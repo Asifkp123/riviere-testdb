@@ -54,7 +54,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
             backgroundColor: Colors.transparent,
             elevation: 0,
             child: Center(
-              child: Image.asset('assets/loading.gif', scale: 5),
+              child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5),
             ),
           );
         },
