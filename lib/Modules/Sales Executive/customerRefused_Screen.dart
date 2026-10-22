@@ -99,7 +99,7 @@ class CustomerReferral_Screen extends StatelessWidget {
                 builder: (context15,salesExPro,mainPro,child) {
                   return
                     salesExPro.isLoadingCustomers?
-                    Image.asset('assets/loading.gif', scale: 4.5,):
+                    Image.asset(  'assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):
                     salesExPro.filterCustomersList.isEmpty?SizedBox(
                       height: height/2,
                       child: Column(
@@ -130,7 +130,7 @@ class CustomerReferral_Screen extends StatelessWidget {
                               builder: (context) {
                                 return Center(
                                   child: Image.asset(
-                                    'assets/loading.gif',
+                                    'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                     scale: 4.5,
                                   ),
                                 );

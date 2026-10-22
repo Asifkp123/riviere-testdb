@@ -28186,7 +28186,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         barrierDismissible: false,
         builder: (context) {
           return Center(
-            child: Image.asset('assets/loading.gif', scale: 4.5),
+            child: Image.asset(  'assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5),
           );
         },
       );
@@ -28570,7 +28570,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         barrierDismissible: false,
         builder: (context) {
           return Center(
-            child: Image.asset('assets/loading.gif', scale: 4.5),
+            child: Image.asset(  'assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5),
           );
         },
       );

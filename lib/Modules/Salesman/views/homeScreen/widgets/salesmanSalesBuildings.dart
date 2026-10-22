@@ -35,7 +35,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
         if (provider.isBuildingLoad) {
          return SizedBox(
            height: height/2,
-           child: Center(child: Image.asset('assets/loading.gif', scale: 4.5,)));
+           child: Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,)));
         }
         if (buildingsData == null || buildingsData.buildings.isEmpty) {
           return SizedBox(

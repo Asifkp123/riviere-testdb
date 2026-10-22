@@ -3103,7 +3103,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   barrierDismissible: false,
                                   builder: (context) => Center(
                                     child: Image.asset(
-                                        'assets/loading.gif', scale: 4.5),
+                                        'assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5),
                                   ),
                                 );
 
@@ -7370,7 +7370,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
-                "assets/images/Comfirm_Successfull.gif",
+                " assets/images/Comfirm_Successfull-ezgif.com-gif-to-webp-converter.webp",
                 scale: 7,
               ),
               const Text(

@@ -172,7 +172,7 @@ class CustomersForRoute extends StatelessWidget {
                   child:  customerProvider.filteredCustomerListForExecutiveCurtomer.isEmpty ?Center(
                     child: (
                         customerProvider.isSearchingForExecutive
-                        ? Image.asset('assets/loading.gif', scale: 5):const Center(
+                        ? Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5):const Center(
                       child: Text(
                         "No Customer",
                         style: TextStyle(

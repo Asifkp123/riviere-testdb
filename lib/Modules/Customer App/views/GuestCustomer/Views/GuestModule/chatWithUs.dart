@@ -49,8 +49,9 @@ class chatWithUs extends StatelessWidget {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    Image.asset('assets/gif/chatWithUS.gif',scale: 3,),
-              
+                    // Image.asset('assets/gif/chatWithUS.gif',scale: 3,),
+                    Image.asset('assets/gif/chatWithUS-ezgif.com-gif-to-webp-converter.webp',scale: 3,),
+
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 35),
                       child: Column(

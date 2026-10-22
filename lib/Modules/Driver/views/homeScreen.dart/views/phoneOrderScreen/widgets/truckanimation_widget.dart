@@ -52,7 +52,9 @@ class _TruckAnimationWidgetState extends State<TruckAnimationWidget>
         context);
     precacheImage(
         const AssetImage(
-            "assets/images/riveratruckcount_1-ezgif.com-loop-count.gif"),
+            // "assets/images/riveratruckcount_1-ezgif.com-loop-count.gif"
+            "assets/images/riveratruckcount_1-ezgif.com-gif-to-webp-converter.webp"
+        ),
         context);
   }
 
@@ -65,7 +67,8 @@ class _TruckAnimationWidgetState extends State<TruckAnimationWidget>
           alignment: Alignment.center,
           children: [
             Image.asset(
-              "assets/images/riveratruckcount_1-ezgif.com-loop-count.gif",
+              // "assets/images/riveratruckcount_1-ezgif.com-loop-count.gif",
+              "assets/images/riveratruckcount_1-ezgif.com-gif-to-webp-converter.webp",
               width: 40,
               height: 40,
               fit: BoxFit.cover,

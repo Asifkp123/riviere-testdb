@@ -233,7 +233,7 @@ class _HomeScreenForSalesManState extends State<HomeScreenForSalesMan> {
                                           onWillPop: () async => false,
                                           child: Center(
                                             child: Image.asset(
-                                                'assets/loading.gif',
+                                                'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                                 scale: 5),
                                           ),
                                         ),

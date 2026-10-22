@@ -863,7 +863,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             builder: (dialogContext) => WillPopScope(
               onWillPop: () async => false,
               child: Center(
-                child: Image.asset('assets/loading.gif', scale: 5),
+                child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5),
               ),
             ),
           );
@@ -1460,7 +1460,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                         context: context,
                         barrierDismissible: false,
                         builder: (_) =>  Center(
-                          child: Image.asset('assets/loading.gif', scale: 4.5),
+                          child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5),
                         ),
                       );
 

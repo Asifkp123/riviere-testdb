@@ -606,7 +606,7 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Image.asset(
-                  "assets/images/Comfirm_Successfull.gif",
+                  "assets/images/Comfirm_Successfull-ezgif.com-gif-to-webp-converter.webp",
                   scale: 7,
                 ),
                 Text(

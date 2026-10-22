@@ -1446,7 +1446,7 @@ void showLoaderDialog(BuildContext context) {
     builder: (BuildContext context) {
       return Center(
         child: Image.asset(
-          'assets/loading.gif',
+          'assets/loading-ezgif.com-gif-to-webp-converter.webp',
           height: 300,
           width: 300,
         ),

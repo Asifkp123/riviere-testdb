@@ -326,7 +326,7 @@ class TransferForSalesExecutives extends StatelessWidget {
 
             bottomNavigationBar: (value.selectedRoute != '' || value.selectedExecutiveForSt.isNotEmpty)
                 ? value.isValidating
-                ? SafeArea(child: Center(child: Image.asset('assets/loading.gif', scale:5)))
+                ? SafeArea(child: Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale:5)))
                 : SafeArea(
                   child: Padding(
                                 padding:

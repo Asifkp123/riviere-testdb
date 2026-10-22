@@ -564,7 +564,7 @@ class Cancelleddsrscreen extends StatelessWidget {
                             height: height / 2,
                             alignment: Alignment.center,
                             child: salesManagerPro.cancelledDsrLoader
-                                ? Image.asset('assets/loading.gif', scale: 5)
+                                ? Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5)
                                 : Text_Widget(
                                     text: "No Data found",
                                     fontSize: font14,
@@ -1049,7 +1049,7 @@ class SalesOverview extends StatelessWidget {
                             barrierDismissible: false,
                             builder: (_) => Center(
                               child:
-                                  Image.asset('assets/loading.gif', scale: 4.5),
+                                  Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5),
                             ),
                           );
 
@@ -1561,7 +1561,7 @@ class SalesOverview extends StatelessWidget {
                       if (provider.pendingProgressItems.isEmpty ||
                           provider.cancelledProgressItems.isEmpty ||
                           provider.deliveredProgressItems.isEmpty) {
-                        return Image.asset('assets/loading.gif', scale: 4.5);
+                        return Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5);
                       }
 
                       return ListView.separated(

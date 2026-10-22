@@ -272,7 +272,7 @@ class SalesmanCustomersList extends StatelessWidget {
                 hasScrollBody: false,
                 child: Center(
                   child: Image.asset(
-                    'assets/loading.gif',
+                    'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                     scale: 4.5,
                   ),
                 ),
@@ -349,7 +349,7 @@ class SalesmanCustomersList extends StatelessWidget {
                         builder: (context) {
                           return Center(
                             child: Image.asset(
-                              'assets/loading.gif',
+                              'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                               scale: 4.5,
                             ),
                           );

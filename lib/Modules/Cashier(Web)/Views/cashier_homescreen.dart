@@ -361,7 +361,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 barrierDismissible: false,
                                                 builder: (_) => Center(
                                                   child: Image.asset(
-                                                      'assets/loading.gif'),
+                                                      'assets/loading-ezgif.com-gif-to-webp-converter.webp'),
                                                 ),
                                               );
                                               if (widget.fromWhere ==
@@ -672,7 +672,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                             builder: (_) =>
                                                                 Center(
                                                               child: Image.asset(
-                                                                  'assets/loading.gif'),
+                                                                  'assets/loading-ezgif.com-gif-to-webp-converter.webp'),
                                                             ),
                                                           );
 
@@ -1790,7 +1790,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                               context: context,
                               barrierDismissible: false,
                               builder: (_) => Center(
-                                child: Image.asset('assets/loading.gif'),
+                                child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp'),
                               ),
                             );
 
@@ -2145,7 +2145,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           barrierDismissible: false,
                                           builder: (context) => Center(
                                             child: Image.asset(
-                                                'assets/loading.gif'),
+                                                'assets/loading-ezgif.com-gif-to-webp-converter.webp'),
                                           ),
                                         );
 
@@ -2347,7 +2347,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           barrierDismissible: false,
                                           builder: (context) => Center(
                                             child: Image.asset(
-                                                'assets/loading.gif'),
+                                                'assets/loading-ezgif.com-gif-to-webp-converter.webp'),
                                           ),
                                         );
 
@@ -2645,7 +2645,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           barrierDismissible: false,
                                           builder: (context) => Center(
                                             child: Image.asset(
-                                                'assets/loading.gif'),
+                                                'assets/loading-ezgif.com-gif-to-webp-converter.webp'),
                                           ),
                                         );
 

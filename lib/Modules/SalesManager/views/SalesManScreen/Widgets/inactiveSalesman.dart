@@ -28,7 +28,7 @@ Widget InactiveSalesman(
       return Column(
         children: [
           sales.isLoadingStaff
-              ? Image.asset('assets/loading.gif', scale: 4.5)
+              ? Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5)
               : sales.filterSalesExecutiveListInactive.isNotEmpty
                   ? ListView.builder(
                       shrinkWrap: true,

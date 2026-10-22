@@ -124,7 +124,7 @@ class CustomersSalesman_salesManager extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     child: customerProvider.isLoading?
-                    Image.asset('assets/loading.gif', scale: 4.5,):customerList.isEmpty
+                    Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):customerList.isEmpty
                         ? Center(
                         child: Text(
                             customerProvider.isSearching

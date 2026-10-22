@@ -65,7 +65,8 @@ class OtherBrandCoolerServiceRequestPage extends StatelessWidget {
             children: [
               Center(
                 child: Image.asset(
-                  "assets/gif/complaintReg.gif",
+                  // "assets/gif/complaintReg.gif",
+                  "assets/gif/complaintReg-ezgif.com-gif-to-webp-converter.webp",
                   scale: 7,
                 ),
               ),

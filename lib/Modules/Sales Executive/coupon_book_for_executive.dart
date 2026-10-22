@@ -102,7 +102,7 @@ class CouponBookForExecutive extends StatelessWidget {
               Consumer<SalesExecutiveProvider>(
                 builder: (context5, provider, child) {
                   return  provider.isLoadSalesReport?
-                  Image.asset('assets/loading.gif', scale: 4.5,):
+                  Image.asset(  'assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):
                   provider.filterSalesReportListForSe.isEmpty?SizedBox(
                     height: height/2,
                     child: Column(

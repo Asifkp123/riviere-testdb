@@ -81,7 +81,7 @@ class _NotificationforSalesExecutiveState
           builder: (context32, saleExPro, child) {
             return saleExPro.isLoadingNotification
                 ? Image.asset(
-                    'assets/loading.gif',
+                    'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                     scale: 4.5,
                   )
                 : saleExPro.notificationsList.isEmpty

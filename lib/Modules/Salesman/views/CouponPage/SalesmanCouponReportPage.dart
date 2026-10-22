@@ -256,7 +256,7 @@ class _SalesmanCouponReportPageState extends State<SalesmanCouponReportPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Image.asset('assets/loading.gif', scale: 4.5,),
+                        Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,),
 
                       ],
                     ),

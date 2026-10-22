@@ -826,7 +826,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
       barrierDismissible: false,
       builder: (_) {
         return Center(
-          child: Image.asset('assets/loading.gif'),
+          child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp'),
         );
       },
     );

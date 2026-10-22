@@ -99,7 +99,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_isPrecached) {
-      precacheImage(const AssetImage("assets/web/waterDrop.gif"), context);
+      // precacheImage(const AssetImage("assets/web/waterDrop.gif"), context);
+      precacheImage(const AssetImage("assets/web/waterDrop-ezgif.com-gif-to-webp-converter.webp"), context);
       precacheImage(
           const AssetImage("assets/web/homescreen_asset.png"), context);
       precacheImage(const AssetImage("assets/web/icons/offers.png"), context);
@@ -133,7 +134,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
             width: width / 1,
             decoration: BoxDecoration(
               image: const DecorationImage(
-                  image: AssetImage("assets/web/waterDrop.gif"),
+                  // image: AssetImage("assets/web/waterDrop.gif"),
+                  image: AssetImage("assets/web/waterDrop-ezgif.com-gif-to-webp-converter.webp"),
                   fit: BoxFit.cover,
                   opacity: 0.2),
               color: Colors.white.withAlpha(5),
@@ -888,7 +890,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                             builder: (BuildContext context) {
                                               return Center(
                                                 child: Image.asset(
-                                                  'assets/loading.gif',
+                                                  'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                                   height: 300,
                                                   width: 300,
                                                 ),

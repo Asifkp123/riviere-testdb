@@ -27,7 +27,7 @@ class CompletedOrdersList extends StatelessWidget {
     return Consumer<SalesManProvider>(
         builder: (context84,salesmanPro,child) {
         return salesmanPro.phoneOrderLoader?
-        Image.asset('assets/loading.gif', scale: 4.5,):
+        Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,):
         salesmanPro.filterSaleManPhoneOrdersList.isEmpty?SizedBox(
           height: height/2,
           child: Column(
