@@ -493,7 +493,6 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                               // APPLIED FILTER PILLS
                               ReportAppliedFiltersWidget(
                                 appliedFilters: appliedFilters,
-                                showRegion: !isBranchManager,
                                 staffLabel: 'Added By',
                               ),
 
@@ -784,7 +783,8 @@ List<List<String>> convertCustomerReportToRows(
 
 class PaginationCustomerWidget extends StatelessWidget {
   final ReportFilterModel? appliedFilters;
-  const PaginationCustomerWidget({super.key, this.appliedFilters});
+  final String? regionQuery;
+  const PaginationCustomerWidget({super.key, this.appliedFilters, this.regionQuery});
 
   @override
   Widget build(BuildContext context) {
@@ -813,7 +813,7 @@ class PaginationCustomerWidget extends StatelessWidget {
                   : null,
               routeNumber: appliedFilters?.route,
               serviceDayQuery: appliedFilters?.serviceDay,
-              regionQuery: appliedFilters?.region,
+              regionQuery: regionQuery ?? appliedFilters?.region,
               dsrBottlesQuery: appliedFilters?.dsrBottles,
               queryText: provider.searchControllerforCustomerReport.text,
               fromDate: appliedFilters?.dateRange?.start,
@@ -842,7 +842,7 @@ class PaginationCustomerWidget extends StatelessWidget {
                   : null,
               routeNumber: appliedFilters?.route,
               serviceDayQuery: appliedFilters?.serviceDay,
-              regionQuery: appliedFilters?.region,
+              regionQuery: regionQuery ?? appliedFilters?.region,
               dsrBottlesQuery: appliedFilters?.dsrBottles,
               queryText: provider.searchControllerforCustomerReport.text,
               fromDate: appliedFilters?.dateRange?.start,
@@ -871,7 +871,7 @@ class PaginationCustomerWidget extends StatelessWidget {
                   : null,
               routeNumber: appliedFilters?.route,
               serviceDayQuery: appliedFilters?.serviceDay,
-              regionQuery: appliedFilters?.region,
+              regionQuery: regionQuery ?? appliedFilters?.region,
               dsrBottlesQuery: appliedFilters?.dsrBottles,
               queryText: provider.searchControllerforCustomerReport.text,
               fromDate: appliedFilters?.dateRange?.start,

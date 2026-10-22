@@ -527,7 +527,6 @@ class _ServiceAgreementReportScreenState
                         ),
                         ReportAppliedFiltersWidget(
                           appliedFilters: appliedFilters,
-                          showRegion: !isBranchManager,
                         ),
                         const SizedBox(height: 12),
 
