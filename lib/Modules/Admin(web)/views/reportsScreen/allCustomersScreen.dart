@@ -36,8 +36,17 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       widget.userRole == 'Branch Manager' ||
       (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
 
-  String? get effectiveRegion =>
-      isBranchManager ? widget.branchRegion : appliedFilters?.region;
+  String? get effectiveRegion {
+    if (appliedFilters?.region != null && appliedFilters!.region!.isNotEmpty) {
+      return appliedFilters!.region;
+    }
+    if (isBranchManager) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adminPro.bmRegionNames.isNotEmpty ? adminPro.bmRegionNames.first : null);
+    }
+    return null;
+  }
 
   int currentPage = 1;
   int rowsPerPage = 50;
@@ -70,11 +79,30 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
   @override
   void initState() {
     super.initState();
-    if (isBranchManager && widget.branchRegion != null) {
+    if (isBranchManager && widget.branchRegion != null && widget.branchRegion!.isNotEmpty) {
       appliedFilters = ReportFilterModel(region: widget.branchRegion);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (isBranchManager) {
+        final regions = await adminPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (appliedFilters?.region == null ||
+              appliedFilters!.region!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                appliedFilters = (appliedFilters ?? const ReportFilterModel())
+                    .copyWith(region: defaultReg);
+              });
+            }
+          }
+        }
+      }
       adminPro.getRouteDetails();
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
@@ -128,11 +156,13 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       builder: (context) {
         return ReportFilterDialog(
           initialFilter: isBranchManager
-              ? (appliedFilters?.copyWith(region: widget.branchRegion) ??
-                  ReportFilterModel(region: widget.branchRegion))
+              ? (appliedFilters ??
+                  (effectiveRegion != null
+                      ? ReportFilterModel(region: effectiveRegion)
+                      : null))
               : appliedFilters,
           showDate: true,
-          showRegion: !isBranchManager,
+          showRegion: true,
           showRoute: true,
           showCustomerCategory: true,
           showCustomerType: true,
@@ -152,15 +182,17 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
           showPrice: false,
           showPetBottleCustomer: false,
           showPetBottleFoc: true,
-          regions: adminPro.regionListForRepost,
-          routes: adminPro.getRoutesByRegion(context, effectiveRegion ?? 'Region'),
+          regions: isBranchManager
+              ? adminPro.bmRegionNames
+              : adminPro.regionListForRepost,
+          routes: adminPro.getRoutesByRegion(context, (appliedFilters?.region ?? effectiveRegion) ?? 'Region'),
           onGetRoutesByRegion: (region) {
             return adminPro.getRoutesByRegion(
-                context, isBranchManager ? (widget.branchRegion ?? 'Region') : (region ?? 'Region'));
+                context, region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region');
           },
           onGetStaffsByRegionAndType: (region, staffType) {
             return adminPro.getStaffsByRegionAndType(
-                isBranchManager ? (widget.branchRegion ?? 'Region') : region, staffType);
+                region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region', staffType);
           },
           serviceDays: const [
             'Sunday',
@@ -201,9 +233,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
 
     if (result != null) {
       setState(() {
-        appliedFilters = isBranchManager
-            ? result.copyWith(region: widget.branchRegion)
-            : result;
+        appliedFilters = result;
         currentPage = 1;
       });
       _fetchData(adminPro, page: 0);
@@ -221,8 +251,12 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
   void _onRefresh() {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
     setState(() {
-      appliedFilters = isBranchManager && widget.branchRegion != null
-          ? ReportFilterModel(region: widget.branchRegion)
+      final defaultRegion = isBranchManager
+          ? (widget.branchRegion ??
+              (adminPro.bmRegionNames.isNotEmpty ? adminPro.bmRegionNames.first : null))
+          : null;
+      appliedFilters = defaultRegion != null
+          ? ReportFilterModel(region: defaultRegion)
           : null;
       currentPage = 1;
       adminPro.searchControllerforCustomerReport.clear();
@@ -350,26 +384,32 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                     },
                                   ),
                                   const SizedBox(width: 10),
-                                   ReportFilterButton(
-                                     onTap: _openFilterDialog,
-                                     hasActiveFilters: isBranchManager
-                                         ? (appliedFilters != null &&
-                                             (appliedFilters!.route != null ||
-                                                 appliedFilters!.serviceDay != null ||
-                                                 appliedFilters!.staff != null ||
-                                                 appliedFilters!.customerCategory != null ||
-                                                 appliedFilters!.customerType != null ||
-                                                  appliedFilters!.status != null ||
-                                                 appliedFilters!.staffType != null ||
-                                                 appliedFilters!.dateRange != null ||
-                                                 appliedFilters!.isFoc ||
-                                                 appliedFilters!.isMfoc ||
-                                                 appliedFilters!.isPetBottleCustomer ||
-                                                 appliedFilters!.isPetBottleFoc ||
-                                                 appliedFilters!.dsrBottles != null))
-                                         : appliedFilters != null,
-                                   ),
-                                   const SizedBox(width: 10),
+                                  ReportFilterButton(
+                                    onTap: _openFilterDialog,
+                                    hasActiveFilters: isBranchManager
+                                        ? (appliedFilters != null &&
+                                            ((appliedFilters!.region != null &&
+                                                    appliedFilters!.region !=
+                                                        (widget.branchRegion ??
+                                                            (adminPro.bmRegionNames.isNotEmpty
+                                                                ? adminPro.bmRegionNames.first
+                                                                : null))) ||
+                                                appliedFilters!.route != null ||
+                                                appliedFilters!.serviceDay != null ||
+                                                appliedFilters!.staff != null ||
+                                                appliedFilters!.customerCategory != null ||
+                                                appliedFilters!.customerType != null ||
+                                                appliedFilters!.status != null ||
+                                                appliedFilters!.staffType != null ||
+                                                appliedFilters!.dateRange != null ||
+                                                appliedFilters!.isFoc ||
+                                                appliedFilters!.isMfoc ||
+                                                appliedFilters!.isPetBottleCustomer ||
+                                                appliedFilters!.isPetBottleFoc ||
+                                                appliedFilters!.dsrBottles != null))
+                                        : appliedFilters != null,
+                                  ),
+                                  const SizedBox(width: 10),
                                    ReportSearchButton(
                                      onTap: _onSearch,
                                    ),
