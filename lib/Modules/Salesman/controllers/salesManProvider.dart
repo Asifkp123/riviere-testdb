@@ -7208,17 +7208,22 @@ class SalesManProvider extends ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'markOrdersAsViewed',
     );
-    WriteBatch batch = FirebaseFirestore.instance.batch();
-    for (var order in filterSaleManPhoneOrdersList) {
-      DocumentReference orderRef =
-          db.collection("PHONE_ORDERS").doc(order.phoneOrderId);
-      batch.update(orderRef, {
-        "VIEWED_BY":
-            FieldValue.arrayUnion([userId]) // Add user ID to viewed list
-      });
-      session.trackUpdate('STOCKS', 'doc');
+    try {
+      WriteBatch batch = FirebaseFirestore.instance.batch();
+      for (var order in filterSaleManPhoneOrdersList) {
+        if (order.phoneOrderId.isEmpty) continue;
+        DocumentReference orderRef =
+            db.collection("PHONE_ORDERS").doc(order.phoneOrderId);
+        batch.set(orderRef, {
+          "VIEWED_BY":
+              FieldValue.arrayUnion([userId]) // Add user ID to viewed list
+        }, SetOptions(merge: true));
+        session.trackUpdate('STOCKS', 'doc');
+      }
+      await batch.commit();
+    } catch (e) {
+      print("Error in markOrdersAsViewed: $e");
     }
-    await batch.commit();
   }
 
   searchPhoneOrdersList(String item) {

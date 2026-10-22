@@ -1311,10 +1311,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                   oldDocData['CALLED_STATUS'] == 'REASSIGN' ||
                   oldDocData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED'));
 
-      final String rootPhoneOrderId = (oldDocData?['PHONE_ORDER_ID'] ??
-              (phoneOrderId.contains('_')
-                  ? phoneOrderId.split('_').first
-                  : phoneOrderId))
+      final String rootPhoneOrderId = (!isEdit
+              ? phoneOrderId
+              : (oldDocData?['PHONE_ORDER_ID'] != null &&
+                      oldDocData!['PHONE_ORDER_ID'].toString().isNotEmpty)
+                  ? oldDocData!['PHONE_ORDER_ID'].toString()
+                  : RegExp(r'_\d{10,}$').hasMatch(phoneOrderId)
+                      ? phoneOrderId.substring(0, phoneOrderId.lastIndexOf('_'))
+                      : phoneOrderId)
           .toString();
 
       String newLogId = rootPhoneOrderId;

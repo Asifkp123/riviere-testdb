@@ -293,8 +293,12 @@ class _HomeScreenForSalesManState extends State<HomeScreenForSalesMan> {
                                           context,
                                         );
 
-                                        await salesManPro
-                                            .markOrdersAsViewed(userId);
+                                        try {
+                                          await salesManPro
+                                              .markOrdersAsViewed(userId);
+                                        } catch (e) {
+                                          print("Error in markOrdersAsViewed: $e");
+                                        }
                                       } catch (e) {
                                         // Close loader on error
                                         if (Navigator.canPop(context)) {
