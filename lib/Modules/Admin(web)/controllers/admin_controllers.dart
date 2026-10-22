@@ -34977,7 +34977,10 @@ class AdminProvider with ChangeNotifier {
 
   List<RegionDeliverySummary> allRegionDeliverySummaries = [];
   bool isLoadingRegionsDeliveries = false;
-  Future<void> fetchAllRegionsDeliveriesCount(DateTime selectedDate) async {
+  Future<void> fetchAllRegionsDeliveriesCount(
+    DateTime selectedDate, {
+    List<String>? targetRegionNames,
+  }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllRegionsDeliveriesCount',
     );
@@ -34995,6 +34998,13 @@ class AdminProvider with ChangeNotifier {
             regionDoc.data() as Map<String, dynamic>;
         String regionId = regionDoc.id;
         String regionName = regionData["REGION_NAME"] ?? "Unknown";
+
+        if (targetRegionNames != null &&
+            targetRegionNames.isNotEmpty &&
+            !targetRegionNames.any((r) =>
+                r.trim().toLowerCase() == regionName.trim().toLowerCase())) {
+          continue;
+        }
 
         final summary = await fetchRegionDeliveriesCount(
             regionId, regionName, selectedDate);
@@ -35015,7 +35025,9 @@ class AdminProvider with ChangeNotifier {
   DateTime selectDailySalesReportDate = DateTime.now();
   DateTime get selectedDailySalesReportDate => selectDailySalesReportDate;
   Future<void> selectDailySalesReportDateWiseFilter(
-      BuildContext context) async {
+    BuildContext context, {
+    List<String>? targetRegionNames,
+  }) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: selectDailySalesReportDate,
@@ -35025,7 +35037,10 @@ class AdminProvider with ChangeNotifier {
     if (pickedDate != null) {
       selectDailySalesReportDate = pickedDate;
       notifyListeners();
-      await fetchAllRegionsDeliveriesCount(selectDailySalesReportDate);
+      await fetchAllRegionsDeliveriesCount(
+        selectDailySalesReportDate,
+        targetRegionNames: targetRegionNames,
+      );
     }
   }
 
