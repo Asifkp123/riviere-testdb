@@ -348,6 +348,104 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                             child: routeWiseDropdown("Routes", context,
                                 widget.adminRegionId, widget.regionName,widget.cashierId))),
                     sizedBoxWT10,
+                    Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider, CashierProvider>(
+                      builder: (context, headDashPro, headMainPro, cashierPro, child) {
+                        return Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: headMainPro.isFetchingSalesReport
+                                ? null
+                                : () async {
+                                    final start = headDashPro.startDateForRegionSalesReport ?? DateTime.now();
+                                    final end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
+                                    final startOfDay = DateTime(start.year, start.month, start.day, 0, 0, 0);
+                                    final endOfDay = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+
+                                    final selectedRoute = headMainPro.selectedSalesReportRoute;
+                                    final targetRoute = (selectedRoute == null || selectedRoute == "All") ? "" : selectedRoute;
+
+                                    final selectedStaff = cashierPro.selectedSalesExecutiveId;
+                                    final targetStaffId = (selectedStaff.isEmpty || selectedStaff == "All") ? "" : selectedStaff;
+
+                                    await headMainPro.fetchSeOrRouteSalesReportForCashier(
+                                      widget.adminRegionId,
+                                      startOfDay,
+                                      endOfDay,
+                                      targetRoute,
+                                      staffId: targetStaffId,
+                                    );
+
+                                    headDashPro.fetchSettlementCountForDateForCash(
+                                      startOfDay,
+                                      endOfDay,
+                                      widget.adminRegionId,
+                                      targetRoute,
+                                      staffId: targetStaffId,
+                                    );
+
+                                    headMainPro.fetchCouponSalesForHeadCashier(
+                                      widget.adminRegionId,
+                                      startOfDay,
+                                      endOfDay,
+                                      targetRoute,
+                                      staffId: targetStaffId,
+                                    );
+
+                                    await cashierPro.fetchSettlementDetailsForRegion(
+                                      widget.cashierId,
+                                      startOfDay,
+                                      endOfDay,
+                                      selectedRoute: targetRoute,
+                                      selectedStaffId: targetStaffId,
+                                    );
+                                  },
+                            child: Container(
+                              height: 50,
+                              padding: const EdgeInsets.symmetric(horizontal: 18),
+                              decoration: BoxDecoration(
+                                color: blue2C3F,
+                                borderRadius: BorderRadius.circular(8),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    offset: const Offset(0, 2),
+                                    blurRadius: 4,
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (headMainPro.isFetchingSalesReport)
+                                    const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                      ),
+                                    )
+                                  else
+                                    const Icon(Icons.search, color: Colors.white, size: 20),
+                                  const SizedBox(width: 8),
+                                  const Text(
+                                    "Search",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    sizedBoxWT10,
                     Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,CashierProvider>(
                         builder: (context1, headDashPro, headMainPro, cashierPro,child) {
                       return Material(
@@ -379,25 +477,30 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                                 );
                                 // headProvider.fetchSettlementCountForDateForCash(headProvider.startDateForRegionSalesReport!, headProvider.endDateForRegionSalesReport!, regionId);
 
+                                final selectedStaff = cashierPro.selectedSalesExecutiveId;
+                                final targetStaffId = (selectedStaff.isEmpty || selectedStaff == "All") ? "" : selectedStaff;
+                                final selectedRoute = headMainPro.selectedSalesReportRoute;
+                                final targetRoute = (selectedRoute == null || selectedRoute == "All") ? "" : selectedRoute;
+
                                 await headMainPro
                                     .fetchSeOrRouteSalesReportForCashier(
                                         widget.adminRegionId,
                                         startOfDay,
                                         endOfDay,
-                                        headMainPro.selectedSalesReportRoute ??
-                                            "");
-                                // headDashPro.fetchHeadCashierRoutesByRegionForCash(widget.regionName);
-                                // headDashPro.fetchExecutiveDetailsByRegionForCash(widget.regionName);
+                                        targetRoute,
+                                        staffId: targetStaffId);
                                 headDashPro.fetchSettlementCountForDateForCash(
                                     startOfDay,
                                     endOfDay,
                                     widget.adminRegionId,
-                                    headMainPro.selectedSalesReportRoute ?? "");
+                                    targetRoute,
+                                    staffId: targetStaffId);
                                 headMainPro.fetchCouponSalesForHeadCashier(
                                     widget.adminRegionId,
                                     startOfDay,
                                     endOfDay,
-                                    headMainPro.selectedSalesReportRoute ?? "");
+                                    targetRoute,
+                                    staffId: targetStaffId);
                                 print("📡 CALLING fetchSettlementDetailsForRegion...");
                                 print("   staffId: ${widget.adminRegionId}");
                                 print("   date passed: $startOfDay");
@@ -406,8 +509,8 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                                   widget.cashierId,
                                   startOfDay,
                                   endOfDay,
-                                  selectedRoute: headMainPro.selectedSalesReportRoute,
-                                  selectedStaffId: cashierPro.selectedSalesExecutiveId,
+                                  selectedRoute: targetRoute,
+                                  selectedStaffId: targetStaffId,
                                 );
                                 // ✅ Step 3: After fetch — result check
                                 print("✅ AFTER FETCH:");
@@ -423,22 +526,38 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                                 headDashPro
                                     .fetchHeadCashierRoutesByRegionForCash(
                                         widget.regionName);
-                                // headDashPro.fetchExecutiveDetailsByRegionForCash(widget.regionName);
-                                // headDashPro.fetchSettlementCountForDateForCash(headDashPro.startDateForRegionSalesReport ?? DateTime.now(), headDashPro.endDateForRegionSalesReport!, widget.adminRegionId,);
+                                final selectedStaff = cashierPro.selectedSalesExecutiveId;
+                                final targetStaffId = (selectedStaff.isEmpty || selectedStaff == "All") ? "" : selectedStaff;
+                                final selectedRoute = headMainPro.selectedSalesReportRoute;
+                                final targetRoute = (selectedRoute == null || selectedRoute == "All") ? "" : selectedRoute;
+                                final start = headDashPro.startDateForRegionSalesReport ?? DateTime.now();
+                                final end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
                                 headMainPro.fetchCouponSalesForHeadCashier(
                                     widget.adminRegionId,
-                                    headDashPro.startDateForRegionSalesReport ??
-                                        DateTime.now(),
-                                    headDashPro.endDateForRegionSalesReport!,
-                                    headMainPro.selectedSalesReportRoute);
+                                    start,
+                                    end,
+                                    targetRoute,
+                                    staffId: targetStaffId);
                                 await headMainPro
                                     .fetchSeOrRouteSalesReportForCashier(
                                         widget.adminRegionId,
-                                        headDashPro
-                                            .startDateForRegionSalesReport!,
-                                        headDashPro
-                                            .endDateForRegionSalesReport!,
-                                        headMainPro.selectedSalesReportRoute);
+                                        start,
+                                        end,
+                                        targetRoute,
+                                        staffId: targetStaffId);
+                                headDashPro.fetchSettlementCountForDateForCash(
+                                    start,
+                                    end,
+                                    widget.adminRegionId,
+                                    targetRoute,
+                                    staffId: targetStaffId);
+                                await cashierPro.fetchSettlementDetailsForRegion(
+                                  widget.cashierId,
+                                  start,
+                                  end,
+                                  selectedRoute: targetRoute,
+                                  selectedStaffId: targetStaffId,
+                                );
                               },
                             );
                           },
@@ -523,6 +642,11 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                                     firstDate,
                                     endDate,
                                     null);
+                            await cashierPro.fetchSettlementDetailsForRegion(
+                              widget.cashierId,
+                              firstDate,
+                              endDate,
+                            );
                           },
                           child: Container(
                             padding: EdgeInsets.all(6),
@@ -1473,7 +1597,9 @@ Widget routeSaleExecutiveDropdown(
         child: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
             isExpanded: true,
-            value: pro.selectedSalesExecutiveId.isEmpty
+            value: (pro.selectedSalesExecutiveId.isEmpty ||
+                    (pro.selectedSalesExecutiveId != "All" &&
+                        !pro.RegionsalesExecutiveList.any((s) => s.staffId == pro.selectedSalesExecutiveId)))
                 ? null
                 : pro.selectedSalesExecutiveId,
             hint: Padding(
@@ -1506,47 +1632,9 @@ Widget routeSaleExecutiveDropdown(
               }).toList(),
             ],
 
-            onChanged: (value) async {
+            onChanged: (value) {
               if (value == null) return;
-
               pro.setSelectedSalesExecutiveId(value);
-
-              String staffId = value == "All" ? "" : value; // "" if All selected
-
-              headMainPro
-                  .setSelectedRoute(headMainPro.selectedSalesReportRoute ?? "");
-
-              // Sales Report
-              await headMainPro.fetchSeOrRouteSalesReportForCashier(
-                regionId,
-                headDashPro.startDateForRegionSalesReport!,
-                headDashPro.endDateForRegionSalesReport!,
-                headMainPro.selectedSalesReportRoute ?? "",
-                staffId: staffId,
-              );
-
-              headDashPro.fetchSettlementCountForDateForCash(
-                headDashPro.startDateForRegionSalesReport!,
-                headDashPro.endDateForRegionSalesReport!,
-                regionId,
-                headMainPro.selectedSalesReportRoute ?? "",
-                staffId: staffId,
-              );
-
-              headMainPro.fetchCouponSalesForHeadCashier(
-                regionId,
-                headDashPro.startDateForRegionSalesReport!,
-                headDashPro.endDateForRegionSalesReport!,
-                headMainPro.selectedSalesReportRoute ?? "",
-                staffId: staffId,
-              );
-              await pro.fetchSettlementDetailsForRegion(
-                cashierId,
-                headDashPro.startDateForRegionSalesReport!,
-                headDashPro.endDateForRegionSalesReport!,
-                selectedRoute: headMainPro.selectedSalesReportRoute,
-                selectedStaffId: staffId,
-              );
             },
 
             icon: const Padding(
@@ -1687,45 +1775,9 @@ void showRouteSearchDialog(
                                     ? const Icon(Icons.check,
                                         color: Colors.green)
                                     : null,
-                                onTap: () async {
+                                onTap: () {
                                   Navigator.pop(context);
-
-
-                                  pro.setSelectedSalesExecutiveId("");
-
                                   headMainPro.setSelectedRoute(route);
-
-                                  final String targetRoute = route == "All" ? "" : route;
-
-                                  await headMainPro
-                                      .fetchSeOrRouteSalesReportForCashier(
-                                    regionId,
-                                    headDashPro.startDateForRegionSalesReport!,
-                                    headDashPro.endDateForRegionSalesReport!,
-                                    targetRoute,
-                                  );
-
-                                  headDashPro
-                                      .fetchSettlementCountForDateForCash(
-                                    headDashPro.startDateForRegionSalesReport!,
-                                    headDashPro.endDateForRegionSalesReport!,
-                                    regionId,
-                                    targetRoute,
-                                  );
-
-                                  headMainPro.fetchCouponSalesForHeadCashier(
-                                    regionId,
-                                    headDashPro.startDateForRegionSalesReport!,
-                                    headDashPro.endDateForRegionSalesReport!,
-                                    targetRoute,
-                                  );
-                                  await pro.fetchSettlementDetailsForRegion(
-                                    cashierId,
-                                    headDashPro.startDateForRegionSalesReport!,
-                                    headDashPro.endDateForRegionSalesReport!,
-                                    selectedRoute: targetRoute,
-                                    selectedStaffId: "",
-                                  );
                                 },
                               );
                             },
