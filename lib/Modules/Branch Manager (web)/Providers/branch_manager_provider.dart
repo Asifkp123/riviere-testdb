@@ -2327,6 +2327,25 @@ class BranchManagerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void selectRegionForDriverGM(
+      String regionName, String regionId, String currentStatus) {
+    selectedRegionNameForDriver = regionName;
+    selectedRegionIdForDriver = regionId;
+    driverSearchQuery = '';
+    driverSearchController.clear();
+    activeDriversListForBm.clear();
+    filterActiveDriversListForBm.clear();
+    vacationDriversListForBm.clear();
+    filterVacationDriversListForBm.clear();
+    inactiveDriversListForBm.clear();
+    filterInactiveDriversListForBm.clear();
+    _lastDriverDoc = null;
+    hasMoreDrivers = true;
+    notifyListeners();
+    getDriverCountGM();
+    getDriversForGM(statusType: currentStatus);
+  }
+
   String driverSearchQuery = '';
   final TextEditingController driverSearchController = TextEditingController();
   Future<void> getDriversForGM({
@@ -2523,19 +2542,25 @@ class BranchManagerProvider extends ChangeNotifier {
       functionName: 'getDriverCountGM',
     );
     try {
-      final querySnapshot = await db
+      Query<Map<String, dynamic>> baseQuery = db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-          .where("STATUS", whereIn: const ["ACTIVE", "VACATION", "INACTIVE", "DEACTIVATED"])
-          .get();
-          session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
+          .where("STATUS", whereIn: const ["ACTIVE", "VACATION", "INACTIVE", "DEACTIVATED"]);
+
+      if (selectedRegionIdForDriver.isNotEmpty &&
+          selectedRegionIdForDriver != 'all') {
+        baseQuery = baseQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionIdForDriver);
+      }
+
+      final querySnapshot = await baseQuery.get();
+      session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
       int active = 0;
       int vacation = 0;
       int inactive = 0;
 
       for (var element in querySnapshot.docs) {
-        final map = element.data();
+        final Map<String, dynamic> map = element.data();
 
         final dynamic rawIsDeact = map["IS_DEACTIVATED"];
         final bool isDeactBool = rawIsDeact == true ||
@@ -2758,6 +2783,12 @@ class BranchManagerProvider extends ChangeNotifier {
                     0.0),
           ),
         );
+      }
+      if (selectedRegionIdForDriver.isNotEmpty &&
+          selectedRegionIdForDriver != 'all') {
+        searchResults = searchResults
+            .where((s) => s.staffRegionId == selectedRegionIdForDriver)
+            .toList();
       }
       filterDriversListForBm = searchResults;
       filterActiveDriversListForBm = searchResults;

@@ -1458,20 +1458,24 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
       'Qty',
       'Amount',
       'Payment Method',
+      'Reference Code',
+      'Payment Status',
       'Time'
     ];
 
     final flexMap = {
-      'SL No.': 0.5,
-      'Customer Name': 2,
+      'SL No.': 0.6,
+      'Customer Name': 2.0,
       'Route': 1.2,
       'Mobile number': 1.5,
       'Customer Code': 1.2,
-      'Product': 2,
-      'Price': 1,
+      'Product': 2.0,
+      'Price': 1.0,
       'Qty': 0.8,
       'Amount': 1.2,
-      'Payment Method': 2,
+      'Payment Method': 1.5,
+      'Reference Code': 1.5,
+      'Payment Status': 1.4,
       'Time': 1.2,
     };
     return Container(
@@ -1479,10 +1483,10 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       child: Row(
         children: headers.map((header) {
-          final flex = flexMap[header] ?? 1;
+          final flex = flexMap[header] ?? 1.0;
           final isLeftAlign = ['Customer Name', 'Product'].contains(header);
           return Expanded(
-            flex: flex.round(),
+            flex: (flex * 10).round(),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Align(
@@ -1512,6 +1516,61 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
     }
     final isEvenRow = index % 2 == 0;
 
+    String referenceCode = '';
+    void checkAndSetRef(dynamic val) {
+      if (referenceCode.isNotEmpty) return;
+      if (val == null) return;
+      final s = val.toString().trim();
+      if (s.isNotEmpty && s.toLowerCase() != 'null' && s.toLowerCase() != 'unknown' && s != '-') {
+        referenceCode = s;
+      }
+    }
+
+    checkAndSetRef(row['REFERENCE_CODE']);
+    checkAndSetRef(row['reference_code']);
+    checkAndSetRef(row['referenceCode']);
+    checkAndSetRef(row['PAYMENT_REFERENCE']);
+    checkAndSetRef(row['REFERENCE_NO']);
+    checkAndSetRef(row['REF_CODE']);
+    checkAndSetRef(row['ref_code']);
+
+    String paymentStatus = '';
+    void checkAndSetStatus(dynamic val) {
+      if (paymentStatus.isNotEmpty) return;
+      if (val == null) return;
+      final s = val.toString().trim();
+      if (s.isNotEmpty && s.toLowerCase() != 'null' && s.toLowerCase() != 'unknown' && s != '-') {
+        paymentStatus = s;
+      }
+    }
+
+    final method = (row['paymentMethod'] ?? row['payment_method'] ?? '').toString().toUpperCase();
+    if (method.contains('LINK')) {
+      checkAndSetStatus(row['PAYMENT_LINK_STATUS']);
+      checkAndSetStatus(row['paymentLinkStatus']);
+    } else if (method.contains('BANK') || method.contains('TRANSFER')) {
+      checkAndSetStatus(row['BANK_TRANSFER_STATUS']);
+      checkAndSetStatus(row['bankTransferStatus']);
+    }
+    checkAndSetStatus(row['paymentStatus']);
+    checkAndSetStatus(row['PAYMENT_STATUS']);
+    checkAndSetStatus(row['PAYMENT_LINK_STATUS']);
+    checkAndSetStatus(row['BANK_TRANSFER_STATUS']);
+    checkAndSetStatus(row['paymentLinkStatus']);
+    checkAndSetStatus(row['bankTransferStatus']);
+    checkAndSetStatus(row['STATUS']);
+    checkAndSetStatus(row['status']);
+
+    Color? statusColor;
+    final upperStatus = paymentStatus.toUpperCase();
+    if (upperStatus == 'SUCCESS' || upperStatus == 'PAID' || upperStatus == 'APPROVED' || upperStatus == 'RECEIVED' || upperStatus == 'VERIFIED') {
+      statusColor = green7100;
+    } else if (upperStatus == 'PENDING') {
+      statusColor = const Color(0xFFE67E22);
+    } else if (upperStatus == 'FAILED' || upperStatus == 'REJECTED' || upperStatus == 'CANCELLED') {
+      statusColor = Colors.red.shade700;
+    }
+
     return Column(
       children: List.generate(productList.length, (i) {
         final product = productList[i];
@@ -1521,9 +1580,9 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
           child: Row(
             children: [
               // SL No.
-              _buildCell(i == 0 ? '${index + 1}' : '', flex: 0.5, center: true),
+              _buildCell(i == 0 ? '${index + 1}' : '', flex: 0.6, center: true),
               // Customer Name
-              _buildCell(i == 0 ? (row['customer name'] ?? '') : '', flex: 2, left: true),
+              _buildCell(i == 0 ? (row['customer name'] ?? '') : '', flex: 2.0, left: true),
               // Route
               _buildCell(i == 0 ? (row['route'] ?? '') : '', flex: 1.2, center: true),
               // Mobile number
@@ -1541,7 +1600,7 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
                   center: true),
               // Product (name only – Type ഇ ഇ )
               Expanded(
-                flex: 2,
+                flex: (2.0 * 10).round(),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Align(
@@ -1560,7 +1619,7 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
               // Price
               _buildCell(
                 (product['price'] ?? 0).toStringAsFixed(2),
-                flex: 1,
+                flex: 1.0,
                 center: true,
               ),
               // Qty
@@ -1576,16 +1635,34 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
                 center: true,
               ),
 
+              // Payment Method
               _buildCell(
                 i == 0 ? (row['paymentMethod'] ?? '').toString() : '',
-                flex: 2,
+                flex: 1.5,
                 center: true,
               ),
+
+              // Reference Code
+              _buildCell(
+                i == 0 ? (referenceCode.isNotEmpty ? referenceCode : '-') : '',
+                flex: 1.5,
+                center: true,
+              ),
+
+              // Payment Status
+              _buildCell(
+                i == 0 ? (paymentStatus.isNotEmpty ? paymentStatus : '-') : '',
+                flex: 1.4,
+                center: true,
+                color: statusColor,
+              ),
+
+              // Time
               _buildCell(
                 i == 0
                     ? (row['time'] is DateTime
                     ? outputTimeFormat.format(row['time'])
-                    : 'N/A')
+                    : (row['time']?.toString() ?? 'N/A'))
                     : '',
                 flex: 1.2,
                 center: true,
@@ -1597,9 +1674,9 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
     );
   }
 
-  Widget _buildCell(String text, {required double flex, bool left = false, bool center = false}) {
+  Widget _buildCell(String text, {required double flex, bool left = false, bool center = false, Color? color}) {
     return Expanded(
-      flex: flex.round(),
+      flex: (flex * 10).round(),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Align(
@@ -1609,7 +1686,7 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.poppins(
-              textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black),
+              textStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: color ?? Colors.black),
             ),
           ),
         ),

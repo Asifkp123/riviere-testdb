@@ -4975,6 +4975,9 @@ class SalesManProvider extends ChangeNotifier {
   int orderedFiveGallonBottles = 0;
   String phoneOrderPaymentStatus = '';
   double bankTransferAmount = 0;
+  String referenceCode = '';
+  String paymentLinkStatus = '';
+  String bankTransferStatus = '';
   String transactionType = '';
   dynamic phoneOrderTransactionImage;
   Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
@@ -4983,10 +4986,13 @@ class SalesManProvider extends ChangeNotifier {
     );
     try {
       phoneOrderPaymentStatus = '';
+      paymentLinkStatus = '';
+      bankTransferStatus = '';
       phoneOrderTransactionImage = null;
       _phoneOrderProductsList.clear();
       orderedFiveGallonBottles = 0;
       bankTransferAmount = 0;
+      referenceCode = '';
       transactionType = '';
       _phoneOrderProductsLoading = true;
       notifyListeners();
@@ -5002,6 +5008,9 @@ class SalesManProvider extends ChangeNotifier {
 
         bankTransferAmount = (data["PAYMENT_LINK_AMOUNT"] ?? data["BANK_TRANSFER_AMOUNT"] ?? 0).toDouble();
         transactionType = data["PAYMENT_TYPE"] ?? "";
+        referenceCode = (data["REFERENCE_CODE"] ?? data["REF_CODE"] ?? data["referenceCode"] ?? "").toString();
+        paymentLinkStatus = (data["PAYMENT_LINK_STATUS"] ?? data["PAYMENT_STATUS"] ?? "").toString();
+        bankTransferStatus = (data["BANK_TRANSFER_STATUS"] ?? data["PAYMENT_STATUS"] ?? "").toString();
         phoneOrderPaymentStatus = data["PHONE_ORDER_PAYMENT_STATUS"] ?? "";
         orderedFiveGallonBottles = data["FIVE_GALLON_BOTTLE"] ?? 0;
         phoneOrderTransactionImage = data["TRANSACTION_IMAGE"];
@@ -7996,8 +8005,11 @@ class SalesManProvider extends ChangeNotifier {
     _isProcessing = false;
     log("Reach Line No 5.1.3: _isProcessing set to false");
     phoneOrderPaymentStatus = '';
+    paymentLinkStatus = '';
+    bankTransferStatus = '';
     log("Reach Line No 5.1.4: phoneOrderPaymentStatus cleared");
     bankTransferAmount = 0;
+    referenceCode = '';
     transactionType = '';
     log("Reach Line No 5.1.5: bankTransferAmount set to 0");
     returnDsrCt.text = "0";
@@ -9744,6 +9756,25 @@ class SalesManProvider extends ChangeNotifier {
 
         final phoneOrderDoc = await db.collection("PHONE_ORDERS").doc(phoneOrderId).get();
         final Map<String, dynamic> existingPhoneData = (phoneOrderDoc.data() as Map<String, dynamic>?) ?? {};
+        if (referenceCode.isEmpty) {
+          referenceCode = (existingPhoneData['REFERENCE_CODE'] ??
+                  existingPhoneData['REF_CODE'] ??
+                  existingPhoneData['referenceCode'] ??
+                  '')
+              .toString();
+        }
+        if (paymentLinkStatus.isEmpty && existingPhoneData['PAYMENT_LINK_STATUS'] != null) {
+          paymentLinkStatus = existingPhoneData['PAYMENT_LINK_STATUS'].toString().trim();
+        }
+        if (bankTransferStatus.isEmpty && existingPhoneData['BANK_TRANSFER_STATUS'] != null) {
+          bankTransferStatus = existingPhoneData['BANK_TRANSFER_STATUS'].toString().trim();
+        }
+        if (paymentLinkStatus.isEmpty && existingPhoneData['PAYMENT_STATUS'] != null) {
+          paymentLinkStatus = existingPhoneData['PAYMENT_STATUS'].toString().trim();
+        }
+        if (bankTransferStatus.isEmpty && existingPhoneData['PAYMENT_STATUS'] != null) {
+          bankTransferStatus = existingPhoneData['PAYMENT_STATUS'].toString().trim();
+        }
         final String activeLogId = (existingPhoneData['ACTIVE_LOG_ID'] != null &&
                 existingPhoneData['ACTIVE_LOG_ID'].toString().isNotEmpty)
             ? existingPhoneData['ACTIVE_LOG_ID'].toString()
@@ -10062,6 +10093,53 @@ class SalesManProvider extends ChangeNotifier {
       }
       if (selectedPaymentTypes.contains("Card")) {
         salesMap["CARD_TYPE"] = {"TYPE": cardTypeNew ?? ""};
+      }
+      final bool isOnlinePayment = selectedPaymentTypes.contains("Online") ||
+          paymentTypeListNew.contains("ONLINE") ||
+          transactionType.toUpperCase().contains("ONLINE") ||
+          transactionType.toUpperCase().contains("BANK") ||
+          transactionType.toUpperCase().contains("PAYMENT LINK") ||
+          transactionType.toUpperCase().contains("PAYMENT_LINK") ||
+          bankTransferAmount > 0 ||
+          bankTransferAmountNew > 0 ||
+          customerData.paymentType.any((p) => p.toString().toUpperCase().contains("ONLINE"));
+
+      if (isOnlinePayment) {
+        salesMap["REFERENCE_CODE"] = referenceCode;
+
+        final String typeCombined = [
+          bankTransferTypeNew,
+          transactionType,
+          ...customerData.paymentType,
+        ].where((e) => e != null).join(' ').toUpperCase();
+
+        final bool isPL = typeCombined.contains("PAYMENT LINK") ||
+            typeCombined.contains("PAYMENT_LINK") ||
+            paymentLinkStatus.isNotEmpty;
+        final bool isBT = typeCombined.contains("BANK") ||
+            bankTransferStatus.isNotEmpty;
+
+        final String plStatus = paymentLinkStatus.isNotEmpty
+            ? paymentLinkStatus
+            : (phoneOrderPaymentStatus.isNotEmpty && phoneOrderPaymentStatus.toUpperCase() != 'COMPLETED'
+                ? phoneOrderPaymentStatus
+                : 'PENDING');
+        final String btStatus = bankTransferStatus.isNotEmpty
+            ? bankTransferStatus
+            : (phoneOrderPaymentStatus.isNotEmpty && phoneOrderPaymentStatus.toUpperCase() != 'COMPLETED'
+                ? phoneOrderPaymentStatus
+                : 'PENDING');
+
+        if (isPL) {
+          salesMap["PAYMENT_LINK_STATUS"] = plStatus;
+        }
+        if (isBT) {
+          salesMap["BANK_TRANSFER_STATUS"] = btStatus;
+        }
+        if (!isPL && !isBT) {
+          salesMap["PAYMENT_LINK_STATUS"] = plStatus;
+          salesMap["BANK_TRANSFER_STATUS"] = btStatus;
+        }
       }
       salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
 

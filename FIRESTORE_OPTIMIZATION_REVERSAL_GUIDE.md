@@ -1716,6 +1716,32 @@
 * **How to Revert**:
   - In `fetchReActiveReportBigQuery.js`, set `T_CUSTOMERS` back to `CUSTOMERS_raw_latest`, restore inline count query and remove in-memory cache.
 
+#### F. Online Payment Status & Reference Code Optimization (`sales_details_screen.dart`, `salesManProvider.dart`, `pendingOrderDetailCard.dart`)
+* **File Lines**:
+  - [`sales_details_screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart#L7048-L7135)
+  - [`salesManProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L4975-L5012)
+  - [`pendingOrderDetailCard.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart#L918-L928)
+* **What was added**:
+  - In `salesManProvider.dart`: Added in-memory tracking for `paymentLinkStatus` and `bankTransferStatus`, populated during `fetchPhoneOrderProducts` and `addDailySales`.
+  - In `addDailySales`: Assembles `REFERENCE_CODE`, `PAYMENT_LINK_STATUS`, and/or `BANK_TRANSFER_STATUS` directly into `salesMap` atomically when `BILLS` is initially written.
+  - In `pendingOrderDetailCard.dart`: Pre-populates provider from `customerData` before navigation to avoid any round-trip fetch delay.
+  - In `sales_details_screen.dart`: Auto-loads in `initState` in background, and executes non-blocking instant merge in `handleSale` to eliminate UI latency and lag.
+* **How to Revert**:
+  - Revert `salesMap` additions in `addDailySales` and restore original `set` call in `sales_details_screen.dart`.
+
+#### G. Online Payment Status Column in Cashier Table (`sales_by_card_for_cashier.dart`, `casher_controller.dart`, `HeadCashierMainProvider.dart`)
+* **File Lines**:
+  - [`sales_by_card_for_cashier.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart#L1450-L1645)
+  - [`casher_controller.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Controllers/casher_controller.dart#L11885-L12625)
+  - [`HeadCashierMainProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart#L8845-L8858)
+* **What was added**:
+  - In `SalesByOnlineForCashier` table (`sales_by_card_for_cashier.dart`): Added `'Payment Status'` column next to `'Reference Code'` in both headers and row cells with color-coded status highlighting (e.g. green for SUCCESS / PAID / APPROVED / RECEIVED, orange for PENDING, red for FAILED).
+  - In `casher_controller.dart`: Populated `'PAYMENT_LINK_STATUS'`, `'BANK_TRANSFER_STATUS'`, and `'paymentStatus'` in both `fetchCustomersByPaymentType` and route search customer row mappings.
+  - In `HeadCashierMainProvider.dart`: Added mapping for `'PAYMENT_LINK_STATUS'`, `'BANK_TRANSFER_STATUS'`, and `'paymentStatus'` for `HC` context.
+* **How to Revert**:
+  - Remove `'Payment Status'` from `headers`, `flexMap`, and row children in `sales_by_card_for_cashier.dart`.
+  - Remove status fields from `customersByPaymentTypeList` mapped items in `casher_controller.dart` and `HeadCashierMainProvider.dart`.
+
 ---
 
 ## ⚡ Emergency Reversal Command / Prompt for AI

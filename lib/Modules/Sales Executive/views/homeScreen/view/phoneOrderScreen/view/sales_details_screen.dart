@@ -105,9 +105,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       // salesmanPro.resetViewMore();
       // salesmanPro.clearSelectedCouponsInitial();
 
-      // if (widget.phoneOrderId.isNotEmpty) {
-      //   await salesmanPro.fetchPhoneOrderProducts(widget.phoneOrderId);
-      // }
+      if (widget.phoneOrderId.isNotEmpty &&
+          (salesmanPro.referenceCode.isEmpty ||
+              (salesmanPro.paymentLinkStatus.isEmpty &&
+                  salesmanPro.bankTransferStatus.isEmpty))) {
+        salesmanPro.fetchPhoneOrderProducts(widget.phoneOrderId);
+      }
 
       // final salesExecutivePro =
       //     Provider.of<SalesExecutiveProvider>(context, listen: false);
@@ -7031,6 +7034,82 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       salesmanPro.setSaleInProgress(false);
       if (!context.mounted) return;
       return;
+    }
+
+    final bool isOnlinePayment = salesmanPro.selectedPaymentTypes.contains("Online") ||
+        salesmanPro.transactionType.toUpperCase().contains("ONLINE") ||
+        salesmanPro.transactionType.toUpperCase().contains("BANK") ||
+        salesmanPro.transactionType.toUpperCase().contains("PAYMENT LINK") ||
+        salesmanPro.transactionType.toUpperCase().contains("PAYMENT_LINK") ||
+        salesmanPro.bankTransferAmount > 0 ||
+        salesmanPro.bankTransferAmountNew > 0 ||
+        widget.customerData.paymentType.any((p) => p.toString().toUpperCase().contains("ONLINE"));
+
+    if (isOnlinePayment) {
+      String billRoute = widget.customerData.route.trim();
+      if (widget.fromWhere == "PHONE_ORDER") {
+        final loggedRoute = (route ?? "").trim();
+        if (loggedRoute.isNotEmpty && loggedRoute != billRoute) {
+          billRoute = loggedRoute;
+        }
+      }
+      try {
+        String refCode = salesmanPro.referenceCode;
+        String paymentLinkStatus = salesmanPro.paymentLinkStatus;
+        String bankTransferStatus = salesmanPro.bankTransferStatus;
+
+        final String typeCombined = [
+          salesmanPro.bankTransferTypeNew,
+          salesmanPro.transactionType,
+          ...widget.customerData.paymentType,
+        ].where((e) => e != null).join(' ').toUpperCase();
+
+        final bool isPaymentLink = typeCombined.contains("PAYMENT LINK") ||
+            typeCombined.contains("PAYMENT_LINK") ||
+            paymentLinkStatus.isNotEmpty;
+        final bool isBankTransfer = typeCombined.contains("BANK") ||
+            bankTransferStatus.isNotEmpty;
+
+        final String plStatus = paymentLinkStatus.isNotEmpty
+            ? paymentLinkStatus
+            : (salesmanPro.phoneOrderPaymentStatus.isNotEmpty &&
+                    salesmanPro.phoneOrderPaymentStatus.toUpperCase() != 'COMPLETED'
+                ? salesmanPro.phoneOrderPaymentStatus
+                : 'PENDING');
+
+        final String btStatus = bankTransferStatus.isNotEmpty
+            ? bankTransferStatus
+            : (salesmanPro.phoneOrderPaymentStatus.isNotEmpty &&
+                    salesmanPro.phoneOrderPaymentStatus.toUpperCase() != 'COMPLETED'
+                ? salesmanPro.phoneOrderPaymentStatus
+                : 'PENDING');
+
+        final Map<String, dynamic> billUpdateData = {
+          'REFERENCE_CODE': refCode,
+        };
+
+        if (isPaymentLink) {
+          billUpdateData['PAYMENT_LINK_STATUS'] = plStatus;
+        }
+        if (isBankTransfer) {
+          billUpdateData['BANK_TRANSFER_STATUS'] = btStatus;
+        }
+        if (!isPaymentLink && !isBankTransfer) {
+          billUpdateData['PAYMENT_LINK_STATUS'] = plStatus;
+          billUpdateData['BANK_TRANSFER_STATUS'] = btStatus;
+        }
+
+        // Non-blocking merge so sale confirmation has zero latency and no lag
+        FirebaseFirestore.instance
+            .collection('BILLS')
+            .doc("${billRoute}_$key")
+            .set(billUpdateData, SetOptions(merge: true))
+            .catchError((e) {
+          print("DEBUG: Error updating REFERENCE_CODE and status in BILLS: $e");
+        });
+      } catch (e) {
+        print("DEBUG: Error preparing bill update data: $e");
+      }
     }
 
     if (salesExPro.localSerialNumbers.isNotEmpty) {
