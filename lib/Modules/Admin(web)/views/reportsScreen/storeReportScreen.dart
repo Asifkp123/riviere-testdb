@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import '../../../Customer Care (Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart'
     show DateInputFormatter;
@@ -11,18 +12,95 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
 import '../../controllers/dashboardScreenControllerForAdmin.dart';
 
-class StoreReportScreen extends StatelessWidget {
+class StoreReportScreen extends StatefulWidget {
   final String? userRole;
   final String? branchRegionId;
   final String? branchRegionName;
-  StoreReportScreen({super.key, this.userRole, this.branchRegionId, this.branchRegionName});
+  final String? branchRegion;
 
+  const StoreReportScreen({
+    super.key,
+    this.userRole,
+    this.branchRegionId,
+    this.branchRegionName,
+    this.branchRegion,
+  });
+
+  @override
+  State<StoreReportScreen> createState() => _StoreReportScreenState();
+}
+
+class _StoreReportScreenState extends State<StoreReportScreen> {
   final ValueNotifier<bool> _isLoadingMore = ValueNotifier(false);
-
   final ScrollController _scrollController = ScrollController();
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegionId != null && widget.branchRegionId!.isNotEmpty) ||
+      (effectiveBranchRegionName != null && effectiveBranchRegionName!.isNotEmpty);
+
+  String? get effectiveBranchRegionName =>
+      widget.branchRegionName ?? widget.branchRegion;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final storeProvider =
+          Provider.of<AdminProviderTwo>(context, listen: false);
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+      if (storeProvider.regionsList.isEmpty) {
+        await storeProvider.fetchRegions();
+      }
+
+      if (isBranchManager) {
+        final assigned = await adminPro.loadBmAssignedRegions(
+          branchRegion: effectiveBranchRegionName,
+          branchRegionId: widget.branchRegionId,
+        );
+
+        String? initialRegionId = widget.branchRegionId;
+        String? initialRegionName = effectiveBranchRegionName;
+
+        if (initialRegionId == null || initialRegionId.isEmpty) {
+          if (assigned.isNotEmpty && storeProvider.regionsList.isNotEmpty) {
+            final match = storeProvider.regionsList.firstWhere(
+              (r) => assigned.contains(r.regionName),
+              orElse: () => storeProvider.regionsList.first,
+            );
+            initialRegionId = match.regionId;
+            initialRegionName = match.regionName;
+          }
+        } else if (initialRegionName == null || initialRegionName.isEmpty) {
+          final match = storeProvider.regionsList.firstWhere(
+            (r) => r.regionId == initialRegionId,
+            orElse: () => RegionModel(initialRegionId!, '', false),
+          );
+          initialRegionName = match.regionName;
+        }
+
+        if (initialRegionId != null &&
+            storeProvider.selectedRegionId != initialRegionId) {
+          storeProvider.setSelectedRegion(
+              initialRegionId, initialRegionName ?? '');
+          await storeProvider.fetchSalesExecutives();
+          await storeProvider.applyAllFiltersUniformly();
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _isLoadingMore.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   // bool _isLoadingMore = false;
   void _loadMoreData(BuildContext context) async {
@@ -1026,16 +1104,6 @@ class StoreReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (userRole == 'Branch Manager' && branchRegionId != null) {
-      final storeProvider = Provider.of<AdminProviderTwo>(context, listen: false);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (storeProvider.selectedRegionId != branchRegionId) {
-          storeProvider.setSelectedRegion(branchRegionId!, branchRegionName ?? '');
-          storeProvider.fetchSalesExecutives();
-          storeProvider.applyAllFiltersUniformly();
-        }
-      });
-    }
 
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
@@ -1144,12 +1212,16 @@ class StoreReportScreen extends StatelessWidget {
                                         .clearDateFiltersCurrentReportInventoryOut();
                                     value.clearDropdownSelection();
                                     value.clearDate();
-                                    value.clearRegionFilter();
-                                    value.setSelectedForCurrentExecutiveReport(
-                                        '');
-                                    // Add this line to clear executive
-
-                                    // ← Clear region when switching tabs
+                                    if (isBranchManager) {
+                                      if (widget.branchRegionId != null) {
+                                        value.setSelectedRegion(
+                                          widget.branchRegionId!,
+                                          effectiveBranchRegionName ?? '',
+                                        );
+                                      }
+                                    } else {
+                                      value.clearRegionFilter();
+                                    }
 
                                     // switch (index) {
                                     //   case 0: // All
@@ -1337,20 +1409,16 @@ class StoreReportScreen extends StatelessWidget {
                                     child: productionUnitDropdown("From"),
                                   ),
                                   sizedBoxWT10,
-                                  if (userRole != 'Branch Manager') ...[
-                                    Expanded(
-                                      child: RegionFilterDropdown("To"),
-                                    ),
-                                    sizedBoxWT10,
-                                  ],
+                                  Expanded(
+                                    child: RegionFilterDropdown("To"),
+                                  ),
+                                  sizedBoxWT10,
                                 ] else ...[
-                                  if (userRole != 'Branch Manager') ...[
-                                    Expanded(
-                                      child:
-                                          RegionFilterDropdown("Select Region"),
-                                    ),
-                                    sizedBoxWT10,
-                                  ],
+                                  Expanded(
+                                    child:
+                                        RegionFilterDropdown("Select Region"),
+                                  ),
+                                  sizedBoxWT10,
                                 ],
                                 sizedBoxWT10,
 
@@ -1425,6 +1493,16 @@ class StoreReportScreen extends StatelessWidget {
                                     dateProvider
                                         .clearDateFiltersExecutiveReport();
                                     productProvider.clearDropdownSelection();
+                                    if (isBranchManager) {
+                                      if (widget.branchRegionId != null) {
+                                        productProvider.setSelectedRegion(
+                                          widget.branchRegionId!,
+                                          effectiveBranchRegionName ?? '',
+                                        );
+                                      }
+                                    } else {
+                                      productProvider.clearRegionFilter();
+                                    }
 
                                     productProvider.selectType('');
                                     productProvider.routeController?.clear();
@@ -2931,17 +3009,25 @@ class StoreReportScreen extends StatelessWidget {
   //   );
   // }
   Widget RegionFilterDropdown(String hint) {
-    return Consumer<AdminProviderTwo>(
-      builder: (context, provider, child) {
+    return Consumer2<AdminProviderTwo, AdminProvider>(
+      builder: (context, provider, adminPro, child) {
+        List<RegionModel> availableRegions = provider.regionsList;
+        if (isBranchManager && adminPro.bmRegionNames.isNotEmpty) {
+          availableRegions = provider.regionsList
+              .where((r) => adminPro.bmRegionNames.contains(r.regionName))
+              .toList();
+        }
+
         List<DropdownMenuItem<String>> regionItems = [
-          DropdownMenuItem<String>(
-            value: "All",
-            child: Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: Text("All"),
+          if (!isBranchManager)
+            const DropdownMenuItem<String>(
+              value: "All",
+              child: Padding(
+                padding: EdgeInsets.only(left: 12),
+                child: Text("All"),
+              ),
             ),
-          ),
-          ...provider.regionsList.map((region) {
+          ...availableRegions.map((region) {
             return DropdownMenuItem<String>(
               value: region.regionId,
               child: Padding(
@@ -2949,11 +3035,31 @@ class StoreReportScreen extends StatelessWidget {
                 child: Text(region.regionName),
               ),
             );
-          }).toList(),
+          }),
         ];
 
-        // Determine the displayed value
-        String? selectedValue = provider.selectedRegionId ?? "All";
+        // Determine the displayed value safely
+        String? selectedValue;
+        if (provider.selectedRegionId != null &&
+            regionItems.any((item) => item.value == provider.selectedRegionId)) {
+          selectedValue = provider.selectedRegionId;
+        } else if (!isBranchManager) {
+          selectedValue = "All";
+        } else if (availableRegions.isNotEmpty) {
+          selectedValue = availableRegions.first.regionId;
+        }
+
+        if (isBranchManager &&
+            provider.selectedRegionId == null &&
+            selectedValue != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            final reg = availableRegions.firstWhere(
+              (r) => r.regionId == selectedValue,
+              orElse: () => availableRegions.first,
+            );
+            provider.setSelectedRegion(selectedValue!, reg.regionName);
+          });
+        }
 
         return Container(
           height: 50,
@@ -2976,13 +3082,17 @@ class StoreReportScreen extends StatelessWidget {
               ),
               items: regionItems,
               onChanged: (value) async {
-                if (value == "All") {
+                if (value == null || value == "All") {
                   provider.clearRegionFilter();
                 } else {
-                  final selectedRegion = provider.regionsList.firstWhere(
+                  final selectedRegion = availableRegions.firstWhere(
                     (region) => region.regionId == value,
+                    orElse: () => provider.regionsList.firstWhere(
+                      (r) => r.regionId == value,
+                      orElse: () => RegionModel(value, '', false),
+                    ),
                   );
-                  provider.setSelectedRegion(value!, selectedRegion.regionName);
+                  provider.setSelectedRegion(value, selectedRegion.regionName);
                 }
 
                 await provider.fetchSalesExecutives();
@@ -2994,26 +3104,26 @@ class StoreReportScreen extends StatelessWidget {
                 child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
               ),
 
-              // 👇 This controls what appears in the dropdown *after* selection
+              // Controls what appears in the dropdown after selection
               selectedItemBuilder: (BuildContext context) {
                 return regionItems.map((item) {
                   final value = item.value;
                   String displayText;
 
                   if (value == "All") {
-                    // Show hint text instead of "All"
                     displayText = hint;
                   } else {
-                    // Find region name for the selected value
                     final region = provider.regionsList.firstWhere(
                       (r) => r.regionId == value,
-                      orElse: () => provider.regionsList.first,
+                      orElse: () => RegionModel(value ?? '', value ?? '', false),
                     );
-                    displayText = region.regionName;
+                    displayText = region.regionName.isNotEmpty
+                        ? region.regionName
+                        : (value ?? '');
                   }
 
                   return Align(
-                    // alignment: AlignmentGeometry.centerLeft,
+                    alignment: Alignment.centerLeft,
                     child: Padding(
                       padding: const EdgeInsets.only(left: 12),
                       child: Text(
@@ -3022,6 +3132,7 @@ class StoreReportScreen extends StatelessWidget {
                           color: Colors.grey.shade600,
                           fontSize: 14,
                         ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   );
