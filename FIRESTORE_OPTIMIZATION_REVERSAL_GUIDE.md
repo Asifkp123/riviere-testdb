@@ -72,10 +72,32 @@
 * **File Line**: [Line ~7025, ~7160](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L7025)
 * **What was changed**:
   - Filtered out tasks where `ROLE` or `ASSIGNED_TO` is `'salesmanager'` in both `sub1` (`CUSTOMER_CARE_LOGS`) and `sub2` (`SERVICE_REQUEST`) listeners.
-  - This aligns the badge count stream with `fetchPendingServiceRequests` and `fetchAssignedPendingTasks` which already exclude tasks assigned to the Sales Manager.
+  - Added support for `isAttending` (`CALLED_STATUS == 'Attending' | 'ATTENDING'` or `CALL_TYPE_STATUS == 'ATTENDING'`) and `isReassign` (`CALL_TYPE_STATUS == 'REASSIGN'` or `ACKNOWLEDGMENT_STATUS == 'REJECTED'`).
+  - Added `ATTENDED_DATE`, `CALLED_DATE`, and `ACKNOWLEDGED_AT` to stream date resolution.
 * **How to Revert**:
-  - In `sub1`, remove `if (assignedRole == 'salesmanager') continue;`.
+  - In `sub1`, remove `if (assignedRole == 'salesmanager') continue;` and status additions.
   - In `sub2`, revert `countServiceReq = snapshot.docs.where(...).length;` back to `countServiceReq = snapshot.docs.length;`.
+
+#### G. `fetchAssignedPendingTasks` - Attending & Reassigned Route Tasks
+* **File Line**: [Lines ~19610-20100](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L19610)
+* **What was changed**:
+  - Added Firestore queries querying route-assigned tasks with `CALLED_STATUS == 'Attending'`, `CALLED_STATUS == 'ATTENDING'`, `CALL_TYPE_STATUS == 'REASSIGN'`, `CALL_TYPE_STATUS == 'ATTENDING'`, and `ACKNOWLEDGMENT_STATUS == 'REJECTED'`.
+  - Added dual-field fallback queries directly on `ASSIGNED_ROUTE` to bypass composite index constraints.
+  - Wrapped each query in a `safeQuery` helper so missing composite indexes do not crash concurrent execution.
+  - Added `ATTENDED_DATE`, `CALLED_DATE`, and `ACKNOWLEDGED_AT` to date parsing to ensure tasks attended/reassigned today are counted for today.
+* **Impact**: Customer Care tasks marked as "Attending" or "Reassign" now properly appear in the Salesman/Driver Assigned Tasks screen under "Pending".
+* **How to Revert**:
+  - Revert `fetchAssignedPendingTasks` query list to only query `CALLED_STATUS == status` and `Rescheduled`.
+
+#### H. `fetchCompletedAssignedTasks` - Multiple whereIn Fix & Resilient Completion Date Checks
+* **File Line**: [Lines ~20290-20650](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L20290)
+* **What was changed**:
+  - Removed illegal multiple `whereIn` clauses in a single Firestore query (which was crashing with `A query cannot have more than one 'whereIn' filter`).
+  - Converted queries to use `safeQuery` targeting `CALLED_STATUS == 'Completed'`, `CALLED_STATUS == 'COMPLETED'`, `CALL_TYPE_STATUS == 'COMPLETED'`, and `IS__TASK_COMPLETED == true`.
+  - Shifted date verification in-memory to support multiple date formats (`COMPLETED_DATE`, `TASK_COMPLETED_BY_DATE`, `CALLED_DATE`, `UPDATED_AT`, `DATE`) whether stored as Timestamp, String, or millisecond integer.
+* **Impact**: Eliminates crash in the "Completed" tab and properly lists all tasks completed by Salesman or Customer Care.
+* **How to Revert**:
+  - Revert `fetchCompletedAssignedTasks` queries back to the original `Future.wait` block.
 
 ---
 
@@ -1736,6 +1758,29 @@
 * **Impact**: Fixes bug where "Lost with Cancel" pending tasks were included in Home screen count but omitted from the `AssignedToMeScreen` listing.
 * **How to Revert**:
   - Revert `matchesAddedBy(...)` calls back to `addedBy == "Salesman" || addedBy == ...`.
+
+#### B. `fetchCustomerTaskAssigned` - Attending, Sales Manager ID & Region Support
+* **File Line**: [Lines ~858-1110](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart#L858-L1110)
+* **What was changed**:
+  - Added `{String? regionIdParam}` with fallback to `STAFF.doc(staffId).get("STAFF_REGION_ID")` if `prefs.getString('regionId')` is null.
+  - Added safe region-level queries for `REGION_ID` and `ASSIGNED_REGION_ID` matching `REQUESTED`, `REASSIGN`, `ATTENDING`, and `ACKNOWLEDGMENT_STATUS == 'REJECTED'`.
+  - Added safe query execution (`safeQuery`) so any missing composite index does not crash concurrent queries.
+  - Excluded completed and purely pending tasks from Assigned tab.
+  - Updated in-memory date filter to evaluate `ATTENDED_DATE`, `CALLED_DATE`, `REQUESTED_DATE`, `CREATED_AT`, and `DATE`.
+* **Impact**: Attending tasks, tasks assigned by route, and tasks assigned across the Sales Manager's region now properly display in the "Assigned" tasks tab.
+* **How to Revert**:
+  - Remove `regionIdParam` and region queries from `fetchCustomerTaskAssigned`.
+
+#### C. `fetchCustomerTaskCompleted` - Region-Level Queries & Safe Fetching
+* **File Line**: [Lines ~1113-1352](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart#L1113-L1352)
+* **What was changed**:
+  - Added `{String? regionIdParam}` with fallback to `STAFF.doc(staffId).get("STAFF_REGION_ID")`.
+  - Added region-level queries for `REGION_ID` and `ASSIGNED_REGION_ID` matching `CALL_TYPE_STATUS == 'COMPLETED'`, `CALLED_STATUS in ['Completed', 'COMPLETED']`, and `STATUS == 'COMPLETED'`.
+  - Added safe query execution (`safeQuery`) wrapped in `Future.wait`.
+  - Shifted date filtering in-memory to evaluate `COMPLETED_BY_DATE`, `CALLED_DATE`, `ATTENDED_DATE`, `CREATED_AT`, and `DATE` candidates against `selectedFilterDate`.
+* **Impact**: Correctly displays all completed tasks in the manager's region without missing index errors.
+* **How to Revert**:
+  - Remove region queries and `regionIdParam` parameter from `fetchCustomerTaskCompleted`.
 
 ---
 

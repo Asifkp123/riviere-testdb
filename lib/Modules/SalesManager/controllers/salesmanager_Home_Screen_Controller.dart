@@ -446,6 +446,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     required BuildContext context,
     required String staffId,
     required String status, // "Pending" | "Assigned" | "Completed"
+    String? regionId,
   }) async {
     DateTime? picked = await showDatePicker(
       context: context,
@@ -461,24 +462,24 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
 
     if (status == "Pending") {
-      await fetchCustomerTask(staffId);
+      await fetchCustomerTask(staffId, regionIdParam: regionId);
     } else if (status == "Assigned") {
-      await fetchCustomerTaskAssigned(staffId);
+      await fetchCustomerTaskAssigned(staffId, regionIdParam: regionId);
     } else if (status == "Completed") {
-      await fetchCustomerTaskCompleted(staffId);
+      await fetchCustomerTaskCompleted(staffId, regionIdParam: regionId);
     }
   }
 
-  void clearTaskDateFilter(String staffId, String status) {
+  void clearTaskDateFilter(String staffId, String status, {String? regionId}) {
     selectedFilterDate = null;
     dateController.clear();
     notifyListeners();
     if (status == "Pending") {
-      fetchCustomerTask(staffId);
+      fetchCustomerTask(staffId, regionIdParam: regionId);
     } else if (status == "Assigned") {
-      fetchCustomerTaskAssigned(staffId);
+      fetchCustomerTaskAssigned(staffId, regionIdParam: regionId);
     } else if (status == "Completed") {
-      fetchCustomerTaskCompleted(staffId);
+      fetchCustomerTaskCompleted(staffId, regionIdParam: regionId);
     }
   }
 
@@ -494,11 +495,27 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future fetchCustomerTask(String staffId) async {
+  Future fetchCustomerTask(String staffId, {String? regionIdParam}) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? regionId = prefs.getString('regionId');
+    String? regionId = (regionIdParam != null && regionIdParam.isNotEmpty)
+        ? regionIdParam
+        : prefs.getString('regionId');
+
+    if (regionId == null || regionId.isEmpty) {
+      try {
+        DocumentSnapshot staffDoc =
+            await db.collection("STAFF").doc(staffId).get();
+        if (staffDoc.exists) {
+          regionId = staffDoc.get("STAFF_REGION_ID")?.toString();
+          if (regionId != null && regionId.isNotEmpty) {
+            prefs.setString('regionId', regionId);
+          }
+        }
+      } catch (_) {}
+    }
+
     print("Searching for staffId: $staffId");
     print("Searching for regionId: $regionId");
 
@@ -644,7 +661,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         "Register Complaint",
         "REGISTER COMPLAINT",
       };
-      final allowedStatusesForSm = {"PENDING", "Pending", "REASSIGN"};
+      final allowedStatusesForSm = {
+        "PENDING",
+        "Pending",
+        "REASSIGN",
+        "ATTENDING",
+        "Attending"
+      };
 
       final filteredSnapshot1Docs = snapshot1.docs.where((doc) {
         final data = doc.data() as Map<String, dynamic>?;
@@ -832,11 +855,34 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future fetchCustomerTaskAssigned(String staffId) async {
+  Future fetchCustomerTaskAssigned(String staffId, {String? regionIdParam}) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? regionId = prefs.getString('regionId');
+    String? regionId = (regionIdParam != null && regionIdParam.isNotEmpty)
+        ? regionIdParam
+        : prefs.getString('regionId');
+
+    if (regionId == null || regionId.isEmpty) {
+      try {
+        DocumentSnapshot staffDoc =
+            await db.collection("STAFF_DETAILS").doc(staffId).get();
+        if (!staffDoc.exists) {
+          staffDoc = await db.collection("STAFF").doc(staffId).get();
+        }
+        if (staffDoc.exists) {
+          var regVal = staffDoc.get("STAFF_REGION_ID");
+          if (regVal is List && regVal.isNotEmpty) {
+            regionId = regVal.first.toString();
+          } else if (regVal != null) {
+            regionId = regVal.toString();
+          }
+          if (regionId != null && regionId.isNotEmpty) {
+            prefs.setString('regionId', regionId);
+          }
+        }
+      } catch (_) {}
+    }
 
     print("Searching for staffId: $staffId");
     print("Searching for regionId: $regionId");
@@ -845,107 +891,300 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       functionName: 'fetchCustomerTaskAssigned',
     );
     try {
-      QuerySnapshot snapshot1a = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: [
-            "OTHERCALL",
-            "TICKET",
-            "SERVICE_REQUEST",
-            "NEW_CONNECTION",
-            "SHIFT_LOCATION",
-            "ENQUIRY",
-            "PHONEORDER",
-            "NEW CUSTOMER",
-            "EXISTING CUSTOMER",
-            "EXISTING_CUSTOMER",
-          ])
-          .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
-          .get();
+      final callTypes = [
+        "OTHERCALL",
+        "TICKET",
+        "SERVICE_REQUEST",
+        "NEW_CONNECTION",
+        "SHIFT_LOCATION",
+        "ENQUIRY",
+        "PHONEORDER",
+        "NEW CUSTOMER",
+        "EXISTING CUSTOMER",
+        "EXISTING_CUSTOMER",
+      ];
 
-      session.trackRead("CUSTOMER_CARE_LOGS",
-          "CALL_TYPE=$staffId,ASSIGNED_STAFF_ID=$staffId,CALL_TYPE_STATUS=$staffId",snapshot1a.size);
+      Future<List<QueryDocumentSnapshot>> safeQuery(Query q) async {
+        try {
+          final snap = await q.get();
+          return snap.docs;
+        } catch (e) {
+          print("Safe query failed in fetchCustomerTaskAssigned: $e");
+          return [];
+        }
+      }
 
-      QuerySnapshot snapshot1b = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: [
-            "OTHERCALL",
-            "TICKET",
-            "SERVICE_REQUEST",
-            "NEW_CONNECTION",
-            "SHIFT_LOCATION",
-            "ENQUIRY",
-            "PHONEORDER",
-            "NEW CUSTOMER",
-            "EXISTING CUSTOMER",
-            "EXISTING_CUSTOMER",
-          ])
-          .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
-          .get();
-      
-      session.trackRead("CUSTOMER_CARE_LOGS",
-          "CALL_TYPE=$staffId,REQUESTED_TYPE_ID=$staffId,CALL_TYPE_STATUS=$staffId",snapshot1b.size);
+      List<Future<List<QueryDocumentSnapshot>>> futures = [
+        // Active requested tasks
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+            .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
+            .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("SALES_MANAGER_ID", isEqualTo: staffId)
+            .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")),
+        // Rejected/Reassigned tasks
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+            .where("CALL_TYPE_STATUS", isEqualTo: "REASSIGN")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
+            .where("CALL_TYPE_STATUS", isEqualTo: "REASSIGN")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("SALES_MANAGER_ID", isEqualTo: staffId)
+            .where("CALL_TYPE_STATUS", isEqualTo: "REASSIGN")),
+        // Attending tasks via CALLED_STATUS == "Attending"
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+            .where("CALLED_STATUS", isEqualTo: "Attending")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
+            .where("CALLED_STATUS", isEqualTo: "Attending")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("SALES_MANAGER_ID", isEqualTo: staffId)
+            .where("CALLED_STATUS", isEqualTo: "Attending")),
+        // Attending tasks via CALLED_STATUS == "ATTENDING"
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+            .where("CALLED_STATUS", isEqualTo: "ATTENDING")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
+            .where("CALLED_STATUS", isEqualTo: "ATTENDING")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("SALES_MANAGER_ID", isEqualTo: staffId)
+            .where("CALLED_STATUS", isEqualTo: "ATTENDING")),
+        // Attending tasks via CALL_TYPE_STATUS == "ATTENDING"
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+            .where("CALL_TYPE_STATUS", isEqualTo: "ATTENDING")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
+            .where("CALL_TYPE_STATUS", isEqualTo: "ATTENDING")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypes)
+            .where("SALES_MANAGER_ID", isEqualTo: staffId)
+            .where("CALL_TYPE_STATUS", isEqualTo: "ATTENDING")),
+
+        // --- Single-field status queries: NEVER require composite indexes! ---
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE_STATUS", isEqualTo: "REASSIGN")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE_STATUS", isEqualTo: "ATTENDING")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALLED_STATUS", isEqualTo: "Attending")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALLED_STATUS", isEqualTo: "ATTENDING")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("ACKNOWLEDGMENT_STATUS", isEqualTo: "REJECTED")),
+      ];
+
+      // Single-field date queries for today: NEVER require composite indexes!
+      if (selectedFilterDate != null) {
+        String filterDateStr =
+            DateFormat('yyyy-MM-dd').format(selectedFilterDate!);
+        futures.add(safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("DATE", isEqualTo: filterDateStr)));
+        futures.add(safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("ATTENDED_DATE", isEqualTo: filterDateStr)));
+      }
+
+      if (regionId != null && regionId.isNotEmpty) {
+        futures.addAll([
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "REASSIGN")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "ATTENDING")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("CALLED_STATUS", isEqualTo: "Attending")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("CALLED_STATUS", isEqualTo: "ATTENDING")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ACKNOWLEDGMENT_STATUS", isEqualTo: "REJECTED")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where('CALL_TYPE',
+                  whereIn: ["LostAdjustment", "CancelAgreement", "LostAgreement"])
+              .where("ADDED_BY",
+                  arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("APPROVED_STATUS", isEqualTo: "APPROVED")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where('CALL_TYPE', isEqualTo: 'Replacement')
+              .where("ADDED_BY", whereIn: ["Salesman", "Driver", "CUSTOMER"])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "APPROVED")),
+          // Also check ASSIGNED_REGION_ID
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("ASSIGNED_REGION_ID", isEqualTo: regionId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("ASSIGNED_REGION_ID", isEqualTo: regionId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "REASSIGN")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("ASSIGNED_REGION_ID", isEqualTo: regionId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "ATTENDING")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("ASSIGNED_REGION_ID", isEqualTo: regionId)
+              .where("CALLED_STATUS", isEqualTo: "Attending")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("ASSIGNED_REGION_ID", isEqualTo: regionId)
+              .where("CALLED_STATUS", isEqualTo: "ATTENDING")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("ASSIGNED_REGION_ID", isEqualTo: regionId)
+              .where("ACKNOWLEDGMENT_STATUS", isEqualTo: "REJECTED")),
+        ]);
+      }
+
+      final results = await Future.wait(futures);
 
       final Map<String, QueryDocumentSnapshot> uniqueDocsMap = {};
-      for (var doc in snapshot1a.docs) {
-        uniqueDocsMap[doc.id] = doc;
+      for (var docList in results) {
+        for (var doc in docList) {
+          uniqueDocsMap[doc.id] = doc;
+        }
       }
-      for (var doc in snapshot1b.docs) {
-        uniqueDocsMap[doc.id] = doc;
-      }
-
-      QuerySnapshot snapshot2 = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE',
-              whereIn: ["LostAdjustment", "CancelAgreement", "LostAgreement"])
-          .where("ADDED_BY",
-              arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("APPROVED_STATUS", isEqualTo: "APPROVED")
-          .get();
 
       session.trackRead("CUSTOMER_CARE_LOGS",
-          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,APPROVED_STATUS=$staffId",snapshot2.size);
-
-      QuerySnapshot snapshot3 = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', isEqualTo: 'Replacement')
-          .where("ADDED_BY", whereIn: ["Salesman", "Driver", "CUSTOMER"])
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "APPROVED")
-          .get();
-
-      session.trackRead("CUSTOMER_CARE_LOGS",
-          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId",snapshot3.size);
+          "fetchCustomerTaskAssigned:staffId=$staffId,regionId=$regionId",
+          uniqueDocsMap.length);
 
       assignedCustomerCareList.clear();
       filteredAssignedCustomerCareList.clear();
 
-      List<QueryDocumentSnapshot> allDocs = [
-        ...uniqueDocsMap.values,
-        ...snapshot2.docs,
-        ...snapshot3.docs,
-      ];
+      List<QueryDocumentSnapshot> allDocs = uniqueDocsMap.values.toList();
 
       for (var doc in allDocs) {
         try {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (data['LAND_MARK'] != null && data['LAND_MARK'] is! String) {
+            data['LAND_MARK'] = data['LAND_MARK'].toString();
+          }
+
+          // Match region: If the doc has a region specified, it must match the Sales Manager's region
+          if (regionId != null && regionId.isNotEmpty) {
+            String docRegionId =
+                (data['REGION_ID'] ?? data['ASSIGNED_REGION_ID'] ?? '').toString();
+            if (docRegionId.isNotEmpty && docRegionId != regionId) {
+              continue;
+            }
+          }
+
+          // Exclude completed tasks from Assigned tab
+          String callTypeStatus = (data['CALL_TYPE_STATUS'] ?? '').toString().toUpperCase();
+          String calledStatus = (data['CALLED_STATUS'] ?? '').toString().toUpperCase();
+          String status = (data['STATUS'] ?? '').toString().toUpperCase();
+          if (callTypeStatus == 'COMPLETED' ||
+              calledStatus == 'COMPLETED' ||
+              status == 'COMPLETED') {
+            continue;
+          }
+
+          // Exclude purely pending unassigned tasks from Assigned tab
+          if (callTypeStatus == 'PENDING' && calledStatus != 'ATTENDING') {
+            continue;
+          }
+
           CustomerCareTaskClass customerCareTask =
               CustomerCareTaskClass.fromJson(data);
 
           bool shouldAdd = true;
           if (selectedFilterDate != null) {
-            DateTime? docDate;
-            if (data['CREATED_AT'] != null) {
-              var createdAt = data['CREATED_AT'];
-              if (createdAt is Timestamp) {
-                docDate = createdAt.toDate();
-              } else if (createdAt is String) {
-                docDate = DateTime.tryParse(createdAt);
+            List<DateTime> candidateDates = [];
+            if (data['ATTENDED_DATE'] != null) {
+              String dStr = data['ATTENDED_DATE'].toString();
+              try {
+                candidateDates.add(DateFormat('yyyy-MM-dd').parse(dStr));
+              } catch (_) {
+                DateTime? d = DateTime.tryParse(dStr);
+                if (d != null) candidateDates.add(d);
               }
             }
-            if (docDate == null && data['DATE'] != null) {
+            if (data['CALLED_DATE'] != null) {
+              String dStr = data['CALLED_DATE'].toString();
+              try {
+                candidateDates.add(DateFormat('yyyy-MM-dd').parse(dStr));
+              } catch (_) {
+                DateTime? d = DateTime.tryParse(dStr);
+                if (d != null) candidateDates.add(d);
+              }
+            }
+            if (data['REQUESTED_DATE'] != null) {
+              var rd = data['REQUESTED_DATE'];
+              if (rd is Timestamp) candidateDates.add(rd.toDate());
+              if (rd is String) {
+                var d = DateTime.tryParse(rd);
+                if (d != null) candidateDates.add(d);
+              }
+            }
+            if (data['CREATED_AT'] != null) {
+              var ca = data['CREATED_AT'];
+              if (ca is Timestamp) candidateDates.add(ca.toDate());
+              if (ca is String) {
+                var d = DateTime.tryParse(ca);
+                if (d != null) candidateDates.add(d);
+              }
+            }
+            if (data['DATE'] != null) {
               String dateStr = data['DATE'].toString();
               List<String> dateFormats = [
                 'yyyy-MM-dd',
@@ -958,20 +1197,20 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               ];
               for (String format in dateFormats) {
                 try {
-                  docDate = DateFormat(format).parse(dateStr);
+                  candidateDates.add(DateFormat(format).parse(dateStr));
                   break;
                 } catch (_) {}
               }
-              docDate ??= DateTime.tryParse(dateStr);
+              var d = DateTime.tryParse(dateStr);
+              if (d != null) candidateDates.add(d);
             }
 
-            if (docDate != null) {
-              if (docDate.year != selectedFilterDate!.year ||
-                  docDate.month != selectedFilterDate!.month ||
-                  docDate.day != selectedFilterDate!.day) {
-                shouldAdd = false;
-              }
-            } else {
+            bool matches = candidateDates.any((d) =>
+                d.year == selectedFilterDate!.year &&
+                d.month == selectedFilterDate!.month &&
+                d.day == selectedFilterDate!.day);
+
+            if (!matches) {
               shouldAdd = false;
             }
           }
@@ -1002,11 +1241,35 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
   }
 
-  Future fetchCustomerTaskCompleted(String staffId) async {
+  Future fetchCustomerTaskCompleted(String staffId, {String? regionIdParam}) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? regionId = prefs.getString('regionId');
+    String? regionId = (regionIdParam != null && regionIdParam.isNotEmpty)
+        ? regionIdParam
+        : prefs.getString('regionId');
+
+    if (regionId == null || regionId.isEmpty) {
+      try {
+        DocumentSnapshot staffDoc =
+            await db.collection("STAFF_DETAILS").doc(staffId).get();
+        if (!staffDoc.exists) {
+          staffDoc = await db.collection("STAFF").doc(staffId).get();
+        }
+        if (staffDoc.exists) {
+          var regVal = staffDoc.get("STAFF_REGION_ID");
+          if (regVal is List && regVal.isNotEmpty) {
+            regionId = regVal.first.toString();
+          } else if (regVal != null) {
+            regionId = regVal.toString();
+          }
+          if (regionId != null && regionId.isNotEmpty) {
+            prefs.setString('regionId', regionId);
+          }
+        }
+      } catch (_) {}
+    }
+
     print("Searching for staffId: $staffId");
     print("Searching for regionId: $regionId");
 
@@ -1014,148 +1277,276 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       functionName: 'fetchCustomerTaskCompleted',
     );
     try {
-      DateTime day = selectedFilterDate ?? DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final callTypesForCompleted = [
+        "OTHERCALL",
+        "TICKET",
+        "SERVICE_REQUEST",
+        "NEW_CONNECTION",
+        "SHIFT_LOCATION",
+        "ENQUIRY",
+        "PHONEORDER",
+        "NEW CUSTOMER",
+        "EXISTING CUSTOMER",
+        "EXISTING_CUSTOMER",
+      ];
 
-      DateTime queryStartDate = selectedFilterDate != null
-          ? firstDate
-          : DateTime.now().subtract(const Duration(days: 30));
+      Future<List<QueryDocumentSnapshot>> safeQuery(Query q) async {
+        try {
+          final snap = await q.get();
+          return snap.docs;
+        } catch (e) {
+          print("Safe query failed in fetchCustomerTaskCompleted: $e");
+          return [];
+        }
+      }
 
-      QuerySnapshot snapshot1a = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: [
-            "OTHERCALL",
-            "TICKET",
-            "SERVICE_REQUEST",
-            "NEW_CONNECTION",
-            "SHIFT_LOCATION",
-            "ENQUIRY",
-            "PHONEORDER",
-            "NEW CUSTOMER",
-            "EXISTING CUSTOMER",
-            "EXISTING_CUSTOMER",
-          ])
-          .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .get();
+      List<Future<List<QueryDocumentSnapshot>>> futures = [
+        // Completed via CALL_TYPE_STATUS == 'COMPLETED'
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypesForCompleted)
+            .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+            .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypesForCompleted)
+            .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
+            .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypesForCompleted)
+            .where("SALES_MANAGER_ID", isEqualTo: staffId)
+            .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")),
+        // Completed via CALLED_STATUS == 'Completed'
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypesForCompleted)
+            .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+            .where("CALLED_STATUS", isEqualTo: "Completed")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypesForCompleted)
+            .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
+            .where("CALLED_STATUS", isEqualTo: "Completed")),
+        safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where('CALL_TYPE', whereIn: callTypesForCompleted)
+            .where("SALES_MANAGER_ID", isEqualTo: staffId)
+            .where("CALLED_STATUS", isEqualTo: "Completed")),
+      ];
 
-      session.trackRead("CUSTOMER_CARE_LOGS",
-          "CALL_TYPE=$staffId,ASSIGNED_STAFF_ID=$staffId,CALL_TYPE_STATUS=$staffId,CREATED_AT=$queryStartDate",snapshot1a.size);
+      // Single-field date queries for today: NEVER require composite indexes!
+      if (selectedFilterDate != null) {
+        String filterDateStr =
+            DateFormat('yyyy-MM-dd').format(selectedFilterDate!);
+        futures.add(safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("DATE", isEqualTo: filterDateStr)));
+        futures.add(safeQuery(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALLED_DATE", isEqualTo: filterDateStr)));
+      }
 
-      QuerySnapshot snapshot1b = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: [
-            "OTHERCALL",
-            "TICKET",
-            "SERVICE_REQUEST",
-            "NEW_CONNECTION",
-            "SHIFT_LOCATION",
-            "ENQUIRY",
-            "PHONEORDER",
-            "NEW CUSTOMER",
-            "EXISTING CUSTOMER",
-            "EXISTING_CUSTOMER",
-          ])
-          .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .get();
+      if (regionId != null && regionId.isNotEmpty) {
+        futures.addAll([
+          // Region completed by CALL_TYPE_STATUS
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")),
+          // Region completed by CALLED_STATUS
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("CALLED_STATUS", isEqualTo: "Completed")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("CALLED_STATUS", isEqualTo: "COMPLETED")),
+          // Region completed by STATUS
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("STATUS", isEqualTo: "COMPLETED")),
+          // ASSIGNED_REGION_ID completed
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("ASSIGNED_REGION_ID", isEqualTo: regionId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("ASSIGNED_REGION_ID", isEqualTo: regionId)
+              .where("CALLED_STATUS", isEqualTo: "Completed")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("ASSIGNED_REGION_ID", isEqualTo: regionId)
+              .where("CALLED_STATUS", isEqualTo: "COMPLETED")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("ASSIGNED_REGION_ID", isEqualTo: regionId)
+              .where("STATUS", isEqualTo: "COMPLETED")),
+          // Specific types with ADDED_BY
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where('CALL_TYPE', whereIn: [
+                "Replacement",
+                "Service Issue",
+                "Quality",
+                "Equipment Issue",
+                "Support Agent",
+                "Other"
+              ])
+              .where("ADDED_BY", isEqualTo: "Salesman")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where('CALL_TYPE', whereIn: [
+                "Replacement",
+                "Service Issue",
+                "Quality",
+                "Equipment Issue",
+                "Support Agent",
+                "Other"
+              ])
+              .where("ADDED_BY", isEqualTo: "Sales Executive")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")),
+          safeQuery(db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where('CALL_TYPE', whereIn: [
+                "Replacement",
+                "Service Issue",
+                "Quality",
+                "Equipment Issue",
+                "Support Agent",
+                "Other"
+              ])
+              .where("ADDED_BY", isEqualTo: "CUSTOMER")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")),
+        ]);
+      }
 
-      session.trackRead("CUSTOMER_CARE_LOGS",
-          "CALL_TYPE=$staffId,REQUESTED_TYPE_ID=$staffId,CALL_TYPE_STATUS=$staffId,CREATED_AT=$queryStartDate",snapshot1b.size);
+      final results = await Future.wait(futures);
 
       final Map<String, QueryDocumentSnapshot> uniqueDocsMap = {};
-      for (var doc in snapshot1a.docs) {
-        uniqueDocsMap[doc.id] = doc;
+      for (var docList in results) {
+        for (var doc in docList) {
+          uniqueDocsMap[doc.id] = doc;
+        }
       }
-      for (var doc in snapshot1b.docs) {
-        uniqueDocsMap[doc.id] = doc;
-      }
-
-      QuerySnapshot snapshot2 = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: [
-            "Replacement",
-            "Service Issue",
-            "Quality",
-            "Equipment Issue",
-            "Support Agent",
-            "Other"
-          ])
-          .where("ADDED_BY", isEqualTo: "Salesman")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
-          .get();
 
       session.trackRead("CUSTOMER_CARE_LOGS",
-          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId,CREATED_AT=$queryStartDate",snapshot2.size);
-
-      QuerySnapshot snapshot3 = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: [
-            "Replacement",
-            "Service Issue",
-            "Quality",
-            "Equipment Issue",
-            "Support Agent",
-            "Other"
-          ])
-          .where("ADDED_BY", isEqualTo: "Sales Executive")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
-          .get();
-
-      session.trackRead("CUSTOMER_CARE_LOGS",
-          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId,CREATED_AT=$queryStartDate",snapshot3.size);
-
-      QuerySnapshot snapshot4 = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: [
-            "Replacement",
-            "Service Issue",
-            "Quality",
-            "Equipment Issue",
-            "Support Agent",
-            "Other"
-          ])
-          .where("ADDED_BY", isEqualTo: "CUSTOMER")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
-          .get();
-
-      session.trackRead("CUSTOMER_CARE_LOGS",
-          "CALL_TYPE=$staffId,ADDED_BY=$staffId,REGION_ID=$regionId,CALL_TYPE_STATUS=$staffId,CREATED_AT=$queryStartDate",snapshot4.size);
+          "fetchCustomerTaskCompleted:staffId=$staffId,regionId=$regionId",
+          uniqueDocsMap.length);
 
       completedCustomerCareList.clear();
       filteredCompletedCustomerCareList.clear();
 
-      List<QueryDocumentSnapshot> allDocs = [
-        ...uniqueDocsMap.values,
-        ...snapshot2.docs,
-        ...snapshot3.docs,
-        ...snapshot4.docs,
-      ];
+      List<QueryDocumentSnapshot> allDocs = uniqueDocsMap.values.toList();
 
       for (var doc in allDocs) {
         try {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (data['LAND_MARK'] != null && data['LAND_MARK'] is! String) {
+            data['LAND_MARK'] = data['LAND_MARK'].toString();
+          }
+
+          // Match region: If the doc has a region specified, it must match the Sales Manager's region
+          if (regionId != null && regionId.isNotEmpty) {
+            String docRegionId =
+                (data['REGION_ID'] ?? data['ASSIGNED_REGION_ID'] ?? '').toString();
+            if (docRegionId.isNotEmpty && docRegionId != regionId) {
+              continue;
+            }
+          }
+
+          // Must be completed
+          String callTypeStatus = (data['CALL_TYPE_STATUS'] ?? '').toString().toUpperCase();
+          String calledStatus = (data['CALLED_STATUS'] ?? '').toString().toUpperCase();
+          String status = (data['STATUS'] ?? '').toString().toUpperCase();
+          if (callTypeStatus != 'COMPLETED' &&
+              calledStatus != 'COMPLETED' &&
+              status != 'COMPLETED') {
+            continue;
+          }
+
           CustomerCareTaskClass customerCareTask =
               CustomerCareTaskClass.fromJson(data);
-          completedCustomerCareList.add(customerCareTask);
+
+          bool shouldAdd = true;
+          if (selectedFilterDate != null) {
+            List<DateTime> candidateDates = [];
+            if (data['COMPLETED_BY_DATE'] != null) {
+              var cd = data['COMPLETED_BY_DATE'];
+              if (cd is Timestamp) candidateDates.add(cd.toDate());
+              if (cd is String) {
+                var d = DateTime.tryParse(cd);
+                if (d != null) candidateDates.add(d);
+              }
+            }
+            if (data['CALLED_DATE'] != null) {
+              String dStr = data['CALLED_DATE'].toString();
+              try {
+                candidateDates.add(DateFormat('yyyy-MM-dd').parse(dStr));
+              } catch (_) {
+                DateTime? d = DateTime.tryParse(dStr);
+                if (d != null) candidateDates.add(d);
+              }
+            }
+            if (data['ATTENDED_DATE'] != null) {
+              String dStr = data['ATTENDED_DATE'].toString();
+              try {
+                candidateDates.add(DateFormat('yyyy-MM-dd').parse(dStr));
+              } catch (_) {
+                DateTime? d = DateTime.tryParse(dStr);
+                if (d != null) candidateDates.add(d);
+              }
+            }
+            if (data['CREATED_AT'] != null) {
+              var ca = data['CREATED_AT'];
+              if (ca is Timestamp) candidateDates.add(ca.toDate());
+              if (ca is String) {
+                var d = DateTime.tryParse(ca);
+                if (d != null) candidateDates.add(d);
+              }
+            }
+            if (data['DATE'] != null) {
+              String dateStr = data['DATE'].toString();
+              List<String> dateFormats = [
+                'yyyy-MM-dd',
+                'dd-MM-yyyy',
+                'MM/dd/yyyy',
+                'dd/MM/yyyy',
+                'yyyy/MM/dd',
+                'dd-MM-yy',
+                'MM-dd-yyyy',
+              ];
+              for (String format in dateFormats) {
+                try {
+                  candidateDates.add(DateFormat(format).parse(dateStr));
+                  break;
+                } catch (_) {}
+              }
+              var d = DateTime.tryParse(dateStr);
+              if (d != null) candidateDates.add(d);
+            }
+
+            bool matches = candidateDates.any((d) =>
+                d.year == selectedFilterDate!.year &&
+                d.month == selectedFilterDate!.month &&
+                d.day == selectedFilterDate!.day);
+
+            if (!matches) {
+              shouldAdd = false;
+            }
+          }
+
+          if (shouldAdd) {
+            completedCustomerCareList.add(customerCareTask);
+          }
         } catch (docError) {
           print("Error processing document ${doc.id}: $docError");
           continue;
