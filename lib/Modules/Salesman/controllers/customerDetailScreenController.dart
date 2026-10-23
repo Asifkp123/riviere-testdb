@@ -1040,12 +1040,21 @@ class CustomerDetailsProvider with ChangeNotifier {
     return results;
   }
 
-  bool inHandProductIsLoading = true;
+  bool inHandProductIsLoading = false;
   Map<String, dynamic> inHandProductData = {};
+  String? inHandProductCustomerId;
 
   Future<void> loadInHandProductData(String customerId) async {
+    if (customerId.isEmpty) {
+      inHandProductData = {};
+      inHandProductIsLoading = false;
+      inHandProductCustomerId = '';
+      notifyListeners();
+      return;
+    }
     print("Loading in-hand products for customerId: $customerId");
     inHandProductIsLoading = true;
+    inHandProductCustomerId = customerId;
     notifyListeners();
     try {
       final data = await fetchInHandProducts(customerId);

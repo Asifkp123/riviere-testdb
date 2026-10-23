@@ -11,7 +11,7 @@ class TableDataForCorporateCustomerCashierForHeadCashier extends StatelessWidget
         "Customers": "TechNova Solutions",
         "Bottle": '8',
         "Prize": "4 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Mobile Number": "055 748 3347",
         "Time": "12:40 PM"
       },
@@ -19,7 +19,7 @@ class TableDataForCorporateCustomerCashierForHeadCashier extends StatelessWidget
         "Customers": "BrightFuture Innovations",
         "Bottle": '8',
         "Prize": "4 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Mobile Number": "055 748 3347",
         "Time": "12:40 PM"
       },
@@ -27,7 +27,7 @@ class TableDataForCorporateCustomerCashierForHeadCashier extends StatelessWidget
         "Customers": "Quantum Dynamics",
         "Bottle": '8',
         "Prize": "4 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Mobile Number": "055 748 3347",
         "Time": "12:40 PM"
       },
@@ -35,7 +35,7 @@ class TableDataForCorporateCustomerCashierForHeadCashier extends StatelessWidget
         "Customers": "EcoWave Technologies",
         "Bottle": '8',
         "Prize": "4 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Mobile Number": "055 748 3347",
         "Time": "12:40 PM"
       },
@@ -43,7 +43,7 @@ class TableDataForCorporateCustomerCashierForHeadCashier extends StatelessWidget
         "Customers": "NextGen Enterprises",
         "Bottle": '8',
         "Prize": "4 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Mobile Number": "055 748 3347",
         "Time": "12:40 PM"
       },
@@ -51,7 +51,7 @@ class TableDataForCorporateCustomerCashierForHeadCashier extends StatelessWidget
         "Customers": "Visionary Labs",
         "Bottle": '8',
         "Prize": "4 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Mobile Number": "055 748 3347",
         "Time": "12:40 PM"
       },
@@ -59,7 +59,7 @@ class TableDataForCorporateCustomerCashierForHeadCashier extends StatelessWidget
         "Customers": "Pinnacle Systems",
         "Bottle": '8',
         "Prize": "4 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Mobile Number": "055 748 3347",
         "Time": "12:40 PM"
       },
@@ -67,7 +67,7 @@ class TableDataForCorporateCustomerCashierForHeadCashier extends StatelessWidget
         "Customers": "Synergy Corp",
         "Bottle": '8',
         "Prize": "4 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Mobile Number": "055 748 3347",
         "Time": "12:40 PM"
       },
@@ -75,7 +75,7 @@ class TableDataForCorporateCustomerCashierForHeadCashier extends StatelessWidget
         "Customers": "Apex Solutions",
         "Bottle": '8',
         "Prize": "4 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Mobile Number": "055 748 3347",
         "Time": "12:40 PM"
       },
@@ -83,7 +83,7 @@ class TableDataForCorporateCustomerCashierForHeadCashier extends StatelessWidget
         "Customers": "Horizon Ventures",
         "Bottle": '8',
         "Prize": "4 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Mobile Number": "055 748 3347",
         "Time": "12:40 PM"
       },
@@ -91,7 +91,7 @@ class TableDataForCorporateCustomerCashierForHeadCashier extends StatelessWidget
         "Customers": "Vertex Innovations",
         "Bottle": '8',
         "Prize": "4 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Mobile Number": "055 748 3347",
         "Time": "12:40 PM"
       },
@@ -99,7 +99,7 @@ class TableDataForCorporateCustomerCashierForHeadCashier extends StatelessWidget
         "Customers": "Catalyst Technologies",
         "Bottle": '8',
         "Prize": "4 AED",
-        "Customer ID": "ID987456",
+        "Customer Code": "ID987456",
         "Mobile Number": "055 748 3347",
         "Time": "12:40 PM"
       }
@@ -146,7 +146,7 @@ class TableDataForCorporateCustomerCashierForHeadCashier extends StatelessWidget
       'Customers',
       'Bottle',
       'Prize',
-      'Customer Id',
+      'Customer Code',
       'Mobile Number',
       'Time',
     ];

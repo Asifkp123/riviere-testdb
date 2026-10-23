@@ -49,18 +49,49 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       widget.userRole == 'Branch Manager' ||
       (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
 
-  String? get effectiveRegion =>
-      isBranchManager ? widget.branchRegion : appliedFilters?.region;
+  String? get effectiveRegion {
+    if (appliedFilters?.region != null && appliedFilters!.region!.isNotEmpty) {
+      return appliedFilters!.region;
+    }
+    if (isBranchManager) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adminPro.bmRegionNames.isNotEmpty ? adminPro.bmRegionNames.first : null);
+    }
+    return null;
+  }
 
   @override
   void initState() {
     super.initState();
     appliedFilters = _getTodayDefaultFilter();
-    if (isBranchManager && widget.branchRegion != null) {
-      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
+      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion) ??
+          ReportFilterModel(region: widget.branchRegion);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (isBranchManager) {
+        final regions = await adminPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (appliedFilters?.region == null ||
+              appliedFilters!.region!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                appliedFilters = (appliedFilters ?? _getTodayDefaultFilter())
+                    .copyWith(region: defaultReg);
+              });
+            }
+          }
+        }
+      }
       if (adminPro.fiveGallonList.isEmpty) {
         adminPro.getAllProducts();
       }
@@ -185,65 +216,50 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       builder: (context) {
         return ReportFilterDialog(
           initialFilter: isBranchManager
-              ? (appliedFilters?.copyWith(region: widget.branchRegion) ??
-                  ReportFilterModel(region: widget.branchRegion))
+              ? (appliedFilters ??
+                  (effectiveRegion != null
+                      ? ReportFilterModel(region: effectiveRegion)
+                      : null))
               : appliedFilters,
-          showRegion: !isBranchManager,
+          showRegion: true,
           showCustomerCategory: true,
           showCustomerType: true,
           showLocation: true,
           showCreatedDate: true,
           showPurchaseDate: false,
           showPetBottleCustomer: false,
-          // List route only when region is applied
-          routes: (effectiveRegion != null &&
-                  effectiveRegion!.trim().isNotEmpty &&
-                  effectiveRegion != 'Region' &&
-                  effectiveRegion != 'All')
-              ? adminPro.getRoutesByRegion(context, effectiveRegion!.trim())
-              : [],
+          regions: isBranchManager
+              ? adminPro.bmRegionNames
+              : adminPro.regionListForRepost,
+          routes: adminPro.getRoutesByRegion(
+              context, (appliedFilters?.region ?? effectiveRegion) ?? 'Region'),
           onGetRoutesByRegion: (region) {
-            final reg = isBranchManager
-                ? (widget.branchRegion ?? 'Region')
-                : (region ?? 'Region');
-            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
-              return [];
-            }
             return adminPro.getRoutesByRegion(
-                context,
-                reg.trim());
+                context, region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region');
           },
           onGetStaffsByRegionRouteAndType: (region, route, staffType) {
             return adminPro.getStaffsByRegionAndType(
-              isBranchManager
-                  ? (widget.branchRegion ?? 'Region')
-                  : (region ?? 'Region'),
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
               staffType,
               route: route,
             );
           },
           onGetStaffsByRegionAndType: (region, staffType) {
             return adminPro.getStaffsByRegionAndType(
-              isBranchManager
-                  ? (widget.branchRegion ?? 'Region')
-                  : (region ?? 'Region'),
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
               staffType,
             );
           },
           onGetAddedByStaffsByRegionRouteAndType: (region, route, type) {
             return adminPro.getStaffsByRegionAndType(
-              isBranchManager
-                  ? (widget.branchRegion ?? 'Region')
-                  : (region ?? 'Region'),
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
               type,
               route: route,
             );
           },
           onGetAddedByStaffsByRegionAndType: (region, type) {
             return adminPro.getStaffsByRegionAndType(
-              isBranchManager
-                  ? (widget.branchRegion ?? 'Region')
-                  : (region ?? 'Region'),
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
               type,
             );
           },
@@ -256,7 +272,6 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
             'Friday',
             'Saturday',
           ],
-          regions: adminPro.regionListForRepost,
           customerCategories: const [
             'Residence Customer',
             'Corporate Customer',
@@ -294,9 +309,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
 
     if (result != null) {
       setState(() {
-        appliedFilters = isBranchManager
-            ? result.copyWith(region: widget.branchRegion)
-            : result;
+        appliedFilters = result;
         currentPage = 1;
       });
       _fetchData(page: 0);
@@ -473,7 +486,13 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                 onTap: _openFilterDialog,
                                 hasActiveFilters: isBranchManager
                                     ? (appliedFilters != null &&
-                                        (appliedFilters!.route != null ||
+                                        ((appliedFilters!.region != null &&
+                                                appliedFilters!.region !=
+                                                    (widget.branchRegion ??
+                                                        (adminPro.bmRegionNames.isNotEmpty
+                                                            ? adminPro.bmRegionNames.first
+                                                            : null))) ||
+                                            appliedFilters!.route != null ||
                                             appliedFilters!.serviceDay !=
                                                 null ||
                                             appliedFilters!.location != null ||
@@ -492,7 +511,11 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                                 null ||
                                             appliedFilters!.buildingNumber !=
                                                 null ||
-                                            appliedFilters!.dateRange != null ||
+                                            (appliedFilters!.dateRange != null &&
+                                                (appliedFilters!.dateRange!.start !=
+                                                        _getTodayDefaultFilter().dateRange!.start ||
+                                                    appliedFilters!.dateRange!.end !=
+                                                        _getTodayDefaultFilter().dateRange!.end)) ||
                                             appliedFilters!.isFoc ||
                                             appliedFilters!.isMfoc ||
                                             appliedFilters!
@@ -526,11 +549,15 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                       appliedFilters = null;
                                     } else {
                                       appliedFilters = _getTodayDefaultFilter();
-                                      if (isBranchManager &&
-                                          widget.branchRegion != null) {
-                                        appliedFilters =
-                                            appliedFilters?.copyWith(
-                                                region: widget.branchRegion);
+                                      final defaultRegion = isBranchManager
+                                          ? (widget.branchRegion ??
+                                              (adminPro.bmRegionNames.isNotEmpty
+                                                  ? adminPro.bmRegionNames.first
+                                                  : null))
+                                          : null;
+                                      if (defaultRegion != null) {
+                                        appliedFilters = appliedFilters?.copyWith(
+                                            region: defaultRegion);
                                       }
                                     }
                                   });
@@ -586,13 +613,18 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                               // REFRESH BUTTON
                               RefreshButton(
                                 onTap: () {
+                                  final defaultRegion = isBranchManager
+                                      ? (widget.branchRegion ??
+                                          (adminPro.bmRegionNames.isNotEmpty
+                                              ? adminPro.bmRegionNames.first
+                                              : null))
+                                      : null;
                                   setState(() {
                                     isIndividualMode = false;
                                     appliedFilters = _getTodayDefaultFilter();
-                                    if (isBranchManager &&
-                                        widget.branchRegion != null) {
+                                    if (defaultRegion != null) {
                                       appliedFilters = appliedFilters?.copyWith(
-                                          region: widget.branchRegion);
+                                          region: defaultRegion);
                                     }
                                     searchController.clear();
                                     currentPage = 1;

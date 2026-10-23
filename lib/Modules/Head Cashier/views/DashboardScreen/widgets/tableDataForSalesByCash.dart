@@ -47,7 +47,7 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
       'Customer Name',
       'Route',
       'Mobile number',
-      'Customer Id',
+      'Customer Code',
       'Product',
       'Qty',
       'Price',
@@ -61,7 +61,7 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
       'Customer Name': 2.0,
       'Route': 1.3,
       'Mobile number': 1.5,
-      'Customer Id': 1.4,
+      'Customer Code': 1.4,
       'Product': 1.8,
       'Qty': 0.5,
       'Price': 1.7,
@@ -109,7 +109,7 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
       'Customer Name': 2.0,
       'Route': 1.3,
       'Mobile number': 1.5,
-      'Customer Id': 1.4,
+      'Customer Code': 1.4,
       'Product': 1.8,
       'Qty': 0.5,
       'Price': 1.7,
@@ -131,7 +131,7 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
                 alignLeft: true),
             _buildCell(row['route'] ?? '', flexMap['Route']!),
             _buildCell(row['customer phone'] ?? '', flexMap['Mobile number']!),
-            _buildCell(row['customer id'] ?? '', flexMap['Customer Id']!),
+            _buildCell((row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString(), flexMap['Customer Code']!),
 
             // -----------------------------------------
             // PRODUCT COLUMN

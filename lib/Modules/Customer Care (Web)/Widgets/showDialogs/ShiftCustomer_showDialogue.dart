@@ -67,11 +67,20 @@ class _ShiftCustomer_showDialogueState
     buildingNameFocusNode = FocusNode();
     buildingNumberFocusNode = FocusNode();
 
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   final provider =
-    //       Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    //   provider.fetchStaffForSections();
-    // });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.cusID.isNotEmpty) {
+        final custPro =
+            Provider.of<CustomerDetailsProvider>(context, listen: false);
+        if (custPro.inHandProductCustomerId != widget.cusID ||
+            custPro.inHandProductIsLoading) {
+          custPro.loadInHandProductData(widget.cusID);
+        }
+      } else {
+        final custPro =
+            Provider.of<CustomerDetailsProvider>(context, listen: false);
+        custPro.inHandProductIsLoading = false;
+      }
+    });
 
     locationFocusNode.onKey = (FocusNode node, RawKeyEvent event) {
       if (event is RawKeyDownEvent &&

@@ -770,7 +770,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               _buildCell(i == 0 ? (row['customer name'] ?? '') : '', flexMap['Customer Name']!, alignLeft: true),
               _buildCell(i == 0 ? (row['customer phone'] ?? '') : '', flexMap['Mobile number']!),
               _buildCell(i == 0 ? (row['route'] ?? '') : '', flexMap['Route']!),
-              _buildCell(i == 0 ? (row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '') : '', flexMap['Customer Code']!),
+              _buildCell(i == 0 ? (((row['customer code'] ?? row['CUSTOMER_CODE'] ?? '').toString().trim().isNotEmpty) ? (row['customer code'] ?? row['CUSTOMER_CODE']).toString().trim() : '-') : '', flexMap['Customer Code']!),
               _buildCell(product['productName'] ?? '', flexMap['Product']!, alignLeft: true),
               _buildCell(((product['price'] ?? 0) as num).toDouble().toStringAsFixed(2), flexMap['Price']!),
               _buildCell((product['qty'] ?? 0).toString(), flexMap['Qty']!),
@@ -1019,7 +1019,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         sheet.getRangeByIndex(rowIndex, 2).setText(i == 0 ? (row['customer name'] ?? '').toString() : '');
         sheet.getRangeByIndex(rowIndex, 3).setText(i == 0 ? (row['customer phone'] ?? '').toString() : '');
         sheet.getRangeByIndex(rowIndex, 4).setText(i == 0 ? (row['route'] ?? '').toString() : '');
-        sheet.getRangeByIndex(rowIndex, 5).setText(i == 0 ? (row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString() : '');
+        sheet.getRangeByIndex(rowIndex, 5).setText(i == 0 ? (((row['customer code'] ?? row['CUSTOMER_CODE'] ?? '').toString().trim().isNotEmpty) ? (row['customer code'] ?? row['CUSTOMER_CODE']).toString().trim() : '-') : '');
         sheet.getRangeByIndex(rowIndex, 6).setText((product['productName'] ?? '').toString());
         sheet.getRangeByIndex(rowIndex, 7).setNumber(((product['price'] ?? 0) as num).toDouble());
         sheet.getRangeByIndex(rowIndex, 8).setNumber(((product['qty'] ?? 0) as num).toDouble());

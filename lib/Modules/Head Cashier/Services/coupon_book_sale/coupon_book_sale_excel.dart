@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 import 'package:excel/excel.dart';
-import 'package:riviere/Modules/Sales%20Executive/models/salesReportModelForSe.dart';
+import '../../../Sales Executive/models/salesReportModelForSe.dart';
 import 'package:universal_html/html.dart' as html;
 
 class CouponBookSaleExcelServiceHC {

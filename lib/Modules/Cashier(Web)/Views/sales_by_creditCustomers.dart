@@ -557,7 +557,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
             // Customer Code
             _buildCell(
                 i: 0,
-                text: (row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString(),
+                text: (((row['customer code'] ?? row['CUSTOMER_CODE'] ?? '').toString().trim().isNotEmpty) ? (row['customer code'] ?? row['CUSTOMER_CODE']).toString().trim() : '-'),
                 flex: flexMap['Customer Code']!,
                 align: Alignment.center),
 

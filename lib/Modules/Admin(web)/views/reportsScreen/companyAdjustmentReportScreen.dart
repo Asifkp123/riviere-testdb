@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
@@ -17,7 +18,16 @@ import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CompanyAdjustmentReportScreen extends StatefulWidget {
-  const CompanyAdjustmentReportScreen({super.key});
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
+
+  const CompanyAdjustmentReportScreen({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
 
   @override
   State<CompanyAdjustmentReportScreen> createState() =>
@@ -28,6 +38,29 @@ class _CompanyAdjustmentReportScreenState
     extends State<CompanyAdjustmentReportScreen> {
   final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
       ValueNotifier<ReportFilterModel?>(null);
+
+  String? _detectedBranchRegion;
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty) ||
+      (_detectedBranchRegion != null && _detectedBranchRegion!.isNotEmpty);
+
+  String? get effectiveRegion {
+    if (_appliedFiltersNotifier.value?.region != null &&
+        _appliedFiltersNotifier.value!.region!.isNotEmpty) {
+      return _appliedFiltersNotifier.value!.region;
+    }
+    if (isBranchManager) {
+      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          _detectedBranchRegion ??
+          (adminProvider.bmRegionNames.isNotEmpty
+              ? adminProvider.bmRegionNames.first
+              : null);
+    }
+    return null;
+  }
 
   final List<String> columnsForMissingAdjustment = const [
     'SL',
@@ -45,8 +78,56 @@ class _CompanyAdjustmentReportScreenState
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (widget.branchRegion != null && widget.branchRegion!.isNotEmpty) {
+      _appliedFiltersNotifier.value =
+          ReportFilterModel(region: widget.branchRegion);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+
+      if (widget.branchRegion != null && widget.branchRegion!.isNotEmpty) {
+        _detectedBranchRegion = widget.branchRegion;
+      } else {
+        final prefs = await SharedPreferences.getInstance();
+        final loginType = prefs.getString('loginType');
+        final staffRegion = prefs.getString('region');
+        if (loginType == 'BranchManager' || widget.userRole == 'Branch Manager') {
+          if (staffRegion != null && staffRegion.isNotEmpty) {
+            _detectedBranchRegion = staffRegion;
+            if (_appliedFiltersNotifier.value?.region == null) {
+              _appliedFiltersNotifier.value =
+                  ReportFilterModel(region: staffRegion);
+            }
+            if (mounted) setState(() {});
+          }
+        }
+      }
+
+      if (isBranchManager) {
+        final regions = await adminProvider.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion ?? _detectedBranchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (_appliedFiltersNotifier.value?.region == null ||
+            _appliedFiltersNotifier.value!.region!.isEmpty) {
+          final defaultReg = widget.branchRegion ??
+              _detectedBranchRegion ??
+              (regions.isNotEmpty ? regions.first : null);
+          if (defaultReg != null && defaultReg.isNotEmpty) {
+            _appliedFiltersNotifier.value =
+                (_appliedFiltersNotifier.value ?? const ReportFilterModel())
+                    .copyWith(region: defaultReg);
+          }
+        }
+      }
+
+      if (effectiveRegion != null && effectiveRegion!.isNotEmpty) {
+        adminProvider.selectedRegionForCustomerReport = effectiveRegion!;
+      }
+
+      if (adminProvider.routeDetailsList.isEmpty) {
+        adminProvider.getRouteDetails();
+      }
       if (adminProvider.regionListForRepost.length <= 1) {
         adminProvider.fetchRegionsFromFirestore();
       }
@@ -63,7 +144,10 @@ class _CompanyAdjustmentReportScreenState
       barrierColor: Colors.black.withOpacity(0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: _appliedFiltersNotifier.value,
+          initialFilter: _appliedFiltersNotifier.value ??
+              (isBranchManager && effectiveRegion != null
+                  ? ReportFilterModel(region: effectiveRegion)
+                  : null),
           // Enabled filters for Company Adjustment Report
           showDate: true,
           showRegion: true,
@@ -87,15 +171,21 @@ class _CompanyAdjustmentReportScreenState
           showPrice: false,
           showOthers: false,
           // Dynamic data options
-          regions: adminProvider.regionListForRepost,
-          routes: adminProvider.routeDetailsList
-              .map((e) => e.routeNo)
-              .where((no) => no.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort(),
+          regions: isBranchManager
+              ? adminProvider.bmRegionNames
+              : adminProvider.regionListForRepost,
+          routes: adminProvider.getRoutesByRegion(
+              context,
+              (_appliedFiltersNotifier.value?.region ?? effectiveRegion) ??
+                  'Region'),
           onGetRoutesByRegion: (region) {
-            if (region == null || region == 'All') {
+            final activeRegion = region ??
+                (_appliedFiltersNotifier.value?.region ?? effectiveRegion);
+            if (activeRegion == null || activeRegion == 'All' || activeRegion == 'Region') {
+              if (isBranchManager) {
+                return adminProvider.getRoutesByRegion(
+                    context, effectiveRegion ?? 'Region');
+              }
               return adminProvider.routeDetailsList
                   .map((e) => e.routeNo)
                   .where((no) => no.isNotEmpty)
@@ -103,7 +193,7 @@ class _CompanyAdjustmentReportScreenState
                   .toList()
                 ..sort();
             }
-            return adminProvider.getRoutesByRegion(context, region);
+            return adminProvider.getRoutesByRegion(context, activeRegion);
           },
           products: const [
             'Pet Bottles',
@@ -140,7 +230,7 @@ class _CompanyAdjustmentReportScreenState
         adminPro.toDate = null;
       }
       adminProvider.selectedRegionForCustomerReport =
-          result.region ?? 'Region';
+          result.region ?? (isBranchManager ? (effectiveRegion ?? 'Region') : 'Region');
       adminPro.setSelectedRouteForMissingReport(result.route ?? 'Route');
       adminPro.setSelectedProduct(result.product ?? 'Product');
       adminProvider.setSelectedStaffTypeReport(
@@ -242,7 +332,21 @@ class _CompanyAdjustmentReportScreenState
                           ReportFilterButton(
                             onTap: () => _openFilterDialog(
                                 context, adminPro, adminProvider),
-                            hasActiveFilters: appliedFilters != null,
+                            hasActiveFilters: isBranchManager
+                                ? (appliedFilters != null &&
+                                    ((appliedFilters.region != null &&
+                                            appliedFilters.region !=
+                                                (widget.branchRegion ??
+                                                    _detectedBranchRegion ??
+                                                    (adminProvider.bmRegionNames.isNotEmpty
+                                                        ? adminProvider.bmRegionNames.first
+                                                        : null))) ||
+                                        appliedFilters.route != null ||
+                                        appliedFilters.product != null ||
+                                        appliedFilters.staffType != null ||
+                                        appliedFilters.staff != null ||
+                                        appliedFilters.dateRange != null))
+                                : appliedFilters != null,
                           ),
                           const SizedBox(width: 10),
                           ReportSearchButton(
@@ -267,8 +371,20 @@ class _CompanyAdjustmentReportScreenState
                           const Spacer(),
                           RefreshButton(
                             onTap: () {
-                              _appliedFiltersNotifier.value = null;
+                              final defaultRegion = isBranchManager
+                                  ? (widget.branchRegion ??
+                                      _detectedBranchRegion ??
+                                      (adminProvider.bmRegionNames.isNotEmpty
+                                          ? adminProvider.bmRegionNames.first
+                                          : null))
+                                  : null;
+                              _appliedFiltersNotifier.value = defaultRegion != null
+                                  ? ReportFilterModel(region: defaultRegion)
+                                  : null;
                               adminPro.refreshMissingAdjustmentReport(adminProvider);
+                              if (defaultRegion != null) {
+                                adminProvider.selectedRegionForCustomerReport = defaultRegion;
+                              }
                             },
                           ),
                           const SizedBox(width: 10),

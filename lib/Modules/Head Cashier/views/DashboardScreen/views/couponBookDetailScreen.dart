@@ -657,6 +657,7 @@ class _CouponBookSaleDetailScreenForHeadCashierState
               child: Row(
                 children: [
                   _buildDetailHeaderCell('Customer Name', flex: 2, left: true),
+                  _buildDetailHeaderCell('Customer Code', flex: 1.5),
                   _buildDetailHeaderCell('Mobile number', flex: 1.4),
                   _buildDetailHeaderCell('Quantity', flex: 1),
                   _buildDetailHeaderCell('Amount', flex: 1.3, right: true),
@@ -684,6 +685,12 @@ class _CouponBookSaleDetailScreenForHeadCashierState
                       detail.customerName,
                       flex: 2,
                       left: true,
+                    ),
+                    _buildDetailCell(
+                      detail.customerCode.isNotEmpty
+                          ? detail.customerCode
+                          : (detail.phone.isNotEmpty ? detail.phone : '-'),
+                      flex: 1.5,
                     ),
                     _buildDetailCell(
                       detail.phone.isEmpty ? '-' : detail.phone,
@@ -808,6 +815,9 @@ class _CouponBookSaleDetailScreenForHeadCashierState
         summary.details.add(
           _CouponSaleDetail(
             customerName: report.customerName,
+            customerCode: report.customerCode.isNotEmpty
+                ? report.customerCode
+                : (report.phone.isNotEmpty ? report.phone : report.customerId),
             saleDate: report.saleDate,
             quantity: quantity,
             amount: lineTotal,
@@ -851,6 +861,7 @@ class _CouponSummary {
 class _CouponSaleDetail {
   _CouponSaleDetail({
     required this.customerName,
+    this.customerCode = '',
     required this.saleDate,
     required this.quantity,
     required this.amount,
@@ -858,6 +869,7 @@ class _CouponSaleDetail {
   });
 
   final String customerName;
+  final String customerCode;
   final DateTime saleDate;
   final double quantity;
   final double amount;

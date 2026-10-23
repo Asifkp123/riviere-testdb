@@ -50,8 +50,17 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
       widget.userRole == 'Branch Manager' ||
       (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
 
-  String? get effectiveRegion =>
-      isBranchManager ? widget.branchRegion : appliedFilters?.region;
+  String? get effectiveRegion {
+    if (appliedFilters?.region != null && appliedFilters!.region!.isNotEmpty) {
+      return appliedFilters!.region;
+    }
+    if (isBranchManager) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adminPro.bmRegionNames.isNotEmpty ? adminPro.bmRegionNames.first : null);
+    }
+    return null;
+  }
 
   final List<String> headingsForDepositReport = const [
     'Region',
@@ -75,11 +84,33 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
   void initState() {
     super.initState();
     appliedFilters = _getTodayDefaultFilter();
-    if (isBranchManager && widget.branchRegion != null) {
-      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
+      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion) ??
+          ReportFilterModel(region: widget.branchRegion);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (isBranchManager) {
+        final regions = await adminPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (appliedFilters?.region == null ||
+              appliedFilters!.region!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                appliedFilters = (appliedFilters ?? _getTodayDefaultFilter())
+                    .copyWith(region: defaultReg);
+              });
+            }
+          }
+        }
+      }
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
       }
@@ -130,9 +161,14 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
       barrierColor: Colors.black.withOpacity(0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: appliedFilters,
+          initialFilter: isBranchManager
+              ? (appliedFilters ??
+                  (effectiveRegion != null
+                      ? ReportFilterModel(region: effectiveRegion)
+                      : null))
+              : appliedFilters,
           showDate: true,
-          showRegion: !isBranchManager,
+          showRegion: true,
           showRoute: true,
           showCustomerCategory: true,
           showCustomerType: true,
@@ -152,23 +188,14 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
           showDsrBottles: false,
           showPrice: false,
           showOthers: false,
-          regions: adminPro.regionListForRepost,
-          routes: adminPro.routeDetailsList
-              .map((e) => e.routeNo)
-              .where((no) => no.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort(),
+          regions: isBranchManager
+              ? adminPro.bmRegionNames
+              : adminPro.regionListForRepost,
+          routes: adminPro.getRoutesByRegion(
+              context, (appliedFilters?.region ?? effectiveRegion) ?? 'Region'),
           onGetRoutesByRegion: (region) {
-            if (region == null || region == 'All') {
-              return adminPro.routeDetailsList
-                  .map((e) => e.routeNo)
-                  .where((no) => no.isNotEmpty)
-                  .toSet()
-                  .toList()
-                ..sort();
-            }
-            return adminPro.getRoutesByRegion(context, region);
+            return adminPro.getRoutesByRegion(
+                context, region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region');
           },
           customerCategories: const [
             'Residence Customer',
@@ -191,19 +218,18 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
           staffTypes: const [
             'Sales Man',
             'Sales Executive',
-            
             'Driver',
             'Customer Care',
           ],
           onGetStaffsByRegionAndType: (region, staffType) {
             return adminPro.getStaffsByRegionAndType(
-              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
               staffType,
             );
           },
           onGetStaffsByRegionRouteAndType: (region, route, staffType) {
             return adminPro.getStaffsByRegionAndType(
-              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
               staffType,
               route: route,
             );
@@ -216,19 +242,19 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
             ..sort(),
           onGetLocationsByRegionAndRoute: (region, route) {
             return adminPro.getLocationsByRegionAndRoute(
-              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
               route,
             );
           },
           onGetBuildingNamesByRegionAndRoute: (region, route) {
             return adminPro.getBuildingNamesByRegionAndRoute(
-              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
               route,
             );
           },
           onGetBuildingNumbersByRegionAndRoute: (region, route) {
             return adminPro.getBuildingNumbersByRegionAndRoute(
-              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
               route,
             );
           },
@@ -240,9 +266,7 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
 
     if (result != null) {
       setState(() {
-        appliedFilters = isBranchManager
-            ? result.copyWith(region: widget.branchRegion)
-            : result;
+        appliedFilters = result;
         currentPage = 1;
       });
       _fetchData(page: 0);
@@ -406,7 +430,29 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
                         const SizedBox(width: 10),
                         ReportFilterButton(
                           onTap: () => _openFilterDialog(context, adminPro),
-                          hasActiveFilters: appliedFilters != null,
+                          hasActiveFilters: isBranchManager
+                              ? (appliedFilters != null &&
+                                  ((appliedFilters!.region != null &&
+                                          appliedFilters!.region !=
+                                              (widget.branchRegion ??
+                                                  (adminPro.bmRegionNames.isNotEmpty
+                                                      ? adminPro.bmRegionNames.first
+                                                      : null))) ||
+                                      appliedFilters!.route != null ||
+                                      appliedFilters!.customerCategory != null ||
+                                      appliedFilters!.customerType != null ||
+                                      appliedFilters!.serviceDay != null ||
+                                      appliedFilters!.buildingName != null ||
+                                      appliedFilters!.buildingNumber != null ||
+                                      appliedFilters!.staffType != null ||
+                                      appliedFilters!.staff != null ||
+                                      appliedFilters!.location != null ||
+                                      (appliedFilters!.dateRange != null &&
+                                          (appliedFilters!.dateRange!.start !=
+                                                  _getTodayDefaultFilter().dateRange!.start ||
+                                              appliedFilters!.dateRange!.end !=
+                                                  _getTodayDefaultFilter().dateRange!.end))))
+                              : appliedFilters != null,
                         ),
                         const SizedBox(width: 10),
                         ReportSearchButton(
@@ -420,12 +466,17 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
                         const Spacer(),
                         RefreshButton(
                           onTap: () {
+                            final defaultRegion = isBranchManager
+                                ? (widget.branchRegion ??
+                                    (adminPro.bmRegionNames.isNotEmpty
+                                        ? adminPro.bmRegionNames.first
+                                        : null))
+                                : null;
                             setState(() {
                               appliedFilters = _getTodayDefaultFilter();
-                              if (isBranchManager &&
-                                  widget.branchRegion != null) {
+                              if (defaultRegion != null) {
                                 appliedFilters = appliedFilters?.copyWith(
-                                    region: widget.branchRegion);
+                                    region: defaultRegion);
                               }
                               searchController.clear();
                               currentPage = 1;

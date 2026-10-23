@@ -52,7 +52,7 @@ class TableDataForCorporateCustomerForHeadCashier extends StatelessWidget {
       'SL No.',
       'Customer Name',
       'Mobile number',
-      'Customer Id',
+      'Customer Code',
       'Product',
       'Qty',
       'Price',
@@ -64,7 +64,7 @@ class TableDataForCorporateCustomerForHeadCashier extends StatelessWidget {
       'SL No.': 0.7,
       'Customer Name': 2.0,
       'Mobile number': 1.5,
-      'Customer Id': 1.4,
+      'Customer Code': 1.4,
       'Product': 2.8, // 🔹 wider for product details
       'Qty': 0.9,
       'Price': 1.0,
@@ -110,7 +110,7 @@ class TableDataForCorporateCustomerForHeadCashier extends StatelessWidget {
       'SL No.': 0.7,
       'Customer Name': 2.0,
       'Mobile number': 1.5,
-      'Customer Id': 1.4,
+      'Customer Code': 1.4,
       'Product': 2.8,
       'Qty': 0.9,
       'Price': 1.0,
@@ -131,7 +131,7 @@ class TableDataForCorporateCustomerForHeadCashier extends StatelessWidget {
             _buildCell(row['customer name'] ?? '', flexMap['Customer Name']!,
                 alignLeft: true),
             _buildCell(row['customer phone'] ?? '', flexMap['Mobile number']!),
-            _buildCell(row['customer id'] ?? '', flexMap['Customer Id']!),
+            _buildCell((row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString(), flexMap['Customer Code']!),
 
             // 🔹 Product column (multi-line, top-aligned)
             Expanded(

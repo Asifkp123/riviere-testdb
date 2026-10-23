@@ -3101,6 +3101,7 @@ class PendingTasksProvider with ChangeNotifier {
       }
     }
 
+    _syncSiblingsInPendingTaskList(docId, newStatus, userName, userID);
     notifyListeners();
 
     try {
@@ -4344,9 +4345,114 @@ class PendingTasksProvider with ChangeNotifier {
     }
   }
 
+  void _syncSiblingsInPendingTaskList(
+      String docId, String newStatus, String userName, String userID) {
+    final String rootDocId = (docId.contains('_') && RegExp(r'_\d{10,}$').hasMatch(docId))
+        ? docId.substring(0, docId.lastIndexOf('_'))
+        : (docId.contains('_') ? docId.split('_').first : docId);
+
+    final now = DateTime.now().toLocal();
+    final dateFormatter = DateFormat('yyyy-MM-dd');
+    final timeFormatter = DateFormat('HH:mm:ss');
+
+    for (var t in pendingTaskList) {
+      final String tRootId = (t.id.contains('_') && RegExp(r'_\d{10,}$').hasMatch(t.id))
+          ? t.id.substring(0, t.id.lastIndexOf('_'))
+          : (t.id.contains('_') ? t.id.split('_').first : t.id);
+
+      bool isSibling = t.id == docId ||
+          tRootId == rootDocId ||
+          (rootDocId.isNotEmpty && t.phoneOrderId == rootDocId);
+
+      if (isSibling) {
+        t.calledStatus = newStatus;
+        if (newStatus == "Attending") {
+          t.attentingBy = userName;
+          t.calledBy = "";
+        } else if (newStatus == "Pending") {
+          t.calledBy = "";
+          t.attentingBy = "";
+          t.calledDate = "";
+          t.calledTime = "";
+          t.completedBy = "";
+          t.completedById = "";
+        } else if (newStatus == "Completed") {
+          t.calledBy = userName;
+          t.calledDate = dateFormatter.format(now);
+          t.calledTime = timeFormatter.format(now);
+          t.attentingBy = "";
+          t.completedBy = userName;
+          t.completedById = userID;
+        }
+      }
+    }
+
+    for (var t in filterpendingTaskList) {
+      final String tRootId = (t.id.contains('_') && RegExp(r'_\d{10,}$').hasMatch(t.id))
+          ? t.id.substring(0, t.id.lastIndexOf('_'))
+          : (t.id.contains('_') ? t.id.split('_').first : t.id);
+
+      bool isSibling = t.id == docId ||
+          tRootId == rootDocId ||
+          (rootDocId.isNotEmpty && t.phoneOrderId == rootDocId);
+
+      if (isSibling) {
+        t.calledStatus = newStatus;
+        if (newStatus == "Attending") {
+          t.attentingBy = userName;
+          t.calledBy = "";
+        } else if (newStatus == "Pending") {
+          t.calledBy = "";
+          t.attentingBy = "";
+          t.calledDate = "";
+          t.calledTime = "";
+          t.completedBy = "";
+          t.completedById = "";
+        } else if (newStatus == "Completed") {
+          t.calledBy = userName;
+          t.calledDate = dateFormatter.format(now);
+          t.calledTime = timeFormatter.format(now);
+          t.attentingBy = "";
+          t.completedBy = userName;
+          t.completedById = userID;
+        }
+      }
+    }
+  }
+
   Future<void> _updateCompletionDataAcrossCollections(
       String docId, String callType, Map<String, dynamic> updateData) async {
     final db = FirebaseFirestore.instance;
+
+    final String rootDocId = (docId.contains('_') && RegExp(r'_\d{10,}$').hasMatch(docId))
+        ? docId.substring(0, docId.lastIndexOf('_'))
+        : (docId.contains('_') ? docId.split('_').first : docId);
+
+    Set<String> allTargetIds = {docId, rootDocId};
+    try {
+      final rootSnap =
+          await db.collection('CUSTOMER_CARE_LOGS').doc(rootDocId).get();
+      if (rootSnap.exists) {
+        final activeLogId = rootSnap.data()?['ACTIVE_LOG_ID']?.toString();
+        if (activeLogId != null && activeLogId.isNotEmpty) {
+          allTargetIds.add(activeLogId);
+        }
+      }
+    } catch (_) {}
+
+    try {
+      if (allTargetIds.length <= 2) {
+        final pendingSnap =
+            await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(rootDocId).get();
+        if (pendingSnap.exists) {
+          final activeLogId = pendingSnap.data()?['ACTIVE_LOG_ID']?.toString();
+          if (activeLogId != null && activeLogId.isNotEmpty) {
+            allTargetIds.add(activeLogId);
+          }
+        }
+      }
+    } catch (_) {}
+
     WriteBatch batch = db.batch();
 
     // 1. Universal Collections
@@ -4356,48 +4462,52 @@ class PendingTasksProvider with ChangeNotifier {
       'CUSTOMER_CARE_LOGS',
     ];
 
-    for (String coll in universalCollections) {
-      batch.set(
-        db.collection(coll).doc(docId),
-        updateData,
-        SetOptions(merge: true),
-      );
+    for (String targetId in allTargetIds) {
+      for (String coll in universalCollections) {
+        batch.set(
+          db.collection(coll).doc(targetId),
+          updateData,
+          SetOptions(merge: true),
+        );
+      }
     }
 
     // 2. Call-Type Specific Collections
     String type = callType.trim().toUpperCase();
 
-    if (type == "TICKET") {
-      batch.set(db.collection("TICKETS").doc(docId), updateData,
-          SetOptions(merge: true));
-    } else if (type == "PHONEORDER") {
-      batch.set(db.collection("PHONE_ORDERS").doc(docId), updateData,
-          SetOptions(merge: true));
-    } else if (type == "OTHERCALL") {
-      batch.set(db.collection("OTHERCALL").doc(docId), updateData,
-          SetOptions(merge: true));
-    } else if (type == "SERVICE_REQUEST") {
-      batch.set(db.collection("SERVICE_REQUEST").doc(docId), updateData,
-          SetOptions(merge: true));
-    } else if (type == "PRODUCT RETURN") {
-      batch.set(db.collection("PRODUCT RETURN").doc(docId), updateData,
-          SetOptions(merge: true));
-    } else if (type == "CALL_BACK") {
-      batch.set(db.collection("CALL_BACK").doc(docId), updateData,
-          SetOptions(merge: true));
-    } else if (type == "MARK VACATION") {
-      batch.set(db.collection("MARK VACATION").doc(docId), updateData,
-          SetOptions(merge: true));
-    } else if (type == "NEW_CONNECTION" || type == "NEW CUSTOMER") {
-      batch.set(db.collection("ENQUIRIES").doc(docId), updateData,
-          SetOptions(merge: true));
-      batch.set(db.collection("FOC_REQUESTS").doc(docId), updateData,
-          SetOptions(merge: true));
-      batch.set(db.collection("CUSTOMERS").doc(docId), updateData,
-          SetOptions(merge: true));
-    } else if (type == "SHIFT_LOCATION") {
-      batch.set(db.collection("SHIFT_LOCATION").doc(docId), updateData,
-          SetOptions(merge: true));
+    for (String targetId in allTargetIds) {
+      if (type == "TICKET") {
+        batch.set(db.collection("TICKETS").doc(targetId), updateData,
+            SetOptions(merge: true));
+      } else if (type == "PHONEORDER" || type == "PHONE_ORDER") {
+        batch.set(db.collection("PHONE_ORDERS").doc(targetId), updateData,
+            SetOptions(merge: true));
+      } else if (type == "OTHERCALL") {
+        batch.set(db.collection("OTHERCALL").doc(targetId), updateData,
+            SetOptions(merge: true));
+      } else if (type == "SERVICE_REQUEST") {
+        batch.set(db.collection("SERVICE_REQUEST").doc(targetId), updateData,
+            SetOptions(merge: true));
+      } else if (type == "PRODUCT RETURN") {
+        batch.set(db.collection("PRODUCT RETURN").doc(targetId), updateData,
+            SetOptions(merge: true));
+      } else if (type == "CALL_BACK") {
+        batch.set(db.collection("CALL_BACK").doc(targetId), updateData,
+            SetOptions(merge: true));
+      } else if (type == "MARK VACATION") {
+        batch.set(db.collection("MARK VACATION").doc(targetId), updateData,
+            SetOptions(merge: true));
+      } else if (type == "NEW_CONNECTION" || type == "NEW CUSTOMER") {
+        batch.set(db.collection("ENQUIRIES").doc(targetId), updateData,
+            SetOptions(merge: true));
+        batch.set(db.collection("FOC_REQUESTS").doc(targetId), updateData,
+            SetOptions(merge: true));
+        batch.set(db.collection("CUSTOMERS").doc(targetId), updateData,
+            SetOptions(merge: true));
+      } else if (type == "SHIFT_LOCATION") {
+        batch.set(db.collection("SHIFT_LOCATION").doc(targetId), updateData,
+            SetOptions(merge: true));
+      }
     }
 
     await batch.commit();
@@ -4494,6 +4604,7 @@ class PendingTasksProvider with ChangeNotifier {
       task.completedById = "";
     }
 
+    _syncSiblingsInPendingTaskList(docId, newStatus, userName, userID);
     notifyListeners();
     String complaintId = 'Complaint$docId';
     try {
@@ -4555,6 +4666,7 @@ class PendingTasksProvider with ChangeNotifier {
       }
     }
 
+    _syncSiblingsInPendingTaskList(docId, newStatus, userName, userID);
     notifyListeners(); // Notify UI of local changes
 
     // Prepare Firestore data
@@ -4670,6 +4782,7 @@ class PendingTasksProvider with ChangeNotifier {
       task.completedBy = userName;
       task.completedById = userID;
     }
+    _syncSiblingsInPendingTaskList(docId, newStatus, userName, userID);
     notifyListeners(); // Notify UI of local changes
 
     // Prepare Firestore data
@@ -4791,6 +4904,7 @@ class PendingTasksProvider with ChangeNotifier {
       task.completedBy = userName;
       task.completedById = userID;
     }
+    _syncSiblingsInPendingTaskList(docId, newStatus, userName, userID);
     notifyListeners(); // Notify UI of local changes
 
     // Prepare Firestore data
@@ -4847,7 +4961,7 @@ class PendingTasksProvider with ChangeNotifier {
 
     try {
       await _updateCompletionDataAcrossCollections(
-          docId, "NEW CUSTOMER", ticketData);
+          docId, "SERVICE_REQUEST", ticketData);
       fetchAllPendingServiceRequestCount();
 
       print("Status updated to $newStatus for docId: $docId");
@@ -4915,6 +5029,7 @@ class PendingTasksProvider with ChangeNotifier {
       task.completedBy = userName;
       task.completedById = userID;
     }
+    _syncSiblingsInPendingTaskList(docId, newStatus, userName, userID);
     notifyListeners(); // Notify UI of local changes
 
     // Prepare Firestore data
@@ -5089,6 +5204,7 @@ class PendingTasksProvider with ChangeNotifier {
         pendingTaskList[taskIndex].completedBy = "";
         pendingTaskList[taskIndex].completedById = "";
       }
+      _syncSiblingsInPendingTaskList(docId, newStatus, calledBYName, calledByID);
       notifyListeners(); // Update UI immediately
     } else {
       print("Task with ID $docId not found in current pendingTaskList");

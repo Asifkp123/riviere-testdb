@@ -1759,6 +1759,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               nValue.setBuildingNAme(selection);
                                               nValue.setBuildingNameSelection(
                                                   selection.buildingName);
+                                              nValue.setSectionNo(
+                                                  selection.section);
                                               if (selection.section.isNotEmpty) {
                                                 await nValue
                                                     .fetchStaffByRouteAndSection(
@@ -1822,6 +1824,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               nValue.setBuildingNAme(selection);
                                               nValue.setBuildingNumberSelection(
                                                   selection.buildingNumber);
+                                              nValue.setSectionNo(
+                                                  selection.section);
                                               if (selection.section.isNotEmpty) {
                                                 await nValue
                                                     .fetchStaffByRouteAndSection(
@@ -1839,7 +1843,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   ? selection.buildingId
                                                   : (nValue.buildingIdMap[
                                                           selection
-                                                              .buildingNumber] ??
+                                                              .buildingName] ??
                                                       "");
                                               nValue.setBuildingId(buildingId);
                                             },

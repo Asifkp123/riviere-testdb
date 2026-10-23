@@ -68,7 +68,39 @@
 * **How to Revert**:
   - In `updateTicketAcknowledgmentStatus`, write unconditionally to `CUSTOMER_CARE_PENDING_TASKS.doc(docId).set(pendingTaskData, SetOptions(merge: true))`.
 
+#### F. `getAssignedPendingTasksCountStream`
+* **File Line**: [Line ~7025, ~7160](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L7025)
+* **What was changed**:
+  - Filtered out tasks where `ROLE` or `ASSIGNED_TO` is `'salesmanager'` in both `sub1` (`CUSTOMER_CARE_LOGS`) and `sub2` (`SERVICE_REQUEST`) listeners.
+  - Added support for `isAttending` (`CALLED_STATUS == 'Attending' | 'ATTENDING'` or `CALL_TYPE_STATUS == 'ATTENDING'`) and `isReassign` (`CALL_TYPE_STATUS == 'REASSIGN'` or `ACKNOWLEDGMENT_STATUS == 'REJECTED'`).
+  - Added `ATTENDED_DATE`, `CALLED_DATE`, and `ACKNOWLEDGED_AT` to stream date resolution.
+* **How to Revert**:
+  - In `sub1`, remove `if (assignedRole == 'salesmanager') continue;` and status additions.
+  - In `sub2`, revert `countServiceReq = snapshot.docs.where(...).length;` back to `countServiceReq = snapshot.docs.length;`.
+
+#### G. `fetchAssignedPendingTasks` - Attending & Reassigned Route Tasks
+* **File Line**: [Lines ~19610-20100](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L19610)
+* **What was changed**:
+  - Added Firestore queries querying route-assigned tasks with `CALLED_STATUS == 'Attending'`, `CALLED_STATUS == 'ATTENDING'`, `CALL_TYPE_STATUS == 'REASSIGN'`, `CALL_TYPE_STATUS == 'ATTENDING'`, and `ACKNOWLEDGMENT_STATUS == 'REJECTED'`.
+  - Added dual-field fallback queries directly on `ASSIGNED_ROUTE` to bypass composite index constraints.
+  - Wrapped each query in a `safeQuery` helper so missing composite indexes do not crash concurrent execution.
+  - Added `ATTENDED_DATE`, `CALLED_DATE`, and `ACKNOWLEDGED_AT` to date parsing to ensure tasks attended/reassigned today are counted for today.
+* **Impact**: Customer Care tasks marked as "Attending" or "Reassign" now properly appear in the Salesman/Driver Assigned Tasks screen under "Pending".
+* **How to Revert**:
+  - Revert `fetchAssignedPendingTasks` query list to only query `CALLED_STATUS == status` and `Rescheduled`.
+
+#### H. `fetchCompletedAssignedTasks` - Multiple whereIn Fix & Resilient Completion Date Checks
+* **File Line**: [Lines ~20290-20650](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L20290)
+* **What was changed**:
+  - Removed illegal multiple `whereIn` clauses in a single Firestore query (which was crashing with `A query cannot have more than one 'whereIn' filter`).
+  - Converted queries to use `safeQuery` targeting `CALLED_STATUS == 'Completed'`, `CALLED_STATUS == 'COMPLETED'`, `CALL_TYPE_STATUS == 'COMPLETED'`, and `IS__TASK_COMPLETED == true`.
+  - Shifted date verification in-memory to support multiple date formats (`COMPLETED_DATE`, `TASK_COMPLETED_BY_DATE`, `CALLED_DATE`, `UPDATED_AT`, `DATE`) whether stored as Timestamp, String, or millisecond integer.
+* **Impact**: Eliminates crash in the "Completed" tab and properly lists all tasks completed by Salesman or Customer Care.
+* **How to Revert**:
+  - Revert `fetchCompletedAssignedTasks` queries back to the original `Future.wait` block.
+
 ---
+
 
 
 ### 2. [`customersAdvancedSearchController.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Salesman/controllers/customersAdvancedSearchController.dart)
@@ -1716,31 +1748,39 @@
 * **How to Revert**:
   - In `fetchReActiveReportBigQuery.js`, set `T_CUSTOMERS` back to `CUSTOMERS_raw_latest`, restore inline count query and remove in-memory cache.
 
-#### F. Online Payment Status & Reference Code Optimization (`sales_details_screen.dart`, `salesManProvider.dart`, `pendingOrderDetailCard.dart`)
-* **File Lines**:
-  - [`sales_details_screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart#L7048-L7135)
-  - [`salesManProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L4975-L5012)
-  - [`pendingOrderDetailCard.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart#L918-L928)
-* **What was added**:
-  - In `salesManProvider.dart`: Added in-memory tracking for `paymentLinkStatus` and `bankTransferStatus`, populated during `fetchPhoneOrderProducts` and `addDailySales`.
-  - In `addDailySales`: Assembles `REFERENCE_CODE`, `PAYMENT_LINK_STATUS`, and/or `BANK_TRANSFER_STATUS` directly into `salesMap` atomically when `BILLS` is initially written.
-  - In `pendingOrderDetailCard.dart`: Pre-populates provider from `customerData` before navigation to avoid any round-trip fetch delay.
-  - In `sales_details_screen.dart`: Auto-loads in `initState` in background, and executes non-blocking instant merge in `handleSale` to eliminate UI latency and lag.
-* **How to Revert**:
-  - Revert `salesMap` additions in `addDailySales` and restore original `set` call in `sales_details_screen.dart`.
+### 8. [`salesmanager_Home_Screen_Controller.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart)
 
-#### G. Online Payment Status Column in Cashier Table (`sales_by_card_for_cashier.dart`, `casher_controller.dart`, `HeadCashierMainProvider.dart`)
-* **File Lines**:
-  - [`sales_by_card_for_cashier.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart#L1450-L1645)
-  - [`casher_controller.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Controllers/casher_controller.dart#L11885-L12625)
-  - [`HeadCashierMainProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart#L8845-L8858)
-* **What was added**:
-  - In `SalesByOnlineForCashier` table (`sales_by_card_for_cashier.dart`): Added `'Payment Status'` column next to `'Reference Code'` in both headers and row cells with color-coded status highlighting (e.g. green for SUCCESS / PAID / APPROVED / RECEIVED, orange for PENDING, red for FAILED).
-  - In `casher_controller.dart`: Populated `'PAYMENT_LINK_STATUS'`, `'BANK_TRANSFER_STATUS'`, and `'paymentStatus'` in both `fetchCustomersByPaymentType` and route search customer row mappings.
-  - In `HeadCashierMainProvider.dart`: Added mapping for `'PAYMENT_LINK_STATUS'`, `'BANK_TRANSFER_STATUS'`, and `'paymentStatus'` for `HC` context.
+#### A. `fetchCustomerTask` - `matchesAddedBy` Support for List & String
+* **File Line**: [Lines ~658-670](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart#L658-L670)
+* **What was changed**:
+  - `lostWithCancelAdd` in `salesManProvider.dart` stores `ADDED_BY` as a list: `["Salesman", "Sales Executive", "Driver"]`.
+  - Added `matchesAddedBy(dynamic raw, List<String> targets)` helper to support both `List` and `String` representations of `ADDED_BY` when filtering `filteredSnapshot2Docs` and `filteredSnapshot3Docs`.
+* **Impact**: Fixes bug where "Lost with Cancel" pending tasks were included in Home screen count but omitted from the `AssignedToMeScreen` listing.
 * **How to Revert**:
-  - Remove `'Payment Status'` from `headers`, `flexMap`, and row children in `sales_by_card_for_cashier.dart`.
-  - Remove status fields from `customersByPaymentTypeList` mapped items in `casher_controller.dart` and `HeadCashierMainProvider.dart`.
+  - Revert `matchesAddedBy(...)` calls back to `addedBy == "Salesman" || addedBy == ...`.
+
+#### B. `fetchCustomerTaskAssigned` - Attending, Sales Manager ID & Region Support
+* **File Line**: [Lines ~858-1110](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart#L858-L1110)
+* **What was changed**:
+  - Added `{String? regionIdParam}` with fallback to `STAFF.doc(staffId).get("STAFF_REGION_ID")` if `prefs.getString('regionId')` is null.
+  - Added safe region-level queries for `REGION_ID` and `ASSIGNED_REGION_ID` matching `REQUESTED`, `REASSIGN`, `ATTENDING`, and `ACKNOWLEDGMENT_STATUS == 'REJECTED'`.
+  - Added safe query execution (`safeQuery`) so any missing composite index does not crash concurrent queries.
+  - Excluded completed and purely pending tasks from Assigned tab.
+  - Updated in-memory date filter to evaluate `ATTENDED_DATE`, `CALLED_DATE`, `REQUESTED_DATE`, `CREATED_AT`, and `DATE`.
+* **Impact**: Attending tasks, tasks assigned by route, and tasks assigned across the Sales Manager's region now properly display in the "Assigned" tasks tab.
+* **How to Revert**:
+  - Remove `regionIdParam` and region queries from `fetchCustomerTaskAssigned`.
+
+#### C. `fetchCustomerTaskCompleted` - Region-Level Queries & Safe Fetching
+* **File Line**: [Lines ~1113-1352](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart#L1113-L1352)
+* **What was changed**:
+  - Added `{String? regionIdParam}` with fallback to `STAFF.doc(staffId).get("STAFF_REGION_ID")`.
+  - Added region-level queries for `REGION_ID` and `ASSIGNED_REGION_ID` matching `CALL_TYPE_STATUS == 'COMPLETED'`, `CALLED_STATUS in ['Completed', 'COMPLETED']`, and `STATUS == 'COMPLETED'`.
+  - Added safe query execution (`safeQuery`) wrapped in `Future.wait`.
+  - Shifted date filtering in-memory to evaluate `COMPLETED_BY_DATE`, `CALLED_DATE`, `ATTENDED_DATE`, `CREATED_AT`, and `DATE` candidates against `selectedFilterDate`.
+* **Impact**: Correctly displays all completed tasks in the manager's region without missing index errors.
+* **How to Revert**:
+  - Remove region queries and `regionIdParam` parameter from `fetchCustomerTaskCompleted`.
 
 ---
 
