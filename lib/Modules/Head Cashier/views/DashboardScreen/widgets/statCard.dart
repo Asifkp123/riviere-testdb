@@ -1075,7 +1075,7 @@ class CouponBookSaleForHeadCashier extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = ['SL No.', 'Customer Name', 'Mobile number', 'Customer Id', "Amount", "Time"];
+    const headers = ['SL No.', 'Customer Name', 'Mobile number', 'Customer Code', "Amount", "Time"];
     return Container(
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1156,7 +1156,7 @@ class CouponBookSaleForHeadCashier extends StatelessWidget {
             child: Align(
               alignment: Alignment.center,
               child: Text(
-                  row.customerId,
+                  row.customerCode.isNotEmpty ? row.customerCode : row.customerId,
                   style: GoogleFonts.poppins(
                     textStyle: TextStyle(
                       fontSize: 14,

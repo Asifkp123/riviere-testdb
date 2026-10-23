@@ -271,7 +271,14 @@ import '../../SalesManager/modalClass/coupenModel.dart';
 
       return SalesReportModelForSe(
         customerId: map["CUSTOMER_ID"] ?? "",
-        customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
+        customerCode: (map["CUSTOMER_CODE"] ??
+                map["customer code"] ??
+                map["customerCode"] ??
+                map["customer_code"] ??
+                map["CUSTOMER_NUMBER"] ??
+                map["CUST_CODE"] ??
+                "")
+            .toString(),
         customerName: map["CUSTOMER_NAME"] ?? "",
         customerType: map["CUSTOMER_CATEGORY"] ?? "",
         buildingName: map["BUILDING_NAME"] ?? "",

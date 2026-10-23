@@ -53,7 +53,8 @@ class ReferandearnSubscriber extends StatelessWidget {
                         width: width,
                         height: 270,
                         decoration: BoxDecoration(
-                            image: DecorationImage(image: AssetImage("assets/gif/refer.gif"),fit: BoxFit.fill)
+                            // image: DecorationImage(image: AssetImage("assets/gif/refer.gif"),fit: BoxFit.fill)
+                            image: DecorationImage(image: AssetImage("assets/gif/refer-ezgif.com-gif-to-webp-converter.webp"),fit: BoxFit.fill)
                         ),
                       ),
                       Text_Widget(text: "Love our service? Share the joy! Refer your friends to Riviere and get Five "
@@ -229,7 +230,8 @@ void alertRefer(
         child: Column(crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset("assets/gif/gift.gif",scale: 4,),
+            // Image.asset("assets/gif/gift.gif",scale: 4,),
+            Image.asset("assets/gif/gift-ezgif.com-gif-to-webp-converter.webp",scale: 4,),
             Text_Widget(
               text: "Congratulations",
               fontSize: 15,

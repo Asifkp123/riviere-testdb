@@ -871,7 +871,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                               builder: (BuildContext context) {
                                 return Center(
                                   child: Image.asset(
-                                    'assets/loading.gif',
+                                    'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                     scale: 5,
                                   ),
                                 );

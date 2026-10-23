@@ -808,7 +808,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
         },
       ),
       body: isLoading
-          ? Center(child: Image.asset('assets/loading.gif', scale: 5))
+          ? Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5))
           : SafeArea(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
@@ -2826,7 +2826,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                       barrierDismissible: false,
                                                       builder: (context) {
                                                         return Center(
-                                                          child: Image.asset('assets/loading.gif', scale: 4.5),
+                                                          child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5),
                                                         );
                                                       },
                                                     );

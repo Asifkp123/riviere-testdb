@@ -755,7 +755,7 @@ class SalesByCashForCashier extends StatelessWidget {
               _buildCell(i == 0 ? (row['route'] ?? '') : '', flex: 1.2, center: true),
               _buildCell(i == 0 ? (row['customer phone'] ?? '') : '',
                   flex: 1.5, center: true),
-              _buildCell(i == 0 ? (row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '') : '',
+              _buildCell(i == 0 ? (((row['customer code'] ?? row['CUSTOMER_CODE'] ?? '').toString().trim().isNotEmpty) ? (row['customer code'] ?? row['CUSTOMER_CODE']).toString().trim() : '-') : '',
                   flex: 1.2, center: true),
               _buildCell(product['productName'] ?? '',
                   flex: 2, left: true),
@@ -1314,7 +1314,7 @@ class DepositReturn extends StatelessWidget {
             flex: 1,
             child: Align(
               alignment: Alignment.center,
-              child: Text(row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '', style:GoogleFonts.poppins(
+              child: Text((((row['customer code'] ?? row['CUSTOMER_CODE'] ?? '').toString().trim().isNotEmpty) ? (row['customer code'] ?? row['CUSTOMER_CODE']).toString().trim() : '-'), style:GoogleFonts.poppins(
                 textStyle:  TextStyle(
                   fontSize: 14,
                   fontWeight:wt500,

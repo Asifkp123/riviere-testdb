@@ -242,7 +242,7 @@ class _LocationBottomSheetContentState extends State<_LocationBottomSheetContent
                           child: CircleAvatar(
                             backgroundColor: Colors.transparent,
                             radius: 20,
-                            child: Image.asset('assets/loading.gif'),
+                            child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp'),
                           ),
                         )
                       : provider.filteredLocationList.isNotEmpty

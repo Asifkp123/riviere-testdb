@@ -914,7 +914,7 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
           _buildTopAlignedCell(iText: [row['route'] ?? ''], flex: 1.2, center: true),
           _buildTopAlignedCell(iText: [row['customer phone'] ?? ''], flex: 1.5, center: true),
           _buildTopAlignedCell(
-              iText: [(row['customer code'] ?? row['CUSTOMER_CODE'] ?? row['customer id'] ?? '').toString()],
+              iText: [(((row['customer code'] ?? row['CUSTOMER_CODE'] ?? '').toString().trim().isNotEmpty) ? (row['customer code'] ?? row['CUSTOMER_CODE']).toString().trim() : '-')],
               flex: 1.2,
               center: true),
 
@@ -1590,11 +1590,9 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
               // Customer Code
               _buildCell(
                   i == 0
-                      ? (row['customer code'] ??
-                              row['CUSTOMER_CODE'] ??
-                              row['customer id'] ??
-                              '')
-                          .toString()
+                      ? (((row['customer code'] ?? row['CUSTOMER_CODE'] ?? '').toString().trim().isNotEmpty)
+                          ? (row['customer code'] ?? row['CUSTOMER_CODE']).toString().trim()
+                          : '-')
                       : '',
                   flex: 1.2,
                   center: true),

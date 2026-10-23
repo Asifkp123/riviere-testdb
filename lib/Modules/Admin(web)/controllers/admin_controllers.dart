@@ -34977,7 +34977,10 @@ class AdminProvider with ChangeNotifier {
 
   List<RegionDeliverySummary> allRegionDeliverySummaries = [];
   bool isLoadingRegionsDeliveries = false;
-  Future<void> fetchAllRegionsDeliveriesCount(DateTime selectedDate) async {
+  Future<void> fetchAllRegionsDeliveriesCount(
+    DateTime selectedDate, {
+    List<String>? targetRegionNames,
+  }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllRegionsDeliveriesCount',
     );
@@ -34995,6 +34998,13 @@ class AdminProvider with ChangeNotifier {
             regionDoc.data() as Map<String, dynamic>;
         String regionId = regionDoc.id;
         String regionName = regionData["REGION_NAME"] ?? "Unknown";
+
+        if (targetRegionNames != null &&
+            targetRegionNames.isNotEmpty &&
+            !targetRegionNames.any((r) =>
+                r.trim().toLowerCase() == regionName.trim().toLowerCase())) {
+          continue;
+        }
 
         final summary = await fetchRegionDeliveriesCount(
             regionId, regionName, selectedDate);
@@ -35015,7 +35025,9 @@ class AdminProvider with ChangeNotifier {
   DateTime selectDailySalesReportDate = DateTime.now();
   DateTime get selectedDailySalesReportDate => selectDailySalesReportDate;
   Future<void> selectDailySalesReportDateWiseFilter(
-      BuildContext context) async {
+    BuildContext context, {
+    List<String>? targetRegionNames,
+  }) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: selectDailySalesReportDate,
@@ -35025,7 +35037,10 @@ class AdminProvider with ChangeNotifier {
     if (pickedDate != null) {
       selectDailySalesReportDate = pickedDate;
       notifyListeners();
-      await fetchAllRegionsDeliveriesCount(selectDailySalesReportDate);
+      await fetchAllRegionsDeliveriesCount(
+        selectDailySalesReportDate,
+        targetRegionNames: targetRegionNames,
+      );
     }
   }
 
@@ -38282,6 +38297,90 @@ $st
   String selectedShiftedRegionForCustomerReport = '';
   List<String> availableRoutes = [];
   List<String> regionListForRepost = ['Region'];
+  List<String> bmRegionNames = [];
+  List<String> bmRegionIds = [];
+
+  Future<List<String>> loadBmAssignedRegions({
+    String? branchRegion,
+    String? branchRegionId,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion =
+          branchRegion ?? prefs.getString('region') ?? '';
+      final singleId =
+          branchRegionId ?? prefs.getString('regionId') ?? '';
+      if (singleRegion.isNotEmpty) {
+        names = [singleRegion];
+        ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await db
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint("Error fetching regions in AdminProvider: $e");
+      }
+    }
+
+    bmRegionNames = names;
+    bmRegionIds = ids;
+    notifyListeners();
+    return names;
+  }
 
   Future<void> fetchRegionsFromFirestore() async {
     final session = FirestoreLogger.I.startSession(

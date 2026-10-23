@@ -112,7 +112,7 @@ class SalesmanFollowupList extends StatelessWidget {
         Consumer2<SalesExecutiveProvider, MainProvider>(
           builder: (context, salesExPro, mainPro, _) {
             if (salesExPro.isHomeListLoading) {
-              return Center(child: Image.asset('assets/loading.gif', scale: 4.5));
+              return Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5));
             }
 
             if (salesExPro.filterEnquiriesList.isEmpty && salesExPro.followedUpEnquiriesList.isEmpty) {

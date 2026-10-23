@@ -254,7 +254,8 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                         width: width / 7,
                         decoration: BoxDecoration(
                           image: DecorationImage(
-                            image: AssetImage('assets/gif/infrom.gif'),
+                            // image: AssetImage('assets/gif/infrom.gif'),
+                            image: AssetImage('assets/assets/gif/infrom-ezgif.com-gif-to-webp-converter.webp'),
                             scale: 6,
                           ),
                         ),

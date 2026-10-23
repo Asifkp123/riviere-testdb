@@ -343,7 +343,7 @@ class FocRequestsScreen extends StatelessWidget {
                     child: salesManagerPro.isLoadingForFoc
                         ? Center(
                             child:
-                                Image.asset('assets/loading.gif', scale: 4.5))
+                                Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5))
                         : salesManagerPro.errorMessage.isNotEmpty
                             ? Center(
                                 child: Text(

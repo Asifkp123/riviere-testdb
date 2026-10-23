@@ -253,7 +253,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                                 builder: (BuildContext context) {
                                   return Center(
                                     child: Center(
-                                        child: Image.asset('assets/loading.gif',
+                                        child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                             scale: 5)),
                                   );
                                 },

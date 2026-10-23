@@ -76,7 +76,8 @@ class MarkVacationScreen extends StatelessWidget {
                           children: [
                             Center(
                                 child: Image.asset(
-                              "assets/gif/mark_vacation.gif",
+                              // "assets/gif/mark_vacation.gif",
+                              "assets/gif/mark_vacation-ezgif.com-gif-to-webp-converter.webp",
                               height: height / 4,
                             )),
                             Consumer<CustomerProvider>(

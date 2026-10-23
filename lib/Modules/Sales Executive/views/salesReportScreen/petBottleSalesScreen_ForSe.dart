@@ -135,7 +135,7 @@ class PetBottleSalesScreen_ForSe extends StatelessWidget {
                   builder: (context, provider, child) {
                 return provider.isLoadingPetBottleSales
                     ? Image.asset(
-                        'assets/loading.gif',
+                        'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                         scale: 4.5,
                       )
                     : provider.filterPetBottleSalesList.isEmpty

@@ -36,7 +36,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
 
           return provider.isHomeListLoading
               ? Image.asset(
-                  'assets/loading.gif',
+                  'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                   scale: 4.5,
                 )
               : filteredEnquiries.isEmpty && followedUpEnquiries.isEmpty

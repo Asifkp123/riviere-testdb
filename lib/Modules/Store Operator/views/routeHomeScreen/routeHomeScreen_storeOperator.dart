@@ -1226,7 +1226,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        return Center(child: Image.asset('assets/loading.gif', scale: 5)
+        return Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5)
         );
       },
     );
@@ -1298,7 +1298,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return Center(child: Image.asset('assets/loading.gif', scale: 5));
+      return Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5));
     }
 
     if (allRoutes.isEmpty) {
@@ -1706,7 +1706,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        return Center(child: Image.asset('assets/loading.gif', scale: 5));
+        return Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5));
       },
     );
 
@@ -1770,7 +1770,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         }
 
         if (isLoading) {
-          return Center(child: Image.asset('assets/loading.gif', scale: 5));
+          return Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5));
         }
 
         return regionExecutives.isEmpty

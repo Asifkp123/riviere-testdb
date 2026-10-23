@@ -73,7 +73,7 @@ class _SplashScreenForSalesManState extends State<SplashScreenForSalesMan> {
           height: double.infinity,
           decoration: const BoxDecoration(
               image: DecorationImage(
-                  image: AssetImage('assets/splash.gif'), fit: BoxFit.cover)),
+                  image: AssetImage('assets/splashScreenRiviera.webp'), fit: BoxFit.cover)),
         ));
   }
 }

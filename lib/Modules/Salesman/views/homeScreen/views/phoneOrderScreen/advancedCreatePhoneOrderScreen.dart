@@ -322,7 +322,7 @@ class _AdvancedCreatePhoneOrderScreenState
                                     builder: (context) {
                                       return Center(
                                         child: Image.asset(
-                                          'assets/loading.gif',
+                                          'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                           scale: 4.5,
                                         ),
                                       );

@@ -124,7 +124,7 @@ class RouteDetailsScreen extends StatelessWidget {
                               context: context,
                               barrierDismissible: false,
                               builder: (_) => Center(
-                                child: Image.asset('assets/loading.gif',
+                                child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                     scale: 4.5),
                               ),
                             );
@@ -330,7 +330,7 @@ class RouteDetailsScreen extends StatelessWidget {
                       if (provider.pendingProgressItems.isEmpty ||
                           provider.cancelledProgressItems.isEmpty ||
                           provider.deliveredProgressItems.isEmpty) {
-                        return Image.asset('assets/loading.gif', scale: 4.5);
+                        return Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5);
                       }
 
                       return ListView.separated(

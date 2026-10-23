@@ -17,7 +17,7 @@ class PaymentFailLC extends StatelessWidget {
             children: [
               // GIF at the bottom
               Image(
-                image: AssetImage("assets/gif/payment_Fail.gif"),
+                image: AssetImage("assets/gif/payment_Fail-ezgif.com-gif-to-webp-converter.webp"),
                 height: height / 2.7,
               ),
               // Texts layered above the GIF

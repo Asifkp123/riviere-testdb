@@ -313,6 +313,13 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Text(
+                    "Customer Code",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
                     "Phone",
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
@@ -360,6 +367,15 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
                     flex: 3,
                     child: Text(
                       detail.customerName,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      detail.customerCode.isNotEmpty
+                          ? detail.customerCode
+                          : (detail.customerPhone.isNotEmpty ? detail.customerPhone : '-'),
                       style: TextStyle(fontSize: 12),
                     ),
                   ),

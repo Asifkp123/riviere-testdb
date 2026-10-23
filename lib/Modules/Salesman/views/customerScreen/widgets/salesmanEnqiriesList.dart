@@ -142,7 +142,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
               Consumer2<SalesExecutiveProvider, MainProvider>(
                 builder: (context23, salesExPro, mainPro, child) {
                   if (salesExPro.isHomeListLoading) {
-                    return Center(child: Image.asset('assets/loading.gif', scale: 4.5));
+                    return Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5));
                   }
 
                   // Filter enquiries based on isCancelled flag
@@ -253,7 +253,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
           context: context,
           barrierDismissible: false,
           builder: (context) => Center(
-            child: Image.asset('assets/loading.gif', scale: 5),
+            child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5),
           ),
         );
         salesExPro.clearPickUpControllers();

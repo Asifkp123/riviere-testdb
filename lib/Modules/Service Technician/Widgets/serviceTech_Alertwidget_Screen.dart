@@ -336,7 +336,7 @@ void showServicedSuccessDialog({
   String title = "Serviced",
   String message =
       "Your assigned task has been completed successfully. Keep up the excellent work!",
-  String imagePath = "assets/images/Comfirm_Successfull.gif",
+  String imagePath = " assets/images/Comfirm_Successfull-ezgif.com-gif-to-webp-converter.webp",
 }) {
   showDialog(
     context: context,
@@ -442,7 +442,7 @@ void servicedSuccessAlertDialogForSales(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Image.asset(
-                "assets/images/Comfirm_Successfull.gif",
+                " assets/images/Comfirm_Successfull-ezgif.com-gif-to-webp-converter.webp",
                 scale: 7,
               ),
               Text(
@@ -515,7 +515,7 @@ void salesPendingSuccessAlertDialog(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Image.asset(
-                "assets/images/Comfirm_Successfull.gif",
+                " assets/images/Comfirm_Successfull-ezgif.com-gif-to-webp-converter.webp",
                 scale: 7,
               ),
               Text(

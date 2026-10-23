@@ -70,7 +70,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Image.asset('assets/loading.gif', scale: 5),
+                            Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5),
                             SizedBox(height: 16),
                             Text_Widget(
                               text: "Loading Transfer Data...",

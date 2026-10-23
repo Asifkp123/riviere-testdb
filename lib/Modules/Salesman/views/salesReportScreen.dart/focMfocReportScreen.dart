@@ -192,7 +192,7 @@ class FocMfocReportScreen extends StatelessWidget {
                   builder: (context88, provider, child) {
                 return provider.isLoadingFocPayments
                     ? Image.asset(
-                        'assets/loading.gif',
+                  'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                         scale: 4.5,
                       )
                     : provider.filterSalesByFocList.isEmpty

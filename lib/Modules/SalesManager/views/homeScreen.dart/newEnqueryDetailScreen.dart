@@ -544,7 +544,7 @@ var isWeb=width>600;
                       if (val.isEnquiryLoading) {
                         return SizedBox(
                           height: height / 2.5,
-                          child: Image.asset('assets/loading.gif', scale: 4.5),
+                          child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5),
                         );
                       }
 

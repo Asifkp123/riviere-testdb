@@ -43,7 +43,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
 
         return provider.isHomeListLoading
             ? Image.asset(
-                'assets/loading.gif',
+                'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                 scale: 4.5,
               )
             : filteredList.isEmpty
@@ -87,7 +87,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                     context: context,
                     barrierDismissible: false,
                     builder: (context) => Center(
-                      child: Image.asset('assets/loading.gif', scale: 5),
+                      child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5),
                     ),
                   );
 

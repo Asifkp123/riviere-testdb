@@ -95,7 +95,7 @@ class ProductWiseSaleScreen extends StatelessWidget {
                       Consumer<SaleReportScreenProvider>(
                         builder: (context, salesReportPro, child) {
                           if (salesReportPro.productReportIsLoading) {
-                            return Center(child: Image.asset('assets/loading.gif', scale: 4.5));
+                            return Center(child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5));
                           }
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

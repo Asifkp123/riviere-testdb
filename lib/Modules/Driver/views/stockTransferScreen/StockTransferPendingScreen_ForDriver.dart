@@ -131,7 +131,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   return value1.isProcessing?
                   Center(
                       child: Image.asset(
-                        'assets/loading.gif',
+                        'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                         scale: 10,
                       )):
                     value1.loadedOnlyList.isEmpty && value1.unloadedOnlyList.isEmpty && value1.loadedAndUnloadedList.isEmpty&&value1.driverCouponPendingList.isEmpty
@@ -947,7 +947,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
               if (driverProv.isItemLoading(item.id ?? '')) {
                 return Center(
                   child: Image.asset(
-                    'assets/loading.gif',
+                    'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                     scale: 5,
                   ),
                 );
@@ -955,7 +955,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
 
               return Center(
                 child: Image.asset(
-                  'assets/loading.gif',
+                  'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                   scale: 5,
                 ),
               );
@@ -967,7 +967,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                   child: isCancelLoading
                       ? Center(
                     child: Image.asset(
-                      'assets/loading.gif',
+                      'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                       scale: 5,
                     ),
                   )
@@ -1336,7 +1336,7 @@ void showRejectionDialog(BuildContext context, StockTransferClass item) {
                 driverProv.isRejected?
                 Center(
                         child: Image.asset(
-                          'assets/loading.gif',
+                          'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                           scale: 5,
                         ),
                       ):
