@@ -23601,8 +23601,12 @@ pageSize        : $pageSize
           db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskDocId);
       await pendingRef.set(updatedData, SetOptions(merge: true));
 
+      // Also update CUSTOMER_LOGS so customer care activities stay in sync
+      final customerLogsRef = db.collection("CUSTOMER_LOGS").doc(taskDocId);
+      await customerLogsRef.set(updatedData, SetOptions(merge: true));
+
       debugPrint(
-          "âœ… Successfully updated CUSTOMER_CARE_LOGS and PENDING_TASKS for ID: $taskDocId");
+          "✅ Successfully updated CUSTOMER_CARE_LOGS, PENDING_TASKS, and CUSTOMER_LOGS for ID: $taskDocId");
 
       return TicketResult(success: true, message: 'Updated successfully');
     } catch (e) {

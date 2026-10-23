@@ -1858,6 +1858,41 @@
 
 ---
 
+### 12. Shift Location Assigned Tasks & Customer Updating
+
+#### A. Multiple Collection Sync & Salesman Screen Data Preservation
+* **Files**:
+  - `CustomerCareWebMainProvider.dart`: `editShiftLocationSalesManager`
+  - `editShiftLocationScreen.dart`: navigation block to `SalesDetailsScreen`
+  - `salesManProvider.dart`: `updateCustomerFromShiftedFields`
+* **What was changed**:
+  - In `editShiftLocationSalesManager`, added updates to `CUSTOMER_LOGS` alongside `CUSTOMER_CARE_LOGS` and `CUSTOMER_CARE_PENDING_TASKS` so all collections retain synchronized shifted details.
+  - In `editShiftLocationScreen.dart`, fetched the fresh task document from Firestore (`CUSTOMER_CARE_LOGS` / `CUSTOMER_CARE_PENDING_TASKS`) before navigating to `SalesDetailsScreen`, ensuring `updatedTicket` contains all latest edited shift fields (`SHIFTED_BUILDING_NAME`, `SHIFTED_ROUTE`, `SHIFTING_LOCATION`, `DELIVERY_DAY`, etc.).
+  - In `salesManProvider.dart` (`updateCustomerFromShiftedFields`), added an authoritative Firestore lookup for `taskDocId` before updating `CUSTOMERS/{customerId}`, ensuring all shifted fields (route, building, location, delivery days) are reliably read from the latest saved task document and applied to the customer profile.
+* **Impact**: Eliminates discrepancy where sales manager shift location edits were not reflecting on the customer after completion.
+* **How to Revert**:
+  - In `CustomerCareWebMainProvider.dart`, remove the `customerLogsRef.set(updatedData, SetOptions(merge: true));` call.
+  - In `editShiftLocationScreen.dart`, revert `updatedTicket` to `widget.ticketModel ?? TicketModelSm.fromMap(widget.taskData.toJson(), widget.taskData.id);`.
+  - In `salesManProvider.dart`, remove the top-level `taskDocId` fetch block from `updateCustomerFromShiftedFields`.
+
+---
+
+### 13. Salesman Task Listing & Sales Manager Role Check Fix
+
+#### A. Task Exclusion Logic in `salesManProvider.dart` & `ServiceRequestControllers.dart`
+* **Files**:
+  - `salesManProvider.dart`: `isTaskAssignedToSalesManager` helper, stream count listener, `fetchAssignedPendingTasks`
+  - `ServiceRequestControllers.dart`: `isTaskAssignedToSalesManager` helper, `fetchAllServiceRequests`, `fetchPendingServiceRequests`, `fetchRescheduledServiceRequests`
+* **What was changed**:
+  - Previously, in commit `fc440c69997fa3948f4ffc0f6dfb7ba00e170b6f`, a check `final String assignedRole = (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '').toLowerCase(); if (assignedRole == 'salesmanager') continue;` was added.
+  - Because `data['ROLE']` comes before `data['ASSIGNED_TO']`, any task assigned by or routed through a Sales Manager retained `ROLE: "Sales Manager"`. Even when assigned to a Route (`ASSIGNED_TO: "Route"`, `ASSIGNED_ROUTE: "9048"`), the check evaluated `ROLE` first and falsely dropped the task.
+  - Introduced `isTaskAssignedToSalesManager(data)` which honors `ASSIGNED_TO == 'route'` and `SALESMANAGER_ASSIGNED_TO == 'route'` as belonging to the Route/Salesman, while only filtering out tasks that are explicitly assigned to Sales Manager.
+* **Impact**: Restores listing of Shift Location, Service Request, and Ticket tasks assigned by Sales Manager to Route in `serviceRequestListScreen.dart` and corrects task counts.
+* **How to Revert**:
+  - In `salesManProvider.dart` and `ServiceRequestControllers.dart`, remove `isTaskAssignedToSalesManager` and restore `(data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')` checks.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
