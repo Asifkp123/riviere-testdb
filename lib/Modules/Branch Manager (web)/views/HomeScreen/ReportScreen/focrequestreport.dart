@@ -120,6 +120,11 @@ class _FOCReportBMState extends State<FOCReportBM> {
     DateTime? fromDate = appliedFilters?.dateRange?.start;
     DateTime? toDate = appliedFilters?.dateRange?.end;
 
+    final effectiveStaffType =
+        appliedFilters?.addedByStaffType ?? appliedFilters?.staffType;
+    final effectiveStaff =
+        appliedFilters?.addedByStaff ?? appliedFilters?.staff;
+
     if (!mounted) return;
 
     bmPro.fetchFOCReport(
@@ -128,8 +133,8 @@ class _FOCReportBMState extends State<FOCReportBM> {
       pageSize: rowsPerPage,
       region: regionToUse,
       route: appliedFilters?.route,
-      staffType: appliedFilters?.staffType,
-      staffName: appliedFilters?.staff,
+      staffType: effectiveStaffType,
+      staffName: effectiveStaff,
       fromDate: fromDate,
       toDate: toDate,
     );
@@ -161,6 +166,9 @@ class _FOCReportBMState extends State<FOCReportBM> {
           showRoute: true,
           showStaffType: true,
           showStaff: true,
+          staffTypeHeading: 'Added By Staff Type',
+          staffHeading: 'Added By',
+          staffHintText: 'Select Added By Staff',
           // Disabled unused filters
           showCustomerType: false,
           showServiceDay: false,
@@ -202,6 +210,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
           staffTypes: const [
             'SALES MAN',
             'SALES EXECUTIVE',
+            'SALES MANAGER',
             'DRIVER',
             'CUSTOMER CARE',
           ],
@@ -490,12 +499,10 @@ class _FOCReportBMState extends State<FOCReportBM> {
                 selected: bmPro.focRequestType,
                 onChanged: (val) {
                   bmPro.setFOCRRequestType(val);
-                  if (bmPro.isFocReportFetched) {
-                    setState(() {
-                      currentPage = 1;
-                    });
-                    _fetchData(page: 0);
-                  }
+                  setState(() {
+                    currentPage = 1;
+                  });
+                  _fetchData(page: 0);
                 },
               ),
               const SizedBox(width: 10),
@@ -513,7 +520,9 @@ class _FOCReportBMState extends State<FOCReportBM> {
                             appliedFilters!.dateRange != null ||
                             appliedFilters!.route != null ||
                             appliedFilters!.staffType != null ||
-                            appliedFilters!.staff != null))
+                            appliedFilters!.staff != null ||
+                            appliedFilters!.addedByStaffType != null ||
+                            appliedFilters!.addedByStaff != null))
                     : (appliedFilters != null && appliedFilters!.hasAnyFilter),
               ),
               const SizedBox(width: 10),
@@ -564,11 +573,15 @@ class _FOCReportBMState extends State<FOCReportBM> {
                   if (appliedFilters?.route != null) {
                     bmPro.setFOCRRequestRoute(appliedFilters!.route!);
                   }
-                  if (appliedFilters?.staffType != null) {
-                    bmPro.setFOCRRequestStaffType(appliedFilters!.staffType!);
+                  final effectiveStaffType =
+                      appliedFilters?.addedByStaffType ?? appliedFilters?.staffType;
+                  final effectiveStaff =
+                      appliedFilters?.addedByStaff ?? appliedFilters?.staff;
+                  if (effectiveStaffType != null) {
+                    bmPro.setFOCRRequestStaffType(effectiveStaffType);
                   }
-                  if (appliedFilters?.staff != null) {
-                    bmPro.setFOCRRequestStaffName(appliedFilters!.staff!);
+                  if (effectiveStaff != null) {
+                    bmPro.setFOCRRequestStaffName(effectiveStaff);
                   }
                   bmPro.downloadExcelFOCReport(context);
                 },
@@ -579,6 +592,8 @@ class _FOCReportBMState extends State<FOCReportBM> {
           // Applied filter pills
           ReportAppliedFiltersWidget(
             appliedFilters: appliedFilters,
+            staffLabel: 'Added By',
+            staffTypeLabel: 'Added By Staff Type',
           ),
         ],
       ),
@@ -600,12 +615,10 @@ class _FOCReportBMState extends State<FOCReportBM> {
             child: InkWell(
               onTap: () {
                 bmPro.setFOCRRequestStatus(tab);
-                if (bmPro.isFocReportFetched) {
-                  setState(() {
-                    currentPage = 1;
-                  });
-                  _fetchData(page: 0);
-                }
+                setState(() {
+                  currentPage = 1;
+                });
+                _fetchData(page: 0);
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
