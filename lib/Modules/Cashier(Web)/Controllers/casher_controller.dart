@@ -4377,6 +4377,186 @@ class CashierProvider with ChangeNotifier {
       }
     }
   }
+
+  Future<void> _enrichCouponLeafWiseCustomerCodes() async {
+    final idsToFetch = <String>{};
+    final phonesToFetch = <String>{};
+
+    couponLeafWiseReportMap.forEach((_, report) {
+      for (var detail in report.billDetails) {
+        final code = detail.customerCode.trim();
+        final id = detail.customerId.trim();
+        final phone = detail.customerPhone.trim();
+        if (code.isEmpty || code == '-' || (id.isNotEmpty && code == id)) {
+          if (id.isNotEmpty) {
+            idsToFetch.add(id);
+          }
+          if (phone.isNotEmpty) {
+            phonesToFetch.add(phone);
+          }
+        }
+      }
+    });
+
+    print("🔍 [_enrichCouponLeafWiseCustomerCodes] Starting enrichment. idsToFetch: ${idsToFetch.length} ($idsToFetch), phonesToFetch: ${phonesToFetch.length} ($phonesToFetch)");
+    if (idsToFetch.isEmpty && phonesToFetch.isEmpty) return;
+
+    final Map<String, String> resolvedById = {};
+    final Map<String, String> resolvedByPhone = {};
+
+    // 1. Fetch by customer document ID in chunks of 20
+    final idList = idsToFetch.toList();
+    for (var i = 0; i < idList.length; i += 20) {
+      final chunk = idList.sublist(i, (i + 20 > idList.length) ? idList.length : i + 20);
+      final results = await Future.wait(
+        chunk.map((id) async {
+          try {
+            final doc = await db.collection("CUSTOMERS").doc(id).get();
+            if (doc.exists && doc.data() != null) {
+              final data = doc.data()!;
+              final code = (data['CUSTOMER_CODE'] ??
+                      data['CUSTOMER_NUMBER'] ??
+                      data['CUST_CODE'] ??
+                      data['customerCode'] ??
+                      data['customer_code'] ??
+                      '')
+                  .toString()
+                  .trim();
+              if (code.isNotEmpty) {
+                return MapEntry(id, code);
+              }
+            }
+          } catch (e) {
+            debugPrint("Error fetching customer doc $id: $e");
+          }
+          return null;
+        }),
+      );
+
+      for (var entry in results) {
+        if (entry != null) {
+          resolvedById[entry.key] = entry.value;
+        }
+      }
+    }
+
+    // 2. Fallback: Query CUSTOMERS by CUSTOMER_ID field
+    final remainingIds = idList.where((id) => !resolvedById.containsKey(id)).toList();
+    if (remainingIds.isNotEmpty) {
+      for (var i = 0; i < remainingIds.length; i += 10) {
+        final chunk = remainingIds.sublist(i, (i + 10 > remainingIds.length) ? remainingIds.length : i + 10);
+        try {
+          final snap = await db
+              .collection("CUSTOMERS")
+              .where("CUSTOMER_ID", whereIn: chunk)
+              .get();
+          for (var doc in snap.docs) {
+            final data = doc.data();
+            final custId = (data['CUSTOMER_ID'] ?? doc.id).toString().trim();
+            final code = (data['CUSTOMER_CODE'] ??
+                    data['CUSTOMER_NUMBER'] ??
+                    data['CUST_CODE'] ??
+                    data['customerCode'] ??
+                    data['customer_code'] ??
+                    '')
+                .toString()
+                .trim();
+            if (code.isNotEmpty) {
+              resolvedById[custId] = code;
+              resolvedById[doc.id] = code;
+            }
+          }
+        } catch (e) {
+          debugPrint("Error fetching by CUSTOMER_ID in CUSTOMERS: $e");
+        }
+      }
+    }
+
+    // 3. Fallback: Query CUSTOMERS by CUSTOMER_PHONE
+    final phoneList = phonesToFetch.toList();
+    if (phoneList.isNotEmpty) {
+      for (var i = 0; i < phoneList.length; i += 10) {
+        final chunk = phoneList.sublist(i, (i + 10 > phoneList.length) ? phoneList.length : i + 10);
+        try {
+          final snap = await db
+              .collection("CUSTOMERS")
+              .where("CUSTOMER_PHONE", whereIn: chunk)
+              .get();
+          for (var doc in snap.docs) {
+            final data = doc.data();
+            final phone = (data['CUSTOMER_PHONE'] ?? data['PHONE'] ?? data['PHONE_NUMBER'] ?? '').toString().trim();
+            final code = (data['CUSTOMER_CODE'] ??
+                    data['CUSTOMER_NUMBER'] ??
+                    data['CUST_CODE'] ??
+                    data['customerCode'] ??
+                    data['customer_code'] ??
+                    '')
+                .toString()
+                .trim();
+            if (phone.isNotEmpty && code.isNotEmpty) {
+              resolvedByPhone[phone] = code;
+            }
+          }
+        } catch (e) {
+          debugPrint("Error fetching by CUSTOMER_PHONE in CUSTOMERS: $e");
+        }
+      }
+
+      // 3b. Fallback: Query CUSTOMERS by PHONE_NUMBER for remaining phones
+      final remainingPhones = phoneList.where((p) => !resolvedByPhone.containsKey(p)).toList();
+      if (remainingPhones.isNotEmpty) {
+        for (var i = 0; i < remainingPhones.length; i += 10) {
+          final chunk = remainingPhones.sublist(i, (i + 10 > remainingPhones.length) ? remainingPhones.length : i + 10);
+          try {
+            final snap = await db
+                .collection("CUSTOMERS")
+                .where("PHONE_NUMBER", whereIn: chunk)
+                .get();
+            for (var doc in snap.docs) {
+              final data = doc.data();
+              final phone = (data['PHONE_NUMBER'] ?? data['CUSTOMER_PHONE'] ?? '').toString().trim();
+              final code = (data['CUSTOMER_CODE'] ??
+                      data['CUSTOMER_NUMBER'] ??
+                      data['CUST_CODE'] ??
+                      data['customerCode'] ??
+                      data['customer_code'] ??
+                      '')
+                  .toString()
+                  .trim();
+              if (phone.isNotEmpty && code.isNotEmpty) {
+                resolvedByPhone[phone] = code;
+              }
+            }
+          } catch (e) {
+            debugPrint("Error fetching by PHONE_NUMBER in CUSTOMERS: $e");
+          }
+        }
+      }
+    }
+
+    // 4. Update couponLeafWiseReportMap with resolved codes
+    couponLeafWiseReportMap.forEach((key, report) {
+      final updatedDetails = report.billDetails.map((detail) {
+        String currentCode = detail.customerCode.trim();
+        final id = detail.customerId.trim();
+        final phone = detail.customerPhone.trim();
+        if (currentCode.isEmpty || currentCode == '-' || (id.isNotEmpty && currentCode == id)) {
+          if (resolvedById.containsKey(id) && resolvedById[id]!.isNotEmpty) {
+            currentCode = resolvedById[id]!;
+          } else if (resolvedByPhone.containsKey(phone) && resolvedByPhone[phone]!.isNotEmpty) {
+            currentCode = resolvedByPhone[phone]!;
+          }
+        }
+        return detail.copyWith(customerCode: currentCode.isNotEmpty ? currentCode : '-');
+      }).toList();
+
+      couponLeafWiseReportMap[key] = report.copyWith(billDetails: updatedDetails);
+    });
+
+    print("✅ [_enrichCouponLeafWiseCustomerCodes] successfully enriched: ${resolvedById.length} by ID, ${resolvedByPhone.length} by phone");
+    notifyListeners();
+  }
+
   bool isLoadingSettlements = false;
   TextEditingController searchController = TextEditingController();
   TextEditingController recivedAmountController = TextEditingController();
@@ -18824,7 +19004,15 @@ class CashierProvider with ChangeNotifier {
         final String customerPhone =
             (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
         final String customerName = data["CUSTOMER_NAME"] ?? "Unknown";
-        final String customerCode = (data["CUSTOMER_CODE"] ?? "").toString();
+        final String customerCode = (data["CUSTOMER_CODE"] ??
+                data["customer code"] ??
+                data["customer_code"] ??
+                data["CUSTOMER_NUMBER"] ??
+                data["CUST_CODE"] ??
+                "")
+            .toString()
+            .trim();
+        print("🔍 [fetchCouponReportsByRoute BILLS doc] id: ${doc.id}, customerName: $customerName, customerCode: '$customerCode', keys in doc: ${data.keys.toList()}");
         // final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
         final saleDate = data["ADDED_BY_DATE"] != null
             ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
@@ -18858,6 +19046,7 @@ class CashierProvider with ChangeNotifier {
             customerName: customerName,
             customerPhone: customerPhone,
             customerCode: customerCode,
+            customerId: (data["CUSTOMER_ID"] ?? data["customerId"] ?? "").toString().trim(),
             quantity: redeemedCount,
             totalPrice: lineTotal,
             time: saleDate,
@@ -18914,6 +19103,7 @@ class CashierProvider with ChangeNotifier {
         endOfDay: endOfDay,
       );
 
+      await _enrichCouponLeafWiseCustomerCodes();
       notifyListeners();
     } catch (e) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
@@ -19003,10 +19193,20 @@ class CashierProvider with ChangeNotifier {
 
           final double lineTotal = redeemedCount * unitPrice;
 
+          final String custCode = (data["CUSTOMER_CODE"] ??
+                  data["customer code"] ??
+                  data["customer_code"] ??
+                  data["CUSTOMER_NUMBER"] ??
+                  data["CUST_CODE"] ??
+                  "")
+              .toString()
+              .trim();
+          print("🔍 [fetchCouponReportsByRoute2 BILLS doc] id: ${doc.id}, customerName: ${data["CUSTOMER_NAME"]}, customerCode: '$custCode'");
           final billDetail = BillDetail(
             customerName: data["CUSTOMER_NAME"] ?? "Unknown",
             customerPhone: customerPhone,
-            customerCode: (data["CUSTOMER_CODE"] ?? "").toString(),
+            customerCode: custCode,
+            customerId: (data["CUSTOMER_ID"] ?? data["customerId"] ?? "").toString().trim(),
             quantity: redeemedCount,
             totalPrice: lineTotal,
             time: saleDate,
@@ -19057,6 +19257,7 @@ class CashierProvider with ChangeNotifier {
       print("💰 Total: ${totalCouponPrice.toStringAsFixed(2)}");
       print("📱 Unique Customers: $totalUniqueCustomers");
 
+      await _enrichCouponLeafWiseCustomerCodes();
       notifyListeners();
     } catch (e) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
@@ -19132,10 +19333,20 @@ class CashierProvider with ChangeNotifier {
 
           final double lineTotal = redeemedCount * unitPrice;
 
+          final String custCode2 = (data["CUSTOMER_CODE"] ??
+                  data["customer code"] ??
+                  data["customer_code"] ??
+                  data["CUSTOMER_NUMBER"] ??
+                  data["CUST_CODE"] ??
+                  "")
+              .toString()
+              .trim();
+          print("🔍 [fetchCouponReportsByRoute2-multi BILLS doc] id: ${doc.id}, customerName: ${data["CUSTOMER_NAME"]}, customerCode: '$custCode2'");
           final billDetail = BillDetail(
             customerName: data["CUSTOMER_NAME"] ?? "Unknown",
             customerPhone: customerPhone,
-            customerCode: (data["CUSTOMER_CODE"] ?? "").toString(),
+            customerCode: custCode2,
+            customerId: (data["CUSTOMER_ID"] ?? data["customerId"] ?? "").toString().trim(),
             quantity: redeemedCount,
             totalPrice: lineTotal,
             time: saleDate,
@@ -19181,6 +19392,7 @@ class CashierProvider with ChangeNotifier {
 
       totalUniqueCustomers = uniqueCustomerPhones.length;
 
+      await _enrichCouponLeafWiseCustomerCodes();
       notifyListeners();
     } catch (e) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
@@ -19243,10 +19455,20 @@ class CashierProvider with ChangeNotifier {
         }
 
         // ✅ Create bill detail
+        final String custCode3 = (data["CUSTOMER_CODE"] ??
+                data["customer code"] ??
+                data["customer_code"] ??
+                data["CUSTOMER_NUMBER"] ??
+                data["CUST_CODE"] ??
+                "")
+            .toString()
+            .trim();
+        print("🔍 [fetchCouponReportsForRoutesForNew BILLS doc] id: ${doc.id}, customerName: ${data["CUSTOMER_NAME"]}, customerCode: '$custCode3'");
         final billDetail = BillDetail(
           customerName: data["CUSTOMER_NAME"] ?? "Unknown",
           customerPhone: customerPhone,
-          customerCode: (data["CUSTOMER_CODE"] ?? "").toString(),
+          customerCode: custCode3,
+          customerId: (data["CUSTOMER_ID"] ?? data["customerId"] ?? "").toString().trim(),
           quantity: couponCount,
           totalPrice: lineTotal,
           time: saleDate,
@@ -19297,6 +19519,7 @@ class CashierProvider with ChangeNotifier {
       print(
           "📊 Total Qty: $totalCouponQuantity | Total Price: ${totalCouponPrice.toStringAsFixed(2)} | Unique Customers: $totalUniqueCustomers");
 
+      await _enrichCouponLeafWiseCustomerCodes();
       notifyListeners();
     } catch (e) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
@@ -19560,11 +19783,34 @@ class CashierProvider with ChangeNotifier {
 
           mapData.forEach((key, value) {
             final List<dynamic> billDetailsJson = value['billDetails'] ?? [];
+            print("🔍 [fetchCouponReportsByRouteHeadCashier] key: $key, billDetails count: ${billDetailsJson.length}");
+            if (billDetailsJson.isNotEmpty) {
+              print("🔍 [fetchCouponReportsByRouteHeadCashier] Sample billDetail raw: ${billDetailsJson.first}");
+            }
             final List<BillDetail> details = billDetailsJson.map((d) {
+              final String code = (d['customerCode'] ??
+                      d['customer code'] ??
+                      d['CUSTOMER_CODE'] ??
+                      d['customer_code'] ??
+                      d['CUSTOMER_NUMBER'] ??
+                      d['CUST_CODE'] ??
+                      '')
+                  .toString()
+                  .trim();
+              final String custId = (d['customerId'] ??
+                      d['customer id'] ??
+                      d['CUSTOMER_ID'] ??
+                      d['customer_id'] ??
+                      d['id'] ??
+                      '')
+                  .toString()
+                  .trim();
+              print("🔍 [BillDetail mapped] name: ${d['customerName']}, code: '$code', id: '$custId', phone: ${d['customerPhone']}");
               return BillDetail(
                 customerName: d['customerName'] ?? '',
                 customerPhone: d['customerPhone'] ?? '',
-                customerCode: (d['customerCode'] ?? d['customer code'] ?? d['CUSTOMER_CODE'] ?? '').toString(),
+                customerCode: code,
+                customerId: custId,
                 quantity: d['quantity'] ?? 0,
                 totalPrice: (d['totalPrice'] ?? 0.0).toDouble(),
                 time: d['time'] != null
@@ -19600,6 +19846,7 @@ class CashierProvider with ChangeNotifier {
         throw Exception('Server returned status code: ${response.statusCode}');
       }
 
+      await _enrichCouponLeafWiseCustomerCodes();
       notifyListeners();
     } catch (e, st) {
       session.trackError(e.toString(), st);
@@ -19842,10 +20089,28 @@ class CashierProvider with ChangeNotifier {
                     }
                   }
 
+                  final String custCode = (detailMap['customerCode'] ??
+                          detailMap['customer code'] ??
+                          detailMap['CUSTOMER_CODE'] ??
+                          detailMap['customer_code'] ??
+                          detailMap['CUSTOMER_NUMBER'] ??
+                          detailMap['CUST_CODE'] ??
+                          '')
+                      .toString()
+                      .trim();
+                  final String custId = (detailMap['customerId'] ??
+                          detailMap['customer id'] ??
+                          detailMap['CUSTOMER_ID'] ??
+                          detailMap['customer_id'] ??
+                          detailMap['id'] ??
+                          '')
+                      .toString()
+                      .trim();
                   detailsList.add(BillDetail(
                     customerName: detailMap['customerName'] ?? 'Unknown',
                     customerPhone: detailMap['customerPhone'] ?? '',
-                    customerCode: (detailMap['customerCode'] ?? detailMap['customer code'] ?? detailMap['CUSTOMER_CODE'] ?? '').toString(),
+                    customerCode: custCode,
+                    customerId: custId,
                     quantity: detailMap['quantity'] ?? 0,
                     totalPrice: (detailMap['totalPrice'] ?? 0.0).toDouble(),
                     time: timeVal,
@@ -19884,6 +20149,7 @@ class CashierProvider with ChangeNotifier {
         print("API Error: Received status code ${response.statusCode}");
       }
 
+      await _enrichCouponLeafWiseCustomerCodes();
       notifyListeners();
     } catch (e, st) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
