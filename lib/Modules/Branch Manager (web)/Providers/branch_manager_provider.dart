@@ -15569,19 +15569,22 @@ class BranchManagerProvider extends ChangeNotifier {
       if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
         queryParams['route'] = targetRoute;
       }
+      _priceReqFromDate = fromDate;
+      _priceReqToDate = toDate;
+      _priceReqStaffType = staffType ?? '';
+      _priceReqStaffName = staffName ?? '';
+
       if (staffType != null && staffType != 'Staff Type' && staffType != 'All' && staffType.trim().isNotEmpty) {
         queryParams['staffType'] = staffType.trim();
       }
       if (staffName != null && staffName != 'Staff' && staffName != 'All' && staffName.trim().isNotEmpty) {
         queryParams['staffName'] = staffName.trim();
       }
-      if (fromDate != null) _priceReqFromDate = fromDate;
-      if (toDate != null) _priceReqToDate = toDate;
-      final startDt = fromDate ?? _priceReqFromDate;
+      final startDt = fromDate;
       if (startDt != null) {
         queryParams['startDate'] = "${startDt.year}-${startDt.month.toString().padLeft(2, '0')}-${startDt.day.toString().padLeft(2, '0')}";
       }
-      final endDt = toDate ?? _priceReqToDate;
+      final endDt = toDate;
       if (endDt != null) {
         queryParams['endDate'] = "${endDt.year}-${endDt.month.toString().padLeft(2, '0')}-${endDt.day.toString().padLeft(2, '0')}";
       }
@@ -15643,7 +15646,7 @@ class BranchManagerProvider extends ChangeNotifier {
               );
               waterPriceRequestList.add(model);
             } else {
-              final productKey = (rawItem['productKey'] ?? '').toString();
+              final productKey = (rawItem['productKey'] ?? rawItem['PRODUCT_KEY'] ?? '').toString();
               final model = PetBottlePriceRequestModel.fromMap(
                 (rawItem['docId'] ?? rawItem['id'] ?? '').toString(),
                 rawItem,

@@ -122,6 +122,11 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
     DateTime? fromDate = appliedFilters?.dateRange?.start;
     DateTime? toDate = appliedFilters?.dateRange?.end;
 
+    final effectiveStaffType =
+        appliedFilters?.addedByStaffType ?? appliedFilters?.staffType;
+    final effectiveStaff =
+        appliedFilters?.addedByStaff ?? appliedFilters?.staff;
+
     if (!mounted) return;
 
     bmPro.fetchPriceRequestReport(
@@ -130,8 +135,8 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
       pageSize: rowsPerPage,
       region: regionToUse,
       route: appliedFilters?.route,
-      staffType: appliedFilters?.staffType,
-      staffName: appliedFilters?.staff,
+      staffType: effectiveStaffType,
+      staffName: effectiveStaff,
       fromDate: fromDate,
       toDate: toDate,
     );
@@ -163,6 +168,9 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
           showRoute: true,
           showStaffType: true,
           showStaff: true,
+          staffTypeHeading: 'Added By Staff Type',
+          staffHeading: 'Added By',
+          staffHintText: 'Select Added By Staff',
           // Disabled unused filters
           showCustomerType: false,
           showServiceDay: false,
@@ -484,12 +492,10 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
                 selected: bmPro.priceRequestType,
                 onChanged: (val) {
                   bmPro.setPriceRequestType(val);
-                  if (bmPro.isPriceRequestFetched) {
-                    setState(() {
-                      currentPage = 1;
-                    });
-                    _fetchData(page: 0);
-                  }
+                  setState(() {
+                    currentPage = 1;
+                  });
+                  _fetchData(page: 0);
                 },
               ),
               const SizedBox(width: 10),
@@ -507,7 +513,9 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
                             appliedFilters!.dateRange != null ||
                             appliedFilters!.route != null ||
                             appliedFilters!.staffType != null ||
-                            appliedFilters!.staff != null))
+                            appliedFilters!.staff != null ||
+                            appliedFilters!.addedByStaffType != null ||
+                            appliedFilters!.addedByStaff != null))
                     : (appliedFilters != null && appliedFilters!.hasAnyFilter),
               ),
               const SizedBox(width: 10),
@@ -558,11 +566,15 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
                   if (appliedFilters?.route != null) {
                     bmPro.setPriceReqRoute(appliedFilters!.route!);
                   }
-                  if (appliedFilters?.staffType != null) {
-                    bmPro.setPriceReqStaffType(appliedFilters!.staffType!);
+                  final effectiveStaffType =
+                      appliedFilters?.addedByStaffType ?? appliedFilters?.staffType;
+                  final effectiveStaff =
+                      appliedFilters?.addedByStaff ?? appliedFilters?.staff;
+                  if (effectiveStaffType != null) {
+                    bmPro.setPriceReqStaffType(effectiveStaffType);
                   }
-                  if (appliedFilters?.staff != null) {
-                    bmPro.setPriceReqStaffName(appliedFilters!.staff!);
+                  if (effectiveStaff != null) {
+                    bmPro.setPriceReqStaffName(effectiveStaff);
                   }
                   bmPro.downloadExcelPriceReport(context);
                 },
@@ -573,6 +585,8 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
           // Applied filter pills
           ReportAppliedFiltersWidget(
             appliedFilters: appliedFilters,
+            staffLabel: 'Added By',
+            staffTypeLabel: 'Added By Staff Type',
           ),
         ],
       ),
@@ -594,12 +608,10 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
             child: InkWell(
               onTap: () {
                 bmPro.setPriceRequestStatus(tab);
-                if (bmPro.isPriceRequestFetched) {
-                  setState(() {
-                    currentPage = 1;
-                  });
-                  _fetchData(page: 0);
-                }
+                setState(() {
+                  currentPage = 1;
+                });
+                _fetchData(page: 0);
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),

@@ -192,11 +192,17 @@ class PetBottlePriceRequestModel {
 
   factory PetBottlePriceRequestModel.fromMap(
       String id, Map<String, dynamic> data, String productKey) {
+    final String pKey = productKey.isNotEmpty
+        ? productKey
+        : (data['productKey']?.toString() ??
+            data['PRODUCT_KEY']?.toString() ??
+            '');
+
     // Products മാപ്പ് എടുക്കുമ്പോൾ Uppercase/Lowercase സുരക്ഷയ്ക്കായി
     final productsMap =
         Map<String, dynamic>.from(data['PRODUCTS'] ?? data['products'] ?? {});
     final productData =
-        Map<String, dynamic>.from(productsMap[productKey] ?? {});
+        Map<String, dynamic>.from(productsMap[pKey] ?? {});
 
     final String status = (productData['APPROVAL_STATUS']?.toString() ??
             data['APPROVAL_STATUS']?.toString() ??
@@ -206,6 +212,7 @@ class PetBottlePriceRequestModel {
     final double reqPrice = (productData['REQUESTED_PRICE'] as num?)?.toDouble() ??
         (productData['PRODUCT_PRICE'] as num?)?.toDouble() ??
         (productData['PRICE'] as num?)?.toDouble() ??
+        (data['REQUESTED_PRICE'] as num?)?.toDouble() ??
         (data['PRODUCT_PRICE'] as num?)?.toDouble() ??
         (data['CUSTOMER_PRICE'] as num?)?.toDouble() ??
         0.0;
