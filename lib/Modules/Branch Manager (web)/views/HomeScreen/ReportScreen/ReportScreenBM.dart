@@ -131,7 +131,11 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
           // StoreReportScreen(),
              // ComingSoonScreen(),
         // ComingSoonScreen(),
-      CouponRedemptionReport(),
+      CouponRedemptionReport(
+        userRole: widget.userRole,
+        branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
+      ),
       CouponIssueReport(),
       DSRClearanceReportScreen(
         userRole: widget.userRole,

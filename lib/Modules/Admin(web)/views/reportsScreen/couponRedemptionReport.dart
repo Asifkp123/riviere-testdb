@@ -6,7 +6,6 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/models/coupon_redemption_model.dart';
@@ -17,13 +16,91 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_s
 import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class CouponRedemptionReport extends StatelessWidget {
-  CouponRedemptionReport({super.key});
+class CouponRedemptionReport extends StatefulWidget {
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
 
-  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
-      ValueNotifier<ReportFilterModel?>(null);
+  const CouponRedemptionReport({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
 
-  final List<String> headingsForCustomerConsumption = [
+  @override
+  State<CouponRedemptionReport> createState() => _CouponRedemptionReportState();
+}
+
+class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
+  ReportFilterModel? appliedFilters;
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion {
+    if (appliedFilters?.region != null && appliedFilters!.region!.isNotEmpty) {
+      return appliedFilters!.region;
+    }
+    if (isBranchManager) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adminPro.bmRegionNames.isNotEmpty
+              ? adminPro.bmRegionNames.first
+              : null);
+    }
+    return null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
+      appliedFilters = ReportFilterModel(region: widget.branchRegion);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      final repPro = Provider.of<ReportsProvider>(context, listen: false);
+      if (isBranchManager) {
+        final regions = await adminPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (appliedFilters?.region == null ||
+              appliedFilters!.region!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                appliedFilters = (appliedFilters ?? const ReportFilterModel())
+                    .copyWith(region: defaultReg);
+              });
+            }
+          }
+        }
+      }
+      if (adminPro.regionListForRepost.length <= 1) {
+        adminPro.fetchRegionsFromFirestore();
+      }
+      adminPro.selectedRegionForCustomerReport = effectiveRegion ?? 'Region';
+      await repPro.fetchInitialCouponRedemptionReport(
+        routeQuery: adminPro.selectedRouteNoForReport,
+        customerCategory: adminPro.selectedCustomerTypeForReport,
+        regionQuery: adminPro.selectedRegionForCustomerReport,
+        queryText: repPro.couponRedemptionReportSearchQuery.text.trim(),
+        fromDate: adminPro.fromEnquiryReportDate,
+        toDate: adminPro.toEnquiryReportDate,
+        staffType: adminPro.selectedStaffTypeReport,
+        customerName: adminPro.selectedValueforreport,
+      );
+    });
+  }
+
+  final List<String> headingsForCustomerConsumption = const [
     'Sl',
     'Added Date',
     'Region',
@@ -46,7 +123,12 @@ class CouponRedemptionReport extends StatelessWidget {
       barrierColor: Colors.black.withOpacity(0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: _appliedFiltersNotifier.value,
+          initialFilter: isBranchManager
+              ? (appliedFilters ??
+                  (effectiveRegion != null
+                      ? ReportFilterModel(region: effectiveRegion)
+                      : null))
+              : appliedFilters,
           // Enabled filters for Coupon Redemption Report
           showDate: true,
           showRegion: true,
@@ -70,23 +152,16 @@ class CouponRedemptionReport extends StatelessWidget {
           showPrice: false,
           showOthers: false,
           // Dynamic data options
-          regions: adminPro.regionListForRepost,
-          routes: adminPro.routeDetailsList
-              .map((e) => e.routeNo)
-              .where((no) => no.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort(),
+          regions: isBranchManager
+              ? adminPro.bmRegionNames
+              : adminPro.regionListForRepost,
+          routes: adminPro.getRoutesByRegion(
+              context, (appliedFilters?.region ?? effectiveRegion) ?? 'Region'),
           onGetRoutesByRegion: (region) {
-            if (region == null || region == 'All') {
-              return adminPro.routeDetailsList
-                  .map((e) => e.routeNo)
-                  .where((no) => no.isNotEmpty)
-                  .toSet()
-                  .toList()
-                ..sort();
-            }
-            return adminPro.getRoutesByRegion(context, region);
+            return adminPro.getRoutesByRegion(
+              context,
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+            );
           },
           customerTypes: const [
             'Residence Customer',
@@ -111,7 +186,9 @@ class CouponRedemptionReport extends StatelessWidget {
     );
 
     if (result != null) {
-      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
+      setState(() {
+        appliedFilters = result.hasAnyFilter ? result : null;
+      });
 
       if (result.dateRange != null) {
         adminPro.fromEnquiryReportDate = result.dateRange!.start;
@@ -120,7 +197,8 @@ class CouponRedemptionReport extends StatelessWidget {
         adminPro.fromEnquiryReportDate = null;
         adminPro.toEnquiryReportDate = null;
       }
-      adminPro.selectedRegionForCustomerReport = result.region ?? 'Region';
+      adminPro.selectedRegionForCustomerReport =
+          result.region ?? (effectiveRegion ?? 'Region');
       adminPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
       adminPro.setSelecteedCustomerTypeForCustomerReport(
           result.customerType ?? 'Customer Type');
@@ -435,72 +513,112 @@ class CouponRedemptionReport extends StatelessWidget {
               Container(
                 color: clFFFFFF,
                 padding: const EdgeInsets.all(16.0),
-                child: ValueListenableBuilder<ReportFilterModel?>(
-                  valueListenable: _appliedFiltersNotifier,
-                  builder: (context, appliedFilters, _) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            CustomSearchFieldForReports(
-                              controller:
-                                  repPro.couponRedemptionReportSearchQuery,
-                              width: 235,
-                              onChanged: (value) {},
-                            ),
-                            const SizedBox(width: 10),
-                            ReportFilterButton(
-                              onTap: () =>
-                                  _openFilterDialog(context, adminPro, repPro),
-                              hasActiveFilters: appliedFilters != null,
-                            ),
-                            const SizedBox(width: 10),
-                            ReportSearchButton(
-                              onTap: () async {
-                                await repPro.fetchInitialCouponRedemptionReport(
-                                  routeQuery:
-                                      adminPro.selectedRouteNoForReport,
-                                  customerCategory: adminPro
-                                      .selectedCustomerTypeForReport,
-                                  regionQuery: adminPro
-                                      .selectedRegionForCustomerReport,
-                                  queryText: repPro
-                                      .couponRedemptionReportSearchQuery.text
-                                      .trim(),
-                                  fromDate: adminPro.fromEnquiryReportDate,
-                                  toDate: adminPro.toEnquiryReportDate,
-                                  staffType:
-                                      adminPro.selectedStaffTypeReport,
-                                  customerName:
-                                      adminPro.selectedValueforreport,
-                                );
-                              },
-                            ),
-                            const Spacer(),
-                            RefreshButton(
-                              onTap: () {
-                                _appliedFiltersNotifier.value = null;
-                                adminPro.refreshCouponRedemptionReport(repPro);
-                              },
-                            ),
-                            const SizedBox(width: 10),
-                            ExcelDownloadButton(
-                              isLoading:
-                                  repPro.isDownloadingCouponRedemptionExcel,
-                              onTap: () {
-                                repPro.downloadCouponRedemptionReportAsExcelApi(
-                                    adminPro);
-                              },
-                            ),
-                          ],
+                        CustomSearchFieldForReports(
+                          controller:
+                              repPro.couponRedemptionReportSearchQuery,
+                          width: 235,
+                          onChanged: (value) {},
                         ),
-                        ReportAppliedFiltersWidget(
-                          appliedFilters: appliedFilters,
+                        const SizedBox(width: 10),
+                        ReportFilterButton(
+                          onTap: () =>
+                              _openFilterDialog(context, adminPro, repPro),
+                          hasActiveFilters: isBranchManager
+                              ? (appliedFilters != null &&
+                                  ((appliedFilters!.region != null &&
+                                          appliedFilters!.region !=
+                                              (widget.branchRegion ??
+                                                  (adminPro.bmRegionNames.isNotEmpty
+                                                      ? adminPro.bmRegionNames.first
+                                                      : null))) ||
+                                      appliedFilters!.dateRange != null ||
+                                      appliedFilters!.route != null ||
+                                      appliedFilters!.customerType != null ||
+                                      appliedFilters!.staffType != null ||
+                                      appliedFilters!.staff != null))
+                              : (appliedFilters != null &&
+                                  appliedFilters!.hasAnyFilter),
+                        ),
+                        const SizedBox(width: 10),
+                        ReportSearchButton(
+                          onTap: () async {
+                            await repPro.fetchInitialCouponRedemptionReport(
+                              routeQuery:
+                                  adminPro.selectedRouteNoForReport,
+                              customerCategory: adminPro
+                                  .selectedCustomerTypeForReport,
+                              regionQuery: adminPro
+                                  .selectedRegionForCustomerReport,
+                              queryText: repPro
+                                  .couponRedemptionReportSearchQuery.text
+                                  .trim(),
+                              fromDate: adminPro.fromEnquiryReportDate,
+                              toDate: adminPro.toEnquiryReportDate,
+                              staffType:
+                                  adminPro.selectedStaffTypeReport,
+                              customerName:
+                                  adminPro.selectedValueforreport,
+                            );
+                          },
+                        ),
+                        const Spacer(),
+                        RefreshButton(
+                          onTap: () async {
+                            final defaultRegion = isBranchManager
+                                ? (widget.branchRegion ??
+                                    (adminPro.bmRegionNames.isNotEmpty
+                                        ? adminPro.bmRegionNames.first
+                                        : null))
+                                : null;
+                            adminPro.refreshCouponRedemptionReport(repPro);
+                            if (defaultRegion != null) {
+                              adminPro.selectedRegionForCustomerReport =
+                                  defaultRegion;
+                              appliedFilters =
+                                  ReportFilterModel(region: defaultRegion);
+                            } else {
+                              appliedFilters = null;
+                            }
+                            setState(() {});
+                            await repPro.fetchInitialCouponRedemptionReport(
+                              routeQuery:
+                                  adminPro.selectedRouteNoForReport,
+                              customerCategory: adminPro
+                                  .selectedCustomerTypeForReport,
+                              regionQuery: adminPro
+                                  .selectedRegionForCustomerReport,
+                              queryText: repPro
+                                  .couponRedemptionReportSearchQuery.text
+                                  .trim(),
+                              fromDate: adminPro.fromEnquiryReportDate,
+                              toDate: adminPro.toEnquiryReportDate,
+                              staffType:
+                                  adminPro.selectedStaffTypeReport,
+                              customerName:
+                                  adminPro.selectedValueforreport,
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 10),
+                        ExcelDownloadButton(
+                          isLoading:
+                              repPro.isDownloadingCouponRedemptionExcel,
+                          onTap: () {
+                            repPro.downloadCouponRedemptionReportAsExcelApi(
+                                adminPro);
+                          },
                         ),
                       ],
-                    );
-                  },
+                    ),
+                    ReportAppliedFiltersWidget(
+                      appliedFilters: appliedFilters,
+                    ),
+                  ],
                 ),
               ),
 
