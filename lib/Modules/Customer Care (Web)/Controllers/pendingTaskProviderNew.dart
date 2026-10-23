@@ -915,79 +915,88 @@ class PendingTaskProviderNew extends ChangeNotifier {
     final dateFormatter = DateFormat('yyyy-MM-dd');
     final timeFormatter = DateFormat('HH:mm:ss');
 
-    if (newStatus == "Attending") {
-      task.calledStatus = "ATTENDING";
-      task.attentingBy = userName;
-      task.calledBy = "";
-    } else if (newStatus == "Pending") {
-      task.calledStatus = "Pending";
-      task.calledBy = "";
-      task.attentingBy = "";
-      task.calledDate = "";
-      task.calledTime = "";
-    } else if (newStatus == "Completed") {
-      bool isPhoneOrderRescheduledOrCancelled =
-          callType.toUpperCase() == 'PHONEORDER' &&
-              (task.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
-                  task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
+    final String rootDocId = (task.id.contains('_') && RegExp(r'_\d{10,}$').hasMatch(task.id))
+        ? task.id.substring(0, task.id.lastIndexOf('_'))
+        : (task.id.contains('_') ? task.id.split('_').first : task.id);
 
-      bool isRestrictedCallType = (callType.toUpperCase() == 'PHONEORDER' &&
-              !isPhoneOrderRescheduledOrCancelled) ||
-          callType.toUpperCase() == 'SHIFT_LOCATION' ||
-          callType.toUpperCase() == 'PRODUCT RETURN' ||
-          callType.toUpperCase() == 'NEW_CUSTOMER' ||
-          callType.toUpperCase() == 'SERVICE_REQUEST' ||
-          callType.toUpperCase() == 'NEW_CONNECTION' ||
-          callType.toUpperCase() == 'OTHERCALL';
+    void applyStatusToActivity(ActivityModel m) {
+      if (newStatus == "Attending") {
+        m.calledStatus = "ATTENDING";
+        m.attentingBy = userName;
+        m.calledBy = "";
+      } else if (newStatus == "Pending") {
+        m.calledStatus = "Pending";
+        m.calledBy = "";
+        m.attentingBy = "";
+        m.calledDate = "";
+        m.calledTime = "";
+      } else if (newStatus == "Completed") {
+        bool isPhoneOrderRescheduledOrCancelled =
+            callType.toUpperCase() == 'PHONEORDER' &&
+                (m.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
+                    m.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
 
-      if (!isRestrictedCallType) {
-        task.calledStatus = "Completed";
-        task.calledBy = userName;
-        task.calledDate = dateFormatter.format(now);
-        task.calledTime = timeFormatter.format(now);
+        bool isRestrictedCallType = (callType.toUpperCase() == 'PHONEORDER' &&
+                !isPhoneOrderRescheduledOrCancelled) ||
+            callType.toUpperCase() == 'SHIFT_LOCATION' ||
+            callType.toUpperCase() == 'PRODUCT RETURN' ||
+            callType.toUpperCase() == 'NEW_CUSTOMER' ||
+            callType.toUpperCase() == 'SERVICE_REQUEST' ||
+            callType.toUpperCase() == 'NEW_CONNECTION' ||
+            callType.toUpperCase() == 'OTHERCALL';
+
+        if (!isRestrictedCallType) {
+          m.calledStatus = "Completed";
+          m.calledBy = userName;
+          m.calledDate = dateFormatter.format(now);
+          m.calledTime = timeFormatter.format(now);
+        }
       }
     }
 
-    // ✅ PendingTasksProvider notify
+    bool isSibling(ActivityModel other) {
+      if (other.id == task.id) return true;
+      final String otherRootId = (other.id.contains('_') && RegExp(r'_\d{10,}$').hasMatch(other.id))
+          ? other.id.substring(0, other.id.lastIndexOf('_'))
+          : (other.id.contains('_') ? other.id.split('_').first : other.id);
+      if (otherRootId == rootDocId) return true;
+      if (task.phoneOrderId.isNotEmpty && other.phoneOrderId == task.phoneOrderId) return true;
+      if (task.orderNumber.isNotEmpty && task.orderNumber != '-' && other.orderNumber == task.orderNumber) return true;
+      return false;
+    }
+
+    applyStatusToActivity(task);
+
+    // ✅ PendingTasksProvider notify & sibling sync
     final pendingTasksProvider =
         Provider.of<PendingTasksProvider>(context, listen: false);
+    for (var t in pendingTasksProvider.pendingTaskList) {
+      if (isSibling(t)) {
+        applyStatusToActivity(t);
+      }
+    }
+    for (var t in pendingTasksProvider.filterpendingTaskList) {
+      if (isSibling(t)) {
+        applyStatusToActivity(t);
+      }
+    }
     pendingTasksProvider.notifyListeners();
 
-    // ✅ ActivityLogsProvider — ThreeitemfilteractivityLogsList sync
+    // ✅ ActivityLogsProvider — ThreeitemfilteractivityLogsList & activityLogsList sync
     try {
       final activityLogsProvider =
           Provider.of<ActivityLogsProvider>(context, listen: false);
 
-      final logIndex =
-          activityLogsProvider.ThreeitemfilteractivityLogsList.indexWhere(
-              (t) => t.id == task.id);
-      if (logIndex != -1) {
-        activityLogsProvider.ThreeitemfilteractivityLogsList[logIndex]
-            .calledStatus = task.calledStatus;
-        activityLogsProvider.ThreeitemfilteractivityLogsList[logIndex]
-            .attentingBy = task.attentingBy;
-        activityLogsProvider
-            .ThreeitemfilteractivityLogsList[logIndex].calledBy = task.calledBy;
-        activityLogsProvider.ThreeitemfilteractivityLogsList[logIndex]
-            .calledDate = task.calledDate;
-        activityLogsProvider.ThreeitemfilteractivityLogsList[logIndex]
-            .calledTime = task.calledTime;
+      for (var t in activityLogsProvider.ThreeitemfilteractivityLogsList) {
+        if (isSibling(t)) {
+          applyStatusToActivity(t);
+        }
       }
 
-      // ✅ Full activityLogsList-ഉം sync
-      final fullLogIndex = activityLogsProvider.activityLogsList
-          .indexWhere((t) => t.id == task.id);
-      if (fullLogIndex != -1) {
-        activityLogsProvider.activityLogsList[fullLogIndex].calledStatus =
-            task.calledStatus;
-        activityLogsProvider.activityLogsList[fullLogIndex].attentingBy =
-            task.attentingBy;
-        activityLogsProvider.activityLogsList[fullLogIndex].calledBy =
-            task.calledBy;
-        activityLogsProvider.activityLogsList[fullLogIndex].calledDate =
-            task.calledDate;
-        activityLogsProvider.activityLogsList[fullLogIndex].calledTime =
-            task.calledTime;
+      for (var t in activityLogsProvider.activityLogsList) {
+        if (isSibling(t)) {
+          applyStatusToActivity(t);
+        }
       }
 
       activityLogsProvider.notifyListeners();
@@ -1524,6 +1533,14 @@ class PendingTaskProviderNew extends ChangeNotifier {
       // 4. Fetch job roles
       print("4. Calling fetchShiftLocationJobRoles()...");
       await provider.fetchShiftLocationJobRoles();
+
+      // 5. Load in-hand product data
+      if (activity.customerId.isNotEmpty) {
+        print("5. Calling loadInHandProductData()...");
+        final custPro =
+            Provider.of<CustomerDetailsProvider>(context, listen: false);
+        await custPro.loadInHandProductData(activity.customerId);
+      }
     } catch (e) {
       print("Error in _handleLocationShiftEdit: $e");
     } finally {

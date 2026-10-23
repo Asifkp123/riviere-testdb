@@ -283,6 +283,7 @@ class CustomerCareTaskClass {
   String? acknowledgedById;
   dynamic acknowledgedAt;
   String? acknowledgmentStatus;
+  String? rejectionRemark;
   CustomerCareTaskClass({
     required this.addedAdminType,
     required this.addedByName,
@@ -408,8 +409,12 @@ class CustomerCareTaskClass {
     this.acknowledgedById,
     this.acknowledgedAt,
     this.acknowledgmentStatus,
-
+    this.rejectionRemark,
+    this.calledStatus,
+    this.attentingBy,
   });
+  final String? calledStatus;
+  final String? attentingBy;
   String get formattedDate {
     if ((date == '-' || date.isEmpty) && createdAt != null) {
       return DateFormat('dd/MM/yy').format(createdAt!);
@@ -707,11 +712,19 @@ class CustomerCareTaskClass {
       acknowledgedById: json['ACKNOWLEDGED_BY_ID']?.toString() ?? '-',
       acknowledgedAt: json['ACKNOWLEDGED_AT'],
       acknowledgmentStatus: json['ACKNOWLEDGMENT_STATUS']?.toString() ?? '-',
+      rejectionRemark: json['REJECTION_REMARK']?.toString() ??
+          json['REJECTED_REASON']?.toString() ??
+          json['REMARKS']?.toString() ??
+          '-',
+      calledStatus: json['CALLED_STATUS']?.toString(),
+      attentingBy: json['ATTENDED_BY']?.toString() ?? json['ATTENTING_BY']?.toString(),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
+      'CALLED_STATUS': calledStatus,
+      'ATTENDED_BY': attentingBy,
       "REQUEST_REMARK":cancelRemark,
       'ADDED_ADMIN_TYPE': addedAdminType,
       'ADDED_BY_NAME': addedByName,

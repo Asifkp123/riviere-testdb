@@ -1359,10 +1359,28 @@ class HeadCashierMainProvider with ChangeNotifier {
               final List<dynamic> rawDetails = valMap['billDetails'] ?? [];
               final List<BillDetail> parsedDetails = rawDetails.map((bd) {
                 final bdMap = Map<String, dynamic>.from(bd);
+                final String custCode = (bdMap['customerCode'] ??
+                        bdMap['customer code'] ??
+                        bdMap['CUSTOMER_CODE'] ??
+                        bdMap['customer_code'] ??
+                        bdMap['CUSTOMER_NUMBER'] ??
+                        bdMap['CUST_CODE'] ??
+                        "")
+                    .toString()
+                    .trim();
+                final String custId = (bdMap['customerId'] ??
+                        bdMap['customer id'] ??
+                        bdMap['CUSTOMER_ID'] ??
+                        bdMap['customer_id'] ??
+                        bdMap['id'] ??
+                        "")
+                    .toString()
+                    .trim();
                 return BillDetail(
                   customerName: bdMap['customerName'] ?? "Unknown",
                   customerPhone: bdMap['customerPhone'] ?? "",
-                  customerCode: (bdMap['customerCode'] ?? bdMap['customer code'] ?? bdMap['CUSTOMER_CODE'] ?? "").toString(),
+                  customerCode: custCode,
+                  customerId: custId,
                   quantity: (bdMap['quantity'] ?? 0) as int,
                   totalPrice: (bdMap['totalPrice'] ?? 0.0).toDouble(),
                   time: bdMap['time'] != null
@@ -9117,16 +9135,54 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       for (final model in couponLeafWiseReportMap.values) {
         for (final detail in model.billDetails) {
-          if (detail.customerCode.isEmpty) {
-            final phone = detail.customerPhone.trim();
+          final code = detail.customerCode.trim();
+          final id = detail.customerId.trim();
+          final phone = detail.customerPhone.trim();
+          if (code.isEmpty || code == '-' || (id.isNotEmpty && code == id)) {
+            if (id.isNotEmpty) idsToFetch.add(id);
             if (phone.isNotEmpty) phonesToFetch.add(phone);
           }
         }
       }
 
       final Map<String, String> phoneToCode = {};
+      final Map<String, String> idToCode = {};
 
-      // 1. Try resolving phones via CUSTOMER_PHONE
+      // 1. Fetch by customer document ID in chunks of 20
+      final idList = idsToFetch.toList();
+      for (var i = 0; i < idList.length; i += 20) {
+        final chunk = idList.sublist(
+            i, (i + 20 > idList.length) ? idList.length : i + 20);
+        final results = await Future.wait(
+          chunk.map((id) async {
+            try {
+              final doc = await db.collection("CUSTOMERS").doc(id).get();
+              if (doc.exists && doc.data() != null) {
+                final data = doc.data()!;
+                final code = (data['CUSTOMER_CODE'] ??
+                        data['CUSTOMER_NUMBER'] ??
+                        data['CUST_CODE'] ??
+                        data['customerCode'] ??
+                        data['customer_code'] ??
+                        '')
+                    .toString()
+                    .trim();
+                if (code.isNotEmpty) {
+                  return MapEntry(id, code);
+                }
+              }
+            } catch (_) {}
+            return null;
+          }),
+        );
+        for (var entry in results) {
+          if (entry != null) {
+            idToCode[entry.key] = entry.value;
+          }
+        }
+      }
+
+      // 2. Try resolving phones via CUSTOMER_PHONE
       final phoneList = phonesToFetch.toList();
       for (var i = 0; i < phoneList.length; i += 10) {
         final chunk = phoneList.sublist(
@@ -9154,7 +9210,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         } catch (_) {}
       }
 
-      // 2. For remaining unresolved phones, try PHONE_NUMBER
+      // 3. For remaining unresolved phones, try PHONE_NUMBER
       final remainingPhones =
           phoneList.where((p) => !phoneToCode.containsKey(p)).toList();
       for (var i = 0; i < remainingPhones.length; i += 10) {
@@ -9187,11 +9243,17 @@ class HeadCashierMainProvider with ChangeNotifier {
       for (final key in couponLeafWiseReportMap.keys) {
         final model = couponLeafWiseReportMap[key]!;
         final updatedDetails = model.billDetails.map((detail) {
+          String code = detail.customerCode.trim();
+          final id = detail.customerId.trim();
           final phone = detail.customerPhone.trim();
-          if (detail.customerCode.isEmpty && phoneToCode.containsKey(phone)) {
-            return detail.copyWith(customerCode: phoneToCode[phone]!);
+          if (code.isEmpty || code == '-' || (id.isNotEmpty && code == id)) {
+            if (idToCode.containsKey(id) && idToCode[id]!.isNotEmpty) {
+              code = idToCode[id]!;
+            } else if (phoneToCode.containsKey(phone) && phoneToCode[phone]!.isNotEmpty) {
+              code = phoneToCode[phone]!;
+            }
           }
-          return detail;
+          return detail.copyWith(customerCode: code.isNotEmpty ? code : '-');
         }).toList();
 
         couponLeafWiseReportMap[key] = model.copyWith(billDetails: updatedDetails);

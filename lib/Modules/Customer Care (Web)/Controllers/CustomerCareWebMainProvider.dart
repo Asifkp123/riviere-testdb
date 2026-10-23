@@ -485,14 +485,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           'regionName': data?['REGION_NAME'] ?? '',
         };
       }).toList();
-      if (routeController.text.trim().isNotEmpty) {
-        phoneOrderRoutesList = phoneOrderRoutesList
-            .where((route) =>
-        route['routeNumber'].toString().trim() ==
-            routeController.text.trim())
-            .toList();
-      }
-      print("📋 Final routes list: $phoneOrderRoutesList");
+      print("📋 Final routes list: ${phoneOrderRoutesList.length} routes");
       routesLoader = false;
 
       notifyListeners();
@@ -1311,15 +1304,30 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       final bool effectivelyReassign = isReassign ||
-          (oldDocData != null && oldDocData['PHONE_ORDER_STATUS'] == 'REASSIGN');
+          (oldDocData != null &&
+              (oldDocData['PHONE_ORDER_STATUS'] == 'REASSIGN' ||
+                  oldDocData['STATUS'] == 'REASSIGN' ||
+                  oldDocData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
+                  oldDocData['CALLED_STATUS'] == 'REASSIGN' ||
+                  oldDocData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED'));
 
-      String newLogId = phoneOrderId;
+      final String rootPhoneOrderId = (!isEdit
+              ? phoneOrderId
+              : (oldDocData?['PHONE_ORDER_ID'] != null &&
+                      oldDocData!['PHONE_ORDER_ID'].toString().isNotEmpty)
+                  ? oldDocData!['PHONE_ORDER_ID'].toString()
+                  : RegExp(r'_\d{10,}$').hasMatch(phoneOrderId)
+                      ? phoneOrderId.substring(0, phoneOrderId.lastIndexOf('_'))
+                      : phoneOrderId)
+          .toString();
+
+      String newLogId = rootPhoneOrderId;
       if (effectivelyReassign) {
-        newLogId = "${phoneOrderId}_${DateTime.now().millisecondsSinceEpoch}";
+        newLogId = "${rootPhoneOrderId}_${DateTime.now().millisecondsSinceEpoch}";
         final String origOrderNumber = (oldDocData?['ORDER_NUMBER'] ?? phoneOrderData['ORDER_NUMBER'] ?? '').toString();
 
         phoneOrderData['ACTIVE_LOG_ID'] = newLogId;
-        phoneOrderData['PHONE_ORDER_ID'] = phoneOrderId;
+        phoneOrderData['PHONE_ORDER_ID'] = rootPhoneOrderId;
         phoneOrderData['ID'] = newLogId;
         phoneOrderData['DOC_ID'] = newLogId;
         phoneOrderData['ORDER_NUMBER'] = origOrderNumber;
@@ -1333,14 +1341,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         phoneOrderData['CREATED_AT'] = getUAETimestamp();
         phoneOrderData['DATE'] = now.toString().split(' ')[0];
         phoneOrderData['TIME'] = now.toString().split(' ')[1];
-        phoneOrderData.remove('REJECTION_REMARK');
+        phoneOrderData['REJECTION_REMARK'] = FieldValue.delete();
+      }
+
+      Map<String, dynamic> fullNewLogData = phoneOrderData;
+      if (effectivelyReassign) {
+        fullNewLogData = {
+          ...?oldDocData,
+          ...phoneOrderData,
+        };
+        fullNewLogData.remove('REJECTION_REMARK');
       }
 
       final prefixesList = (phoneOrderData['SEARCHABLE_FIELD'] as List?) ?? [];
       print(
           "⏱️ [addCustomerPhoneOrder] SEARCHABLE_FIELD count: ${prefixesList.length}");
 
-      final phoneOrderRef = db.collection('PHONE_ORDERS').doc(phoneOrderId);
+      final phoneOrderRef = db.collection('PHONE_ORDERS').doc(rootPhoneOrderId);
       final customerLogRef = effectivelyReassign
           ? db.collection('CUSTOMER_LOGS').doc(newLogId)
           : db.collection('CUSTOMER_LOGS').doc(phoneOrderId);
@@ -1351,19 +1368,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           : db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
 
       final List<Future<void>> writeFutures = [
-        customerLogRef.set(phoneOrderData, SetOptions(merge: true)),
+        customerLogRef.set(fullNewLogData, SetOptions(merge: true)),
         phoneOrderRef.set(phoneOrderData, SetOptions(merge: true)),
       ];
 
       if (effectivelyReassign) {
-        writeFutures.add(careLogsDoc.set(phoneOrderData, SetOptions(merge: true)));
+        writeFutures.add(careLogsDoc.set(fullNewLogData, SetOptions(merge: true)));
         writeFutures.add(carePendingDoc.delete());
+        if (phoneOrderId != rootPhoneOrderId) {
+          writeFutures.add(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(rootPhoneOrderId).delete());
+        }
+
+        if (selectedJobRoll.jobRollName == 'Customer Care') {
+          writeFutures.add(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(newLogId).set(fullNewLogData, SetOptions(merge: true)));
+        }
 
         // Immediately remove from pending tasks list and cache
         pendingTasksProvider.pendingTaskList.removeWhere((item) =>
-            item.id == phoneOrderId || item.phoneOrderId == phoneOrderId);
+            item.id == phoneOrderId ||
+            item.id == rootPhoneOrderId ||
+            item.phoneOrderId == phoneOrderId ||
+            item.phoneOrderId == rootPhoneOrderId);
         pendingTasksProvider.filterpendingTaskList.removeWhere((item) =>
-            item.id == phoneOrderId || item.phoneOrderId == phoneOrderId);
+            item.id == phoneOrderId ||
+            item.id == rootPhoneOrderId ||
+            item.phoneOrderId == phoneOrderId ||
+            item.phoneOrderId == rootPhoneOrderId);
         pendingTasksProvider.clearPendingTasksCache();
         pendingTasksProvider.notifyListeners();
       } else if (isEdit) {
@@ -1379,7 +1409,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               carePendingDoc.update({'PRODUCTS.$pid': FieldValue.delete()}));
         }
 
-        if (designationID != selectedJobRoll.jobRollID) {
+        if (selectedJobRoll.jobRollName != 'Customer Care') {
           writeFutures
               .add(careLogsDoc.set(phoneOrderData, SetOptions(merge: true)));
           writeFutures.add(carePendingDoc.delete());
@@ -1388,7 +1418,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .add(carePendingDoc.set(phoneOrderData, SetOptions(merge: true)));
         }
       } else {
-        if (designationID == selectedJobRoll.jobRollID) {
+        if (selectedJobRoll.jobRollName == 'Customer Care') {
           writeFutures
               .add(carePendingDoc.set(phoneOrderData, SetOptions(merge: true)));
         } else {
@@ -2990,7 +3020,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (building.buildingNumber.isNotEmpty) {
       buildingNumberController.text = building.buildingNumber;
     } else {
-      buildingsList.clear();
       buildingNumberController.clear();
     }
     if (building.buildingLocation.isNotEmpty) {
@@ -15807,8 +15836,22 @@ pageSize        : $pageSize
         final logDoc = await db.collection("CUSTOMER_LOGS").doc(id).get();
         if (logDoc.exists && logDoc.data() != null) {
           oldDocData = logDoc.data() as Map<String, dynamic>;
+        } else {
+          final pendingDoc = await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).get();
+          if (pendingDoc.exists && pendingDoc.data() != null) {
+            oldDocData = pendingDoc.data() as Map<String, dynamic>;
+          }
         }
       }
+
+      String rootTicketId = (oldDocData['TICKET_ID'] ?? (id.contains('_') ? id.split('_').first : id)).toString();
+      if (rootTicketId.isEmpty) rootTicketId = id;
+
+      final bool effectivelyReassign = isReassign ||
+          oldDocData['STATUS'] == 'REASSIGN' ||
+          oldDocData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
+          oldDocData['CALLED_STATUS'] == 'REASSIGN' ||
+          oldDocData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED';
 
       Map<String, dynamic> updatedData = {
         'ORDER_NUMBER':
@@ -15839,12 +15882,12 @@ pageSize        : $pageSize
         updatedData['image'] = Blob(imageBytes);
       }
 
-      if (isReassign) {
-        // Fork a new activity document ID in CUSTOMER_LOGS to keep the old REASSIGN card as an audit log (Option 1)
-        final String newLogId = "${id}_${DateTime.now().millisecondsSinceEpoch}";
+      if (effectivelyReassign) {
+        // Fork a new activity document ID in CUSTOMER_LOGS to keep the old REASSIGN card as an audit log
+        final String newLogId = "${rootTicketId}_${DateTime.now().millisecondsSinceEpoch}";
 
         updatedData['ACTIVE_LOG_ID'] = newLogId;
-        updatedData['TICKET_ID'] = id;
+        updatedData['TICKET_ID'] = rootTicketId;
         updatedData['DOC_ID'] = newLogId;
         updatedData['ID'] = newLogId;
         updatedData['CALL_TYPE'] = 'TICKET';
@@ -15855,27 +15898,38 @@ pageSize        : $pageSize
         updatedData['CREATED_AT'] = getUAETimestamp();
         updatedData['DATE'] = getUAEDateTime().toString().split(' ')[0];
         updatedData['TIME'] = getUAEDateTime().toString().split(' ')[1];
-        updatedData.remove('REJECTION_REMARK');
+        updatedData['REJECTION_REMARK'] = FieldValue.delete();
 
         final fullNewLogData = {
           ...oldDocData,
           ...updatedData,
         };
+        fullNewLogData.remove('REJECTION_REMARK');
 
         await db
             .collection('CUSTOMER_LOGS')
             .doc(newLogId)
             .set(fullNewLogData, SetOptions(merge: true));
 
-        await db.collection('TICKETS').doc(id).set(updatedData, SetOptions(merge: true));
+        await db.collection('TICKETS').doc(rootTicketId).set(updatedData, SetOptions(merge: true));
         await db.collection('CUSTOMER_CARE_LOGS').doc(newLogId).set(fullNewLogData, SetOptions(merge: true));
 
-        // Delete from CUSTOMER_CARE_PENDING_TASKS so it leaves the list
+        // Delete from CUSTOMER_CARE_PENDING_TASKS
         await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(id).delete();
+        if (id != rootTicketId) {
+          await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(rootTicketId).delete();
+        }
+
+        // If reassigned to Customer Care itself, add newLogId to CUSTOMER_CARE_PENDING_TASKS
+        if (selectedJobRoll.jobRollName == 'Customer Care') {
+          await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(newLogId).set(fullNewLogData, SetOptions(merge: true));
+        }
 
         // Update in-memory state of pending tasks so it disappears immediately
-        pendingTasksProvider.pendingTaskList.removeWhere((item) => item.id == id || item.ticketId == id);
-        pendingTasksProvider.filterpendingTaskList.removeWhere((item) => item.id == id || item.ticketId == id);
+        pendingTasksProvider.pendingTaskList.removeWhere((item) =>
+            item.id == id || item.id == rootTicketId || item.ticketId == id || item.ticketId == rootTicketId);
+        pendingTasksProvider.filterpendingTaskList.removeWhere((item) =>
+            item.id == id || item.id == rootTicketId || item.ticketId == id || item.ticketId == rootTicketId);
         pendingTasksProvider.clearPendingTasksCache();
         pendingTasksProvider.notifyListeners();
 
@@ -15892,11 +15946,25 @@ pageSize        : $pageSize
           print("Error refreshing activity logs: $e");
         }
       } else {
+        if (selectedJobRoll.jobRollName == 'Customer Care') {
+          await db
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(id)
+              .set(updatedData, SetOptions(merge: true));
+        } else {
+          await db
+              .collection('CUSTOMER_CARE_LOGS')
+              .doc(id)
+              .set(updatedData, SetOptions(merge: true));
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).delete();
+          if (id != rootTicketId) {
+            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(rootTicketId).delete();
+          }
+        }
         await db
-            .collection('CUSTOMER_CARE_PENDING_TASKS')
-            .doc(id)
-            .update(updatedData);
-        await db.collection('TICKETS').doc(id).update(updatedData);
+            .collection('TICKETS')
+            .doc(rootTicketId)
+            .set(updatedData, SetOptions(merge: true));
 
         try {
           db
@@ -15905,20 +15973,6 @@ pageSize        : $pageSize
               .set(updatedData, SetOptions(merge: true));
         } catch (e) {
           print("Error writing to CUSTOMER_LOGS: $e");
-        }
-
-        // Transfer data based on designationID condition
-        if (designationID != selectedJobRoll.jobRollID) {
-          final pendingDoc =
-              await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).get();
-          final pendingData = pendingDoc.data() ?? {};
-
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(id)
-              .set(pendingData, SetOptions(merge: true));
-
-          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).delete();
         }
       }
 
@@ -17644,12 +17698,26 @@ pageSize        : $pageSize
               await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
         }
         if (!oldDoc.exists) {
+          oldDoc = await db.collection("CUSTOMER_LOGS").doc(key).get();
+        }
+        if (!oldDoc.exists) {
           oldDoc = await db.collection("CUSTOMER_CARE_LOGS").doc(key).get();
         }
       }
       Map<String, dynamic>? oldDocData = (oldDoc != null && oldDoc.exists)
           ? (oldDoc.data() as Map<String, dynamic>?)
           : null;
+
+      final String rootDocId = (docId != null && docId.isNotEmpty)
+          ? (docId.contains('_') ? docId.split('_').first : docId)
+          : key;
+
+      final bool effectivelyReassign = isEditing &&
+          (oldDocData != null &&
+              (oldDocData['STATUS'] == 'REASSIGN' ||
+                  oldDocData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
+                  oldDocData['CALLED_STATUS'] == 'REASSIGN' ||
+                  oldDocData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED'));
 
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
@@ -17771,96 +17839,148 @@ pageSize        : $pageSize
         ticketData['image'] = Blob(compressedImage!);
       }
 
-      // Always update OTHERCALL and CUSTOMER_LOGS collections
-      await db
-          .collection("OTHERCALL")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true));
-      await db
-          .collection("CUSTOMER_LOGS")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true));
+      if (effectivelyReassign) {
+        final String newLogId = "${rootDocId}_${DateTime.now().millisecondsSinceEpoch}";
 
-      // Handle CUSTOMER_CARE_PENDING_TASKS and CUSTOMER_CARE_LOGS based on designation
-      if (isEditing) {
-        // When editing, check if designation changed
-        if (designationID != selectedJobRollID) {
-          // Different designation - move from pending to logs
-          print(
-              "🔄 Moving other call from PENDING_TASKS to LOGS (designation changed)");
-          print(
-              "   designationID: $designationID, selectedJobRollID: $selectedJobRollID");
+        ticketData['ACTIVE_LOG_ID'] = newLogId;
+        ticketData['DOC_ID'] = newLogId;
+        ticketData['ID'] = newLogId;
+        ticketData['STATUS'] = 'PENDING';
+        ticketData['CALL_TYPE_STATUS'] = 'PENDING';
+        ticketData['CALLED_STATUS'] = 'Pending';
+        ticketData['ACKNOWLEDGMENT_STATUS'] = 'PENDING';
+        ticketData['CREATED_AT'] = getUAETimestamp();
+        ticketData['DATE'] = getUAEDateTime().toString().split(' ')[0];
+        ticketData['TIME'] = getUAEDateTime().toString().split(' ')[1];
+        ticketData['REJECTION_REMARK'] = FieldValue.delete();
 
-          final pendingDoc =
-              await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
+        final fullNewLogData = {
+          ...?oldDocData,
+          ...ticketData,
+        };
+        fullNewLogData.remove('REJECTION_REMARK');
 
-          if (pendingDoc.exists) {
-            final pendingData = pendingDoc.data() ?? <String, dynamic>{};
-            // Merge ticketData with pendingData, ticketData takes precedence
-            final mergedData = <String, Object?>{...pendingData, ...ticketData};
-            await db
-                .collection("CUSTOMER_CARE_LOGS")
-                .doc(key)
-                .set(mergedData, SetOptions(merge: true));
+        await db
+            .collection("OTHERCALL")
+            .doc(rootDocId)
+            .set(ticketData, SetOptions(merge: true));
+
+        await db
+            .collection('CUSTOMER_LOGS')
+            .doc(newLogId)
+            .set(fullNewLogData, SetOptions(merge: true));
+
+        await db
+            .collection('CUSTOMER_CARE_LOGS')
+            .doc(newLogId)
+            .set(fullNewLogData, SetOptions(merge: true));
+
+        await db
+            .collection('CUSTOMER_CARE_PENDING_TASKS')
+            .doc(key)
+            .delete();
+        if (key != rootDocId) {
+          await db
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(rootDocId)
+              .delete();
+        }
+
+        if (selectedRole == 'Customer Care') {
+          await db
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(newLogId)
+              .set(fullNewLogData, SetOptions(merge: true));
+        }
+
+        try {
+          final pendingTasksProvider =
+              Provider.of<PendingTasksProvider>(context, listen: false);
+          pendingTasksProvider.pendingTaskList.removeWhere((item) =>
+              item.id == key || item.id == rootDocId || item.id == newLogId);
+          pendingTasksProvider.filterpendingTaskList.removeWhere((item) =>
+              item.id == key || item.id == rootDocId || item.id == newLogId);
+          pendingTasksProvider.clearPendingTasksCache();
+          pendingTasksProvider.notifyListeners();
+        } catch (e) {
+          print("Error updating pending tasks cache for other call: $e");
+        }
+      } else {
+        // Always update OTHERCALL and CUSTOMER_LOGS collections
+        await db
+            .collection("OTHERCALL")
+            .doc(key)
+            .set(ticketData, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(key)
+            .set(ticketData, SetOptions(merge: true));
+
+        // Handle CUSTOMER_CARE_PENDING_TASKS and CUSTOMER_CARE_LOGS based on designation
+        if (isEditing) {
+          // When editing, check if role changed
+          if (selectedRole != 'Customer Care') {
+            final pendingDoc =
+                await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
+
+            if (pendingDoc.exists) {
+              final pendingData = pendingDoc.data() ?? <String, dynamic>{};
+              final mergedData = <String, Object?>{...pendingData, ...ticketData};
+              await db
+                  .collection("CUSTOMER_CARE_LOGS")
+                  .doc(key)
+                  .set(mergedData, SetOptions(merge: true));
+              await db
+                  .collection("CUSTOMER_CARE_PENDING_TASKS")
+                  .doc(key)
+                  .delete();
+            } else {
+              await db
+                  .collection("CUSTOMER_CARE_LOGS")
+                  .doc(key)
+                  .set(ticketData, SetOptions(merge: true));
+            }
+          } else {
+            final existingLogsDoc =
+                await db.collection("CUSTOMER_CARE_LOGS").doc(key).get();
+
+            if (existingLogsDoc.exists) {
+              final existingData = existingLogsDoc.data() ?? <String, dynamic>{};
+              final mergedLogsData = <String, Object?>{
+                ...existingData,
+                ...ticketData
+              };
+              await db
+                  .collection("CUSTOMER_CARE_LOGS")
+                  .doc(key)
+                  .set(mergedLogsData, SetOptions(merge: true));
+            } else {
+              await db
+                  .collection("CUSTOMER_CARE_LOGS")
+                  .doc(key)
+                  .set(ticketData, SetOptions(merge: true));
+            }
+
             await db
                 .collection("CUSTOMER_CARE_PENDING_TASKS")
                 .doc(key)
-                .delete();
-            print("✅ Moved other call from PENDING_TASKS to LOGS");
-          } else {
-            // Document not in pending tasks, just update logs
-            await db
-                .collection("CUSTOMER_CARE_LOGS")
-                .doc(key)
                 .set(ticketData, SetOptions(merge: true));
-            print("✅ Updated other call in LOGS (was not in PENDING_TASKS)");
           }
         } else {
-          // Same designation - update both pending tasks and logs
-          print(
-              "✅ Updating other call in both PENDING_TASKS and LOGS (same designation)");
-
-          // Check if document exists in CUSTOMER_CARE_LOGS and merge with existing data
-          final existingLogsDoc =
-              await db.collection("CUSTOMER_CARE_LOGS").doc(key).get();
-
-          if (existingLogsDoc.exists) {
-            final existingData = existingLogsDoc.data() ?? <String, dynamic>{};
-            // Merge existing data with ticketData, ticketData takes precedence
-            final mergedLogsData = <String, Object?>{
-              ...existingData,
-              ...ticketData
-            };
+          // New entry - add to appropriate collection based on role
+          if (selectedRole == 'Customer Care') {
+            print("✅ Adding new other call to PENDING_TASKS");
             await db
-                .collection("CUSTOMER_CARE_LOGS")
+                .collection("CUSTOMER_CARE_PENDING_TASKS")
                 .doc(key)
-                .set(mergedLogsData, SetOptions(merge: true));
+                .set(ticketData, SetOptions(merge: true));
           } else {
+            print("✅ Adding new other call to LOGS");
             await db
                 .collection("CUSTOMER_CARE_LOGS")
                 .doc(key)
                 .set(ticketData, SetOptions(merge: true));
           }
-
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(key)
-              .set(ticketData, SetOptions(merge: true));
-        }
-      } else {
-        // New entry - add to appropriate collection based on designation
-        if (designationID == selectedJobRollID) {
-          print("✅ Adding new other call to PENDING_TASKS");
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(key)
-              .set(ticketData, SetOptions(merge: true));
-        } else {
-          print("✅ Adding new other call to LOGS");
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(key)
-              .set(ticketData, SetOptions(merge: true));
         }
       }
 
@@ -18182,14 +18302,6 @@ pageSize        : $pageSize
         ticketData['image'] = Blob(compressedImage!);
       }
 
-      await db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true));
-
-      print("CUSTOMER_CARE_PENDING_TASKS");
-      print(key);
-      print(ticketData);
       db
           .collection("SERVICE_REQUEST")
           .doc(key)
@@ -18219,16 +18331,20 @@ pageSize        : $pageSize
       pro.addActivityLogOptimistically(ticketData, key);
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
 
-      if (designationID == selectedJobRollID) {
-        db
+      if (selectedRole == 'Customer Care') {
+        await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(key)
             .set(ticketData, SetOptions(merge: true));
       } else {
-        db
+        await db
             .collection("CUSTOMER_CARE_LOGS")
             .doc(key)
             .set(ticketData, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(key)
+            .delete();
       }
 
       // 🔔 Send push notification for Service Request
@@ -18426,11 +18542,6 @@ pageSize        : $pageSize
         ticketData['image'] = Blob(compressedImage!);
       }
 
-      await db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true));
-
       db
           .collection("SERVICE_REQUEST")
           .doc(key)
@@ -18461,16 +18572,20 @@ pageSize        : $pageSize
       pro.addActivityLogOptimistically(ticketData, key);
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
 
-      if (designationID == selectedJobRollID) {
-        db
+      if (selectedRole == 'Customer Care') {
+        await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(key)
             .set(ticketData, SetOptions(merge: true));
       } else {
-        db
+        await db
             .collection("CUSTOMER_CARE_LOGS")
             .doc(key)
             .set(ticketData, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(key)
+            .delete();
       }
 
       try {
@@ -18591,8 +18706,75 @@ pageSize        : $pageSize
     );
 
     try {
-      final doc = await db.collection("SERVICE_REQUEST").doc(requestId).get();
-      final oldDocData = doc.data();
+      DocumentSnapshot doc =
+          await db.collection("SERVICE_REQUEST").doc(requestId).get();
+      Map<String, dynamic>? oldDocData = doc.data() as Map<String, dynamic>?;
+
+      final String rootServiceRequestId = (oldDocData?['SERVICE_REQUEST_ID'] ??
+              (requestId.contains('_') ? requestId.split('_').first : requestId))
+          .toString();
+
+      if (!doc.exists && rootServiceRequestId != requestId) {
+        doc = await db
+            .collection("SERVICE_REQUEST")
+            .doc(rootServiceRequestId)
+            .get();
+        if (doc.exists) {
+          oldDocData = doc.data() as Map<String, dynamic>?;
+        }
+      }
+
+      DocumentSnapshot? pendingDocSnap;
+      DocumentSnapshot? logsDocSnap;
+      if (oldDocData == null) {
+        pendingDocSnap = await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(requestId)
+            .get();
+        if (pendingDocSnap.exists) {
+          oldDocData = pendingDocSnap.data() as Map<String, dynamic>?;
+        } else {
+          logsDocSnap = await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(requestId)
+              .get();
+          if (logsDocSnap.exists) {
+            oldDocData = logsDocSnap.data() as Map<String, dynamic>?;
+          }
+        }
+      }
+
+      pendingDocSnap ??= await db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(requestId)
+          .get();
+      logsDocSnap ??= await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(requestId)
+          .get();
+
+      final pendingData =
+          pendingDocSnap.data() as Map<String, dynamic>? ?? {};
+      final logsData = logsDocSnap.data() as Map<String, dynamic>? ?? {};
+
+      final bool effectivelyReassign = isReassign ||
+          (oldDocData != null &&
+              (oldDocData['STATUS'] == 'REASSIGN' ||
+                  oldDocData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
+                  oldDocData['REQUEST_STATUS'] == 'REASSIGN' ||
+                  oldDocData['REQUEST_STATUS'] == 'REJECTED' ||
+                  oldDocData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED' ||
+                  oldDocData['CUSTOMER_STATUS'] == 'REASSIGN')) ||
+          (pendingData['STATUS'] == 'REASSIGN' ||
+              pendingData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
+              pendingData['REQUEST_STATUS'] == 'REASSIGN' ||
+              pendingData['REQUEST_STATUS'] == 'REJECTED' ||
+              pendingData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED') ||
+          (logsData['STATUS'] == 'REASSIGN' ||
+              logsData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
+              logsData['REQUEST_STATUS'] == 'REASSIGN' ||
+              logsData['REQUEST_STATUS'] == 'REJECTED' ||
+              logsData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED');
 
       final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
       String targetCusId = customerId.isNotEmpty
@@ -18635,6 +18817,9 @@ pageSize        : $pageSize
       addPrefixes(customerPhone);
       addPrefixes(customerCode);
       addPrefixes(requestId.toLowerCase());
+      if (rootServiceRequestId != requestId) {
+        addPrefixes(rootServiceRequestId.toLowerCase());
+      }
       if (targetCusId.isNotEmpty) addPrefixes(targetCusId.toLowerCase());
 
       List<String> assignedStaffIds = [];
@@ -18666,6 +18851,7 @@ pageSize        : $pageSize
       }
 
       final prefs = await SharedPreferences.getInstance();
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
       final ticketData = <String, Object?>{
         'ORDER_NUMBER':
             (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('SR')),
@@ -18684,6 +18870,7 @@ pageSize        : $pageSize
         "ASSIGNED_STAFF_NAME": assignedStaffNames,
         'ASSIGNED_EXECUTIVE_STAFF_NAME': assignedExecutiveNames,
         'ASSIGNED_ROUTE': assignedRoute,
+        'ROUTE_NUMBER': assignedRoute,
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
         'UPDATED_AT': getUAETimestamp(),
@@ -18702,12 +18889,12 @@ pageSize        : $pageSize
         print('Image included in service request update');
       }
 
-      if (isReassign) {
+      if (effectivelyReassign) {
         // Fork a new activity document ID in CUSTOMER_LOGS to keep the old REASSIGN card as an audit log
-        final String newLogId = "${requestId}_${DateTime.now().millisecondsSinceEpoch}";
+        final String newLogId = "${rootServiceRequestId}_${DateTime.now().millisecondsSinceEpoch}";
 
         ticketData['ACTIVE_LOG_ID'] = newLogId;
-        ticketData['SERVICE_REQUEST_ID'] = requestId;
+        ticketData['SERVICE_REQUEST_ID'] = rootServiceRequestId;
         ticketData['DOC_ID'] = newLogId;
         ticketData['ID'] = newLogId;
         ticketData['CALL_TYPE'] = 'SERVICE_REQUEST';
@@ -18716,15 +18903,19 @@ pageSize        : $pageSize
         ticketData['REQUEST_STATUS'] = 'PENDING';
         ticketData['CALLED_STATUS'] = 'Pending';
         ticketData['ACKNOWLEDGMENT_STATUS'] = 'PENDING';
+        ticketData['CUSTOMER_STATUS'] = 'PENDING';
         ticketData['CREATED_AT'] = getUAETimestamp();
         ticketData['DATE'] = getUAEDateTime().toString().split(' ')[0];
         ticketData['TIME'] = getUAEDateTime().toString().split(' ')[1];
-        ticketData.remove('REJECTION_REMARK');
+        ticketData['ROUTE_NUMBER'] = assignedRoute;
+        ticketData['ASSIGNED_ROUTE'] = assignedRoute;
+        ticketData['REJECTION_REMARK'] = FieldValue.delete();
 
         final fullNewLogData = {
           ...?oldDocData,
           ...ticketData,
         };
+        fullNewLogData.remove('REJECTION_REMARK');
 
         await db
             .collection('CUSTOMER_LOGS')
@@ -18733,22 +18924,46 @@ pageSize        : $pageSize
 
         await db
             .collection('SERVICE_REQUEST')
-            .doc(requestId)
+            .doc(rootServiceRequestId)
             .set(ticketData, SetOptions(merge: true));
 
-        await db
-            .collection('CUSTOMER_CARE_LOGS')
-            .doc(newLogId)
-            .set(fullNewLogData, SetOptions(merge: true));
+        if (selectedJobRoll.jobRollName == 'Customer Care') {
+          await db
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(newLogId)
+              .set(fullNewLogData, SetOptions(merge: true));
+        } else {
+          await db
+              .collection('CUSTOMER_CARE_LOGS')
+              .doc(newLogId)
+              .set(fullNewLogData, SetOptions(merge: true));
+        }
 
-        // Delete from CUSTOMER_CARE_PENDING_TASKS so it leaves the list
+        // Delete from CUSTOMER_CARE_PENDING_TASKS so old pending entry leaves the queue
         await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(requestId).delete();
+        if (rootServiceRequestId != requestId) {
+          await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(rootServiceRequestId).delete();
+        }
 
         // Update in-memory state of pending tasks so it disappears immediately
-        pendingTasksProvider.pendingTaskList.removeWhere((item) => item.id == requestId || item.serviceRequestId == requestId);
-        pendingTasksProvider.filterpendingTaskList.removeWhere((item) => item.id == requestId || item.serviceRequestId == requestId);
+        pendingTasksProvider.pendingTaskList.removeWhere((item) =>
+            item.id == requestId ||
+            item.id == rootServiceRequestId ||
+            item.serviceRequestId == rootServiceRequestId ||
+            item.id == newLogId);
+        pendingTasksProvider.filterpendingTaskList.removeWhere((item) =>
+            item.id == requestId ||
+            item.id == rootServiceRequestId ||
+            item.serviceRequestId == rootServiceRequestId ||
+            item.id == newLogId);
         pendingTasksProvider.clearPendingTasksCache();
         pendingTasksProvider.notifyListeners();
+
+        final activityPro = Provider.of<ActivityLogsProvider>(context, listen: false);
+        activityPro.addActivityLogOptimistically(fullNewLogData, newLogId);
+        if (targetCusId.isNotEmpty) {
+          activityPro.fetchLastThreeActivityLogs(targetCusId);
+        }
 
         clearCustomerMessage();
         notifyListeners();
@@ -18768,8 +18983,8 @@ pageSize        : $pageSize
       print(" ");
       print(ticketData);
 
-      if (prefs.getString('Designation_id') != selectedJobRoll.jobRollID) {
-        // Different designation - move from pending to logs
+      if (selectedJobRoll.jobRollName != 'Customer Care') {
+        // Different role (e.g. Route) - move from pending to logs
         final pendingDoc = await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(requestId)
@@ -18780,11 +18995,17 @@ pageSize        : $pageSize
           final mergedData = <String, Object?>{...pendingData, ...ticketData};
           batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(requestId),
               mergedData, SetOptions(merge: true));
-          batch.delete(
-              db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(requestId));
         } else {
           batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(requestId),
               ticketData, SetOptions(merge: true));
+        }
+
+        // Always delete from CUSTOMER_CARE_PENDING_TASKS
+        batch.delete(
+            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(requestId));
+        if (rootServiceRequestId != requestId) {
+          batch.delete(
+              db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(rootServiceRequestId));
         }
       } else {
         // Same designation - update both pending tasks and logs
@@ -18823,6 +19044,21 @@ pageSize        : $pageSize
       }
 
       await batch.commit();
+
+      if (selectedJobRoll.jobRollName != 'Customer Care') {
+        pendingTasksProvider.pendingTaskList.removeWhere((item) =>
+            item.id == requestId ||
+            item.id == rootServiceRequestId ||
+            item.serviceRequestId == rootServiceRequestId ||
+            item.serviceRequestId == requestId);
+        pendingTasksProvider.filterpendingTaskList.removeWhere((item) =>
+            item.id == requestId ||
+            item.id == rootServiceRequestId ||
+            item.serviceRequestId == rootServiceRequestId ||
+            item.serviceRequestId == requestId);
+        pendingTasksProvider.clearPendingTasksCache();
+        pendingTasksProvider.notifyListeners();
+      }
 
       // Debug: Verify what was written to CUSTOMER_CARE_LOGS
       final verifyDoc =
@@ -22712,8 +22948,9 @@ pageSize        : $pageSize
     String callType,
     String docId,
     context,
-    String routeId,
-  ) async {
+    String routeId, {
+    bool isReassign = false,
+  }) async {
     print("=========================================================");
     print("=== [DEBUG START] editShiftLocation ===");
     print(
@@ -22900,7 +23137,25 @@ pageSize        : $pageSize
       addPrefixes(docId.toLowerCase());
       addPrefixes(customerId.toLowerCase());
 
-      // ✅ FIX 2: Use existing docId + preserve CUSTOMER_STATUS
+      final pendingData =
+          pendingDocSnap.data() as Map<String, dynamic>? ?? {};
+      final logsData = logsDocSnap.data() as Map<String, dynamic>? ?? {};
+
+      final bool effectivelyReassign = isReassign ||
+          (pendingData['CUSTOMER_STATUS'] == 'REASSIGN' ||
+              pendingData['STATUS'] == 'REASSIGN' ||
+              pendingData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
+              pendingData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED' ||
+              logsData['CUSTOMER_STATUS'] == 'REASSIGN' ||
+              logsData['STATUS'] == 'REASSIGN' ||
+              logsData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
+              logsData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED');
+
+      final String newLogId = effectivelyReassign
+          ? "${docId}_${DateTime.now().millisecondsSinceEpoch}"
+          : docId;
+
+      // ✅ Reset statuses to PENDING and delete REJECTION_REMARK on reassignment
       final fullTicketData = {
         ...customerData,
         ...updatedData,
@@ -22916,66 +23171,96 @@ pageSize        : $pageSize
         'CALL_TYPE': "SHIFT_LOCATION",
         'CREATED_AT': getUAETimestamp(),
         'SEARCHABLE_FIELD': prefixes.toList(),
-        'CUSTOMER_STATUS':
-            customerData['CUSTOMER_STATUS'] ?? 'PENDING', // ✅ preserve status
+        'STATUS': 'PENDING',
+        'CALL_TYPE_STATUS': 'PENDING',
+        'CALLED_STATUS': 'Pending',
+        'ACKNOWLEDGMENT_STATUS': 'PENDING',
+        'CUSTOMER_STATUS': 'PENDING',
+        'REJECTION_REMARK': FieldValue.delete(),
         'LOCATION': customerData['LOCATION'] ?? '-',
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
         'STREET_NAME': customerData['STREET_NAME'] ?? '-',
         'REGION_ID': customerData['REGION_ID'] ?? '-',
-        'DOC_ID': docId, // ✅ existing docId, not new timestamp
+        'DOC_ID': newLogId,
+        'ID': newLogId,
+        'ACTIVE_LOG_ID': newLogId,
+        'SHIFT_LOCATION_ID': docId,
       };
 
       print(
-          "[DEBUG] STEP 3: Managing Pending Tasks and Logs. designationID: '$designationID', selectedJobRollID: '$selectedJobRollID'");
+          "[DEBUG] STEP 3: Managing Pending Tasks and Logs. designationID: '$designationID', selectedJobRollID: '$selectedJobRollID', effectivelyReassign: $effectivelyReassign, newLogId: $newLogId");
 
       final batch = db.batch();
 
+      final customerUpdates = {
+        ...updatedData,
+        if (effectivelyReassign) 'ACTIVE_LOG_ID': newLogId,
+      };
+
       batch.set(
         db.collection("CUSTOMERS").doc(customerId),
-        updatedData,
+        customerUpdates,
         SetOptions(merge: true),
       );
 
-      if (designationID != selectedJobRoll.jobRollID) {
-        final pendingData =
-            pendingDocSnap.data() as Map<String, dynamic>? ?? {};
-
-        batch.set(
-          db.collection("CUSTOMER_CARE_LOGS").doc(docId),
-          pendingData,
-          SetOptions(merge: true),
-        );
-
+      if (effectivelyReassign) {
+        // Reassignment: Delete old doc from pending tasks so it leaves the pending queue,
+        // and keep the old document in CUSTOMER_CARE_LOGS and CUSTOMER_LOGS as historical audit log!
         batch.delete(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId));
-      }
 
-      if (designationID == selectedJobRoll.jobRollID) {
+        if (selectedRole == 'Customer Care') {
+          batch.set(
+            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(newLogId),
+            fullTicketData,
+            SetOptions(merge: true),
+          );
+        } else {
+          batch.set(
+            db.collection("CUSTOMER_CARE_LOGS").doc(newLogId),
+            fullTicketData,
+            SetOptions(merge: true),
+          );
+        }
+
         batch.set(
-          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId),
+          db.collection("CUSTOMER_LOGS").doc(newLogId),
           fullTicketData,
           SetOptions(merge: true),
         );
       } else {
+        // Regular edit: if assigned to Route or other roles, remove from pending tasks
+        if (selectedRole != 'Customer Care') {
+          batch.delete(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId));
+          batch.set(
+            db.collection("CUSTOMER_CARE_LOGS").doc(docId),
+            fullTicketData,
+            SetOptions(merge: true),
+          );
+        } else {
+          batch.set(
+            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId),
+            fullTicketData,
+            SetOptions(merge: true),
+          );
+        }
+
         batch.set(
-          db.collection("CUSTOMER_CARE_LOGS").doc(docId),
+          db.collection("CUSTOMER_LOGS").doc(docId),
           fullTicketData,
           SetOptions(merge: true),
         );
       }
 
-      batch.set(
-        db.collection("CUSTOMER_LOGS").doc(docId),
-        fullTicketData,
-        SetOptions(merge: true),
-      );
-
       await batch.commit();
 
       final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
-      pro.addActivityLogOptimistically(fullTicketData, docId);
+      pro.addActivityLogOptimistically(fullTicketData, newLogId);
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
 
       print("[DEBUG] STEP 4: Refreshing UI Providers & Activities...");
+      if (effectivelyReassign || designationID != selectedJobRoll.jobRollID) {
+        pendingTaskPro.pendingTaskList.removeWhere((item) => item.id == docId || item.ticketId == docId || item.id == newLogId);
+      }
       fetchInitalActivities(callType);
       pendingTaskPro.fetchInitalPendingTasks(callType, context);
       resetAndFetchActivities(callType);
@@ -29832,9 +30117,13 @@ pageSize        : $pageSize
 
       final List<Future<void>> dbOperations = [];
 
-      if (from == "New Connection" && effectivelyReassign) {
+      if (effectivelyReassign) {
         final String newLogId =
             "${rootDocId}_${DateTime.now().millisecondsSinceEpoch}";
+
+        final String callType = from == "New"
+            ? 'NEW CUSTOMER'
+            : (from == "Existing" ? 'EXISTING CUSTOMER' : 'NEW_CONNECTION');
 
         final Map<String, dynamic> newLogData = {
           ...existingData,
@@ -29845,7 +30134,7 @@ pageSize        : $pageSize
           'ID': newLogId,
           'CUSTOMER_ID': rootDocId,
           'ORDER_NUMBER': orderNumber,
-          'CALL_TYPE': 'NEW_CONNECTION',
+          'CALL_TYPE': callType,
           'STATUS': 'PENDING',
           'CALL_TYPE_STATUS': 'PENDING',
           'CUSTOMER_STATUS': 'PENDING',
@@ -29866,13 +30155,24 @@ pageSize        : $pageSize
           'CUSTOMER_STATUS': 'PENDING',
           'CALLED_STATUS': 'Pending',
           'ACKNOWLEDGMENT_STATUS': 'PENDING',
+          'REJECTION_REMARK': FieldValue.delete(),
         };
-        customerUpdate.remove('REJECTION_REMARK');
 
-        dbOperations.add(db
-            .collection("CUSTOMERS")
-            .doc(rootDocId)
-            .set(customerUpdate, SetOptions(merge: true)));
+        if (from == "New") {
+          dbOperations.add(db
+              .collection("ENQUIRIES")
+              .doc(rootDocId)
+              .set(customerUpdate, SetOptions(merge: true)));
+          dbOperations.add(db
+              .collection("FOC_REQUESTS")
+              .doc(rootDocId)
+              .set(customerUpdate, SetOptions(merge: true)));
+        } else {
+          dbOperations.add(db
+              .collection("CUSTOMERS")
+              .doc(rootDocId)
+              .set(customerUpdate, SetOptions(merge: true)));
+        }
 
         dbOperations.add(db
             .collection("CUSTOMER_LOGS")
@@ -29883,6 +30183,13 @@ pageSize        : $pageSize
             .collection("CUSTOMER_CARE_LOGS")
             .doc(newLogId)
             .set(newLogData, SetOptions(merge: true)));
+
+        if (selectedJobRoll.jobRollName == 'Customer Care') {
+          dbOperations.add(db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(newLogId)
+              .set(newLogData, SetOptions(merge: true)));
+        }
 
         if (existingDoc.exists) {
           dbOperations.add(db
@@ -29901,6 +30208,10 @@ pageSize        : $pageSize
 
         // Remove from pending tasks in-memory and clear cache
         pendingTaskPro.pendingTaskList.removeWhere((item) =>
+            item.id == documentId ||
+            item.id == rootDocId ||
+            item.id == newLogId);
+        pendingTaskPro.filterpendingTaskList.removeWhere((item) =>
             item.id == documentId ||
             item.id == rootDocId ||
             item.id == newLogId);
@@ -29923,7 +30234,7 @@ pageSize        : $pageSize
               .set(combinedMap, SetOptions(merge: true)));
         }
 
-        if (designationID != selectedJobRoll.jobRollID) {
+        if (selectedJobRoll.jobRollName != 'Customer Care') {
           final pendingDoc = await db
               .collection("CUSTOMER_CARE_PENDING_TASKS")
               .doc(documentId)
@@ -31044,7 +31355,9 @@ pageSize        : $pageSize
               (oldDocData['CALLED_STATUS'] == 'REASSIGN' ||
                   oldDocData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
                   oldDocData['RETURN_STATUS'] == 'REASSIGN' ||
-                  oldDocData['CUSTOMER_STATUS'] == 'REASSIGN'));
+                  oldDocData['STATUS'] == 'REASSIGN' ||
+                  oldDocData['CUSTOMER_STATUS'] == 'REASSIGN' ||
+                  oldDocData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED'));
 
       final String rootReturnId =
           (oldDocData?['PRODUCT_RETURN_ID'] ?? docId ?? key).toString();
@@ -31190,7 +31503,7 @@ pageSize        : $pageSize
         ticketData['CREATED_AT'] = getUAETimestamp();
         ticketData['DATE'] = getUAEDateTime().toString().split(' ')[0];
         ticketData['TIME'] = getUAEDateTime().toString().split(' ')[1];
-        ticketData.remove('REJECTION_REMARK');
+        ticketData['REJECTION_REMARK'] = FieldValue.delete();
       } else {
         ticketData['DOC_ID'] = key;
         ticketData['ID'] = key;
@@ -31264,6 +31577,7 @@ pageSize        : $pageSize
           ...?oldDocData,
           ...ticketData,
         };
+        fullNewLogData.remove('REJECTION_REMARK');
 
         // 1. Write new document in CUSTOMER_LOGS (keeping old document as history)
         await db
@@ -31295,6 +31609,14 @@ pageSize        : $pageSize
               .collection('CUSTOMER_CARE_PENDING_TASKS')
               .doc(rootReturnId)
               .delete();
+        }
+
+        // If reassigned to Customer Care itself, add to CUSTOMER_CARE_PENDING_TASKS
+        if (selectedJobRoll.jobRollName == 'Customer Care') {
+          await db
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(newLogId)
+              .set(fullNewLogData, SetOptions(merge: true));
         }
 
         // 5. Update in-memory state of pending tasks
@@ -31346,7 +31668,7 @@ pageSize        : $pageSize
       // stay sequential, but the whole branch can run in the background
       // alongside batch.commit() since they touch different collections.
       Future<void> syncPendingOrLogs() async {
-        if (designationID != selectedJobRoll.jobRollID) {
+        if (selectedJobRoll.jobRollName != 'Customer Care') {
           final pendingDoc =
               await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
 

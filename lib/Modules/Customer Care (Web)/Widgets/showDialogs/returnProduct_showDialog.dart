@@ -738,6 +738,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                 // await provider.getPreviousRoutes(custId);
                 // selectPreviousRouteFromList(context);
                 // Fetch routes from ROUTES collection
+                provider.routeController.clear();
                 await provider.fetchRoutesData(context);
                 if (provider.selectedPhoneOrderRouteId == null ||
                     provider.selectedPhoneOrderRouteId!.isEmpty) {
@@ -754,7 +755,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                 }
                 hideLoader(context);
                 // Show route selection alert
-                showRouteSelectionAlert(context, provider, jobRolesList: provider.fetchReturnJobRolesList);
+                showRouteSelectionAlert(context, provider, customerRegion: region, jobRolesList: provider.fetchReturnJobRolesList);
               }
 
               else if (provider.fetchReturnJobRolesList[index].jobRollName == 'Sales Executive') {

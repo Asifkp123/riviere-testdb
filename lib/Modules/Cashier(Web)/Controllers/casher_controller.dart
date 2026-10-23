@@ -4377,6 +4377,186 @@ class CashierProvider with ChangeNotifier {
       }
     }
   }
+
+  Future<void> _enrichCouponLeafWiseCustomerCodes() async {
+    final idsToFetch = <String>{};
+    final phonesToFetch = <String>{};
+
+    couponLeafWiseReportMap.forEach((_, report) {
+      for (var detail in report.billDetails) {
+        final code = detail.customerCode.trim();
+        final id = detail.customerId.trim();
+        final phone = detail.customerPhone.trim();
+        if (code.isEmpty || code == '-' || (id.isNotEmpty && code == id)) {
+          if (id.isNotEmpty) {
+            idsToFetch.add(id);
+          }
+          if (phone.isNotEmpty) {
+            phonesToFetch.add(phone);
+          }
+        }
+      }
+    });
+
+    print("🔍 [_enrichCouponLeafWiseCustomerCodes] Starting enrichment. idsToFetch: ${idsToFetch.length} ($idsToFetch), phonesToFetch: ${phonesToFetch.length} ($phonesToFetch)");
+    if (idsToFetch.isEmpty && phonesToFetch.isEmpty) return;
+
+    final Map<String, String> resolvedById = {};
+    final Map<String, String> resolvedByPhone = {};
+
+    // 1. Fetch by customer document ID in chunks of 20
+    final idList = idsToFetch.toList();
+    for (var i = 0; i < idList.length; i += 20) {
+      final chunk = idList.sublist(i, (i + 20 > idList.length) ? idList.length : i + 20);
+      final results = await Future.wait(
+        chunk.map((id) async {
+          try {
+            final doc = await db.collection("CUSTOMERS").doc(id).get();
+            if (doc.exists && doc.data() != null) {
+              final data = doc.data()!;
+              final code = (data['CUSTOMER_CODE'] ??
+                      data['CUSTOMER_NUMBER'] ??
+                      data['CUST_CODE'] ??
+                      data['customerCode'] ??
+                      data['customer_code'] ??
+                      '')
+                  .toString()
+                  .trim();
+              if (code.isNotEmpty) {
+                return MapEntry(id, code);
+              }
+            }
+          } catch (e) {
+            debugPrint("Error fetching customer doc $id: $e");
+          }
+          return null;
+        }),
+      );
+
+      for (var entry in results) {
+        if (entry != null) {
+          resolvedById[entry.key] = entry.value;
+        }
+      }
+    }
+
+    // 2. Fallback: Query CUSTOMERS by CUSTOMER_ID field
+    final remainingIds = idList.where((id) => !resolvedById.containsKey(id)).toList();
+    if (remainingIds.isNotEmpty) {
+      for (var i = 0; i < remainingIds.length; i += 10) {
+        final chunk = remainingIds.sublist(i, (i + 10 > remainingIds.length) ? remainingIds.length : i + 10);
+        try {
+          final snap = await db
+              .collection("CUSTOMERS")
+              .where("CUSTOMER_ID", whereIn: chunk)
+              .get();
+          for (var doc in snap.docs) {
+            final data = doc.data();
+            final custId = (data['CUSTOMER_ID'] ?? doc.id).toString().trim();
+            final code = (data['CUSTOMER_CODE'] ??
+                    data['CUSTOMER_NUMBER'] ??
+                    data['CUST_CODE'] ??
+                    data['customerCode'] ??
+                    data['customer_code'] ??
+                    '')
+                .toString()
+                .trim();
+            if (code.isNotEmpty) {
+              resolvedById[custId] = code;
+              resolvedById[doc.id] = code;
+            }
+          }
+        } catch (e) {
+          debugPrint("Error fetching by CUSTOMER_ID in CUSTOMERS: $e");
+        }
+      }
+    }
+
+    // 3. Fallback: Query CUSTOMERS by CUSTOMER_PHONE
+    final phoneList = phonesToFetch.toList();
+    if (phoneList.isNotEmpty) {
+      for (var i = 0; i < phoneList.length; i += 10) {
+        final chunk = phoneList.sublist(i, (i + 10 > phoneList.length) ? phoneList.length : i + 10);
+        try {
+          final snap = await db
+              .collection("CUSTOMERS")
+              .where("CUSTOMER_PHONE", whereIn: chunk)
+              .get();
+          for (var doc in snap.docs) {
+            final data = doc.data();
+            final phone = (data['CUSTOMER_PHONE'] ?? data['PHONE'] ?? data['PHONE_NUMBER'] ?? '').toString().trim();
+            final code = (data['CUSTOMER_CODE'] ??
+                    data['CUSTOMER_NUMBER'] ??
+                    data['CUST_CODE'] ??
+                    data['customerCode'] ??
+                    data['customer_code'] ??
+                    '')
+                .toString()
+                .trim();
+            if (phone.isNotEmpty && code.isNotEmpty) {
+              resolvedByPhone[phone] = code;
+            }
+          }
+        } catch (e) {
+          debugPrint("Error fetching by CUSTOMER_PHONE in CUSTOMERS: $e");
+        }
+      }
+
+      // 3b. Fallback: Query CUSTOMERS by PHONE_NUMBER for remaining phones
+      final remainingPhones = phoneList.where((p) => !resolvedByPhone.containsKey(p)).toList();
+      if (remainingPhones.isNotEmpty) {
+        for (var i = 0; i < remainingPhones.length; i += 10) {
+          final chunk = remainingPhones.sublist(i, (i + 10 > remainingPhones.length) ? remainingPhones.length : i + 10);
+          try {
+            final snap = await db
+                .collection("CUSTOMERS")
+                .where("PHONE_NUMBER", whereIn: chunk)
+                .get();
+            for (var doc in snap.docs) {
+              final data = doc.data();
+              final phone = (data['PHONE_NUMBER'] ?? data['CUSTOMER_PHONE'] ?? '').toString().trim();
+              final code = (data['CUSTOMER_CODE'] ??
+                      data['CUSTOMER_NUMBER'] ??
+                      data['CUST_CODE'] ??
+                      data['customerCode'] ??
+                      data['customer_code'] ??
+                      '')
+                  .toString()
+                  .trim();
+              if (phone.isNotEmpty && code.isNotEmpty) {
+                resolvedByPhone[phone] = code;
+              }
+            }
+          } catch (e) {
+            debugPrint("Error fetching by PHONE_NUMBER in CUSTOMERS: $e");
+          }
+        }
+      }
+    }
+
+    // 4. Update couponLeafWiseReportMap with resolved codes
+    couponLeafWiseReportMap.forEach((key, report) {
+      final updatedDetails = report.billDetails.map((detail) {
+        String currentCode = detail.customerCode.trim();
+        final id = detail.customerId.trim();
+        final phone = detail.customerPhone.trim();
+        if (currentCode.isEmpty || currentCode == '-' || (id.isNotEmpty && currentCode == id)) {
+          if (resolvedById.containsKey(id) && resolvedById[id]!.isNotEmpty) {
+            currentCode = resolvedById[id]!;
+          } else if (resolvedByPhone.containsKey(phone) && resolvedByPhone[phone]!.isNotEmpty) {
+            currentCode = resolvedByPhone[phone]!;
+          }
+        }
+        return detail.copyWith(customerCode: currentCode.isNotEmpty ? currentCode : '-');
+      }).toList();
+
+      couponLeafWiseReportMap[key] = report.copyWith(billDetails: updatedDetails);
+    });
+
+    print("✅ [_enrichCouponLeafWiseCustomerCodes] successfully enriched: ${resolvedById.length} by ID, ${resolvedByPhone.length} by phone");
+    notifyListeners();
+  }
+
   bool isLoadingSettlements = false;
   TextEditingController searchController = TextEditingController();
   TextEditingController recivedAmountController = TextEditingController();
@@ -18824,7 +19004,15 @@ class CashierProvider with ChangeNotifier {
         final String customerPhone =
             (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
         final String customerName = data["CUSTOMER_NAME"] ?? "Unknown";
-        final String customerCode = (data["CUSTOMER_CODE"] ?? "").toString();
+        final String customerCode = (data["CUSTOMER_CODE"] ??
+                data["customer code"] ??
+                data["customer_code"] ??
+                data["CUSTOMER_NUMBER"] ??
+                data["CUST_CODE"] ??
+                "")
+            .toString()
+            .trim();
+        print("🔍 [fetchCouponReportsByRoute BILLS doc] id: ${doc.id}, customerName: $customerName, customerCode: '$customerCode', keys in doc: ${data.keys.toList()}");
         // final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
         final saleDate = data["ADDED_BY_DATE"] != null
             ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
@@ -18858,6 +19046,7 @@ class CashierProvider with ChangeNotifier {
             customerName: customerName,
             customerPhone: customerPhone,
             customerCode: customerCode,
+            customerId: (data["CUSTOMER_ID"] ?? data["customerId"] ?? "").toString().trim(),
             quantity: redeemedCount,
             totalPrice: lineTotal,
             time: saleDate,
@@ -18914,6 +19103,7 @@ class CashierProvider with ChangeNotifier {
         endOfDay: endOfDay,
       );
 
+      await _enrichCouponLeafWiseCustomerCodes();
       notifyListeners();
     } catch (e) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
@@ -19003,10 +19193,20 @@ class CashierProvider with ChangeNotifier {
 
           final double lineTotal = redeemedCount * unitPrice;
 
+          final String custCode = (data["CUSTOMER_CODE"] ??
+                  data["customer code"] ??
+                  data["customer_code"] ??
+                  data["CUSTOMER_NUMBER"] ??
+                  data["CUST_CODE"] ??
+                  "")
+              .toString()
+              .trim();
+          print("🔍 [fetchCouponReportsByRoute2 BILLS doc] id: ${doc.id}, customerName: ${data["CUSTOMER_NAME"]}, customerCode: '$custCode'");
           final billDetail = BillDetail(
             customerName: data["CUSTOMER_NAME"] ?? "Unknown",
             customerPhone: customerPhone,
-            customerCode: (data["CUSTOMER_CODE"] ?? "").toString(),
+            customerCode: custCode,
+            customerId: (data["CUSTOMER_ID"] ?? data["customerId"] ?? "").toString().trim(),
             quantity: redeemedCount,
             totalPrice: lineTotal,
             time: saleDate,
@@ -19057,6 +19257,7 @@ class CashierProvider with ChangeNotifier {
       print("💰 Total: ${totalCouponPrice.toStringAsFixed(2)}");
       print("📱 Unique Customers: $totalUniqueCustomers");
 
+      await _enrichCouponLeafWiseCustomerCodes();
       notifyListeners();
     } catch (e) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
@@ -19132,10 +19333,20 @@ class CashierProvider with ChangeNotifier {
 
           final double lineTotal = redeemedCount * unitPrice;
 
+          final String custCode2 = (data["CUSTOMER_CODE"] ??
+                  data["customer code"] ??
+                  data["customer_code"] ??
+                  data["CUSTOMER_NUMBER"] ??
+                  data["CUST_CODE"] ??
+                  "")
+              .toString()
+              .trim();
+          print("🔍 [fetchCouponReportsByRoute2-multi BILLS doc] id: ${doc.id}, customerName: ${data["CUSTOMER_NAME"]}, customerCode: '$custCode2'");
           final billDetail = BillDetail(
             customerName: data["CUSTOMER_NAME"] ?? "Unknown",
             customerPhone: customerPhone,
-            customerCode: (data["CUSTOMER_CODE"] ?? "").toString(),
+            customerCode: custCode2,
+            customerId: (data["CUSTOMER_ID"] ?? data["customerId"] ?? "").toString().trim(),
             quantity: redeemedCount,
             totalPrice: lineTotal,
             time: saleDate,
@@ -19181,6 +19392,7 @@ class CashierProvider with ChangeNotifier {
 
       totalUniqueCustomers = uniqueCustomerPhones.length;
 
+      await _enrichCouponLeafWiseCustomerCodes();
       notifyListeners();
     } catch (e) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
@@ -19243,10 +19455,20 @@ class CashierProvider with ChangeNotifier {
         }
 
         // ✅ Create bill detail
+        final String custCode3 = (data["CUSTOMER_CODE"] ??
+                data["customer code"] ??
+                data["customer_code"] ??
+                data["CUSTOMER_NUMBER"] ??
+                data["CUST_CODE"] ??
+                "")
+            .toString()
+            .trim();
+        print("🔍 [fetchCouponReportsForRoutesForNew BILLS doc] id: ${doc.id}, customerName: ${data["CUSTOMER_NAME"]}, customerCode: '$custCode3'");
         final billDetail = BillDetail(
           customerName: data["CUSTOMER_NAME"] ?? "Unknown",
           customerPhone: customerPhone,
-          customerCode: (data["CUSTOMER_CODE"] ?? "").toString(),
+          customerCode: custCode3,
+          customerId: (data["CUSTOMER_ID"] ?? data["customerId"] ?? "").toString().trim(),
           quantity: couponCount,
           totalPrice: lineTotal,
           time: saleDate,
@@ -19297,6 +19519,7 @@ class CashierProvider with ChangeNotifier {
       print(
           "📊 Total Qty: $totalCouponQuantity | Total Price: ${totalCouponPrice.toStringAsFixed(2)} | Unique Customers: $totalUniqueCustomers");
 
+      await _enrichCouponLeafWiseCustomerCodes();
       notifyListeners();
     } catch (e) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
@@ -19560,11 +19783,34 @@ class CashierProvider with ChangeNotifier {
 
           mapData.forEach((key, value) {
             final List<dynamic> billDetailsJson = value['billDetails'] ?? [];
+            print("🔍 [fetchCouponReportsByRouteHeadCashier] key: $key, billDetails count: ${billDetailsJson.length}");
+            if (billDetailsJson.isNotEmpty) {
+              print("🔍 [fetchCouponReportsByRouteHeadCashier] Sample billDetail raw: ${billDetailsJson.first}");
+            }
             final List<BillDetail> details = billDetailsJson.map((d) {
+              final String code = (d['customerCode'] ??
+                      d['customer code'] ??
+                      d['CUSTOMER_CODE'] ??
+                      d['customer_code'] ??
+                      d['CUSTOMER_NUMBER'] ??
+                      d['CUST_CODE'] ??
+                      '')
+                  .toString()
+                  .trim();
+              final String custId = (d['customerId'] ??
+                      d['customer id'] ??
+                      d['CUSTOMER_ID'] ??
+                      d['customer_id'] ??
+                      d['id'] ??
+                      '')
+                  .toString()
+                  .trim();
+              print("🔍 [BillDetail mapped] name: ${d['customerName']}, code: '$code', id: '$custId', phone: ${d['customerPhone']}");
               return BillDetail(
                 customerName: d['customerName'] ?? '',
                 customerPhone: d['customerPhone'] ?? '',
-                customerCode: (d['customerCode'] ?? d['customer code'] ?? d['CUSTOMER_CODE'] ?? '').toString(),
+                customerCode: code,
+                customerId: custId,
                 quantity: d['quantity'] ?? 0,
                 totalPrice: (d['totalPrice'] ?? 0.0).toDouble(),
                 time: d['time'] != null
@@ -19600,6 +19846,7 @@ class CashierProvider with ChangeNotifier {
         throw Exception('Server returned status code: ${response.statusCode}');
       }
 
+      await _enrichCouponLeafWiseCustomerCodes();
       notifyListeners();
     } catch (e, st) {
       session.trackError(e.toString(), st);
@@ -19842,10 +20089,28 @@ class CashierProvider with ChangeNotifier {
                     }
                   }
 
+                  final String custCode = (detailMap['customerCode'] ??
+                          detailMap['customer code'] ??
+                          detailMap['CUSTOMER_CODE'] ??
+                          detailMap['customer_code'] ??
+                          detailMap['CUSTOMER_NUMBER'] ??
+                          detailMap['CUST_CODE'] ??
+                          '')
+                      .toString()
+                      .trim();
+                  final String custId = (detailMap['customerId'] ??
+                          detailMap['customer id'] ??
+                          detailMap['CUSTOMER_ID'] ??
+                          detailMap['customer_id'] ??
+                          detailMap['id'] ??
+                          '')
+                      .toString()
+                      .trim();
                   detailsList.add(BillDetail(
                     customerName: detailMap['customerName'] ?? 'Unknown',
                     customerPhone: detailMap['customerPhone'] ?? '',
-                    customerCode: (detailMap['customerCode'] ?? detailMap['customer code'] ?? detailMap['CUSTOMER_CODE'] ?? '').toString(),
+                    customerCode: custCode,
+                    customerId: custId,
                     quantity: detailMap['quantity'] ?? 0,
                     totalPrice: (detailMap['totalPrice'] ?? 0.0).toDouble(),
                     time: timeVal,
@@ -19884,6 +20149,7 @@ class CashierProvider with ChangeNotifier {
         print("API Error: Received status code ${response.statusCode}");
       }
 
+      await _enrichCouponLeafWiseCustomerCodes();
       notifyListeners();
     } catch (e, st) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
@@ -22736,6 +23002,171 @@ class CashierProvider with ChangeNotifier {
   }
 
   /// comented sreerag for new coupon logic ..
+  // Future<void> submitCouponTransfer(
+  //     BuildContext context, String cashierId)
+  // async {
+  //   try {
+  //     isSubmittingCouponTransfer = true;
+  //     notifyListeners();
+  //     List<Map<String, dynamic>> couponsData = [];
+  //     for (var coupon in couponList) {
+  //       int loadingQty = int.tryParse(
+  //               loadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ??
+  //           0;
+  //       int unloadingQty = int.tryParse(
+  //               unloadingCouponControllers[coupon.couponId]?.text.trim() ??
+  //                   '') ??
+  //           0;
+  //
+  //       if (loadingQty > 0 || unloadingQty > 0) {
+  //         String itemCode = coupon.itemCode;
+  //         if (itemCode.isEmpty) {
+  //           try {
+  //             final couponDoc =
+  //                 await db.collection("COUPONS").doc(coupon.couponId).get();
+  //             if (couponDoc.exists) {
+  //               itemCode = couponDoc.data()?['ITEM_CODE'] ?? '';
+  //             }
+  //           } catch (e) {
+  //             print("Error fetching coupon item code in cashier: $e");
+  //           }
+  //         }
+  //
+  //         if (loadingQty > 0) {
+  //           couponsData.add({
+  //             'couponId': coupon.couponId,
+  //             'couponName': coupon.name,
+  //             'quantity': loadingQty,
+  //             'serialNumber': coupon.serialNumber,
+  //             'TYPE': 'LOADING',
+  //             'ITEM_CODE': itemCode,
+  //           });
+  //         }
+  //
+  //         if (unloadingQty > 0) {
+  //           couponsData.add({
+  //             'couponId': coupon.couponId,
+  //             'couponName': coupon.name,
+  //             'quantity': unloadingQty,
+  //             'serialNumber': coupon.serialNumber,
+  //             'TYPE': 'UNLOADING',
+  //             'ITEM_CODE': itemCode,
+  //           });
+  //         }
+  //       }
+  //     }
+  //
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? regionId = prefs.getString('regionId');
+  //     String? regionName = prefs.getString('region');
+  //     String? cashierName = prefs.getString('userName');
+  //
+  //     String transferId = DateTime.now().millisecondsSinceEpoch.toString();
+  //     Timestamp getUAETimestamp() {
+  //       final now = DateTime.now().toUtc();
+  //       final uaeTime = DateTime(
+  //         now.year,
+  //         now.month,
+  //         now.day,
+  //         now.hour + 4,
+  //         now.minute,
+  //         now.second,
+  //         0,
+  //         0,
+  //       );
+  //       return Timestamp.fromMillisecondsSinceEpoch(
+  //         uaeTime.millisecondsSinceEpoch,
+  //       );
+  //     }
+  //
+  //     Timestamp ts = getUAETimestamp();
+  //     DateTime uaeDate = ts.toDate();
+  //
+  //     String addedDate = "${uaeDate.year}-"
+  //         "${uaeDate.month.toString().padLeft(2, '0')}-"
+  //         "${uaeDate.day.toString().padLeft(2, '0')} "
+  //         "${uaeDate.hour.toString().padLeft(2, '0')}:"
+  //         "${uaeDate.minute.toString().padLeft(2, '0')}:"
+  //         "${uaeDate.second.toString().padLeft(2, '0')}";
+  //     Map<String, dynamic> transferData = {
+  //       'ID': transferId,
+  //       'TRANSFER_TYPE': 'COUPON_TRANSFER',
+  //       'TRANSFER_STATUS': 'Pending',
+  //       'ADDED_BY': cashierId,
+  //       'ADDED_BY_NAME': cashierName ?? '',
+  //       'ADDED_BY_TYPE': 'Cashier',
+  //       'ADDED_DATE': addedDate,
+  //       'ADDED_DATE_MILLIS': ts.millisecondsSinceEpoch,
+  //       'APPROVED_BY': '',
+  //       'APPROVED_DATE': '',
+  //       'REGION_ID': regionId,
+  //       'REGION_NAME': regionName,
+  //       'TRANSFER_TO_STAFF_ID': selectedStaff!.staffId,
+  //       'TRANSFER_TO_STAFF_NAME': selectedStaff!.staffName,
+  //       'TRANSFER_TO_STAFF_TYPE': selectedStaff!.staffJobRole,
+  //       'TRANSFER_TO_STAFF_ROUTE': selectedStaff!.staffRoute,
+  //       'TRANSFER_TO_STAFF_ROUTE_ID': selectedStaff!.staffRouteId,
+  //       'COUPONS': couponsData,
+  //       'TYPE': couponTransferType,
+  //     };
+  //
+  //     await db.collection('STOCK_TRANSFER').doc(transferId).set(transferData);
+  //
+  //     await db
+  //         .collection('STOCKS')
+  //         .doc(cashierId)
+  //         .collection('STOCK_TRANSFER')
+  //         .doc(transferId)
+  //         .set(transferData);
+  //     await db
+  //         .collection('STOCKS')
+  //         .doc(selectedStaff!.staffId)
+  //         .collection('STOCK_TRANSFER')
+  //         .doc(transferId)
+  //         .set(transferData);
+  //
+  //
+  //     await _updateCouponStocks(
+  //       staffId: selectedStaff!.staffId,
+  //       transferData: transferData,
+  //       couponsData: couponsData,
+  //       addedDate: addedDate,
+  //     );
+  //
+  //     for (var c in loadingCouponControllers.values) {
+  //       c.clear();
+  //     }
+  //     for (var c in unloadingCouponControllers.values) {
+  //       c.clear();
+  //     }
+  //     selectedStaff = null;
+  //     // selectedStaffType = 'Sales Man';
+  //
+  //     isSubmittingCouponTransfer = false;
+  //     notifyListeners();
+  //
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //             content: Text('Coupon transfer submitted successfully')),
+  //       );
+  //     }
+  //     if (context.mounted) {
+  //       Navigator.pop(context);
+  //     }
+  //   } catch (e) {
+  //     isSubmittingCouponTransfer = false;
+  //     notifyListeners();
+  //     print('Error submitting transfer: $e');
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(content: Text('Error: ${e.toString()}')),
+  //       );
+  //     }
+  //   }
+  // }
+
+/// new logic coupon sreerag...........
   Future<void> submitCouponTransfer(
       BuildContext context, String cashierId)
   async {
@@ -22745,11 +23176,11 @@ class CashierProvider with ChangeNotifier {
       List<Map<String, dynamic>> couponsData = [];
       for (var coupon in couponList) {
         int loadingQty = int.tryParse(
-                loadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ??
+            loadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ??
             0;
         int unloadingQty = int.tryParse(
-                unloadingCouponControllers[coupon.couponId]?.text.trim() ??
-                    '') ??
+            unloadingCouponControllers[coupon.couponId]?.text.trim() ??
+                '') ??
             0;
 
         if (loadingQty > 0 || unloadingQty > 0) {
@@ -22757,7 +23188,7 @@ class CashierProvider with ChangeNotifier {
           if (itemCode.isEmpty) {
             try {
               final couponDoc =
-                  await db.collection("COUPONS").doc(coupon.couponId).get();
+              await db.collection("COUPONS").doc(coupon.couponId).get();
               if (couponDoc.exists) {
                 itemCode = couponDoc.data()?['ITEM_CODE'] ?? '';
               }
@@ -22860,12 +23291,52 @@ class CashierProvider with ChangeNotifier {
           .set(transferData);
 
 
-      await _updateCouponStocks(
-        staffId: selectedStaff!.staffId,
-        transferData: transferData,
-        couponsData: couponsData,
-        addedDate: addedDate,
-      );
+      // UNLOADING rows -> cashier unloaded / staff unloaded
+      final List<Map<String, dynamic>> unloadingList = couponsData
+          .where((c) => c['TYPE'] == 'UNLOADING')
+          .map((c) => {
+        'couponId': c['couponId'],
+        'couponName': c['couponName'],
+        'ITEM_CODE': c['ITEM_CODE'],
+        'quantity': c['quantity'],
+      })
+          .toList();
+
+      // LOADING rows -> cashier sent / staff loaded
+      final List<Map<String, dynamic>> loadingList = couponsData
+          .where((c) => c['TYPE'] == 'LOADING')
+          .map((c) => {
+        'couponId': c['couponId'],
+        'couponName': c['couponName'],
+        'ITEM_CODE': c['ITEM_CODE'],
+        'quantity': c['quantity'],
+      })
+          .toList();
+
+      if (loadingList.isNotEmpty) {
+        await _updateCashierToStaffCouponStocks(
+          cashierId: cashierId,
+          staffId: selectedStaff!.staffId,
+          couponList: loadingList,
+          addedDate: addedDate,
+          addedDateMillis: ts.millisecondsSinceEpoch,
+          documentId: transferId,
+          staff: selectedStaff!,
+        );
+      }
+
+      if (unloadingList.isNotEmpty) {
+        await _updateCashierToStaffCouponStocks(
+          cashierId: cashierId,
+          staffId: selectedStaff!.staffId,
+          couponList: unloadingList,
+          addedDate: addedDate,
+          addedDateMillis: ts.millisecondsSinceEpoch,
+          documentId: transferId,
+          staff: selectedStaff!,
+          isUnloading: true,
+        );
+      }
 
       for (var c in loadingCouponControllers.values) {
         c.clear();
@@ -22899,224 +23370,6 @@ class CashierProvider with ChangeNotifier {
       }
     }
   }
-
-/// new logic coupon sreerag...........
-//   Future<void> submitCouponTransfer(
-//       BuildContext context, String cashierId)
-//   async {
-//     try {
-//       isSubmittingCouponTransfer = true;
-//       notifyListeners();
-//       List<Map<String, dynamic>> couponsData = [];
-//       for (var coupon in couponList) {
-//         int loadingQty = int.tryParse(
-//                 loadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ??
-//             0;
-//         int unloadingQty = int.tryParse(
-//                 unloadingCouponControllers[coupon.couponId]?.text.trim() ??
-//                     '') ??
-//             0;
-//
-//         if (loadingQty > 0 || unloadingQty > 0) {
-//           String itemCode = coupon.itemCode;
-//           if (itemCode.isEmpty) {
-//             try {
-//               final couponDoc =
-//                   await db.collection("COUPONS").doc(coupon.couponId).get();
-//               if (couponDoc.exists) {
-//                 itemCode = couponDoc.data()?['ITEM_CODE'] ?? '';
-//               }
-//             } catch (e) {
-//               print("Error fetching coupon item code in cashier: $e");
-//             }
-//           }
-//
-//           if (loadingQty > 0) {
-//             couponsData.add({
-//               'couponId': coupon.couponId,
-//               'couponName': coupon.name,
-//               'quantity': loadingQty,
-//               'serialNumber': coupon.serialNumber,
-//               'TYPE': 'LOADING',
-//               'ITEM_CODE': itemCode,
-//             });
-//           }
-//
-//           if (unloadingQty > 0) {
-//             couponsData.add({
-//               'couponId': coupon.couponId,
-//               'couponName': coupon.name,
-//               'quantity': unloadingQty,
-//               'serialNumber': coupon.serialNumber,
-//               'TYPE': 'UNLOADING',
-//               'ITEM_CODE': itemCode,
-//             });
-//           }
-//         }
-//       }
-//
-//       SharedPreferences prefs = await SharedPreferences.getInstance();
-//       String? regionId = prefs.getString('regionId');
-//       String? regionName = prefs.getString('region');
-//       String? cashierName = prefs.getString('userName');
-//
-//       String transferId = DateTime.now().millisecondsSinceEpoch.toString();
-//       Timestamp getUAETimestamp() {
-//         final now = DateTime.now().toUtc();
-//         final uaeTime = DateTime(
-//           now.year,
-//           now.month,
-//           now.day,
-//           now.hour + 4,
-//           now.minute,
-//           now.second,
-//           0,
-//           0,
-//         );
-//         return Timestamp.fromMillisecondsSinceEpoch(
-//           uaeTime.millisecondsSinceEpoch,
-//         );
-//       }
-//
-//       Timestamp ts = getUAETimestamp();
-//       DateTime uaeDate = ts.toDate();
-//
-//       String addedDate = "${uaeDate.year}-"
-//           "${uaeDate.month.toString().padLeft(2, '0')}-"
-//           "${uaeDate.day.toString().padLeft(2, '0')} "
-//           "${uaeDate.hour.toString().padLeft(2, '0')}:"
-//           "${uaeDate.minute.toString().padLeft(2, '0')}:"
-//           "${uaeDate.second.toString().padLeft(2, '0')}";
-//       Map<String, dynamic> transferData = {
-//         'ID': transferId,
-//         'TRANSFER_TYPE': 'COUPON_TRANSFER',
-//         'TRANSFER_STATUS': 'Pending',
-//         'ADDED_BY': cashierId,
-//         'ADDED_BY_NAME': cashierName ?? '',
-//         'ADDED_BY_TYPE': 'Cashier',
-//         'ADDED_DATE': addedDate,
-//         'ADDED_DATE_MILLIS': ts.millisecondsSinceEpoch,
-//         'APPROVED_BY': '',
-//         'APPROVED_DATE': '',
-//         'REGION_ID': regionId,
-//         'REGION_NAME': regionName,
-//         'TRANSFER_TO_STAFF_ID': selectedStaff!.staffId,
-//         'TRANSFER_TO_STAFF_NAME': selectedStaff!.staffName,
-//         'TRANSFER_TO_STAFF_TYPE': selectedStaff!.staffJobRole,
-//         'TRANSFER_TO_STAFF_ROUTE': selectedStaff!.staffRoute,
-//         'TRANSFER_TO_STAFF_ROUTE_ID': selectedStaff!.staffRouteId,
-//         'COUPONS': couponsData,
-//         'TYPE': couponTransferType,
-//       };
-//
-//       await db.collection('STOCK_TRANSFER').doc(transferId).set(transferData);
-//
-//       await db
-//           .collection('STOCKS')
-//           .doc(cashierId)
-//           .collection('STOCK_TRANSFER')
-//           .doc(transferId)
-//           .set(transferData);
-//       await db
-//           .collection('STOCKS')
-//           .doc(selectedStaff!.staffId)
-//           .collection('STOCK_TRANSFER')
-//           .doc(transferId)
-//           .set(transferData);
-//
-//
-//       // LOADING items only -> cashier sent / staff loaded
-//       final List<Map<String, dynamic>> unloadingList = couponsData
-//           .where((c) => c['TYPE'] == 'UNLOADING')
-//           .map((c) => {
-//         'couponId': c['couponId'],
-//         'couponName': c['couponName'],
-//         'ITEM_CODE': c['ITEM_CODE'],
-//         'quantity': c['quantity'],
-//       })
-//           .toList();
-// print("Sdasdasdasdasdasdas");
-//       if (unloadingList.isNotEmpty) {
-//         await _updateCashierToStaffCouponStocks(
-//           cashierId: cashierId,
-//           staffId: selectedStaff!.staffId,
-//           couponList: unloadingList,
-//           addedDate: addedDate,
-//           addedDateMillis: ts.millisecondsSinceEpoch,
-//           documentId: transferId,
-//           staff: selectedStaff!,
-//           isUnloading: true,
-//         );
-//       }      // LOADING rows -> cashier sent / staff loaded
-//       final List<Map<String, dynamic>> loadingList = couponsData
-//           .where((c) => c['TYPE'] == 'LOADING')
-//           .map((c) => {
-//         'couponId': c['couponId'],
-//         'couponName': c['couponName'],
-//         'ITEM_CODE': c['ITEM_CODE'],
-//         'quantity': c['quantity'],
-//       })
-//           .toList();
-//
-//
-//
-//       if (loadingList.isNotEmpty) {
-//         await _updateCashierToStaffCouponStocks(
-//           cashierId: cashierId,
-//           staffId: selectedStaff!.staffId,
-//           couponList: loadingList,
-//           addedDate: addedDate,
-//           addedDateMillis: ts.millisecondsSinceEpoch,
-//           documentId: transferId,
-//           staff: selectedStaff!,
-//         );
-//       }
-//
-//       if (unloadingList.isNotEmpty) {
-//         await _updateCashierToStaffCouponStocks(
-//           cashierId: cashierId,
-//           staffId: selectedStaff!.staffId,
-//           couponList: unloadingList,
-//           addedDate: addedDate,
-//           addedDateMillis: ts.millisecondsSinceEpoch,
-//           documentId: transferId,
-//           staff: selectedStaff!,
-//           isUnloading: true,
-//         );
-//       }
-//
-//       for (var c in loadingCouponControllers.values) {
-//         c.clear();
-//       }
-//       for (var c in unloadingCouponControllers.values) {
-//         c.clear();
-//       }
-//       selectedStaff = null;
-//       // selectedStaffType = 'Sales Man';
-//
-//       isSubmittingCouponTransfer = false;
-//       notifyListeners();
-//
-//       if (context.mounted) {
-//         ScaffoldMessenger.of(context).showSnackBar(
-//           const SnackBar(
-//               content: Text('Coupon transfer submitted successfully')),
-//         );
-//       }
-//       if (context.mounted) {
-//         Navigator.pop(context);
-//       }
-//     } catch (e) {
-//       isSubmittingCouponTransfer = false;
-//       notifyListeners();
-//       print('Error submitting transfer: $e');
-//       if (context.mounted) {
-//         ScaffoldMessenger.of(context).showSnackBar(
-//           SnackBar(content: Text('Error: ${e.toString()}')),
-//         );
-//       }
-//     }
-//   }
 
 
 
@@ -24157,6 +24410,13 @@ class CashierProvider with ChangeNotifier {
         cashierPrevSnap.docs.first.data()['COUPONS'] is Map)
         ? cashierPrevSnap.docs.first.data()['COUPONS'] as Map
         : {};
+    // CHANGED (cashier): previous doc full data (header + pending to copy)
+    final Map<String, dynamic> cashierPrevData = cashierPrevSnap.docs.isNotEmpty
+        ? Map<String, dynamic>.from(cashierPrevSnap.docs.first.data())
+        : {};
+    final Map cashierPrevPending = cashierPrevData['PENDING_COUPONS'] is Map
+        ? cashierPrevData['PENDING_COUPONS'] as Map
+        : {};
 
     // ---- STAFF: latest previous day doc ----
     final staffPrevSnap = await db
@@ -24169,6 +24429,11 @@ class CashierProvider with ChangeNotifier {
     final Map staffPrevCoupons = (staffPrevSnap.docs.isNotEmpty &&
         staffPrevSnap.docs.first.data()['COUPONS'] is Map)
         ? staffPrevSnap.docs.first.data()['COUPONS'] as Map
+        : {};
+    // staff previous doc PENDING_COUPONS (to copy)
+    final Map staffPrevPending = (staffPrevSnap.docs.isNotEmpty &&
+        staffPrevSnap.docs.first.data()['PENDING_COUPONS'] is Map)
+        ? staffPrevSnap.docs.first.data()['PENDING_COUPONS'] as Map
         : {};
 
     print('>>> C2S cashierYesterday='
@@ -24193,6 +24458,11 @@ class CashierProvider with ChangeNotifier {
         final Map staffTodayCoupons =
         (staffSnap.exists && staffSnap.data()?['COUPONS'] is Map)
             ? staffSnap.data()!['COUPONS'] as Map
+            : {};
+        // staff today's doc PENDING_COUPONS
+        final Map staffTodayPending =
+        (staffSnap.exists && staffSnap.data()?['PENDING_COUPONS'] is Map)
+            ? staffSnap.data()!['PENDING_COUPONS'] as Map
             : {};
         print('>>> C2S cashierDoc exists=${cashierSnap.exists} '
             'staffDoc exists=${staffSnap.exists}');
@@ -24259,17 +24529,20 @@ class CashierProvider with ChangeNotifier {
 
           final int loaded = n(tm['loaded']) + (isUnloading ? 0 : q);
           final int unloaded = n(tm['unloaded']) + (isUnloading ? q : 0);
-          final int sale = n(tm['sale']); // CHANGED: keep sold count
+          final int sale = n(tm['sale']); // today's sale only (calculation)
 
-          // CHANGED: sale also subtracted
           final int current = yesterdayCurrent + loaded - unloaded - sale;
           final int todayCurrent = (inToday && tm.containsKey('today_current'))
               ? n(tm['today_current'])
               : current;
 
-          // CHANGED: log shows sale
+          // new coupon entry in today's doc -> copy previous sale count
+          // (copy only, NOT used in current calculation above)
+          final int saleToSave = inToday ? sale : n(ym['sale']);
+
           print('>>> C2S [STAFF $staffId] coupon=$id inToday=$inToday '
-              'current = $yesterdayCurrent + $loaded - $unloaded - $sale = $current');
+              'current = $yesterdayCurrent + $loaded - $unloaded - $sale = $current '
+              'saleSaved=$saleToSave');
 
           staffCouponsMap[id] = {
             'couponId': e['couponId'],
@@ -24277,18 +24550,28 @@ class CashierProvider with ChangeNotifier {
             'ITEM_CODE': e['ITEM_CODE'],
             'loaded': loaded,
             'unloaded': unloaded,
-            'sale': sale, // CHANGED: sale kept in map
+            'sale': saleToSave,
             'current': current,
             'today_current': todayCurrent,
             'yesterday_current': yesterdayCurrent,
           };
         });
 
-        // staff pending map: already approved (stock != 0) coupons skipped
+        // staff pending map
+        // already approved coupon -> copy previous doc's pending entry
+        // as it is (status + stock), no calculation.
         final Map<String, dynamic> pendingMap = {};
         agg.forEach((id, e) {
           if (blocked.contains(id)) {
-            print('>>> C2S SKIP staff pending: $id already approved');
+            final dynamic todayP = staffTodayPending[id];
+            final dynamic prevP = staffPrevPending[id];
+            if (todayP is! Map && prevP is Map) {
+              pendingMap[id] = Map<String, dynamic>.from(prevP);
+              print('>>> C2S COPY staff pending from previous doc: $id '
+                  'status=${prevP['status']} stock=${prevP['stock']}');
+            } else {
+              print('>>> C2S SKIP staff pending: $id already approved');
+            }
             return;
           }
           pendingMap[id] = {
@@ -24305,7 +24588,7 @@ class CashierProvider with ChangeNotifier {
         print('>>> C2S WRITE staff   -> $staffTodayDocId : '
             '${staffCouponsMap.map((k, v) => MapEntry(k, "cur=${v['current']} loaded=${v['loaded']} sale=${v['sale']}"))}');
 
-        // cashier PENDING_COUPONS: stock = current (only coupons already in pending)
+        // cashier PENDING_COUPONS: stock = current
         final Map cashierPendingOld =
         (cashierSnap.exists && cashierSnap.data()?['PENDING_COUPONS'] is Map)
             ? cashierSnap.data()!['PENDING_COUPONS'] as Map
@@ -24313,13 +24596,37 @@ class CashierProvider with ChangeNotifier {
         final Map<String, dynamic> cashierPendingUpdate = {};
         cashierCouponsMap.forEach((id, v) {
           if (cashierPendingOld[id] is Map) {
+            // already in today's doc -> only stock = current
             cashierPendingUpdate[id] = {'stock': v['current']};
+          } else if (cashierPrevPending[id] is Map) {
+            // CHANGED (cashier): new in today's doc -> copy previous pending
+            // entry (couponId, name, ITEM_CODE, status), stock = current
+            final Map<String, dynamic> copy =
+            Map<String, dynamic>.from(cashierPrevPending[id] as Map);
+            copy['stock'] = v['current'];
+            cashierPendingUpdate[id] = copy;
+            print('>>> C2S COPY cashier pending from previous doc: $id '
+                'status=${copy['status']} stock=${copy['stock']}');
           }
         });
+
+        // CHANGED (cashier): new doc -> copy header fields from previous doc
+        // (everything except COUPONS / PENDING_COUPONS / STOCK_DATE)
+        final Map<String, dynamic> cashierHeader = {};
+        if (!cashierSnap.exists) {
+          cashierPrevData.forEach((k, v) {
+            if (k != 'COUPONS' && k != 'PENDING_COUPONS' && k != 'STOCK_DATE') {
+              cashierHeader[k] = v;
+            }
+          });
+          print('>>> C2S COPY cashier header from previous doc: '
+              '${cashierHeader.keys.toList()}');
+        }
 
         tx.set(
           cashierTodayRef,
           {
+            ...cashierHeader, // CHANGED (cashier)
             'COUPONS': cashierCouponsMap,
             if (cashierPendingUpdate.isNotEmpty)
               'PENDING_COUPONS': cashierPendingUpdate,

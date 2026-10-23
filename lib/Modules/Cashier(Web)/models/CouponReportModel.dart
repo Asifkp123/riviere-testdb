@@ -47,6 +47,7 @@ class BillDetail {
   final String customerName;
   final String customerPhone;
   final String customerCode;
+  final String customerId;
   final int quantity;
   final double totalPrice;
   final DateTime time;
@@ -55,6 +56,7 @@ class BillDetail {
     required this.customerName,
     required this.customerPhone,
     this.customerCode = '',
+    this.customerId = '',
     required this.quantity,
     required this.totalPrice,
     required this.time,
@@ -64,6 +66,7 @@ class BillDetail {
     String? customerName,
     String? customerPhone,
     String? customerCode,
+    String? customerId,
     int? quantity,
     double? totalPrice,
     DateTime? time,
@@ -72,6 +75,7 @@ class BillDetail {
       customerName: customerName ?? this.customerName,
       customerPhone: customerPhone ?? this.customerPhone,
       customerCode: customerCode ?? this.customerCode,
+      customerId: customerId ?? this.customerId,
       quantity: quantity ?? this.quantity,
       totalPrice: totalPrice ?? this.totalPrice,
       time: time ?? this.time,
