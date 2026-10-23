@@ -88,8 +88,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
   @override
   void dispose() {
-    _salesEx?.clearScannedRedeemedLeafs();
-    _salesEx?.clearScannedCouponBooksForSale();
+    final salesEx = _salesEx;
+    if (salesEx != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        salesEx.clearScannedRedeemedLeafs();
+        salesEx.clearScannedCouponBooksForSale();
+      });
+    }
     super.dispose();
   }
 

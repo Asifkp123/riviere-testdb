@@ -23108,48 +23108,6 @@
         },
         {
           "fieldPath": "ADDED_DATE",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "__name__",
-          "order": "ASCENDING"
-        }
-      ],
-      "density": "SPARSE_ALL"
-    },
-    {
-      "collectionGroup": "CUSTOMERS",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "SEARCHABLE_FIELD",
-          "arrayConfig": "CONTAINS"
-        },
-        {
-          "fieldPath": "ADDED_DATE",
-          "order": "DESCENDING"
-        },
-        {
-          "fieldPath": "__name__",
-          "order": "DESCENDING"
-        }
-      ],
-      "density": "SPARSE_ALL"
-    },
-    {
-      "collectionGroup": "CUSTOMERS",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "SEARCHABLE_FIELD",
-          "arrayConfig": "CONTAINS"
-        },
-        {
-          "fieldPath": "ADDED_DATE",
-          "order": "DESCENDING"
-        },
-        {
-          "fieldPath": "CUSTOMER_STATUS",
           "order": "DESCENDING"
         },
         {
@@ -23174,87 +23132,6 @@
         {
           "fieldPath": "__name__",
           "order": "ASCENDING"
-        }
-      ],
-      "density": "SPARSE_ALL"
-    },
-    {
-      "collectionGroup": "CUSTOMERS",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "SEARCHABLE_FIELD",
-          "arrayConfig": "CONTAINS"
-        },
-        {
-          "fieldPath": "CUSTOMER_STATUS",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "REGION",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "ROUTE_NUMBER",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "ADDED_DATE",
-          "order": "DESCENDING"
-        },
-        {
-          "fieldPath": "__name__",
-          "order": "DESCENDING"
-        }
-      ],
-      "density": "SPARSE_ALL"
-    },
-    {
-      "collectionGroup": "CUSTOMERS",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "SEARCHABLE_FIELD",
-          "arrayConfig": "CONTAINS"
-        },
-        {
-          "fieldPath": "REGION",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "ADDED_DATE",
-          "order": "DESCENDING"
-        },
-        {
-          "fieldPath": "__name__",
-          "order": "DESCENDING"
-        }
-      ],
-      "density": "SPARSE_ALL"
-    },
-    {
-      "collectionGroup": "CUSTOMERS",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "SEARCHABLE_FIELD",
-          "arrayConfig": "CONTAINS"
-        },
-        {
-          "fieldPath": "REGION",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "ROUTE_NUMBER",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "ADDED_DATE",
-          "order": "DESCENDING"
-        },
-        {
-          "fieldPath": "__name__",
-          "order": "DESCENDING"
         }
       ],
       "density": "SPARSE_ALL"
