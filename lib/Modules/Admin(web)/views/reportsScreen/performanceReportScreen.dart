@@ -50,19 +50,53 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
       widget.userRole == 'Branch Manager' ||
       (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
 
-  String? get effectiveRegion =>
-      isBranchManager ? widget.branchRegion : appliedFilters?.region;
+  String? get effectiveRegion {
+    if (appliedFilters?.region != null && appliedFilters!.region!.isNotEmpty) {
+      return appliedFilters!.region;
+    }
+    if (isBranchManager) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adminPro.bmRegionNames.isNotEmpty
+              ? adminPro.bmRegionNames.first
+              : null);
+    }
+    return null;
+  }
 
   @override
   void initState() {
     super.initState();
     appliedFilters = _getTodayDefaultFilter();
-    if (isBranchManager && widget.branchRegion != null) {
-      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
+      appliedFilters =
+          _getTodayDefaultFilter().copyWith(region: widget.branchRegion);
     }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (isBranchManager) {
+        final regions = await adminPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (appliedFilters?.region == null ||
+              appliedFilters!.region!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                appliedFilters =
+                    (appliedFilters ?? _getTodayDefaultFilter())
+                        .copyWith(region: defaultReg);
+              });
+            }
+          }
+        }
+      }
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
       }
@@ -109,11 +143,13 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
       builder: (context) {
         return ReportFilterDialog(
           initialFilter: isBranchManager
-              ? (appliedFilters?.copyWith(region: widget.branchRegion) ??
-                  ReportFilterModel(region: widget.branchRegion))
+              ? (appliedFilters ??
+                  (effectiveRegion != null
+                      ? _getTodayDefaultFilter().copyWith(region: effectiveRegion)
+                      : _getTodayDefaultFilter()))
               : appliedFilters,
           showDate: true,
-          showRegion: !isBranchManager,
+          showRegion: true,
           showRoute: true,
           showStaffType: true,
           showStaff: true,
@@ -134,7 +170,9 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
           showPrice: false,
           showOthers: false,
           // Dynamic data options
-          regions: adminPro.regionListForRepost,
+          regions: isBranchManager
+              ? adminPro.bmRegionNames
+              : adminPro.regionListForRepost,
           // List route only when region is applied
           routes: (effectiveRegion != null &&
                   effectiveRegion!.trim().isNotEmpty &&
@@ -144,7 +182,7 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
               : [],
           onGetRoutesByRegion: (region) {
             final reg = isBranchManager
-                ? (widget.branchRegion ?? 'Region')
+                ? (region ?? effectiveRegion ?? 'Region')
                 : (region ?? 'Region');
             if (reg.isEmpty || reg == 'Region' || reg == 'All') {
               return [];
@@ -158,19 +196,21 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
             'Customer Care',
           ],
           onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
             return adminPro.getStaffsByRegionAndType(
-              isBranchManager
-                  ? (widget.branchRegion ?? 'Region')
-                  : (region ?? 'Region'),
+              reg,
               staffType,
               route: route,
             );
           },
           onGetStaffsByRegionAndType: (region, staffType) {
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
             return adminPro.getStaffsByRegionAndType(
-              isBranchManager
-                  ? (widget.branchRegion ?? 'Region')
-                  : (region ?? 'Region'),
+              reg,
               staffType,
             );
           },
@@ -180,9 +220,7 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
 
     if (result != null) {
       setState(() {
-        appliedFilters = isBranchManager
-            ? result.copyWith(region: widget.branchRegion)
-            : result;
+        appliedFilters = result.hasAnyFilter ? result : null;
         currentPage = 1;
       });
       _fetchData(page: 0);
@@ -260,6 +298,7 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
     final reportsPro = Provider.of<ReportsProvider>(context);
+    final adminPro = Provider.of<AdminProvider>(context);
 
     final totalPages = reportsPro.performanceReportTotalPages > 0
         ? reportsPro.performanceReportTotalPages
@@ -313,11 +352,18 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
                                 onTap: _openFilterDialog,
                                 hasActiveFilters: isBranchManager
                                     ? (appliedFilters != null &&
-                                        (appliedFilters!.route != null ||
+                                        ((appliedFilters!.region != null &&
+                                                appliedFilters!.region !=
+                                                    (widget.branchRegion ??
+                                                        (adminPro.bmRegionNames.isNotEmpty
+                                                            ? adminPro.bmRegionNames.first
+                                                            : null))) ||
+                                            appliedFilters!.route != null ||
                                             appliedFilters!.staff != null ||
                                             appliedFilters!.staffType != null ||
                                             appliedFilters!.dateRange != null))
-                                    : appliedFilters != null,
+                                    : (appliedFilters != null &&
+                                        appliedFilters!.hasAnyFilter),
                               ),
                               const SizedBox(width: 10),
                               ReportSearchButton(
@@ -332,13 +378,17 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
                               // REFRESH BUTTON
                               RefreshButton(
                                 onTap: () {
+                                  final defaultRegion = isBranchManager
+                                      ? (widget.branchRegion ??
+                                          (adminPro.bmRegionNames.isNotEmpty
+                                              ? adminPro.bmRegionNames.first
+                                              : null))
+                                      : null;
                                   setState(() {
-                                    appliedFilters = _getTodayDefaultFilter();
-                                    if (isBranchManager &&
-                                        widget.branchRegion != null) {
-                                      appliedFilters = appliedFilters?.copyWith(
-                                          region: widget.branchRegion);
-                                    }
+                                    appliedFilters = defaultRegion != null
+                                        ? _getTodayDefaultFilter()
+                                            .copyWith(region: defaultRegion)
+                                        : _getTodayDefaultFilter();
                                     searchController.clear();
                                     currentPage = 1;
                                   });

@@ -144,6 +144,7 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
       DSRClearanceReportScreen(
         userRole: widget.userRole,
         branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
       ),
       StoreReportScreen(
         userRole: widget.userRole,
@@ -153,6 +154,7 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
       LostAdjustmentReportScreen(
         userRole: widget.userRole,
         branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
       ),
       widget.userRole == 'General Manager'
           ? const PriceRequestReportGM()
@@ -168,8 +170,16 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
               branchRegion: widget.regionName,
               branchRegionId: widget.regionId,
             ),
-      DsrCancelledReportScreen(),
-      const PerformanceReportScreen(),
+      DsrCancelledReportScreen(
+        userRole: widget.userRole,
+        branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
+      ),
+      PerformanceReportScreen(
+        userRole: widget.userRole,
+        branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
+      ),
       ReActiveReportScreen(
         userRole: widget.userRole,
         branchRegion: widget.regionName,

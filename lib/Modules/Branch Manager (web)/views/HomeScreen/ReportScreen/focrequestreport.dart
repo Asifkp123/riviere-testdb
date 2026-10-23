@@ -9,7 +9,6 @@ import 'package:riviere/Modules/Branch Manager (web)/Providers/branch_manager_pr
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class FOCReportBM extends StatefulWidget {
@@ -46,32 +45,62 @@ class _FOCReportBMState extends State<FOCReportBM> {
     );
   }
 
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion {
+    if (appliedFilters?.region != null && appliedFilters!.region!.isNotEmpty) {
+      return appliedFilters!.region;
+    }
+    if (isBranchManager) {
+      final adPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adPro.bmRegionNames.isNotEmpty
+              ? adPro.bmRegionNames.first
+              : null);
+    }
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
-    appliedFilters = _getTodayDefaultFilter(defaultRegion: widget.branchRegion);
+    appliedFilters = _getTodayDefaultFilter();
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
+      appliedFilters =
+          _getTodayDefaultFilter().copyWith(region: widget.branchRegion);
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adPro = Provider.of<AdminProvider>(context, listen: false);
+      if (isBranchManager) {
+        final regions = await adPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (appliedFilters?.region == null ||
+              appliedFilters!.region!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                appliedFilters =
+                    (appliedFilters ?? _getTodayDefaultFilter())
+                        .copyWith(region: defaultReg);
+              });
+            }
+          }
+        }
+      }
       if (adPro.regionListForRepost.length <= 1) {
         adPro.fetchRegionsFromFirestore();
       }
       if (adPro.phoneOrderStaffList.isEmpty) {
         adPro.fetchStaffForPhoneOrderFilter();
-      }
-
-      String? effectiveRegion = widget.branchRegion;
-      if (effectiveRegion == null || effectiveRegion.isEmpty || effectiveRegion == 'Region' || effectiveRegion == 'All') {
-        final prefs = await SharedPreferences.getInstance();
-        final storedRegion = prefs.getString('region');
-        if (storedRegion != null && storedRegion.isNotEmpty && storedRegion != 'All' && storedRegion != 'Region') {
-          effectiveRegion = storedRegion;
-          if (mounted) {
-            setState(() {
-              appliedFilters = _getTodayDefaultFilter(defaultRegion: effectiveRegion);
-            });
-          }
-        }
       }
     });
   }
@@ -86,14 +115,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
     if (!mounted) return;
     final bmPro = Provider.of<BranchManagerProvider>(context, listen: false);
 
-    String? regionToUse = appliedFilters?.region ?? widget.branchRegion;
-    if (regionToUse == null || regionToUse.isEmpty || regionToUse == 'Region' || regionToUse == 'All') {
-      final prefs = await SharedPreferences.getInstance();
-      final storedRegion = prefs.getString('region');
-      if (storedRegion != null && storedRegion.isNotEmpty && storedRegion != 'All' && storedRegion != 'Region') {
-        regionToUse = storedRegion;
-      }
-    }
+    String? regionToUse = effectiveRegion;
 
     DateTime? fromDate = appliedFilters?.dateRange?.start;
     DateTime? toDate = appliedFilters?.dateRange?.end;
@@ -114,23 +136,28 @@ class _FOCReportBMState extends State<FOCReportBM> {
   }
 
   void _openFilterDialog(
-    BuildContext context,
     AdminProvider adPro,
     BranchManagerProvider bmPro,
   ) async {
-    final effectiveReg = (widget.branchRegion != null && widget.branchRegion!.isNotEmpty)
-        ? widget.branchRegion
-        : appliedFilters?.region;
+    if (adPro.regionListForRepost.length <= 1) {
+      await adPro.fetchRegionsFromFirestore();
+    }
+    if (!mounted) return;
 
     final result = await showDialog<ReportFilterModel>(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.5),
+      barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: appliedFilters,
+          initialFilter: isBranchManager
+              ? (appliedFilters ??
+                  (effectiveRegion != null
+                      ? _getTodayDefaultFilter().copyWith(region: effectiveRegion)
+                      : _getTodayDefaultFilter()))
+              : appliedFilters,
           // Enabled filters for FOC Request Report
           showDate: true,
-          showRegion: false,
+          showRegion: true,
           showRoute: true,
           showStaffType: true,
           showStaff: true,
@@ -151,15 +178,25 @@ class _FOCReportBMState extends State<FOCReportBM> {
           showPrice: false,
           showOthers: false,
           // Dynamic data options
-          regions: adPro.regionListForRepost,
-          routes: adPro.getRoutesByRegion(
-            context,
-            effectiveReg ?? 'Region',
-          ),
+          regions: isBranchManager
+              ? adPro.bmRegionNames
+              : adPro.regionListForRepost,
+          routes: (effectiveRegion != null &&
+                  effectiveRegion!.isNotEmpty &&
+                  effectiveRegion != 'Region' &&
+                  effectiveRegion != 'All')
+              ? adPro.getRoutesByRegion(context, effectiveRegion!)
+              : [],
           onGetRoutesByRegion: (region) {
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
+            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
+              return [];
+            }
             return adPro.getRoutesByRegion(
               context,
-              effectiveReg ?? region ?? 'Region',
+              reg,
             );
           },
           staffTypes: const [
@@ -169,14 +206,20 @@ class _FOCReportBMState extends State<FOCReportBM> {
             'CUSTOMER CARE',
           ],
           onGetStaffsByRegionAndType: (region, staffType) {
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
             return adPro.getStaffsByRegionAndType(
-              effectiveReg ?? region,
+              reg,
               staffType,
             );
           },
           onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
             return adPro.getStaffsByRegionAndType(
-              effectiveReg ?? region,
+              reg,
               staffType,
               route: route,
             );
@@ -187,9 +230,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
 
     if (result != null) {
       setState(() {
-        appliedFilters = (widget.branchRegion != null && widget.branchRegion!.isNotEmpty)
-            ? result.copyWith(region: widget.branchRegion)
-            : result;
+        appliedFilters = result.hasAnyFilter ? result : null;
         currentPage = 1;
       });
       _fetchData(page: 0);
@@ -460,12 +501,20 @@ class _FOCReportBMState extends State<FOCReportBM> {
               const SizedBox(width: 10),
 
               ReportFilterButton(
-                onTap: () => _openFilterDialog(context, adPro, bmPro),
-                hasActiveFilters: appliedFilters != null &&
-                    (appliedFilters!.route != null ||
-                        appliedFilters!.staffType != null ||
-                        appliedFilters!.staff != null ||
-                        appliedFilters!.dateRange != null),
+                onTap: () => _openFilterDialog(adPro, bmPro),
+                hasActiveFilters: isBranchManager
+                    ? (appliedFilters != null &&
+                        ((appliedFilters!.region != null &&
+                                appliedFilters!.region !=
+                                    (widget.branchRegion ??
+                                        (adPro.bmRegionNames.isNotEmpty
+                                            ? adPro.bmRegionNames.first
+                                            : null))) ||
+                            appliedFilters!.dateRange != null ||
+                            appliedFilters!.route != null ||
+                            appliedFilters!.staffType != null ||
+                            appliedFilters!.staff != null))
+                    : (appliedFilters != null && appliedFilters!.hasAnyFilter),
               ),
               const SizedBox(width: 10),
 
@@ -482,14 +531,19 @@ class _FOCReportBMState extends State<FOCReportBM> {
               // Refresh Button
               RefreshButton(
                 onTap: () {
-                  final reg = (widget.branchRegion != null && widget.branchRegion!.isNotEmpty)
-                      ? widget.branchRegion
-                      : appliedFilters?.region;
+                  final defaultRegion = isBranchManager
+                      ? (widget.branchRegion ??
+                          (adPro.bmRegionNames.isNotEmpty
+                              ? adPro.bmRegionNames.first
+                              : null))
+                      : null;
                   setState(() {
-                    appliedFilters = _getTodayDefaultFilter(defaultRegion: reg);
+                    appliedFilters = defaultRegion != null
+                        ? _getTodayDefaultFilter(defaultRegion: defaultRegion)
+                        : _getTodayDefaultFilter();
                     currentPage = 1;
                   });
-                  bmPro.clearFOCRFilters(defaultRegion: reg);
+                  bmPro.clearFOCRFilters(defaultRegion: defaultRegion);
                   _fetchData(page: 0);
                 },
               ),
@@ -503,11 +557,9 @@ class _FOCReportBMState extends State<FOCReportBM> {
                     bmPro.setFOCRRequestFromDate(appliedFilters!.dateRange!.start);
                     bmPro.setFOCRRequestToDate(appliedFilters!.dateRange!.end);
                   }
-                  final effectiveRegion = (widget.branchRegion != null && widget.branchRegion!.isNotEmpty)
-                      ? widget.branchRegion!
-                      : (appliedFilters?.region ?? '');
-                  if (effectiveRegion.isNotEmpty) {
-                    bmPro.setFOCRRequestRegion(effectiveRegion);
+                  final reg = effectiveRegion ?? '';
+                  if (reg.isNotEmpty) {
+                    bmPro.setFOCRRequestRegion(reg);
                   }
                   if (appliedFilters?.route != null) {
                     bmPro.setFOCRRequestRoute(appliedFilters!.route!);
@@ -524,10 +576,9 @@ class _FOCReportBMState extends State<FOCReportBM> {
             ],
           ),
 
-          // Applied filter pills (region hidden since Branch Manager is already region locked)
+          // Applied filter pills
           ReportAppliedFiltersWidget(
             appliedFilters: appliedFilters,
-            showRegion: false,
           ),
         ],
       ),
