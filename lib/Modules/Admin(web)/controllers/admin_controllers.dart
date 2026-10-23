@@ -54063,12 +54063,15 @@ $st
   String selectedCouponNameForReport = 'Coupon Name';
 
   void setSelectedCouponNameReport(String name) {
-    selectedCouponNameForReport = name;
+    selectedCouponNameForReport =
+        (name.isEmpty || name == 'All') ? 'Coupon Name' : name;
     filterCouponIssueReportListLocal();
   }
 
   void filterCouponIssueReportListLocal() {
-    if (selectedCouponNameForReport == 'Coupon Name') {
+    if (selectedCouponNameForReport == 'Coupon Name' ||
+        selectedCouponNameForReport.isEmpty ||
+        selectedCouponNameForReport == 'All') {
       filterCouponIssueReportList =
           List<CouponIssueReportModel>.from(couponIssueReportList);
     } else {
@@ -54160,6 +54163,7 @@ $st
       staffType,
       fromDate?.toIso8601String(),
       toDate?.toIso8601String(),
+      selectedCouponNameForReport,
     ].join('|');
   }
 
@@ -54254,9 +54258,26 @@ $st
 
       // Date Filter
       if (fromDate != null && toDate != null) {
+        final startMillis = DateTime(
+          fromDate.year,
+          fromDate.month,
+          fromDate.day,
+          0,
+          0,
+          0,
+        ).millisecondsSinceEpoch;
+        final endMillis = DateTime(
+          toDate.year,
+          toDate.month,
+          toDate.day,
+          23,
+          59,
+          59,
+          999,
+        ).millisecondsSinceEpoch;
         filtersList.add(
-          'ADDED_DATE_MILLIS >= ${fromDate.millisecondsSinceEpoch} AND '
-          'ADDED_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_DATE_MILLIS >= $startMillis AND '
+          'ADDED_DATE_MILLIS <= $endMillis',
         );
       }
 
@@ -54344,11 +54365,28 @@ $st
       ref = ref.where('TRANSFER_TO_STAFF_TYPE', isEqualTo: staffType);
     }
     if (fromDate != null && toDate != null) {
+      final startMillis = DateTime(
+        fromDate.year,
+        fromDate.month,
+        fromDate.day,
+        0,
+        0,
+        0,
+      ).millisecondsSinceEpoch;
+      final endMillis = DateTime(
+        toDate.year,
+        toDate.month,
+        toDate.day,
+        23,
+        59,
+        59,
+        999,
+      ).millisecondsSinceEpoch;
       ref = ref
           .where('ADDED_DATE_MILLIS',
-              isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
+              isGreaterThanOrEqualTo: startMillis)
           .where('ADDED_DATE_MILLIS',
-              isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
+              isLessThanOrEqualTo: endMillis);
     }
 
     return ref.orderBy('ADDED_DATE_MILLIS', descending: true);
@@ -55626,15 +55664,32 @@ $st
 
       // Apply date range filter
       if (fromDate != null && toDate != null) {
+        final startMillis = DateTime(
+          fromDate.year,
+          fromDate.month,
+          fromDate.day,
+          0,
+          0,
+          0,
+        ).millisecondsSinceEpoch;
+        final endMillis = DateTime(
+          toDate.year,
+          toDate.month,
+          toDate.day,
+          23,
+          59,
+          59,
+          999,
+        ).millisecondsSinceEpoch;
         query = query
-            .where("ADDED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
-            .where("ADDED_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+            .where("ADDED_DATE_MILLIS",
+                isGreaterThanOrEqualTo: startMillis)
+            .where("ADDED_DATE_MILLIS",
+                isLessThanOrEqualTo: endMillis);
       }
 
       // Order by date descending
-      query = query.orderBy("ADDED_DATE", descending: true);
+      query = query.orderBy("ADDED_DATE_MILLIS", descending: true);
 
       while (hasMore) {
         Query paginatedQuery = query.limit(batchSize);
@@ -55829,7 +55884,12 @@ $st
 
       print("✅ Coupon Issue Excel downloaded");
     } catch (e, st) {
-      print("❌ Excel export error: $e\n$st");
+      print("❌ Excel export API error: $e\n$st");
+      try {
+        await downloadFilteredCouponIssueReportAsExcel();
+      } catch (clientErr) {
+        print("❌ Client-side Excel export also failed: $clientErr");
+      }
     } finally {
       _isDownloadingCouponIssueExcel = false;
       notifyListeners();
@@ -55964,8 +56024,9 @@ $st
   }
 
   void refreshCouponIssueReport() {
+    resetCouponIssueReportPaginationCursors();
     _selectedRouteNoForReport = '';
-    selectedRegionForCustomerReport = '';
+    selectedRegionForCustomerReport = 'Region';
 
     _selectedCity = '';
 
@@ -55983,7 +56044,6 @@ $st
     couponIssueReportTotalPages = 0;
     couponIssueReportDocCount = 0;
     isLoadingCouponIssueReport = false;
-    // fetchCouponNamesForReport();
     notifyListeners();
   }
 

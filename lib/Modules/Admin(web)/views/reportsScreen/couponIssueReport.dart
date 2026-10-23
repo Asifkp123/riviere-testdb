@@ -84,17 +84,80 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
       }
-      adminPro.selectedRegionForCustomerReport = effectiveRegion ?? 'Region';
-      await adminPro.fetchInitialCouponIssueReport(
-        staffType: adminPro.selectedStaffTypeReport,
-        staffQuery: adminPro.selectedValueforreport,
-        routeQuery: null,
-        regionQuery: adminPro.selectedRegionForCustomerReport,
-        queryText: adminPro.couponIssueReportSearchQuery.text.trim(),
-        fromDate: adminPro.fromCustomerReportDate,
-        toDate: adminPro.toCustomerReportDate,
-      );
+      if (adminPro.allCouponsListForReport.isEmpty) {
+        adminPro.fetchCouponNamesForReport();
+      }
+      if (adminPro.phoneOrderStaffList.isEmpty) {
+        adminPro.fetchStaffForPhoneOrderFilter();
+      }
+      _fetchData(page: 0);
     });
+  }
+
+  Future<void> _fetchData({int page = 0}) async {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    final region = appliedFilters?.region ?? effectiveRegion ?? 'Region';
+    final staffType = appliedFilters?.staffType ?? 'Staff Type';
+    final staffQuery = appliedFilters?.staff ?? '';
+    final product = appliedFilters?.product ?? 'Coupon Name';
+    final queryText = adminPro.couponIssueReportSearchQuery.text.trim();
+
+    DateTime? fromDate;
+    DateTime? toDate;
+    if (appliedFilters?.dateRange != null) {
+      fromDate = DateTime(
+        appliedFilters!.dateRange!.start.year,
+        appliedFilters!.dateRange!.start.month,
+        appliedFilters!.dateRange!.start.day,
+        0,
+        0,
+        0,
+      );
+      toDate = DateTime(
+        appliedFilters!.dateRange!.end.year,
+        appliedFilters!.dateRange!.end.month,
+        appliedFilters!.dateRange!.end.day,
+        23,
+        59,
+        59,
+        999,
+      );
+    } else {
+      fromDate = null;
+      toDate = null;
+    }
+
+    // Keep provider state in sync
+    adminPro.selectedRegionForCustomerReport = region;
+    adminPro.setSelectedCouponNameReport(product);
+    adminPro.setSelectedStaffTypeReport(staffType);
+    adminPro.updateSelectedValue(staffQuery);
+    adminPro.fromCustomerReportDate = fromDate;
+    adminPro.toCustomerReportDate = toDate;
+
+    if (page == 0) {
+      await adminPro.fetchInitialCouponIssueReport(
+        staffType: staffType,
+        staffQuery: staffQuery,
+        routeQuery: null,
+        regionQuery: region,
+        queryText: queryText,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+    } else {
+      await adminPro.fetchCouponIssueReportAtPage(
+        page,
+        staffType: staffType,
+        staffQuery: staffQuery,
+        routeQuery: null,
+        regionQuery: region,
+        queryText: queryText,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+    }
   }
 
   final List<String> headingsForCustomerConsumption = const [
@@ -113,17 +176,30 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
     BuildContext context,
     AdminProvider adminPro,
   ) async {
+    if (adminPro.regionListForRepost.length <= 1) {
+      await adminPro.fetchRegionsFromFirestore();
+    }
+    if (adminPro.allCouponsListForReport.isEmpty) {
+      await adminPro.fetchCouponNamesForReport();
+    }
+    if (adminPro.phoneOrderStaffList.isEmpty) {
+      await adminPro.fetchStaffForPhoneOrderFilter();
+    }
+    if (!mounted) return;
+
+    final initialFilter = isBranchManager
+        ? (appliedFilters ??
+            (effectiveRegion != null
+                ? ReportFilterModel(region: effectiveRegion)
+                : null))
+        : appliedFilters;
+
     final result = await showDialog<ReportFilterModel>(
       context: context,
       barrierColor: Colors.black.withOpacity(0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: isBranchManager
-              ? (appliedFilters ??
-                  (effectiveRegion != null
-                      ? ReportFilterModel(region: effectiveRegion)
-                      : null))
-              : appliedFilters,
+          initialFilter: initialFilter,
           // Enabled filters for Coupon Issue Report
           showDate: true,
           showRegion: true,
@@ -150,18 +226,53 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
           regions: isBranchManager
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,
-          products: adminPro.uniqueCouponNamesInReport,
+          products: adminPro.uniqueCouponNamesInReport.length > 1
+              ? adminPro.uniqueCouponNamesInReport
+              : (adminPro.allCouponsListForReport
+                  .map((c) => c['NAME']?.toString().trim() ?? '')
+                  .where((name) => name.isNotEmpty)
+                  .toSet()
+                  .toList()),
           staffTypes: const [
             'Salesman',
             'Sales Executive',
             'Driver',
+            'Cashier',
           ],
-          staffs: (adminPro.filterCouponIssueReportList
-                  .map((e) => e.staff)
+          staffs: adminPro.phoneOrderStaffList
+              .map((e) => e.staffName.trim())
+              .where((name) => name.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort(),
+          onGetStaffsByRegionAndType: (region, staffType) async {
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
+            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
+              if (adminPro.phoneOrderStaffList.isEmpty) {
+                await adminPro.fetchStaffForPhoneOrderFilter();
+              }
+              var list = adminPro.phoneOrderStaffList;
+              if (staffType != null &&
+                  staffType.isNotEmpty &&
+                  staffType != 'Staff Type' &&
+                  staffType != 'All') {
+                list = list
+                    .where((s) =>
+                        s.staffJobRole.toLowerCase() ==
+                        staffType.toLowerCase())
+                    .toList();
+              }
+              return list
+                  .map((e) => e.staffName.trim())
                   .where((name) => name.isNotEmpty)
                   .toSet()
-                  .toList())
-              ..sort(),
+                  .toList()
+                ..sort();
+            }
+            return adminPro.getStaffsByRegionAndType(reg, staffType);
+          },
         );
       },
     );
@@ -171,28 +282,7 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
         appliedFilters = result.hasAnyFilter ? result : null;
       });
 
-      if (result.dateRange != null) {
-        adminPro.fromCustomerReportDate = result.dateRange!.start;
-        adminPro.toCustomerReportDate = result.dateRange!.end;
-      } else {
-        adminPro.fromCustomerReportDate = null;
-        adminPro.toCustomerReportDate = null;
-      }
-      adminPro.selectedRegionForCustomerReport =
-          result.region ?? (effectiveRegion ?? 'Region');
-      adminPro.setSelectedCouponNameReport(result.product ?? '');
-      adminPro.setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
-      adminPro.updateSelectedValue(result.staff ?? '');
-
-      await adminPro.fetchInitialCouponIssueReport(
-        staffType: adminPro.selectedStaffTypeReport,
-        staffQuery: adminPro.selectedValueforreport,
-        routeQuery: null,
-        regionQuery: adminPro.selectedRegionForCustomerReport,
-        queryText: adminPro.couponIssueReportSearchQuery.text.trim(),
-        fromDate: adminPro.fromCustomerReportDate,
-        toDate: adminPro.toCustomerReportDate,
-      );
+      _fetchData(page: 0);
     }
   }
 
@@ -271,6 +361,7 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
                               adminPro.couponIssueReportSearchQuery,
                           width: 235,
                           onChanged: (value) {},
+                          onSubmitted: (value) => _fetchData(page: 0),
                         ),
                         const SizedBox(width: 10),
                         ReportFilterButton(
@@ -293,23 +384,7 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
                         ),
                         const SizedBox(width: 10),
                         ReportSearchButton(
-                          onTap: () =>
-                              adminPro.fetchInitialCouponIssueReport(
-                            staffType:
-                                adminPro.selectedStaffTypeReport,
-                            staffQuery:
-                                adminPro.selectedValueforreport,
-                            routeQuery: null,
-                            regionQuery: adminPro
-                                .selectedRegionForCustomerReport,
-                            queryText: adminPro
-                                .couponIssueReportSearchQuery.text
-                                .trim(),
-                            fromDate:
-                                adminPro.fromCustomerReportDate,
-                            toDate:
-                                adminPro.toCustomerReportDate,
-                          ),
+                          onTap: () => _fetchData(page: 0),
                         ),
                         const Spacer(),
                         RefreshButton(
@@ -330,30 +405,56 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
                               appliedFilters = null;
                             }
                             setState(() {});
-                            await adminPro.fetchInitialCouponIssueReport(
-                              staffType:
-                                  adminPro.selectedStaffTypeReport,
-                              staffQuery:
-                                  adminPro.selectedValueforreport,
-                              routeQuery: null,
-                              regionQuery: adminPro
-                                  .selectedRegionForCustomerReport,
-                              queryText: adminPro
-                                  .couponIssueReportSearchQuery.text
-                                  .trim(),
-                              fromDate:
-                                  adminPro.fromCustomerReportDate,
-                              toDate:
-                                  adminPro.toCustomerReportDate,
-                            );
+                            await _fetchData(page: 0);
                           },
                         ),
                         const SizedBox(width: 10),
                         ExcelDownloadButton(
                           isLoading:
                               adminPro.isDownloadingCouponIssueExcel,
-                          onTap: adminPro
-                              .downloadFilteredCouponIssueReportAsExcelApi,
+                          onTap: () async {
+                            final region = appliedFilters?.region ??
+                                effectiveRegion ??
+                                'Region';
+                            final staffType =
+                                appliedFilters?.staffType ?? 'Staff Type';
+                            final staffQuery =
+                                appliedFilters?.staff ?? '';
+                            final product =
+                                appliedFilters?.product ?? 'Coupon Name';
+
+                            DateTime? fromDate;
+                            DateTime? toDate;
+                            if (appliedFilters?.dateRange != null) {
+                              fromDate = DateTime(
+                                appliedFilters!.dateRange!.start.year,
+                                appliedFilters!.dateRange!.start.month,
+                                appliedFilters!.dateRange!.start.day,
+                                0,
+                                0,
+                                0,
+                              );
+                              toDate = DateTime(
+                                appliedFilters!.dateRange!.end.year,
+                                appliedFilters!.dateRange!.end.month,
+                                appliedFilters!.dateRange!.end.day,
+                                23,
+                                59,
+                                59,
+                                999,
+                              );
+                            }
+
+                            adminPro.selectedRegionForCustomerReport = region;
+                            adminPro.setSelectedCouponNameReport(product);
+                            adminPro.setSelectedStaffTypeReport(staffType);
+                            adminPro.updateSelectedValue(staffQuery);
+                            adminPro.fromCustomerReportDate = fromDate;
+                            adminPro.toCustomerReportDate = toDate;
+
+                            await adminPro
+                                .downloadFilteredCouponIssueReportAsExcelApi();
+                          },
                         ),
                       ],
                     ),
@@ -389,7 +490,9 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
                                 AlwaysStoppedAnimation<Color>(blue0DED),
                           ),
                         )
-                      : const PaginationCiWidget(),
+                      : PaginationCiWidget(
+                          onPageChanged: (page) => _fetchData(page: page),
+                        ),
                 );
               }),
             ],
@@ -632,7 +735,8 @@ List<Map<String, dynamic>> convertCustomerReportToRowsWithGroup(
 }
 
 class PaginationCiWidget extends StatelessWidget {
-  const PaginationCiWidget({super.key});
+  final Function(int page)? onPageChanged;
+  const PaginationCiWidget({super.key, this.onPageChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -645,40 +749,58 @@ class PaginationCiWidget extends StatelessWidget {
           isLoading: provider.isLoadingCouponIssueReport,
           callType: '',
           onPageSelected: (pageIndex, callType) {
-            provider.fetchCouponIssueReportAtPage(
-              pageIndex,
-              staffType: provider.selectedStaffTypeReport,
-              staffQuery: provider.selectedValueforreport,
-              routeQuery: null,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              queryText: provider.couponIssueReportSearchQuery.text,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
-            );
+            if (onPageChanged != null) {
+              onPageChanged!(pageIndex);
+            } else {
+              provider.fetchCouponIssueReportAtPage(
+                pageIndex,
+                staffType: provider.selectedStaffTypeReport,
+                staffQuery: provider.selectedValueforreport,
+                routeQuery: null,
+                regionQuery: provider.selectedRegionForCustomerReport,
+                queryText: provider.couponIssueReportSearchQuery.text,
+                fromDate: provider.fromCustomerReportDate,
+                toDate: provider.toCustomerReportDate,
+              );
+            }
           },
           onPreviousPage: () {
-            provider.fetchCouponIssueReportAtPage(
-              provider.couponIssueReportCurrentPageIndex - 1,
-              staffType: provider.selectedStaffTypeReport,
-              staffQuery: provider.selectedValueforreport,
-              routeQuery: null,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              queryText: provider.couponIssueReportSearchQuery.text,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
-            );
+            final prevPage = provider.couponIssueReportCurrentPageIndex - 1;
+            if (prevPage >= 0) {
+              if (onPageChanged != null) {
+                onPageChanged!(prevPage);
+              } else {
+                provider.fetchCouponIssueReportAtPage(
+                  prevPage,
+                  staffType: provider.selectedStaffTypeReport,
+                  staffQuery: provider.selectedValueforreport,
+                  routeQuery: null,
+                  regionQuery: provider.selectedRegionForCustomerReport,
+                  queryText: provider.couponIssueReportSearchQuery.text,
+                  fromDate: provider.fromCustomerReportDate,
+                  toDate: provider.toCustomerReportDate,
+                );
+              }
+            }
           },
           onNextPage: (callType) {
-            provider.fetchCouponIssueReportAtPage(
-              provider.couponIssueReportCurrentPageIndex + 1,
-              staffType: provider.selectedStaffTypeReport,
-              staffQuery: provider.selectedValueforreport,
-              routeQuery: null,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              queryText: provider.couponIssueReportSearchQuery.text,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
-            );
+            final nextPage = provider.couponIssueReportCurrentPageIndex + 1;
+            if (nextPage < provider.couponIssueReportTotalPages) {
+              if (onPageChanged != null) {
+                onPageChanged!(nextPage);
+              } else {
+                provider.fetchCouponIssueReportAtPage(
+                  nextPage,
+                  staffType: provider.selectedStaffTypeReport,
+                  staffQuery: provider.selectedValueforreport,
+                  routeQuery: null,
+                  regionQuery: provider.selectedRegionForCustomerReport,
+                  queryText: provider.couponIssueReportSearchQuery.text,
+                  fromDate: provider.fromCustomerReportDate,
+                  toDate: provider.toCustomerReportDate,
+                );
+              }
+            }
           },
           selectedColor: const Color(0xFF3F9DFF),
           unselectedColor: Colors.white,
