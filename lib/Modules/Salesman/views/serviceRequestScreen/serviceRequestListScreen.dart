@@ -491,6 +491,19 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       myTicketModelSm.subIssue.trim().toLowerCase() == "bottle quality";
 
                                   if (isQualityTicket) {
+                                    if (myTicketModelSm.callTypeStatus !=
+                                        "APPROVED") {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            "Quality task will be available only after Sales Manager approval.",
+                                          ),
+                                        ),
+                                      );
+                                      return;
+                                    }
+
                                     final freshTicket =
                                         await sPro.fetchSingleTicket(
                                             myTicketModelSm.docId);

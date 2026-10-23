@@ -2254,16 +2254,21 @@ void showRegisterComplaintDialog(
                                         selectedBottleProductId,
                                         additionalData: additionalData,
                                         customerDataSalesMan: customerData,
-                                        damageItems: (isReplacementSelected || isQualitySelected) && selectedDamageProductId.isNotEmpty
-                                            ? [
+                                          damageItems: (isReplacementSelected || isQualitySelected) && selectedDamageProductId.isNotEmpty
+                                          ? [
                                           {
-                                            'productCategory': selectedDamageProductCategory,
-                                            'productId': selectedDamageProductId,
-                                            'productName': selectedReasonType,
-                                            'quantity': bottleCount,
-                                          }
-                                        ]
-                                            : [],
+                                          'productCategory': selectedDamageProductCategory,
+                                          'productId': selectedDamageProductId,
+                                                                                    'productName': selectedReasonType,
+                                                                                      'productName': isQualitySelected
+                                                                                         ? (isWaterQualitySelected
+                                                                                              ? selectedWaterQualityIssue
+                                                                                             : selectedBottleQualityIssue)
+                                                                                     : selectedReasonType,
+                                      'quantity': bottleCount,
+                                      }
+                                      ]
+                                          : [],
                                       );
                                       Navigator.pop(context);
                                       Navigator.pop(context);

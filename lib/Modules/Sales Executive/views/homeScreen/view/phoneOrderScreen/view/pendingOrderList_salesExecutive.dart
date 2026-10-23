@@ -346,7 +346,7 @@ class PhoneOrderDetailScreenForSalesExecutive extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
-                "assets/images/Comfirm_Successfull-ezgif.com-gif-to-webp-converter.webp",
+                "assets/images/Comfirm_Successfull.gif",
                 scale: 7,
               ),
               const Text(
