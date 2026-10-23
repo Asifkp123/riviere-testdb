@@ -99,6 +99,9 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
       }
+      if (adminPro.phoneOrderStaffList.isEmpty) {
+        adminPro.fetchStaffForPhoneOrderFilter();
+      }
       _fetchData(page: 0);
     });
   }
@@ -134,6 +137,9 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
 
     if (adminPro.regionListForRepost.length <= 1) {
       await adminPro.fetchRegionsFromFirestore();
+    }
+    if (adminPro.phoneOrderStaffList.isEmpty) {
+      await adminPro.fetchStaffForPhoneOrderFilter();
     }
     if (!mounted) return;
 
@@ -191,27 +197,72 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
             }
             return adminPro.getRoutesByRegion(context, reg);
           },
-          // List staffs only when region AND route are applied
+          onGetStaffsByRegionAndType: (region, staffType) async {
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
+            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
+              if (adminPro.phoneOrderStaffList.isEmpty) {
+                await adminPro.fetchStaffForPhoneOrderFilter();
+              }
+              return adminPro.phoneOrderStaffList
+                  .map((e) => e.staffName.trim())
+                  .where((name) => name.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
+            }
+            return adminPro.getStaffsByRegionAndType(reg, staffType);
+          },
           onGetStaffsByRegionRouteAndType: (region, route, staffType) async {
             final reg = isBranchManager
                 ? (region ?? effectiveRegion ?? 'Region')
                 : (region ?? 'Region');
-            if (reg.isEmpty ||
-                reg == 'Region' ||
-                reg == 'All' ||
-                route == null ||
-                route.isEmpty ||
-                route == 'Route' ||
-                route == 'All') {
-              return <String>[];
+            final bool hasReg =
+                reg.isNotEmpty && reg != 'Region' && reg != 'All';
+            final bool hasRoute = route != null &&
+                route.isNotEmpty &&
+                route != 'Route' &&
+                route != 'All';
+
+            if (!hasReg && !hasRoute) {
+              if (adminPro.phoneOrderStaffList.isEmpty) {
+                await adminPro.fetchStaffForPhoneOrderFilter();
+              }
+              return adminPro.phoneOrderStaffList
+                  .map((e) => e.staffName.trim())
+                  .where((name) => name.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
             }
+
+            if (hasRoute && hasReg) {
+              final byRoute = await adminPro.getStaffsByRegionAndType(
+                reg,
+                staffType,
+                route: route,
+              );
+              final byRegion = await adminPro.getStaffsByRegionAndType(
+                reg,
+                staffType,
+              );
+              final combined = {...byRoute, ...byRegion}.toList()..sort();
+              return combined.isNotEmpty ? combined : byRoute;
+            }
+
             return adminPro.getStaffsByRegionAndType(
-              reg,
+              hasReg ? reg : null,
               staffType,
-              route: route,
+              route: hasRoute ? route : null,
             );
           },
-          staffs: const [],
+          staffs: adminPro.phoneOrderStaffList
+              .map((e) => e.staffName.trim())
+              .where((name) => name.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort(),
         );
       },
     );
