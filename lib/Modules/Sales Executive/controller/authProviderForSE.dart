@@ -1088,7 +1088,8 @@ return true;
     PackageInfo.fromPlatform().then((value) {
       currentVersion=value.version;
       buildNumber = value.buildNumber;
-      appVersion=buildNumber;
+      // appVersion=buildNumber;
+      appVersion = '${value.version.split('.')[0]}.${value.version.split('.')[1]}';
       print(appVersion.toString()+"edfesappversion");
 
       notifyListeners();
