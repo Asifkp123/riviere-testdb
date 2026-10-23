@@ -24,6 +24,33 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "BANK_AMOUNT",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
           "fieldPath": "ADDED_ADMIN_TYPE",
           "order": "ASCENDING"
         },
