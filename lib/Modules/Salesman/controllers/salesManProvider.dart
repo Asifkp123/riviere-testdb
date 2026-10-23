@@ -22149,7 +22149,8 @@ class SalesManProvider extends ChangeNotifier {
     Map<String, dynamic>? additionalData,
     CustomerDetailsModel? customerDataSalesMan,
     List<Map<String, dynamic>>? damageItems,
-  }) async {
+  })
+  async {
     String complaintId =
         'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
     String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
