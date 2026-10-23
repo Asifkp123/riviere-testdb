@@ -1469,7 +1469,6 @@ class SalesManProvider extends ChangeNotifier {
               existingTicketData['REQUESTED_TYPE_ID'] ??
               existingCareData['SALES_MANAGER_ID'] ??
               existingTicketData['SALES_MANAGER_ID'] ??
-              existingCareData['ACKNOWLEDGED_BY_ID'] ??
               '')
           .toString();
 
@@ -1491,11 +1490,16 @@ class SalesManProvider extends ChangeNotifier {
         if (remarks != null) "REJECTION_REMARK": remarks,
       };
 
+      final bool isNewConnection = (existingCareData['CALL_TYPE'] == 'NEW_CONNECTION' ||
+          existingTicketData['CALL_TYPE'] == 'NEW_CONNECTION' ||
+          existingCareData['NEW_CONNECTION_ADDED_TO'] != null ||
+          existingTicketData['NEW_CONNECTION_ADDED_TO'] != null);
+
       if (status == "REJECTED") {
         updateData["CALL_TYPE_STATUS"] = "REASSIGN";
         updateData["STATUS"] = "REASSIGN";
         updateData["CALLED_STATUS"] = "Pending";
-        if (smId.isNotEmpty) {
+        if (smId.isNotEmpty && !isNewConnection) {
           updateData["ASSIGNED_TO"] = "Sales Manager";
           updateData["ASSIGNED_STAFF_ID"] = [smId];
           updateData["SALES_MANAGER_ID"] = smId;
@@ -1513,12 +1517,18 @@ class SalesManProvider extends ChangeNotifier {
 
       await db.collection("CUSTOMER_LOGS").doc(activeLogId).set(updateData, SetOptions(merge: true));
 
+      if (isNewConnection) {
+        try {
+          await db.collection("CUSTOMERS").doc(docId).set(updateData, SetOptions(merge: true));
+        } catch (_) {}
+      }
+
       try {
         await db.collection("SERVICE_REQUEST").doc(docId).set(updateData, SetOptions(merge: true));
       } catch (_) {}
 
       if (status == "REJECTED") {
-        if (smId.isNotEmpty) {
+        if (smId.isNotEmpty && !isNewConnection) {
           // Task from Sales Manager: Route exclusively to Sales Manager pending list.
           // Delete from CUSTOMER_CARE_PENDING_TASKS so Customer Care never sees it.
           await db
@@ -1532,7 +1542,11 @@ class SalesManProvider extends ChangeNotifier {
                 .delete();
           }
         } else {
-          // Task directly from Customer Care: Route to Customer Care pending tasks
+          // Task directly from Customer Care (including New Connection): Route to Customer Care pending tasks
+          final String resolvedCallType = isNewConnection
+              ? "NEW_CONNECTION"
+              : (existingCareData['CALL_TYPE'] ?? existingTicketData['CALL_TYPE'] ?? "TICKET").toString();
+
           final Map<String, dynamic> pendingTaskData = {
             ...existingTicketData,
             ...existingCareData,
@@ -1541,7 +1555,7 @@ class SalesManProvider extends ChangeNotifier {
             "TICKET_ID": docId,
             "ID": docId,
             "ACTIVE_LOG_ID": activeLogId,
-            "CALL_TYPE": (existingCareData['CALL_TYPE'] ?? existingTicketData['CALL_TYPE'] ?? "TICKET").toString(),
+            "CALL_TYPE": resolvedCallType,
             "CALLED_STATUS": "Pending",
             "CALL_TYPE_STATUS": "REASSIGN",
             "STATUS": "REASSIGN",
@@ -7055,10 +7069,15 @@ class SalesManProvider extends ChangeNotifier {
             final bool isAttending = calledStatus == "Attending" ||
                 calledStatus == "ATTENDING" ||
                 callTypeStatus == "ATTENDING";
-            final bool isReassign = callTypeStatus == "REASSIGN" ||
-                (data['ACKNOWLEDGMENT_STATUS']?.toString().toUpperCase() == "REJECTED");
+            final bool isReassign = callTypeStatus == "REASSIGN";
 
             if (!isPending && !isRescheduled && !isAttending && !isReassign) continue;
+
+            // Skip tasks rejected by route that haven't been reassigned by Customer Care
+            if (data['ACKNOWLEDGMENT_STATUS']?.toString().toUpperCase() == 'REJECTED' &&
+                !isReassign) {
+              continue;
+            }
 
             String? dateStr;
             if (data['DATE'] != null &&
@@ -7157,6 +7176,7 @@ class SalesManProvider extends ChangeNotifier {
                 DateTime? compareDate = parsedCreation;
                 if (isAttending || isReassign) {
                   compareDate = parseDateStr(data['ATTENDED_DATE']?.toString()) ??
+                      parseDateStr(data['REASSIGNED_DATE']?.toString()) ??
                       parseDateStr(data['CALLED_DATE']?.toString()) ??
                       parsedCreation;
                 }
@@ -19717,14 +19737,7 @@ class SalesManProvider extends ChangeNotifier {
               .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
               .where("CALL_TYPE_STATUS", isEqualTo: "ATTENDING")));
 
-          // 4. Rejected acknowledgment
-          queryFutures.add(safeQuery(db
-              .collection("CUSTOMER_CARE_LOGS")
-              .where("CALL_TYPE", whereIn: allowedCallTypes)
-              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-              .where("ACKNOWLEDGMENT_STATUS", isEqualTo: "REJECTED")));
-
-          // 5. Dual-field queries without CALL_TYPE whereIn to bypass any multi-field composite indexes
+          // 4. Dual-field queries without CALL_TYPE whereIn to bypass any multi-field composite indexes
           queryFutures.add(safeQuery(db
               .collection("CUSTOMER_CARE_LOGS")
               .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
@@ -19737,10 +19750,6 @@ class SalesManProvider extends ChangeNotifier {
               .collection("CUSTOMER_CARE_LOGS")
               .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
               .where("CALL_TYPE_STATUS", isEqualTo: "REASSIGN")));
-          queryFutures.add(safeQuery(db
-              .collection("CUSTOMER_CARE_LOGS")
-              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-              .where("ACKNOWLEDGMENT_STATUS", isEqualTo: "REJECTED")));
         }
       } else {
         // Sales Executive queries
@@ -19789,11 +19798,6 @@ class SalesManProvider extends ChangeNotifier {
               .where("CALL_TYPE", whereIn: allowedCallTypes)
               .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
               .where("CALL_TYPE_STATUS", isEqualTo: "ATTENDING")));
-          queryFutures.add(safeQuery(db
-              .collection("CUSTOMER_CARE_LOGS")
-              .where("CALL_TYPE", whereIn: allowedCallTypes)
-              .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
-              .where("ACKNOWLEDGMENT_STATUS", isEqualTo: "REJECTED")));
         }
       }
 
@@ -19836,6 +19840,12 @@ class SalesManProvider extends ChangeNotifier {
             data['REGION_ID'].toString().isNotEmpty &&
             data['REGION_ID'].toString() != regionId &&
             data['SHIFTED_REGION_ID']?.toString() != regionId) {
+          continue;
+        }
+
+        // Skip tasks rejected by route that haven't been reassigned by Customer Care
+        if (data['ACKNOWLEDGMENT_STATUS']?.toString().toUpperCase() == 'REJECTED' &&
+            data['CALL_TYPE_STATUS']?.toString().toUpperCase() != 'REASSIGN') {
           continue;
         }
 
@@ -19934,8 +19944,7 @@ class SalesManProvider extends ChangeNotifier {
             data['CALLED_STATUS'] == "Attending" ||
             data['CALLED_STATUS'] == "ATTENDING" ||
             data['CALL_TYPE_STATUS'] == "ATTENDING" ||
-            data['CALL_TYPE_STATUS'] == "REASSIGN" ||
-            (data['ACKNOWLEDGMENT_STATUS']?.toString().toUpperCase() == "REJECTED");
+            data['CALL_TYPE_STATUS'] == "REASSIGN";
 
         // 1. Get creation date
         String? addedByDateStr;
@@ -19984,13 +19993,6 @@ class SalesManProvider extends ChangeNotifier {
           } else if (actRaw is String) {
             parsedActionDate = parseDate(actRaw.trim());
           }
-        } else if (data['UPDATED_AT'] != null &&
-            data['UPDATED_AT'] is Timestamp) {
-          parsedActionDate = (data['UPDATED_AT'] as Timestamp).toDate();
-        } else if (data['UPDATED_BY_DATE_MILLI'] != null &&
-            data['UPDATED_BY_DATE_MILLI'] is int) {
-          parsedActionDate = DateTime.fromMillisecondsSinceEpoch(
-              data['UPDATED_BY_DATE_MILLI']);
         }
 
         // Normalize dates to DateTime for comparison
@@ -20037,11 +20039,8 @@ class SalesManProvider extends ChangeNotifier {
             if (compareDate == null) {
               if (isAttendingOrReassign) {
                 compareDate = parseDate(data['ATTENDED_DATE']?.toString()) ??
+                    parseDate(data['REASSIGNED_DATE']?.toString()) ??
                     parseDate(data['CALLED_DATE']?.toString()) ??
-                    (data['ACKNOWLEDGED_AT'] is Timestamp
-                        ? (data['ACKNOWLEDGED_AT'] as Timestamp).toDate()
-                        : parseDate(data['ACKNOWLEDGED_AT']?.toString())) ??
-                    parsedActionDate ??
                     parsedCreation;
               } else {
                 compareDate = parsedCreation;
@@ -20051,8 +20050,6 @@ class SalesManProvider extends ChangeNotifier {
               shouldAdd = compareDate.year == parsedToday.year &&
                   compareDate.month == parsedToday.month &&
                   compareDate.day == parsedToday.day;
-            } else if (isToday) {
-              shouldAdd = true;
             }
           }
         }
