@@ -15,13 +15,89 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_s
 import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class CouponIssueReport extends StatelessWidget {
-  CouponIssueReport({super.key});
+class CouponIssueReport extends StatefulWidget {
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
 
-  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
-      ValueNotifier<ReportFilterModel?>(null);
+  const CouponIssueReport({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
 
-  final List<String> headingsForCustomerConsumption = [
+  @override
+  State<CouponIssueReport> createState() => _CouponIssueReportState();
+}
+
+class _CouponIssueReportState extends State<CouponIssueReport> {
+  ReportFilterModel? appliedFilters;
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion {
+    if (appliedFilters?.region != null && appliedFilters!.region!.isNotEmpty) {
+      return appliedFilters!.region;
+    }
+    if (isBranchManager) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adminPro.bmRegionNames.isNotEmpty
+              ? adminPro.bmRegionNames.first
+              : null);
+    }
+    return null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
+      appliedFilters = ReportFilterModel(region: widget.branchRegion);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (isBranchManager) {
+        final regions = await adminPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (appliedFilters?.region == null ||
+              appliedFilters!.region!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                appliedFilters = (appliedFilters ?? const ReportFilterModel())
+                    .copyWith(region: defaultReg);
+              });
+            }
+          }
+        }
+      }
+      if (adminPro.regionListForRepost.length <= 1) {
+        adminPro.fetchRegionsFromFirestore();
+      }
+      adminPro.selectedRegionForCustomerReport = effectiveRegion ?? 'Region';
+      await adminPro.fetchInitialCouponIssueReport(
+        staffType: adminPro.selectedStaffTypeReport,
+        staffQuery: adminPro.selectedValueforreport,
+        routeQuery: null,
+        regionQuery: adminPro.selectedRegionForCustomerReport,
+        queryText: adminPro.couponIssueReportSearchQuery.text.trim(),
+        fromDate: adminPro.fromCustomerReportDate,
+        toDate: adminPro.toCustomerReportDate,
+      );
+    });
+  }
+
+  final List<String> headingsForCustomerConsumption = const [
     'SL',
     'Added Date',
     'Region',
@@ -42,7 +118,12 @@ class CouponIssueReport extends StatelessWidget {
       barrierColor: Colors.black.withOpacity(0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: _appliedFiltersNotifier.value,
+          initialFilter: isBranchManager
+              ? (appliedFilters ??
+                  (effectiveRegion != null
+                      ? ReportFilterModel(region: effectiveRegion)
+                      : null))
+              : appliedFilters,
           // Enabled filters for Coupon Issue Report
           showDate: true,
           showRegion: true,
@@ -66,7 +147,9 @@ class CouponIssueReport extends StatelessWidget {
           showPrice: false,
           showOthers: false,
           // Dynamic data options
-          regions: adminPro.regionListForRepost,
+          regions: isBranchManager
+              ? adminPro.bmRegionNames
+              : adminPro.regionListForRepost,
           products: adminPro.uniqueCouponNamesInReport,
           staffTypes: const [
             'Salesman',
@@ -84,7 +167,9 @@ class CouponIssueReport extends StatelessWidget {
     );
 
     if (result != null) {
-      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
+      setState(() {
+        appliedFilters = result.hasAnyFilter ? result : null;
+      });
 
       if (result.dateRange != null) {
         adminPro.fromCustomerReportDate = result.dateRange!.start;
@@ -93,7 +178,8 @@ class CouponIssueReport extends StatelessWidget {
         adminPro.fromCustomerReportDate = null;
         adminPro.toCustomerReportDate = null;
       }
-      adminPro.selectedRegionForCustomerReport = result.region ?? 'Region';
+      adminPro.selectedRegionForCustomerReport =
+          result.region ?? (effectiveRegion ?? 'Region');
       adminPro.setSelectedCouponNameReport(result.product ?? '');
       adminPro.setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
       adminPro.updateSelectedValue(result.staff ?? '');
@@ -175,68 +261,106 @@ class CouponIssueReport extends StatelessWidget {
               Container(
                 color: clFFFFFF,
                 padding: const EdgeInsets.all(16.0),
-                child: ValueListenableBuilder<ReportFilterModel?>(
-                  valueListenable: _appliedFiltersNotifier,
-                  builder: (context, appliedFilters, _) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            CustomSearchFieldForReports(
-                              controller:
-                                  adminPro.couponIssueReportSearchQuery,
-                              width: 235,
-                              onChanged: (value) {},
-                            ),
-                            const SizedBox(width: 10),
-                            ReportFilterButton(
-                              onTap: () =>
-                                  _openFilterDialog(context, adminPro),
-                              hasActiveFilters: appliedFilters != null,
-                            ),
-                            const SizedBox(width: 10),
-                            ReportSearchButton(
-                              onTap: () =>
-                                  adminPro.fetchInitialCouponIssueReport(
-                                staffType:
-                                    adminPro.selectedStaffTypeReport,
-                                staffQuery:
-                                    adminPro.selectedValueforreport,
-                                routeQuery: null,
-                                regionQuery: adminPro
-                                    .selectedRegionForCustomerReport,
-                                queryText: adminPro
-                                    .couponIssueReportSearchQuery.text
-                                    .trim(),
-                                fromDate:
-                                    adminPro.fromCustomerReportDate,
-                                toDate:
-                                    adminPro.toCustomerReportDate,
-                              ),
-                            ),
-                            const Spacer(),
-                            RefreshButton(
-                              onTap: () {
-                                _appliedFiltersNotifier.value = null;
-                                adminPro.refreshCouponIssueReport();
-                              },
-                            ),
-                            const SizedBox(width: 10),
-                            ExcelDownloadButton(
-                              isLoading:
-                                  adminPro.isDownloadingCouponIssueExcel,
-                              onTap: adminPro
-                                  .downloadFilteredCouponIssueReportAsExcelApi,
-                            ),
-                          ],
+                        CustomSearchFieldForReports(
+                          controller:
+                              adminPro.couponIssueReportSearchQuery,
+                          width: 235,
+                          onChanged: (value) {},
                         ),
-                        ReportAppliedFiltersWidget(
-                          appliedFilters: appliedFilters,
+                        const SizedBox(width: 10),
+                        ReportFilterButton(
+                          onTap: () =>
+                              _openFilterDialog(context, adminPro),
+                          hasActiveFilters: isBranchManager
+                              ? (appliedFilters != null &&
+                                  ((appliedFilters!.region != null &&
+                                          appliedFilters!.region !=
+                                              (widget.branchRegion ??
+                                                  (adminPro.bmRegionNames.isNotEmpty
+                                                      ? adminPro.bmRegionNames.first
+                                                      : null))) ||
+                                      appliedFilters!.dateRange != null ||
+                                      appliedFilters!.staffType != null ||
+                                      appliedFilters!.staff != null ||
+                                      appliedFilters!.product != null))
+                              : (appliedFilters != null &&
+                                  appliedFilters!.hasAnyFilter),
+                        ),
+                        const SizedBox(width: 10),
+                        ReportSearchButton(
+                          onTap: () =>
+                              adminPro.fetchInitialCouponIssueReport(
+                            staffType:
+                                adminPro.selectedStaffTypeReport,
+                            staffQuery:
+                                adminPro.selectedValueforreport,
+                            routeQuery: null,
+                            regionQuery: adminPro
+                                .selectedRegionForCustomerReport,
+                            queryText: adminPro
+                                .couponIssueReportSearchQuery.text
+                                .trim(),
+                            fromDate:
+                                adminPro.fromCustomerReportDate,
+                            toDate:
+                                adminPro.toCustomerReportDate,
+                          ),
+                        ),
+                        const Spacer(),
+                        RefreshButton(
+                          onTap: () async {
+                            final defaultRegion = isBranchManager
+                                ? (widget.branchRegion ??
+                                    (adminPro.bmRegionNames.isNotEmpty
+                                        ? adminPro.bmRegionNames.first
+                                        : null))
+                                : null;
+                            adminPro.refreshCouponIssueReport();
+                            if (defaultRegion != null) {
+                              adminPro.selectedRegionForCustomerReport =
+                                  defaultRegion;
+                              appliedFilters =
+                                  ReportFilterModel(region: defaultRegion);
+                            } else {
+                              appliedFilters = null;
+                            }
+                            setState(() {});
+                            await adminPro.fetchInitialCouponIssueReport(
+                              staffType:
+                                  adminPro.selectedStaffTypeReport,
+                              staffQuery:
+                                  adminPro.selectedValueforreport,
+                              routeQuery: null,
+                              regionQuery: adminPro
+                                  .selectedRegionForCustomerReport,
+                              queryText: adminPro
+                                  .couponIssueReportSearchQuery.text
+                                  .trim(),
+                              fromDate:
+                                  adminPro.fromCustomerReportDate,
+                              toDate:
+                                  adminPro.toCustomerReportDate,
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 10),
+                        ExcelDownloadButton(
+                          isLoading:
+                              adminPro.isDownloadingCouponIssueExcel,
+                          onTap: adminPro
+                              .downloadFilteredCouponIssueReportAsExcelApi,
                         ),
                       ],
-                    );
-                  },
+                    ),
+                    ReportAppliedFiltersWidget(
+                      appliedFilters: appliedFilters,
+                    ),
+                  ],
                 ),
               ),
 

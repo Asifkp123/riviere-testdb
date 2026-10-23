@@ -136,7 +136,11 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
         branchRegion: widget.regionName,
         branchRegionId: widget.regionId,
       ),
-      CouponIssueReport(),
+      CouponIssueReport(
+        userRole: widget.userRole,
+        branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
+      ),
       DSRClearanceReportScreen(
         userRole: widget.userRole,
         branchRegion: widget.regionName,
