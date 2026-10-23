@@ -13,6 +13,7 @@ import 'AssignCheckBoxForCustomer.dart';
 class OtherCallForCustomerCare extends StatefulWidget {
   final String cusId, route, routeId;
   final String? docId; // NEW: Add docId for edit mode
+  final bool isReassign;
 
   const OtherCallForCustomerCare({
     super.key,
@@ -20,6 +21,7 @@ class OtherCallForCustomerCare extends StatefulWidget {
     required this.route,
     required this.routeId,
     this.docId, // NEW: Optional docId
+    this.isReassign = false,
   });
 
   @override
@@ -31,9 +33,11 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<CustomerCareWebMainProvider>().clearPhoneOrder();
-    });
+    if (widget.docId == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.read<CustomerCareWebMainProvider>().clearCallOtherFormData();
+      });
+    }
   }
 
   @override
@@ -59,8 +63,8 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
             Center(
               child: Text_Widget(
                 text: widget.docId != null
-                    ? "Edit Other Call"
-                    : "Other Call", // MODIFIED
+                    ? (widget.isReassign ? "Reassign Other Call" : "Edit Other Call")
+                    : "Other Call",
                 fontSize: font12,
                 fontweight: wt600,
                 color: black1111,
@@ -395,14 +399,18 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                           onTap: () async {
                             if (value19.selectedDate == null ||
                                 value19.selectedDate.toString().isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Please select a date"),
-                                  backgroundColor: Colors.red,
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                              return;
+                              if (widget.docId != null) {
+                                value19.updateDate(DateTime.now());
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Please select a date"),
+                                    backgroundColor: Colors.red,
+                                    duration: Duration(seconds: 2),
+                                  ),
+                                );
+                                return;
+                              }
                             }
 
                             final jobRoleError = value19.validateJobAssignment(
@@ -445,9 +453,8 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                                     selectedJobRoll.jobRollName == 'Route'
                                         ? value19.selectedPhoneOrderRouteId
                                         : widget.route,
-
-                                docId:
-                                    widget.docId, // NEW: Pass docId for editing
+                                docId: widget.docId, // Pass docId for editing
+                                isReassign: widget.isReassign,
                                 context: context,
                               );
 
@@ -504,7 +511,7 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                             ),
                             child: Center(
                               child: Text_Widget(
-                                text: "Submit",
+                                text: widget.isReassign ? "Reassign" : "Submit",
                                 fontSize: font11,
                                 fontweight: wt600,
                                 color: whiteFFFF,

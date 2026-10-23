@@ -951,54 +951,54 @@ Widget pending(
                                 ],
                               ),
                             ),
-                          if (task.acknowledgmentStatus == 'REJECTED' ||
-                              (task.rejectionRemark != null &&
-                                  task.rejectionRemark != '-' &&
-                                  task.rejectionRemark!.isNotEmpty))
-                            Container(
-                              width: double.infinity,
-                              margin: const EdgeInsets.only(bottom: 10),
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: Colors.red.shade50,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: Colors.red.shade200),
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Icon(Icons.error_outline,
-                                      size: 18, color: Colors.red.shade700),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          "Rejected by Salesman",
-                                          style: GoogleFonts.inter(
-                                            color: Colors.red.shade800,
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          task.rejectionRemark ??
-                                              "No remark provided",
-                                          style: GoogleFonts.inter(
-                                            color: Colors.red.shade900,
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                          // if (task.acknowledgmentStatus == 'REJECTED' ||
+                          //     (task.rejectionRemark != null &&
+                          //         task.rejectionRemark != '-' &&
+                          //         task.rejectionRemark!.isNotEmpty))
+                          //   Container(
+                          //     width: double.infinity,
+                          //     margin: const EdgeInsets.only(bottom: 10),
+                          //     padding: const EdgeInsets.all(10),
+                          //     decoration: BoxDecoration(
+                          //       color: Colors.red.shade50,
+                          //       borderRadius: BorderRadius.circular(8),
+                          //       border: Border.all(color: Colors.red.shade200),
+                          //     ),
+                          //     child: Row(
+                          //       crossAxisAlignment: CrossAxisAlignment.start,
+                          //       children: [
+                          //         Icon(Icons.error_outline,
+                          //             size: 18, color: Colors.red.shade700),
+                          //         const SizedBox(width: 8),
+                          //         Expanded(
+                          //           child: Column(
+                          //             crossAxisAlignment:
+                          //                 CrossAxisAlignment.start,
+                          //             children: [
+                          //               Text(
+                          //                 "Rejected by Salesman",
+                          //                 style: GoogleFonts.inter(
+                          //                   color: Colors.red.shade800,
+                          //                   fontWeight: FontWeight.w700,
+                          //                   fontSize: 12,
+                          //                 ),
+                          //               ),
+                          //               const SizedBox(height: 2),
+                          //               Text(
+                          //                 task.rejectionRemark ??
+                          //                     "No remark provided",
+                          //                 style: GoogleFonts.inter(
+                          //                   color: Colors.red.shade900,
+                          //                   fontWeight: FontWeight.w400,
+                          //                   fontSize: 12,
+                          //                 ),
+                          //               ),
+                          //             ],
+                          //           ),
+                          //         ),
+                          //       ],
+                          //     ),
+                          //   ),
                           task.customerName.isNotEmpty &&
                                   task.customerName != '-'
                               ? Padding(

@@ -5923,8 +5923,10 @@ class HeadCashierMainProvider with ChangeNotifier {
       final uri = Uri.parse("$backendUrl/api/se-or-route-sales-report-head-cashier").replace(
         queryParameters: queryParameters,
       );
+      debugPrint("📡 [HC Telemetry] Calling sales report API: $uri");
 
       final response = await http.get(uri);
+      debugPrint("📥 [HC Telemetry] Response status: ${response.statusCode}");
 
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
@@ -5968,7 +5970,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           throw Exception(jsonResponse['message'] ?? "Failed to fetch sales report data");
         }
       } else {
-        throw Exception("Server returned status code: ${response.statusCode}");
+        debugPrint("📥 [HC Telemetry] Response body: ${response.body}");
+        throw Exception("Server returned status code ${response.statusCode}: ${response.body}");
       }
 
       notifyListeners();
@@ -6631,22 +6634,25 @@ class HeadCashierMainProvider with ChangeNotifier {
   // }
 /// backend function
   Future<void> fetchShortageOrExcessForHeadCashier(
-      String regionId, String type) async {
+      String regionId, String type, {String? routeNumber}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchShortageOrExcessForHeadCashier',
       customTag: type,
     );
-    print("🔥 [HC Telemetry] fetchShortageOrExcessForHeadCashier started (type=$type, regionId=$regionId)");
+    print("🔥 [HC Telemetry] fetchShortageOrExcessForHeadCashier started (type=$type, regionId=$regionId, route=$routeNumber)");
     customersByPaymentTypeList.clear();
 
     try {
-      // Build URI with query parameters
-      // NOTE: Replace `baseUrl` with your actual API server URL variable
+      final Map<String, String> queryParameters = {
+        'regionId': regionId,
+        'type': type,
+      };
+      if (routeNumber != null && routeNumber.isNotEmpty) {
+        queryParameters['routeNumber'] = routeNumber;
+      }
+
       final uri = Uri.parse("$backendUrl/api/shortage-or-excess-head-cashier").replace(
-        queryParameters: {
-          'regionId': regionId,
-          'type': type,
-        },
+        queryParameters: queryParameters,
       );
 
       final response = await http.get(uri, headers: {
@@ -6662,7 +6668,35 @@ class HeadCashierMainProvider with ChangeNotifier {
             return Map<String, dynamic>.from(item);
           }).toList();
 
-          print("✅ [HC Telemetry] fetchShortageOrExcessForHeadCashier completed: ${customersByPaymentTypeList.length} records");
+          int totalQty = 0;
+          double totalAmt = 0.0;
+          for (var item in customersByPaymentTypeList) {
+            if (item['products'] != null && (item['products'] as List).isNotEmpty) {
+              for (var prod in (item['products'] as List)) {
+                if (prod is Map) {
+                  int q = ((prod['qty'] ?? prod['quantity'] ?? 0) as num).toInt();
+                  double p = ((prod['price'] ?? prod['PRICE'] ?? 0.0) as num).toDouble();
+                  totalQty += q;
+                  totalAmt += (p * q);
+                }
+              }
+            } else {
+              int q = ((item['quantity'] ?? item['qty'] ?? 0) as num).toInt();
+              double p = ((item['price'] ?? item['PRICE'] ?? 0.0) as num).toDouble();
+              totalQty += q;
+              totalAmt += (p * q);
+            }
+          }
+
+          if (type.toLowerCase() == 'shortage') {
+            shortageCount = totalQty;
+            shortageAmount = totalAmt;
+          } else if (type.toLowerCase() == 'excess') {
+            excessCount = totalQty;
+            excessAmount = totalAmt;
+          }
+
+          print("✅ [HC Telemetry] fetchShortageOrExcessForHeadCashier completed: ${customersByPaymentTypeList.length} records (count: $totalQty, amount: $totalAmt)");
         } else {
           throw Exception(responseData['message'] ?? "Unknown server error");
         }

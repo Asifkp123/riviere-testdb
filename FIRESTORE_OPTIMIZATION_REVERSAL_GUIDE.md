@@ -78,16 +78,17 @@
   - In `sub1`, remove `if (assignedRole == 'salesmanager') continue;` and status additions.
   - In `sub2`, revert `countServiceReq = snapshot.docs.where(...).length;` back to `countServiceReq = snapshot.docs.length;`.
 
-#### G. `fetchAssignedPendingTasks` - Attending & Reassigned Route Tasks
+#### G. `fetchAssignedPendingTasks` - Attending & Reassigned Route Tasks & Old Rejected Exclusion
 * **File Line**: [Lines ~19610-20100](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L19610)
 * **What was changed**:
-  - Added Firestore queries querying route-assigned tasks with `CALLED_STATUS == 'Attending'`, `CALLED_STATUS == 'ATTENDING'`, `CALL_TYPE_STATUS == 'REASSIGN'`, `CALL_TYPE_STATUS == 'ATTENDING'`, and `ACKNOWLEDGMENT_STATUS == 'REJECTED'`.
-  - Added dual-field fallback queries directly on `ASSIGNED_ROUTE` to bypass composite index constraints.
-  - Wrapped each query in a `safeQuery` helper so missing composite indexes do not crash concurrent execution.
-  - Added `ATTENDED_DATE`, `CALLED_DATE`, and `ACKNOWLEDGED_AT` to date parsing to ensure tasks attended/reassigned today are counted for today.
-* **Impact**: Customer Care tasks marked as "Attending" or "Reassign" now properly appear in the Salesman/Driver Assigned Tasks screen under "Pending".
+  - Added Firestore queries querying route-assigned tasks with `CALLED_STATUS == 'Attending'`, `CALLED_STATUS == 'ATTENDING'`, `CALL_TYPE_STATUS == 'REASSIGN'`, and `CALL_TYPE_STATUS == 'ATTENDING'`.
+  - Removed queries querying `ACKNOWLEDGMENT_STATUS == 'REJECTED'` which were pulling all historical rejected tasks (e.g. old Lost Agreements).
+  - Explicitly skipped tasks where `ACKNOWLEDGMENT_STATUS == 'REJECTED' && CALL_TYPE_STATUS != 'REASSIGN'`, ensuring rejected tasks do not show up on the Salesman's pending task list unless reassigned by Customer Care.
+  - Removed fallback to `UPDATED_AT` and unconditional `else if (isToday) shouldAdd = true;` from date comparison, so that old tasks never leak into today's view.
+  - Added `ATTENDED_DATE`, `REASSIGNED_DATE`, and `CALLED_DATE` to date resolution for attending/reassigned tasks.
+* **Impact**: Customer Care tasks marked as "Attending" or "Reassign" now properly appear in the Salesman/Driver Assigned Tasks screen under "Pending", while old rejected tasks are excluded.
 * **How to Revert**:
-  - Revert `fetchAssignedPendingTasks` query list to only query `CALLED_STATUS == status` and `Rescheduled`.
+  - Revert `fetchAssignedPendingTasks` query list and filter conditions in `salesManProvider.dart`.
 
 #### H. `fetchCompletedAssignedTasks` - Multiple whereIn Fix & Resilient Completion Date Checks
 * **File Line**: [Lines ~20290-20650](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L20290)
@@ -1005,17 +1006,17 @@
 
 ---
 
-### 28. Cashier & Store Manager Coupon Transfer: Classic Bulk Flow Active & Serialized Mode Disabled
+### 28. Cashier & Store Manager Coupon Transfer: Dual Mode (Serialized & Bulk Quantity)
 * **Files**:
   - `lib/Modules/Cashier(Web)/Views/CashierCouponTransferPage.dart`
   - `lib/Modules/store manager (Web)/views/CouponTransfer/CouponTrasnferScreen.dart`
-* **What was changed**:
-  1. Defaulted `isSerializedTransfer = false` in both modules so the application opens directly into the classic / old quantity-based transfer flow.
-  2. Blocked clicks (`onTap` disabled) and styled Serialized Transfer tabs with `Opacity: 0.45`, muted grey colors, and a lock badge so users cannot access unfinished serialized features while preserving 100% of the serialized UI code and backend handlers for future activation.
-  3. Classic bulk quantity flow remains fully operational in both Cashier (role selection, loading/unloading, stock validation, preview) and Store Manager (cashier autocomplete, warehouse coupon stock quantity inputs).
-* **How to Revert / Re-enable Serialized Mode**:
-  - See details in `CASHIER_COUPON_TRANSFER_DUAL_MODE.md`.
-  - Re-enable `onTap` and change default `isSerializedTransfer = true` in both files.
+* **Current Status**: **OFF / Disabled (Clicks Blocked)**.
+  1. Serialized mode clicks are blocked (`onTap` disabled) and styled with `Opacity: 0.45` and a lock badge in both Store Manager (`CouponTrasnferScreen.dart`) and Cashier (`CashierCouponTransferPage.dart`).
+  2. The application runs on the classic bulk quantity flow by default.
+* **How to Toggle ON / OFF (Revert / Lock Serialized Mode)**:
+  - Refer to [`CASHIER_COUPON_TRANSFER_DUAL_MODE.md`](file:///Users/asifkp/StudioProjects/riviere/CASHIER_COUPON_TRANSFER_DUAL_MODE.md) for full code snippets to toggle the mode ON or OFF.
+  - To turn OFF: Remove `onTap`, wrap tab with `Opacity: 0.45` and show the lock badge.
+  - To turn ON: Keep `onTap` active with `GestureDetector` / `InkWell`.
 
 ---
 
@@ -1782,6 +1783,52 @@
 * **How to Revert**:
   - Remove region queries and `regionIdParam` parameter from `fetchCustomerTaskCompleted`.
 
+### 9. [`CustomerCareWebMainProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart)
+
+#### A. `addNewCustomerForCC` - Preserve `CALL_TYPE` for New Connection
+* **File Line**: [Lines ~5801-6345](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart#L5801-L6345)
+* **What was changed**:
+  - Prevented fallthrough into `if (selectedIndex == 0)` by converting it into an `else if (selectedIndex == 0)` after `if (fromWhere == "New Connection")`.
+  - Added products and product names population for `fromWhere == "New Connection"`.
+  - Added `CUSTOMER_LOGS` write with `CALL_TYPE: "NEW_CONNECTION"` directly within the `fromWhere == "New Connection"` block and merged full data into `CUSTOMERS.doc(id)`.
+  - Wrapped downstream collection sets (`ENQUIRIES`, `NEW_CUSTOMER`, `EXISTING_CUSTOMER`, and redundant `CUSTOMER_CARE_LOGS` sets) with `if (fromWhere != "New Connection")` to avoid overwriting `map["CALL_TYPE"]` with `"NEW CUSTOMER"`.
+* **Impact**: Ensures New Connection tasks are recorded with `CALL_TYPE = "NEW_CONNECTION"` in both `CUSTOMER_LOGS` (enabling BigQuery export for Customer Care Activities) and `CUSTOMER_CARE_LOGS`.
+* **How to Revert**:
+  - Revert `else if (selectedIndex == 0)` back to `if (selectedIndex == 0)` and remove the `if (fromWhere != "New Connection")` wrapper on lines 6278-6360.
+
+---
+
+### 10. [`salesManProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart)
+
+#### A. `updateTicketAcknowledgmentStatus` - Rejection Routing for New Connection Tasks
+* **File Line**: [Lines ~1468-1555](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L1468-L1555)
+* **What was changed**:
+  - Removed `existingCareData['ACKNOWLEDGED_BY_ID']` from `smId` resolution so a salesman's acceptance/acknowledgment ID is not falsely treated as a Sales Manager ID.
+  - Added `isNewConnection` detection (`existingCareData['CALL_TYPE'] == 'NEW_CONNECTION'`, `existingTicketData['CALL_TYPE'] == 'NEW_CONNECTION'`, or `NEW_CONNECTION_ADDED_TO` presence).
+  - Ensured rejected New Connection tasks are routed to `CUSTOMER_CARE_PENDING_TASKS` with `CALL_TYPE: "NEW_CONNECTION"`, `CALL_TYPE_STATUS: "REASSIGN"`, `STATUS: "REASSIGN"`, and `CALLED_STATUS: "Pending"` rather than being deleted.
+* **Impact**: When a salesman or driver rejects a New Connection task, it now reliably surfaces in Customer Care -> Pending Tasks -> New Connection for reassignment.
+* **How to Revert**:
+  - Restore `existingCareData['ACKNOWLEDGED_BY_ID']` into the `smId` fallback chain and remove `!isNewConnection` check from `if (smId.isNotEmpty)`.
+
+---
+
+### 11. [`CustomerCareWebMainProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart), [`pendingTaskProviderNew.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/pendingTaskProviderNew.dart), & [`otherCallForCustomerCare.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Widgets/otherCallForCustomerCare.dart)
+
+#### A. Other Call Reassign Flow & State Preservation
+* **Files**:
+  - `CustomerCareWebMainProvider.dart`: `fetchOtherCallDataToEdit`, `addOtherCallToFirestore`
+  - `pendingTaskProviderNew.dart`: `buildEditButton`, `_handleOtherCallEdit`
+  - `otherCallForCustomerCare.dart`: `initState`, submit validation
+* **What was changed**:
+  - Fixed `OtherCallForCustomerCare.initState()` so `clearCallOtherFormData()` / `clearPhoneOrder()` is only invoked when `widget.docId == null` (preventing form state and customer message from being wiped when opening an existing task).
+  - In `fetchOtherCallDataToEdit`, parsed and assigned `_selectedDate` from existing document fields (`EFFECTIVE_DATE`, `DELIVERY_DATE_MILLIES`, `DATE`, `CREATED_AT`), extracted existing route details, and initialized assigned agents/executives so form validation succeeds without requiring manual re-entry.
+  - In `pendingTaskProviderNew.dart`, computed `isReassign` (`activity.otherCallStatus == "REASSIGN" || activity.callTypeStatus == "REASSIGN" || ...`) and passed it to `OtherCallForCustomerCare(docId: activity.id, isReassign: isReassign)`.
+  - In `addOtherCallToFirestore`, ensured `effectivelyReassign` routes the reassigned task to a new active log in `CUSTOMER_LOGS` and `CUSTOMER_CARE_LOGS` (with `ACTIVE_LOG_ID`), removes the old pending entry from `CUSTOMER_CARE_PENDING_TASKS`, and triggers pending task list and count updates.
+* **Impact**: Other Call tasks can be smoothly opened, edited, and reassigned from Pending Tasks New Dashboard without blocking form validations or orphaned records.
+* **How to Revert**:
+  - In `otherCallForCustomerCare.dart`, remove the `widget.docId == null` guard and restore previous `clearPhoneOrder()` call.
+  - In `CustomerCareWebMainProvider.dart`, remove `_selectedDate` parsing in `fetchOtherCallDataToEdit`.
+
 ---
 
 ## ⚡ Emergency Reversal Command / Prompt for AI
@@ -1791,6 +1838,7 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
+
 
 
 

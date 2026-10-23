@@ -5863,6 +5863,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CUSTOMER_ID"] as String?,
         );
 
+        for (var product in selectedProductsForCC) {
+          productsMap[product.productName ?? 'unknown'] = {
+            'PRODUCT_ID': product.productID ?? '',
+            'NAME': product.productName ?? '',
+            'PRICE': product.productPrice ?? 0.0,
+            'QUANTITY': product.quantity ?? 1,
+            'PLAN': product.productPlan ?? '',
+            'CATEGORY': product.productCategory ?? '',
+          };
+        }
+        map["PRODUCTS"] = productsMap;
+        map["PRODUCT_NAMES"] = selectedProductsForCC
+            .map((p) => p.productName ?? '')
+            .where((name) => name.isNotEmpty)
+            .toSet()
+            .toList();
+
         batch.set(
           db.collection("CUSTOMERS").doc(connectionAddedBy),
           {
@@ -5873,6 +5890,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         batch.set(
           db.collection("CUSTOMERS").doc(id),
           {
+            ...map,
             "CONNECTION_IDS": FieldValue.arrayUnion([connectionAddedBy])
           },
           SetOptions(merge: true),
@@ -5897,9 +5915,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             SetOptions(merge: true),
           );
         }
-      }
 
-      if (selectedIndex == 0) {
+        batch.set(
+          db.collection("CUSTOMER_LOGS").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
+      } else if (selectedIndex == 0) {
         print(currentSupplierController.text);
         print("currentSupplierController.text");
         map["CALL_TYPE"] = "NEW CUSTOMER";
@@ -6253,87 +6275,89 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       Customer cust = Customer.fromMap(map);
 
       log("Enquiry Id: $id");
-      if (selectedIndex == 0) {
-        batch.set(
-          db.collection("ENQUIRIES").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
-        batch.set(
-          db.collection("NEW_CUSTOMER").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
-        batch.set(
-          db.collection("FOC_REQUESTS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
-      } else {
-        batch.set(
-          db.collection("EXISTING_CUSTOMER").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
-        batch.set(
-          db.collection("ENQUIRIES").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
-      }
-      print(selectedIndex);
-      print("designationID: $designationID");
-      print("selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
-      if (selectedIndex == 0) {
-        if (designationID == selectedJobRoll.jobRollID) {
-          print("designationID: $designationID");
-          print("selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
-          print("Added to CUSTOMER_CARE_PENDING_TASKS");
+      if (fromWhere != "New Connection") {
+        if (selectedIndex == 0) {
           batch.set(
-            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
+            db.collection("ENQUIRIES").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
+          batch.set(
+            db.collection("NEW_CUSTOMER").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
+          batch.set(
+            db.collection("FOC_REQUESTS").doc(id),
             map,
             SetOptions(merge: true),
           );
         } else {
-          print("Added to CUSTOMER_CARE_LOGS.............");
-          print("Added to CUSTOMER_CARE_LOGS");
+          batch.set(
+            db.collection("EXISTING_CUSTOMER").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
+          batch.set(
+            db.collection("ENQUIRIES").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
+        }
+        print(selectedIndex);
+        print("designationID: $designationID");
+        print("selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
+        if (selectedIndex == 0) {
+          if (designationID == selectedJobRoll.jobRollID) {
+            print("designationID: $designationID");
+            print("selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
+            print("Added to CUSTOMER_CARE_PENDING_TASKS");
+            batch.set(
+              db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
+              map,
+              SetOptions(merge: true),
+            );
+          } else {
+            print("Added to CUSTOMER_CARE_LOGS.............");
+            print("Added to CUSTOMER_CARE_LOGS");
+            if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
+              map["CUSTOMER_ID"] = connectionAddedBy;
+            }
+            map["ROUTE"] = _selectedRoutes ?? "";
+
+            map["CALL_TYPE_STATUS"] = "PENDING";
+            map["DOC_ID"] = id;
+            map["id"] = id;
+            batch.set(
+              db.collection("CUSTOMER_CARE_LOGS").doc(id),
+              map,
+              SetOptions(merge: true),
+            );
+
+            batch.set(
+              db.collection("CUSTOMER_LOGS").doc(id),
+              map,
+              SetOptions(merge: true),
+            );
+          }
+        } else {
           if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
             map["CUSTOMER_ID"] = connectionAddedBy;
           }
           map["ROUTE"] = _selectedRoutes ?? "";
-
-          map["CALL_TYPE_STATUS"] = "PENDING";
-          map["DOC_ID"] = id;
-          map["id"] = id;
-          batch.set(
-            db.collection("CUSTOMER_CARE_LOGS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
-
-          batch.set(
-            db.collection("CUSTOMER_LOGS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
-        }
-      } else {
-        if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
-          map["CUSTOMER_ID"] = connectionAddedBy;
-        }
-        map["ROUTE"] = _selectedRoutes ?? "";
-        if (designationID == selectedJobRoll.jobRollID) {
-          batch.set(
-            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
-        } else {
-          batch.set(
-            db.collection("CUSTOMER_CARE_LOGS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
+          if (designationID == selectedJobRoll.jobRollID) {
+            batch.set(
+              db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
+              map,
+              SetOptions(merge: true),
+            );
+          } else {
+            batch.set(
+              db.collection("CUSTOMER_CARE_LOGS").doc(id),
+              map,
+              SetOptions(merge: true),
+            );
+          }
         }
       }
       print(currentSupplierController.text);
@@ -17043,6 +17067,9 @@ pageSize        : $pageSize
 
     // Clear selected agents
     selectedAgents.clear();
+    selectedExecutive.clear();
+    _selectedDate = null;
+    showRouteDropdown = false;
 
     selectedPhoneOrderRouteId = null;
     selectedPhoneOrderRegionId = "";
@@ -17669,6 +17696,7 @@ pageSize        : $pageSize
     String? customerMessage,
     String? routeNumber,
     String? docId, // NEW: Add docId parameter for editing
+    bool isReassign = false,
     required BuildContext context,
   }) async {
     print("1111111FGHFGFHGD $customerId");
@@ -17690,34 +17718,52 @@ pageSize        : $pageSize
     bool isEditing = docId != null && docId.isNotEmpty;
 
     try {
+      final String rootDocId = (docId != null && docId.isNotEmpty)
+          ? (docId.contains('_') ? docId.split('_').first : docId)
+          : key;
+
       DocumentSnapshot? oldDoc;
       if (isEditing) {
         oldDoc = await db.collection("OTHERCALL").doc(key).get();
+        if (!oldDoc.exists && key != rootDocId) {
+          oldDoc = await db.collection("OTHERCALL").doc(rootDocId).get();
+        }
         if (!oldDoc.exists) {
           oldDoc =
               await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
         }
+        if (!oldDoc.exists && key != rootDocId) {
+          oldDoc = await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(rootDocId)
+              .get();
+        }
         if (!oldDoc.exists) {
           oldDoc = await db.collection("CUSTOMER_LOGS").doc(key).get();
         }
+        if (!oldDoc.exists && key != rootDocId) {
+          oldDoc = await db.collection("CUSTOMER_LOGS").doc(rootDocId).get();
+        }
         if (!oldDoc.exists) {
           oldDoc = await db.collection("CUSTOMER_CARE_LOGS").doc(key).get();
+        }
+        if (!oldDoc.exists && key != rootDocId) {
+          oldDoc = await db.collection("CUSTOMER_CARE_LOGS").doc(rootDocId).get();
         }
       }
       Map<String, dynamic>? oldDocData = (oldDoc != null && oldDoc.exists)
           ? (oldDoc.data() as Map<String, dynamic>?)
           : null;
 
-      final String rootDocId = (docId != null && docId.isNotEmpty)
-          ? (docId.contains('_') ? docId.split('_').first : docId)
-          : key;
-
-      final bool effectivelyReassign = isEditing &&
-          (oldDocData != null &&
-              (oldDocData['STATUS'] == 'REASSIGN' ||
-                  oldDocData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
-                  oldDocData['CALLED_STATUS'] == 'REASSIGN' ||
-                  oldDocData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED'));
+      final bool effectivelyReassign = isReassign ||
+          (isEditing &&
+              (oldDocData != null &&
+                  (((oldDocData['STATUS'] ?? '').toString().toUpperCase() == 'REASSIGN') ||
+                      ((oldDocData['CALL_TYPE_STATUS'] ?? '').toString().toUpperCase() == 'REASSIGN') ||
+                      ((oldDocData['CALLED_STATUS'] ?? '').toString().toUpperCase() == 'REASSIGN') ||
+                      ((oldDocData['OTHER_CALL_STATUS'] ?? '').toString().toUpperCase() == 'REASSIGN') ||
+                      ((oldDocData['CUSTOMER_STATUS'] ?? '').toString().toUpperCase() == 'REASSIGN') ||
+                      ((oldDocData['ACKNOWLEDGMENT_STATUS'] ?? '').toString().toUpperCase() == 'REJECTED'))));
 
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
@@ -17789,12 +17835,12 @@ pageSize        : $pageSize
         'ASSIGNED_EXECUTIVE_STAFF_ID': selectedRole == 'Sales Executive'
             ? selectedExecutive.map((a) => a.agentID).toList()
             : [],
-        'ASSIGNED_STAFF_ID': selectedRole == 'Sales Manager'
-            ? selectedAgents.map((a) => a.agentID).toList()
-            : selectedExecutive.map((a) => a.agentID).toList(),
-        "ASSIGNED_STAFF_NAME": selectedRole == 'Sales Manager'
-            ? selectedAgents.map((a) => a.agentName).toList()
-            : selectedExecutive.map((a) => a.agentName).toList(),
+        'ASSIGNED_STAFF_ID': selectedRole == 'Sales Executive'
+            ? selectedExecutive.map((a) => a.agentID).toList()
+            : selectedAgents.map((a) => a.agentID).toList(),
+        "ASSIGNED_STAFF_NAME": selectedRole == 'Sales Executive'
+            ? selectedExecutive.map((a) => a.agentName).toList()
+            : selectedAgents.map((a) => a.agentName).toList(),
 
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
@@ -17841,13 +17887,22 @@ pageSize        : $pageSize
 
       if (effectivelyReassign) {
         final String newLogId = "${rootDocId}_${DateTime.now().millisecondsSinceEpoch}";
+        final String origOrderNumber = (oldDocData?['ORDER_NUMBER'] ??
+                ticketData['ORDER_NUMBER'] ??
+                generateShortOrderNumber('OT'))
+            .toString();
 
         ticketData['ACTIVE_LOG_ID'] = newLogId;
+        ticketData['OTHER_CALL_ID'] = rootDocId;
         ticketData['DOC_ID'] = newLogId;
         ticketData['ID'] = newLogId;
+        ticketData['ORDER_NUMBER'] = origOrderNumber;
         ticketData['STATUS'] = 'PENDING';
+        ticketData['CALL_TYPE'] = 'OTHERCALL';
         ticketData['CALL_TYPE_STATUS'] = 'PENDING';
         ticketData['CALLED_STATUS'] = 'Pending';
+        ticketData['OTHER_CALL_STATUS'] = 'PENDING';
+        ticketData['CUSTOMER_STATUS'] = 'PENDING';
         ticketData['ACKNOWLEDGMENT_STATUS'] = 'PENDING';
         ticketData['CREATED_AT'] = getUAETimestamp();
         ticketData['DATE'] = getUAEDateTime().toString().split(' ')[0];
@@ -17860,10 +17915,14 @@ pageSize        : $pageSize
         };
         fullNewLogData.remove('REJECTION_REMARK');
 
+        final rootDocData = Map<String, dynamic>.from(ticketData);
+        rootDocData['DOC_ID'] = rootDocId;
+        rootDocData['ID'] = rootDocId;
+
         await db
             .collection("OTHERCALL")
             .doc(rootDocId)
-            .set(ticketData, SetOptions(merge: true));
+            .set(rootDocData, SetOptions(merge: true));
 
         await db
             .collection('CUSTOMER_LOGS')
@@ -18042,12 +18101,18 @@ pageSize        : $pageSize
       pro.fetchLastThreeActivityLogs(customerId);
       if (docId != null && docId.isNotEmpty) {
         print("🔄 Refreshing pending tasks after edit");
-        PendingTasksProvider pendingTaskPro =
-            Provider.of<PendingTasksProvider>(context, listen: false);
-        PendingTaskProviderNew pendingTaskNew =
-            Provider.of<PendingTaskProviderNew>(context, listen: false);
-        await pendingTaskPro.fetchInitalPendingTasks(
-            pendingTaskNew.selectedCategory, context);
+        try {
+          PendingTasksProvider pendingTaskPro =
+              Provider.of<PendingTasksProvider>(context, listen: false);
+          PendingTaskProviderNew pendingTaskNew =
+              Provider.of<PendingTaskProviderNew>(context, listen: false);
+          await pendingTaskPro.fetchInitalPendingTasks(
+              pendingTaskNew.selectedCategory, context);
+          await pendingTaskPro.fetchAllPendingOtherCallCount();
+          await pendingTaskPro.getPendingTasksHeaderCount();
+        } catch (e) {
+          print("Error refreshing pending tasks after edit: $e");
+        }
       }
       return TicketResult(
         success: true,
@@ -26754,6 +26819,34 @@ pageSize        : $pageSize
           data['COMPLAINT_BRIEF']?.toString() ??
           '';
 
+      // Parse and set selected date
+      DateTime? parsedDate;
+      if (data['EFFECTIVE_DATE'] != null) {
+        if (data['EFFECTIVE_DATE'] is Timestamp) {
+          parsedDate = (data['EFFECTIVE_DATE'] as Timestamp).toDate();
+        } else if (data['EFFECTIVE_DATE'] is DateTime) {
+          parsedDate = data['EFFECTIVE_DATE'] as DateTime;
+        }
+      }
+      if (parsedDate == null && data['DELIVERY_DATE_MILLIES'] != null) {
+        if (data['DELIVERY_DATE_MILLIES'] is Timestamp) {
+          parsedDate = (data['DELIVERY_DATE_MILLIES'] as Timestamp).toDate();
+        } else if (data['DELIVERY_DATE_MILLIES'] is int) {
+          parsedDate = DateTime.fromMillisecondsSinceEpoch(data['DELIVERY_DATE_MILLIES'] as int);
+        }
+      }
+      if (parsedDate == null && data['DATE'] != null) {
+        try {
+          parsedDate = DateTime.tryParse(data['DATE'].toString());
+        } catch (_) {}
+      }
+      if (parsedDate == null && data['CREATED_AT'] != null) {
+        if (data['CREATED_AT'] is Timestamp) {
+          parsedDate = (data['CREATED_AT'] as Timestamp).toDate();
+        }
+      }
+      _selectedDate = parsedDate ?? DateTime.now();
+
       // Set selected job role
       final role = data['ROLE']?.toString() ?? '';
       String? selectedRoleName;
@@ -26761,6 +26854,17 @@ pageSize        : $pageSize
         jobRole.isJobRollSelected = jobRole.jobRollName == role;
         if (jobRole.isJobRollSelected) {
           selectedRoleName = jobRole.jobRollName;
+        }
+      }
+
+      // Handle Route role
+      final routeNum = (data['ASSIGNED_ROUTE'] ?? data['ROUTE_NUMBER'] ?? data['ROUTE'] ?? '').toString();
+      if (role == 'Route' || role.toLowerCase() == 'route' || routeNum.isNotEmpty) {
+        if (routeNum.isNotEmpty) {
+          selectedPhoneOrderRouteId = routeNum;
+        }
+        if (role == 'Route' || role.toLowerCase() == 'route') {
+          showRouteDropdown = true;
         }
       }
 
@@ -26782,48 +26886,100 @@ pageSize        : $pageSize
         print('No image found for this other call');
       }
 
-      // Set assigned agents
-      final List<dynamic> assignedIds = data['ASSIGNED_STAFF_ID'] ?? [];
-      final List<dynamic> assignedNames = data['ASSIGNED_STAFF_NAME'] ?? [];
+      // Set assigned agents / executives
+      final List<dynamic> assignedIds = data['ASSIGNED_STAFF_ID'] is List
+          ? data['ASSIGNED_STAFF_ID']
+          : (data['ASSIGNED_STAFF_ID'] != null ? [data['ASSIGNED_STAFF_ID']] : []);
+      final List<dynamic> assignedNames = data['ASSIGNED_STAFF_NAME'] is List
+          ? data['ASSIGNED_STAFF_NAME']
+          : (data['ASSIGNED_STAFF_NAME'] != null ? [data['ASSIGNED_STAFF_NAME']] : []);
 
-      // Clear current selection
+      // Clear current selections
       selectedAgents.clear();
+      selectedExecutive.clear();
 
-      // Match agents by ID or name from all available agent lists
-      // Note: If lists are empty, agents will be matched when they're loaded via job role selection
-      // Check agentsList (Customer Care agents)
-      for (var agent in agentsList) {
-        if (assignedIds.contains(agent.agentID) ||
-            assignedNames.contains(agent.agentName)) {
-          if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
-            selectedAgents.add(agent);
+      if (role == 'Sales Executive') {
+        for (var agent in salesExecutiveList) {
+          if (assignedIds.contains(agent.agentID) ||
+              assignedNames.contains(agent.agentName)) {
+            if (!selectedExecutive.any((a) => a.agentID == agent.agentID)) {
+              selectedExecutive.add(agent);
+            }
           }
         }
-      }
-
-      // Check salesAgentList (Sales Manager)
-      for (var agent in salesAgentList) {
-        if (assignedIds.contains(agent.agentID) ||
-            assignedNames.contains(agent.agentName)) {
-          if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
-            selectedAgents.add(agent);
+        if (selectedExecutive.isEmpty && (assignedIds.isNotEmpty || assignedNames.isNotEmpty)) {
+          final length = assignedIds.length < assignedNames.length
+              ? assignedIds.length
+              : assignedNames.length;
+          if (length > 0) {
+            selectedExecutive = List.generate(
+              length,
+              (i) => Callbackmodel(
+                agentID: assignedIds[i]?.toString() ?? '',
+                agentName: assignedNames[i]?.toString() ?? '',
+                agentPhone: '',
+              ),
+            );
+          } else if (assignedNames.isNotEmpty) {
+            selectedExecutive = assignedNames
+                .map((name) => Callbackmodel(
+                      agentID: '',
+                      agentName: name?.toString() ?? '',
+                      agentPhone: '',
+                    ))
+                .toList();
           }
         }
-      }
+      } else {
+        // Check agentsList (Customer Care agents)
+        for (var agent in agentsList) {
+          if (assignedIds.contains(agent.agentID) ||
+              assignedNames.contains(agent.agentName)) {
+            if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
+              selectedAgents.add(agent);
+            }
+          }
+        }
 
-      // Check salesExecutiveList (Sales Executive)
-      for (var agent in salesExecutiveList) {
-        if (assignedIds.contains(agent.agentID) ||
-            assignedNames.contains(agent.agentName)) {
-          if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
-            selectedAgents.add(agent);
+        // Check salesAgentList (Sales Manager)
+        for (var agent in salesAgentList) {
+          if (assignedIds.contains(agent.agentID) ||
+              assignedNames.contains(agent.agentName)) {
+            if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
+              selectedAgents.add(agent);
+            }
+          }
+        }
+
+        // Fallback if lists were not pre-fetched
+        if (selectedAgents.isEmpty && (assignedIds.isNotEmpty || assignedNames.isNotEmpty)) {
+          final length = assignedIds.length < assignedNames.length
+              ? assignedIds.length
+              : assignedNames.length;
+          if (length > 0) {
+            selectedAgents = List.generate(
+              length,
+              (i) => Callbackmodel(
+                agentID: assignedIds[i]?.toString() ?? '',
+                agentName: assignedNames[i]?.toString() ?? '',
+                agentPhone: '',
+              ),
+            );
+          } else if (assignedNames.isNotEmpty) {
+            selectedAgents = assignedNames
+                .map((name) => Callbackmodel(
+                      agentID: '',
+                      agentName: name?.toString() ?? '',
+                      agentPhone: '',
+                    ))
+                .toList();
           }
         }
       }
 
       print(
-          'Other call data loaded: message=${messageController.text}, remark=${remarkForCallOtherCT.text}, role=$role');
-      print('Matched ${selectedAgents.length} agents from available lists');
+          'Other call data loaded: message=${messageController.text}, remark=${remarkForCallOtherCT.text}, role=$role, date=$_selectedDate');
+      print('Matched ${selectedAgents.length} agents, ${selectedExecutive.length} executives');
       notifyListeners();
     } catch (e) {
       debugPrint('Error loading other call for edit: $e');

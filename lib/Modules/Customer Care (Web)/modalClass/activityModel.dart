@@ -144,6 +144,7 @@ class ActivityModel {
 
   String get com => completedBy;
   String get acknowledgedStaffName => acknowledgedBy;
+  String get callTypeStatus => otherCallStatus;
   String acknowledgmentStatus;
   String? rejectionRemark;
   String customerCareCompletionRemark;
