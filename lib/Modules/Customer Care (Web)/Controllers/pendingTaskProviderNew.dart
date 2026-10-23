@@ -1818,10 +1818,15 @@ class PendingTaskProviderNew extends ChangeNotifier {
     // Note: Agents are loaded dynamically when job role is selected in the dialog
     // So we don't need to fetch them here - they'll be loaded when the user selects a job role
 
-    print("🔵 Other call data loaded, showing dialog");
+    final bool isReassign = activity.otherCallStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.customerStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.calledStatus.trim().toUpperCase() == "REASSIGN" ||
+        activity.acknowledgmentStatus.trim().toUpperCase() == "REJECTED";
+
+    print("🔵 Other call data loaded, showing dialog (isReassign: $isReassign)");
 
     // Show other call dialog with edit mode
-    showDialog(
+    await showDialog(
       context: context,
       builder: (context) {
         return OtherCallForCustomerCare(
@@ -1829,6 +1834,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
           route: activity.customerRoute ?? activity.assignedRoute ?? '',
           routeId: activity.assignedRoute ?? '',
           docId: activity.id, // Pass docId for edit mode
+          isReassign: isReassign,
         );
       },
     );
