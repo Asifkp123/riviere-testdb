@@ -1068,7 +1068,7 @@ class _StatsGridState extends State<StatsGrid> {
                           });
                           callNext(
                               SalesByCreditCutomersForCashier(
-                                  fromWhere: 'FINANCE'),
+                                  fromWhere: 'BM'),
                               context);
                         }
                         else if (widget.fromWhere == "GM") {

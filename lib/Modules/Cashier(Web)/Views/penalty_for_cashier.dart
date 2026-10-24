@@ -1065,8 +1065,13 @@ class shortageExcess extends StatelessWidget {
 
                 if (fromWhere == "HC"||fromWhere == "sale") {
                   final hcPro = Provider.of<HeadCashierMainProvider>(context21, listen: false);
-                  count = hcPro.shortageCount ?? 0;
-                  totalAmount = hcPro.shortageAmount ?? 0.0;
+                  if (dataType == 'Excess') {
+                    count = hcPro.excessCount;
+                    totalAmount = hcPro.excessAmount;
+                  } else {
+                    count = hcPro.shortageCount;
+                    totalAmount = hcPro.shortageAmount;
+                  }
                 } else {
                   count = cashierPro.customersByPaymentTypeList.fold<int>(
                     0,
@@ -1206,13 +1211,12 @@ class shortageExcess extends StatelessWidget {
                   String route = item['route'] ?? '';
                   List<dynamic> products = item['products'] ?? [];
 
-                  for (var product in products) {
-                    String productName = product['productName'] ?? '';
-                    int qty = (product['qty'] ?? 0).toInt();
-                    double price = (product['price'] ?? 0).toDouble();
+                  if (products.isNotEmpty) {
+                    for (var product in products) {
+                      String productName = (product['productName'] ?? product['product_name'] ?? '').toString();
+                      int qty = ((product['qty'] ?? product['quantity'] ?? 0) as num).toInt();
+                      double price = ((product['price'] ?? product['PRICE'] ?? 0) as num).toDouble();
 
-
-                    if (productName != 'Water') {
                       flattenedList.add({
                         'route': route,
                         'product_name': productName,
@@ -1220,6 +1224,17 @@ class shortageExcess extends StatelessWidget {
                         'price': price,
                       });
                     }
+                  } else {
+                    String productName = (item['product_name'] ?? item['productName'] ?? '').toString();
+                    int qty = ((item['quantity'] ?? item['qty'] ?? 0) as num).toInt();
+                    double price = ((item['price'] ?? item['PRICE'] ?? 0) as num).toDouble();
+
+                    flattenedList.add({
+                      'route': route,
+                      'product_name': productName,
+                      'quantity': qty,
+                      'price': price,
+                    });
                   }
                 }
 
