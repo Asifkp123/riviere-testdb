@@ -15,6 +15,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import 'package:riviere/Modules/Branch Manager (web)/views/sales/Sales Men/models/NewCustomerModel.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 
 class NewCustomer extends StatefulWidget {
   final String from;
@@ -38,6 +39,8 @@ class _NewCustomerState extends State<NewCustomer> {
   final ValueNotifier<String?> selectedRegionNotifier =
       ValueNotifier<String?>(null);
   String? _savedJobRole;
+  int currentPage = 1;
+  int rowsPerPage = 50;
 
   bool get isBranchManager =>
       widget.userRole == 'Branch Manager' ||
@@ -158,24 +161,118 @@ class _NewCustomerState extends State<NewCustomer> {
     final reg = effectiveRegion;
     final regionId = _resolveRegionId(adminPro, reg);
 
-    if (regionId.isNotEmpty) {
-      salesPro.setBranchRegion(regionId);
-      salesPro.getBranchAllNewCustomersGM(
-        widget.from,
-        salesPro.routeNoSelected,
-        regionId,
-      );
-    } else if (isBranchManager) {
-      salesPro.getBranchAllNewCustomers(
-        widget.from,
-        salesPro.routeNoSelected,
-      );
+    salesPro.limit = rowsPerPage;
+    salesPro.gmLimit = rowsPerPage;
+
+    if (page == 0) {
+      if (regionId.isNotEmpty) {
+        salesPro.setBranchRegion(regionId);
+        salesPro.getBranchAllNewCustomersGM(
+          widget.from,
+          salesPro.routeNoSelected,
+          regionId,
+        );
+      } else if (isBranchManager) {
+        salesPro.getBranchAllNewCustomers(
+          widget.from,
+          salesPro.routeNoSelected,
+        );
+      } else {
+        salesPro.getBranchAllNewCustomersGMHome(
+          widget.from,
+          salesPro.routeNoSelected,
+        );
+      }
     } else {
-      salesPro.getBranchAllNewCustomersGMHome(
-        widget.from,
-        salesPro.routeNoSelected,
-      );
+      if (regionId.isNotEmpty) {
+        salesPro.fetchCustomersReportsAtPageGM(
+          page,
+          widget.from,
+          salesPro.routeNoSelected,
+          regionId,
+        );
+      } else if (isBranchManager) {
+        salesPro.fetchCustomersReportsAtPage(
+          page,
+          widget.from,
+          salesPro.routeNoSelected,
+        );
+      } else {
+        salesPro.fetchCustomersReportsAtPageGMHome(
+          page,
+          widget.from,
+          salesPro.routeNoSelected,
+        );
+      }
     }
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
+      }
+    });
+  }
+
+  Widget _buildPaginationRow(
+      BranchManagerSalesProvider salesPro, int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        if (salesPro.loaderBool) return;
+        setState(() {
+          currentPage = page;
+        });
+        _fetchData(page: page - 1);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
   }
 
 
@@ -403,6 +500,7 @@ class _NewCustomerState extends State<NewCustomer> {
                       (value) {
                         setState(() {
                           selectedRegionNotifier.value = value;
+                          currentPage = 1;
                         });
                         bmPro.selectedActivityRoutee = null;
                         bmPro.selectedActivityRoute.value = null;
@@ -432,6 +530,9 @@ class _NewCustomerState extends State<NewCustomer> {
                       bmPro.selectedActivityRoute,
                       (value) {
                         bmPro.selectedActivityRoutee = value;
+                        setState(() {
+                          currentPage = 1;
+                        });
                       },
                       100,
                       height / 17,
@@ -491,6 +592,9 @@ class _NewCustomerState extends State<NewCustomer> {
                     bmPro.selectedAddedType,
                     (value) {
                       bmPro.filterSelectedCategory = value;
+                      setState(() {
+                        currentPage = 1;
+                      });
                     },
                     100,
                     height / 17,
@@ -519,7 +623,10 @@ class _NewCustomerState extends State<NewCustomer> {
                   valuee.filterSelectedCategory != null ||
                   (selectedRegionNotifier.value != null &&
                       selectedRegionNotifier.value!.isNotEmpty)) {
-                _fetchData();
+                setState(() {
+                  currentPage = 1;
+                });
+                _fetchData(page: 0);
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
@@ -553,8 +660,13 @@ class _NewCustomerState extends State<NewCustomer> {
         // Refresh Button
         InkWell(
           onTap: () {
+            setState(() {
+              currentPage = 1;
+            });
             BranchManagerSalesProvider bmSalesProvider =
                 Provider.of<BranchManagerSalesProvider>(context, listen: false);
+            bmSalesProvider.limit = rowsPerPage;
+            bmSalesProvider.gmLimit = rowsPerPage;
             if (isBranchManager) {
               bmSalesProvider.clearFilterNewCustomers(widget.from);
               final defReg = widget.branchRegion ??
@@ -654,46 +766,24 @@ class _NewCustomerState extends State<NewCustomer> {
     if (va.filterBranchWiseNewCustomersList.isEmpty) {
       return const Center(child: Text("No Customers Available"));
     }
-    return NotificationListener<ScrollNotification>(
-      onNotification: (ScrollNotification notification) {
-        if (notification is ScrollEndNotification) {
-          double maxScroll = notification.metrics.maxScrollExtent;
-          double currentScroll = notification.metrics.pixels;
-          if (maxScroll - currentScroll < 100) {
-            if (!va.isLoadingMoreCustomers && va.hasMoreCustomers) {
-              final reg = effectiveRegion;
-              final regionId = _resolveRegionId(adminPro, reg);
-              va.loadMoreCustomersGM(
-                widget.from,
-                va.routeNoSelected,
-                regionId.isNotEmpty ? regionId : va.regionIdpassed,
-              );
-            }
-          }
-        }
-        return false;
-      },
-      child: Column(
-        children: [
-          Expanded(
-            child: _buildDataTable(
-                allColumns, va.filterBranchWiseNewCustomersList, context),
-          ),
-          if (va.isLoadingMoreCustomers)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16.0),
-              child: CircularProgressIndicator(),
-            ),
-          if (!va.hasMoreCustomers &&
-              va.filterBranchWiseNewCustomersList.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0),
-              child: Text('No more customers to load',
-                  style: TextStyle(color: Colors.grey[600], fontSize: 12)),
-            ),
-        ],
-      ),
-    );
+    if (va.loaderBool) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final List<NewCustomerModel> displayList;
+    if (va.customerDocCount <= 0 &&
+        va.filterBranchWiseNewCustomersList.length > rowsPerPage) {
+      int start = (currentPage - 1) * rowsPerPage;
+      int end = (start + rowsPerPage)
+          .clamp(0, va.filterBranchWiseNewCustomersList.length);
+      displayList = start < va.filterBranchWiseNewCustomersList.length
+          ? va.filterBranchWiseNewCustomersList.sublist(start, end)
+          : <NewCustomerModel>[];
+    } else {
+      displayList = va.filterBranchWiseNewCustomersList;
+    }
+
+    return _buildDataTable(allColumns, displayList, context);
   }
 
   @override
@@ -756,7 +846,7 @@ class _NewCustomerState extends State<NewCustomer> {
             ),
           ),
 
-          // 2. Main Content (Filters and Scrollable Table Body)
+          // 2. Main Content (Filters, Scrollable Table Body, and Pagination Footer)
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -770,6 +860,16 @@ class _NewCustomerState extends State<NewCustomer> {
                 ),
                 child: Consumer<BranchManagerSalesProvider>(
                   builder: (context1, salesPro, child) {
+                    final totalCount = salesPro.customerDocCount > 0
+                        ? salesPro.customerDocCount
+                        : salesPro.filterBranchWiseNewCustomersList.length;
+                    final totalPages =
+                        totalCount > 0 ? (totalCount / rowsPerPage).ceil() : 1;
+                    final currentPg = salesPro.customerDocCount > 0
+                        ? (salesPro.customerCurrentPageIndex + 1)
+                            .clamp(1, totalPages)
+                        : currentPage.clamp(1, totalPages);
+
                     return Padding(
                       padding: const EdgeInsets.all(15),
                       child: Column(
@@ -782,6 +882,8 @@ class _NewCustomerState extends State<NewCustomer> {
                             child: _buildTableSection(
                                 salesPro, adminPro, height, width, context),
                           ),
+                          const SizedBox(height: 10),
+                          _buildPaginationRow(salesPro, currentPg, totalPages),
                         ],
                       ),
                     );
@@ -789,191 +891,6 @@ class _NewCustomerState extends State<NewCustomer> {
                 ),
               ),
             ),
-          ),
-
-          // 3. Pagination Widget (Fixed at the bottom of the page)
-          Consumer<BranchManagerSalesProvider>(
-            builder: (context45, va, _) {
-              if (va.customerDocCount <= 0) {
-                return const SizedBox();
-              }
-              int totalPages = (va.customerDocCount / va.limit).ceil();
-              int startPage =
-                  (va.customerCurrentPageIndex - 4).clamp(1, totalPages);
-              int endPage = (startPage + 9).clamp(startPage, totalPages);
-              final reg = effectiveRegion;
-              final regionId = _resolveRegionId(adminPro, reg);
-
-              return Container(
-                height: height / 17,
-                padding: EdgeInsets.symmetric(horizontal: width / 185),
-                decoration: BoxDecoration(
-                  color: clFFFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      offset: const Offset(0, -4),
-                      blurRadius: 10,
-                      spreadRadius: 2,
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    SizedBox(width: width / 10),
-                    Row(
-                      children: [
-                        SizedBox(
-                          height: width / 50,
-                          width: width / 50,
-                          child: ElevatedButton(
-                            onPressed: va.loaderBool ||
-                                    va.customerCurrentPageIndex <= 0
-                                ? null
-                                : () {
-                                    final targetPage =
-                                        va.customerCurrentPageIndex - 1;
-                                    if (regionId.isNotEmpty) {
-                                      va.fetchCustomersReportsAtPageGM(
-                                          targetPage,
-                                          widget.from,
-                                          va.routeNoSelected,
-                                          regionId);
-                                    } else if (isBranchManager) {
-                                      va.fetchCustomersReportsAtPage(
-                                          targetPage,
-                                          widget.from,
-                                          va.routeNoSelected);
-                                    } else {
-                                      va.fetchCustomersReportsAtPageGMHome(
-                                          targetPage,
-                                          widget.from,
-                                          va.routeNoSelected);
-                                    }
-                                  },
-                            style: ElevatedButton.styleFrom(
-                                padding: EdgeInsets.zero),
-                            child: Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              color: cl000000,
-                              size: width / 142.51,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        if (va.loaderBool)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20),
-                            child: SizedBox(
-                              width: 25,
-                              height: 25,
-                              child: CircularProgressIndicator(),
-                            ),
-                          )
-                        else
-                          Row(
-                            children: [
-                              for (int i = startPage; i <= endPage; i++)
-                                InkWell(
-                                  onTap: () {
-                                    final targetPage = i - 1;
-                                    if (regionId.isNotEmpty) {
-                                      va.fetchCustomersReportsAtPageGM(
-                                          targetPage,
-                                          widget.from,
-                                          va.routeNoSelected,
-                                          regionId);
-                                    } else if (isBranchManager) {
-                                      va.fetchCustomersReportsAtPage(
-                                          targetPage,
-                                          widget.from,
-                                          va.routeNoSelected);
-                                    } else {
-                                      va.fetchCustomersReportsAtPageGMHome(
-                                          targetPage,
-                                          widget.from,
-                                          va.routeNoSelected);
-                                    }
-                                  },
-                                  child: Container(
-                                    margin: EdgeInsets.symmetric(
-                                        horizontal: width / 350),
-                                    padding: EdgeInsets.all(width / 220),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        strokeAlign: 0.5,
-                                        color: va.customerCurrentPageIndex +
-                                                    1 ==
-                                                i
-                                            ? grey9B9B
-                                            : Colors.transparent,
-                                        width: 0.5,
-                                      ),
-                                      borderRadius: BorderRadius.circular(5.0),
-                                    ),
-                                    child: Text(
-                                      '$i',
-                                      style: TextStyle(
-                                        color: va.customerCurrentPageIndex +
-                                                    1 ==
-                                                i
-                                            ? cl000000
-                                            : grey9B9B,
-                                        fontSize: width / 125,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        const SizedBox(width: 10),
-                        SizedBox(
-                          height: width / 50,
-                          width: width / 50,
-                          child: ElevatedButton(
-                            onPressed: va.loaderBool ||
-                                    (va.customerCurrentPageIndex + 1) >=
-                                        totalPages
-                                ? null
-                                : () {
-                                    final targetPage =
-                                        va.customerCurrentPageIndex + 1;
-                                    if (regionId.isNotEmpty) {
-                                      va.fetchCustomersReportsAtPageGM(
-                                          targetPage,
-                                          widget.from,
-                                          va.routeNoSelected,
-                                          regionId);
-                                    } else if (isBranchManager) {
-                                      va.fetchCustomersReportsAtPage(
-                                          targetPage,
-                                          widget.from,
-                                          va.routeNoSelected);
-                                    } else {
-                                      va.fetchCustomersReportsAtPageGMHome(
-                                          targetPage,
-                                          widget.from,
-                                          va.routeNoSelected);
-                                    }
-                                  },
-                            style: ElevatedButton.styleFrom(
-                                padding: EdgeInsets.zero),
-                            child: Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: cl000000,
-                              size: width / 142.51,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(width: width / 10),
-                  ],
-                ),
-              );
-            },
           ),
         ],
       ),

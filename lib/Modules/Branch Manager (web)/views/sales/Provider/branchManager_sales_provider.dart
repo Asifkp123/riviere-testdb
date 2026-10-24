@@ -1421,14 +1421,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         'Sales Executive',
         'sales executive',
       ];
-    } else if (cat == 'Sales Manager' || cat == 'branch manager') {
+    } else if (cat == 'Sales Manager') {
       return [
-        'BRANCH MANAGER',
-        'Branch Manager',
-        'branch manager',
-        'Manager',
-        'manager',
-        'MANAGER',
         'SalesManager',
         'Sales Manager',
         'sales manager',
