@@ -8470,6 +8470,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           totalSalesByOnlineAmount =
               (data['totalSalesByOnlineAmount'] ?? 0.0).toDouble();
           totalCountByOnline = (data['totalCountByOnline'] ?? 0).toInt();
+
+          // In the backend API (/api/branch-manager/sales-count-and-amounts-by-region),
+          // totalLostAmount is added to totalSalesByCashAmount. However, in BILLS,
+          // bottle lost sales already have CASH populated with the paid amount,
+          // causing the lost bottle price to be doubled (+20 becomes +40).
+          // We adjust totalSalesByCashAmount and salesByCreditInfo back to their true values.
+          if (totalLostAmount > 0) {
+            totalSalesByCashAmount = totalSalesByCashAmount - totalLostAmount;
+            if (salesByCreditInfo != null && salesByCreditInfo! < 0) {
+              salesByCreditInfo = salesByCreditInfo! + totalLostAmount;
+            }
+          }
         } else {
           throw Exception(jsonResponse['message'] ??
               'Failed to fetch regional sales count and amounts');
