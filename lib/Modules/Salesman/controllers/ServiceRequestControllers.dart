@@ -2784,6 +2784,41 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
+  static bool isTaskAssignedToSalesManager(Map<String, dynamic> data) {
+    final String assignedTo =
+        (data['ASSIGNED_TO'] ?? '').toString().trim().toLowerCase();
+    final String smAssignedTo = (data['SALESMANAGER_ASSIGNED_TO'] ?? '')
+        .toString()
+        .trim()
+        .toLowerCase();
+
+    // If explicitly assigned to Route, it belongs to the Route / Salesman
+    if (assignedTo == 'route' || smAssignedTo == 'route') {
+      return false;
+    }
+
+    // If explicitly assigned to Sales Manager
+    if (assignedTo == 'sales manager' ||
+        assignedTo == 'salesmanager' ||
+        smAssignedTo == 'sales manager' ||
+        smAssignedTo == 'salesmanager') {
+      return true;
+    }
+
+    // If assignedTo is not specified, check ROLE fallback
+    final String role = (data['ROLE'] ?? '').toString().trim().toLowerCase();
+    if (assignedTo.isEmpty &&
+        (role == 'sales manager' || role == 'salesmanager')) {
+      final String assignedRoute =
+          (data['ASSIGNED_ROUTE'] ?? data['ROUTE_NUMBER'] ?? '')
+              .toString()
+              .trim();
+      return assignedRoute.isEmpty;
+    }
+
+    return false;
+  }
+
   Future<void> fetchAllServiceRequests(String regionId, String status,
       String category, DateTime startDate, DateTime endDate) async {
         final session = FirestoreLogger.I.startSession(
@@ -2826,13 +2861,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
         for (var element in querySnapshot.docs) {
           final data = element.data() as Map<String, dynamic>;
-          final String assignedRole =
-              (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')
-                  .toString()
-                  .trim()
-                  .replaceAll(' ', '')
-                  .toLowerCase();
-          if (assignedRole == 'salesmanager') {
+          if (isTaskAssignedToSalesManager(data)) {
             continue;
           }
           allServiceRequestsList
@@ -2895,13 +2924,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _pendingserviceRequests = querySnapshot.docs
           .where((doc) {
             final data = doc.data();
-            final String assignedRole =
-                (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')
-                    .toString()
-                    .trim()
-                    .replaceAll(' ', '')
-                    .toLowerCase();
-            return assignedRole != 'salesmanager';
+            return !isTaskAssignedToSalesManager(data);
           })
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
@@ -2950,13 +2973,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _pendingserviceRequests = querySnapshot.docs
           .where((doc) {
             final data = doc.data();
-            final String assignedRole =
-                (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')
-                    .toString()
-                    .trim()
-                    .replaceAll(' ', '')
-                    .toLowerCase();
-            return assignedRole != 'salesmanager';
+            return !isTaskAssignedToSalesManager(data);
           })
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();

@@ -17784,6 +17784,42 @@ class CashierProvider with ChangeNotifier {
           .get();
 
       print("Total docs fetched: ${snapshot.docs.length}");
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        print("Processing docId: ${doc.id}, data: $data");
+
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+        String routeNumbers =
+            (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
+        if (routeNumbers.isEmpty) {
+          routeNumbers = routeId;
+        }
+
+        print(
+            "Route numbers: $routeNumbers, otherProducts count: ${otherProducts.length}");
+
+        for (var product in otherProducts) {
+          int quantity = (product["quantity"] as num?)?.toInt() ??
+              (product["qty"] as num?)?.toInt() ??
+              0;
+          double price = (product["PRICE"] as num?)?.toDouble() ??
+              (product["price"] as num?)?.toDouble() ??
+              0.0;
+          String productName =
+              (product["productName"] ?? product["product_name"] ?? "").toString();
+
+          print(
+              "  ➝ Product: $productName, Qty: $quantity, Price: $price");
+
+          customersByPaymentTypeList.add({
+            'route': routeNumbers,
+            'product_name': productName,
+            'quantity': quantity,
+            'price': price,
+          });
+        }
+      }
     } catch (e, st) {
       print("Error fetching $type data: $e");
       print("Stacktrace: $st");
@@ -17830,15 +17866,21 @@ class CashierProvider with ChangeNotifier {
             "Route numbers: $routeNumbers, otherProducts count: ${otherProducts.length}");
 
         for (var product in otherProducts) {
-          int quantity = product["quantity"] ?? 0;
-          double price = (product["PRICE"] ?? 0.0).toDouble();
+          int quantity = (product["quantity"] as num?)?.toInt() ??
+              (product["qty"] as num?)?.toInt() ??
+              0;
+          double price = (product["PRICE"] as num?)?.toDouble() ??
+              (product["price"] as num?)?.toDouble() ??
+              0.0;
+          String productName =
+              (product["productName"] ?? product["product_name"] ?? "").toString();
 
           print(
-              "  ➝ Product: ${product["productName"]}, Qty: $quantity, Price: $price");
+              "  ➝ Product: $productName, Qty: $quantity, Price: $price");
 
           customersByPaymentTypeList.add({
             'route': routeNumbers,
-            'product_name': product["productName"] ?? "",
+            'product_name': productName,
             'quantity': quantity,
             'price': price,
           });
