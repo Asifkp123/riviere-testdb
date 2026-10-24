@@ -141,6 +141,11 @@ class _NewCustomerState extends State<NewCustomer> {
         bmPro.fetchRoutesByRegionGMHome();
       }
 
+      final now = DateTime.now();
+      final start = DateTime(now.year, now.month, now.day);
+      final end = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      bmPro.setDateRange(start, end);
+
       _fetchData();
     });
   }
@@ -149,6 +154,24 @@ class _NewCustomerState extends State<NewCustomer> {
   void dispose() {
     selectedRegionNotifier.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant NewCustomer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.branchRegion != oldWidget.branchRegion ||
+        widget.branchRegionId != oldWidget.branchRegionId) {
+      if (widget.branchRegion != null && widget.branchRegion!.isNotEmpty) {
+        selectedRegionNotifier.value = widget.branchRegion;
+      }
+      final now = DateTime.now();
+      final start = DateTime(now.year, now.month, now.day);
+      final end = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final bmPro =
+          Provider.of<BranchManagerSalesProvider>(context, listen: false);
+      bmPro.setDateRange(start, end);
+      _fetchData();
+    }
   }
 
   void _fetchData({int page = 0}) {
@@ -574,7 +597,7 @@ class _NewCustomerState extends State<NewCustomer> {
                             child: Text(
                               salesPro.selectedFromDate != null &&
                                       salesPro.selectedToDate != null
-                                  ? "${salesPro.formattedSelectedFromDate} - ${salesPro.formattedSelectedToDate}"
+                                  ? "${_formatDate(salesPro.selectedFromDate)} - ${_formatDate(salesPro.selectedToDate)}"
                                   : "Select Date Range",
                               style: const TextStyle(
                                   fontSize: 14,
@@ -672,8 +695,12 @@ class _NewCustomerState extends State<NewCustomer> {
                 Provider.of<BranchManagerSalesProvider>(context, listen: false);
             bmSalesProvider.limit = rowsPerPage;
             bmSalesProvider.gmLimit = rowsPerPage;
+            final now = DateTime.now();
+            final start = DateTime(now.year, now.month, now.day);
+            final end = DateTime(now.year, now.month, now.day, 23, 59, 59);
             if (isBranchManager) {
               bmSalesProvider.clearFilterNewCustomers(widget.from);
+              bmSalesProvider.setDateRange(start, end);
               final defReg = widget.branchRegion ??
                   (adminPro.bmRegionNames.isNotEmpty
                       ? adminPro.bmRegionNames.first
@@ -691,6 +718,7 @@ class _NewCustomerState extends State<NewCustomer> {
               }
             } else {
               bmSalesProvider.clearFilterNewCustomersGMHome(widget.from);
+              bmSalesProvider.setDateRange(start, end);
               setState(() {
                 selectedRegionNotifier.value = null;
               });

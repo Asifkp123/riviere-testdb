@@ -367,8 +367,14 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showNewCustomer == true)
             return NewCustomer(
               userRole: 'Branch Manager',
-              branchRegion: widget.regionName,
-              branchRegionId: widget.regionId,
+              branchRegion: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName
+                  : widget.regionName,
+              branchRegionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId
+                  : widget.regionId,
             );
           if (sidebarProvider.showRouteDetail == true) return RoutePage();
           if (sidebarProvider.showServiceAgreement == true)
@@ -405,8 +411,14 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showNewCustomer == true)
             return NewCustomer(
               userRole: 'Branch Manager',
-              branchRegion: widget.regionName,
-              branchRegionId: widget.regionId,
+              branchRegion: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName
+                  : widget.regionName,
+              branchRegionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId
+                  : widget.regionId,
             );
 
           if (sidebarProvider.showServiceAgreement == true)
