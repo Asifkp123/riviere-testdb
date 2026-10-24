@@ -3901,7 +3901,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                       await log
                                                           .addNewCustomerForCC(
                                                         context,
-                                                        log.selectedCustomerIDForNewStructure,
+                                                        "",
                                                         "Existing Customer",
                                                         salesPro
                                                             .existingAccessoriesList,
