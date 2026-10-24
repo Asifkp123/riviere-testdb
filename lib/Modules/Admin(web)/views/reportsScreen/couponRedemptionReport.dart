@@ -53,6 +53,68 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
     return null;
   }
 
+  Future<void> _fetchData({int page = 0}) async {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+    final repPro = Provider.of<ReportsProvider>(context, listen: false);
+
+    final reg = effectiveRegion;
+    adminPro.selectedRegionForCustomerReport =
+        (reg != null && reg.isNotEmpty) ? reg : 'Region';
+
+    final route = appliedFilters?.route;
+    adminPro.setSelectedRouteForCustomerReport(
+        (route != null && route.isNotEmpty) ? route : 'Route');
+
+    final custType = appliedFilters?.customerType;
+    adminPro.setSelecteedCustomerTypeForCustomerReport(
+        (custType != null && custType.isNotEmpty)
+            ? custType
+            : 'Customer Type');
+
+    final staffT = appliedFilters?.staffType;
+    adminPro.setSelectedStaffTypeReport(
+        (staffT != null && staffT.isNotEmpty) ? staffT : 'Staff Type');
+
+    final staffVal = appliedFilters?.staff;
+    adminPro.updateSelectedValue(
+        (staffVal != null && staffVal.isNotEmpty) ? staffVal : '');
+
+    if (appliedFilters?.dateRange != null) {
+      adminPro.fromEnquiryReportDate = appliedFilters!.dateRange!.start;
+      adminPro.toEnquiryReportDate = appliedFilters!.dateRange!.end;
+    } else {
+      adminPro.fromEnquiryReportDate = null;
+      adminPro.toEnquiryReportDate = null;
+    }
+
+    final query = repPro.couponRedemptionReportSearchQuery.text.trim();
+
+    if (page == 0) {
+      await repPro.fetchInitialCouponRedemptionReport(
+        routeQuery: adminPro.selectedRouteNoForReport,
+        customerCategory: adminPro.selectedCustomerTypeForReport,
+        regionQuery: adminPro.selectedRegionForCustomerReport,
+        queryText: query,
+        fromDate: adminPro.fromEnquiryReportDate,
+        toDate: adminPro.toEnquiryReportDate,
+        staffType: adminPro.selectedStaffTypeReport,
+        customerName: adminPro.selectedValueforreport,
+      );
+    } else {
+      await repPro.fetchCouponRedemptionReportAtPage(
+        page,
+        routeQuery: adminPro.selectedRouteNoForReport,
+        customerCategory: adminPro.selectedCustomerTypeForReport,
+        regionQuery: adminPro.selectedRegionForCustomerReport,
+        queryText: query,
+        fromDate: adminPro.fromEnquiryReportDate,
+        toDate: adminPro.toEnquiryReportDate,
+        staffType: adminPro.selectedStaffTypeReport,
+        customerName: adminPro.selectedValueforreport,
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -63,7 +125,6 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
-      final repPro = Provider.of<ReportsProvider>(context, listen: false);
       if (isBranchManager) {
         final regions = await adminPro.loadBmAssignedRegions(
           branchRegion: widget.branchRegion,
@@ -86,17 +147,7 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
       }
-      adminPro.selectedRegionForCustomerReport = effectiveRegion ?? 'Region';
-      await repPro.fetchInitialCouponRedemptionReport(
-        routeQuery: adminPro.selectedRouteNoForReport,
-        customerCategory: adminPro.selectedCustomerTypeForReport,
-        regionQuery: adminPro.selectedRegionForCustomerReport,
-        queryText: repPro.couponRedemptionReportSearchQuery.text.trim(),
-        fromDate: adminPro.fromEnquiryReportDate,
-        toDate: adminPro.toEnquiryReportDate,
-        staffType: adminPro.selectedStaffTypeReport,
-        customerName: adminPro.selectedValueforreport,
-      );
+      await _fetchData(page: 0);
     });
   }
 
@@ -118,6 +169,12 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
     AdminProvider adminPro,
     ReportsProvider repPro,
   ) async {
+    if (!isBranchManager && adminPro.regionListForRepost.length <= 1) {
+      await adminPro.fetchRegionsFromFirestore();
+    }
+
+    final initialReg = appliedFilters?.region ?? effectiveRegion;
+
     final result = await showDialog<ReportFilterModel>(
       context: context,
       barrierColor: Colors.black.withOpacity(0.5),
@@ -136,6 +193,8 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
           showCustomerType: true,
           showStaffType: true,
           showStaff: true,
+          staffHeading: 'Customer Name',
+          staffHintText: 'Select Customer',
           // Disabled unused filters
           showLocation: false,
           showProduct: false,
@@ -156,11 +215,11 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,
           routes: adminPro.getRoutesByRegion(
-              context, (appliedFilters?.region ?? effectiveRegion) ?? 'Region'),
+              context, initialReg ?? 'Region'),
           onGetRoutesByRegion: (region) {
             return adminPro.getRoutesByRegion(
               context,
-              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              region ?? initialReg ?? 'Region',
             );
           },
           customerTypes: const [
@@ -175,7 +234,7 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
             'SALES EXECUTIVE',
             'DRIVER',
           ],
-          staffs: (repPro.filterCouponRedemptionReportList
+          staffs: (repPro.couponRedemptionReportList
                   .map((e) => e.customerName)
                   .where((name) => name.isNotEmpty)
                   .toSet()
@@ -189,32 +248,7 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
       setState(() {
         appliedFilters = result.hasAnyFilter ? result : null;
       });
-
-      if (result.dateRange != null) {
-        adminPro.fromEnquiryReportDate = result.dateRange!.start;
-        adminPro.toEnquiryReportDate = result.dateRange!.end;
-      } else {
-        adminPro.fromEnquiryReportDate = null;
-        adminPro.toEnquiryReportDate = null;
-      }
-      adminPro.selectedRegionForCustomerReport =
-          result.region ?? (effectiveRegion ?? 'Region');
-      adminPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
-      adminPro.setSelecteedCustomerTypeForCustomerReport(
-          result.customerType ?? 'Customer Type');
-      adminPro.setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
-      adminPro.updateSelectedValue(result.staff ?? '');
-
-      await repPro.fetchInitialCouponRedemptionReport(
-        routeQuery: adminPro.selectedRouteNoForReport,
-        customerCategory: adminPro.selectedCustomerTypeForReport,
-        regionQuery: adminPro.selectedRegionForCustomerReport,
-        queryText: repPro.couponRedemptionReportSearchQuery.text.trim(),
-        fromDate: adminPro.fromEnquiryReportDate,
-        toDate: adminPro.toEnquiryReportDate,
-        staffType: adminPro.selectedStaffTypeReport,
-        customerName: adminPro.selectedValueforreport,
-      );
+      await _fetchData(page: 0);
     }
   }
 
@@ -523,6 +557,7 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
                               repPro.couponRedemptionReportSearchQuery,
                           width: 235,
                           onChanged: (value) {},
+                          onSubmitted: (value) => _fetchData(page: 0),
                         ),
                         const SizedBox(width: 10),
                         ReportFilterButton(
@@ -546,25 +581,7 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
                         ),
                         const SizedBox(width: 10),
                         ReportSearchButton(
-                          onTap: () async {
-                            await repPro.fetchInitialCouponRedemptionReport(
-                              routeQuery:
-                                  adminPro.selectedRouteNoForReport,
-                              customerCategory: adminPro
-                                  .selectedCustomerTypeForReport,
-                              regionQuery: adminPro
-                                  .selectedRegionForCustomerReport,
-                              queryText: repPro
-                                  .couponRedemptionReportSearchQuery.text
-                                  .trim(),
-                              fromDate: adminPro.fromEnquiryReportDate,
-                              toDate: adminPro.toEnquiryReportDate,
-                              staffType:
-                                  adminPro.selectedStaffTypeReport,
-                              customerName:
-                                  adminPro.selectedValueforreport,
-                            );
-                          },
+                          onTap: () => _fetchData(page: 0),
                         ),
                         const Spacer(),
                         RefreshButton(
@@ -576,47 +593,54 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
                                         : null))
                                 : null;
                             adminPro.refreshCouponRedemptionReport(repPro);
+                            repPro.resetCouponRedemptionReportPaginationCursors();
                             if (defaultRegion != null) {
-                              adminPro.selectedRegionForCustomerReport =
-                                  defaultRegion;
                               appliedFilters =
                                   ReportFilterModel(region: defaultRegion);
                             } else {
                               appliedFilters = null;
                             }
                             setState(() {});
-                            await repPro.fetchInitialCouponRedemptionReport(
-                              routeQuery:
-                                  adminPro.selectedRouteNoForReport,
-                              customerCategory: adminPro
-                                  .selectedCustomerTypeForReport,
-                              regionQuery: adminPro
-                                  .selectedRegionForCustomerReport,
-                              queryText: repPro
-                                  .couponRedemptionReportSearchQuery.text
-                                  .trim(),
-                              fromDate: adminPro.fromEnquiryReportDate,
-                              toDate: adminPro.toEnquiryReportDate,
-                              staffType:
-                                  adminPro.selectedStaffTypeReport,
-                              customerName:
-                                  adminPro.selectedValueforreport,
-                            );
+                            await _fetchData(page: 0);
                           },
                         ),
                         const SizedBox(width: 10),
                         ExcelDownloadButton(
                           isLoading:
                               repPro.isDownloadingCouponRedemptionExcel,
-                          onTap: () {
-                            repPro.downloadCouponRedemptionReportAsExcelApi(
-                                adminPro);
+                          onTap: () async {
+                            final reg = effectiveRegion;
+                            adminPro.selectedRegionForCustomerReport =
+                                (reg != null && reg.isNotEmpty) ? reg : 'Region';
+                            final route = appliedFilters?.route;
+                            adminPro.setSelectedRouteForCustomerReport(
+                                (route != null && route.isNotEmpty) ? route : 'Route');
+                            final custType = appliedFilters?.customerType;
+                            adminPro.setSelecteedCustomerTypeForCustomerReport(
+                                (custType != null && custType.isNotEmpty)
+                                    ? custType
+                                    : 'Customer Type');
+                            final staffT = appliedFilters?.staffType;
+                            adminPro.setSelectedStaffTypeReport(
+                                (staffT != null && staffT.isNotEmpty) ? staffT : 'Staff Type');
+                            final staffVal = appliedFilters?.staff;
+                            adminPro.updateSelectedValue(
+                                (staffVal != null && staffVal.isNotEmpty) ? staffVal : '');
+                            if (appliedFilters?.dateRange != null) {
+                              adminPro.fromEnquiryReportDate = appliedFilters!.dateRange!.start;
+                              adminPro.toEnquiryReportDate = appliedFilters!.dateRange!.end;
+                            } else {
+                              adminPro.fromEnquiryReportDate = null;
+                              adminPro.toEnquiryReportDate = null;
+                            }
+                            await repPro.downloadCouponRedemptionReportAsExcelApi(adminPro);
                           },
                         ),
                       ],
                     ),
                     ReportAppliedFiltersWidget(
                       appliedFilters: appliedFilters,
+                      staffLabel: 'Customer Name',
                     ),
                   ],
                 ),
@@ -646,7 +670,9 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
                             color: blue0DED,
                           ),
                         )
-                      : const PaginationCrWidget(),
+                      : PaginationCrWidget(
+                          onPageChanged: (page) => _fetchData(page: page),
+                        ),
                 );
               }),
             ],
@@ -658,7 +684,8 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
 }
 
 class PaginationCrWidget extends StatelessWidget {
-  const PaginationCrWidget({Key? key}) : super(key: key);
+  final Function(int page) onPageChanged;
+  const PaginationCrWidget({Key? key, required this.onPageChanged}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -671,43 +698,13 @@ class PaginationCrWidget extends StatelessWidget {
           isLoading: rp.isLoadingCouponRedemptionReport,
           callType: '',
           onPageSelected: (pageIndex, callType) {
-            rp.fetchCouponRedemptionReportAtPage(
-              pageIndex,
-              routeQuery: provider.selectedRouteNoForReport,
-              customerCategory: provider.selectedCustomerTypeForReport,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              queryText: rp.couponRedemptionReportSearchQuery.text,
-              fromDate: provider.fromEnquiryReportDate,
-              toDate: provider.toEnquiryReportDate,
-              staffType: provider.selectedStaffTypeReport,
-              customerName: provider.selectedValueforreport,
-            );
+            onPageChanged(pageIndex);
           },
           onPreviousPage: () {
-            rp.fetchCouponRedemptionReportAtPage(
-              rp.couponRedemptionReportCurrentPageIndex - 1,
-              routeQuery: provider.selectedRouteNoForReport,
-              customerCategory: provider.selectedCustomerTypeForReport,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              queryText: rp.couponRedemptionReportSearchQuery.text,
-              fromDate: provider.fromEnquiryReportDate,
-              toDate: provider.toEnquiryReportDate,
-              staffType: provider.selectedStaffTypeReport,
-              customerName: provider.selectedValueforreport,
-            );
+            onPageChanged(rp.couponRedemptionReportCurrentPageIndex - 1);
           },
           onNextPage: (callType) {
-            rp.fetchCouponRedemptionReportAtPage(
-              rp.couponRedemptionReportCurrentPageIndex + 1,
-              routeQuery: provider.selectedRouteNoForReport,
-              customerCategory: provider.selectedCustomerTypeForReport,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              queryText: rp.couponRedemptionReportSearchQuery.text,
-              fromDate: provider.fromEnquiryReportDate,
-              toDate: provider.toEnquiryReportDate,
-              staffType: provider.selectedStaffTypeReport,
-              customerName: provider.selectedValueforreport,
-            );
+            onPageChanged(rp.couponRedemptionReportCurrentPageIndex + 1);
           },
           selectedColor: const Color(0xFF3F9DFF),
           unselectedColor: Colors.white,
