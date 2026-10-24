@@ -51,6 +51,11 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
           effectiveRegionId, firstDate, endDate, null,
           staffId: "");
 
+      mainPro.fetchShortageOrExcessForHeadCashier(
+          effectiveRegionId, 'Shortage',
+          startDate: firstDate,
+          endDate: endDate);
+
       fetchSettlementCountForDateForCash(
           firstDate,
           endDate,

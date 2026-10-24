@@ -65,7 +65,7 @@ import '../Cashiers/widgets/salesByCouponScreen.dart'
 import '../profile/hc_profile_screen.dart';
 import '../LoginScreen/loginScreenForHC.dart';
 
-const String localHeadCashierVersion = "4";
+const String localHeadCashierVersion = "5";
 
 class HomeScreenForHeadCashier extends StatelessWidget {
   String adminName;
@@ -79,6 +79,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
       required this.adminRegion,
       required this.adminRegionId});
   DateTime? _lastFetchedDate;
+  DateTime? _lastFetchedEndDate;
   int? _lastFetchedIndex;
   Widget _buildProfileAvatar(String? imageStr) {
     if (imageStr != null && imageStr.isNotEmpty) {
@@ -184,13 +185,14 @@ class HomeScreenForHeadCashier extends StatelessWidget {
     if (sidebarProvider.selectedIndex == 0 &&
         adminProvider.canView('dashboard') &&
         (_lastFetchedDate != dateProvider.selectedDate ||
+            _lastFetchedEndDate != dateProvider.selectedEndDate ||
             _lastFetchedIndex != sidebarProvider.selectedIndex)) {
       DateTime firstDate = DateTime(dateProvider.selectedDate.year,
           dateProvider.selectedDate.month, dateProvider.selectedDate.day);
       DateTime endDate = DateTime(
-          dateProvider.selectedDate.year,
-          dateProvider.selectedDate.month,
-          dateProvider.selectedDate.day,
+          (dateProvider.selectedEndDate ?? dateProvider.selectedDate).year,
+          (dateProvider.selectedEndDate ?? dateProvider.selectedDate).month,
+          (dateProvider.selectedEndDate ?? dateProvider.selectedDate).day,
           23,
           59,
           59,
@@ -219,7 +221,9 @@ class HomeScreenForHeadCashier extends StatelessWidget {
         value.fetchSeOrRouteSalesReportForHeadCashier(
             effRegionId, firstDate, endDate, null);
         value.fetchShortageOrExcessForHeadCashier(
-            effRegionId, 'Shortage');
+            effRegionId, 'Shortage',
+            startDate: firstDate,
+            endDate: endDate);
         value.fetchCouponSalesForHeadCashierNew(
             effRegionId, firstDate, endDate, null);
         value.fetchCouponReportsByRouteHeadCashier(
@@ -237,6 +241,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
       });
 
       _lastFetchedDate = dateProvider.selectedDate;
+      _lastFetchedEndDate = dateProvider.selectedEndDate;
       _lastFetchedIndex = sidebarProvider.selectedIndex;
     }
     return Consumer<HeadCashierMainProvider>(
@@ -1010,6 +1015,11 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                           final staffId = cashPro.selectedSalesExecutiveId == 'All' ? '' : cashPro.selectedSalesExecutiveId;
                                           value22.fetchSeOrRouteSalesReportForHeadCashier(
                                               effRegionId, start, end, value.selectedSalesReportRoute, staffId: staffId);
+                                          value22.fetchShortageOrExcessForHeadCashier(
+                                              effRegionId, 'Shortage',
+                                              routeNumber: value.selectedSalesReportRoute,
+                                              startDate: start,
+                                              endDate: end);
                                           sidebarProvider.fetchSettlementCountForDateForCash(
                                               start, end, effRegionId, value.selectedSalesReportRoute ?? '', staffId: staffId);
                                           if (sidebarProvider.showSalesByCash == true) {
@@ -1994,7 +2004,9 @@ Widget routeWiseDropdown(
             headMainPro.fetchShortageOrExcessForHeadCashier(
                 effectiveRegionId,
                 'Shortage',
-                routeNumber: result);
+                routeNumber: result,
+                startDate: firstDate,
+                endDate: endDate);
           }
         },
         child: Container(
@@ -2061,7 +2073,9 @@ Widget routeWiseDropdown(
                         null,
                         staffId: staffId);
                     headMainPro.fetchShortageOrExcessForHeadCashier(
-                        effectiveRegionId, 'Shortage');
+                        effectiveRegionId, 'Shortage',
+                        startDate: firstDate,
+                        endDate: endDate);
                   },
                   child: const Icon(Icons.close, size: 16, color: Colors.grey),
                 )

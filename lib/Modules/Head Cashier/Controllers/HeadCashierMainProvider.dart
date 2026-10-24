@@ -199,6 +199,13 @@ class HeadCashierMainProvider with ChangeNotifier {
         staffId: "",
       );
 
+      await fetchShortageOrExcessForHeadCashier(
+        effectiveRegionId,
+        'Shortage',
+        startDate: firstDate,
+        endDate: endDate,
+      );
+
       await headDashPro.fetchSettlementCountForDateForCash(
         firstDate,
         endDate,
@@ -6633,12 +6640,13 @@ class HeadCashierMainProvider with ChangeNotifier {
   // }
 /// backend function
   Future<void> fetchShortageOrExcessForHeadCashier(
-      String regionId, String type, {String? routeNumber}) async {
+      String regionId, String type,
+      {String? routeNumber, DateTime? startDate, DateTime? endDate}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchShortageOrExcessForHeadCashier',
       customTag: type,
     );
-    print("🔥 [HC Telemetry] fetchShortageOrExcessForHeadCashier started (type=$type, regionId=$regionId, route=$routeNumber)");
+    print("🔥 [HC Telemetry] fetchShortageOrExcessForHeadCashier started (type=$type, regionId=$regionId, route=$routeNumber, start=$startDate, end=$endDate)");
     customersByPaymentTypeList.clear();
 
     try {
@@ -6648,6 +6656,12 @@ class HeadCashierMainProvider with ChangeNotifier {
       };
       if (routeNumber != null && routeNumber.isNotEmpty) {
         queryParameters['routeNumber'] = routeNumber;
+      }
+      if (startDate != null) {
+        queryParameters['startDate'] = startDate.toIso8601String();
+      }
+      if (endDate != null) {
+        queryParameters['endDate'] = endDate.toIso8601String();
       }
 
       final uri = Uri.parse("$backendUrl/api/shortage-or-excess-head-cashier").replace(
