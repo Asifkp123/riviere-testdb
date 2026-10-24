@@ -12,9 +12,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/widgets/widget_for_customer_care_manager.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/models/NewCustomerModel.dart';
 
 class NewCustomer extends StatelessWidget {
@@ -29,87 +27,40 @@ class NewCustomer extends StatelessWidget {
   }
 
   final List<String> allColumns = [
-    'SL',
+    'Sl No',
+    'Region',
     'Route',
-    'Customer',
-    'Joined Date',
-    'Sales Executive',
+    'Join Date',
+    'Customer Category',
+    'Customer Type',
+    'Added By Type',
+    'Added By Staff',
+    'Customer Name',
     'Initial Bottles',
     'DSR Bottles',
     'This Week',
     'Last Week',
-    '2nd Last week'
-  ];
-  final List<List<String>> allRows = [
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2',
-    ],
-    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2'
-    ],
-    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2'
-    ],
-    [
-      '109',
-      'Faris KP',
-      '08/12/2024/',
-      'Muhammed RC',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2',
-    ],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
+    '2nd Last Week',
   ];
 
   Widget _buildDataTable(List<String> columns,
       List<NewCustomerModel> customerList, BuildContext context) {
     // Define fixed column widths matching the headers and rows perfectly
     final Map<int, TableColumnWidth> columnWidths = const {
-      0: FixedColumnWidth(60.0),   // SL
-      1: FixedColumnWidth(100.0),  // Route
-      2: FixedColumnWidth(200.0),  // Customer
-      3: FixedColumnWidth(130.0),  // Joined Date
-      4: FixedColumnWidth(180.0),  // Sales Executive
-      5: FixedColumnWidth(120.0),  // Initial Bottles
-      6: FixedColumnWidth(120.0),  // DSR Bottles
-      7: FixedColumnWidth(100.0),  // This Week
-      8: FixedColumnWidth(100.0),  // Last Week
-      9: FixedColumnWidth(120.0),  // 2nd Last week
+      0: FixedColumnWidth(60.0),   // Sl No
+      1: FixedColumnWidth(120.0),  // Region
+      2: FixedColumnWidth(100.0),  // Route
+      3: FixedColumnWidth(120.0),  // Join Date
+      4: FixedColumnWidth(160.0),  // Customer Category
+      5: FixedColumnWidth(140.0),  // Customer Type
+      6: FixedColumnWidth(140.0),  // Added By Type
+      7: FixedColumnWidth(160.0),  // Added By Staff
+      8: FixedColumnWidth(200.0),  // Customer Name
+      9: FixedColumnWidth(120.0),  // Initial Bottles
+      10: FixedColumnWidth(120.0), // DSR Bottles
+      11: FixedColumnWidth(100.0), // This Week
+      12: FixedColumnWidth(100.0), // Last Week
+      13: FixedColumnWidth(120.0), // 2nd Last Week
     };
 
     final headerTable = Table(
@@ -134,12 +85,12 @@ class NewCustomer extends StatelessWidget {
             );
 
             if ([
-              'Joined Date',
+              'Join Date',
               'Initial Bottles',
               'DSR Bottles',
               'This Week',
               'Last Week',
-              '2nd Last week'
+              '2nd Last Week'
             ].contains(column)) {
               label = Row(
                 mainAxisSize: MainAxisSize.min,
@@ -179,15 +130,19 @@ class NewCustomer extends StatelessWidget {
           final customer = customerList[index];
           final List<String> rowData = [
             customer.slNo.toString(),
-            customer.rountNo,
-            customer.name,
+            customer.region.isNotEmpty ? customer.region : '-',
+            customer.rountNo.isNotEmpty ? customer.rountNo : '-',
             _formatDate(customer.joinDate),
-            customer.addedExcecutive,
+            customer.customerCategory.isNotEmpty ? customer.customerCategory : '-',
+            customer.customerType.isNotEmpty ? customer.customerType : '-',
+            customer.addedByType.isNotEmpty ? customer.addedByType : '-',
+            customer.addedExcecutive.isNotEmpty ? customer.addedExcecutive : '-',
+            customer.name.isNotEmpty ? customer.name : '-',
             customer.intialBottles.toString(),
             customer.dsrBottles.toString(),
-            customer.thisWeek,
-            customer.lastWeek,
-            customer.secondLastWeek,
+            customer.thisWeek.isNotEmpty ? customer.thisWeek : '-',
+            customer.lastWeek.isNotEmpty ? customer.lastWeek : '-',
+            customer.secondLastWeek.isNotEmpty ? customer.secondLastWeek : '-',
           ];
 
           return TableRow(
@@ -217,7 +172,7 @@ class NewCustomer extends StatelessWidget {
       ),
     );
 
-    const double totalWidth = 1230.0;
+    const double totalWidth = 1760.0;
 
     return SizedBox(
       width: double.infinity,
@@ -247,7 +202,7 @@ class NewCustomer extends StatelessWidget {
       'DSR Bottles',
       'This Week',
       'Last Week',
-      '2nd Last week'
+      '2nd Last Week'
     ];
     if (columnIndex < columns.length) {
       return alignedColumns.contains(columns[columnIndex]);
@@ -737,7 +692,8 @@ class NewCustomer extends StatelessWidget {
   }
 }
 
-String _formatDate(DateTime date) {
+String _formatDate(DateTime? date) {
+  if (date == null) return '-';
   return '${date.day.toString().padLeft(2, '0')}/'
       '${date.month.toString().padLeft(2, '0')}/'
       '${date.year}';

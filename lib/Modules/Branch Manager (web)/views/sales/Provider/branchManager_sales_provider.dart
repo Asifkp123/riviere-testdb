@@ -824,12 +824,19 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           NewCustomerModel(
             i + 1,
             customerId,
-            data['CUSTOMER_NAME'] ?? '',
-            data['ROUTE_NUMBER'] ?? '',
-            (data['ADDED_DATE'] != null)
-                ? (data['ADDED_DATE'] as Timestamp).toDate()
-                : DateTime.now(),
-            data['ADDED_BY_NAME'] ?? '',
+            data['CUSTOMER_NAME']?.toString().trim().isNotEmpty == true
+                ? data['CUSTOMER_NAME'].toString().trim()
+                : '-',
+            data['ROUTE_NUMBER']?.toString().trim().isNotEmpty == true
+                ? data['ROUTE_NUMBER'].toString().trim()
+                : '-',
+            _parseJoinDate(data['joinedDate'] ??
+                data['CUSTOMER_JOINED_DATE'] ??
+                data['JOINED_DATE'] ??
+                data['ADDED_DATE']),
+            data['ADDED_BY_NAME']?.toString().trim().isNotEmpty == true
+                ? data['ADDED_BY_NAME'].toString().trim()
+                : '-',
             (data['FIVE_GALLON_BOTTLE'] != null
                     ? (data['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0)
                     : 0)
@@ -838,6 +845,18 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             weekData['week1'].toString(),
             weekData['week2'].toString(),
             weekData['week3'].toString(),
+            data['REGION']?.toString().trim().isNotEmpty == true
+                ? data['REGION'].toString().trim()
+                : (data['REGION_NAME']?.toString().trim().isNotEmpty == true
+                    ? data['REGION_NAME'].toString().trim()
+                    : '-'),
+            data['CUSTOMER_CATEGORY']?.toString().trim().isNotEmpty == true
+                ? data['CUSTOMER_CATEGORY'].toString().trim()
+                : '-',
+            _extractCustomerType(data),
+            data['ADDED_ADMIN_TYPE']?.toString().trim().isNotEmpty == true
+                ? data['ADDED_ADMIN_TYPE'].toString().trim()
+                : '-',
           ),
         );
       }
@@ -846,16 +865,20 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       final excelLib.Sheet sheet = excel['Sheet1'];
 
       final headers = [
-        'SL',
+        'Sl No',
+        'Region',
         'Route',
-        'Customer',
-        'Joined Date',
-        'Sales Executive',
+        'Join Date',
+        'Customer Category',
+        'Customer Type',
+        'Added By Type',
+        'Added By Staff',
+        'Customer Name',
         'Initial Bottles',
         'DSR Bottles',
         'This Week',
         'Last Week',
-        '2nd Last week'
+        '2nd Last Week'
       ];
 
       List<dynamic> headerRow = headers;
@@ -877,10 +900,16 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       for (final customer in exportCustomerList) {
         final row = [
           customer.slNo,
+          customer.region,
           customer.rountNo,
-          customer.name,
-          "${customer.joinDate.day}/${customer.joinDate.month}/${customer.joinDate.year}",
+          customer.joinDate != null
+              ? "${customer.joinDate!.day.toString().padLeft(2, '0')}/${customer.joinDate!.month.toString().padLeft(2, '0')}/${customer.joinDate!.year}"
+              : "-",
+          customer.customerCategory,
+          customer.customerType,
+          customer.addedByType,
           customer.addedExcecutive,
+          customer.name,
           customer.intialBottles,
           customer.dsrBottles,
           int.tryParse(customer.thisWeek) ?? 0,
@@ -1563,7 +1592,54 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   //     notifyListeners();
   //     print("🔥 Error fetching first page: $e");
   //   }
-  // }
+  DateTime? _parseJoinDate(dynamic rawDate) {
+    if (rawDate == null) return null;
+    if (rawDate is Timestamp) return rawDate.toDate();
+    if (rawDate is DateTime) return rawDate;
+    if (rawDate is int) return DateTime.fromMillisecondsSinceEpoch(rawDate);
+    if (rawDate is String && rawDate.trim().isNotEmpty) {
+      try {
+        return DateTime.parse(rawDate.trim());
+      } catch (_) {
+        final parts = rawDate.trim().split(RegExp(r'[/.-]'));
+        if (parts.length == 3) {
+          if (parts[0].length == 4) {
+            return DateTime(
+                int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+          } else {
+            return DateTime(
+                int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  String _extractCustomerType(Map<String, dynamic> data) {
+    final productsRaw = data['PRODUCTS'];
+    if (productsRaw is Map) {
+      if (productsRaw['500ml (24 Pcs)'] is Map) {
+        final cat =
+            productsRaw['500ml (24 Pcs)']['CATEGORY']?.toString().trim();
+        if (cat != null && cat.isNotEmpty) return cat;
+      }
+      for (var entry in productsRaw.entries) {
+        if (entry.key.toString().toLowerCase().contains('500ml') &&
+            entry.value is Map) {
+          final cat = entry.value['CATEGORY']?.toString().trim();
+          if (cat != null && cat.isNotEmpty) return cat;
+        }
+      }
+      for (var val in productsRaw.values) {
+        if (val is Map) {
+          final cat = val['CATEGORY']?.toString().trim();
+          if (cat != null && cat.isNotEmpty) return cat;
+        }
+      }
+    }
+    return '-';
+  }
 
   Future<void> _appendCustomers(List<DocumentSnapshot> docs) async {
     final session = FirestoreLogger.I.startSession(
@@ -1661,12 +1737,19 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           NewCustomerModel(
             startSerialNumber + i,
             customerId,
-            data['CUSTOMER_NAME'] ?? '',
-            data['ROUTE_NUMBER'] ?? '',
-            (data['ADDED_DATE'] != null)
-                ? (data['ADDED_DATE'] as Timestamp).toDate()
-                : DateTime.now(),
-            data['ADDED_BY_NAME'] ?? '',
+            data['CUSTOMER_NAME']?.toString().trim().isNotEmpty == true
+                ? data['CUSTOMER_NAME'].toString().trim()
+                : '-',
+            data['ROUTE_NUMBER']?.toString().trim().isNotEmpty == true
+                ? data['ROUTE_NUMBER'].toString().trim()
+                : '-',
+            _parseJoinDate(data['joinedDate'] ??
+                data['CUSTOMER_JOINED_DATE'] ??
+                data['JOINED_DATE'] ??
+                data['ADDED_DATE']),
+            data['ADDED_BY_NAME']?.toString().trim().isNotEmpty == true
+                ? data['ADDED_BY_NAME'].toString().trim()
+                : '-',
             (data['FIVE_GALLON_BOTTLE'] != null
                     ? (data['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0)
                     : 0)
@@ -1675,6 +1758,18 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             weekData['week1'].toString(),
             weekData['week2'].toString(),
             weekData['week3'].toString(),
+            data['REGION']?.toString().trim().isNotEmpty == true
+                ? data['REGION'].toString().trim()
+                : (data['REGION_NAME']?.toString().trim().isNotEmpty == true
+                    ? data['REGION_NAME'].toString().trim()
+                    : '-'),
+            data['CUSTOMER_CATEGORY']?.toString().trim().isNotEmpty == true
+                ? data['CUSTOMER_CATEGORY'].toString().trim()
+                : '-',
+            _extractCustomerType(data),
+            data['ADDED_ADMIN_TYPE']?.toString().trim().isNotEmpty == true
+                ? data['ADDED_ADMIN_TYPE'].toString().trim()
+                : '-',
           ),
         );
       }
@@ -1802,12 +1897,19 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           NewCustomerModel(
             startSerialNumber + i,
             customerId,
-            data['CUSTOMER_NAME'] ?? '',
-            data['ROUTE_NUMBER'] ?? '',
-            (data['ADDED_DATE'] != null)
-                ? (data['ADDED_DATE'] as Timestamp).toDate()
-                : DateTime.now(),
-            data['ADDED_BY_NAME'] ?? '',
+            data['CUSTOMER_NAME']?.toString().trim().isNotEmpty == true
+                ? data['CUSTOMER_NAME'].toString().trim()
+                : '-',
+            data['ROUTE_NUMBER']?.toString().trim().isNotEmpty == true
+                ? data['ROUTE_NUMBER'].toString().trim()
+                : '-',
+            _parseJoinDate(data['joinedDate'] ??
+                data['CUSTOMER_JOINED_DATE'] ??
+                data['JOINED_DATE'] ??
+                data['ADDED_DATE']),
+            data['ADDED_BY_NAME']?.toString().trim().isNotEmpty == true
+                ? data['ADDED_BY_NAME'].toString().trim()
+                : '-',
             (data['FIVE_GALLON_BOTTLE'] != null
                     ? (data['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0)
                     : 0)
@@ -1816,6 +1918,18 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             weekData['week1'].toString(),
             weekData['week2'].toString(),
             weekData['week3'].toString(),
+            data['REGION']?.toString().trim().isNotEmpty == true
+                ? data['REGION'].toString().trim()
+                : (data['REGION_NAME']?.toString().trim().isNotEmpty == true
+                    ? data['REGION_NAME'].toString().trim()
+                    : '-'),
+            data['CUSTOMER_CATEGORY']?.toString().trim().isNotEmpty == true
+                ? data['CUSTOMER_CATEGORY'].toString().trim()
+                : '-',
+            _extractCustomerType(data),
+            data['ADDED_ADMIN_TYPE']?.toString().trim().isNotEmpty == true
+                ? data['ADDED_ADMIN_TYPE'].toString().trim()
+                : '-',
           ),
         );
       }
