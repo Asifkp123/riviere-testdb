@@ -228,6 +228,14 @@ class _AddBuildingScreenState extends State<AddBuildingScreen> {
                           tooltip: 'Refresh',
                           onTap: () => _onRefresh(values),
                         ),
+                        const SizedBox(width: 10),
+                        Tooltip(
+                          message: 'Download Excel',
+                          child: ExcelDownloadButton(
+                            isLoading: values.isDownloadingBuildingExcel,
+                            onTap: () => values.downloadBuildingsExcel(context),
+                          ),
+                        ),
                         if (values.canAdd('buildings')) ...[
                           const SizedBox(width: 10),
                           PrimaryButton_Widget(

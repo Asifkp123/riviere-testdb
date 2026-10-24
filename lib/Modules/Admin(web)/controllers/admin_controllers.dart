@@ -3932,6 +3932,119 @@ class AdminProvider with ChangeNotifier {
         "After reset: $_selectedRegions, $selectedRoute, ${filteredRoutes.length}");
   }
 
+  bool isDownloadingLocationExcel = false;
+
+  Future<void> downloadLocationsExcel(BuildContext context) async {
+    if (isDownloadingLocationExcel) return;
+
+    if (filterLocationsList.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("No locations available to download"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    isDownloadingLocationExcel = true;
+    notifyListeners();
+
+    try {
+      final excel = excelLib.Excel.createExcel();
+      final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+      final excelLib.Sheet sheet = excel[sheetName];
+
+      final headers = [
+        'Sl No',
+        'Region',
+        'Route',
+        'Location',
+      ];
+
+      for (int i = 0; i < headers.length; i++) {
+        var cell = sheet.cell(
+          excelLib.CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: 0,
+          ),
+        );
+        cell.value = headers[i];
+        cell.cellStyle = excelLib.CellStyle(
+          bold: true,
+          horizontalAlign: excelLib.HorizontalAlign.Center,
+          verticalAlign: excelLib.VerticalAlign.Center,
+        );
+      }
+
+      for (int idx = 0; idx < filterLocationsList.length; idx++) {
+        final loc = filterLocationsList[idx];
+        final rowIndex = idx + 1;
+
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex)).value = (idx + 1).toString();
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex)).value = loc.regionName;
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIndex)).value = loc.routeNo;
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIndex)).value = loc.locationName;
+      }
+
+      sheet.setColWidth(0, 10.0);
+      sheet.setColWidth(1, 20.0);
+      sheet.setColWidth(2, 18.0);
+      sheet.setColWidth(3, 28.0);
+
+      final List<int>? fileBytes = excel.encode();
+      if (fileBytes != null) {
+        if (kIsWeb) {
+          final fileName =
+              "locations_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+          final blob = html.Blob(
+            [fileBytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final blobUrl = html.Url.createObjectUrlFromBlob(blob);
+          final anchor = html.AnchorElement(href: blobUrl)
+            ..setAttribute("download", fileName)
+            ..style.display = 'none';
+          html.document.body?.children.add(anchor);
+          anchor.click();
+          anchor.remove();
+          html.Url.revokeObjectUrl(blobUrl);
+
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text("Locations Excel downloaded successfully"),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
+        }
+      } else {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Failed to generate Excel file"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint("❌ Error exporting locations Excel: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error generating Excel: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      isDownloadingLocationExcel = false;
+      notifyListeners();
+    }
+  }
+
 // Fix the method name to match what's called in the UI
   void setSelectedLocRoutes(String route) {
     setSelectedLocRoute(route);
@@ -5064,6 +5177,128 @@ class AdminProvider with ChangeNotifier {
     // searchBuilding();
     // getBuildingDetails();
     notifyListeners();
+  }
+
+  bool isDownloadingBuildingExcel = false;
+
+  Future<void> downloadBuildingsExcel(BuildContext context) async {
+    if (isDownloadingBuildingExcel) return;
+
+    if (filteredBuildingDetailsList.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("No buildings available to download"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    isDownloadingBuildingExcel = true;
+    notifyListeners();
+
+    try {
+      final excel = excelLib.Excel.createExcel();
+      final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+      final excelLib.Sheet sheet = excel[sheetName];
+
+      final headers = [
+        'Sl No',
+        'Region',
+        'Route',
+        'Location',
+        'Building Name',
+        'Building Number',
+        'Section',
+      ];
+
+      for (int i = 0; i < headers.length; i++) {
+        var cell = sheet.cell(
+          excelLib.CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: 0,
+          ),
+        );
+        cell.value = headers[i];
+        cell.cellStyle = excelLib.CellStyle(
+          bold: true,
+          horizontalAlign: excelLib.HorizontalAlign.Center,
+          verticalAlign: excelLib.VerticalAlign.Center,
+        );
+      }
+
+      for (int idx = 0; idx < filteredBuildingDetailsList.length; idx++) {
+        final building = filteredBuildingDetailsList[idx];
+        final rowIndex = idx + 1;
+
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex)).value = (idx + 1).toString();
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex)).value = building.buldingRegion;
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIndex)).value = building.route;
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIndex)).value = building.location;
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIndex)).value = building.buildingName;
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIndex)).value = building.buildingNumber;
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: rowIndex)).value = building.section;
+      }
+
+      sheet.setColWidth(0, 10.0);
+      sheet.setColWidth(1, 18.0);
+      sheet.setColWidth(2, 16.0);
+      sheet.setColWidth(3, 22.0);
+      sheet.setColWidth(4, 28.0);
+      sheet.setColWidth(5, 20.0);
+      sheet.setColWidth(6, 18.0);
+
+      final List<int>? fileBytes = excel.encode();
+      if (fileBytes != null) {
+        if (kIsWeb) {
+          final fileName =
+              "buildings_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+          final blob = html.Blob(
+            [fileBytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final blobUrl = html.Url.createObjectUrlFromBlob(blob);
+          final anchor = html.AnchorElement(href: blobUrl)
+            ..setAttribute("download", fileName)
+            ..style.display = 'none';
+          html.document.body?.children.add(anchor);
+          anchor.click();
+          anchor.remove();
+          html.Url.revokeObjectUrl(blobUrl);
+
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text("Buildings Excel downloaded successfully"),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
+        }
+      } else {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Failed to generate Excel file"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint("❌ Error exporting buildings Excel: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error generating Excel: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      isDownloadingBuildingExcel = false;
+      notifyListeners();
+    }
   }
 
   void updateRegionCounts() {
@@ -18784,6 +19019,104 @@ class AdminProvider with ChangeNotifier {
     return trimmed;
   }
 
+  /// Helper to get the effective sorting date for an order document
+  DateTime _getOrderEffectiveDateTime(Map<String, dynamic>? data) {
+    if (data == null) return DateTime(1970);
+    final status = (data['PHONE_ORDER_STATUS'] ?? '').toString().toUpperCase();
+    if (status == 'RESCHEDULED') {
+      final resDate = data['PHONE_ORDER_RESCHEDULED_DATE_TIME'] ??
+          data['RESCHEDULED_DATE'] ??
+          data['PHONE_ORDER_DELIVERY_DATE'] ??
+          data['EFFECTIVE_DATE'];
+      if (resDate is Timestamp) return resDate.toDate();
+      if (resDate is DateTime) return resDate;
+    }
+    final addedDate =
+        data['ADDED_DATE'] ?? data['CREATED_AT'] ?? data['ORDER_BY_DATE'];
+    if (addedDate is Timestamp) return addedDate.toDate();
+    if (addedDate is DateTime) return addedDate;
+    return DateTime(1970);
+  }
+
+  /// Helper to get the effective sorting date for a ticket document
+  DateTime _getTicketEffectiveDateTime(Map<String, dynamic>? data) {
+    if (data == null) return DateTime(1970);
+    final status = (data['COMPLAINT_STATUS'] ??
+            data['CALL_TYPE_STATUS'] ??
+            data['STATUS'] ??
+            '')
+        .toString()
+        .toUpperCase();
+    if (status == 'RESCHEDULED') {
+      final resDate = data['RESCHEDULED_DATE'] ??
+          data['POSTPONED_TIME'] ??
+          data['EFFECTIVE_DATE'] ??
+          data['PHONE_ORDER_RESCHEDULED_DATE_TIME'] ??
+          data['DELIVERY_DATE'];
+      if (resDate is Timestamp) return resDate.toDate();
+      if (resDate is DateTime) return resDate;
+      if (resDate is String) {
+        final parsed = DateTime.tryParse(resDate);
+        if (parsed != null) return parsed;
+        try {
+          return DateFormat('dd-MM-yyyy').parse(resDate);
+        } catch (_) {}
+      }
+    }
+    final created = data['CREATED_AT'] ?? data['ADDED_DATE'] ?? data['DATE'];
+    if (created is Timestamp) return created.toDate();
+    if (created is DateTime) return created;
+    if (created is String) {
+      final parsed = DateTime.tryParse(created);
+      if (parsed != null) return parsed;
+    }
+    return DateTime(1970);
+  }
+
+  /// Helper to get the effective sorting date for an activity document
+  DateTime _getActivityEffectiveDateTime(Map<String, dynamic>? data) {
+    if (data == null) return DateTime(1970);
+    final status = (data['CUSTOMER_STATUS'] ??
+            data['CALL_TYPE_STATUS'] ??
+            data['STATUS'] ??
+            data['RETURN_STATUS'] ??
+            data['SHIFTED_STATUS'] ??
+            data['REQUEST_STATUS'] ??
+            '')
+        .toString()
+        .toUpperCase();
+    if (status == 'RESCHEDULED') {
+      final resDate = data['RESCHEDULED_DATE'] ??
+          data['EFFECTIVE_DATE'] ??
+          data['POSTPONED_TIME'] ??
+          data['PHONE_ORDER_RESCHEDULED_DATE_TIME'] ??
+          data['PHONE_ORDER_RESCHEDULED_DATE'] ??
+          data['DELIVERY_DATE'] ??
+          data['RESCHEDULED_DATE_STR'];
+      if (resDate is Timestamp) return resDate.toDate();
+      if (resDate is DateTime) return resDate;
+      if (resDate is String) {
+        final parsed = DateTime.tryParse(resDate);
+        if (parsed != null) return parsed;
+        try {
+          return DateFormat('dd-MM-yyyy').parse(resDate);
+        } catch (_) {}
+      }
+    }
+    final effective = data['EFFECTIVE_DATE'];
+    if (effective is Timestamp && effective.toDate().year > 1970) {
+      return effective.toDate();
+    }
+    final created = data['CREATED_AT'] ?? data['ADDED_DATE'] ?? data['DATE'];
+    if (created is Timestamp) return created.toDate();
+    if (created is DateTime) return created;
+    if (created is String) {
+      final parsed = DateTime.tryParse(created);
+      if (parsed != null) return parsed;
+    }
+    return DateTime(1970);
+  }
+
   ///fetch phone orders functions
   Future<void> fetchInitialPhoneOrders({
     String? queryText,
@@ -18809,121 +19142,247 @@ class AdminProvider with ChangeNotifier {
     adminPhoneOrdersList.clear();
     filterAdminPhoneOrdersList.clear();
     try {
-      dynamic countQuery = db.collection("PHONE_ORDERS");
-      dynamic query = db
-          .collection("PHONE_ORDERS")
-          .orderBy("ADDED_DATE", descending: true)
-          .limit(phoneOrderPageSize);
-
-      // Status filter
       final effectiveStatus =
           (statusQuery ?? _selectedStatus).trim().toUpperCase();
-      if (effectiveStatus.isNotEmpty &&
-          effectiveStatus != "ALL" &&
-          effectiveStatus != "SELECT STATUS") {
-        List<String> statusVariants = [];
-        if (effectiveStatus == "PENDING") {
-          statusVariants = ["PENDING", "Pending", "pending"];
-        } else if (effectiveStatus == "COMPLETED" ||
-            effectiveStatus == "DELIVERED") {
-          statusVariants = [
-            "COMPLETED",
-            "Completed",
-            "completed",
-            "DELIVERED",
-            "Delivered",
-            "delivered"
-          ];
-        } else if (effectiveStatus == "CANCELLED" ||
-            effectiveStatus == "CANCELED") {
-          statusVariants = [
-            "CANCELLED",
-            "Cancelled",
-            "cancelled",
-            "CANCELED",
-            "Canceled",
-            "canceled"
-          ];
-        } else if (effectiveStatus == "RESCHEDULED") {
-          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
-        } else {
-          statusVariants = [effectiveStatus];
+
+      Query<Map<String, dynamic>> applyCommonFilters(
+          Query<Map<String, dynamic>> q) {
+        if (regionQuery != null &&
+            regionQuery.isNotEmpty &&
+            regionQuery != "All") {
+          q = q.where("REGION_ID", isEqualTo: regionQuery);
         }
 
-        countQuery =
-            countQuery.where("PHONE_ORDER_STATUS", whereIn: statusVariants);
-        query = query.where("PHONE_ORDER_STATUS", whereIn: statusVariants);
+        if (routeQuery != null &&
+            routeQuery.isNotEmpty &&
+            routeQuery != "Route" &&
+            routeQuery != "All" &&
+            routeQuery != "") {
+          q = q.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+        }
+
+        if (locationQuery != null &&
+            locationQuery.isNotEmpty &&
+            locationQuery != "All") {
+          q = q.where("LOCATION", isEqualTo: locationQuery);
+        }
+
+        if (staffQuery != null &&
+            staffQuery.isNotEmpty &&
+            staffQuery != "All") {
+          q = q.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        }
+        return q;
       }
 
-      if (regionQuery != null &&
-          regionQuery.isNotEmpty &&
-          regionQuery != "All") {
-        countQuery = countQuery.where("REGION_ID", isEqualTo: regionQuery);
-        query = query.where("REGION_ID", isEqualTo: regionQuery);
-      }
+      final hasDateFilter = fromDate != null && toDate != null;
+      final startDateTime = hasDateFilter
+          ? DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0)
+          : null;
+      final endDateTime = hasDateFilter
+          ? DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
+          : null;
 
-      if (routeQuery != null &&
-          routeQuery.isNotEmpty &&
-          routeQuery != "Route" &&
-          routeQuery != "All" &&
-          routeQuery != "") {
-        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-        query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-      }
+      final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+      final isAllOrEmpty = effectiveStatus.isEmpty ||
+          effectiveStatus == "ALL" ||
+          effectiveStatus == "SELECT STATUS";
+      final isPending = effectiveStatus == "PENDING";
 
-      if (locationQuery != null &&
-          locationQuery.isNotEmpty &&
-          locationQuery != "All") {
-        countQuery = countQuery.where("LOCATION", isEqualTo: locationQuery);
-        query = query.where("LOCATION", isEqualTo: locationQuery);
-      }
+      if (hasDateFilter && isRescheduledOnly) {
+        // ── 1. RESCHEDULED ORDERS ONLY ──
+        Query<Map<String, dynamic>> resQuery =
+            applyCommonFilters(db.collection("PHONE_ORDERS"));
+        resQuery = resQuery
+            .where("PHONE_ORDER_STATUS",
+                whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"])
+            .where("PHONE_ORDER_RESCHEDULED_DATE_TIME",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("PHONE_ORDER_RESCHEDULED_DATE_TIME",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true);
 
-      if (staffQuery != null && staffQuery.isNotEmpty && staffQuery != "All") {
-        countQuery =
-            countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-      }
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedSearch(
+              queryText, resQuery.limit(phoneOrderPageSize), resQuery);
+          return;
+        }
 
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final snapshotCount =
+            await resQuery.count().get(source: AggregateSource.server);
+        phoneOrderDocCount = snapshotCount.count ?? 0;
 
-        countQuery = countQuery
+        final value = await resQuery.limit(phoneOrderPageSize).get();
+        session.trackRead(
+            'PHONE_ORDERS', 'rescheduled_query', value.docs.length);
+
+        if (value.docs.isNotEmpty) {
+          phoneOrderPages = [value.docs];
+          phoneOrderCurrentPageIndex = 0;
+          phoneOrderLastDocument = value.docs.last;
+          _processFetchedPhoneOrders(value.docs, startSerial: 1);
+        } else {
+          adminPhoneOrdersList.clear();
+          filterAdminPhoneOrdersList.clear();
+        }
+      } else if (hasDateFilter && (isAllOrEmpty || isPending)) {
+        // ── 2. ALL or PENDING (FETCH BOTH ADDED & RESCHEDULED IN RANGE) ──
+        Query<Map<String, dynamic>> addedQuery =
+            applyCommonFilters(db.collection("PHONE_ORDERS"));
+        if (isPending) {
+          addedQuery = addedQuery.where("PHONE_ORDER_STATUS",
+              whereIn: ["PENDING", "Pending", "pending"]);
+        }
+        addedQuery = addedQuery
             .where("ADDED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("ADDED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("ADDED_DATE", descending: true);
+
+        Query<Map<String, dynamic>> resQuery =
+            applyCommonFilters(db.collection("PHONE_ORDERS"));
+        resQuery = resQuery
+            .where("PHONE_ORDER_STATUS",
+                whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"])
+            .where("PHONE_ORDER_RESCHEDULED_DATE_TIME",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("ADDED_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+            .where("PHONE_ORDER_RESCHEDULED_DATE_TIME",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true);
 
-        query = query
-            .where("ADDED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("ADDED_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedSearch(
+              queryText, addedQuery.limit(phoneOrderPageSize), addedQuery);
+          return;
+        }
 
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        // Use both keyword search and multi-field search together
-        await _performCombinedSearch(queryText, query, countQuery);
-        return; // Skip normal query execution when using combined search
-      }
+        try {
+          final countResults = await Future.wait([
+            addedQuery.count().get(source: AggregateSource.server),
+            resQuery.count().get(source: AggregateSource.server),
+          ]);
+          phoneOrderDocCount =
+              (countResults[0].count ?? 0) + (countResults[1].count ?? 0);
+        } catch (cntErr) {
+          debugPrint("⚠️ Count query failed: $cntErr");
+        }
 
-      // Get total count
-      final snapshotCount =
-          await countQuery.count().get(source: AggregateSource.server);
-      phoneOrderDocCount = snapshotCount.count ?? 0;
+        final queryResults = await Future.wait([
+          addedQuery.limit(phoneOrderPageSize).get(),
+          resQuery.limit(phoneOrderPageSize).get(),
+        ]);
+        session.trackRead(
+            'PHONE_ORDERS', 'added_query', queryResults[0].docs.length);
+        session.trackRead(
+            'PHONE_ORDERS', 'rescheduled_query', queryResults[1].docs.length);
 
-      // Fetch first page
-      final value = await query.get();
-      if (value.docs.isNotEmpty) {
-        phoneOrderPages = [value.docs];
-        phoneOrderCurrentPageIndex = 0;
-        phoneOrderLastDocument = value.docs.last;
-        _processFetchedPhoneOrders(value.docs, startSerial: 1);
+        final Map<String, DocumentSnapshot> mergedDocs = {};
+        for (var doc in queryResults[1].docs) {
+          mergedDocs[doc.id] = doc;
+        }
+        for (var doc in queryResults[0].docs) {
+          mergedDocs[doc.id] = doc;
+        }
+
+        List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
+        allDocs.sort((a, b) {
+          final dateA = _getOrderEffectiveDateTime(
+              a.data() as Map<String, dynamic>?);
+          final dateB = _getOrderEffectiveDateTime(
+              b.data() as Map<String, dynamic>?);
+          return dateB.compareTo(dateA);
+        });
+
+        if (allDocs.isNotEmpty) {
+          phoneOrderPages = [];
+          for (int i = 0; i < allDocs.length; i += phoneOrderPageSize) {
+            int end = (i + phoneOrderPageSize < allDocs.length)
+                ? i + phoneOrderPageSize
+                : allDocs.length;
+            phoneOrderPages.add(allDocs.sublist(i, end));
+          }
+          phoneOrderCurrentPageIndex = 0;
+          phoneOrderLastDocument = phoneOrderPages[0].last;
+          _processFetchedPhoneOrders(phoneOrderPages[0], startSerial: 1);
+        } else {
+          adminPhoneOrdersList.clear();
+          filterAdminPhoneOrdersList.clear();
+        }
       } else {
-        adminPhoneOrdersList.clear();
-        filterAdminPhoneOrdersList.clear();
+        // ── 3. SPECIFIC STATUS (COMPLETED, CANCELLED) OR NO DATE FILTER ──
+        Query<Map<String, dynamic>> baseQuery =
+            applyCommonFilters(db.collection("PHONE_ORDERS"));
+
+        if (!isAllOrEmpty) {
+          List<String> statusVariants = [];
+          if (effectiveStatus == "COMPLETED" ||
+              effectiveStatus == "DELIVERED") {
+            statusVariants = [
+              "COMPLETED",
+              "Completed",
+              "completed",
+              "DELIVERED",
+              "Delivered",
+              "delivered"
+            ];
+          } else if (effectiveStatus == "CANCELLED" ||
+              effectiveStatus == "CANCELED") {
+            statusVariants = [
+              "CANCELLED",
+              "Cancelled",
+              "cancelled",
+              "CANCELED",
+              "Canceled",
+              "canceled"
+            ];
+          } else if (effectiveStatus == "PENDING") {
+            statusVariants = ["PENDING", "Pending", "pending"];
+          } else if (effectiveStatus == "RESCHEDULED") {
+            statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+          } else {
+            statusVariants = [effectiveStatus];
+          }
+          baseQuery =
+              baseQuery.where("PHONE_ORDER_STATUS", whereIn: statusVariants);
+        }
+
+        final dateField = isRescheduledOnly
+            ? "PHONE_ORDER_RESCHEDULED_DATE_TIME"
+            : "ADDED_DATE";
+
+        if (hasDateFilter) {
+          baseQuery = baseQuery
+              .where(dateField,
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+              .where(dateField,
+                  isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!));
+        }
+
+        baseQuery = baseQuery.orderBy(dateField, descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedSearch(
+              queryText, baseQuery.limit(phoneOrderPageSize), baseQuery);
+          return;
+        }
+
+        final snapshotCount =
+            await baseQuery.count().get(source: AggregateSource.server);
+        phoneOrderDocCount = snapshotCount.count ?? 0;
+
+        final value = await baseQuery.limit(phoneOrderPageSize).get();
+        session.trackRead('PHONE_ORDERS', 'query', value.docs.length);
+
+        if (value.docs.isNotEmpty) {
+          phoneOrderPages = [value.docs];
+          phoneOrderCurrentPageIndex = 0;
+          phoneOrderLastDocument = value.docs.last;
+          _processFetchedPhoneOrders(value.docs, startSerial: 1);
+        } else {
+          adminPhoneOrdersList.clear();
+          filterAdminPhoneOrdersList.clear();
+        }
       }
     } catch (e) {
       print("❌ Error fetching initial phone orders: $e");
@@ -18977,13 +19436,18 @@ class AdminProvider with ChangeNotifier {
     );
     if (phoneOrderLastDocument == null && phoneOrderPages.isNotEmpty) return;
 
+    final effectiveStatus = selectedStatus.trim().toUpperCase();
+    final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+    final dateField = isRescheduledOnly
+        ? "PHONE_ORDER_RESCHEDULED_DATE_TIME"
+        : "ADDED_DATE";
+
     dynamic query = db
         .collection("PHONE_ORDERS")
-        .orderBy("ADDED_DATE", descending: true)
+        .orderBy(dateField, descending: true)
         .limit(phoneOrderPageSize);
 
     // Apply filters
-    final effectiveStatus = selectedStatus.trim().toUpperCase();
     if (effectiveStatus.isNotEmpty &&
         effectiveStatus != "ALL" &&
         effectiveStatus != "SELECT STATUS") {
@@ -19043,9 +19507,9 @@ class AdminProvider with ChangeNotifier {
       final endDateTime =
           DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
       query = query
-          .where("ADDED_DATE",
+          .where(dateField,
               isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-          .where("ADDED_DATE",
+          .where(dateField,
               isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
     }
     if (searchPhoneOrderController.text.trim().isNotEmpty) {
@@ -19057,7 +19521,7 @@ class AdminProvider with ChangeNotifier {
         _selectedStaffForPhoneOrder!.isNotEmpty &&
         _selectedStaffForPhoneOrder != "All") {
       query = query.where("ASSIGNED_STAFF_ID",
-          isEqualTo: _selectedStaffForPhoneOrder);
+          arrayContains: _selectedStaffForPhoneOrder);
     }
 
     if (phoneOrderLastDocument != null) {
@@ -19124,157 +19588,110 @@ class AdminProvider with ChangeNotifier {
     filterAdminTicketsList.clear();
 
     try {
-      dynamic countQuery = db.collection("TICKETS");
-      dynamic query = db
-          .collection("TICKETS")
-          .orderBy("CREATED_AT", descending: true)
-          .limit(ticketPageSize);
+      final effectiveStatus =
+          (statusQuery ?? _selectedTicketStatus).trim().toUpperCase();
 
-      // Status filter
-      final effectiveStatus = (statusQuery ?? _selectedTicketStatus).trim().toUpperCase();
-      List<String> statusVariants = [];
-      if (effectiveStatus.isNotEmpty &&
-          effectiveStatus != "ALL" &&
-          effectiveStatus != "SELECT STATUS") {
-        if (effectiveStatus == "PENDING") {
-          statusVariants = ["PENDING", "Pending", "pending"];
-        } else if (effectiveStatus == "COMPLETED" || effectiveStatus == "RESOLVED") {
-          statusVariants = [
-            "COMPLETED",
-            "Completed",
-            "completed",
-            "Resolved",
-            "RESOLVED",
-            "resolved"
-          ];
-        } else if (effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") {
-          statusVariants = [
-            "CANCELLED",
-            "Cancelled",
-            "cancelled",
-            "CANCELED",
-            "Canceled",
-            "canceled"
-          ];
-        } else if (effectiveStatus == "RESCHEDULED") {
-          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
-        } else {
-          statusVariants = [effectiveStatus];
+      Query<Map<String, dynamic>> applyCommonFilters(
+          Query<Map<String, dynamic>> q) {
+        if (regionQuery != null &&
+            regionQuery.isNotEmpty &&
+            regionQuery != "All") {
+          String regionName = (selectedRegionNameForDSR.isNotEmpty &&
+                  selectedRegionNameForDSR != "All")
+              ? selectedRegionNameForDSR
+              : "";
+          if (regionName.isEmpty) {
+            try {
+              regionName = allRegionsList
+                  .firstWhere((e) => e.regionID == regionQuery)
+                  .regionName;
+            } catch (_) {}
+          }
+          if (regionName.isNotEmpty && regionName != regionQuery) {
+            q = q.where(Filter.or(
+              Filter("REGION_ID", isEqualTo: regionQuery),
+              Filter("REGION", isEqualTo: regionName),
+              Filter("REGION_ID", isEqualTo: regionName),
+            ));
+          } else {
+            q = q.where(Filter.or(
+              Filter("REGION_ID", isEqualTo: regionQuery),
+              Filter("REGION", isEqualTo: regionQuery),
+            ));
+          }
         }
 
-        countQuery = countQuery.where("COMPLAINT_STATUS", whereIn: statusVariants);
-        query = query.where("COMPLAINT_STATUS", whereIn: statusVariants);
-      }
-
-      // Region filter
-      if (regionQuery != null &&
-          regionQuery.isNotEmpty &&
-          regionQuery != "All") {
-        String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
-            ? selectedRegionNameForDSR
-            : "";
-        if (regionName.isEmpty) {
-          try {
-            regionName = allRegionsList.firstWhere((e) => e.regionID == regionQuery).regionName;
-          } catch (_) {}
-        }
-        if (regionName.isNotEmpty && regionName != regionQuery) {
-          countQuery = countQuery.where(Filter.or(
-            Filter("REGION_ID", isEqualTo: regionQuery),
-            Filter("REGION", isEqualTo: regionName),
-            Filter("REGION_ID", isEqualTo: regionName),
-          ));
-          query = query.where(Filter.or(
-            Filter("REGION_ID", isEqualTo: regionQuery),
-            Filter("REGION", isEqualTo: regionName),
-            Filter("REGION_ID", isEqualTo: regionName),
-          ));
-        } else {
-          countQuery = countQuery.where(Filter.or(
-            Filter("REGION_ID", isEqualTo: regionQuery),
-            Filter("REGION", isEqualTo: regionQuery),
-          ));
-          query = query.where(Filter.or(
-            Filter("REGION_ID", isEqualTo: regionQuery),
-            Filter("REGION", isEqualTo: regionQuery),
+        if (routeQuery != null &&
+            routeQuery.isNotEmpty &&
+            routeQuery != "Route" &&
+            routeQuery != "All" &&
+            routeQuery != "") {
+          q = q.where(Filter.or(
+            Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
+            Filter("ROUTE", isEqualTo: routeQuery),
+            Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
           ));
         }
+
+        if (locationQuery != null &&
+            locationQuery.isNotEmpty &&
+            locationQuery != "All" &&
+            locationQuery != "Select Location") {
+          q = q.where("LOCATION", isEqualTo: locationQuery);
+        }
+
+        if (staffQuery != null &&
+            staffQuery.isNotEmpty &&
+            staffQuery != "All" &&
+            staffQuery != "No staff found") {
+          q = q.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        }
+        return q;
       }
 
-      // Route filter
-      if (routeQuery != null &&
-          routeQuery.isNotEmpty &&
-          routeQuery != "Route" &&
-          routeQuery != "All" &&
-          routeQuery != "") {
-        countQuery = countQuery.where(Filter.or(
-          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
-          Filter("ROUTE", isEqualTo: routeQuery),
-          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
-        ));
-        query = query.where(Filter.or(
-          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
-          Filter("ROUTE", isEqualTo: routeQuery),
-          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
-        ));
-      }
+      final hasDateFilter = fromDate != null && toDate != null;
+      final startDateTime = hasDateFilter
+          ? DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0)
+          : null;
+      final endDateTime = hasDateFilter
+          ? DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
+          : null;
 
-      // Location filter
-      if (locationQuery != null &&
-          locationQuery.isNotEmpty &&
-          locationQuery != "All" &&
-          locationQuery != "Select Location") {
-        countQuery = countQuery.where("LOCATION", isEqualTo: locationQuery);
-        query = query.where("LOCATION", isEqualTo: locationQuery);
-      }
+      final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+      final isAllOrEmpty = effectiveStatus.isEmpty ||
+          effectiveStatus == "ALL" ||
+          effectiveStatus == "SELECT STATUS";
+      final isPending = effectiveStatus == "PENDING";
 
-      // Staff filter
-      if (staffQuery != null &&
-          staffQuery.isNotEmpty &&
-          staffQuery != "All" &&
-          staffQuery != "No staff found") {
-        countQuery = countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-      }
+      if (hasDateFilter && isRescheduledOnly) {
+        // ── 1. RESCHEDULED TICKETS ONLY ──
+        Query<Map<String, dynamic>> resQuery =
+            applyCommonFilters(db.collection("TICKETS"));
+        resQuery = resQuery
+            .where("COMPLAINT_STATUS",
+                whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"])
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("RESCHEDULED_DATE", descending: true);
 
-      // Date range filter
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedTicketSearch(
+              queryText, resQuery.limit(ticketPageSize), resQuery);
+          return;
+        }
 
-        countQuery = countQuery
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+        try {
+          final snapshotCount =
+              await resQuery.count().get(source: AggregateSource.server);
+          ticketDocCount = snapshotCount.count ?? 0;
+        } catch (cntErr) {
+          debugPrint("⚠️ Tickets count failed: $cntErr");
+        }
 
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
-
-      // Combined Search handling
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        await _performCombinedTicketSearch(queryText, query, countQuery);
-        return;
-      }
-
-      // Total count
-      try {
-        final snapshotCount = await countQuery.count().get(source: AggregateSource.server);
-        ticketDocCount = snapshotCount.count ?? 0;
-      } catch (countErr) {
-        debugPrint("⚠️ Aggregate count query failed: $countErr");
-      }
-
-      // Fetch first page
-      try {
-        final value = await query.get();
-        session.trackRead('TICKETS', 'get', value.docs.length);
+        final value = await resQuery.limit(ticketPageSize).get();
+        session.trackRead('TICKETS', 'rescheduled_query', value.docs.length);
 
         if (value.docs.isNotEmpty) {
           ticketPages = [value.docs];
@@ -19285,106 +19702,195 @@ class AdminProvider with ChangeNotifier {
           adminTicketsList.clear();
           filterAdminTicketsList.clear();
         }
-      } catch (queryErr) {
-        debugPrint("⚠️ Tickets query failed ($queryErr), using resilient fallback query...");
-        // Resilient Fallback: If compound indexes or constraints fail, fetch by date range or base order and filter in-memory
-        Query fallbackQ = db.collection("TICKETS");
-        if (fromDate != null && toDate != null) {
-          final startDateTime = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-          final endDateTime = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-          fallbackQ = fallbackQ
-              .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-              .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-              .orderBy("CREATED_AT", descending: true);
-        } else {
-          fallbackQ = fallbackQ.orderBy("CREATED_AT", descending: true).limit(ticketPageSize * 4);
+      } else if (hasDateFilter && (isAllOrEmpty || isPending)) {
+        // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED IN RANGE) ──
+        Query<Map<String, dynamic>> createdQuery =
+            applyCommonFilters(db.collection("TICKETS"));
+        if (isPending) {
+          createdQuery = createdQuery.where("COMPLAINT_STATUS",
+              whereIn: ["PENDING", "Pending", "pending"]);
+        }
+        createdQuery = createdQuery
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("CREATED_AT", descending: true);
+
+        Query<Map<String, dynamic>> resQuery =
+            applyCommonFilters(db.collection("TICKETS"));
+        resQuery = resQuery
+            .where("COMPLAINT_STATUS",
+                whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"])
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .orderBy("RESCHEDULED_DATE", descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedTicketSearch(
+              queryText, createdQuery.limit(ticketPageSize), createdQuery);
+          return;
         }
 
-        final rawSnapshot = await fallbackQ.get();
-        session.trackRead('TICKETS', 'fallback_get', rawSnapshot.docs.length);
+        try {
+          final countResults = await Future.wait([
+            createdQuery.count().get(source: AggregateSource.server),
+            resQuery.count().get(source: AggregateSource.server),
+          ]);
+          ticketDocCount =
+              (countResults[0].count ?? 0) + (countResults[1].count ?? 0);
+        } catch (cntErr) {
+          debugPrint("⚠️ Tickets aggregate count failed: $cntErr");
+        }
 
-        final filteredDocs = rawSnapshot.docs.where((doc) {
-          final data = doc.data() as Map<String, dynamic>?;
-          if (data == null) return false;
+        try {
+          final queryResults = await Future.wait([
+            createdQuery.limit(ticketPageSize).get(),
+            resQuery.limit(ticketPageSize).get(),
+          ]);
+          session.trackRead(
+              'TICKETS', 'created_query', queryResults[0].docs.length);
+          session.trackRead(
+              'TICKETS', 'rescheduled_query', queryResults[1].docs.length);
 
-          // Status filter
-          if (effectiveStatus.isNotEmpty &&
-              effectiveStatus != "ALL" &&
-              effectiveStatus != "SELECT STATUS") {
-            final st = (data["COMPLAINT_STATUS"] ??
-                    data["CALL_TYPE_STATUS"] ??
-                    data["STATUS"] ??
-                    data["CALLED_STATUS"] ??
-                    "")
-                .toString()
-                .trim()
-                .toUpperCase();
-            if (effectiveStatus == "PENDING" && st != "PENDING") return false;
-            if ((effectiveStatus == "COMPLETED" || effectiveStatus == "RESOLVED") &&
-                (st != "COMPLETED" && st != "RESOLVED")) return false;
-            if ((effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") &&
-                (st != "CANCELLED" && st != "CANCELED")) return false;
-            if (effectiveStatus == "RESCHEDULED" && st != "RESCHEDULED") return false;
+          final Map<String, DocumentSnapshot> mergedDocs = {};
+          for (var doc in queryResults[1].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+          for (var doc in queryResults[0].docs) {
+            mergedDocs[doc.id] = doc;
           }
 
-          // Region filter
-          if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "All") {
-            final rId = (data["REGION_ID"] ?? "").toString().trim();
-            final rName = (data["REGION"] ?? data["CUSTOMER_REGION"] ?? "").toString().trim().toLowerCase();
-            final q = regionQuery.trim().toLowerCase();
-            final resolvedName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
-                ? selectedRegionNameForDSR.trim().toLowerCase()
-                : "";
-            final match = rId == regionQuery || rName == q || (resolvedName.isNotEmpty && rName == resolvedName);
-            if (!match) return false;
-          }
+          List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
+          allDocs.sort((a, b) {
+            final dateA = _getTicketEffectiveDateTime(
+                a.data() as Map<String, dynamic>?);
+            final dateB = _getTicketEffectiveDateTime(
+                b.data() as Map<String, dynamic>?);
+            return dateB.compareTo(dateA);
+          });
 
-          // Route filter
-          if (routeQuery != null &&
-              routeQuery.isNotEmpty &&
-              routeQuery != "Route" &&
-              routeQuery != "All") {
-            final rtNum = (data["ROUTE_NUMBER"] ?? data["ROUTE"] ?? data["ASSIGNED_ROUTE"] ?? "").toString().trim();
-            if (rtNum != routeQuery) return false;
-          }
-
-          // Location filter
-          if (locationQuery != null &&
-              locationQuery.isNotEmpty &&
-              locationQuery != "All" &&
-              locationQuery != "Select Location") {
-            final loc = (data["LOCATION"] ?? data["CUSTOMER_LOCATION"] ?? "").toString().trim();
-            if (loc != locationQuery) return false;
-          }
-
-          // Staff filter
-          if (staffQuery != null &&
-              staffQuery.isNotEmpty &&
-              staffQuery != "All" &&
-              staffQuery != "No staff found") {
-            final staffIds = data["ASSIGNED_STAFF_ID"];
-            if (staffIds is List) {
-              if (!staffIds.map((e) => e.toString()).contains(staffQuery)) return false;
-            } else if (staffIds != null) {
-              if (staffIds.toString() != staffQuery) return false;
-            } else {
-              return false;
+          if (allDocs.isNotEmpty) {
+            ticketPages = [];
+            for (int i = 0; i < allDocs.length; i += ticketPageSize) {
+              int end = (i + ticketPageSize < allDocs.length)
+                  ? i + ticketPageSize
+                  : allDocs.length;
+              ticketPages.add(allDocs.sublist(i, end));
             }
+            ticketCurrentPageIndex = 0;
+            ticketLastDocument = ticketPages[0].last;
+            _processFetchedTickets(ticketPages[0], startSerial: 1);
+          } else {
+            adminTicketsList.clear();
+            filterAdminTicketsList.clear();
           }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Tickets query failed ($queryErr), using resilient fallback...");
+          await _runTicketFallback(
+            session: session,
+            effectiveStatus: effectiveStatus,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
+      } else {
+        // ── 3. SPECIFIC STATUS (COMPLETED, CANCELLED) OR NO DATE FILTER ──
+        Query<Map<String, dynamic>> baseQuery =
+            applyCommonFilters(db.collection("TICKETS"));
 
-          return true;
-        }).toList();
+        if (!isAllOrEmpty) {
+          List<String> statusVariants = [];
+          if (effectiveStatus == "COMPLETED" ||
+              effectiveStatus == "RESOLVED") {
+            statusVariants = [
+              "COMPLETED",
+              "Completed",
+              "completed",
+              "Resolved",
+              "RESOLVED",
+              "resolved"
+            ];
+          } else if (effectiveStatus == "CANCELLED" ||
+              effectiveStatus == "CANCELED") {
+            statusVariants = [
+              "CANCELLED",
+              "Cancelled",
+              "cancelled",
+              "CANCELED",
+              "Canceled",
+              "canceled"
+            ];
+          } else if (effectiveStatus == "PENDING") {
+            statusVariants = ["PENDING", "Pending", "pending"];
+          } else if (effectiveStatus == "RESCHEDULED") {
+            statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+          } else {
+            statusVariants = [effectiveStatus];
+          }
+          baseQuery =
+              baseQuery.where("COMPLAINT_STATUS", whereIn: statusVariants);
+        }
 
-        ticketDocCount = filteredDocs.length;
-        if (filteredDocs.isNotEmpty) {
-          final firstPageDocs = filteredDocs.take(ticketPageSize).toList();
-          ticketPages = [firstPageDocs];
-          ticketCurrentPageIndex = 0;
-          ticketLastDocument = firstPageDocs.last;
-          _processFetchedTickets(firstPageDocs, startSerial: 1);
-        } else {
-          adminTicketsList.clear();
-          filterAdminTicketsList.clear();
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+
+        if (hasDateFilter) {
+          baseQuery = baseQuery
+              .where(dateField,
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+              .where(dateField,
+                  isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!));
+        }
+
+        baseQuery = baseQuery.orderBy(dateField, descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedTicketSearch(
+              queryText, baseQuery.limit(ticketPageSize), baseQuery);
+          return;
+        }
+
+        try {
+          final snapshotCount =
+              await baseQuery.count().get(source: AggregateSource.server);
+          ticketDocCount = snapshotCount.count ?? 0;
+        } catch (cntErr) {
+          debugPrint("⚠️ Aggregate count query failed: $cntErr");
+        }
+
+        try {
+          final value = await baseQuery.limit(ticketPageSize).get();
+          session.trackRead('TICKETS', 'query', value.docs.length);
+
+          if (value.docs.isNotEmpty) {
+            ticketPages = [value.docs];
+            ticketCurrentPageIndex = 0;
+            ticketLastDocument = value.docs.last;
+            _processFetchedTickets(value.docs, startSerial: 1);
+          } else {
+            adminTicketsList.clear();
+            filterAdminTicketsList.clear();
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Tickets query failed ($queryErr), using resilient fallback...");
+          await _runTicketFallback(
+            session: session,
+            effectiveStatus: effectiveStatus,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
         }
       }
     } catch (e) {
@@ -19393,6 +19899,210 @@ class AdminProvider with ChangeNotifier {
       isLoadingTickets = false;
       notifyListeners();
       session.end();
+    }
+  }
+
+  Future<void> _runTicketFallback({
+    required dynamic session,
+    required String effectiveStatus,
+    String? regionQuery,
+    String? routeQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    Query fallbackQ = db.collection("TICKETS");
+    if (fromDate != null && toDate != null) {
+      final startDateTime =
+          DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endDateTime =
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+      fallbackQ = fallbackQ
+          .where("CREATED_AT",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+          .where("CREATED_AT",
+              isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+          .orderBy("CREATED_AT", descending: true);
+    } else {
+      fallbackQ = fallbackQ
+          .orderBy("CREATED_AT", descending: true)
+          .limit(ticketPageSize * 4);
+    }
+
+    final rawSnapshot = await fallbackQ.get();
+    session.trackRead('TICKETS', 'fallback_get', rawSnapshot.docs.length);
+
+    List<DocumentSnapshot> allRawDocs = List.from(rawSnapshot.docs);
+    if (fromDate != null &&
+        toDate != null &&
+        (effectiveStatus.isEmpty ||
+            effectiveStatus == "ALL" ||
+            effectiveStatus == "PENDING" ||
+            effectiveStatus == "RESCHEDULED")) {
+      try {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final resFallbackQ = db
+            .collection("TICKETS")
+            .where("COMPLAINT_STATUS",
+                whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"])
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .limit(ticketPageSize * 2);
+        final resSnapshot = await resFallbackQ.get();
+        for (var doc in resSnapshot.docs) {
+          if (!allRawDocs.any((d) => d.id == doc.id)) {
+            allRawDocs.add(doc);
+          }
+        }
+      } catch (_) {}
+    }
+
+    final filteredDocs = allRawDocs.where((doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) return false;
+
+      // Status filter
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        final st = (data["COMPLAINT_STATUS"] ??
+                data["CALL_TYPE_STATUS"] ??
+                data["STATUS"] ??
+                data["CALLED_STATUS"] ??
+                "")
+            .toString()
+            .trim()
+            .toUpperCase();
+        if (effectiveStatus == "PENDING" && st != "PENDING") return false;
+        if ((effectiveStatus == "COMPLETED" ||
+                effectiveStatus == "RESOLVED") &&
+            (st != "COMPLETED" && st != "RESOLVED")) return false;
+        if ((effectiveStatus == "CANCELLED" ||
+                effectiveStatus == "CANCELED") &&
+            (st != "CANCELLED" && st != "CANCELED")) return false;
+        if (effectiveStatus == "RESCHEDULED" && st != "RESCHEDULED") return false;
+      }
+
+      // Date range in-memory check
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final effDate = _getTicketEffectiveDateTime(data);
+        if (effDate.year > 1970) {
+          if (effDate.isBefore(startDateTime) ||
+              effDate.isAfter(endDateTime)) return false;
+        } else {
+          final rawCreatedAt =
+              data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
+          if (rawCreatedAt is Timestamp) {
+            final dt = rawCreatedAt.toDate();
+            if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) {
+              return false;
+            }
+          } else if (rawCreatedAt is DateTime) {
+            if (rawCreatedAt.isBefore(startDateTime) ||
+                rawCreatedAt.isAfter(endDateTime)) return false;
+          }
+        }
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != "All") {
+        final rId = (data["REGION_ID"] ?? "").toString().trim();
+        final rName =
+            (data["REGION"] ?? data["CUSTOMER_REGION"] ?? "")
+                .toString()
+                .trim()
+                .toLowerCase();
+        final q = regionQuery.trim().toLowerCase();
+        final resolvedName = (selectedRegionNameForDSR.isNotEmpty &&
+                selectedRegionNameForDSR != "All")
+            ? selectedRegionNameForDSR.trim().toLowerCase()
+            : "";
+        final match = rId == regionQuery ||
+            rName == q ||
+            (resolvedName.isNotEmpty && rName == resolvedName);
+        if (!match) return false;
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != "Route" &&
+          routeQuery != "All") {
+        final rtNum = (data["ROUTE_NUMBER"] ??
+                data["ROUTE"] ??
+                data["ASSIGNED_ROUTE"] ??
+                "")
+            .toString()
+            .trim();
+        if (rtNum != routeQuery) return false;
+      }
+
+      // Location filter
+      if (locationQuery != null &&
+          locationQuery.isNotEmpty &&
+          locationQuery != "All" &&
+          locationQuery != "Select Location") {
+        final loc = (data["LOCATION"] ?? data["CUSTOMER_LOCATION"] ?? "")
+            .toString()
+            .trim();
+        if (loc != locationQuery) return false;
+      }
+
+      // Staff filter
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != "All" &&
+          staffQuery != "No staff found") {
+        final staffIds = data["ASSIGNED_STAFF_ID"];
+        if (staffIds is List) {
+          if (!staffIds.map((e) => e.toString()).contains(staffQuery)) {
+            return false;
+          }
+        } else if (staffIds != null) {
+          if (staffIds.toString() != staffQuery) return false;
+        } else {
+          return false;
+        }
+      }
+
+      return true;
+    }).toList();
+
+    filteredDocs.sort((a, b) {
+      final dateA =
+          _getTicketEffectiveDateTime(a.data() as Map<String, dynamic>?);
+      final dateB =
+          _getTicketEffectiveDateTime(b.data() as Map<String, dynamic>?);
+      return dateB.compareTo(dateA);
+    });
+
+    ticketDocCount = filteredDocs.length;
+    if (filteredDocs.isNotEmpty) {
+      ticketPages = [];
+      for (int i = 0; i < filteredDocs.length; i += ticketPageSize) {
+        int end = (i + ticketPageSize < filteredDocs.length)
+            ? i + ticketPageSize
+            : filteredDocs.length;
+        ticketPages.add(filteredDocs.sublist(i, end));
+      }
+      ticketCurrentPageIndex = 0;
+      ticketLastDocument = ticketPages[0].last;
+      _processFetchedTickets(ticketPages[0], startSerial: 1);
+    } else {
+      adminTicketsList.clear();
+      filterAdminTicketsList.clear();
     }
   }
 
@@ -19595,9 +20305,13 @@ class AdminProvider with ChangeNotifier {
     );
     if (ticketLastDocument == null && ticketPages.isNotEmpty) return;
 
+    final effectiveStatus = selectedTicketStatus.trim().toUpperCase();
+    final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+
     dynamic query = db
         .collection("TICKETS")
-        .orderBy("CREATED_AT", descending: true)
+        .orderBy(dateField, descending: true)
         .limit(ticketPageSize);
 
     if (selectedTicketStatus.isNotEmpty &&
@@ -19679,8 +20393,8 @@ class AdminProvider with ChangeNotifier {
       final startDateTime = DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
       final endDateTime = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
       query = query
-          .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-          .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+          .where(dateField, isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+          .where(dateField, isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
     }
     if (searchTicketController.text.trim().isNotEmpty) {
       query = query.where("SEARCHABLE_FIELD",
@@ -19877,24 +20591,95 @@ class AdminProvider with ChangeNotifier {
     filterAdminNewCustomersList.clear();
 
     try {
-      dynamic countQuery = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER");
-      dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER")
-          .orderBy("CREATED_AT", descending: true)
-          .limit(newCustomerPageSize);
-
-      // Status filter
       final effectiveStatus =
           (statusQuery ?? _selectedNewCustomerStatus).trim().toUpperCase();
+
+      Query<Map<String, dynamic>> applyCommonFilters(
+          Query<Map<String, dynamic>> q) {
+        if (regionQuery != null &&
+            regionQuery.isNotEmpty &&
+            regionQuery != "All") {
+          String regionName = (selectedRegionNameForDSR.isNotEmpty &&
+                  selectedRegionNameForDSR != "All")
+              ? selectedRegionNameForDSR
+              : "";
+          if (regionName.isEmpty) {
+            try {
+              regionName = allRegionsList
+                  .firstWhere((e) => e.regionID == regionQuery)
+                  .regionName;
+            } catch (_) {}
+          }
+          final regionFilter = (regionName.isNotEmpty &&
+                  regionName != regionQuery)
+              ? Filter.or(
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionName),
+                  Filter("CUSTOMER_REGION", isEqualTo: regionName),
+                  Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
+                  Filter("ADDED_BY_REGION", isEqualTo: regionName),
+                )
+              : Filter.or(
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionQuery),
+                  Filter("CUSTOMER_REGION", isEqualTo: regionQuery),
+                  Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
+                  Filter("ADDED_BY_REGION", isEqualTo: regionQuery),
+                );
+          q = q.where(regionFilter);
+        }
+
+        if (routeQuery != null &&
+            routeQuery.isNotEmpty &&
+            routeQuery != "Route" &&
+            routeQuery != "All" &&
+            routeQuery != "") {
+          final routeFilter = Filter.or(
+            Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
+            Filter("ROUTE", isEqualTo: routeQuery),
+            Filter("CUSTOMER_ROUTE", isEqualTo: routeQuery),
+            Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+            Filter("ADDED_BY_ROUTE_NUMBER", isEqualTo: routeQuery),
+          );
+          q = q.where(routeFilter);
+        }
+
+        if (staffQuery != null &&
+            staffQuery.isNotEmpty &&
+            staffQuery != "All" &&
+            staffQuery != "No staff found") {
+          q = q.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        }
+        return q;
+      }
+
+      final hasDateFilter = fromDate != null && toDate != null;
+      final startDateTime = hasDateFilter
+          ? DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0)
+          : null;
+      final endDateTime = hasDateFilter
+          ? DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
+          : null;
+
+      final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+      final isAllOrEmpty = effectiveStatus.isEmpty ||
+          effectiveStatus == "ALL" ||
+          effectiveStatus == "SELECT STATUS";
+      final isPending = effectiveStatus == "PENDING";
+
       List<String> statusVariants = [];
       if (effectiveStatus.isNotEmpty &&
           effectiveStatus != "ALL" &&
           effectiveStatus != "SELECT STATUS") {
         if (effectiveStatus == "PENDING") {
-          statusVariants = ["PENDING", "Pending", "pending", "REASSIGN", "Reassign", "reassign"];
+          statusVariants = [
+            "PENDING",
+            "Pending",
+            "pending",
+            "REASSIGN",
+            "Reassign",
+            "reassign"
+          ];
         } else if (effectiveStatus == "REASSIGN") {
           statusVariants = ["REASSIGN", "Reassign", "reassign"];
         } else if (effectiveStatus == "COMPLETED" ||
@@ -19930,136 +20715,62 @@ class AdminProvider with ChangeNotifier {
         } else {
           statusVariants = [effectiveStatus];
         }
-
-        final statusFilter = Filter.or(
-          Filter("CUSTOMER_STATUS", whereIn: statusVariants),
-          Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
-          Filter("STATUS", whereIn: statusVariants),
-        );
-        countQuery = countQuery.where(statusFilter);
-        query = query.where(statusFilter);
       }
 
-      // Region filter
-      if (regionQuery != null &&
-          regionQuery.isNotEmpty &&
-          regionQuery != "All") {
-        String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
-            ? selectedRegionNameForDSR
-            : "";
-        if (regionName.isEmpty) {
-          try {
-            regionName = allRegionsList.firstWhere((e) => e.regionID == regionQuery).regionName;
-          } catch (_) {}
+      if (hasDateFilter && isRescheduledOnly) {
+        // ── 1. RESCHEDULED NEW CUSTOMERS ONLY ──
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("CUSTOMER_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("RESCHEDULED_DATE", descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedNewCustomerSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
         }
 
-        final regionFilter = (regionName.isNotEmpty && regionName != regionQuery)
-            ? Filter.or(
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionName),
-                Filter("CUSTOMER_REGION", isEqualTo: regionName),
-                Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
-                Filter("ADDED_BY_REGION", isEqualTo: regionName),
-              )
-            : Filter.or(
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionQuery),
-                Filter("CUSTOMER_REGION", isEqualTo: regionQuery),
-                Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
-                Filter("ADDED_BY_REGION", isEqualTo: regionQuery),
-              );
+        try {
+          final snapshotCount =
+              await resQuery.count().get(source: AggregateSource.server);
+          newCustomerDocCount = snapshotCount.count ?? 0;
+        } catch (cntErr) {
+          debugPrint("⚠️ New Customer count query failed: $cntErr");
+        }
 
-        countQuery = countQuery.where(regionFilter);
-        query = query.where(regionFilter);
-      }
+        try {
+          final value = await resQuery.limit(newCustomerPageSize).get();
+          session.trackRead(
+              'CUSTOMER_CARE_LOGS', 'rescheduled_query', value.docs.length);
 
-      // Route filter
-      if (routeQuery != null &&
-          routeQuery.isNotEmpty &&
-          routeQuery != "Route" &&
-          routeQuery != "All" &&
-          routeQuery != "") {
-        final routeFilter = Filter.or(
-          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
-          Filter("ROUTE", isEqualTo: routeQuery),
-          Filter("CUSTOMER_ROUTE", isEqualTo: routeQuery),
-          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
-          Filter("ADDED_BY_ROUTE_NUMBER", isEqualTo: routeQuery),
-        );
-        countQuery = countQuery.where(routeFilter);
-        query = query.where(routeFilter);
-      }
-
-      // Staff filter
-      if (staffQuery != null &&
-          staffQuery.isNotEmpty &&
-          staffQuery != "All" &&
-          staffQuery != "No staff found") {
-        countQuery =
-            countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-      }
-
-      // Date range filter
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-
-        countQuery = countQuery
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
-
-      // Combined Search handling
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        await _performCombinedNewCustomerSearch(
-          queryText,
-          statusVariants: statusVariants,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          staffQuery: staffQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-        );
-        return;
-      }
-
-      // Total count
-      try {
-        final snapshotCount =
-            await countQuery.count().get(source: AggregateSource.server);
-        newCustomerDocCount = snapshotCount.count ?? 0;
-      } catch (countErr) {
-        debugPrint("⚠️ New Customer count query failed: $countErr");
-      }
-
-      // Fetch first page
-      try {
-        final value = await query.get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
-
-        if (value.docs.isNotEmpty) {
-          newCustomerPages = [value.docs];
-          newCustomerCurrentPageIndex = 0;
-          newCustomerLastDocument = value.docs.last;
-          _processFetchedNewCustomers(value.docs, startSerial: 1);
-        } else {
-          final hasFilters = statusVariants.isNotEmpty ||
-              (regionQuery != null && regionQuery.isNotEmpty && regionQuery != 'All') ||
-              (routeQuery != null && routeQuery.isNotEmpty && routeQuery != 'All' && routeQuery != 'Route') ||
-              (staffQuery != null && staffQuery.isNotEmpty && staffQuery != 'All' && staffQuery != 'No staff found') ||
-              (fromDate != null && toDate != null);
-          if (hasFilters) {
+          if (value.docs.isNotEmpty) {
+            newCustomerPages = [value.docs];
+            newCustomerCurrentPageIndex = 0;
+            newCustomerLastDocument = value.docs.last;
+            _processFetchedNewCustomers(value.docs, startSerial: 1);
+          } else {
             await _runNewCustomerFallback(
               session: session,
               statusVariants: statusVariants,
@@ -20069,22 +20780,250 @@ class AdminProvider with ChangeNotifier {
               fromDate: fromDate,
               toDate: toDate,
             );
-          } else {
-            adminNewCustomersList.clear();
-            filterAdminNewCustomersList.clear();
           }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Rescheduled new customer query failed ($queryErr), using fallback...");
+          await _runNewCustomerFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
         }
-      } catch (queryErr) {
-        debugPrint("⚠️ New Customer query failed ($queryErr), using resilient fallback query...");
-        await _runNewCustomerFallback(
-          session: session,
-          statusVariants: statusVariants,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          staffQuery: staffQuery,
-          fromDate: fromDate,
-          toDate: toDate,
+      } else if (hasDateFilter && (isAllOrEmpty || isPending)) {
+        // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED IN RANGE) ──
+        Query<Map<String, dynamic>> createdQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER"),
         );
+        if (isPending) {
+          createdQuery = createdQuery.where(Filter.or(
+            Filter("CUSTOMER_STATUS", whereIn: [
+              "PENDING",
+              "Pending",
+              "pending",
+              "REASSIGN",
+              "Reassign",
+              "reassign"
+            ]),
+            Filter("CALL_TYPE_STATUS", whereIn: [
+              "PENDING",
+              "Pending",
+              "pending",
+              "REASSIGN",
+              "Reassign",
+              "reassign"
+            ]),
+            Filter("STATUS", whereIn: [
+              "PENDING",
+              "Pending",
+              "pending",
+              "REASSIGN",
+              "Reassign",
+              "reassign"
+            ]),
+          ));
+        }
+        createdQuery = createdQuery
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("CREATED_AT", descending: true);
+
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("CUSTOMER_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .orderBy("RESCHEDULED_DATE", descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedNewCustomerSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
+
+        try {
+          final countResults = await Future.wait([
+            createdQuery.count().get(source: AggregateSource.server),
+            resQuery.count().get(source: AggregateSource.server),
+          ]);
+          newCustomerDocCount =
+              (countResults[0].count ?? 0) + (countResults[1].count ?? 0);
+        } catch (cntErr) {
+          debugPrint("⚠️ New Customer aggregate count failed: $cntErr");
+        }
+
+        try {
+          final queryResults = await Future.wait([
+            createdQuery.limit(newCustomerPageSize).get(),
+            resQuery.limit(newCustomerPageSize).get(),
+          ]);
+          session.trackRead(
+              'CUSTOMER_CARE_LOGS', 'created_query', queryResults[0].docs.length);
+          session.trackRead('CUSTOMER_CARE_LOGS', 'rescheduled_query',
+              queryResults[1].docs.length);
+
+          final Map<String, DocumentSnapshot> mergedDocs = {};
+          for (var doc in queryResults[1].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+          for (var doc in queryResults[0].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+
+          List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
+          allDocs.sort((a, b) {
+            final dateA = _getActivityEffectiveDateTime(
+                a.data() as Map<String, dynamic>?);
+            final dateB = _getActivityEffectiveDateTime(
+                b.data() as Map<String, dynamic>?);
+            return dateB.compareTo(dateA);
+          });
+
+          if (allDocs.isNotEmpty) {
+            newCustomerPages = [];
+            for (int i = 0; i < allDocs.length; i += newCustomerPageSize) {
+              int end = (i + newCustomerPageSize < allDocs.length)
+                  ? i + newCustomerPageSize
+                  : allDocs.length;
+              newCustomerPages.add(allDocs.sublist(i, end));
+            }
+            newCustomerCurrentPageIndex = 0;
+            newCustomerLastDocument = newCustomerPages[0].last;
+            _processFetchedNewCustomers(newCustomerPages[0], startSerial: 1);
+          } else {
+            await _runNewCustomerFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ New Customer dual query failed ($queryErr), using fallback...");
+          await _runNewCustomerFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
+      } else {
+        // ── 3. SPECIFIC STATUS (COMPLETED, CANCELLED) OR NO DATE FILTER ──
+        Query<Map<String, dynamic>> baseQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER"),
+        );
+
+        if (statusVariants.isNotEmpty) {
+          baseQuery = baseQuery.where(Filter.or(
+            Filter("CUSTOMER_STATUS", whereIn: statusVariants),
+            Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+            Filter("STATUS", whereIn: statusVariants),
+          ));
+        }
+
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+
+        if (hasDateFilter) {
+          baseQuery = baseQuery
+              .where(dateField,
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+              .where(dateField,
+                  isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!));
+        }
+
+        baseQuery = baseQuery.orderBy(dateField, descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedNewCustomerSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
+
+        try {
+          final snapshotCount =
+              await baseQuery.count().get(source: AggregateSource.server);
+          newCustomerDocCount = snapshotCount.count ?? 0;
+        } catch (countErr) {
+          debugPrint("⚠️ New Customer count query failed: $countErr");
+        }
+
+        try {
+          final value = await baseQuery.limit(newCustomerPageSize).get();
+          session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+
+          if (value.docs.isNotEmpty) {
+            newCustomerPages = [value.docs];
+            newCustomerCurrentPageIndex = 0;
+            newCustomerLastDocument = value.docs.last;
+            _processFetchedNewCustomers(value.docs, startSerial: 1);
+          } else {
+            await _runNewCustomerFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ New Customer query failed ($queryErr), using fallback...");
+          await _runNewCustomerFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
       }
     } catch (e) {
       print("❌ Error fetching initial new customers: $e");
@@ -20159,25 +21098,60 @@ class AdminProvider with ChangeNotifier {
       } catch (_) {}
     }
 
+    // Also fetch rescheduled new customers in date range if date range is specified
+    if (fromDate != null && toDate != null) {
+      try {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final resFallbackQ = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER")
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .limit(100);
+        final resSnapshot = await resFallbackQ.get();
+        for (var doc in resSnapshot.docs) {
+          if (!allRawDocs.any((d) => d.id == doc.id)) {
+            allRawDocs.add(doc);
+          }
+        }
+      } catch (_) {}
+    }
+
     session.trackRead('CUSTOMER_CARE_LOGS', 'fallback_get', allRawDocs.length);
 
     final filteredDocs = allRawDocs.where((doc) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) return false;
 
-      // Date range in-memory check
+      // Date range in-memory check using _getActivityEffectiveDateTime
       if (fromDate != null && toDate != null) {
         final startDateTime =
             DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-        final rawCreatedAt = data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
-        if (rawCreatedAt is Timestamp) {
-          final dt = rawCreatedAt.toDate();
-          if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) return false;
-        } else if (rawCreatedAt is DateTime) {
-          if (rawCreatedAt.isBefore(startDateTime) || rawCreatedAt.isAfter(endDateTime)) {
+        final effDate = _getActivityEffectiveDateTime(data);
+        if (effDate.year > 1970) {
+          if (effDate.isBefore(startDateTime) || effDate.isAfter(endDateTime)) {
             return false;
+          }
+        } else {
+          final rawCreatedAt =
+              data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
+          if (rawCreatedAt is Timestamp) {
+            final dt = rawCreatedAt.toDate();
+            if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) {
+              return false;
+            }
+          } else if (rawCreatedAt is DateTime) {
+            if (rawCreatedAt.isBefore(startDateTime) ||
+                rawCreatedAt.isAfter(endDateTime)) {
+              return false;
+            }
           }
         }
       }
@@ -20198,17 +21172,24 @@ class AdminProvider with ChangeNotifier {
       if (regionQuery != null &&
           regionQuery.isNotEmpty &&
           regionQuery != 'All') {
-        final rId = (data['REGION_ID'] ?? data['CUSTOMER_REGION_ID'] ?? '').toString().trim();
-        final rName = (data['REGION'] ?? data['CUSTOMER_REGION'] ?? data['ADDED_BY_REGION'] ?? '')
+        final rId = (data['REGION_ID'] ?? data['CUSTOMER_REGION_ID'] ?? '')
+            .toString()
+            .trim();
+        final rName = (data['REGION'] ??
+                data['CUSTOMER_REGION'] ??
+                data['ADDED_BY_REGION'] ??
+                '')
             .toString()
             .trim()
             .toLowerCase();
         final q = regionQuery.trim().toLowerCase();
-        final resolvedName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != 'All')
+        final resolvedName = (selectedRegionNameForDSR.isNotEmpty &&
+                selectedRegionNameForDSR != 'All')
             ? selectedRegionNameForDSR.trim().toLowerCase()
             : '';
-        final match =
-            rId == regionQuery || rName == q || (resolvedName.isNotEmpty && rName == resolvedName);
+        final match = rId == regionQuery ||
+            rName == q ||
+            (resolvedName.isNotEmpty && rName == resolvedName);
         if (!match) return false;
       }
 
@@ -20234,9 +21215,13 @@ class AdminProvider with ChangeNotifier {
           staffQuery.isNotEmpty &&
           staffQuery != 'All' &&
           staffQuery != 'No staff found') {
-        final staffList = data['ASSIGNED_STAFF_ID'] ?? data['STAFF_ID'] ?? data['ASSIGNED_TO_ID'];
+        final staffList = data['ASSIGNED_STAFF_ID'] ??
+            data['STAFF_ID'] ??
+            data['ASSIGNED_TO_ID'];
         if (staffList is List) {
-          if (!staffList.map((e) => e.toString()).contains(staffQuery)) return false;
+          if (!staffList.map((e) => e.toString()).contains(staffQuery)) {
+            return false;
+          }
         } else if (staffList != null) {
           if (staffList.toString() != staffQuery) return false;
         } else {
@@ -20246,6 +21231,14 @@ class AdminProvider with ChangeNotifier {
 
       return true;
     }).toList();
+
+    filteredDocs.sort((a, b) {
+      final dateA =
+          _getActivityEffectiveDateTime(a.data() as Map<String, dynamic>?);
+      final dateB =
+          _getActivityEffectiveDateTime(b.data() as Map<String, dynamic>?);
+      return dateB.compareTo(dateA);
+    });
 
     if (filteredDocs.isNotEmpty) {
       newCustomerPages = [];
@@ -20514,13 +21507,16 @@ class AdminProvider with ChangeNotifier {
     );
     if (newCustomerLastDocument == null && newCustomerPages.isNotEmpty) return;
 
+    final effectiveStatus = _selectedNewCustomerStatus.trim().toUpperCase();
+    final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+
     dynamic query = db
         .collection("CUSTOMER_CARE_LOGS")
         .where("CALL_TYPE", isEqualTo: "NEW CUSTOMER")
-        .orderBy("CREATED_AT", descending: true)
+        .orderBy(dateField, descending: true)
         .limit(newCustomerPageSize);
 
-    final effectiveStatus = _selectedNewCustomerStatus.trim().toUpperCase();
     if (effectiveStatus.isNotEmpty &&
         effectiveStatus != "ALL" &&
         effectiveStatus != "SELECT STATUS") {
@@ -20629,9 +21625,9 @@ class AdminProvider with ChangeNotifier {
       final endDateTime =
           DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
       query = query
-          .where("CREATED_AT",
+          .where(dateField,
               isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-          .where("CREATED_AT",
+          .where(dateField,
               isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
     }
 
@@ -20818,24 +21814,90 @@ class AdminProvider with ChangeNotifier {
     filterAdminExistingCustomersList.clear();
 
     try {
-      dynamic countQuery = db
-          .collection("CUSTOMER_LOGS")
-          .where(Filter.or(
-            Filter("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER"),
-            Filter("CALL_TYPE", isEqualTo: "EXISTING_CUSTOMER"),
-          ));
-      dynamic query = db
-          .collection("CUSTOMER_LOGS")
-          .where(Filter.or(
-            Filter("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER"),
-            Filter("CALL_TYPE", isEqualTo: "EXISTING_CUSTOMER"),
-          ))
-          .orderBy("CREATED_AT", descending: true)
-          .limit(existingCustomerPageSize);
-
-      // Status filter
       final effectiveStatus =
           (statusQuery ?? _selectedExistingCustomerStatus).trim().toUpperCase();
+
+      Query<Map<String, dynamic>> applyCommonFilters(
+          Query<Map<String, dynamic>> q) {
+        if (regionQuery != null &&
+            regionQuery.isNotEmpty &&
+            regionQuery != "All") {
+          String regionName = (selectedRegionNameForDSR.isNotEmpty &&
+                  selectedRegionNameForDSR != "All")
+              ? selectedRegionNameForDSR
+              : "";
+          if (regionName.isEmpty) {
+            try {
+              regionName = allRegionsList
+                  .firstWhere((e) => e.regionID == regionQuery)
+                  .regionName;
+            } catch (_) {}
+          }
+
+          final regionFilter = (regionName.isNotEmpty &&
+                  regionName != regionQuery)
+              ? Filter.or(
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionName),
+                  Filter("CUSTOMER_REGION", isEqualTo: regionName),
+                  Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
+                  Filter("ADDED_BY_REGION", isEqualTo: regionName),
+                )
+              : Filter.or(
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionQuery),
+                  Filter("CUSTOMER_REGION", isEqualTo: regionQuery),
+                  Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
+                  Filter("ADDED_BY_REGION", isEqualTo: regionQuery),
+                );
+          q = q.where(regionFilter);
+        }
+
+        if (routeQuery != null &&
+            routeQuery.isNotEmpty &&
+            routeQuery != "Route" &&
+            routeQuery != "All" &&
+            routeQuery != "") {
+          final routeFilter = Filter.or(
+            Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
+            Filter("ROUTE", isEqualTo: routeQuery),
+            Filter("CUSTOMER_ROUTE", isEqualTo: routeQuery),
+            Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+            Filter("ADDED_BY_ROUTE_NUMBER", isEqualTo: routeQuery),
+          );
+          q = q.where(routeFilter);
+        }
+
+        if (locationQuery != null &&
+            locationQuery.isNotEmpty &&
+            locationQuery != "All" &&
+            locationQuery != "Select Location") {
+          q = q.where("LOCATION", isEqualTo: locationQuery);
+        }
+
+        if (staffQuery != null &&
+            staffQuery.isNotEmpty &&
+            staffQuery != "All" &&
+            staffQuery != "No staff found") {
+          q = q.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        }
+        return q;
+      }
+
+      final hasDateFilter = fromDate != null && toDate != null;
+      final startDateTime = hasDateFilter
+          ? DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0)
+          : null;
+      final endDateTime = hasDateFilter
+          ? DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
+          : null;
+
+      final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+      final isAllOrEmpty = effectiveStatus.isEmpty ||
+          effectiveStatus == "ALL" ||
+          effectiveStatus == "SELECT STATUS";
+      final isPending = effectiveStatus == "PENDING";
+
       List<String> statusVariants = [];
       if (effectiveStatus.isNotEmpty &&
           effectiveStatus != "ALL" &&
@@ -20879,145 +21941,60 @@ class AdminProvider with ChangeNotifier {
         } else {
           statusVariants = [effectiveStatus];
         }
-
-        final statusFilter = Filter.or(
-          Filter("CUSTOMER_STATUS", whereIn: statusVariants),
-          Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
-          Filter("STATUS", whereIn: statusVariants),
-        );
-        countQuery = countQuery.where(statusFilter);
-        query = query.where(statusFilter);
       }
 
-      // Region filter
-      if (regionQuery != null &&
-          regionQuery.isNotEmpty &&
-          regionQuery != "All") {
-        String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
-            ? selectedRegionNameForDSR
-            : "";
-        if (regionName.isEmpty) {
-          try {
-            regionName = allRegionsList.firstWhere((e) => e.regionID == regionQuery).regionName;
-          } catch (_) {}
+      if (hasDateFilter && isRescheduledOnly) {
+        // ── 1. RESCHEDULED EXISTING CUSTOMERS ONLY ──
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_LOGS")
+              .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("CUSTOMER_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("RESCHEDULED_DATE", descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedExistingCustomerSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
         }
 
-        final regionFilter = (regionName.isNotEmpty && regionName != regionQuery)
-            ? Filter.or(
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionName),
-                Filter("CUSTOMER_REGION", isEqualTo: regionName),
-                Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
-                Filter("ADDED_BY_REGION", isEqualTo: regionName),
-              )
-            : Filter.or(
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionQuery),
-                Filter("CUSTOMER_REGION", isEqualTo: regionQuery),
-                Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
-                Filter("ADDED_BY_REGION", isEqualTo: regionQuery),
-              );
+        try {
+          final snapshotCount =
+              await resQuery.count().get(source: AggregateSource.server);
+          existingCustomerDocCount = snapshotCount.count ?? 0;
+        } catch (cntErr) {
+          debugPrint("⚠️ Rescheduled Existing Customer count failed: $cntErr");
+        }
 
-        countQuery = countQuery.where(regionFilter);
-        query = query.where(regionFilter);
-      }
-
-      // Route filter
-      if (routeQuery != null &&
-          routeQuery.isNotEmpty &&
-          routeQuery != "Route" &&
-          routeQuery != "All" &&
-          routeQuery != "") {
-        final routeFilter = Filter.or(
-          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
-          Filter("ROUTE", isEqualTo: routeQuery),
-          Filter("CUSTOMER_ROUTE", isEqualTo: routeQuery),
-          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
-          Filter("ADDED_BY_ROUTE_NUMBER", isEqualTo: routeQuery),
-        );
-        countQuery = countQuery.where(routeFilter);
-        query = query.where(routeFilter);
-      }
-
-      // Location filter
-      if (locationQuery != null &&
-          locationQuery.isNotEmpty &&
-          locationQuery != "All" &&
-          locationQuery != "Select Location") {
-        countQuery = countQuery.where("LOCATION", isEqualTo: locationQuery);
-        query = query.where("LOCATION", isEqualTo: locationQuery);
-      }
-
-      // Staff filter
-      if (staffQuery != null &&
-          staffQuery.isNotEmpty &&
-          staffQuery != "All" &&
-          staffQuery != "No staff found") {
-        countQuery =
-            countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-      }
-
-      // Date range filter
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-
-        countQuery = countQuery
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
-
-      // Combined Search handling
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        await _performCombinedExistingCustomerSearch(
-          queryText,
-          statusVariants: statusVariants,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          staffQuery: staffQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-        );
-        return;
-      }
-
-      // Total count
-      try {
-        final snapshotCount =
-            await countQuery.count().get(source: AggregateSource.server);
-        existingCustomerDocCount = snapshotCount.count ?? 0;
-      } catch (countErr) {
-        debugPrint("⚠️ Existing Customer count query failed: $countErr");
-      }
-
-      // Fetch first page
-      try {
-        final value = await query.get();
-        session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
-
-        if (value.docs.isNotEmpty) {
-          existingCustomerPages = [value.docs];
-          existingCustomerCurrentPageIndex = 0;
-          existingCustomerLastDocument = value.docs.last;
-          _processFetchedExistingCustomers(value.docs, startSerial: 1);
-        } else {
-          final hasFilters = statusVariants.isNotEmpty ||
-              (regionQuery != null && regionQuery.isNotEmpty && regionQuery != 'All') ||
-              (routeQuery != null && routeQuery.isNotEmpty && routeQuery != 'All' && routeQuery != 'Route') ||
-              (staffQuery != null && staffQuery.isNotEmpty && staffQuery != 'All' && staffQuery != 'No staff found') ||
-              (fromDate != null && toDate != null);
-          if (hasFilters) {
+        try {
+          final value = await resQuery.limit(existingCustomerPageSize).get();
+          session.trackRead('CUSTOMER_LOGS', 'get_rescheduled', value.docs.length);
+          if (value.docs.isNotEmpty) {
+            existingCustomerPages = [value.docs];
+            existingCustomerCurrentPageIndex = 0;
+            existingCustomerLastDocument = value.docs.last;
+            _processFetchedExistingCustomers(value.docs, startSerial: 1);
+          } else {
             await _runExistingCustomerFallback(
               session: session,
               statusVariants: statusVariants,
@@ -21027,22 +22004,232 @@ class AdminProvider with ChangeNotifier {
               fromDate: fromDate,
               toDate: toDate,
             );
-          } else {
-            adminExistingCustomersList.clear();
-            filterAdminExistingCustomersList.clear();
           }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Rescheduled Existing Customer query failed ($queryErr), using fallback...");
+          await _runExistingCustomerFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
         }
-      } catch (queryErr) {
-        debugPrint("⚠️ Existing Customer query failed ($queryErr), using resilient fallback query...");
-        await _runExistingCustomerFallback(
-          session: session,
-          statusVariants: statusVariants,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          staffQuery: staffQuery,
-          fromDate: fromDate,
-          toDate: toDate,
+      } else if (hasDateFilter && (isAllOrEmpty || isPending)) {
+        // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED IN RANGE) ──
+        Query<Map<String, dynamic>> createdQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_LOGS")
+              .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER"),
         );
+        if (isPending) {
+          createdQuery = createdQuery.where(Filter.or(
+            Filter("CUSTOMER_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+            Filter("CALL_TYPE_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+            Filter("STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+          ));
+        }
+        createdQuery = createdQuery
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("CREATED_AT", descending: true);
+
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_LOGS")
+              .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("CUSTOMER_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .orderBy("RESCHEDULED_DATE", descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedExistingCustomerSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
+
+        try {
+          final countResults = await Future.wait([
+            createdQuery.count().get(source: AggregateSource.server),
+            resQuery.count().get(source: AggregateSource.server),
+          ]);
+          existingCustomerDocCount =
+              (countResults[0].count ?? 0) + (countResults[1].count ?? 0);
+        } catch (cntErr) {
+          debugPrint("⚠️ Existing Customer aggregate count failed: $cntErr");
+        }
+
+        try {
+          final queryResults = await Future.wait([
+            createdQuery.limit(existingCustomerPageSize).get(),
+            resQuery.limit(existingCustomerPageSize).get(),
+          ]);
+          session.trackRead(
+              'CUSTOMER_LOGS', 'created_query', queryResults[0].docs.length);
+          session.trackRead('CUSTOMER_LOGS', 'rescheduled_query',
+              queryResults[1].docs.length);
+
+          final Map<String, DocumentSnapshot> mergedDocs = {};
+          for (var doc in queryResults[1].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+          for (var doc in queryResults[0].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+
+          List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
+          allDocs.sort((a, b) {
+            final dateA = _getActivityEffectiveDateTime(
+                a.data() as Map<String, dynamic>?);
+            final dateB = _getActivityEffectiveDateTime(
+                b.data() as Map<String, dynamic>?);
+            return dateB.compareTo(dateA);
+          });
+
+          if (allDocs.isNotEmpty) {
+            existingCustomerPages = [];
+            for (int i = 0; i < allDocs.length; i += existingCustomerPageSize) {
+              int end = (i + existingCustomerPageSize < allDocs.length)
+                  ? i + existingCustomerPageSize
+                  : allDocs.length;
+              existingCustomerPages.add(allDocs.sublist(i, end));
+            }
+            existingCustomerCurrentPageIndex = 0;
+            existingCustomerLastDocument = existingCustomerPages[0].last;
+            _processFetchedExistingCustomers(existingCustomerPages[0], startSerial: 1);
+          } else {
+            await _runExistingCustomerFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Existing Customer dual query failed ($queryErr), using fallback...");
+          await _runExistingCustomerFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
+      } else {
+        // ── 3. SPECIFIC STATUS (COMPLETED, CANCELLED) OR NO DATE FILTER ──
+        Query<Map<String, dynamic>> baseQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_LOGS")
+              .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER"),
+        );
+
+        if (statusVariants.isNotEmpty) {
+          baseQuery = baseQuery.where(Filter.or(
+            Filter("CUSTOMER_STATUS", whereIn: statusVariants),
+            Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+            Filter("STATUS", whereIn: statusVariants),
+          ));
+        }
+
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+
+        if (hasDateFilter) {
+          baseQuery = baseQuery
+              .where(dateField,
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+              .where(dateField,
+                  isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!));
+        }
+
+        baseQuery = baseQuery.orderBy(dateField, descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedExistingCustomerSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
+
+        try {
+          final snapshotCount =
+              await baseQuery.count().get(source: AggregateSource.server);
+          existingCustomerDocCount = snapshotCount.count ?? 0;
+        } catch (countErr) {
+          debugPrint("⚠️ Existing Customer count query failed: $countErr");
+        }
+
+        try {
+          final value = await baseQuery.limit(existingCustomerPageSize).get();
+          session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
+
+          if (value.docs.isNotEmpty) {
+            existingCustomerPages = [value.docs];
+            existingCustomerCurrentPageIndex = 0;
+            existingCustomerLastDocument = value.docs.last;
+            _processFetchedExistingCustomers(value.docs, startSerial: 1);
+          } else {
+            await _runExistingCustomerFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Existing Customer query failed ($queryErr), using fallback...");
+          await _runExistingCustomerFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
       }
     } catch (e) {
       print("❌ Error fetching initial existing customers: $e");
@@ -21130,25 +22317,60 @@ class AdminProvider with ChangeNotifier {
       } catch (_) {}
     }
 
+    // Also fetch rescheduled existing customers in date range if date range is specified
+    if (fromDate != null && toDate != null) {
+      try {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final resFallbackQ = db
+            .collection("CUSTOMER_LOGS")
+            .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER")
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .limit(100);
+        final resSnapshot = await resFallbackQ.get();
+        for (var doc in resSnapshot.docs) {
+          if (!allRawDocs.any((d) => d.id == doc.id)) {
+            allRawDocs.add(doc);
+          }
+        }
+      } catch (_) {}
+    }
+
     session.trackRead('CUSTOMER_LOGS', 'fallback_get', allRawDocs.length);
 
     final filteredDocs = allRawDocs.where((doc) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) return false;
 
-      // Date range in-memory check
+      // Date range in-memory check using _getActivityEffectiveDateTime
       if (fromDate != null && toDate != null) {
         final startDateTime =
             DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-        final rawCreatedAt = data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
-        if (rawCreatedAt is Timestamp) {
-          final dt = rawCreatedAt.toDate();
-          if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) return false;
-        } else if (rawCreatedAt is DateTime) {
-          if (rawCreatedAt.isBefore(startDateTime) || rawCreatedAt.isAfter(endDateTime)) {
+        final effDate = _getActivityEffectiveDateTime(data);
+        if (effDate.year > 1970) {
+          if (effDate.isBefore(startDateTime) || effDate.isAfter(endDateTime)) {
             return false;
+          }
+        } else {
+          final rawCreatedAt =
+              data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
+          if (rawCreatedAt is Timestamp) {
+            final dt = rawCreatedAt.toDate();
+            if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) {
+              return false;
+            }
+          } else if (rawCreatedAt is DateTime) {
+            if (rawCreatedAt.isBefore(startDateTime) ||
+                rawCreatedAt.isAfter(endDateTime)) {
+              return false;
+            }
           }
         }
       }
@@ -21219,17 +22441,11 @@ class AdminProvider with ChangeNotifier {
     }).toList();
 
     filteredDocs.sort((a, b) {
-      final aData = a.data() as Map<String, dynamic>?;
-      final bData = b.data() as Map<String, dynamic>?;
-      final aCreated = aData?['CREATED_AT'] ?? aData?['DATE'] ?? aData?['ADDED_DATE'];
-      final bCreated = bData?['CREATED_AT'] ?? bData?['DATE'] ?? bData?['ADDED_DATE'];
-      DateTime aDt = DateTime.fromMillisecondsSinceEpoch(0);
-      DateTime bDt = DateTime.fromMillisecondsSinceEpoch(0);
-      if (aCreated is Timestamp) aDt = aCreated.toDate();
-      else if (aCreated is DateTime) aDt = aCreated;
-      if (bCreated is Timestamp) bDt = bCreated.toDate();
-      else if (bCreated is DateTime) bDt = bCreated;
-      return bDt.compareTo(aDt);
+      final dateA =
+          _getActivityEffectiveDateTime(a.data() as Map<String, dynamic>?);
+      final dateB =
+          _getActivityEffectiveDateTime(b.data() as Map<String, dynamic>?);
+      return dateB.compareTo(dateA);
     });
 
     if (filteredDocs.isNotEmpty) {
@@ -21509,16 +22725,19 @@ class AdminProvider with ChangeNotifier {
     );
     if (existingCustomerLastDocument == null && existingCustomerPages.isNotEmpty) return;
 
+    final effectiveStatus = _selectedExistingCustomerStatus.trim().toUpperCase();
+    final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+
     dynamic query = db
         .collection("CUSTOMER_LOGS")
         .where(Filter.or(
           Filter("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER"),
           Filter("CALL_TYPE", isEqualTo: "EXISTING_CUSTOMER"),
         ))
-        .orderBy("CREATED_AT", descending: true)
+        .orderBy(dateField, descending: true)
         .limit(existingCustomerPageSize);
 
-    final effectiveStatus = _selectedExistingCustomerStatus.trim().toUpperCase();
     if (effectiveStatus.isNotEmpty &&
         effectiveStatus != "ALL" &&
         effectiveStatus != "SELECT STATUS") {
@@ -21635,9 +22854,9 @@ class AdminProvider with ChangeNotifier {
       final endDateTime =
           DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
       query = query
-          .where("CREATED_AT",
+          .where(dateField,
               isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-          .where("CREATED_AT",
+          .where(dateField,
               isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
     }
 
@@ -21824,18 +23043,92 @@ class AdminProvider with ChangeNotifier {
     filterAdminLocationShiftedList.clear();
 
     try {
-      dynamic countQuery = db
-          .collection("CUSTOMER_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION");
-      dynamic query = db
-          .collection("CUSTOMER_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-          .orderBy("CREATED_AT", descending: true)
-          .limit(locationShiftedPageSize);
-
-      // Status filter
       final effectiveStatus =
           (statusQuery ?? _selectedLocationShiftedStatus).trim().toUpperCase();
+
+      Query<Map<String, dynamic>> applyCommonFilters(
+          Query<Map<String, dynamic>> q) {
+        if (regionQuery != null &&
+            regionQuery.isNotEmpty &&
+            regionQuery != "All") {
+          String regionName = (selectedRegionNameForDSR.isNotEmpty &&
+                  selectedRegionNameForDSR != "All")
+              ? selectedRegionNameForDSR
+              : "";
+          if (regionName.isEmpty) {
+            try {
+              regionName = allRegionsList
+                  .firstWhere((e) => e.regionID == regionQuery)
+                  .regionName;
+            } catch (_) {}
+          }
+
+          final regionFilter = (regionName.isNotEmpty &&
+                  regionName != regionQuery)
+              ? Filter.or(
+                  Filter("SHIFTED_REGION_ID", isEqualTo: regionQuery),
+                  Filter("SHIFTED_REGION", isEqualTo: regionName),
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionName),
+                )
+              : Filter.or(
+                  Filter("SHIFTED_REGION_ID", isEqualTo: regionQuery),
+                  Filter("SHIFTED_REGION", isEqualTo: regionQuery),
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionQuery),
+                );
+          q = q.where(regionFilter);
+        }
+
+        if (routeQuery != null &&
+            routeQuery.isNotEmpty &&
+            routeQuery != "Route" &&
+            routeQuery != "All" &&
+            routeQuery != "") {
+          final routeFilter = Filter.or(
+            Filter("SHIFTED_ROUTE", isEqualTo: routeQuery),
+            Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
+            Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+          );
+          q = q.where(routeFilter);
+        }
+
+        if (locationQuery != null &&
+            locationQuery.isNotEmpty &&
+            locationQuery != "All" &&
+            locationQuery != "Select Location" &&
+            locationQuery != "") {
+          final locationFilter = Filter.or(
+            Filter("SHIFTED_LOCATION", isEqualTo: locationQuery),
+            Filter("LOCATION", isEqualTo: locationQuery),
+            Filter("SHIFTING_LOCATION", isEqualTo: locationQuery),
+          );
+          q = q.where(locationFilter);
+        }
+
+        if (staffQuery != null &&
+            staffQuery.isNotEmpty &&
+            staffQuery != "All" &&
+            staffQuery != "No staff found") {
+          q = q.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        }
+        return q;
+      }
+
+      final hasDateFilter = fromDate != null && toDate != null;
+      final startDateTime = hasDateFilter
+          ? DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0)
+          : null;
+      final endDateTime = hasDateFilter
+          ? DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
+          : null;
+
+      final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+      final isAllOrEmpty = effectiveStatus.isEmpty ||
+          effectiveStatus == "ALL" ||
+          effectiveStatus == "SELECT STATUS";
+      final isPending = effectiveStatus == "PENDING";
+
       List<String> statusVariants = [];
       if (effectiveStatus.isNotEmpty &&
           effectiveStatus != "ALL" &&
@@ -21871,248 +23164,296 @@ class AdminProvider with ChangeNotifier {
         } else {
           statusVariants = [effectiveStatus];
         }
-
-        final statusFilter = Filter.or(
-          Filter("SHIFTED_STATUS", whereIn: statusVariants),
-          Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
-        );
-        countQuery = countQuery.where(statusFilter);
-        query = query.where(statusFilter);
       }
 
-      // Region filter
-      if (regionQuery != null &&
-          regionQuery.isNotEmpty &&
-          regionQuery != "All") {
-        String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
-            ? selectedRegionNameForDSR
-            : "";
-        if (regionName.isEmpty) {
-          try {
-            regionName = allRegionsList.firstWhere((e) => e.regionID == regionQuery).regionName;
-          } catch (_) {}
+      if (hasDateFilter && isRescheduledOnly) {
+        // ── 1. RESCHEDULED LOCATION SHIFTED ONLY ──
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("SHIFTED_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("RESCHEDULED_DATE", descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedLocationShiftedSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
         }
 
-        final regionFilter = (regionName.isNotEmpty && regionName != regionQuery)
-            ? Filter.or(
-                Filter("SHIFTED_REGION_ID", isEqualTo: regionQuery),
-                Filter("SHIFTED_REGION", isEqualTo: regionName),
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionName),
-              )
-            : Filter.or(
-                Filter("SHIFTED_REGION_ID", isEqualTo: regionQuery),
-                Filter("SHIFTED_REGION", isEqualTo: regionQuery),
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionQuery),
-              );
+        try {
+          final snapshotCount =
+              await resQuery.count().get(source: AggregateSource.server);
+          locationShiftedDocCount = snapshotCount.count ?? 0;
+        } catch (cntErr) {
+          debugPrint("⚠️ Rescheduled Location Shifted count failed: $cntErr");
+        }
 
-        countQuery = countQuery.where(regionFilter);
-        query = query.where(regionFilter);
-      }
-
-      // Route filter
-      if (routeQuery != null &&
-          routeQuery.isNotEmpty &&
-          routeQuery != "Route" &&
-          routeQuery != "All" &&
-          routeQuery != "") {
-        final routeFilter = Filter.or(
-          Filter("SHIFTED_ROUTE", isEqualTo: routeQuery),
-          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
-          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+        try {
+          final value = await resQuery.limit(locationShiftedPageSize).get();
+          session.trackRead('CUSTOMER_LOGS', 'get_rescheduled', value.docs.length);
+          if (value.docs.isNotEmpty) {
+            locationShiftedPages = [value.docs];
+            locationShiftedCurrentPageIndex = 0;
+            locationShiftedLastDocument = value.docs.last;
+            _processFetchedLocationShifted(value.docs, startSerial: 1);
+          } else {
+            await _runLocationShiftedFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              locationQuery: locationQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Rescheduled Location Shifted query failed ($queryErr), using fallback...");
+          await _runLocationShiftedFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
+      } else if (hasDateFilter && (isAllOrEmpty || isPending)) {
+        // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED IN RANGE) ──
+        Query<Map<String, dynamic>> createdQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION"),
         );
-        countQuery = countQuery.where(routeFilter);
-        query = query.where(routeFilter);
-      }
-
-      // Location filter
-      if (locationQuery != null &&
-          locationQuery.isNotEmpty &&
-          locationQuery != "All" &&
-          locationQuery != "Select Location" &&
-          locationQuery != "") {
-        final locationFilter = Filter.or(
-          Filter("SHIFTED_LOCATION", isEqualTo: locationQuery),
-          Filter("LOCATION", isEqualTo: locationQuery),
-          Filter("SHIFTING_LOCATION", isEqualTo: locationQuery),
-        );
-        countQuery = countQuery.where(locationFilter);
-        query = query.where(locationFilter);
-      }
-
-      // Staff filter
-      if (staffQuery != null &&
-          staffQuery.isNotEmpty &&
-          staffQuery != "All" &&
-          staffQuery != "No staff found") {
-        countQuery =
-            countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-      }
-
-      // Date range filter
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-
-        countQuery = countQuery
+        if (isPending) {
+          createdQuery = createdQuery.where(Filter.or(
+            Filter("SHIFTED_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+            Filter("CALL_TYPE_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+          ));
+        }
+        createdQuery = createdQuery
             .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("CREATED_AT", descending: true);
+
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("SHIFTED_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .orderBy("RESCHEDULED_DATE", descending: true);
 
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedLocationShiftedSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
 
-      // Combined Search handling
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        await _performCombinedLocationShiftedSearch(
-          queryText,
-          statusVariants: statusVariants,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          locationQuery: locationQuery,
-          staffQuery: staffQuery,
-          fromDate: fromDate,
-          toDate: toDate,
+        try {
+          final countResults = await Future.wait([
+            createdQuery.count().get(source: AggregateSource.server),
+            resQuery.count().get(source: AggregateSource.server),
+          ]);
+          locationShiftedDocCount =
+              (countResults[0].count ?? 0) + (countResults[1].count ?? 0);
+        } catch (cntErr) {
+          debugPrint("⚠️ Location Shifted aggregate count failed: $cntErr");
+        }
+
+        try {
+          final queryResults = await Future.wait([
+            createdQuery.limit(locationShiftedPageSize).get(),
+            resQuery.limit(locationShiftedPageSize).get(),
+          ]);
+          session.trackRead(
+              'CUSTOMER_LOGS', 'created_query', queryResults[0].docs.length);
+          session.trackRead('CUSTOMER_LOGS', 'rescheduled_query',
+              queryResults[1].docs.length);
+
+          final Map<String, DocumentSnapshot> mergedDocs = {};
+          for (var doc in queryResults[1].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+          for (var doc in queryResults[0].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+
+          List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
+          allDocs.sort((a, b) {
+            final dateA = _getActivityEffectiveDateTime(
+                a.data() as Map<String, dynamic>?);
+            final dateB = _getActivityEffectiveDateTime(
+                b.data() as Map<String, dynamic>?);
+            return dateB.compareTo(dateA);
+          });
+
+          if (allDocs.isNotEmpty) {
+            locationShiftedPages = [];
+            for (int i = 0; i < allDocs.length; i += locationShiftedPageSize) {
+              int end = (i + locationShiftedPageSize < allDocs.length)
+                  ? i + locationShiftedPageSize
+                  : allDocs.length;
+              locationShiftedPages.add(allDocs.sublist(i, end));
+            }
+            locationShiftedCurrentPageIndex = 0;
+            locationShiftedLastDocument = locationShiftedPages[0].last;
+            _processFetchedLocationShifted(locationShiftedPages[0], startSerial: 1);
+          } else {
+            await _runLocationShiftedFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              locationQuery: locationQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Location Shifted dual query failed ($queryErr), using fallback...");
+          await _runLocationShiftedFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
+      } else {
+        // ── 3. SPECIFIC STATUS (COMPLETED, CANCELLED) OR NO DATE FILTER ──
+        Query<Map<String, dynamic>> baseQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION"),
         );
-        return;
-      }
 
-      // Total count
-      try {
-        final snapshotCount =
-            await countQuery.count().get(source: AggregateSource.server);
-        locationShiftedDocCount = snapshotCount.count ?? 0;
-      } catch (countErr) {
-        debugPrint("⚠️ Location Shifted count query failed: $countErr");
-      }
-
-      // Fetch first page
-      try {
-        final value = await query.get();
-        session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
-
-        if (value.docs.isNotEmpty) {
-          locationShiftedPages = [value.docs];
-          locationShiftedCurrentPageIndex = 0;
-          locationShiftedLastDocument = value.docs.last;
-          _processFetchedLocationShifted(value.docs, startSerial: 1);
-        } else {
-          adminLocationShiftedList.clear();
-          filterAdminLocationShiftedList.clear();
-        }
-      } catch (queryErr) {
-        debugPrint("⚠️ Location Shifted query failed ($queryErr), using resilient fallback query...");
-        Query fallbackQ = db
-            .collection("CUSTOMER_LOGS")
-            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION");
-        if (fromDate != null && toDate != null) {
-          final startDateTime = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-          final endDateTime = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-          fallbackQ = fallbackQ
-              .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-              .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-              .orderBy("CREATED_AT", descending: true);
-        } else {
-          fallbackQ = fallbackQ.orderBy("CREATED_AT", descending: true).limit(locationShiftedPageSize * 4);
+        if (statusVariants.isNotEmpty) {
+          baseQuery = baseQuery.where(Filter.or(
+            Filter("SHIFTED_STATUS", whereIn: statusVariants),
+            Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+          ));
         }
 
-        final rawSnapshot = await fallbackQ.get();
-        session.trackRead('CUSTOMER_LOGS', 'fallback_get', rawSnapshot.docs.length);
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
 
-        final filteredDocs = rawSnapshot.docs.where((doc) {
-          final data = doc.data() as Map<String, dynamic>?;
-          if (data == null) return false;
+        if (hasDateFilter) {
+          baseQuery = baseQuery
+              .where(dateField,
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+              .where(dateField,
+                  isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!));
+        }
 
-          // Status filter
-          if (statusVariants.isNotEmpty) {
-            final s1 = (data['SHIFTED_STATUS'] ?? '').toString();
-            final s2 = (data['CALL_TYPE_STATUS'] ?? '').toString();
-            if (!statusVariants.contains(s1) && !statusVariants.contains(s2)) {
-              return false;
-            }
+        baseQuery = baseQuery.orderBy(dateField, descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedLocationShiftedSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
+
+        try {
+          final snapshotCount =
+              await baseQuery.count().get(source: AggregateSource.server);
+          locationShiftedDocCount = snapshotCount.count ?? 0;
+        } catch (countErr) {
+          debugPrint("⚠️ Location Shifted count query failed: $countErr");
+        }
+
+        try {
+          final value = await baseQuery.limit(locationShiftedPageSize).get();
+          session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
+
+          if (value.docs.isNotEmpty) {
+            locationShiftedPages = [value.docs];
+            locationShiftedCurrentPageIndex = 0;
+            locationShiftedLastDocument = value.docs.last;
+            _processFetchedLocationShifted(value.docs, startSerial: 1);
+          } else {
+            await _runLocationShiftedFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              locationQuery: locationQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
           }
-
-          // Region filter
-          if (regionQuery != null &&
-              regionQuery.isNotEmpty &&
-              regionQuery != 'All') {
-            final rId = (data['SHIFTED_REGION_ID'] ?? data['REGION_ID'] ?? '').toString().trim();
-            final rName = (data['SHIFTED_REGION'] ?? data['REGION'] ?? '').toString().trim().toLowerCase();
-            final q = regionQuery.trim().toLowerCase();
-            final resolvedName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != 'All')
-                ? selectedRegionNameForDSR.trim().toLowerCase()
-                : '';
-            final match = rId == regionQuery || rName == q || (resolvedName.isNotEmpty && rName == resolvedName);
-            if (!match) return false;
-          }
-
-          // Route filter
-          if (routeQuery != null &&
-              routeQuery.isNotEmpty &&
-              routeQuery != 'Route' &&
-              routeQuery != 'All' &&
-              routeQuery != '') {
-            final rt = (data['SHIFTED_ROUTE'] ??
-                    data['ROUTE_NUMBER'] ??
-                    data['ASSIGNED_ROUTE'] ??
-                    '')
-                .toString()
-                .trim();
-            if (rt != routeQuery) return false;
-          }
-
-          // Location filter
-          if (locationQuery != null &&
-              locationQuery.isNotEmpty &&
-              locationQuery != 'All' &&
-              locationQuery != 'Select Location' &&
-              locationQuery != '') {
-            final loc = (data['SHIFTED_LOCATION'] ??
-                    data['LOCATION'] ??
-                    data['SHIFTING_LOCATION'] ??
-                    '')
-                .toString()
-                .trim();
-            if (loc != locationQuery) return false;
-          }
-
-          // Staff filter
-          if (staffQuery != null &&
-              staffQuery.isNotEmpty &&
-              staffQuery != 'All' &&
-              staffQuery != 'No staff found') {
-            final staffList = data['ASSIGNED_STAFF_ID'];
-            if (staffList is List) {
-              if (!staffList.map((e) => e.toString()).contains(staffQuery)) return false;
-            } else if (staffList != null) {
-              if (staffList.toString() != staffQuery) return false;
-            } else {
-              return false;
-            }
-          }
-
-          return true;
-        }).toList();
-
-        locationShiftedDocCount = filteredDocs.length;
-        if (filteredDocs.isNotEmpty) {
-          final firstPageDocs = filteredDocs.take(locationShiftedPageSize).toList();
-          locationShiftedPages = [firstPageDocs];
-          locationShiftedCurrentPageIndex = 0;
-          locationShiftedLastDocument = firstPageDocs.last;
-          _processFetchedLocationShifted(firstPageDocs, startSerial: 1);
-        } else {
-          adminLocationShiftedList.clear();
-          filterAdminLocationShiftedList.clear();
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Location Shifted query failed ($queryErr), using fallback...");
+          await _runLocationShiftedFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
         }
       }
     } catch (e) {
@@ -22121,6 +23462,211 @@ class AdminProvider with ChangeNotifier {
       isLoadingLocationShifted = false;
       notifyListeners();
       session.end();
+    }
+  }
+
+  Future<void> _runLocationShiftedFallback({
+    required dynamic session,
+    required List<String> statusVariants,
+    String? regionQuery,
+    String? routeQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    List<DocumentSnapshot> allRawDocs = [];
+    try {
+      Query fallbackQ = db
+          .collection("CUSTOMER_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION");
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        fallbackQ = fallbackQ
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .orderBy("CREATED_AT", descending: true);
+      } else {
+        fallbackQ = fallbackQ
+            .orderBy("CREATED_AT", descending: true)
+            .limit(locationShiftedPageSize * 4);
+      }
+
+      final rawSnapshot = await fallbackQ.get();
+      allRawDocs.addAll(rawSnapshot.docs);
+    } catch (e1) {
+      debugPrint("⚠️ Location Shifted fallback failed ($e1), trying simple limit query...");
+      try {
+        final simpleSnapshot = await db
+            .collection("CUSTOMER_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+            .limit(100)
+            .get();
+        allRawDocs.addAll(simpleSnapshot.docs);
+      } catch (e2) {
+        debugPrint("⚠️ Simple fallback failed: $e2");
+      }
+    }
+
+    // Also fetch rescheduled location shifted in date range
+    if (fromDate != null && toDate != null) {
+      try {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final resFallbackQ = db
+            .collection("CUSTOMER_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .limit(100);
+        final resSnapshot = await resFallbackQ.get();
+        for (var doc in resSnapshot.docs) {
+          if (!allRawDocs.any((d) => d.id == doc.id)) {
+            allRawDocs.add(doc);
+          }
+        }
+      } catch (_) {}
+    }
+
+    session.trackRead('CUSTOMER_LOGS', 'fallback_get', allRawDocs.length);
+
+    final filteredDocs = allRawDocs.where((doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) return false;
+
+      // Date range in-memory check using _getActivityEffectiveDateTime
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final effDate = _getActivityEffectiveDateTime(data);
+        if (effDate.year > 1970) {
+          if (effDate.isBefore(startDateTime) || effDate.isAfter(endDateTime)) {
+            return false;
+          }
+        } else {
+          final rawCreatedAt =
+              data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
+          if (rawCreatedAt is Timestamp) {
+            final dt = rawCreatedAt.toDate();
+            if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) {
+              return false;
+            }
+          } else if (rawCreatedAt is DateTime) {
+            if (rawCreatedAt.isBefore(startDateTime) ||
+                rawCreatedAt.isAfter(endDateTime)) {
+              return false;
+            }
+          }
+        }
+      }
+
+      // Status filter
+      if (statusVariants.isNotEmpty) {
+        final s1 = (data['SHIFTED_STATUS'] ?? '').toString();
+        final s2 = (data['CALL_TYPE_STATUS'] ?? '').toString();
+        if (!statusVariants.contains(s1) && !statusVariants.contains(s2)) {
+          return false;
+        }
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != 'All') {
+        final rId = (data['SHIFTED_REGION_ID'] ?? data['REGION_ID'] ?? '').toString().trim();
+        final rName = (data['SHIFTED_REGION'] ?? data['REGION'] ?? '').toString().trim().toLowerCase();
+        final q = regionQuery.trim().toLowerCase();
+        final resolvedName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != 'All')
+            ? selectedRegionNameForDSR.trim().toLowerCase()
+            : '';
+        final match = rId == regionQuery || rName == q || (resolvedName.isNotEmpty && rName == resolvedName);
+        if (!match) return false;
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != 'Route' &&
+          routeQuery != 'All' &&
+          routeQuery != '') {
+        final rt = (data['SHIFTED_ROUTE'] ??
+                data['ROUTE_NUMBER'] ??
+                data['ASSIGNED_ROUTE'] ??
+                '')
+            .toString()
+            .trim();
+        if (rt != routeQuery) return false;
+      }
+
+      // Location filter
+      if (locationQuery != null &&
+          locationQuery.isNotEmpty &&
+          locationQuery != 'All' &&
+          locationQuery != 'Select Location' &&
+          locationQuery != '') {
+        final loc = (data['SHIFTED_LOCATION'] ??
+                data['LOCATION'] ??
+                data['SHIFTING_LOCATION'] ??
+                '')
+            .toString()
+            .trim();
+        if (loc != locationQuery) return false;
+      }
+
+      // Staff filter
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != 'All' &&
+          staffQuery != 'No staff found') {
+        final staffList = data['ASSIGNED_STAFF_ID'];
+        if (staffList is List) {
+          if (!staffList.map((e) => e.toString()).contains(staffQuery)) return false;
+        } else if (staffList != null) {
+          if (staffList.toString() != staffQuery) return false;
+        } else {
+          return false;
+        }
+      }
+
+      return true;
+    }).toList();
+
+    filteredDocs.sort((a, b) {
+      final dateA =
+          _getActivityEffectiveDateTime(a.data() as Map<String, dynamic>?);
+      final dateB =
+          _getActivityEffectiveDateTime(b.data() as Map<String, dynamic>?);
+      return dateB.compareTo(dateA);
+    });
+
+    if (filteredDocs.isNotEmpty) {
+      locationShiftedPages = [];
+      for (int i = 0; i < filteredDocs.length; i += locationShiftedPageSize) {
+        locationShiftedPages.add(filteredDocs.sublist(
+            i,
+            (i + locationShiftedPageSize > filteredDocs.length)
+                ? filteredDocs.length
+                : i + locationShiftedPageSize));
+      }
+      locationShiftedCurrentPageIndex = 0;
+      locationShiftedLastDocument = filteredDocs.last;
+      locationShiftedDocCount = filteredDocs.length;
+      _processFetchedLocationShifted(locationShiftedPages[0], startSerial: 1);
+    } else {
+      adminLocationShiftedList.clear();
+      filterAdminLocationShiftedList.clear();
+      locationShiftedDocCount = 0;
     }
   }
 
@@ -22400,14 +23946,17 @@ class AdminProvider with ChangeNotifier {
     );
     if (locationShiftedLastDocument == null && locationShiftedPages.isNotEmpty) return;
 
+    final effectiveStatus =
+        _selectedLocationShiftedStatus.trim().toUpperCase();
+    final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+
     dynamic query = db
         .collection("CUSTOMER_LOGS")
         .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-        .orderBy("CREATED_AT", descending: true)
+        .orderBy(dateField, descending: true)
         .limit(locationShiftedPageSize);
 
-    final effectiveStatus =
-        _selectedLocationShiftedStatus.trim().toUpperCase();
     if (effectiveStatus.isNotEmpty &&
         effectiveStatus != "ALL" &&
         effectiveStatus != "SELECT STATUS") {
@@ -22516,9 +24065,9 @@ class AdminProvider with ChangeNotifier {
       final endDateTime =
           DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
       query = query
-          .where("CREATED_AT",
+          .where(dateField,
               isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-          .where("CREATED_AT",
+          .where(dateField,
               isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
     }
 
@@ -22705,18 +24254,91 @@ class AdminProvider with ChangeNotifier {
     filterAdminReturnProductList.clear();
 
     try {
-      dynamic countQuery = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN");
-      dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
-          .orderBy("CREATED_AT", descending: true)
-          .limit(returnProductPageSize);
-
-      // Status filter
       final effectiveStatus =
           (statusQuery ?? _selectedReturnProductStatus).trim().toUpperCase();
+
+      Query<Map<String, dynamic>> applyCommonFilters(
+          Query<Map<String, dynamic>> q) {
+        if (regionQuery != null &&
+            regionQuery.isNotEmpty &&
+            regionQuery != "All") {
+          String regionName = (selectedRegionNameForDSR.isNotEmpty &&
+                  selectedRegionNameForDSR != "All")
+              ? selectedRegionNameForDSR
+              : "";
+          if (regionName.isEmpty) {
+            try {
+              regionName = allRegionsList
+                  .firstWhere((e) => e.regionID == regionQuery)
+                  .regionName;
+            } catch (_) {}
+          }
+
+          final regionFilter = (regionName.isNotEmpty &&
+                  regionName != regionQuery)
+              ? Filter.or(
+                  Filter("RETURN_REGION_ID", isEqualTo: regionQuery),
+                  Filter("RETURN_REGION", isEqualTo: regionName),
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionName),
+                )
+              : Filter.or(
+                  Filter("RETURN_REGION_ID", isEqualTo: regionQuery),
+                  Filter("RETURN_REGION", isEqualTo: regionQuery),
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionQuery),
+                );
+          q = q.where(regionFilter);
+        }
+
+        if (routeQuery != null &&
+            routeQuery.isNotEmpty &&
+            routeQuery != "Route" &&
+            routeQuery != "All" &&
+            routeQuery != "") {
+          final routeFilter = Filter.or(
+            Filter("RETURN_ROUTE", isEqualTo: routeQuery),
+            Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
+            Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+          );
+          q = q.where(routeFilter);
+        }
+
+        if (locationQuery != null &&
+            locationQuery.isNotEmpty &&
+            locationQuery != "All" &&
+            locationQuery != "Select Location" &&
+            locationQuery != "") {
+          final locationFilter = Filter.or(
+            Filter("RETURN_LOCATION", isEqualTo: locationQuery),
+            Filter("LOCATION", isEqualTo: locationQuery),
+          );
+          q = q.where(locationFilter);
+        }
+
+        if (staffQuery != null &&
+            staffQuery.isNotEmpty &&
+            staffQuery != "All" &&
+            staffQuery != "No staff found") {
+          q = q.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        }
+        return q;
+      }
+
+      final hasDateFilter = fromDate != null && toDate != null;
+      final startDateTime = hasDateFilter
+          ? DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0)
+          : null;
+      final endDateTime = hasDateFilter
+          ? DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
+          : null;
+
+      final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+      final isAllOrEmpty = effectiveStatus.isEmpty ||
+          effectiveStatus == "ALL" ||
+          effectiveStatus == "SELECT STATUS";
+      final isPending = effectiveStatus == "PENDING";
+
       List<String> statusVariants = [];
       if (effectiveStatus.isNotEmpty &&
           effectiveStatus != "ALL" &&
@@ -22752,240 +24374,296 @@ class AdminProvider with ChangeNotifier {
         } else {
           statusVariants = [effectiveStatus];
         }
-
-        final statusFilter = Filter.or(
-          Filter("RETURN_STATUS", whereIn: statusVariants),
-          Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
-        );
-        countQuery = countQuery.where(statusFilter);
-        query = query.where(statusFilter);
       }
 
-      // Region filter
-      if (regionQuery != null &&
-          regionQuery.isNotEmpty &&
-          regionQuery != "All") {
-        String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
-            ? selectedRegionNameForDSR
-            : "";
-        if (regionName.isEmpty) {
-          try {
-            regionName = allRegionsList.firstWhere((e) => e.regionID == regionQuery).regionName;
-          } catch (_) {}
+      if (hasDateFilter && isRescheduledOnly) {
+        // ── 1. RESCHEDULED PRODUCT RETURN ONLY ──
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("RETURN_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("RESCHEDULED_DATE", descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedReturnProductSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
         }
 
-        final regionFilter = (regionName.isNotEmpty && regionName != regionQuery)
-            ? Filter.or(
-                Filter("RETURN_REGION_ID", isEqualTo: regionQuery),
-                Filter("RETURN_REGION", isEqualTo: regionName),
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionName),
-              )
-            : Filter.or(
-                Filter("RETURN_REGION_ID", isEqualTo: regionQuery),
-                Filter("RETURN_REGION", isEqualTo: regionQuery),
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionQuery),
-              );
+        try {
+          final snapshotCount =
+              await resQuery.count().get(source: AggregateSource.server);
+          returnProductDocCount = snapshotCount.count ?? 0;
+        } catch (cntErr) {
+          debugPrint("⚠️ Rescheduled Return Product count failed: $cntErr");
+        }
 
-        countQuery = countQuery.where(regionFilter);
-        query = query.where(regionFilter);
-      }
-
-      // Route filter
-      if (routeQuery != null &&
-          routeQuery.isNotEmpty &&
-          routeQuery != "Route" &&
-          routeQuery != "All" &&
-          routeQuery != "") {
-        final routeFilter = Filter.or(
-          Filter("RETURN_ROUTE", isEqualTo: routeQuery),
-          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
-          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+        try {
+          final value = await resQuery.limit(returnProductPageSize).get();
+          session.trackRead('CUSTOMER_CARE_LOGS', 'get_rescheduled', value.docs.length);
+          if (value.docs.isNotEmpty) {
+            returnProductPages = [value.docs];
+            returnProductCurrentPageIndex = 0;
+            returnProductLastDocument = value.docs.last;
+            _processFetchedReturnProduct(value.docs, startSerial: 1);
+          } else {
+            await _runReturnProductFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              locationQuery: locationQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Rescheduled Return Product query failed ($queryErr), using fallback...");
+          await _runReturnProductFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
+      } else if (hasDateFilter && (isAllOrEmpty || isPending)) {
+        // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED IN RANGE) ──
+        Query<Map<String, dynamic>> createdQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN"),
         );
-        countQuery = countQuery.where(routeFilter);
-        query = query.where(routeFilter);
-      }
-
-      // Location filter
-      if (locationQuery != null &&
-          locationQuery.isNotEmpty &&
-          locationQuery != "All" &&
-          locationQuery != "Select Location" &&
-          locationQuery != "") {
-        final locationFilter = Filter.or(
-          Filter("RETURN_LOCATION", isEqualTo: locationQuery),
-          Filter("LOCATION", isEqualTo: locationQuery),
-        );
-        countQuery = countQuery.where(locationFilter);
-        query = query.where(locationFilter);
-      }
-
-      // Staff filter
-      if (staffQuery != null &&
-          staffQuery.isNotEmpty &&
-          staffQuery != "All" &&
-          staffQuery != "No staff found") {
-        countQuery =
-            countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-      }
-
-      // Date range filter
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-
-        countQuery = countQuery
+        if (isPending) {
+          createdQuery = createdQuery.where(Filter.or(
+            Filter("RETURN_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+            Filter("CALL_TYPE_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+          ));
+        }
+        createdQuery = createdQuery
             .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("CREATED_AT", descending: true);
+
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("RETURN_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .orderBy("RESCHEDULED_DATE", descending: true);
 
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedReturnProductSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
 
-      // Combined Search handling
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        await _performCombinedReturnProductSearch(
-          queryText,
-          statusVariants: statusVariants,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          locationQuery: locationQuery,
-          staffQuery: staffQuery,
-          fromDate: fromDate,
-          toDate: toDate,
+        try {
+          final countResults = await Future.wait([
+            createdQuery.count().get(source: AggregateSource.server),
+            resQuery.count().get(source: AggregateSource.server),
+          ]);
+          returnProductDocCount =
+              (countResults[0].count ?? 0) + (countResults[1].count ?? 0);
+        } catch (cntErr) {
+          debugPrint("⚠️ Return Product aggregate count failed: $cntErr");
+        }
+
+        try {
+          final queryResults = await Future.wait([
+            createdQuery.limit(returnProductPageSize).get(),
+            resQuery.limit(returnProductPageSize).get(),
+          ]);
+          session.trackRead(
+              'CUSTOMER_CARE_LOGS', 'created_query', queryResults[0].docs.length);
+          session.trackRead('CUSTOMER_CARE_LOGS', 'rescheduled_query',
+              queryResults[1].docs.length);
+
+          final Map<String, DocumentSnapshot> mergedDocs = {};
+          for (var doc in queryResults[1].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+          for (var doc in queryResults[0].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+
+          List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
+          allDocs.sort((a, b) {
+            final dateA = _getActivityEffectiveDateTime(
+                a.data() as Map<String, dynamic>?);
+            final dateB = _getActivityEffectiveDateTime(
+                b.data() as Map<String, dynamic>?);
+            return dateB.compareTo(dateA);
+          });
+
+          if (allDocs.isNotEmpty) {
+            returnProductPages = [];
+            for (int i = 0; i < allDocs.length; i += returnProductPageSize) {
+              int end = (i + returnProductPageSize < allDocs.length)
+                  ? i + returnProductPageSize
+                  : allDocs.length;
+              returnProductPages.add(allDocs.sublist(i, end));
+            }
+            returnProductCurrentPageIndex = 0;
+            returnProductLastDocument = returnProductPages[0].last;
+            _processFetchedReturnProduct(returnProductPages[0], startSerial: 1);
+          } else {
+            await _runReturnProductFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              locationQuery: locationQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Return Product dual query failed ($queryErr), using fallback...");
+          await _runReturnProductFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
+      } else {
+        // ── 3. SPECIFIC STATUS (COMPLETED, CANCELLED) OR NO DATE FILTER ──
+        Query<Map<String, dynamic>> baseQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN"),
         );
-        return;
-      }
 
-      // Total count
-      try {
-        final snapshotCount =
-            await countQuery.count().get(source: AggregateSource.server);
-        returnProductDocCount = snapshotCount.count ?? 0;
-      } catch (countErr) {
-        debugPrint("⚠️ Return Product count query failed: $countErr");
-      }
-
-      // Fetch first page
-      try {
-        final value = await query.get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
-
-        if (value.docs.isNotEmpty) {
-          returnProductPages = [value.docs];
-          returnProductCurrentPageIndex = 0;
-          returnProductLastDocument = value.docs.last;
-          _processFetchedReturnProduct(value.docs, startSerial: 1);
-        } else {
-          adminReturnProductList.clear();
-          filterAdminReturnProductList.clear();
-        }
-      } catch (queryErr) {
-        debugPrint("⚠️ Return Product query failed ($queryErr), using resilient fallback query...");
-        Query fallbackQuery = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN");
-
-        if (fromDate != null && toDate != null) {
-          final start =
-              DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-          final end =
-              DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-          fallbackQuery = fallbackQuery
-              .where("CREATED_AT",
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-              .where("CREATED_AT",
-                  isLessThanOrEqualTo: Timestamp.fromDate(end));
+        if (statusVariants.isNotEmpty) {
+          baseQuery = baseQuery.where(Filter.or(
+            Filter("RETURN_STATUS", whereIn: statusVariants),
+            Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+          ));
         }
 
-        final fallbackSnapshot = await fallbackQuery
-            .orderBy("CREATED_AT", descending: true)
-            .limit(100)
-            .get();
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
 
-        final filteredDocs = fallbackSnapshot.docs.where((doc) {
-          final data = doc.data() as Map<String, dynamic>;
+        if (hasDateFilter) {
+          baseQuery = baseQuery
+              .where(dateField,
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+              .where(dateField,
+                  isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!));
+        }
 
-          if (statusVariants.isNotEmpty) {
-            final s1 = (data['RETURN_STATUS'] ?? '').toString();
-            final s2 = (data['CALL_TYPE_STATUS'] ?? '').toString();
-            if (!statusVariants.contains(s1) && !statusVariants.contains(s2)) {
-              return false;
-            }
+        baseQuery = baseQuery.orderBy(dateField, descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedReturnProductSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
+
+        try {
+          final snapshotCount =
+              await baseQuery.count().get(source: AggregateSource.server);
+          returnProductDocCount = snapshotCount.count ?? 0;
+        } catch (countErr) {
+          debugPrint("⚠️ Return Product count query failed: $countErr");
+        }
+
+        try {
+          final value = await baseQuery.limit(returnProductPageSize).get();
+          session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+
+          if (value.docs.isNotEmpty) {
+            returnProductPages = [value.docs];
+            returnProductCurrentPageIndex = 0;
+            returnProductLastDocument = value.docs.last;
+            _processFetchedReturnProduct(value.docs, startSerial: 1);
+          } else {
+            await _runReturnProductFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              locationQuery: locationQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
           }
-
-          if (regionQuery != null &&
-              regionQuery.isNotEmpty &&
-              regionQuery != 'All') {
-            final rId = (data['RETURN_REGION_ID'] ?? data['REGION_ID'] ?? '').toString().trim();
-            final rName = (data['RETURN_REGION'] ?? data['REGION'] ?? '').toString().trim().toLowerCase();
-            final expectedName = selectedRegionNameForDSR.trim().toLowerCase();
-            if (rId != regionQuery &&
-                rName != regionQuery.toLowerCase() &&
-                (expectedName.isEmpty || expectedName == 'all' || rName != expectedName)) {
-              return false;
-            }
-          }
-
-          if (routeQuery != null &&
-              routeQuery.isNotEmpty &&
-              routeQuery != 'Route' &&
-              routeQuery != 'All' &&
-              routeQuery != '') {
-            final rt = (data['RETURN_ROUTE'] ??
-                    data['ROUTE_NUMBER'] ??
-                    data['ASSIGNED_ROUTE'] ??
-                    '')
-                .toString()
-                .trim();
-            if (rt != routeQuery) return false;
-          }
-
-          if (locationQuery != null &&
-              locationQuery.isNotEmpty &&
-              locationQuery != 'All' &&
-              locationQuery != 'Select Location' &&
-              locationQuery != '') {
-            final loc = (data['RETURN_LOCATION'] ?? data['LOCATION'] ?? '').toString().trim();
-            if (loc != locationQuery) return false;
-          }
-
-          if (staffQuery != null &&
-              staffQuery.isNotEmpty &&
-              staffQuery != 'All' &&
-              staffQuery != 'No staff found') {
-            final staffList = data['ASSIGNED_STAFF_ID'];
-            if (staffList is List) {
-              if (!staffList.map((e) => e.toString()).contains(staffQuery)) return false;
-            } else if (staffList != null) {
-              if (staffList.toString() != staffQuery) return false;
-            } else {
-              return false;
-            }
-          }
-
-          return true;
-        }).toList();
-
-        if (filteredDocs.isNotEmpty) {
-          returnProductPages = [filteredDocs];
-          returnProductCurrentPageIndex = 0;
-          returnProductDocCount = filteredDocs.length;
-          returnProductLastDocument = filteredDocs.last;
-          _processFetchedReturnProduct(filteredDocs, startSerial: 1);
-        } else {
-          adminReturnProductList.clear();
-          filterAdminReturnProductList.clear();
-          returnProductDocCount = 0;
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Return Product query failed ($queryErr), using fallback...");
+          await _runReturnProductFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
         }
       }
     } catch (e) {
@@ -22994,6 +24672,202 @@ class AdminProvider with ChangeNotifier {
       isLoadingReturnProduct = false;
       notifyListeners();
       session.end();
+    }
+  }
+
+  Future<void> _runReturnProductFallback({
+    required dynamic session,
+    required List<String> statusVariants,
+    String? regionQuery,
+    String? routeQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    List<DocumentSnapshot> allRawDocs = [];
+    try {
+      Query fallbackQuery = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN");
+
+      if (fromDate != null && toDate != null) {
+        final start =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final end =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        fallbackQuery = fallbackQuery
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(end))
+            .orderBy("CREATED_AT", descending: true);
+      } else {
+        fallbackQuery = fallbackQuery
+            .orderBy("CREATED_AT", descending: true)
+            .limit(returnProductPageSize * 4);
+      }
+
+      final fallbackSnapshot = await fallbackQuery.get();
+      allRawDocs.addAll(fallbackSnapshot.docs);
+    } catch (e1) {
+      debugPrint("⚠️ Return Product fallback failed ($e1), trying simple limit query...");
+      try {
+        final simpleSnapshot = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
+            .limit(100)
+            .get();
+        allRawDocs.addAll(simpleSnapshot.docs);
+      } catch (e2) {
+        debugPrint("⚠️ Simple fallback failed: $e2");
+      }
+    }
+
+    // Also fetch rescheduled product return in date range
+    if (fromDate != null && toDate != null) {
+      try {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final resFallbackQ = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .limit(100);
+        final resSnapshot = await resFallbackQ.get();
+        for (var doc in resSnapshot.docs) {
+          if (!allRawDocs.any((d) => d.id == doc.id)) {
+            allRawDocs.add(doc);
+          }
+        }
+      } catch (_) {}
+    }
+
+    session.trackRead('CUSTOMER_CARE_LOGS', 'fallback_get', allRawDocs.length);
+
+    final filteredDocs = allRawDocs.where((doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) return false;
+
+      // Date range in-memory check using _getActivityEffectiveDateTime
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final effDate = _getActivityEffectiveDateTime(data);
+        if (effDate.year > 1970) {
+          if (effDate.isBefore(startDateTime) || effDate.isAfter(endDateTime)) {
+            return false;
+          }
+        } else {
+          final rawCreatedAt =
+              data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
+          if (rawCreatedAt is Timestamp) {
+            final dt = rawCreatedAt.toDate();
+            if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) {
+              return false;
+            }
+          } else if (rawCreatedAt is DateTime) {
+            if (rawCreatedAt.isBefore(startDateTime) ||
+                rawCreatedAt.isAfter(endDateTime)) {
+              return false;
+            }
+          }
+        }
+      }
+
+      if (statusVariants.isNotEmpty) {
+        final s1 = (data['RETURN_STATUS'] ?? '').toString();
+        final s2 = (data['CALL_TYPE_STATUS'] ?? '').toString();
+        if (!statusVariants.contains(s1) && !statusVariants.contains(s2)) {
+          return false;
+        }
+      }
+
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != 'All') {
+        final rId = (data['RETURN_REGION_ID'] ?? data['REGION_ID'] ?? '').toString().trim();
+        final rName = (data['RETURN_REGION'] ?? data['REGION'] ?? '').toString().trim().toLowerCase();
+        final expectedName = selectedRegionNameForDSR.trim().toLowerCase();
+        if (rId != regionQuery &&
+            rName != regionQuery.toLowerCase() &&
+            (expectedName.isEmpty || expectedName == 'all' || rName != expectedName)) {
+          return false;
+        }
+      }
+
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != 'Route' &&
+          routeQuery != 'All' &&
+          routeQuery != '') {
+        final rt = (data['RETURN_ROUTE'] ??
+                data['ROUTE_NUMBER'] ??
+                data['ASSIGNED_ROUTE'] ??
+                '')
+            .toString()
+            .trim();
+        if (rt != routeQuery) return false;
+      }
+
+      if (locationQuery != null &&
+          locationQuery.isNotEmpty &&
+          locationQuery != 'All' &&
+          locationQuery != 'Select Location' &&
+          locationQuery != '') {
+        final loc = (data['RETURN_LOCATION'] ?? data['LOCATION'] ?? '').toString().trim();
+        if (loc != locationQuery) return false;
+      }
+
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != 'All' &&
+          staffQuery != 'No staff found') {
+        final staffList = data['ASSIGNED_STAFF_ID'];
+        if (staffList is List) {
+          if (!staffList.map((e) => e.toString()).contains(staffQuery)) return false;
+        } else if (staffList != null) {
+          if (staffList.toString() != staffQuery) return false;
+        } else {
+          return false;
+        }
+      }
+
+      return true;
+    }).toList();
+
+    filteredDocs.sort((a, b) {
+      final dateA =
+          _getActivityEffectiveDateTime(a.data() as Map<String, dynamic>?);
+      final dateB =
+          _getActivityEffectiveDateTime(b.data() as Map<String, dynamic>?);
+      return dateB.compareTo(dateA);
+    });
+
+    if (filteredDocs.isNotEmpty) {
+      returnProductPages = [];
+      for (int i = 0; i < filteredDocs.length; i += returnProductPageSize) {
+        returnProductPages.add(filteredDocs.sublist(
+            i,
+            (i + returnProductPageSize > filteredDocs.length)
+                ? filteredDocs.length
+                : i + returnProductPageSize));
+      }
+      returnProductCurrentPageIndex = 0;
+      returnProductLastDocument = filteredDocs.last;
+      returnProductDocCount = filteredDocs.length;
+      _processFetchedReturnProduct(returnProductPages[0], startSerial: 1);
+    } else {
+      adminReturnProductList.clear();
+      filterAdminReturnProductList.clear();
+      returnProductDocCount = 0;
     }
   }
 
@@ -23242,14 +25116,17 @@ class AdminProvider with ChangeNotifier {
     );
     if (returnProductLastDocument == null && returnProductPages.isNotEmpty) return;
 
+    final effectiveStatus =
+        _selectedReturnProductStatus.trim().toUpperCase();
+    final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+
     dynamic query = db
         .collection("CUSTOMER_CARE_LOGS")
         .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
-        .orderBy("CREATED_AT", descending: true)
+        .orderBy(dateField, descending: true)
         .limit(returnProductPageSize);
 
-    final effectiveStatus =
-        _selectedReturnProductStatus.trim().toUpperCase();
     if (effectiveStatus.isNotEmpty &&
         effectiveStatus != "ALL" &&
         effectiveStatus != "SELECT STATUS") {
@@ -23357,9 +25234,9 @@ class AdminProvider with ChangeNotifier {
       final endDateTime =
           DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
       query = query
-          .where("CREATED_AT",
+          .where(dateField,
               isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-          .where("CREATED_AT",
+          .where(dateField,
               isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
     }
 
@@ -23545,18 +25422,83 @@ class AdminProvider with ChangeNotifier {
     filterAdminNewConnectionList.clear();
 
     try {
-      dynamic countQuery = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION");
-      dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION")
-          .orderBy("CREATED_AT", descending: true)
-          .limit(newConnectionPageSize);
-
-      // Status filter
       final effectiveStatus =
           (statusQuery ?? _selectedNewConnectionStatus).trim().toUpperCase();
+
+      Query<Map<String, dynamic>> applyCommonFilters(
+          Query<Map<String, dynamic>> q) {
+        if (regionQuery != null &&
+            regionQuery.isNotEmpty &&
+            regionQuery != "All") {
+          String regionName = (selectedRegionNameForDSR.isNotEmpty &&
+                  selectedRegionNameForDSR != "All")
+              ? selectedRegionNameForDSR
+              : "";
+          if (regionName.isEmpty) {
+            try {
+              regionName = allRegionsList
+                  .firstWhere((e) => e.regionID == regionQuery)
+                  .regionName;
+            } catch (_) {}
+          }
+
+          final regionFilter = (regionName.isNotEmpty &&
+                  regionName != regionQuery)
+              ? Filter.or(
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionName),
+                  Filter("CUSTOMER_REGION", isEqualTo: regionName),
+                  Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
+                  Filter("ADDED_BY_REGION", isEqualTo: regionName),
+                )
+              : Filter.or(
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionQuery),
+                  Filter("CUSTOMER_REGION", isEqualTo: regionQuery),
+                  Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
+                  Filter("ADDED_BY_REGION", isEqualTo: regionQuery),
+                );
+          q = q.where(regionFilter);
+        }
+
+        if (routeQuery != null &&
+            routeQuery.isNotEmpty &&
+            routeQuery != "Route" &&
+            routeQuery != "All" &&
+            routeQuery != "") {
+          final routeFilter = Filter.or(
+            Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
+            Filter("ROUTE", isEqualTo: routeQuery),
+            Filter("CUSTOMER_ROUTE", isEqualTo: routeQuery),
+            Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+            Filter("ADDED_BY_ROUTE_NUMBER", isEqualTo: routeQuery),
+          );
+          q = q.where(routeFilter);
+        }
+
+        if (staffQuery != null &&
+            staffQuery.isNotEmpty &&
+            staffQuery != "All" &&
+            staffQuery != "No staff found") {
+          q = q.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        }
+        return q;
+      }
+
+      final hasDateFilter = fromDate != null && toDate != null;
+      final startDateTime = hasDateFilter
+          ? DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0)
+          : null;
+      final endDateTime = hasDateFilter
+          ? DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
+          : null;
+
+      final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+      final isAllOrEmpty = effectiveStatus.isEmpty ||
+          effectiveStatus == "ALL" ||
+          effectiveStatus == "SELECT STATUS";
+      final isPending = effectiveStatus == "PENDING";
+
       List<String> statusVariants = [];
       if (effectiveStatus.isNotEmpty &&
           effectiveStatus != "ALL" &&
@@ -23600,136 +25542,60 @@ class AdminProvider with ChangeNotifier {
         } else {
           statusVariants = [effectiveStatus];
         }
-
-        final statusFilter = Filter.or(
-          Filter("CUSTOMER_STATUS", whereIn: statusVariants),
-          Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
-          Filter("STATUS", whereIn: statusVariants),
-        );
-        countQuery = countQuery.where(statusFilter);
-        query = query.where(statusFilter);
       }
 
-      // Region filter
-      if (regionQuery != null &&
-          regionQuery.isNotEmpty &&
-          regionQuery != "All") {
-        String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
-            ? selectedRegionNameForDSR
-            : "";
-        if (regionName.isEmpty) {
-          try {
-            regionName = allRegionsList.firstWhere((e) => e.regionID == regionQuery).regionName;
-          } catch (_) {}
+      if (hasDateFilter && isRescheduledOnly) {
+        // ── 1. RESCHEDULED NEW CONNECTIONS ONLY ──
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("CUSTOMER_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("RESCHEDULED_DATE", descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedNewConnectionSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
         }
 
-        final regionFilter = (regionName.isNotEmpty && regionName != regionQuery)
-            ? Filter.or(
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionName),
-                Filter("CUSTOMER_REGION", isEqualTo: regionName),
-                Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
-                Filter("ADDED_BY_REGION", isEqualTo: regionName),
-              )
-            : Filter.or(
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionQuery),
-                Filter("CUSTOMER_REGION", isEqualTo: regionQuery),
-                Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
-                Filter("ADDED_BY_REGION", isEqualTo: regionQuery),
-              );
+        try {
+          final snapshotCount =
+              await resQuery.count().get(source: AggregateSource.server);
+          newConnectionDocCount = snapshotCount.count ?? 0;
+        } catch (cntErr) {
+          debugPrint("⚠️ Rescheduled New Connection count failed: $cntErr");
+        }
 
-        countQuery = countQuery.where(regionFilter);
-        query = query.where(regionFilter);
-      }
-
-      // Route filter
-      if (routeQuery != null &&
-          routeQuery.isNotEmpty &&
-          routeQuery != "Route" &&
-          routeQuery != "All" &&
-          routeQuery != "") {
-        final routeFilter = Filter.or(
-          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
-          Filter("ROUTE", isEqualTo: routeQuery),
-          Filter("CUSTOMER_ROUTE", isEqualTo: routeQuery),
-          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
-          Filter("ADDED_BY_ROUTE_NUMBER", isEqualTo: routeQuery),
-        );
-        countQuery = countQuery.where(routeFilter);
-        query = query.where(routeFilter);
-      }
-
-      // Staff filter
-      if (staffQuery != null &&
-          staffQuery.isNotEmpty &&
-          staffQuery != "All" &&
-          staffQuery != "No staff found") {
-        countQuery =
-            countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-      }
-
-      // Date range filter
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-
-        countQuery = countQuery
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
-
-      // Combined Search handling
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        await _performCombinedNewConnectionSearch(
-          queryText,
-          statusVariants: statusVariants,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          staffQuery: staffQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-        );
-        return;
-      }
-
-      // Total count
-      try {
-        final snapshotCount =
-            await countQuery.count().get(source: AggregateSource.server);
-        newConnectionDocCount = snapshotCount.count ?? 0;
-      } catch (countErr) {
-        debugPrint("⚠️ New Connection count query failed: $countErr");
-      }
-
-      // Fetch first page
-      try {
-        final value = await query.get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
-
-        if (value.docs.isNotEmpty) {
-          newConnectionPages = [value.docs];
-          newConnectionCurrentPageIndex = 0;
-          newConnectionLastDocument = value.docs.last;
-          _processFetchedNewConnections(value.docs, startSerial: 1);
-        } else {
-          final hasFilters = statusVariants.isNotEmpty ||
-              (regionQuery != null && regionQuery.isNotEmpty && regionQuery != 'All') ||
-              (routeQuery != null && routeQuery.isNotEmpty && routeQuery != 'All' && routeQuery != 'Route') ||
-              (staffQuery != null && staffQuery.isNotEmpty && staffQuery != 'All' && staffQuery != 'No staff found') ||
-              (fromDate != null && toDate != null);
-          if (hasFilters) {
+        try {
+          final value = await resQuery.limit(newConnectionPageSize).get();
+          session.trackRead('CUSTOMER_CARE_LOGS', 'get_rescheduled', value.docs.length);
+          if (value.docs.isNotEmpty) {
+            newConnectionPages = [value.docs];
+            newConnectionCurrentPageIndex = 0;
+            newConnectionLastDocument = value.docs.last;
+            _processFetchedNewConnections(value.docs, startSerial: 1);
+          } else {
             await _runNewConnectionFallback(
               session: session,
               statusVariants: statusVariants,
@@ -23739,22 +25605,232 @@ class AdminProvider with ChangeNotifier {
               fromDate: fromDate,
               toDate: toDate,
             );
-          } else {
-            adminNewConnectionList.clear();
-            filterAdminNewConnectionList.clear();
           }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Rescheduled New Connection query failed ($queryErr), using fallback...");
+          await _runNewConnectionFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
         }
-      } catch (queryErr) {
-        debugPrint("⚠️ New Connection query failed ($queryErr), using resilient fallback query...");
-        await _runNewConnectionFallback(
-          session: session,
-          statusVariants: statusVariants,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          staffQuery: staffQuery,
-          fromDate: fromDate,
-          toDate: toDate,
+      } else if (hasDateFilter && (isAllOrEmpty || isPending)) {
+        // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED IN RANGE) ──
+        Query<Map<String, dynamic>> createdQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION"),
         );
+        if (isPending) {
+          createdQuery = createdQuery.where(Filter.or(
+            Filter("CUSTOMER_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+            Filter("CALL_TYPE_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+            Filter("STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+          ));
+        }
+        createdQuery = createdQuery
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("CREATED_AT", descending: true);
+
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("CUSTOMER_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .orderBy("RESCHEDULED_DATE", descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedNewConnectionSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
+
+        try {
+          final countResults = await Future.wait([
+            createdQuery.count().get(source: AggregateSource.server),
+            resQuery.count().get(source: AggregateSource.server),
+          ]);
+          newConnectionDocCount =
+              (countResults[0].count ?? 0) + (countResults[1].count ?? 0);
+        } catch (cntErr) {
+          debugPrint("⚠️ New Connection aggregate count failed: $cntErr");
+        }
+
+        try {
+          final queryResults = await Future.wait([
+            createdQuery.limit(newConnectionPageSize).get(),
+            resQuery.limit(newConnectionPageSize).get(),
+          ]);
+          session.trackRead(
+              'CUSTOMER_CARE_LOGS', 'created_query', queryResults[0].docs.length);
+          session.trackRead('CUSTOMER_CARE_LOGS', 'rescheduled_query',
+              queryResults[1].docs.length);
+
+          final Map<String, DocumentSnapshot> mergedDocs = {};
+          for (var doc in queryResults[1].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+          for (var doc in queryResults[0].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+
+          List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
+          allDocs.sort((a, b) {
+            final dateA = _getActivityEffectiveDateTime(
+                a.data() as Map<String, dynamic>?);
+            final dateB = _getActivityEffectiveDateTime(
+                b.data() as Map<String, dynamic>?);
+            return dateB.compareTo(dateA);
+          });
+
+          if (allDocs.isNotEmpty) {
+            newConnectionPages = [];
+            for (int i = 0; i < allDocs.length; i += newConnectionPageSize) {
+              int end = (i + newConnectionPageSize < allDocs.length)
+                  ? i + newConnectionPageSize
+                  : allDocs.length;
+              newConnectionPages.add(allDocs.sublist(i, end));
+            }
+            newConnectionCurrentPageIndex = 0;
+            newConnectionLastDocument = newConnectionPages[0].last;
+            _processFetchedNewConnections(newConnectionPages[0], startSerial: 1);
+          } else {
+            await _runNewConnectionFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ New Connection dual query failed ($queryErr), using fallback...");
+          await _runNewConnectionFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
+      } else {
+        // ── 3. SPECIFIC STATUS (COMPLETED, CANCELLED) OR NO DATE FILTER ──
+        Query<Map<String, dynamic>> baseQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION"),
+        );
+
+        if (statusVariants.isNotEmpty) {
+          baseQuery = baseQuery.where(Filter.or(
+            Filter("CUSTOMER_STATUS", whereIn: statusVariants),
+            Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+            Filter("STATUS", whereIn: statusVariants),
+          ));
+        }
+
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+
+        if (hasDateFilter) {
+          baseQuery = baseQuery
+              .where(dateField,
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+              .where(dateField,
+                  isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!));
+        }
+
+        baseQuery = baseQuery.orderBy(dateField, descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedNewConnectionSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
+
+        try {
+          final snapshotCount =
+              await baseQuery.count().get(source: AggregateSource.server);
+          newConnectionDocCount = snapshotCount.count ?? 0;
+        } catch (countErr) {
+          debugPrint("⚠️ New Connection count query failed: $countErr");
+        }
+
+        try {
+          final value = await baseQuery.limit(newConnectionPageSize).get();
+          session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+
+          if (value.docs.isNotEmpty) {
+            newConnectionPages = [value.docs];
+            newConnectionCurrentPageIndex = 0;
+            newConnectionLastDocument = value.docs.last;
+            _processFetchedNewConnections(value.docs, startSerial: 1);
+          } else {
+            await _runNewConnectionFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ New Connection query failed ($queryErr), using fallback...");
+          await _runNewConnectionFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
       }
     } catch (e) {
       print("❌ Error fetching new connection logs: $e");
@@ -23829,25 +25905,60 @@ class AdminProvider with ChangeNotifier {
       } catch (_) {}
     }
 
+    // Also fetch rescheduled new connections in date range
+    if (fromDate != null && toDate != null) {
+      try {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final resFallbackQ = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION")
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .limit(100);
+        final resSnapshot = await resFallbackQ.get();
+        for (var doc in resSnapshot.docs) {
+          if (!allRawDocs.any((d) => d.id == doc.id)) {
+            allRawDocs.add(doc);
+          }
+        }
+      } catch (_) {}
+    }
+
     session.trackRead('CUSTOMER_CARE_LOGS', 'fallback_get', allRawDocs.length);
 
     final filteredDocs = allRawDocs.where((doc) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) return false;
 
-      // Date range in-memory check
+      // Date range in-memory check using _getActivityEffectiveDateTime
       if (fromDate != null && toDate != null) {
         final startDateTime =
             DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-        final rawCreatedAt = data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
-        if (rawCreatedAt is Timestamp) {
-          final dt = rawCreatedAt.toDate();
-          if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) return false;
-        } else if (rawCreatedAt is DateTime) {
-          if (rawCreatedAt.isBefore(startDateTime) || rawCreatedAt.isAfter(endDateTime)) {
+        final effDate = _getActivityEffectiveDateTime(data);
+        if (effDate.year > 1970) {
+          if (effDate.isBefore(startDateTime) || effDate.isAfter(endDateTime)) {
             return false;
+          }
+        } else {
+          final rawCreatedAt =
+              data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
+          if (rawCreatedAt is Timestamp) {
+            final dt = rawCreatedAt.toDate();
+            if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) {
+              return false;
+            }
+          } else if (rawCreatedAt is DateTime) {
+            if (rawCreatedAt.isBefore(startDateTime) ||
+                rawCreatedAt.isAfter(endDateTime)) {
+              return false;
+            }
           }
         }
       }
@@ -23916,6 +26027,14 @@ class AdminProvider with ChangeNotifier {
 
       return true;
     }).toList();
+
+    filteredDocs.sort((a, b) {
+      final dateA =
+          _getActivityEffectiveDateTime(a.data() as Map<String, dynamic>?);
+      final dateB =
+          _getActivityEffectiveDateTime(b.data() as Map<String, dynamic>?);
+      return dateB.compareTo(dateA);
+    });
 
     if (filteredDocs.isNotEmpty) {
       newConnectionPages = [];
@@ -24202,14 +26321,17 @@ class AdminProvider with ChangeNotifier {
     );
     if (newConnectionLastDocument == null && newConnectionPages.isNotEmpty) return;
 
+    final effectiveStatus =
+        _selectedNewConnectionStatus.trim().toUpperCase();
+    final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+
     dynamic query = db
         .collection("CUSTOMER_CARE_LOGS")
         .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION")
-        .orderBy("CREATED_AT", descending: true)
+        .orderBy(dateField, descending: true)
         .limit(newConnectionPageSize);
 
-    final effectiveStatus =
-        _selectedNewConnectionStatus.trim().toUpperCase();
     if (effectiveStatus.isNotEmpty &&
         effectiveStatus != "ALL" &&
         effectiveStatus != "SELECT STATUS") {
@@ -24321,9 +26443,9 @@ class AdminProvider with ChangeNotifier {
       final endDateTime =
           DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
       query = query
-          .where("CREATED_AT",
+          .where(dateField,
               isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-          .where("CREATED_AT",
+          .where(dateField,
               isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
     }
 
@@ -24509,18 +26631,90 @@ class AdminProvider with ChangeNotifier {
     filterAdminOtherTaskList.clear();
 
     try {
-      dynamic countQuery = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "OTHERCALL");
-      dynamic query = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "OTHERCALL")
-          .orderBy("CREATED_AT", descending: true)
-          .limit(otherTaskPageSize);
-
-      // Status filter
       final effectiveStatus =
           (statusQuery ?? _selectedOtherTaskStatus).trim().toUpperCase();
+
+      Query<Map<String, dynamic>> applyCommonFilters(
+          Query<Map<String, dynamic>> q) {
+        if (regionQuery != null &&
+            regionQuery.isNotEmpty &&
+            regionQuery != "All") {
+          String regionName = (selectedRegionNameForDSR.isNotEmpty &&
+                  selectedRegionNameForDSR != "All")
+              ? selectedRegionNameForDSR
+              : "";
+          if (regionName.isEmpty) {
+            try {
+              regionName = allRegionsList
+                  .firstWhere((e) => e.regionID == regionQuery)
+                  .regionName;
+            } catch (_) {}
+          }
+
+          final regionFilter = (regionName.isNotEmpty &&
+                  regionName != regionQuery)
+              ? Filter.or(
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionName),
+                  Filter("CUSTOMER_REGION", isEqualTo: regionName),
+                  Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
+                  Filter("ADDED_BY_REGION", isEqualTo: regionName),
+                )
+              : Filter.or(
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionQuery),
+                  Filter("CUSTOMER_REGION", isEqualTo: regionQuery),
+                  Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
+                  Filter("ADDED_BY_REGION", isEqualTo: regionQuery),
+                );
+          q = q.where(regionFilter);
+        }
+
+        if (routeQuery != null &&
+            routeQuery.isNotEmpty &&
+            routeQuery != "Route" &&
+            routeQuery != "All" &&
+            routeQuery != "") {
+          final routeFilter = Filter.or(
+            Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
+            Filter("ROUTE", isEqualTo: routeQuery),
+            Filter("CUSTOMER_ROUTE", isEqualTo: routeQuery),
+            Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+            Filter("ADDED_BY_ROUTE_NUMBER", isEqualTo: routeQuery),
+          );
+          q = q.where(routeFilter);
+        }
+
+        if (locationQuery != null &&
+            locationQuery.isNotEmpty &&
+            locationQuery != "All" &&
+            locationQuery != "Select Location") {
+          q = q.where("LOCATION", isEqualTo: locationQuery);
+        }
+
+        if (staffQuery != null &&
+            staffQuery.isNotEmpty &&
+            staffQuery != "All" &&
+            staffQuery != "No staff found") {
+          q = q.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        }
+        return q;
+      }
+
+      final hasDateFilter = fromDate != null && toDate != null;
+      final startDateTime = hasDateFilter
+          ? DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0)
+          : null;
+      final endDateTime = hasDateFilter
+          ? DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
+          : null;
+
+      final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+      final isAllOrEmpty = effectiveStatus.isEmpty ||
+          effectiveStatus == "ALL" ||
+          effectiveStatus == "SELECT STATUS";
+      final isPending = effectiveStatus == "PENDING";
+
       List<String> statusVariants = [];
       if (effectiveStatus.isNotEmpty &&
           effectiveStatus != "ALL" &&
@@ -24564,147 +26758,63 @@ class AdminProvider with ChangeNotifier {
         } else {
           statusVariants = [effectiveStatus];
         }
-
-        final statusFilter = Filter.or(
-          Filter("CUSTOMER_STATUS", whereIn: statusVariants),
-          Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
-          Filter("STATUS", whereIn: statusVariants),
-          Filter("OTHER_CALL_STATUS", whereIn: statusVariants),
-        );
-        countQuery = countQuery.where(statusFilter);
-        query = query.where(statusFilter);
       }
 
-      // Region filter
-      if (regionQuery != null &&
-          regionQuery.isNotEmpty &&
-          regionQuery != "All") {
-        String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
-            ? selectedRegionNameForDSR
-            : "";
-        if (regionName.isEmpty) {
-          try {
-            regionName = allRegionsList.firstWhere((e) => e.regionID == regionQuery).regionName;
-          } catch (_) {}
+      if (hasDateFilter && isRescheduledOnly) {
+        // ── 1. RESCHEDULED OTHER TASK ONLY ──
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "OTHERCALL"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("CUSTOMER_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("OTHER_CALL_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("RESCHEDULED_DATE", descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedOtherTaskSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
         }
 
-        final regionFilter = (regionName.isNotEmpty && regionName != regionQuery)
-            ? Filter.or(
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionName),
-                Filter("CUSTOMER_REGION", isEqualTo: regionName),
-                Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
-                Filter("ADDED_BY_REGION", isEqualTo: regionName),
-              )
-            : Filter.or(
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionQuery),
-                Filter("CUSTOMER_REGION", isEqualTo: regionQuery),
-                Filter("CUSTOMER_REGION_ID", isEqualTo: regionQuery),
-                Filter("ADDED_BY_REGION", isEqualTo: regionQuery),
-              );
+        try {
+          final snapshotCount =
+              await resQuery.count().get(source: AggregateSource.server);
+          otherTaskDocCount = snapshotCount.count ?? 0;
+        } catch (cntErr) {
+          debugPrint("⚠️ Rescheduled Other Task count failed: $cntErr");
+        }
 
-        countQuery = countQuery.where(regionFilter);
-        query = query.where(regionFilter);
-      }
-
-      // Route filter
-      if (routeQuery != null &&
-          routeQuery.isNotEmpty &&
-          routeQuery != "Route" &&
-          routeQuery != "All" &&
-          routeQuery != "") {
-        final routeFilter = Filter.or(
-          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
-          Filter("ROUTE", isEqualTo: routeQuery),
-          Filter("CUSTOMER_ROUTE", isEqualTo: routeQuery),
-          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
-          Filter("ADDED_BY_ROUTE_NUMBER", isEqualTo: routeQuery),
-        );
-        countQuery = countQuery.where(routeFilter);
-        query = query.where(routeFilter);
-      }
-
-      // Location filter
-      if (locationQuery != null &&
-          locationQuery.isNotEmpty &&
-          locationQuery != "All" &&
-          locationQuery != "Select Location") {
-        countQuery = countQuery.where("LOCATION", isEqualTo: locationQuery);
-        query = query.where("LOCATION", isEqualTo: locationQuery);
-      }
-
-      // Staff filter
-      if (staffQuery != null &&
-          staffQuery.isNotEmpty &&
-          staffQuery != "All" &&
-          staffQuery != "No staff found") {
-        countQuery =
-            countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-      }
-
-      // Date range filter
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-
-        countQuery = countQuery
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
-
-      // Combined Search handling
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        await _performCombinedOtherTaskSearch(
-          queryText,
-          statusVariants: statusVariants,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          locationQuery: locationQuery,
-          staffQuery: staffQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-        );
-        return;
-      }
-
-      // Total count
-      try {
-        final snapshotCount =
-            await countQuery.count().get(source: AggregateSource.server);
-        otherTaskDocCount = snapshotCount.count ?? 0;
-      } catch (countErr) {
-        debugPrint("⚠️ Other Task count query failed: $countErr");
-      }
-
-      // Fetch first page
-      try {
-        final value = await query.get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
-
-        if (value.docs.isNotEmpty) {
-          otherTaskPages = [value.docs];
-          otherTaskCurrentPageIndex = 0;
-          otherTaskLastDocument = value.docs.last;
-          _processFetchedOtherTasks(value.docs, startSerial: 1);
-        } else {
-          final hasFilters = statusVariants.isNotEmpty ||
-              (regionQuery != null && regionQuery.isNotEmpty && regionQuery != 'All') ||
-              (routeQuery != null && routeQuery.isNotEmpty && routeQuery != 'All' && routeQuery != 'Route') ||
-              (staffQuery != null && staffQuery.isNotEmpty && staffQuery != 'All' && staffQuery != 'No staff found') ||
-              (fromDate != null && toDate != null);
-          if (hasFilters) {
+        try {
+          final value = await resQuery.limit(otherTaskPageSize).get();
+          session.trackRead('CUSTOMER_CARE_LOGS', 'get_rescheduled', value.docs.length);
+          if (value.docs.isNotEmpty) {
+            otherTaskPages = [value.docs];
+            otherTaskCurrentPageIndex = 0;
+            otherTaskLastDocument = value.docs.last;
+            _processFetchedOtherTasks(value.docs, startSerial: 1);
+          } else {
             await _runOtherTaskFallback(
               session: session,
               statusVariants: statusVariants,
@@ -24714,22 +26824,239 @@ class AdminProvider with ChangeNotifier {
               fromDate: fromDate,
               toDate: toDate,
             );
-          } else {
-            adminOtherTaskList.clear();
-            filterAdminOtherTaskList.clear();
           }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Rescheduled Other Task query failed ($queryErr), using fallback...");
+          await _runOtherTaskFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
         }
-      } catch (queryErr) {
-        debugPrint("⚠️ Other Task query failed ($queryErr), using resilient fallback query...");
-        await _runOtherTaskFallback(
-          session: session,
-          statusVariants: statusVariants,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          staffQuery: staffQuery,
-          fromDate: fromDate,
-          toDate: toDate,
+      } else if (hasDateFilter && (isAllOrEmpty || isPending)) {
+        // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED IN RANGE) ──
+        Query<Map<String, dynamic>> createdQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "OTHERCALL"),
         );
+        if (isPending) {
+          createdQuery = createdQuery.where(Filter.or(
+            Filter("CUSTOMER_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+            Filter("CALL_TYPE_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+            Filter("STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+            Filter("OTHER_CALL_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+          ));
+        }
+        createdQuery = createdQuery
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("CREATED_AT", descending: true);
+
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "OTHERCALL"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("CUSTOMER_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("OTHER_CALL_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .orderBy("RESCHEDULED_DATE", descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedOtherTaskSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
+
+        try {
+          final countResults = await Future.wait([
+            createdQuery.count().get(source: AggregateSource.server),
+            resQuery.count().get(source: AggregateSource.server),
+          ]);
+          otherTaskDocCount =
+              (countResults[0].count ?? 0) + (countResults[1].count ?? 0);
+        } catch (cntErr) {
+          debugPrint("⚠️ Other Task aggregate count failed: $cntErr");
+        }
+
+        try {
+          final queryResults = await Future.wait([
+            createdQuery.limit(otherTaskPageSize).get(),
+            resQuery.limit(otherTaskPageSize).get(),
+          ]);
+          session.trackRead(
+              'CUSTOMER_CARE_LOGS', 'created_query', queryResults[0].docs.length);
+          session.trackRead('CUSTOMER_CARE_LOGS', 'rescheduled_query',
+              queryResults[1].docs.length);
+
+          final Map<String, DocumentSnapshot> mergedDocs = {};
+          for (var doc in queryResults[1].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+          for (var doc in queryResults[0].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+
+          List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
+          allDocs.sort((a, b) {
+            final dateA = _getActivityEffectiveDateTime(
+                a.data() as Map<String, dynamic>?);
+            final dateB = _getActivityEffectiveDateTime(
+                b.data() as Map<String, dynamic>?);
+            return dateB.compareTo(dateA);
+          });
+
+          if (allDocs.isNotEmpty) {
+            otherTaskPages = [];
+            for (int i = 0; i < allDocs.length; i += otherTaskPageSize) {
+              int end = (i + otherTaskPageSize < allDocs.length)
+                  ? i + otherTaskPageSize
+                  : allDocs.length;
+              otherTaskPages.add(allDocs.sublist(i, end));
+            }
+            otherTaskCurrentPageIndex = 0;
+            otherTaskLastDocument = otherTaskPages[0].last;
+            _processFetchedOtherTasks(otherTaskPages[0], startSerial: 1);
+          } else {
+            await _runOtherTaskFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Other Task dual query failed ($queryErr), using fallback...");
+          await _runOtherTaskFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
+      } else {
+        // ── 3. SPECIFIC STATUS (COMPLETED, CANCELLED) OR NO DATE FILTER ──
+        Query<Map<String, dynamic>> baseQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "OTHERCALL"),
+        );
+
+        if (statusVariants.isNotEmpty) {
+          baseQuery = baseQuery.where(Filter.or(
+            Filter("CUSTOMER_STATUS", whereIn: statusVariants),
+            Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+            Filter("STATUS", whereIn: statusVariants),
+            Filter("OTHER_CALL_STATUS", whereIn: statusVariants),
+          ));
+        }
+
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+
+        if (hasDateFilter) {
+          baseQuery = baseQuery
+              .where(dateField,
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+              .where(dateField,
+                  isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!));
+        }
+
+        baseQuery = baseQuery.orderBy(dateField, descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedOtherTaskSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
+
+        try {
+          final snapshotCount =
+              await baseQuery.count().get(source: AggregateSource.server);
+          otherTaskDocCount = snapshotCount.count ?? 0;
+        } catch (countErr) {
+          debugPrint("⚠️ Other Task count query failed: $countErr");
+        }
+
+        try {
+          final value = await baseQuery.limit(otherTaskPageSize).get();
+          session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+
+          if (value.docs.isNotEmpty) {
+            otherTaskPages = [value.docs];
+            otherTaskCurrentPageIndex = 0;
+            otherTaskLastDocument = value.docs.last;
+            _processFetchedOtherTasks(value.docs, startSerial: 1);
+          } else {
+            await _runOtherTaskFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Other Task query failed ($queryErr), using fallback...");
+          await _runOtherTaskFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
       }
     } catch (e) {
       print("❌ Error fetching other task logs: $e");
@@ -24837,25 +27164,60 @@ class AdminProvider with ChangeNotifier {
       } catch (_) {}
     }
 
+    // Also fetch rescheduled other tasks in date range
+    if (fromDate != null && toDate != null) {
+      try {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final resFallbackQ = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "OTHERCALL")
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .limit(100);
+        final resSnapshot = await resFallbackQ.get();
+        for (var doc in resSnapshot.docs) {
+          if (!allRawDocs.any((d) => d.id == doc.id)) {
+            allRawDocs.add(doc);
+          }
+        }
+      } catch (_) {}
+    }
+
     session.trackRead('CUSTOMER_CARE_LOGS', 'fallback_get', allRawDocs.length);
 
     final filteredDocs = allRawDocs.where((doc) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) return false;
 
-      // Date range in-memory check
+      // Date range in-memory check using _getActivityEffectiveDateTime
       if (fromDate != null && toDate != null) {
         final startDateTime =
             DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-        final rawCreatedAt = data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
-        if (rawCreatedAt is Timestamp) {
-          final dt = rawCreatedAt.toDate();
-          if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) return false;
-        } else if (rawCreatedAt is DateTime) {
-          if (rawCreatedAt.isBefore(startDateTime) || rawCreatedAt.isAfter(endDateTime)) {
+        final effDate = _getActivityEffectiveDateTime(data);
+        if (effDate.year > 1970) {
+          if (effDate.isBefore(startDateTime) || effDate.isAfter(endDateTime)) {
             return false;
+          }
+        } else {
+          final rawCreatedAt =
+              data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
+          if (rawCreatedAt is Timestamp) {
+            final dt = rawCreatedAt.toDate();
+            if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) {
+              return false;
+            }
+          } else if (rawCreatedAt is DateTime) {
+            if (rawCreatedAt.isBefore(startDateTime) ||
+                rawCreatedAt.isAfter(endDateTime)) {
+              return false;
+            }
           }
         }
       }
@@ -24928,17 +27290,11 @@ class AdminProvider with ChangeNotifier {
     }).toList();
 
     filteredDocs.sort((a, b) {
-      final aData = a.data() as Map<String, dynamic>?;
-      final bData = b.data() as Map<String, dynamic>?;
-      final aCreated = aData?['CREATED_AT'] ?? aData?['DATE'] ?? aData?['ADDED_DATE'];
-      final bCreated = bData?['CREATED_AT'] ?? bData?['DATE'] ?? bData?['ADDED_DATE'];
-      DateTime aDt = DateTime.fromMillisecondsSinceEpoch(0);
-      DateTime bDt = DateTime.fromMillisecondsSinceEpoch(0);
-      if (aCreated is Timestamp) aDt = aCreated.toDate();
-      else if (aCreated is DateTime) aDt = aCreated;
-      if (bCreated is Timestamp) bDt = bCreated.toDate();
-      else if (bCreated is DateTime) bDt = bCreated;
-      return bDt.compareTo(aDt);
+      final dateA =
+          _getActivityEffectiveDateTime(a.data() as Map<String, dynamic>?);
+      final dateB =
+          _getActivityEffectiveDateTime(b.data() as Map<String, dynamic>?);
+      return dateB.compareTo(dateA);
     });
 
     if (filteredDocs.isNotEmpty) {
@@ -25255,14 +27611,17 @@ class AdminProvider with ChangeNotifier {
     );
     if (otherTaskLastDocument == null && otherTaskPages.isNotEmpty) return;
 
+    final effectiveStatus =
+        _selectedOtherTaskStatus.trim().toUpperCase();
+    final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+
     dynamic query = db
         .collection("CUSTOMER_CARE_LOGS")
         .where("CALL_TYPE", isEqualTo: "OTHERCALL")
-        .orderBy("CREATED_AT", descending: true)
+        .orderBy(dateField, descending: true)
         .limit(otherTaskPageSize);
 
-    final effectiveStatus =
-        _selectedOtherTaskStatus.trim().toUpperCase();
     if (effectiveStatus.isNotEmpty &&
         effectiveStatus != "ALL" &&
         effectiveStatus != "SELECT STATUS") {
@@ -25385,9 +27744,9 @@ class AdminProvider with ChangeNotifier {
       final endDateTime =
           DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
       query = query
-          .where("CREATED_AT",
+          .where(dateField,
               isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-          .where("CREATED_AT",
+          .where(dateField,
               isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
     }
 
@@ -25574,18 +27933,89 @@ class AdminProvider with ChangeNotifier {
     filterAdminServiceRequestList.clear();
 
     try {
-      dynamic countQuery = db
-          .collection("CUSTOMER_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST");
-      dynamic query = db
-          .collection("CUSTOMER_LOGS")
-          .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
-          .orderBy("CREATED_AT", descending: true)
-          .limit(serviceRequestTaskPageSize);
-
-      // Status filter
       final effectiveStatus =
           (statusQuery ?? _selectedServiceRequestTaskStatus).trim().toUpperCase();
+
+      Query<Map<String, dynamic>> applyCommonFilters(
+          Query<Map<String, dynamic>> q) {
+        if (regionQuery != null &&
+            regionQuery.isNotEmpty &&
+            regionQuery != "All") {
+          String regionName = (selectedRegionNameForDSR.isNotEmpty &&
+                  selectedRegionNameForDSR != "All")
+              ? selectedRegionNameForDSR
+              : "";
+          if (regionName.isEmpty) {
+            try {
+              regionName = allRegionsList
+                  .firstWhere((e) => e.regionID == regionQuery)
+                  .regionName;
+            } catch (_) {}
+          }
+
+          final regionFilter = (regionName.isNotEmpty &&
+                  regionName != regionQuery)
+              ? Filter.or(
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionName),
+                  Filter("REGION_ID", isEqualTo: regionName),
+                )
+              : Filter.or(
+                  Filter("REGION_ID", isEqualTo: regionQuery),
+                  Filter("REGION", isEqualTo: regionQuery),
+                );
+          q = q.where(regionFilter);
+        }
+
+        if (routeQuery != null &&
+            routeQuery.isNotEmpty &&
+            routeQuery != "Route" &&
+            routeQuery != "All" &&
+            routeQuery != "") {
+          final routeFilter = Filter.or(
+            Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
+            Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
+            Filter("ROUTE", isEqualTo: routeQuery),
+          );
+          q = q.where(routeFilter);
+        }
+
+        if (locationQuery != null &&
+            locationQuery.isNotEmpty &&
+            locationQuery != "All" &&
+            locationQuery != "Select Location" &&
+            locationQuery != "") {
+          final locationFilter = Filter.or(
+            Filter("LOCATION", isEqualTo: locationQuery),
+            Filter("CUSTOMER_LOCATION", isEqualTo: locationQuery),
+            Filter("BUILDING_LOCATION", isEqualTo: locationQuery),
+          );
+          q = q.where(locationFilter);
+        }
+
+        if (staffQuery != null &&
+            staffQuery.isNotEmpty &&
+            staffQuery != "All" &&
+            staffQuery != "No staff found") {
+          q = q.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        }
+        return q;
+      }
+
+      final hasDateFilter = fromDate != null && toDate != null;
+      final startDateTime = hasDateFilter
+          ? DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0)
+          : null;
+      final endDateTime = hasDateFilter
+          ? DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
+          : null;
+
+      final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+      final isAllOrEmpty = effectiveStatus.isEmpty ||
+          effectiveStatus == "ALL" ||
+          effectiveStatus == "SELECT STATUS";
+      final isPending = effectiveStatus == "PENDING";
+
       List<String> statusVariants = [];
       if (effectiveStatus.isNotEmpty &&
           effectiveStatus != "ALL" &&
@@ -25629,248 +28059,317 @@ class AdminProvider with ChangeNotifier {
         } else {
           statusVariants = [effectiveStatus];
         }
-
-        final statusFilter = Filter.or(
-          Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
-          Filter("CALLED_STATUS", whereIn: statusVariants),
-          Filter("REQUEST_STATUS", whereIn: statusVariants),
-          Filter("CUSTOMER_STATUS", whereIn: statusVariants),
-        );
-        countQuery = countQuery.where(statusFilter);
-        query = query.where(statusFilter);
       }
 
-      // Region filter
-      if (regionQuery != null &&
-          regionQuery.isNotEmpty &&
-          regionQuery != "All") {
-        String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
-            ? selectedRegionNameForDSR
-            : "";
-        if (regionName.isEmpty) {
-          try {
-            regionName = allRegionsList.firstWhere((e) => e.regionID == regionQuery).regionName;
-          } catch (_) {}
+      if (hasDateFilter && isRescheduledOnly) {
+        // ── 1. RESCHEDULED SERVICE REQUESTS ONLY ──
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALLED_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("REQUEST_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CUSTOMER_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("RESCHEDULED_DATE", descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedServiceRequestSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
         }
 
-        final regionFilter = (regionName.isNotEmpty && regionName != regionQuery)
-            ? Filter.or(
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionName),
-                Filter("REGION_ID", isEqualTo: regionName),
-              )
-            : Filter.or(
-                Filter("REGION_ID", isEqualTo: regionQuery),
-                Filter("REGION", isEqualTo: regionQuery),
-              );
+        try {
+          final snapshotCount =
+              await resQuery.count().get(source: AggregateSource.server);
+          serviceRequestTaskDocCount = snapshotCount.count ?? 0;
+        } catch (cntErr) {
+          debugPrint("⚠️ Rescheduled Service Request count failed: $cntErr");
+        }
 
-        countQuery = countQuery.where(regionFilter);
-        query = query.where(regionFilter);
-      }
-
-      // Route filter
-      if (routeQuery != null &&
-          routeQuery.isNotEmpty &&
-          routeQuery != "Route" &&
-          routeQuery != "All" &&
-          routeQuery != "") {
-        final routeFilter = Filter.or(
-          Filter("ROUTE_NUMBER", isEqualTo: routeQuery),
-          Filter("ASSIGNED_ROUTE", isEqualTo: routeQuery),
-          Filter("ROUTE", isEqualTo: routeQuery),
+        try {
+          final value = await resQuery.limit(serviceRequestTaskPageSize).get();
+          session.trackRead('CUSTOMER_LOGS', 'get_rescheduled', value.docs.length);
+          if (value.docs.isNotEmpty) {
+            serviceRequestTaskPages = [value.docs];
+            serviceRequestTaskCurrentPageIndex = 0;
+            serviceRequestTaskLastDocument = value.docs.last;
+            _processFetchedServiceRequests(value.docs, startSerial: 1);
+          } else {
+            await _runServiceRequestFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              locationQuery: locationQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Rescheduled Service Request query failed ($queryErr), using fallback...");
+          await _runServiceRequestFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
+      } else if (hasDateFilter && (isAllOrEmpty || isPending)) {
+        // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED IN RANGE) ──
+        Query<Map<String, dynamic>> createdQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST"),
         );
-        countQuery = countQuery.where(routeFilter);
-        query = query.where(routeFilter);
-      }
-
-      // Location filter
-      if (locationQuery != null &&
-          locationQuery.isNotEmpty &&
-          locationQuery != "All" &&
-          locationQuery != "Select Location" &&
-          locationQuery != "") {
-        final locationFilter = Filter.or(
-          Filter("LOCATION", isEqualTo: locationQuery),
-          Filter("CUSTOMER_LOCATION", isEqualTo: locationQuery),
-          Filter("BUILDING_LOCATION", isEqualTo: locationQuery),
-        );
-        countQuery = countQuery.where(locationFilter);
-        query = query.where(locationFilter);
-      }
-
-      // Staff filter
-      if (staffQuery != null &&
-          staffQuery.isNotEmpty &&
-          staffQuery != "All" &&
-          staffQuery != "No staff found") {
-        countQuery = countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
-      }
-
-      // Date range filter
-      if (fromDate != null && toDate != null) {
-        final startDateTime =
-            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-
-        countQuery = countQuery
+        if (isPending) {
+          createdQuery = createdQuery.where(Filter.or(
+            Filter("CALL_TYPE_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+            Filter("CALLED_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+            Filter("REQUEST_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+            Filter("CUSTOMER_STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+            Filter("STATUS",
+                whereIn: ["PENDING", "Pending", "pending"]),
+          ));
+        }
+        createdQuery = createdQuery
             .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
+            .orderBy("CREATED_AT", descending: true);
+
+        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST"),
+        );
+        resQuery = resQuery
+            .where(Filter.or(
+              Filter("CALL_TYPE_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CALLED_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("REQUEST_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("CUSTOMER_STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+              Filter("STATUS",
+                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
+            ))
+            .where("RESCHEDULED_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .orderBy("RESCHEDULED_DATE", descending: true);
 
-        query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
-      }
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedServiceRequestSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
 
-      // Combined Search handling
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        await _performCombinedServiceRequestSearch(
-          queryText,
-          statusVariants: statusVariants,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          locationQuery: locationQuery,
-          staffQuery: staffQuery,
-          fromDate: fromDate,
-          toDate: toDate,
+        try {
+          final countResults = await Future.wait([
+            createdQuery.count().get(source: AggregateSource.server),
+            resQuery.count().get(source: AggregateSource.server),
+          ]);
+          serviceRequestTaskDocCount =
+              (countResults[0].count ?? 0) + (countResults[1].count ?? 0);
+        } catch (cntErr) {
+          debugPrint("⚠️ Service Request aggregate count failed: $cntErr");
+        }
+
+        try {
+          final queryResults = await Future.wait([
+            createdQuery.limit(serviceRequestTaskPageSize).get(),
+            resQuery.limit(serviceRequestTaskPageSize).get(),
+          ]);
+          session.trackRead(
+              'CUSTOMER_LOGS', 'created_query', queryResults[0].docs.length);
+          session.trackRead('CUSTOMER_LOGS', 'rescheduled_query',
+              queryResults[1].docs.length);
+
+          final Map<String, DocumentSnapshot> mergedDocs = {};
+          for (var doc in queryResults[1].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+          for (var doc in queryResults[0].docs) {
+            mergedDocs[doc.id] = doc;
+          }
+
+          List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
+          allDocs.sort((a, b) {
+            final dateA = _getActivityEffectiveDateTime(
+                a.data() as Map<String, dynamic>?);
+            final dateB = _getActivityEffectiveDateTime(
+                b.data() as Map<String, dynamic>?);
+            return dateB.compareTo(dateA);
+          });
+
+          if (allDocs.isNotEmpty) {
+            serviceRequestTaskPages = [];
+            for (int i = 0; i < allDocs.length; i += serviceRequestTaskPageSize) {
+              int end = (i + serviceRequestTaskPageSize < allDocs.length)
+                  ? i + serviceRequestTaskPageSize
+                  : allDocs.length;
+              serviceRequestTaskPages.add(allDocs.sublist(i, end));
+            }
+            serviceRequestTaskCurrentPageIndex = 0;
+            serviceRequestTaskLastDocument = serviceRequestTaskPages[0].last;
+            _processFetchedServiceRequests(serviceRequestTaskPages[0], startSerial: 1);
+          } else {
+            await _runServiceRequestFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              locationQuery: locationQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
+          }
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Service Request dual query failed ($queryErr), using fallback...");
+          await _runServiceRequestFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+        }
+      } else {
+        // ── 3. SPECIFIC STATUS (COMPLETED, CANCELLED) OR NO DATE FILTER ──
+        Query<Map<String, dynamic>> baseQuery = applyCommonFilters(
+          db
+              .collection("CUSTOMER_LOGS")
+              .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST"),
         );
-        return;
-      }
 
-      // Total count
-      try {
-        final snapshotCount =
-            await countQuery.count().get(source: AggregateSource.server);
-        serviceRequestTaskDocCount = snapshotCount.count ?? 0;
-      } catch (countErr) {
-        debugPrint("⚠️ Service Request count query failed: $countErr");
-      }
-
-      // Fetch first page
-      try {
-        final value = await query.get();
-        session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
-
-        if (value.docs.isNotEmpty) {
-          serviceRequestTaskPages = [value.docs];
-          serviceRequestTaskCurrentPageIndex = 0;
-          serviceRequestTaskLastDocument = value.docs.last;
-          _processFetchedServiceRequests(value.docs, startSerial: 1);
-        } else {
-          adminServiceRequestList.clear();
-          filterAdminServiceRequestList.clear();
-        }
-      } catch (queryErr) {
-        debugPrint("⚠️ Service Request query failed ($queryErr), using resilient fallback query...");
-        Query fallbackQ = db
-            .collection("CUSTOMER_LOGS")
-            .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST");
-        if (fromDate != null && toDate != null) {
-          final startDateTime = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-          final endDateTime = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-          fallbackQ = fallbackQ
-              .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-              .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-              .orderBy("CREATED_AT", descending: true);
-        } else {
-          fallbackQ = fallbackQ.orderBy("CREATED_AT", descending: true).limit(serviceRequestTaskPageSize * 4);
+        if (statusVariants.isNotEmpty) {
+          baseQuery = baseQuery.where(Filter.or(
+            Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+            Filter("CALLED_STATUS", whereIn: statusVariants),
+            Filter("REQUEST_STATUS", whereIn: statusVariants),
+            Filter("CUSTOMER_STATUS", whereIn: statusVariants),
+            Filter("STATUS", whereIn: statusVariants),
+          ));
         }
 
-        final rawSnapshot = await fallbackQ.get();
-        session.trackRead('CUSTOMER_LOGS', 'fallback_get', rawSnapshot.docs.length);
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
 
-        final filteredDocs = rawSnapshot.docs.where((doc) {
-          final data = doc.data() as Map<String, dynamic>?;
-          if (data == null) return false;
+        if (hasDateFilter) {
+          baseQuery = baseQuery
+              .where(dateField,
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
+              .where(dateField,
+                  isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!));
+        }
 
-          // Status filter
-          if (statusVariants.isNotEmpty) {
-            final s1 = (data['CALL_TYPE_STATUS'] ?? '').toString();
-            final s2 = (data['CALLED_STATUS'] ?? '').toString();
-            final s3 = (data['REQUEST_STATUS'] ?? '').toString();
-            final s4 = (data['CUSTOMER_STATUS'] ?? '').toString();
-            if (!statusVariants.contains(s1) &&
-                !statusVariants.contains(s2) &&
-                !statusVariants.contains(s3) &&
-                !statusVariants.contains(s4)) {
-              return false;
-            }
+        baseQuery = baseQuery.orderBy(dateField, descending: true);
+
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          await _performCombinedServiceRequestSearch(
+            queryText,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
+          return;
+        }
+
+        try {
+          final snapshotCount =
+              await baseQuery.count().get(source: AggregateSource.server);
+          serviceRequestTaskDocCount = snapshotCount.count ?? 0;
+        } catch (countErr) {
+          debugPrint("⚠️ Service Request count query failed: $countErr");
+        }
+
+        try {
+          final value = await baseQuery.limit(serviceRequestTaskPageSize).get();
+          session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
+
+          if (value.docs.isNotEmpty) {
+            serviceRequestTaskPages = [value.docs];
+            serviceRequestTaskCurrentPageIndex = 0;
+            serviceRequestTaskLastDocument = value.docs.last;
+            _processFetchedServiceRequests(value.docs, startSerial: 1);
+          } else {
+            await _runServiceRequestFallback(
+              session: session,
+              statusVariants: statusVariants,
+              regionQuery: regionQuery,
+              routeQuery: routeQuery,
+              locationQuery: locationQuery,
+              staffQuery: staffQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+            );
           }
-
-          // Region filter
-          if (regionQuery != null &&
-              regionQuery.isNotEmpty &&
-              regionQuery != 'All') {
-            final rId = (data['REGION_ID'] ?? '').toString().trim();
-            final rName = (data['REGION'] ?? '').toString().trim().toLowerCase();
-            final q = regionQuery.trim().toLowerCase();
-            final resolvedName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != 'All')
-                ? selectedRegionNameForDSR.trim().toLowerCase()
-                : '';
-            final match = rId == regionQuery || rName == q || (resolvedName.isNotEmpty && rName == resolvedName);
-            if (!match) return false;
-          }
-
-          // Route filter
-          if (routeQuery != null &&
-              routeQuery.isNotEmpty &&
-              routeQuery != 'Route' &&
-              routeQuery != 'All' &&
-              routeQuery != '') {
-            final rt = (data['ROUTE_NUMBER'] ??
-                    data['ASSIGNED_ROUTE'] ??
-                    data['ROUTE'] ??
-                    '')
-                .toString()
-                .trim();
-            if (rt != routeQuery) return false;
-          }
-
-          // Location filter
-          if (locationQuery != null &&
-              locationQuery.isNotEmpty &&
-              locationQuery != 'All' &&
-              locationQuery != 'Select Location' &&
-              locationQuery != '') {
-            final loc = (data['LOCATION'] ?? data['CUSTOMER_LOCATION'] ?? data['BUILDING_LOCATION'] ?? '')
-                .toString()
-                .trim();
-            if (loc != locationQuery) return false;
-          }
-
-          // Staff filter
-          if (staffQuery != null &&
-              staffQuery.isNotEmpty &&
-              staffQuery != 'All' &&
-              staffQuery != 'No staff found') {
-            final staffList = data['ASSIGNED_STAFF_ID'];
-            if (staffList is List) {
-              if (!staffList.map((e) => e.toString()).contains(staffQuery)) return false;
-            } else if (staffList != null) {
-              if (staffList.toString() != staffQuery) return false;
-            } else {
-              return false;
-            }
-          }
-
-          return true;
-        }).toList();
-
-        serviceRequestTaskDocCount = filteredDocs.length;
-        if (filteredDocs.isNotEmpty) {
-          final firstPageDocs = filteredDocs.take(serviceRequestTaskPageSize).toList();
-          serviceRequestTaskPages = [firstPageDocs];
-          serviceRequestTaskCurrentPageIndex = 0;
-          serviceRequestTaskLastDocument = firstPageDocs.last;
-          _processFetchedServiceRequests(firstPageDocs, startSerial: 1);
-        } else {
-          adminServiceRequestList.clear();
-          filterAdminServiceRequestList.clear();
+        } catch (queryErr) {
+          debugPrint(
+              "⚠️ Service Request query failed ($queryErr), using fallback...");
+          await _runServiceRequestFallback(
+            session: session,
+            statusVariants: statusVariants,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
         }
       }
     } catch (e) {
@@ -25879,6 +28378,230 @@ class AdminProvider with ChangeNotifier {
       isLoadingServiceRequestTask = false;
       notifyListeners();
       session.end();
+    }
+  }
+
+  Future<void> _runServiceRequestFallback({
+    required dynamic session,
+    required List<String> statusVariants,
+    String? regionQuery,
+    String? routeQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    List<DocumentSnapshot> allRawDocs = [];
+
+    try {
+      Query fallbackQ = db
+          .collection("CUSTOMER_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST");
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        fallbackQ = fallbackQ
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .orderBy("CREATED_AT", descending: true);
+      } else {
+        fallbackQ = fallbackQ
+            .orderBy("CREATED_AT", descending: true)
+            .limit(serviceRequestTaskPageSize * 4);
+      }
+      final rawSnapshot = await fallbackQ.get();
+      allRawDocs.addAll(rawSnapshot.docs);
+    } catch (e1) {
+      debugPrint("⚠️ Service request fallback with order/date failed ($e1), trying simple limit query...");
+      try {
+        final simpleSnapshot = await db
+            .collection("CUSTOMER_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
+            .limit(100)
+            .get();
+        allRawDocs.addAll(simpleSnapshot.docs);
+      } catch (e2) {
+        debugPrint("⚠️ Simple service request fallback failed: $e2");
+      }
+    }
+
+    // Also check CUSTOMER_CARE_LOGS if few
+    if (allRawDocs.length < 20) {
+      try {
+        final cclSnapshot = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
+            .limit(100)
+            .get();
+        for (var doc in cclSnapshot.docs) {
+          if (!allRawDocs.any((d) => d.id == doc.id)) {
+            allRawDocs.add(doc);
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Also fetch rescheduled service requests in date range
+    if (fromDate != null && toDate != null) {
+      try {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final resFallbackQ = db
+            .collection("CUSTOMER_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
+            .where("RESCHEDULED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("RESCHEDULED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .limit(100);
+        final resSnapshot = await resFallbackQ.get();
+        for (var doc in resSnapshot.docs) {
+          if (!allRawDocs.any((d) => d.id == doc.id)) {
+            allRawDocs.add(doc);
+          }
+        }
+      } catch (_) {}
+    }
+
+    session.trackRead('CUSTOMER_LOGS', 'fallback_get', allRawDocs.length);
+
+    final filteredDocs = allRawDocs.where((doc) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) return false;
+
+      // Date range in-memory check using _getActivityEffectiveDateTime
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final effDate = _getActivityEffectiveDateTime(data);
+        if (effDate.year > 1970) {
+          if (effDate.isBefore(startDateTime) || effDate.isAfter(endDateTime)) {
+            return false;
+          }
+        } else {
+          final rawCreatedAt =
+              data['CREATED_AT'] ?? data['DATE'] ?? data['ADDED_DATE'];
+          if (rawCreatedAt is Timestamp) {
+            final dt = rawCreatedAt.toDate();
+            if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) {
+              return false;
+            }
+          } else if (rawCreatedAt is DateTime) {
+            if (rawCreatedAt.isBefore(startDateTime) ||
+                rawCreatedAt.isAfter(endDateTime)) {
+              return false;
+            }
+          }
+        }
+      }
+
+      // Status filter
+      if (statusVariants.isNotEmpty) {
+        final s1 = (data['CALL_TYPE_STATUS'] ?? '').toString();
+        final s2 = (data['CALLED_STATUS'] ?? '').toString();
+        final s3 = (data['REQUEST_STATUS'] ?? '').toString();
+        final s4 = (data['CUSTOMER_STATUS'] ?? '').toString();
+        final s5 = (data['STATUS'] ?? '').toString();
+        if (!statusVariants.contains(s1) &&
+            !statusVariants.contains(s2) &&
+            !statusVariants.contains(s3) &&
+            !statusVariants.contains(s4) &&
+            !statusVariants.contains(s5)) {
+          return false;
+        }
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != 'All') {
+        final rId = (data['REGION_ID'] ?? '').toString().trim();
+        final rName = (data['REGION'] ?? '').toString().trim().toLowerCase();
+        final q = regionQuery.trim().toLowerCase();
+        final resolvedName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != 'All')
+            ? selectedRegionNameForDSR.trim().toLowerCase()
+            : '';
+        final match = rId == regionQuery || rName == q || (resolvedName.isNotEmpty && rName == resolvedName);
+        if (!match) return false;
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != 'Route' &&
+          routeQuery != 'All' &&
+          routeQuery != '') {
+        final rt = (data['ROUTE_NUMBER'] ??
+                data['ASSIGNED_ROUTE'] ??
+                data['ROUTE'] ??
+                '')
+            .toString()
+            .trim();
+        if (rt != routeQuery) return false;
+      }
+
+      // Location filter
+      if (locationQuery != null &&
+          locationQuery.isNotEmpty &&
+          locationQuery != 'All' &&
+          locationQuery != 'Select Location' &&
+          locationQuery != '') {
+        final loc = (data['LOCATION'] ?? data['CUSTOMER_LOCATION'] ?? data['BUILDING_LOCATION'] ?? '')
+            .toString()
+            .trim();
+        if (loc != locationQuery) return false;
+      }
+
+      // Staff filter
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != 'All' &&
+          staffQuery != 'No staff found') {
+        final staffList = data['ASSIGNED_STAFF_ID'];
+        if (staffList is List) {
+          if (!staffList.map((e) => e.toString()).contains(staffQuery)) return false;
+        } else if (staffList != null) {
+          if (staffList.toString() != staffQuery) return false;
+        } else {
+          return false;
+        }
+      }
+
+      return true;
+    }).toList();
+
+    filteredDocs.sort((a, b) {
+      final dateA =
+          _getActivityEffectiveDateTime(a.data() as Map<String, dynamic>?);
+      final dateB =
+          _getActivityEffectiveDateTime(b.data() as Map<String, dynamic>?);
+      return dateB.compareTo(dateA);
+    });
+
+    serviceRequestTaskDocCount = filteredDocs.length;
+    if (filteredDocs.isNotEmpty) {
+      serviceRequestTaskPages = [];
+      for (int i = 0; i < filteredDocs.length; i += serviceRequestTaskPageSize) {
+        serviceRequestTaskPages.add(filteredDocs.sublist(
+            i,
+            (i + serviceRequestTaskPageSize > filteredDocs.length)
+                ? filteredDocs.length
+                : i + serviceRequestTaskPageSize));
+      }
+      serviceRequestTaskCurrentPageIndex = 0;
+      serviceRequestTaskLastDocument = filteredDocs.last;
+      _processFetchedServiceRequests(serviceRequestTaskPages[0], startSerial: 1);
+    } else {
+      adminServiceRequestList.clear();
+      filterAdminServiceRequestList.clear();
     }
   }
 
@@ -26162,14 +28885,17 @@ class AdminProvider with ChangeNotifier {
     );
     if (serviceRequestTaskLastDocument == null && serviceRequestTaskPages.isNotEmpty) return;
 
+    final effectiveStatus =
+        _selectedServiceRequestTaskStatus.trim().toUpperCase();
+    final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+
     dynamic query = db
         .collection("CUSTOMER_LOGS")
         .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
-        .orderBy("CREATED_AT", descending: true)
+        .orderBy(dateField, descending: true)
         .limit(serviceRequestTaskPageSize);
 
-    final effectiveStatus =
-        _selectedServiceRequestTaskStatus.trim().toUpperCase();
     if (effectiveStatus.isNotEmpty &&
         effectiveStatus != "ALL" &&
         effectiveStatus != "SELECT STATUS") {
@@ -26286,9 +29012,9 @@ class AdminProvider with ChangeNotifier {
           toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
 
       query = query
-          .where("CREATED_AT",
+          .where(dateField,
               isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-          .where("CREATED_AT",
+          .where(dateField,
               isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
     }
 

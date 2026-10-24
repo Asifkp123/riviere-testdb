@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
 import 'package:riviere/Widgets/firestore_pagination_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/task_rescheduled_date_helper.dart';
 
 // =============================================================================
 // 1. OTHER TASK STATUS FILTER BAR
@@ -944,6 +945,7 @@ class OtherTaskCardItem extends StatelessWidget {
                 ),
               ),
             ],
+            buildActivityRescheduledDateBadge(task),
             if (task.acknowledgedAt.isNotEmpty && task.acknowledgedAt != '-') ...[
               const SizedBox(height: 4),
               Row(

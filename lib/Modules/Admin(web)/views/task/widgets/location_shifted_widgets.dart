@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/task_rescheduled_date_helper.dart';
 
 // =============================================================================
 // 1. LOCATION SHIFTED STATUS FILTER BAR
@@ -1077,6 +1078,7 @@ class LocationShiftedCardItem extends StatelessWidget {
                 ),
               ),
             ],
+            buildActivityRescheduledDateBadge(task),
             if (task.acknowledgedAt.isNotEmpty &&
                 task.acknowledgedAt != '-') ...[
               const SizedBox(height: 4),

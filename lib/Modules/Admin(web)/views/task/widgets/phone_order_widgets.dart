@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Admin(web)/models/phoneOrderModel.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/task_rescheduled_date_helper.dart';
 
 // =============================================================================
 // 1. REGION FILTER BAR
@@ -145,7 +146,7 @@ class DateRangePickerRow extends StatelessWidget {
           child: _datePicker(
             'From Date',
             dateCtrl.fromDate,
-            () => dateCtrl.selectFromDate(context),
+                () => dateCtrl.selectFromDate(context),
           ),
         ),
         sizedBoxWT10,
@@ -153,7 +154,7 @@ class DateRangePickerRow extends StatelessWidget {
           child: _datePicker(
             'To Date',
             dateCtrl.toDate,
-            () => dateCtrl.selectToDate(context),
+                () => dateCtrl.selectToDate(context),
           ),
         ),
       ],
@@ -386,7 +387,7 @@ class StaffFilterDropdown extends StatelessWidget {
             selectedName = adPro.phoneOrderStaffList
                 .firstWhere(
                   (s) => s.staffId == adPro.selectedStaffForPhoneOrder,
-                )
+            )
                 .staffName;
           } catch (_) {
             selectedName = null;
@@ -397,55 +398,55 @@ class StaffFilterDropdown extends StatelessWidget {
           height: 44,
           child: adPro.isStaffLoading
               ? Container(
-                  height: 44,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: grey9B9B),
-                    color: Colors.white,
-                  ),
-                  child: const Center(
-                    child: SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.blue,
-                      ),
-                    ),
-                  ),
-                )
-              : CustomDropdownWidget(
-                  key: ValueKey(
-                      '${adPro.phoneOrderStaffList.length}_${adPro.selectedStaffForPhoneOrder}'),
-                  title: '',
-                  height: 44,
-                  showTitle: false,
-                  borderColor: grey9B9B,
-                  borderRadius: 30,
-                  label: 'Select Staff',
-                  textColor: grey5454,
-                  fontSize: 12,
-                  fontWeight: wt400,
-                  selectedValue: selectedName,
-                  onChanged: (val) {
-                    if (val == null || val.isEmpty) {
-                      adPro.setSelectedStaffForPhoneOrder(null);
-                      onStaffChanged?.call();
-                      return;
-                    }
-                    try {
-                      final selectedStaff = adPro.phoneOrderStaffList
-                          .firstWhere((s) => s.staffName == val);
-                      adPro.setSelectedStaffForPhoneOrder(selectedStaff.staffId);
-                      onStaffChanged?.call();
-                    } catch (_) {
-                      adPro.setSelectedStaffForPhoneOrder(null);
-                      onStaffChanged?.call();
-                    }
-                  },
-                  items: staffList,
-                  showShadow: true,
+            height: 44,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: grey9B9B),
+              color: Colors.white,
+            ),
+            child: const Center(
+              child: SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.blue,
                 ),
+              ),
+            ),
+          )
+              : CustomDropdownWidget(
+            key: ValueKey(
+                '${adPro.phoneOrderStaffList.length}_${adPro.selectedStaffForPhoneOrder}'),
+            title: '',
+            height: 44,
+            showTitle: false,
+            borderColor: grey9B9B,
+            borderRadius: 30,
+            label: 'Select Staff',
+            textColor: grey5454,
+            fontSize: 12,
+            fontWeight: wt400,
+            selectedValue: selectedName,
+            onChanged: (val) {
+              if (val == null || val.isEmpty) {
+                adPro.setSelectedStaffForPhoneOrder(null);
+                onStaffChanged?.call();
+                return;
+              }
+              try {
+                final selectedStaff = adPro.phoneOrderStaffList
+                    .firstWhere((s) => s.staffName == val);
+                adPro.setSelectedStaffForPhoneOrder(selectedStaff.staffId);
+                onStaffChanged?.call();
+              } catch (_) {
+                adPro.setSelectedStaffForPhoneOrder(null);
+                onStaffChanged?.call();
+              }
+            },
+            items: staffList,
+            showShadow: true,
+          ),
         );
       },
     );
@@ -531,25 +532,25 @@ class PhoneOrderFilterButton extends StatelessWidget {
     final initialFilter = AdminFilterModel(
       dateRange: (prov.fromDate != null || prov.toDate != null)
           ? DateTimeRange(
-              start: prov.fromDate ?? defaultStart,
-              end: prov.toDate ?? defaultEnd,
-            )
+        start: prov.fromDate ?? defaultStart,
+        end: prov.toDate ?? defaultEnd,
+      )
           : DateTimeRange(start: defaultStart, end: defaultEnd),
       region: (prov.selectedRegionNameForDSR != "All" &&
-              prov.selectedRegionNameForDSR.isNotEmpty)
+          prov.selectedRegionNameForDSR.isNotEmpty)
           ? prov.selectedRegionNameForDSR
           : null,
       route: prov.routeNumberController.text.isNotEmpty
           ? prov.routeNumberController.text
           : (prov.selectedRouteNoForReport != 'Route' &&
-                  prov.selectedRouteNoForReport.isNotEmpty
-              ? prov.selectedRouteNoForReport
-              : null),
+          prov.selectedRouteNoForReport.isNotEmpty
+          ? prov.selectedRouteNoForReport
+          : null),
       staff: currentStaffName,
       status: (prov.selectedStatus.isNotEmpty &&
-              prov.selectedStatus != 'All' &&
-              prov.selectedStatus != 'ALL' &&
-              prov.selectedStatus != 'Select Status')
+          prov.selectedStatus != 'All' &&
+          prov.selectedStatus != 'ALL' &&
+          prov.selectedStatus != 'Select Status')
           ? prov.selectedStatus
           : null,
     );
@@ -612,19 +613,19 @@ class PhoneOrderFilterButton extends StatelessWidget {
                 String? regionId;
                 try {
                   final regObj = currentProv.allRegionsList.firstWhere(
-                    (e) => e.regionName == region,
+                        (e) => e.regionName == region,
                   );
                   regionId = regObj.regionID;
                 } catch (_) {
                   try {
                     final regObj = currentProv.regionModelList.firstWhere(
-                      (e) => e.regionName == region,
+                          (e) => e.regionName == region,
                     );
                     regionId = regObj.regionId;
                   } catch (_) {
                     try {
                       final regObj = currentProv.regionsList.firstWhere(
-                        (e) => e.regionName == region,
+                            (e) => e.regionName == region,
                       );
                       regionId = regObj.regionId;
                     } catch (_) {
@@ -662,19 +663,19 @@ class PhoneOrderFilterButton extends StatelessWidget {
       String? regionId;
       try {
         final regObj = prov.allRegionsList.firstWhere(
-          (e) => e.regionName == result.region,
+              (e) => e.regionName == result.region,
         );
         regionId = regObj.regionID;
       } catch (_) {
         try {
           final regObj = prov.regionModelList.firstWhere(
-            (e) => e.regionName == result.region,
+                (e) => e.regionName == result.region,
           );
           regionId = regObj.regionId;
         } catch (_) {
           try {
             final regObj = prov.regionsList.firstWhere(
-              (e) => e.regionName == result.region,
+                  (e) => e.regionName == result.region,
             );
             regionId = regObj.regionId;
           } catch (_) {
@@ -734,7 +735,7 @@ class PhoneOrderFilterButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
-            adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
+        adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
         (adminCtrl.selectedStatus.isNotEmpty &&
             adminCtrl.selectedStatus != 'All' &&
             adminCtrl.selectedStatus != 'ALL') ||
@@ -1192,6 +1193,7 @@ class OrderCard extends StatelessWidget {
                     ),
                   ],
                 ),
+                buildPhoneOrderRescheduledDateBadge(order),
                 if (order.phoneOrderStatus.toLowerCase() == 'cancelled' &&
                     order.cancelReason.isNotEmpty) ...[
                   sizedBoxHT6,
@@ -1220,15 +1222,15 @@ class OrderCard extends StatelessWidget {
                       color: order.acknowledgmentStatus.toLowerCase() == 'accepted'
                           ? const Color(0xffE0FFE5)
                           : order.acknowledgmentStatus.toLowerCase() == 'rejected'
-                              ? const Color(0xffFFECEB)
-                              : const Color(0xffFFF5CC),
+                          ? const Color(0xffFFECEB)
+                          : const Color(0xffFFF5CC),
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
                         color: order.acknowledgmentStatus.toLowerCase() == 'accepted'
                             ? const Color(0xff0D841F)
                             : order.acknowledgmentStatus.toLowerCase() == 'rejected'
-                                ? const Color(0xffFF3B30)
-                                : const Color(0xffE5B800),
+                            ? const Color(0xffFF3B30)
+                            : const Color(0xffE5B800),
                         width: 0.5,
                       ),
                     ),
@@ -1240,8 +1242,8 @@ class OrderCard extends StatelessWidget {
                         color: order.acknowledgmentStatus.toLowerCase() == 'accepted'
                             ? const Color(0xff0D841F)
                             : order.acknowledgmentStatus.toLowerCase() == 'rejected'
-                                ? const Color(0xffFF3B30)
-                                : const Color(0xffE5B800),
+                            ? const Color(0xffFF3B30)
+                            : const Color(0xffE5B800),
                       ),
                     ),
                   ),
@@ -1255,27 +1257,27 @@ class OrderCard extends StatelessWidget {
   }
 
   Widget customerCategoryBadge(String text) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: blueF3FF,
-          borderRadius: BorderRadius.circular(16),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      color: blueF3FF,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset('assets/images/user.png', width: 10, height: 10, color: blue3F9D),
+        sizedBoxWT5,
+        Text(
+          text.isNotEmpty ? text : 'Customer',
+          style: GoogleFonts.poppins(
+            fontSize: 11,
+            color: blue3F9D,
+            fontWeight: wt500,
+          ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset('assets/images/user.png', width: 10, height: 10, color: blue3F9D),
-            sizedBoxWT5,
-            Text(
-              text.isNotEmpty ? text : 'Customer',
-              style: GoogleFonts.poppins(
-                fontSize: 11,
-                color: blue3F9D,
-                fontWeight: wt500,
-              ),
-            ),
-          ],
-        ),
-      );
+      ],
+    ),
+  );
 
   Widget _creatorSourceBadge(String source) {
     Color bg = const Color(0xffEBF0FA);
@@ -1313,27 +1315,27 @@ class OrderCard extends StatelessWidget {
   }
 
   Widget _urgentBadge() => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: const Color(0xffFFECEB),
-          borderRadius: BorderRadius.circular(16),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      color: const Color(0xffFFECEB),
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.flash_on, size: 12, color: Color(0xffFF3B30)),
+        const SizedBox(width: 2),
+        Text(
+          'Urgent',
+          style: GoogleFonts.poppins(
+            fontSize: 11,
+            color: const Color(0xffFF3B30),
+            fontWeight: wt600,
+          ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.flash_on, size: 12, color: Color(0xffFF3B30)),
-            const SizedBox(width: 2),
-            Text(
-              'Urgent',
-              style: GoogleFonts.poppins(
-                fontSize: 11,
-                color: const Color(0xffFF3B30),
-                fontWeight: wt600,
-              ),
-            ),
-          ],
-        ),
-      );
+      ],
+    ),
+  );
 
   Widget _infoRow(String icon, String label, String value, {Color? color}) {
     return Row(
@@ -1423,7 +1425,7 @@ class PaginationBar extends StatelessWidget {
   void _showRowsPerPageMenu(
       BuildContext context, TapDownDetails details, AdminProvider provider) {
     final RenderBox overlay =
-        Overlay.of(context).context.findRenderObject() as RenderBox;
+    Overlay.of(context).context.findRenderObject() as RenderBox;
     final position = RelativeRect.fromRect(
       Rect.fromLTWH(
           details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
@@ -1482,9 +1484,9 @@ class PaginationBar extends StatelessWidget {
         final totalItems = provider.phoneOrderDocCount;
         final rowsPerPage = provider.phoneOrderPageSize;
         final totalPages =
-            totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
+        totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
         final currentPg =
-            (provider.phoneOrderCurrentPageIndex + 1).clamp(1, totalPages);
+        (provider.phoneOrderCurrentPageIndex + 1).clamp(1, totalPages);
 
         return ReportPaginationWidget(
           currentPage: currentPg,
@@ -1630,7 +1632,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
     );
   }
 
- 
+
 
   @override
   Widget build(BuildContext context) {
@@ -1713,7 +1715,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                       _buildRescheduledDetailsSection(context),
                     ],
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
-                   //CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
+                    //CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
                     _buildCustomerDetailsSection(context),
                   ],
                 ),
@@ -1968,8 +1970,8 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
     final assignedBookingAgents = order.assignedStaffName.isNotEmpty
         ? order.assignedStaffName.join(', ')
         : (order.assignedTo.isNotEmpty
-            ? order.assignedTo
-            : (order.orderByName.isNotEmpty ? order.orderByName : '-'));
+        ? order.assignedTo
+        : (order.orderByName.isNotEmpty ? order.orderByName : '-'));
     final cancelledBy = order.cancelledByName.isNotEmpty ? order.cancelledByName : '-';
     final bookingDate = order.orderByDate.year > 2000
         ? DateFormat('dd MMMM yyyy').format(order.orderByDate)
@@ -1977,12 +1979,12 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
     final rescheduledDate = order.phoneOrderRescheduledDate != null
         ? DateFormat('dd MMMM yyyy').format(order.phoneOrderRescheduledDate!)
         : (order.rescheduledDate != null
-            ? DateFormat('dd MMMM yyyy').format(order.rescheduledDate!)
-            : '-');
+        ? DateFormat('dd MMMM yyyy').format(order.rescheduledDate!)
+        : '-');
     final deliveredBy = order.completedByName.isNotEmpty
         ? (order.completedByDesignation.isNotEmpty
-            ? '${order.completedByName} (${order.completedByDesignation})'
-            : order.completedByName)
+        ? '${order.completedByName} (${order.completedByDesignation})'
+        : order.completedByName)
         : (order.completedBy.isNotEmpty ? order.completedBy : '-');
 
     return Column(
