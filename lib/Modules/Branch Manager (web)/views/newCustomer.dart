@@ -1,30 +1,184 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
+import 'package:riviere/Modules/Branch Manager (web)/Branch Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/widgets/widget_for_customer_care_manager.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/models/NewCustomerModel.dart';
+import 'package:riviere/Modules/Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
+import 'package:riviere/Modules/Branch Manager (web)/views/sales/Sales Men/models/NewCustomerModel.dart';
 
-class NewCustomer extends StatelessWidget {
+class NewCustomer extends StatefulWidget {
   final String from;
-  NewCustomer({super.key, this.from = 'HOME'});
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
 
-  List<String> generateRoutes() {
-    return List.generate(
-      55,
-      (index) => 'Route-${101 + index}',
-    );
+  const NewCustomer({
+    super.key,
+    this.from = 'HOME',
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
+
+  @override
+  State<NewCustomer> createState() => _NewCustomerState();
+}
+
+class _NewCustomerState extends State<NewCustomer> {
+  final ValueNotifier<String?> selectedRegionNotifier =
+      ValueNotifier<String?>(null);
+  String? _savedJobRole;
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      _savedJobRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion {
+    if (selectedRegionNotifier.value != null &&
+        selectedRegionNotifier.value!.isNotEmpty) {
+      return selectedRegionNotifier.value;
+    }
+    if (isBranchManager) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adminPro.bmRegionNames.isNotEmpty
+              ? adminPro.bmRegionNames.first
+              : null);
+    }
+    return null;
   }
+
+  String _resolveRegionId(AdminProvider adminPro, String? regionName) {
+    if (regionName == null ||
+        regionName.isEmpty ||
+        regionName == 'Region' ||
+        regionName == 'All') {
+      return '';
+    }
+    if (widget.branchRegion != null &&
+        widget.branchRegion!.toLowerCase() == regionName.toLowerCase() &&
+        widget.branchRegionId != null &&
+        widget.branchRegionId!.isNotEmpty) {
+      return widget.branchRegionId!;
+    }
+    final bmIdx = adminPro.bmRegionNames.indexOf(regionName);
+    if (bmIdx != -1 && bmIdx < adminPro.bmRegionIds.length) {
+      return adminPro.bmRegionIds[bmIdx];
+    }
+    for (var r in adminPro.regionModelList) {
+      if (r.regionName.toLowerCase() == regionName.toLowerCase()) {
+        return r.regionId;
+      }
+    }
+    return '';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
+      selectedRegionNotifier.value = widget.branchRegion;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      final storedRole = prefs.getString('job_role') ??
+          prefs.getString('STAFF_JOB_ROLE') ??
+          prefs.getString('jobRole') ??
+          prefs.getString('staffJobRole');
+      if (storedRole != null && storedRole.isNotEmpty) {
+        _savedJobRole = storedRole;
+      }
+
+      if (!mounted) return;
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      final bmPro =
+          Provider.of<BranchManagerSalesProvider>(context, listen: false);
+
+      if (isBranchManager) {
+        final regions = await adminPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (selectedRegionNotifier.value == null ||
+              selectedRegionNotifier.value!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                selectedRegionNotifier.value = defaultReg;
+              });
+            }
+          }
+        }
+      }
+
+      if (adminPro.regionListForRepost.length <= 1) {
+        adminPro.fetchRegionsFromFirestore();
+      }
+
+      final currentReg = effectiveRegion;
+      final regId = _resolveRegionId(adminPro, currentReg);
+      if (regId.isNotEmpty) {
+        bmPro.fetchRoutesByRegionGMHome(regionId: regId);
+      } else {
+        bmPro.fetchRoutesByRegionGMHome();
+      }
+
+      _fetchData();
+    });
+  }
+
+  @override
+  void dispose() {
+    selectedRegionNotifier.dispose();
+    super.dispose();
+  }
+
+  void _fetchData({int page = 0}) {
+    if (!mounted) return;
+    final salesPro =
+        Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    final reg = effectiveRegion;
+    final regionId = _resolveRegionId(adminPro, reg);
+
+    if (regionId.isNotEmpty) {
+      salesPro.setBranchRegion(regionId);
+      salesPro.getBranchAllNewCustomersGM(
+        widget.from,
+        salesPro.routeNoSelected,
+        regionId,
+      );
+    } else if (isBranchManager) {
+      salesPro.getBranchAllNewCustomers(
+        widget.from,
+        salesPro.routeNoSelected,
+      );
+    } else {
+      salesPro.getBranchAllNewCustomersGMHome(
+        widget.from,
+        salesPro.routeNoSelected,
+      );
+    }
+  }
+
+
 
   final List<String> allColumns = [
     'Sl No',
@@ -32,7 +186,6 @@ class NewCustomer extends StatelessWidget {
     'Route',
     'Join Date',
     'Customer Category',
-    'Customer Type',
     'Added By Type',
     'Added By Staff',
     'Customer Name',
@@ -45,22 +198,20 @@ class NewCustomer extends StatelessWidget {
 
   Widget _buildDataTable(List<String> columns,
       List<NewCustomerModel> customerList, BuildContext context) {
-    // Define fixed column widths matching the headers and rows perfectly
     final Map<int, TableColumnWidth> columnWidths = const {
-      0: FixedColumnWidth(60.0),   // Sl No
-      1: FixedColumnWidth(120.0),  // Region
-      2: FixedColumnWidth(100.0),  // Route
-      3: FixedColumnWidth(120.0),  // Join Date
-      4: FixedColumnWidth(160.0),  // Customer Category
-      5: FixedColumnWidth(140.0),  // Customer Type
-      6: FixedColumnWidth(140.0),  // Added By Type
-      7: FixedColumnWidth(160.0),  // Added By Staff
-      8: FixedColumnWidth(200.0),  // Customer Name
-      9: FixedColumnWidth(120.0),  // Initial Bottles
-      10: FixedColumnWidth(120.0), // DSR Bottles
-      11: FixedColumnWidth(100.0), // This Week
-      12: FixedColumnWidth(100.0), // Last Week
-      13: FixedColumnWidth(120.0), // 2nd Last Week
+      0: FixedColumnWidth(60.0), // Sl No
+      1: FixedColumnWidth(120.0), // Region
+      2: FixedColumnWidth(100.0), // Route
+      3: FixedColumnWidth(120.0), // Join Date
+      4: FixedColumnWidth(160.0), // Customer Category
+      5: FixedColumnWidth(140.0), // Added By Type
+      6: FixedColumnWidth(160.0), // Added By Staff
+      7: FixedColumnWidth(200.0), // Customer Name
+      8: FixedColumnWidth(120.0), // Initial Bottles
+      9: FixedColumnWidth(120.0), // DSR Bottles
+      10: FixedColumnWidth(100.0), // This Week
+      11: FixedColumnWidth(100.0), // Last Week
+      12: FixedColumnWidth(120.0), // 2nd Last Week
     };
 
     final headerTable = Table(
@@ -133,10 +284,13 @@ class NewCustomer extends StatelessWidget {
             customer.region.isNotEmpty ? customer.region : '-',
             customer.rountNo.isNotEmpty ? customer.rountNo : '-',
             _formatDate(customer.joinDate),
-            customer.customerCategory.isNotEmpty ? customer.customerCategory : '-',
-            customer.customerType.isNotEmpty ? customer.customerType : '-',
+            customer.customerCategory.isNotEmpty
+                ? customer.customerCategory
+                : '-',
             customer.addedByType.isNotEmpty ? customer.addedByType : '-',
-            customer.addedExcecutive.isNotEmpty ? customer.addedExcecutive : '-',
+            customer.addedExcecutive.isNotEmpty
+                ? customer.addedExcecutive
+                : '-',
             customer.name.isNotEmpty ? customer.name : '-',
             customer.intialBottles.toString(),
             customer.dsrBottles.toString(),
@@ -153,7 +307,8 @@ class NewCustomer extends StatelessWidget {
               final cell = entry.value;
               final columnIndex = entry.key;
               return Container(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
                 alignment: _isAlignedRight(columnIndex, columns)
                     ? Alignment.centerRight
                     : Alignment.centerLeft,
@@ -172,7 +327,7 @@ class NewCustomer extends StatelessWidget {
       ),
     );
 
-    const double totalWidth = 1760.0;
+    const double totalWidth = 1620.0;
 
     return SizedBox(
       width: double.infinity,
@@ -210,8 +365,16 @@ class NewCustomer extends StatelessWidget {
     return false;
   }
 
-  Widget _buildFilters(BuildContext context, BranchManagerSalesProvider salesPro,
-      double height, double width) {
+  Widget _buildFilters(
+      BuildContext context,
+      BranchManagerSalesProvider salesPro,
+      AdminProvider adminPro,
+      double height,
+      double width) {
+    final regionList = isBranchManager
+        ? adminPro.bmRegionNames
+        : adminPro.regionListForRepost.where((r) => r != 'Region').toList();
+
     return Row(
       children: [
         Expanded(
@@ -221,14 +384,47 @@ class NewCustomer extends StatelessWidget {
             return Row(
               children: [
                 Visibility(
-                    visible: from == 'ROUTE',
-                    child: IconButton(
-                        onPressed: () {
-                          finish(context);
-                        },
-                        icon: const Icon(Icons.arrow_back_ios))),
+                  visible: widget.from == 'ROUTE',
+                  child: IconButton(
+                    onPressed: () {
+                      finish(context);
+                    },
+                    icon: const Icon(Icons.arrow_back_ios),
+                  ),
+                ),
+                // Region Filter (Added to old filters)
                 Visibility(
-                  visible: from != 'ROUTE',
+                  visible: widget.from != 'ROUTE',
+                  child: Expanded(
+                    child: buildDropdownField(
+                      'Region',
+                      regionList,
+                      selectedRegionNotifier,
+                      (value) {
+                        setState(() {
+                          selectedRegionNotifier.value = value;
+                        });
+                        bmPro.selectedActivityRoutee = null;
+                        bmPro.selectedActivityRoute.value = null;
+
+                        final regId = _resolveRegionId(adminPro, value);
+                        if (regId.isNotEmpty) {
+                          bmPro.fetchRoutesByRegionGMHome(regionId: regId);
+                        } else {
+                          bmPro.fetchRoutesByRegionGMHome();
+                        }
+                      },
+                      100,
+                      height / 17,
+                      width / 125,
+                      16,
+                    ),
+                  ),
+                ),
+                if (widget.from != 'ROUTE') const SizedBox(width: 16.0),
+                // Route Filter
+                Visibility(
+                  visible: widget.from != 'ROUTE',
                   child: Expanded(
                     child: buildDropdownField(
                       ' Route',
@@ -244,9 +440,10 @@ class NewCustomer extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 16.0),
+                if (widget.from != 'ROUTE') const SizedBox(width: 16.0),
+                // Date Range Filter
                 SizedBox(
-                  width: 300,
+                  width: 250,
                   child: InkWell(
                     onTap: () {
                       _showDateRangePickerDialog(context, salesPro);
@@ -267,16 +464,18 @@ class NewCustomer extends StatelessWidget {
                             size: 24,
                           ),
                           const SizedBox(width: 5),
-                          Text(
-                            salesPro.selectedFromDate != null &&
-                                    salesPro.selectedToDate != null
-                                ? "${salesPro.formattedSelectedFromDate} - ${salesPro.formattedSelectedToDate}"
-                                : "Select Date Range",
-                            style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: black5454),
-                            overflow: TextOverflow.ellipsis,
+                          Expanded(
+                            child: Text(
+                              salesPro.selectedFromDate != null &&
+                                      salesPro.selectedToDate != null
+                                  ? "${salesPro.formattedSelectedFromDate} - ${salesPro.formattedSelectedToDate}"
+                                  : "Select Date Range",
+                              style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: black5454),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ],
                       ),
@@ -284,10 +483,11 @@ class NewCustomer extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 16.0),
+                // Added By Type Filter
                 Expanded(
                   child: buildDropdownField(
                     'Select Added Type',
-                    ['salesman', 'sales executive'],
+                    ['salesman', 'sales executive', 'driver', 'sales manager'],
                     bmPro.selectedAddedType,
                     (value) {
                       bmPro.filterSelectedCategory = value;
@@ -302,11 +502,9 @@ class NewCustomer extends StatelessWidget {
             );
           }),
         ),
-        const SizedBox(
-          width: 10,
-        ),
-        Consumer<BranchManagerSalesProvider>(
-            builder: (context, valuee, child) {
+        const SizedBox(width: 10),
+        // Apply Button
+        Consumer<BranchManagerSalesProvider>(builder: (context, valuee, child) {
           return ElevatedButton(
             style: ElevatedButton.styleFrom(
               elevation: 0,
@@ -318,16 +516,17 @@ class NewCustomer extends StatelessWidget {
               if (valuee.selectedFromDate != null ||
                   valuee.selectedToDate != null ||
                   valuee.selectedActivityRoutee != null ||
-                  valuee.filterSelectedCategory != null) {
-                valuee.getBranchAllNewCustomers(
-                    from, valuee.routeNoSelected);
+                  valuee.filterSelectedCategory != null ||
+                  (selectedRegionNotifier.value != null &&
+                      selectedRegionNotifier.value!.isNotEmpty)) {
+                _fetchData();
               } else {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(const SnackBar(
-                  content: Center(
-                      child: Text('Please select Filter Options')),
-                  backgroundColor: Colors.black,
-                ));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Center(child: Text('Please select Filter Options')),
+                    backgroundColor: Colors.black,
+                  ),
+                );
               }
             },
             child: Container(
@@ -350,15 +549,37 @@ class NewCustomer extends StatelessWidget {
             ),
           );
         }),
-        const SizedBox(
-          width: 10,
-        ),
+        const SizedBox(width: 10),
+        // Refresh Button
         InkWell(
           onTap: () {
             BranchManagerSalesProvider bmSalesProvider =
-                Provider.of<BranchManagerSalesProvider>(context,
-                    listen: false);
-            bmSalesProvider.clearFilterNewCustomers(from);
+                Provider.of<BranchManagerSalesProvider>(context, listen: false);
+            if (isBranchManager) {
+              bmSalesProvider.clearFilterNewCustomers(widget.from);
+              final defReg = widget.branchRegion ??
+                  (adminPro.bmRegionNames.isNotEmpty
+                      ? adminPro.bmRegionNames.first
+                      : null);
+              setState(() {
+                selectedRegionNotifier.value = defReg;
+              });
+              final regId = _resolveRegionId(adminPro, defReg);
+              if (regId.isNotEmpty) {
+                bmSalesProvider.fetchRoutesByRegionGMHome(regionId: regId);
+                bmSalesProvider.getBranchAllNewCustomersGM(
+                    widget.from, '', regId);
+              } else {
+                bmSalesProvider.getBranchAllNewCustomers(widget.from, '');
+              }
+            } else {
+              bmSalesProvider.clearFilterNewCustomersGMHome(widget.from);
+              setState(() {
+                selectedRegionNotifier.value = null;
+              });
+              bmSalesProvider.fetchRoutesByRegionGMHome();
+              bmSalesProvider.getBranchAllNewCustomersGMHome(widget.from, '');
+            }
           },
           child: Container(
             width: 35,
@@ -374,19 +595,25 @@ class NewCustomer extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(
-          width: 10,
-        ),
+        const SizedBox(width: 10),
+        // Excel Export Button
         Consumer<BranchManagerSalesProvider>(
           builder: (context, val, _) {
             return InkWell(
               onTap: val.isExportingExcel
                   ? null
                   : () {
+                      final reg = effectiveRegion;
+                      final regionId = _resolveRegionId(adminPro, reg);
                       val.exportNewCustomersToExcel(
-                        screenType: 'BM',
-                        from: from,
+                        screenType: regionId.isNotEmpty
+                            ? 'GM'
+                            : (isBranchManager ? 'BM' : 'GM_HOME'),
+                        from: widget.from,
                         routeNo: val.routeNoSelected,
+                        regionId: regionId.isNotEmpty
+                            ? regionId
+                            : val.regionIdpassed,
                       );
                     },
               child: Container(
@@ -414,13 +641,13 @@ class NewCustomer extends StatelessWidget {
               ),
             );
           },
-        )
+        ),
       ],
     );
   }
 
-  Widget _buildTableSection(BranchManagerSalesProvider va, double height,
-      double width, BuildContext context) {
+  Widget _buildTableSection(BranchManagerSalesProvider va, AdminProvider adminPro,
+      double height, double width, BuildContext context) {
     if (va.loaderBool && va.filterBranchWiseNewCustomersList.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -434,8 +661,13 @@ class NewCustomer extends StatelessWidget {
           double currentScroll = notification.metrics.pixels;
           if (maxScroll - currentScroll < 100) {
             if (!va.isLoadingMoreCustomers && va.hasMoreCustomers) {
+              final reg = effectiveRegion;
+              final regionId = _resolveRegionId(adminPro, reg);
               va.loadMoreCustomersGM(
-                  from, va.routeNoSelected, va.regionIdpassed);
+                widget.from,
+                va.routeNoSelected,
+                regionId.isNotEmpty ? regionId : va.regionIdpassed,
+              );
             }
           }
         }
@@ -469,6 +701,7 @@ class NewCustomer extends StatelessWidget {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
     final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context);
+    final adminPro = Provider.of<AdminProvider>(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
@@ -498,7 +731,8 @@ class NewCustomer extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         border: Border.all(
-                            color: CupertinoColors.inactiveGray.withOpacity(0.34)),
+                            color:
+                                CupertinoColors.inactiveGray.withOpacity(0.34)),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -541,11 +775,12 @@ class NewCustomer extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _buildFilters(context, salesPro, height, width),
+                          _buildFilters(
+                              context, salesPro, adminPro, height, width),
                           sizedBoxHT10,
                           Expanded(
                             child: _buildTableSection(
-                                salesPro, height, width, context),
+                                salesPro, adminPro, height, width, context),
                           ),
                         ],
                       ),
@@ -566,6 +801,8 @@ class NewCustomer extends StatelessWidget {
               int startPage =
                   (va.customerCurrentPageIndex - 4).clamp(1, totalPages);
               int endPage = (startPage + 9).clamp(startPage, totalPages);
+              final reg = effectiveRegion;
+              final regionId = _resolveRegionId(adminPro, reg);
 
               return Container(
                 height: height / 17,
@@ -591,13 +828,30 @@ class NewCustomer extends StatelessWidget {
                           height: width / 50,
                           width: width / 50,
                           child: ElevatedButton(
-                            onPressed:
-                                va.loaderBool || va.customerCurrentPageIndex <= 0
-                                    ? null
-                                    : () => va.fetchCustomersReportsAtPage(
-                                        va.customerCurrentPageIndex - 1,
-                                        from,
-                                        va.routeNoSelected),
+                            onPressed: va.loaderBool ||
+                                    va.customerCurrentPageIndex <= 0
+                                ? null
+                                : () {
+                                    final targetPage =
+                                        va.customerCurrentPageIndex - 1;
+                                    if (regionId.isNotEmpty) {
+                                      va.fetchCustomersReportsAtPageGM(
+                                          targetPage,
+                                          widget.from,
+                                          va.routeNoSelected,
+                                          regionId);
+                                    } else if (isBranchManager) {
+                                      va.fetchCustomersReportsAtPage(
+                                          targetPage,
+                                          widget.from,
+                                          va.routeNoSelected);
+                                    } else {
+                                      va.fetchCustomersReportsAtPageGMHome(
+                                          targetPage,
+                                          widget.from,
+                                          va.routeNoSelected);
+                                    }
+                                  },
                             style: ElevatedButton.styleFrom(
                                 padding: EdgeInsets.zero),
                             child: Icon(
@@ -622,8 +876,26 @@ class NewCustomer extends StatelessWidget {
                             children: [
                               for (int i = startPage; i <= endPage; i++)
                                 InkWell(
-                                  onTap: () => va.fetchCustomersReportsAtPage(
-                                      i - 1, from, va.routeNoSelected),
+                                  onTap: () {
+                                    final targetPage = i - 1;
+                                    if (regionId.isNotEmpty) {
+                                      va.fetchCustomersReportsAtPageGM(
+                                          targetPage,
+                                          widget.from,
+                                          va.routeNoSelected,
+                                          regionId);
+                                    } else if (isBranchManager) {
+                                      va.fetchCustomersReportsAtPage(
+                                          targetPage,
+                                          widget.from,
+                                          va.routeNoSelected);
+                                    } else {
+                                      va.fetchCustomersReportsAtPageGMHome(
+                                          targetPage,
+                                          widget.from,
+                                          va.routeNoSelected);
+                                    }
+                                  },
                                   child: Container(
                                     margin: EdgeInsets.symmetric(
                                         horizontal: width / 350),
@@ -665,10 +937,27 @@ class NewCustomer extends StatelessWidget {
                                     (va.customerCurrentPageIndex + 1) >=
                                         totalPages
                                 ? null
-                                : () => va.fetchCustomersReportsAtPage(
-                                    va.customerCurrentPageIndex + 1,
-                                    from,
-                                    va.routeNoSelected),
+                                : () {
+                                    final targetPage =
+                                        va.customerCurrentPageIndex + 1;
+                                    if (regionId.isNotEmpty) {
+                                      va.fetchCustomersReportsAtPageGM(
+                                          targetPage,
+                                          widget.from,
+                                          va.routeNoSelected,
+                                          regionId);
+                                    } else if (isBranchManager) {
+                                      va.fetchCustomersReportsAtPage(
+                                          targetPage,
+                                          widget.from,
+                                          va.routeNoSelected);
+                                    } else {
+                                      va.fetchCustomersReportsAtPageGMHome(
+                                          targetPage,
+                                          widget.from,
+                                          va.routeNoSelected);
+                                    }
+                                  },
                             style: ElevatedButton.styleFrom(
                                 padding: EdgeInsets.zero),
                             child: Icon(

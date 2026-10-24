@@ -364,7 +364,12 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
               routeId: sidebarProvider.selectedRouteId ?? '',
               routeNumber: sidebarProvider.selectedRouteNumber ?? '',
             );
-          if (sidebarProvider.showNewCustomer == true) return NewCustomer();
+          if (sidebarProvider.showNewCustomer == true)
+            return NewCustomer(
+              userRole: 'Branch Manager',
+              branchRegion: widget.regionName,
+              branchRegionId: widget.regionId,
+            );
           if (sidebarProvider.showRouteDetail == true) return RoutePage();
           if (sidebarProvider.showServiceAgreement == true)
             return ServiceAgreementTabBar(
@@ -397,7 +402,12 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
               routeId: sidebarProvider.selectedRouteId ?? '',
               routeNumber: sidebarProvider.selectedRouteNumber ?? '',
             );
-          if (sidebarProvider.showNewCustomer == true) return NewCustomer();
+          if (sidebarProvider.showNewCustomer == true)
+            return NewCustomer(
+              userRole: 'Branch Manager',
+              branchRegion: widget.regionName,
+              branchRegionId: widget.regionId,
+            );
 
           if (sidebarProvider.showServiceAgreement == true)
             return ServiceAgreementTabBar(

@@ -1404,6 +1404,46 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<String> _resolveAddedTypeRoles(String selectedType) {
+    final cat = selectedType.trim().toLowerCase();
+    if (cat == 'salesman' || cat == 'sale man' || cat == 'sales man') {
+      return [
+        'SALESMAN',
+        'salesman',
+        'Salesman',
+        'Sales Man',
+        'sales man',
+        'SALES MAN',
+      ];
+    } else if (cat == 'sales executive') {
+      return [
+        'SALES EXECUTIVE',
+        'Sales Executive',
+        'sales executive',
+      ];
+    } else if (cat == 'Sales Manager' || cat == 'branch manager') {
+      return [
+        'BRANCH MANAGER',
+        'Branch Manager',
+        'branch manager',
+        'Manager',
+        'manager',
+        'MANAGER',
+        'SalesManager',
+        'Sales Manager',
+        'sales manager',
+        'SALES MANAGER',
+      ];
+    } else if (cat == 'driver') {
+      return [
+        'DRIVER',
+        'Driver',
+        'driver',
+      ];
+    }
+    return [selectedType];
+  }
+
   Query _baseCustomerQuery(String regionID, String from, String routeNo) {
     Query query = db
         .collection('CUSTOMERS')
@@ -1418,8 +1458,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     }
 
     if (filterSelectedCategory != null && filterSelectedCategory!.isNotEmpty) {
-      query =
-          query.where('ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
+      final roles = _resolveAddedTypeRoles(filterSelectedCategory!);
+      query = query.where('ADDED_ADMIN_TYPE', whereIn: roles);
     }
 
     if (_selectedFromDate != null && _selectedToDate == null) {
@@ -1468,8 +1508,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     }
 
     if (filterSelectedCategory != null && filterSelectedCategory!.isNotEmpty) {
-      query =
-          query.where('ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
+      final roles = _resolveAddedTypeRoles(filterSelectedCategory!);
+      query = query.where('ADDED_ADMIN_TYPE', whereIn: roles);
     }
 
     if (_selectedFromDate != null && _selectedToDate == null) {
