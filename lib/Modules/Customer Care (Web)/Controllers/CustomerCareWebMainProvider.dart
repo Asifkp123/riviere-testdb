@@ -6241,7 +6241,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             customerDataForNewStructireHome = newCustomer.isNotEmpty
                 ? newCustomer
                 : customerDataForNewStructireHome;
-            if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
+            if (fromWhere == "New Connection" &&
+                connectionAddedBy != null &&
+                connectionAddedBy.isNotEmpty) {
               fetchCustomerAfterAddNewCustomer(connectionAddedBy, context);
             }
             notifyListeners();
@@ -6341,7 +6343,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             );
           }
         } else {
-          if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
+          if (fromWhere == "New Connection" &&
+              connectionAddedBy != null &&
+              connectionAddedBy.isNotEmpty) {
             map["CUSTOMER_ID"] = connectionAddedBy;
           }
           map["ROUTE"] = _selectedRoutes ?? "";

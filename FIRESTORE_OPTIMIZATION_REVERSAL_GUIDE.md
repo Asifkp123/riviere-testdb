@@ -1893,6 +1893,24 @@
 
 ---
 
+### 14. Customer Care Add Customer: Unbinding from Existing Customer ID
+
+#### A. Document & Code Isolation for Add Customer (`addNewCustomer.dart` & `CustomerCareWebMainProvider.dart`)
+* **Files**:
+  - `lib/Modules/Customer Care (Web)/Widgets/showDialogs/addNewCustomer.dart`: [Line ~3904](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Widgets/showDialogs/addNewCustomer.dart#L3904)
+  - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`: [Lines ~6193, ~6343](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart#L6343)
+* **What was changed**:
+  - Previously, when submitting under "Existing Customer" in `addNewCustomer.dart`, the form passed `log.selectedCustomerIDForNewStructure` as `connectionAddedBy`. In `CustomerCareWebMainProvider.addNewCustomerForCC`, this caused `map["CUSTOMER_ID"]` to be overridden with `connectionAddedBy`, merging into the existing customer doc and causing new customer submissions with shared/existing phone numbers to overwrite the original customer record ("sufe 1").
+  - Restricted the `map["CUSTOMER_ID"] = connectionAddedBy` override strictly to `fromWhere == "New Connection"`.
+  - In `addNewCustomer.dart`, passed empty string `""` for `connectionAddedBy` so each newly created customer retains their own distinct document ID (`CCE...`).
+  - Preserved original `CUSTOMER_CODE` resolution for `selectedIndex == 1` ("Existing Customer").
+* **Impact**: Ensures that every customer created via the Add Customer dialog receives their own separate document and ID in Firestore without overwriting the existing customer's document.
+* **How to Revert**:
+  - In `addNewCustomer.dart`, revert `""` back to `log.selectedCustomerIDForNewStructure`.
+  - In `CustomerCareWebMainProvider.dart`, remove the `fromWhere == "New Connection"` check before `map["CUSTOMER_ID"] = connectionAddedBy`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
