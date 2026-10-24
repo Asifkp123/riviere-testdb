@@ -370,8 +370,8 @@ class CouponSaleForCashier extends StatelessWidget {
             ),
           ),
           SizedBox(height: 4),
+          // Bill details list
           ...row.billDetails.map((detail) {
-            print("🎨 [UI CouponSale] BillDetail: customerName='${detail.customerName}', customerCode='${detail.customerCode}', phone='${detail.customerPhone}'");
             return Container(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
               margin: const EdgeInsets.only(bottom: 2),
@@ -391,7 +391,9 @@ class CouponSaleForCashier extends StatelessWidget {
                   Expanded(
                     flex: 2,
                     child: Text(
-                      detail.customerCode.isEmpty ? '-' : detail.customerCode,
+                      detail.customerCode.isNotEmpty
+                          ? detail.customerCode
+                          : (detail.customerId.isNotEmpty ? detail.customerId : '-'),
                       style: TextStyle(fontSize: 12),
                     ),
                   ),

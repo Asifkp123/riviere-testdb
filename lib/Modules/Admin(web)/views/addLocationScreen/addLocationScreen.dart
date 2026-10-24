@@ -196,6 +196,14 @@ class _AddLocationScreenState extends State<AddLocationScreen> {
                           tooltip: 'Refresh',
                           onTap: () => _onRefresh(values),
                         ),
+                        const SizedBox(width: 10),
+                        Tooltip(
+                          message: 'Download Excel',
+                          child: ExcelDownloadButton(
+                            isLoading: values.isDownloadingLocationExcel,
+                            onTap: () => values.downloadLocationsExcel(context),
+                          ),
+                        ),
                         if (values.canAdd('location')) ...[
                           const SizedBox(width: 10),
                           PrimaryButton_Widget(

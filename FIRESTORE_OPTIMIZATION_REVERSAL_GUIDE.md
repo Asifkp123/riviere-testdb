@@ -280,6 +280,33 @@
 * **How to Revert**:
   - Remove `_cachedStaffCounts`, `_cachedStaffPagesMap`, `_cachedStaffLastDocMap`, and `clearStaffDetailsCache()`.
   - Revert `fetchStaffDetails` and `fetchNextStaffPage` to fetch directly without checking `_cachedStaffPagesMap` or `_cachedStaffCounts`.
+#### I. Admin Task Screen Rescheduled Date Dual-Query Filtering & Cards Integration
+* **File Lines**:
+  - Controller: [`admin_controllers.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart) (Lines ~19020–29035)
+  - Helper: [`task_rescheduled_date_helper.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/views/task/widgets/task_rescheduled_date_helper.dart)
+  - Task Screen: [`admin_task_screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/views/task/admin_task_screen.dart)
+  - Task Cards:
+    - [`phone_order_widgets.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/views/task/widgets/phone_order_widgets.dart) (`OrderCard`)
+    - [`raise_ticket_widgets.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/views/task/widgets/raise_ticket_widgets.dart) (`TicketCard`)
+    - [`new_customer_widgets.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/views/task/widgets/new_customer_widgets.dart) (`NewCustomerCard`)
+    - [`new_connection_widgets.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/views/task/widgets/new_connection_widgets.dart) (`NewConnectionCard`)
+    - [`existing_customer_task_widgets.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/views/task/widgets/existing_customer_task_widgets.dart) (`ExistingCustomerCard`)
+    - [`other_task_widgets.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/views/task/widgets/other_task_widgets.dart) (`OtherTaskCard`)
+    - [`service_request_task_widgets.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/views/task/widgets/service_request_task_widgets.dart) (`ServiceRequestCard`)
+    - [`return_product_widgets.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/views/task/widgets/return_product_widgets.dart) (`ReturnProductCard`)
+    - [`location_shifted_widgets.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/views/task/widgets/location_shifted_widgets.dart) (`LocationShiftedCard`)
+* **What was changed**:
+  1. **Dual-Query Strategy on Date Filter (`fromDate` & `toDate`)**:
+     - When status is `ALL` or `PENDING` (or default): Concurrently executes Query A (`CREATED_AT` within date range) and Query B (`RESCHEDULED_DATE` within date range with status `RESCHEDULED`), merges documents by ID to prevent duplicates, and sorts descending by effective date (`_getActivityEffectiveDateTime`, `_getTicketEffectiveDateTime`, or `_getOrderEffectiveDateTime`).
+     - When status is `RESCHEDULED`: Queries by `RESCHEDULED_DATE` in range with status `RESCHEDULED`.
+     - In-memory fallback queries check `_getActivityEffectiveDateTime` so tasks rescheduled into the date range are never omitted.
+     - Pagination (`fetchNext...Page`) selects `dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT"`.
+  2. **Displaying Rescheduled Date on Task Cards**:
+     - Created `task_rescheduled_date_helper.dart` with `buildActivityRescheduledDateBadge`, `buildPhoneOrderRescheduledDateBadge`, and `buildTicketRescheduledDateBadge`.
+     - Displays `Rescheduled: <date>` in `Colors.orange[700]` matching `activities_new_structure_dashboard.dart`.
+* **How to Revert**:
+  - In `admin_controllers.dart`: Revert `fetchInitial...` methods to query solely on `CREATED_AT` without dual-querying `RESCHEDULED_DATE`.
+  - In the task card widgets: Remove `task_rescheduled_date_helper.dart` imports and calls to the badge builders.
 
 ---
 
@@ -784,9 +811,9 @@
   2. **`fetchSalesExecitiveAddCustomer()`** (`CustomerCareWebMainProvider.dart`): Added cache check against `_cachedSalesExecutiveListMap` to prevent repeated reads on checkbox toggles, and replaced full-collection `catch (_)` fallback with targeted query for `'Sales Executive'`.
   3. **`fetchSalesExecitiveDataByRegion()`** (`CustomerCareWebMainProvider.dart`): Replaced full-collection fallbacks (`db.collection('STAFF_DETAILS').get()`) with single-role targeted queries.
   4. **Report & Transfer Staff Dropdowns** (`admin_controllers.dart`):
-     - Added cache maps: `_cachedSalesExecutivesToMap`, `_cachedSalesManToMap`, `_cachedSalesExecutiveAndSalesmanNamesMap`.
-     - Added cache checks to `fetchAndAddSalesExecutiveNamesTo()`, `fetchAndAddSalesManNamesTo()`, and `fetchAndAddSalesExecutiveAndSalesmanNames()`.
-     - Wired cache invalidation into `clearSalesManNamesCache()`.
+    - Added cache maps: `_cachedSalesExecutivesToMap`, `_cachedSalesManToMap`, `_cachedSalesExecutiveAndSalesmanNamesMap`.
+    - Added cache checks to `fetchAndAddSalesExecutiveNamesTo()`, `fetchAndAddSalesManNamesTo()`, and `fetchAndAddSalesExecutiveAndSalesmanNames()`.
+    - Wired cache invalidation into `clearSalesManNamesCache()`.
 * **Impact**:
   - Eliminates repeated queries to `STAFF_DETAILS` whenever customer assignment dialogs, route switches, or report filters change.
   - Eliminates full collection downloads (~1,568 reads/call) when whereIn queries hit fallbacks.
@@ -900,16 +927,16 @@
 * **What was changed**:
   1. **`web_splashscreen.dart`**: Commented out `custWebPro.fetchStaffForSections();` on login / startup. Section staff is already queried on demand via `fetchStaffByRouteAndSection` when a user selects a route/section.
   2. **`fetchCustomerCareStaffNames()` & `fetchAgentsData()`** (`CustomerCareWebMainProvider.dart`):
-     - Both queries target `STAFF_DETAILS` where `STAFF_JOB_ROLE == 'Customer Care'`.
-     - Synchronized their caches: `fetchAgentsData` now populates `_cachedCustomerCareStaffNamesList` and `customerCareStaffNamesList`, and `fetchCustomerCareStaffNames` reuses `_cachedAgentsList` if available, preventing duplicate fetches between Activities and Pending Tasks.
+    - Both queries target `STAFF_DETAILS` where `STAFF_JOB_ROLE == 'Customer Care'`.
+    - Synchronized their caches: `fetchAgentsData` now populates `_cachedCustomerCareStaffNamesList` and `customerCareStaffNamesList`, and `fetchCustomerCareStaffNames` reuses `_cachedAgentsList` if available, preventing duplicate fetches between Activities and Pending Tasks.
   3. **`fetchStaffByRouteAndSection()`** (`CustomerCareWebMainProvider.dart`):
-     - Added early lookup against `sectionStaffMap[cleanSection]`. If the staff is already resolved for this section, returns immediately without re-querying Firestore.
+    - Added early lookup against `sectionStaffMap[cleanSection]`. If the staff is already resolved for this section, returns immediately without re-querying Firestore.
   4. **`fetchStaffForSections()`** (`CustomerCareWebMainProvider.dart`):
-     - Scoped query by `STAFF_REGION` when `regionName` is present, with fallback if not found.
+    - Scoped query by `STAFF_REGION` when `regionName` is present, with fallback if not found.
   5. **`fetchAgents()`** (`AllCallTypeProviderCustomerCareManager.dart`):
-     - Replaced unfiltered `db.collection("STAFF_DETAILS").get()` with `.where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")`.
+    - Replaced unfiltered `db.collection("STAFF_DETAILS").get()` with `.where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")`.
   6. **`FirestoreLogger` Session Tracking**:
-     - Added `FirestoreLogger.I.startSession(...)` and `session.trackRead(...)` tracking across all staff-related functions in `CustomerCareWebMainProvider`: `fetchSalesMangerData`, `fetchSalesExecitiveData`, `fetchSalesExecitiveDataByRegion`, `fetchSalesExecutiveName`, `fetchSalesManName`, and `fetchSalesExecitiveAddCustomer`.
+    - Added `FirestoreLogger.I.startSession(...)` and `session.trackRead(...)` tracking across all staff-related functions in `CustomerCareWebMainProvider`: `fetchSalesMangerData`, `fetchSalesExecitiveData`, `fetchSalesExecitiveDataByRegion`, `fetchSalesExecutiveName`, `fetchSalesManName`, and `fetchSalesExecitiveAddCustomer`.
 * **Impact**:
   - Eliminates **1,695 reads on every app launch / page refresh**.
   - Eliminates **1,695 reads on Tickets dashboard load**.
@@ -941,14 +968,14 @@
   - `lib/Modules/SalesManager/views/homeScreen.dart/editShiftLocationScreen.dart`
 * **What was changed**:
   1. **Map Utilities (`map_utils.dart`)**:
-     - Added robust URL detection (`isGoogleMapsUrl`), canonical formatting (`formatMapsUrl`), launcher (`openGoogleMapsLocation`), and universal coordinate parser (`parseLatLngFromUrlOrText`) supporting `!3d!4d`, `@lat,lng`, `?q=lat,lng`, and standard lat/lng.
+    - Added robust URL detection (`isGoogleMapsUrl`), canonical formatting (`formatMapsUrl`), launcher (`openGoogleMapsLocation`), and universal coordinate parser (`parseLatLngFromUrlOrText`) supporting `!3d!4d`, `@lat,lng`, `?q=lat,lng`, and standard lat/lng.
   2. **Prevent GPS Fallback When Valid Location Exists**:
-     - In `DetailedMapScreen` and `DetailedMapScreenSalesManager`, extraction failures on Google Maps links no longer fall back to device current GPS (`_getCurrentLocation()`); instead, they launch the exact location in Google Maps directly.
-     - In `MapProvider`, `_initializeMap` skips GPS fetching when `isGoogleMapsUrl(_address)` or valid address is present.
+    - In `DetailedMapScreen` and `DetailedMapScreenSalesManager`, extraction failures on Google Maps links no longer fall back to device current GPS (`_getCurrentLocation()`); instead, they launch the exact location in Google Maps directly.
+    - In `MapProvider`, `_initializeMap` skips GPS fetching when `isGoogleMapsUrl(_address)` or valid address is present.
   3. **Auto Coordinate Extraction on Save**:
-     - When saving new connections or updating shift locations, coordinates are extracted from Google Maps links and written to Firestore (`LATITUDE`, `LONGITUDE`, `SHIFTED_STREET_LAT`, `SHIFTED_STREET_LONG`).
+    - When saving new connections or updating shift locations, coordinates are extracted from Google Maps links and written to Firestore (`LATITUDE`, `LONGITUDE`, `SHIFTED_STREET_LAT`, `SHIFTED_STREET_LONG`).
   4. **Open in Maps & Map Picker Support**:
-     - Clicking saved Google Maps links opens them in Google Maps without overriding location, while map pin buttons allow interactive map picking directly.
+    - Clicking saved Google Maps links opens them in Google Maps without overriding location, while map pin buttons allow interactive map picking directly.
 * **Impact**:
   - Ensures Google Maps links saved for a building open the exact location when clicked from any screen (Pending Tasks, Service Requests, Edit Connection, Shift Location).
   - Eliminates map jumps to current device GPS location.
@@ -967,16 +994,16 @@
   - `lib/Modules/Salesman/views/serviceRequestScreen/PendingServiceRequestList.dart`
 * **What was changed**:
   1. **Salesman Rejection with Reason**:
-     - Salesman reject dialog prompts for a rejection reason.
-     - `updateAcknowledgmentStatus` sets `ACKNOWLEDGMENT_STATUS: 'REJECTED'`, `REJECTION_REMARK: remarks`, `CALL_TYPE_STATUS: 'REASSIGN'`, `STATUS: 'REASSIGN'`, and adds the task to `CUSTOMER_CARE_PENDING_TASKS`.
-     - Updates `SERVICE_REQUEST`, `CUSTOMER_CARE_LOGS`, and `CUSTOMER_LOGS`.
+    - Salesman reject dialog prompts for a rejection reason.
+    - `updateAcknowledgmentStatus` sets `ACKNOWLEDGMENT_STATUS: 'REJECTED'`, `REJECTION_REMARK: remarks`, `CALL_TYPE_STATUS: 'REASSIGN'`, `STATUS: 'REASSIGN'`, and adds the task to `CUSTOMER_CARE_PENDING_TASKS`.
+    - Updates `SERVICE_REQUEST`, `CUSTOMER_CARE_LOGS`, and `CUSTOMER_LOGS`.
   2. **Customer Care Reassignment Flow**:
-     - `pending_service_request.dart`, `pendingTaskProviderNew.dart`, and `ActivityLogs_Widget.dart` recognize `REASSIGN` / `REJECTED` and display the **Reassign** button in orange (`Color(0xFFE65100)`).
-     - Opens `ServiceRequestForCustomerCare` in reassign mode (`isReassign: true`).
-     - Submitting the reassignment calls `updateServiceRequest(isReassign: true)`:
-       - Forks a new document ID in `CUSTOMER_LOGS` and `CUSTOMER_CARE_LOGS` (`${requestId}_${timestamp}`) to preserve the rejected record as an audit trail.
-       - Re-assigns the `SERVICE_REQUEST` document to the new staff/route and resets status to `'PENDING'`.
-       - Deletes the item from `CUSTOMER_CARE_PENDING_TASKS` and removes it from in-memory lists.
+    - `pending_service_request.dart`, `pendingTaskProviderNew.dart`, and `ActivityLogs_Widget.dart` recognize `REASSIGN` / `REJECTED` and display the **Reassign** button in orange (`Color(0xFFE65100)`).
+    - Opens `ServiceRequestForCustomerCare` in reassign mode (`isReassign: true`).
+    - Submitting the reassignment calls `updateServiceRequest(isReassign: true)`:
+      - Forks a new document ID in `CUSTOMER_LOGS` and `CUSTOMER_CARE_LOGS` (`${requestId}_${timestamp}`) to preserve the rejected record as an audit trail.
+      - Re-assigns the `SERVICE_REQUEST` document to the new staff/route and resets status to `'PENDING'`.
+      - Deletes the item from `CUSTOMER_CARE_PENDING_TASKS` and removes it from in-memory lists.
 * **Impact**:
   - Enables end-to-end service request reassignment with complete audit history preservation.
 * **How to Revert**:
@@ -991,16 +1018,16 @@
   - `lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart`
 * **What was changed**:
   1. **Sales Manager Rejection Routing**:
-     - When a task is rejected by a Salesman or Sales Executive, the app resolves `smId` from `REQUESTED_TYPE_ID`, `SALES_MANAGER_ID`, or `ASSIGNED_STAFF_ID` (when `ASSIGNED_TO == 'Sales Manager'`).
-     - If `smId` is present, rejection sets:
-       - `ASSIGNED_TO: 'Sales Manager'`
-       - `ASSIGNED_STAFF_ID: [smId]`
-       - `SALES_MANAGER_ID: smId`
-       - `STATUS: 'REASSIGN'`
-       - `CALL_TYPE_STATUS: 'REASSIGN'`
-       - `CALLED_STATUS: 'Pending'`
-     - Added to `ServiceRequestControllers.dart` (`updateAcknowledgmentStatus`), `salesManProvider.dart` (`updateTicketAcknowledgmentStatus`, `cancelCustomerOrder`), and `salesmanager_Home_Screen_Controller.dart` (persisting `SALES_MANAGER_ID`).
-     - Ensures tasks routed from a Sales Manager return directly to that Sales Manager's pending tasks on rejection.
+    - When a task is rejected by a Salesman or Sales Executive, the app resolves `smId` from `REQUESTED_TYPE_ID`, `SALES_MANAGER_ID`, or `ASSIGNED_STAFF_ID` (when `ASSIGNED_TO == 'Sales Manager'`).
+    - If `smId` is present, rejection sets:
+      - `ASSIGNED_TO: 'Sales Manager'`
+      - `ASSIGNED_STAFF_ID: [smId]`
+      - `SALES_MANAGER_ID: smId`
+      - `STATUS: 'REASSIGN'`
+      - `CALL_TYPE_STATUS: 'REASSIGN'`
+      - `CALLED_STATUS: 'Pending'`
+    - Added to `ServiceRequestControllers.dart` (`updateAcknowledgmentStatus`), `salesManProvider.dart` (`updateTicketAcknowledgmentStatus`, `cancelCustomerOrder`), and `salesmanager_Home_Screen_Controller.dart` (persisting `SALES_MANAGER_ID`).
+    - Ensures tasks routed from a Sales Manager return directly to that Sales Manager's pending tasks on rejection.
 * **How to Revert**:
   - Revert the files listed above using git.
 
@@ -1116,16 +1143,16 @@
   - `lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart`
 * **What was changed**:
   1. In `salesExecutiveProvider.dart`:
-     - Added `WaterPriceApprovalResult` and `evaluateWaterPriceApprovalStatus()` helper method that resolves candidate document IDs across all formats (`docId`, `enquiryId`, `customerId`, `CT$numCode`, `EN$numCode`, `CCE$numCode`).
-     - Checked in-memory unchanged price status (`initialCustomerWaterPrice == enteredWaterPrice`), `CUSTOMERS` collection, `WATER_PRICE_DISCOUNT_APPROVALS` collection (by candidate doc IDs and by `CUSTOMER_ID` and `ENQUIRY_ID` queries), and `ENQUIRIES` collection.
-     - Detects existing `APPROVED`, `REJECTED`, or `PENDING` states so duplicate approval requests are never sent.
-     - Integrated `evaluateWaterPriceApprovalStatus` into both `addEnquiry()` and `addEnquiryForExistingCustomer()`.
-     - Stored `currentPriceChangeStatus` and `initialCustomerWaterPrice` upon `initializeControllers` and reset them in `clearAddEnquiryControllers`.
-     - Ensured `CUSTOMER_PRICE` and `PRICE_CHANGE_STATUS` in both `enquiryMap` and `customerMap` use `approvalResult.finalPrice` and `approvalResult.finalStatus`.
-     - Guarded `WATER_PRICE_DISCOUNT_APPROVALS` document creation and push notifications (`sendEnquiryNotificationToSalesManager`) so they only trigger when `shouldSendNewApprovalRequest` is `true`.
-     - Deleted any pending discount approval document from `WATER_PRICE_DISCOUNT_APPROVALS` if price is changed back to normal baseline region price (`enteredPrice >= regionWaterPrice`).
+    - Added `WaterPriceApprovalResult` and `evaluateWaterPriceApprovalStatus()` helper method that resolves candidate document IDs across all formats (`docId`, `enquiryId`, `customerId`, `CT$numCode`, `EN$numCode`, `CCE$numCode`).
+    - Checked in-memory unchanged price status (`initialCustomerWaterPrice == enteredWaterPrice`), `CUSTOMERS` collection, `WATER_PRICE_DISCOUNT_APPROVALS` collection (by candidate doc IDs and by `CUSTOMER_ID` and `ENQUIRY_ID` queries), and `ENQUIRIES` collection.
+    - Detects existing `APPROVED`, `REJECTED`, or `PENDING` states so duplicate approval requests are never sent.
+    - Integrated `evaluateWaterPriceApprovalStatus` into both `addEnquiry()` and `addEnquiryForExistingCustomer()`.
+    - Stored `currentPriceChangeStatus` and `initialCustomerWaterPrice` upon `initializeControllers` and reset them in `clearAddEnquiryControllers`.
+    - Ensured `CUSTOMER_PRICE` and `PRICE_CHANGE_STATUS` in both `enquiryMap` and `customerMap` use `approvalResult.finalPrice` and `approvalResult.finalStatus`.
+    - Guarded `WATER_PRICE_DISCOUNT_APPROVALS` document creation and push notifications (`sendEnquiryNotificationToSalesManager`) so they only trigger when `shouldSendNewApprovalRequest` is `true`.
+    - Deleted any pending discount approval document from `WATER_PRICE_DISCOUNT_APPROVALS` if price is changed back to normal baseline region price (`enteredPrice >= regionWaterPrice`).
   2. In `enquiryButtonTab_Screen.dart`:
-     - Added checks on category button `onTap` callbacks to return early if the category is already active, preventing unwanted reset of controllers and water price.
+    - Added checks on category button `onTap` callbacks to return early if the category is already active, preventing unwanted reset of controllers and water price.
 * **How to Revert**:
   - In `salesExecutiveProvider.dart`, restore unconditional `checkWaterPriceChange()` triggers in `addEnquiry` and `addEnquiryForExistingCustomer`.
 
@@ -1135,12 +1162,12 @@
   - `lib/Modules/Sales Executive/models/customerDetailsModel.dart`
 * **What was changed**:
   1. In `customerDetailsModel.dart`:
-     - Added `referralByName` and `referralByStaffType` fields, included in constructor, `copyWith`, `clone`, and parsed in `fromMap` (`REFERAL_BY_NAME`, `REFERAL_BY_STAFF_TYPE`).
+    - Added `referralByName` and `referralByStaffType` fields, included in constructor, `copyWith`, `clone`, and parsed in `fromMap` (`REFERAL_BY_NAME`, `REFERAL_BY_STAFF_TYPE`).
   2. In `salesExecutiveProvider.dart`:
-     - Added helper `getReferralStaffDetails(rawRefCode)` to look up staff name and job role from `STAFF_DETAILS` by `STAFF_EMPLOYEE_ID` (and document ID fallback).
-     - In `addEnquiry`, `addCustomersFromEnquiries`, and `addExistingCustomerProducts`: resolved referral code and stored `REFERAL_BY_NAME` and `REFERAL_BY_STAFF_TYPE` on `enquiryMap` for `ENQUIRIES`.
-     - In `addEnquiryFromContinue`: updated `CUSTOMERS` and `ENQUIRIES` with `REFERAL_BY_NAME` and `REFERAL_BY_STAFF_TYPE`.
-     - In `enquiryToBillsFromContinue`: resolved `refName` (`REFERAL_BY_NAME`) and `refStaffType` (`REFERAL_BY_STAFF_TYPE`) from `customerData`, `ENQUIRIES` snapshot, or `STAFF_DETAILS`, and added them to `salesMap` before writing to `BILLS` and `SERVICE_AGREEMENTS`.
+    - Added helper `getReferralStaffDetails(rawRefCode)` to look up staff name and job role from `STAFF_DETAILS` by `STAFF_EMPLOYEE_ID` (and document ID fallback).
+    - In `addEnquiry`, `addCustomersFromEnquiries`, and `addExistingCustomerProducts`: resolved referral code and stored `REFERAL_BY_NAME` and `REFERAL_BY_STAFF_TYPE` on `enquiryMap` for `ENQUIRIES`.
+    - In `addEnquiryFromContinue`: updated `CUSTOMERS` and `ENQUIRIES` with `REFERAL_BY_NAME` and `REFERAL_BY_STAFF_TYPE`.
+    - In `enquiryToBillsFromContinue`: resolved `refName` (`REFERAL_BY_NAME`) and `refStaffType` (`REFERAL_BY_STAFF_TYPE`) from `customerData`, `ENQUIRIES` snapshot, or `STAFF_DETAILS`, and added them to `salesMap` before writing to `BILLS` and `SERVICE_AGREEMENTS`.
 * **How to Revert**:
   - Remove `getReferralStaffDetails` and remove the referral name/staff type assignment lines in `salesExecutiveProvider.dart` and `customerDetailsModel.dart`.
 
@@ -1151,13 +1178,13 @@
   - `lib/Modules/Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart`
 * **What was changed**:
   1. In `salesManProvider.dart`:
-     - In `populateBaseSalesData`: Fetched the customer document directly from the `CUSTOMERS` collection (`customerDocId`, fallback `enquiryId`), read `JOINED_DATE` (fallback `CUSTOMER_JOINED_DATE`), converted to `Timestamp` format, and added `JOINED_DATE` and `CUSTOMER_JOINED_DATE` to `salesMap`.
-     - In `addDailySales`: Ensured `await populateBaseSalesData(...)` is awaited and verified `salesMap["JOINED_DATE"]` is populated before writing to `BILLS`.
-     - In `processAgreementProductReturn` and `processExtraAgreementForStandby`: Awaited `populateBaseSalesData`.
+    - In `populateBaseSalesData`: Fetched the customer document directly from the `CUSTOMERS` collection (`customerDocId`, fallback `enquiryId`), read `JOINED_DATE` (fallback `CUSTOMER_JOINED_DATE`), converted to `Timestamp` format, and added `JOINED_DATE` and `CUSTOMER_JOINED_DATE` to `salesMap`.
+    - In `addDailySales`: Ensured `await populateBaseSalesData(...)` is awaited and verified `salesMap["JOINED_DATE"]` is populated before writing to `BILLS`.
+    - In `processAgreementProductReturn` and `processExtraAgreementForStandby`: Awaited `populateBaseSalesData`.
   2. In `salesExecutiveProvider.dart`:
-     - In `enquiryToBillsFromContinue`: Fetched customer document from `CUSTOMERS` collection; if `JOINED_DATE` exists, preserved that date and set `salesMap["JOINED_DATE"] = custJoinedDate` for `BILLS`, and avoided overwriting existing customer joined dates with `now`.
+    - In `enquiryToBillsFromContinue`: Fetched customer document from `CUSTOMERS` collection; if `JOINED_DATE` exists, preserved that date and set `salesMap["JOINED_DATE"] = custJoinedDate` for `BILLS`, and avoided overwriting existing customer joined dates with `now`.
   3. In `sales_details_screen.dart`:
-     - Awaited `salesmanPro.addDailySales(...)` inside `handleSale` to ensure clean asynchronous completion.
+    - Awaited `salesmanPro.addDailySales(...)` inside `handleSale` to ensure clean asynchronous completion.
 * **How to Revert**:
   - In `salesManProvider.dart`, remove `salesMap["JOINED_DATE"]` assignment and customer lookup in `populateBaseSalesData`.
   - In `salesExecutiveProvider.dart`, restore unconditional `"JOINED_DATE": Timestamp.fromDate(now)` in `enquiryToBillsFromContinue`.
@@ -1175,24 +1202,24 @@
   - [`index.js`](file:///d:/projects/rivierabackend/src/index.js)
 * **What was changed**:
   1. **Partitioned & Clustered Snapshot Table (`service_agreements_snapshot`)**:
-     - Built daily partitioned snapshot table `PARTITION BY added_date`, `CLUSTER BY ROUTE_NUMBER, REGION, AGREEMENT_TYPE, CUSTOMER_CATEGORY`.
-     - Deduplicated all historical agreements into 843,526 verified agreements with full schema normalization and complete `raw_data` preserving 100% of nested fields.
+    - Built daily partitioned snapshot table `PARTITION BY added_date`, `CLUSTER BY ROUTE_NUMBER, REGION, AGREEMENT_TYPE, CUSTOMER_CATEGORY`.
+    - Deduplicated all historical agreements into 843,526 verified agreements with full schema normalization and complete `raw_data` preserving 100% of nested fields.
   2. **BigQuery Search Index (`service_agreements_search_idx`)**:
-     - Applied Search Index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, AGREEMENT_ID, BILL_ID, BUILDING_NAME, ADDED_BY_NAME)`.
-     - Enables tokenized sub-second search with `SEARCH(...)` without full table scans.
+    - Applied Search Index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, AGREEMENT_ID, BILL_ID, BUILDING_NAME, ADDED_BY_NAME)`.
+    - Enables tokenized sub-second search with `SEARCH(...)` without full table scans.
   3. **Hybrid Real-Time View (`service_agreements_search_live`)**:
-     - Merges `service_agreements_snapshot` with real-time changelog events from `SERVICE_AGREEMENTS_raw_changelog` where `timestamp >= currentUtcTimestamp`.
-     - Delivers 100% real-time Firestore sync with zero latency lag while keeping real-time changelog scan at 0 MB.
+    - Merges `service_agreements_snapshot` with real-time changelog events from `SERVICE_AGREEMENTS_raw_changelog` where `timestamp >= currentUtcTimestamp`.
+    - Delivers 100% real-time Firestore sync with zero latency lag while keeping real-time changelog scan at 0 MB.
   4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
-     - Created [`src/cron/serviceAgreementSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/serviceAgreementSnapshotCron.js) scheduled daily at **03:05 PM GST / UAE Time** (`5 15 * * *`).
-     - Added atomic swap (`CREATE OR REPLACE TABLE`) with zero downtime.
-     - Added manual trigger endpoint: `POST /api/admin/refresh-service-agreements-snapshot`.
+    - Created [`src/cron/serviceAgreementSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/serviceAgreementSnapshotCron.js) scheduled daily at **03:05 PM GST / UAE Time** (`5 15 * * *`).
+    - Added atomic swap (`CREATE OR REPLACE TABLE`) with zero downtime.
+    - Added manual trigger endpoint: `POST /api/admin/refresh-service-agreements-snapshot`.
   5. **Updated Backend Query Controller ([`fetchServiceAgreementsBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchServiceAgreementsBigQuery.js))**:
-     - Switched table reference to `service_agreements_search_live`.
-     - Applied partition pruning on `added_date BETWEEN DATE_SUB(@startDate, INTERVAL 1 DAY) AND DATE_ADD(@endDate, INTERVAL 1 DAY)`.
-     - Applied direct clustered filters on `ROUTE_NUMBER`, `REGION`, `AGREEMENT_TYPE`, `CUSTOMER_CATEGORY`.
-     - Integrated `SEARCH(...)` on search terms.
-     - Retained 60s in-memory LRU cache (`agreementCache`) for 0 ms, 0 MB repeat searches.
+    - Switched table reference to `service_agreements_search_live`.
+    - Applied partition pruning on `added_date BETWEEN DATE_SUB(@startDate, INTERVAL 1 DAY) AND DATE_ADD(@endDate, INTERVAL 1 DAY)`.
+    - Applied direct clustered filters on `ROUTE_NUMBER`, `REGION`, `AGREEMENT_TYPE`, `CUSTOMER_CATEGORY`.
+    - Integrated `SEARCH(...)` on search terms.
+    - Retained 60s in-memory LRU cache (`agreementCache`) for 0 ms, 0 MB repeat searches.
 * **Impact**:
   - Drops BigQuery scan from **4,423.55 MB / 2,735 MB down to ~8 MB – 65 MB** (a **98.5% – 99.8% reduction**).
   - Page refresh / pagination within 60 seconds loads in **0 ms at 0 MB**.
@@ -1209,13 +1236,13 @@
   - [`companyAdjustmentReportScreen.dart`](file:///d:/projects/riviere/lib/Modules/Admin(web)/views/reportsScreen/companyAdjustmentReportScreen.dart)
 * **What was changed**:
   1. **SQL Filter Pushdown**: Replaced the previous unconstrained table fetch (which pulled all documents into Node.js memory and performed client-side JavaScript loops) with native parameterized BigQuery SQL filters for:
-     - `startMs` & `endMs` (robust `added_date_ms` evaluating `_seconds`, `seconds`, `ADDED_DATE_MILLIS`, string date formats, and changelog timestamp)
-     - `regionQuery` (`REGION_NAME`)
-     - `routeQuery` (word boundaries and array containment on `ROUTE_NUMBER`)
-     - `staff` (`ADDED_BY_NAME`) & `staffType` (`ADDED_BY_TYPE`)
-     - `status` (`APPROVAL_STATUS` handling `APPROVED`, `REJECT`, and `REJECTED`)
-     - `productCategory` & `quantity` (evaluated inside `OTHER_PRODUCTS` array via `EXISTS / UNNEST`)
-     - `queryText` (full-text search across IDs, regions, staff, remarks, status, routes, and products)
+    - `startMs` & `endMs` (robust `added_date_ms` evaluating `_seconds`, `seconds`, `ADDED_DATE_MILLIS`, string date formats, and changelog timestamp)
+    - `regionQuery` (`REGION_NAME`)
+    - `routeQuery` (word boundaries and array containment on `ROUTE_NUMBER`)
+    - `staff` (`ADDED_BY_NAME`) & `staffType` (`ADDED_BY_TYPE`)
+    - `status` (`APPROVAL_STATUS` handling `APPROVED`, `REJECT`, and `REJECTED`)
+    - `productCategory` & `quantity` (evaluated inside `OTHER_PRODUCTS` array via `EXISTS / UNNEST`)
+    - `queryText` (full-text search across IDs, regions, staff, remarks, status, routes, and products)
   2. **Single-Pass Window Pagination**: Uses `COUNT(1) OVER()` to return total matching record count along with `LIMIT @limit OFFSET @offset`, completely removing Node.js in-memory sorting and `.slice(...)`.
   3. **In-Memory LRU Cache**: Added 60s TTL memory cache (`adjustmentCache`) for instant **0 ms / 0 MB ($0.00)** responses on repeat pagination or filter clicks.
   4. **Performance & MB Logging**: Tracks `totalBytesProcessed`, `totalBytesBilled`, `slotMillis`, `durationMs`, and `cacheHit`.
@@ -1234,26 +1261,26 @@
   - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
 * **What was changed**:
   1. **Partitioned & Clustered Base Snapshot Table (`riviere-a1ff4.BILLS.bills_snapshot`)**:
-     - Partitioned by `bill_date` (derived safely via `SAFE.DATE(SAFE.TIMESTAMP_MILLIS(...))` and `SAFE.DATE(SAFE.TIMESTAMP_SECONDS(...))` to prevent range crash errors on corrupt raw timestamps).
-     - Clustered by `ROUTE_NUMBER`, `REGION`, `STATUS`, `AGREEMENT_TYPE`.
-     - Baked 1.19+ Million verified deduplicated bill records.
+    - Partitioned by `bill_date` (derived safely via `SAFE.DATE(SAFE.TIMESTAMP_MILLIS(...))` and `SAFE.DATE(SAFE.TIMESTAMP_SECONDS(...))` to prevent range crash errors on corrupt raw timestamps).
+    - Clustered by `ROUTE_NUMBER`, `REGION`, `STATUS`, `AGREEMENT_TYPE`.
+    - Baked 1.19+ Million verified deduplicated bill records.
   2. **BigQuery Search Index (`bills_search_idx`)**:
-     - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, BILL_ID, BILL_NUMBER, BUILDING_NAME, ADDED_BY_NAME)`.
+    - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, BILL_ID, BILL_NUMBER, BUILDING_NAME, ADDED_BY_NAME)`.
   3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.BILLS.bills_search_live`)**:
-     - `UNION ALL` between `bills_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY bill_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
-     - Ensures newly created or edited bills in Firestore appear in reports immediately in real-time.
+    - `UNION ALL` between `bills_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY bill_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+    - Ensures newly created or edited bills in Firestore appear in reports immediately in real-time.
   4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
-     - Created [`src/cron/billsSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/billsSnapshotCron.js) scheduled daily at **03:10 PM GST / UAE Time** (`10 15 * * *`).
-     - Zero-downtime atomic swap (`CREATE OR REPLACE TABLE`) and automatic view cutoff update.
-     - Registered manual trigger endpoint: `POST /api/admin/refresh-bills-snapshot`.
+    - Created [`src/cron/billsSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/billsSnapshotCron.js) scheduled daily at **03:10 PM GST / UAE Time** (`10 15 * * *`).
+    - Zero-downtime atomic swap (`CREATE OR REPLACE TABLE`) and automatic view cutoff update.
+    - Registered manual trigger endpoint: `POST /api/admin/refresh-bills-snapshot`.
   5. **Updated Backend Query Controller ([`fetchCustomerConsumptionBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchCustomerConsumptionBigQuery.js))**:
-     - Switched table reference to `bills_search_live`.
-     - Applied partition pruning on `bill_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endStr), INTERVAL 1 DAY)`.
-     - Applied direct clustered & typed filters on `ROUTE_NUMBER`, `REGION`, `STATUS`, `AGREEMENT_TYPE`, `DELIVERY_DAY`, `PRODUCT_CATEGORIES`, `PRODUCT_IDS`.
-     - Integrated `SEARCH(...)` for high-speed full-text queries.
-     - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate full-table count scan when 0 rows matched.
-     - 60s TTL in-memory LRU cache (`consumptionCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
-     - Retained 100% field mapping and compatibility with Flutter `CustomerConsumptionReportModel.fromMap`.
+    - Switched table reference to `bills_search_live`.
+    - Applied partition pruning on `bill_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endStr), INTERVAL 1 DAY)`.
+    - Applied direct clustered & typed filters on `ROUTE_NUMBER`, `REGION`, `STATUS`, `AGREEMENT_TYPE`, `DELIVERY_DAY`, `PRODUCT_CATEGORIES`, `PRODUCT_IDS`.
+    - Integrated `SEARCH(...)` for high-speed full-text queries.
+    - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate full-table count scan when 0 rows matched.
+    - 60s TTL in-memory LRU cache (`consumptionCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+    - Retained 100% field mapping and compatibility with Flutter `CustomerConsumptionReportModel.fromMap`.
 * **Impact**:
   - Drops BigQuery scan from **6.01 GB (6,010 MB) down to 4.3 MB – 28 MB** (a **99.5% – 99.9% reduction** in scanned data).
   - Eliminates the previous duplicate table scan on empty results.
@@ -1268,20 +1295,20 @@
   - [`fetchDepositReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchDepositReportBigQuery.js)
 * **What was changed**:
   1. **Connected to Hybrid Live View (`riviere-a1ff4.BILLS.bills_search_live`)**:
-     - Switched table reference from the unpartitioned, 6.01 GB `BILLS_raw_changelog` to our optimized `bills_search_live` (which combines partitioned `bills_snapshot` with 1.19M verified bills + real-time changelog delta).
+    - Switched table reference from the unpartitioned, 6.01 GB `BILLS_raw_changelog` to our optimized `bills_search_live` (which combines partitioned `bills_snapshot` with 1.19M verified bills + real-time changelog delta).
   2. **Partition Pruning & Timezone-Proof Date Range**:
-     - Applied partition pruning on `bill_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endStr), INTERVAL 1 DAY)`.
-     - Filtered `ADDED_BY_DATE` using string boundaries (`startOfDay` and `endOfDay`) plus epoch milliseconds for 100% timezone-independent matching.
+    - Applied partition pruning on `bill_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endStr), INTERVAL 1 DAY)`.
+    - Filtered `ADDED_BY_DATE` using string boundaries (`startOfDay` and `endOfDay`) plus epoch milliseconds for 100% timezone-independent matching.
   3. **Clustered & Typed Filters**:
-     - Direct SQL filters on `ROUTE_NUMBER`, `REGION`, `CUSTOMER_CATEGORY`, `ADDED_ADMIN_TYPE`, `DELIVERY_DAY`.
+    - Direct SQL filters on `ROUTE_NUMBER`, `REGION`, `CUSTOMER_CATEGORY`, `ADDED_ADMIN_TYPE`, `DELIVERY_DAY`.
   4. **BigQuery Search Index (`SEARCH(...)`)**:
-     - Integrated `SEARCH(...)` across `CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, BILL_ID, BILL_NUMBER, BUILDING_NAME, ADDED_BY_NAME`.
+    - Integrated `SEARCH(...)` across `CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, BILL_ID, BILL_NUMBER, BUILDING_NAME, ADDED_BY_NAME`.
   5. **Single-Pass Window Counting**:
-     - Uses `COUNT(1) OVER() AS total_count`, completely removing the duplicate 6.01 GB count scan when 0 rows matched.
+    - Uses `COUNT(1) OVER() AS total_count`, completely removing the duplicate 6.01 GB count scan when 0 rows matched.
   6. **In-Memory LRU Cache (`depositCache`)**:
-     - Added 60s TTL memory cache for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+    - Added 60s TTL memory cache for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
   7. **Full Compatibility**:
-     - Converted `ADDED_BY_DATE` to integer millisecond epoch for direct, seamless deserialization in Flutter's `DepositReportModel.fromMap`.
+    - Converted `ADDED_BY_DATE` to integer millisecond epoch for direct, seamless deserialization in Flutter's `DepositReportModel.fromMap`.
 * **Impact**:
   - Drops BigQuery scan from **6.01 GB (6,010 MB) down to ~23 MB** (a **99.6% reduction** in scanned data).
   - Eliminates the previous duplicate table scan on empty results.
@@ -1314,16 +1341,16 @@
   - Backend: `fetchCustomerConsumptionBigQuery.js`
 * **What was changed**:
   1. **New Columns in Table & Excel**:
-     - Added `Added By Staff Type` (`REFERAL_BY_STAFF_TYPE` / `model.referralByStaffType`).
-     - Added `Added By Staff Name` (`REFERAL_BY_NAME` / `model.referralByName`).
-     - Standardized `Joined Date` column header and mapping (`JOINED_DATE` or `CUSTOMER_JOINED_DATE` / `model.customerJoinedDate`).
+    - Added `Added By Staff Type` (`REFERAL_BY_STAFF_TYPE` / `model.referralByStaffType`).
+    - Added `Added By Staff Name` (`REFERAL_BY_NAME` / `model.referralByName`).
+    - Standardized `Joined Date` column header and mapping (`JOINED_DATE` or `CUSTOMER_JOINED_DATE` / `model.customerJoinedDate`).
   2. **Separate Filters for Added By Staff**:
-     - Enabled `showAddedByStaffType: true` and `showAddedByStaff: true` in `ReportFilterDialog`.
-     - Populated staff dropdowns with `adminPro.salesManNames`, `adminPro.salesExecutiveNames`, `adminPro.phoneOrderStaffList`, and dynamic region/route/type loaders (`onGetAddedByStaffsByRegionAndType`, `onGetStaffsByRegionAndType`).
-     - Forwarded `addedByStaffType` and `addedByStaff` in `_fetchData` and `_exportExcel` calls.
-     - Added BigQuery SQL dynamic filters for `addedByStaff` and `addedByStaffType` against `raw_data`.
+    - Enabled `showAddedByStaffType: true` and `showAddedByStaff: true` in `ReportFilterDialog`.
+    - Populated staff dropdowns with `adminPro.salesManNames`, `adminPro.salesExecutiveNames`, `adminPro.phoneOrderStaffList`, and dynamic region/route/type loaders (`onGetAddedByStaffsByRegionAndType`, `onGetStaffsByRegionAndType`).
+    - Forwarded `addedByStaffType` and `addedByStaff` in `_fetchData` and `_exportExcel` calls.
+    - Added BigQuery SQL dynamic filters for `addedByStaff` and `addedByStaffType` against `raw_data`.
   3. **Camp Customer Filter**:
-     - Added `'Camp Customer'` to `customerTypes` filter list.
+    - Added `'Camp Customer'` to `customerTypes` filter list.
 * **Impact**:
   - Provides clear visibility and filtering on who brought or referred each customer in the Customer Consumption Report across both screen table and downloaded Excel spreadsheets.
 * **How to Revert**:
@@ -1344,11 +1371,11 @@
   - [`lib/Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/add_enquiry_residence_screen_demo.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/add_enquiry_residence_screen_demo.dart)
 * **What was changed**:
   1. In `locationTextfield_Widget.dart`:
-     - Added `showLinkIcon` (default `false`), `linkIcon` (default `Icons.link`), `latitude`, `longitude`, and `onLinkPressed` optional callback.
-     - Implemented `_openGoogleMaps(context)` which directly opens the assigned location in Google Maps (supporting Google Maps URLs, exact `$lat,$lng` coordinates, parsed coordinates from text, or text address searches).
-     - Rendered link icon alongside the existing map picker button (`assets/mapButton.png`) when `showLinkIcon` is enabled or when `openExternalLink && isMapLink`.
+    - Added `showLinkIcon` (default `false`), `linkIcon` (default `Icons.link`), `latitude`, `longitude`, and `onLinkPressed` optional callback.
+    - Implemented `_openGoogleMaps(context)` which directly opens the assigned location in Google Maps (supporting Google Maps URLs, exact `$lat,$lng` coordinates, parsed coordinates from text, or text address searches).
+    - Rendered link icon alongside the existing map picker button (`assets/mapButton.png`) when `showLinkIcon` is enabled or when `openExternalLink && isMapLink`.
   2. In `addEnquiryResidence_Screen.dart`, `addEnquiryWatchman_Screen.dart`, `addEnqCorporate_Screen.dart`, `addEnquiryCamp_Screen.dart`, `addEnquiryShop_Screen.dart`, and `add_enquiry_residence_screen_demo.dart`:
-     - Enabled `showLinkIcon: true` and passed `latitude: provider.enquiryBuildingLocationLatitude` and `longitude: provider.enquiryBuildingLocationLongitude`.
+    - Enabled `showLinkIcon: true` and passed `latitude: provider.enquiryBuildingLocationLatitude` and `longitude: provider.enquiryBuildingLocationLongitude`.
 * **Impact**:
   - Adds a clickable link icon to the Building Location field in `EnquiryButtonTabScreen` across all customer category tabs that opens the assigned coordinates or address in Google Maps, while keeping the map picker button, validation, and all other existing features intact.
 * **How to Revert**:
@@ -1363,25 +1390,25 @@
   - [`lib/Modules/Head Cashier/model/BankTransferModel.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/model/BankTransferModel.dart)
 * **What was changed**:
   1. In `head_cashier_payment_link_screen.dart` and `head_cashier_bank_transfer_screen.dart`:
-     - Added `TransferRegionChip` to `_buildFilterBar` allowing Head Cashier to filter Payment Links and Bank Transfers by region or 'All Regions'.
-     - Filtered tab badge counts by the selected region.
-     - Fetched head cashier's assigned regions via `provider.fetchPaymentLinkStaffRegions()` on page mount.
+    - Added `TransferRegionChip` to `_buildFilterBar` allowing Head Cashier to filter Payment Links and Bank Transfers by region or 'All Regions'.
+    - Filtered tab badge counts by the selected region.
+    - Fetched head cashier's assigned regions via `provider.fetchPaymentLinkStaffRegions()` on page mount.
   2. In `head_cashier_transfer_common_widgets.dart`:
-     - Added reusable `TransferRegionChip` component matching `TransferRouteChip` styling.
+    - Added reusable `TransferRegionChip` component matching `TransferRouteChip` styling.
   3. In `head_cashier_controllers.dart`:
-     - Added `fetchPaymentLinkStaffRegions()` to fetch `STAFF_DETAILS` by `STAFF_PHONE_NUMBER` and `STAFF_JOB_ROLE == 'Head Cashier'`, parsing `STAFF_REGION` (List or String) and `STAFF_REGION_ID`.
-     - Added `assignedRegionId` and `assignedRegion` extraction in `_parseTransferDoc`.
-     - Added `setPaymentLinkRegion`, `_paymentLinkSelectedRegion`, `_paymentLinkSelectedRegionId`, `_paymentLinkRegions`, `_paymentLinkRegionIds`.
-     - Added `setBankTransferRegion`, `_bankTransferSelectedRegion`, `_bankTransferSelectedRegionId`, `bankTransferRegions`, `bankTransferRegionIds`.
-     - In `_fetchTransferRecords`: Removed restrictive single `REGION_ID` equality clause for Bank Transfer queries (which failed when `staffRegionId` was comma-separated) and filtered records in-memory against Head Cashier's assigned region IDs and names using `ASSIGNED_REGION_ID` / `ASSIGNED_REGION`.
-     - Filtered `filteredPaymentLinks`, `paymentLinkRoutes`, `filteredBankTransfers`, `bankTransferRoutes`, and tab counts by matching against `ASSIGNED_REGION_ID` / `ASSIGNED_REGION`.
-     - Reset region selection in `clearBankTransferFilters()` and `clearPaymentLinkFilters()`.
+    - Added `fetchPaymentLinkStaffRegions()` to fetch `STAFF_DETAILS` by `STAFF_PHONE_NUMBER` and `STAFF_JOB_ROLE == 'Head Cashier'`, parsing `STAFF_REGION` (List or String) and `STAFF_REGION_ID`.
+    - Added `assignedRegionId` and `assignedRegion` extraction in `_parseTransferDoc`.
+    - Added `setPaymentLinkRegion`, `_paymentLinkSelectedRegion`, `_paymentLinkSelectedRegionId`, `_paymentLinkRegions`, `_paymentLinkRegionIds`.
+    - Added `setBankTransferRegion`, `_bankTransferSelectedRegion`, `_bankTransferSelectedRegionId`, `bankTransferRegions`, `bankTransferRegionIds`.
+    - In `_fetchTransferRecords`: Removed restrictive single `REGION_ID` equality clause for Bank Transfer queries (which failed when `staffRegionId` was comma-separated) and filtered records in-memory against Head Cashier's assigned region IDs and names using `ASSIGNED_REGION_ID` / `ASSIGNED_REGION`.
+    - Filtered `filteredPaymentLinks`, `paymentLinkRoutes`, `filteredBankTransfers`, `bankTransferRoutes`, and tab counts by matching against `ASSIGNED_REGION_ID` / `ASSIGNED_REGION`.
+    - Reset region selection in `clearBankTransferFilters()` and `clearPaymentLinkFilters()`.
   4. In `BankTransferModel.dart`:
-     - Added optional `assignedRegionId` and `assignedRegion` fields with default empty string parameters.
+    - Added optional `assignedRegionId` and `assignedRegion` fields with default empty string parameters.
   5. In `head_cashier_payment_link_screen.dart`, `head_cashier_bank_transfer_screen.dart`, and `head_cashier_controllers.dart`:
-     - Refactored `paymentLinkRoutes` and `bankTransferRoutes`: Replaced client-side extraction from loaded table documents with dynamic route fetching from the `ROUTES` collection filtered by the selected `REGION_NAME` (with fallback to `REGION_ID`).
-     - Route list is strictly empty (`[]`) when no region is selected.
-     - Added `fetchPaymentLinkRoutesByRegion`, `clearPaymentLinkRoutesCache`, `fetchBankTransferRoutesByRegion`, `clearBankTransferRoutesCache`, and integrated loading indicators into `TransferRouteChip`.
+    - Refactored `paymentLinkRoutes` and `bankTransferRoutes`: Replaced client-side extraction from loaded table documents with dynamic route fetching from the `ROUTES` collection filtered by the selected `REGION_NAME` (with fallback to `REGION_ID`).
+    - Route list is strictly empty (`[]`) when no region is selected.
+    - Added `fetchPaymentLinkRoutesByRegion`, `clearPaymentLinkRoutesCache`, `fetchBankTransferRoutesByRegion`, `clearBankTransferRoutesCache`, and integrated loading indicators into `TransferRouteChip`.
 * **How to Revert**:
   - Remove `TransferRegionChip` from `head_cashier_payment_link_screen.dart` and `head_cashier_bank_transfer_screen.dart`.
   - Remove region filter checks from `filteredPaymentLinks`, `filteredBankTransfers`, and tab counts in `head_cashier_controllers.dart`.
@@ -1398,15 +1425,15 @@
   - Backend: `src/index.js`
 * **What was changed**:
   1. **BigQuery Backend SQL Filtering**:
-     - Added `customerCategoryQuery` support to `fetchCustomerConsumptionBigQuery.js`, matching directly on `CUSTOMER_CATEGORY`.
-     - In `customerTypeQuery`, added handlers for:
-       - `Credit Customer`: `(UPPER(COALESCE(JSON_VALUE(raw_data, '$.CREDIT_CUSTOMER'), 'NO')) = 'YES' OR LOWER(CUSTOMER_CATEGORY) LIKE '%credit%')`
-       - `Pet Bottle Customer`: `(PET_BOTTLE_CUSTOMER = 'YES' OR UPPER(COALESCE(JSON_VALUE(raw_data, '$.PET_BOTTLE_CUSTOMER'), 'NO')) = 'YES')`
-       - `One - time Customer`: `(UPPER(COALESCE(JSON_VALUE(raw_data, '$.ONE_TIME_CUSTOMER'), 'NO')) = 'YES' OR LOWER(CUSTOMER_CATEGORY) LIKE '%one%time%')`
+    - Added `customerCategoryQuery` support to `fetchCustomerConsumptionBigQuery.js`, matching directly on `CUSTOMER_CATEGORY`.
+    - In `customerTypeQuery`, added handlers for:
+      - `Credit Customer`: `(UPPER(COALESCE(JSON_VALUE(raw_data, '$.CREDIT_CUSTOMER'), 'NO')) = 'YES' OR LOWER(CUSTOMER_CATEGORY) LIKE '%credit%')`
+      - `Pet Bottle Customer`: `(PET_BOTTLE_CUSTOMER = 'YES' OR UPPER(COALESCE(JSON_VALUE(raw_data, '$.PET_BOTTLE_CUSTOMER'), 'NO')) = 'YES')`
+      - `One - time Customer`: `(UPPER(COALESCE(JSON_VALUE(raw_data, '$.ONE_TIME_CUSTOMER'), 'NO')) = 'YES' OR LOWER(CUSTOMER_CATEGORY) LIKE '%one%time%')`
   2. **API Endpoint Parameters**:
-     - Updated `/api/admin/customer-consumption-report-bigquery` and `/api/admin/customer-consumption-report-bigquery/excel` in `index.js` to parse and forward `customerCategoryQuery`.
+    - Updated `/api/admin/customer-consumption-report-bigquery` and `/api/admin/customer-consumption-report-bigquery/excel` in `index.js` to parse and forward `customerCategoryQuery`.
   3. **Deployed to Cloud Run**:
-     - Deployed revised build to `riviere-clound-functions` service in project `riviere-a1ff4`.
+    - Deployed revised build to `riviere-clound-functions` service in project `riviere-a1ff4`.
 * **Impact**:
   - Filtering by `Credit Customer` now accurately returns matching consumption records (2,120+ credit customer consumption records) instead of 0.
   - Allows combining `Customer Category` (`Residence Customer`, `Corporate Customer`, `Camp Customer`, `Watchman`, `Shop`) with `Customer Type` (`Credit Customer`, `One - time Customer`, `Pet Bottle Customer`).
@@ -1423,25 +1450,25 @@
   - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
 * **What was changed**:
   1. **Partitioned & Clustered Base Snapshot Table (`riviere-a1ff4.CUSTOMER_CARE_LOGS.shifted_customers_snapshot`)**:
-     - Partitioned by `shift_date` (safely derived from `SHIFTING_DATE` or `CALL_ATTENDED_DATE`).
-     - Clustered by `REGION`, `SHIFTED_REGION`, `ROUTE`, `SHIFTED_ROUTE`.
-     - Baked deduplicated records filtered for `CALL_TYPE = 'SHIFT_LOCATION'` and `UPPER(TRIM(CALLED_STATUS)) = 'COMPLETED'`.
+    - Partitioned by `shift_date` (safely derived from `SHIFTING_DATE` or `CALL_ATTENDED_DATE`).
+    - Clustered by `REGION`, `SHIFTED_REGION`, `ROUTE`, `SHIFTED_ROUTE`.
+    - Baked deduplicated records filtered for `CALL_TYPE = 'SHIFT_LOCATION'` and `UPPER(TRIM(CALLED_STATUS)) = 'COMPLETED'`.
   2. **BigQuery Search Index (`shifted_customers_search_idx`)**:
-     - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, BUILDING_NAME, SHIFTED_BUILDING_NAME, SHIFTING_LOCATION, ADDED_BY_NAME)`.
+    - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_CODE, CUSTOMER_ID, BUILDING_NAME, SHIFTED_BUILDING_NAME, SHIFTING_LOCATION, ADDED_BY_NAME)`.
   3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.CUSTOMER_CARE_LOGS.shifted_customers_search_live`)**:
-     - `UNION ALL` between `shifted_customers_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY shift_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
-     - Prunes changelog scan to sub-2 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
+    - `UNION ALL` between `shifted_customers_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY shift_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+    - Prunes changelog scan to sub-2 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
   4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
-     - Created [`src/cron/shiftedCustomersSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/shiftedCustomersSnapshotCron.js) scheduled daily at **03:15 PM GST / UAE Time** (`15 15 * * *`).
-     - Registered manual trigger endpoint: `POST /api/admin/refresh-shifted-customers-snapshot`.
+    - Created [`src/cron/shiftedCustomersSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/shiftedCustomersSnapshotCron.js) scheduled daily at **03:15 PM GST / UAE Time** (`15 15 * * *`).
+    - Registered manual trigger endpoint: `POST /api/admin/refresh-shifted-customers-snapshot`.
   5. **Updated Backend Query Controller ([`fetchShiftedCustomersBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchShiftedCustomersBigQuery.js))**:
-     - Switched table reference to `shifted_customers_search_live`.
-     - Applied partition pruning on `shift_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endStr), INTERVAL 1 DAY)`.
-     - Applied clustered filters on `REGION`, `SHIFTED_REGION`, `ROUTE`, `SHIFTED_ROUTE`, `CUSTOMER_TYPE`, `STAFF_TYPE`, `STAFF_NAME`.
-     - Integrated `SEARCH(...)` for high-speed text queries.
-     - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate 260 MB table count scan when 0 rows matched.
-     - 60s TTL in-memory LRU cache (`shiftedCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
-     - Retained 100% field mapping and compatibility with Flutter `ShiftedCustomerReportModel.fromMap`.
+    - Switched table reference to `shifted_customers_search_live`.
+    - Applied partition pruning on `shift_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endStr), INTERVAL 1 DAY)`.
+    - Applied clustered filters on `REGION`, `SHIFTED_REGION`, `ROUTE`, `SHIFTED_ROUTE`, `CUSTOMER_TYPE`, `STAFF_TYPE`, `STAFF_NAME`.
+    - Integrated `SEARCH(...)` for high-speed text queries.
+    - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate 260 MB table count scan when 0 rows matched.
+    - 60s TTL in-memory LRU cache (`shiftedCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+    - Retained 100% field mapping and compatibility with Flutter `ShiftedCustomerReportModel.fromMap`.
 * **Impact**:
   - Drops BigQuery scan from **259.69 MB (519.38 MB on empty results) down to 1.60 MB** (a **99.4% reduction** in scanned data).
   - Eliminates the previous duplicate table scan on empty results.
@@ -1459,25 +1486,25 @@
   - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
 * **What was changed**:
   1. **Partitioned & Clustered Base Snapshot Table (`riviere-a1ff4.ENQUIRIES.enquiries_snapshot`)**:
-     - Partitioned by `enquiry_date` (safely derived from `ENQUIRY_DATE_MILLIS`, `ENQUIRY_DATE._seconds`, `ADDED_BY_DATE_MILLIS`, or `CREATED_AT`).
-     - Clustered by `REGION`, `ROUTE_NUMBER`, `CUSTOMER_CATEGORY`, `ENQUIRY_STATUS`.
-     - Baked 17,111 verified deduplicated active enquiries, eliminating 62% historical changelog bloat.
+    - Partitioned by `enquiry_date` (safely derived from `ENQUIRY_DATE_MILLIS`, `ENQUIRY_DATE._seconds`, `ADDED_BY_DATE_MILLIS`, or `CREATED_AT`).
+    - Clustered by `REGION`, `ROUTE_NUMBER`, `CUSTOMER_CATEGORY`, `ENQUIRY_STATUS`.
+    - Baked 17,111 verified deduplicated active enquiries, eliminating 62% historical changelog bloat.
   2. **BigQuery Search Index (`enquiries_search_idx`)**:
-     - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, ENQUIRY_ID, BUILDING_NAME, LOCATION, ADDED_BY_NAME)`.
+    - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, ENQUIRY_ID, BUILDING_NAME, LOCATION, ADDED_BY_NAME)`.
   3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.ENQUIRIES.enquiries_search_live`)**:
-     - `UNION ALL` between `enquiries_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY enquiry_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
-     - Prunes changelog scan to sub-1 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
+    - `UNION ALL` between `enquiries_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY enquiry_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+    - Prunes changelog scan to sub-1 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
   4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
-     - Created [`src/cron/enquiriesSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/enquiriesSnapshotCron.js) scheduled daily at **03:20 PM GST / UAE Time** (`20 15 * * *`).
-     - Registered manual trigger endpoint: `POST /api/admin/refresh-enquiries-snapshot`.
+    - Created [`src/cron/enquiriesSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/enquiriesSnapshotCron.js) scheduled daily at **03:20 PM GST / UAE Time** (`20 15 * * *`).
+    - Registered manual trigger endpoint: `POST /api/admin/refresh-enquiries-snapshot`.
   5. **Updated Backend Query Controller ([`fetchNewEnquiriesBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchNewEnquiriesBigQuery.js))**:
-     - Switched table reference to `enquiries_search_live`.
-     - Applied partition pruning on `enquiry_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startDateStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endDateStr), INTERVAL 1 DAY)`.
-     - Applied direct clustered filters on `REGION`, `ROUTE_NUMBER`, `CUSTOMER_CATEGORY`, `ENQUIRY_STATUS`, `STAFF_TYPE`, `STAFF_NAME`, `LOCATION`, `BUILDING_NAME`, `BUILDING_NUMBER`, `ONE_TIME_CUSTOMER`, `PET_BOTTLE_CUSTOMER`, `FOC`, `MFOC`.
-     - Integrated `SEARCH(...)` for high-speed text queries.
-     - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate 304 MB table count scan when 0 rows matched.
-     - 60s TTL in-memory LRU cache (`enquiryCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
-     - Retained 100% field mapping and compatibility with Flutter `NewEnquiryReportModel.fromMap`.
+    - Switched table reference to `enquiries_search_live`.
+    - Applied partition pruning on `enquiry_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startDateStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endDateStr), INTERVAL 1 DAY)`.
+    - Applied direct clustered filters on `REGION`, `ROUTE_NUMBER`, `CUSTOMER_CATEGORY`, `ENQUIRY_STATUS`, `STAFF_TYPE`, `STAFF_NAME`, `LOCATION`, `BUILDING_NAME`, `BUILDING_NUMBER`, `ONE_TIME_CUSTOMER`, `PET_BOTTLE_CUSTOMER`, `FOC`, `MFOC`.
+    - Integrated `SEARCH(...)` for high-speed text queries.
+    - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate 304 MB table count scan when 0 rows matched.
+    - 60s TTL in-memory LRU cache (`enquiryCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+    - Retained 100% field mapping and compatibility with Flutter `NewEnquiryReportModel.fromMap`.
 * **Impact**:
   - Drops BigQuery scan from **303.93 MB (607.86 MB on empty results) down to 15.9 MB / sub-1 MB** (up to **99.5% reduction** in scanned data).
   - Eliminates the previous duplicate table scan on empty results.
@@ -1495,25 +1522,25 @@
   - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
 * **What was changed**:
   1. **Partitioned & Clustered Base Snapshot Table (`riviere-a1ff4.SERVICE_REQUEST.service_request_snapshot`)**:
-     - Partitioned by `service_date` (safely derived from `DATE`, `CREATED_DATE_MILLIS`, `CREATED_AT._seconds`, `PICKED_UP_TIMESTAMP._seconds`, or document ID millis).
-     - Clustered by `REGION`, `ROUTE_NUMBER`, `SERVICE_STATUS`, `COMPLAINT_TYPE`.
-     - Baked 205 verified active service requests, filtering out empty acknowledgment logs.
+    - Partitioned by `service_date` (safely derived from `DATE`, `CREATED_DATE_MILLIS`, `CREATED_AT._seconds`, `PICKED_UP_TIMESTAMP._seconds`, or document ID millis).
+    - Clustered by `REGION`, `ROUTE_NUMBER`, `SERVICE_STATUS`, `COMPLAINT_TYPE`.
+    - Baked 205 verified active service requests, filtering out empty acknowledgment logs.
   2. **BigQuery Search Index (`service_request_search_idx`)**:
-     - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, SERIAL_NUMBER, SERVICE_REQUEST_ID, ORDER_NUMBER, COMPLAINT_TYPE, BUILDING_NAME, STAFF_NAME)`.
+    - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, SERIAL_NUMBER, SERVICE_REQUEST_ID, ORDER_NUMBER, COMPLAINT_TYPE, BUILDING_NAME, STAFF_NAME)`.
   3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.SERVICE_REQUEST.service_request_search_live`)**:
-     - `UNION ALL` between `service_request_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY service_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
-     - Prunes changelog scan to sub-1 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
+    - `UNION ALL` between `service_request_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY service_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+    - Prunes changelog scan to sub-1 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
   4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
-     - Created [`src/cron/serviceRequestSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/serviceRequestSnapshotCron.js) scheduled daily at **03:25 PM GST / UAE Time** (`25 15 * * *`).
-     - Registered manual trigger endpoint: `POST /api/admin/refresh-service-request-snapshot`.
+    - Created [`src/cron/serviceRequestSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/serviceRequestSnapshotCron.js) scheduled daily at **03:25 PM GST / UAE Time** (`25 15 * * *`).
+    - Registered manual trigger endpoint: `POST /api/admin/refresh-service-request-snapshot`.
   5. **Updated Backend Query Controller ([`fetchServiceReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchServiceReportBigQuery.js))**:
-     - Switched table reference to `service_request_search_live`.
-     - Applied partition pruning on `service_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startDateStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endDateStr), INTERVAL 1 DAY)`.
-     - Applied direct clustered filters on `REGION`, `ROUTE_NUMBER`, `CUSTOMER_CATEGORY`, `SERVICE_STATUS`, `COMPLAINT_TYPE`, `ADDED_ADMIN_TYPE`, `STAFF_NAME`, `TECHNICIAN_NAME`, `COOLER_CATEGORY`, `PRODUCT_NAME`, `STANDBY_STATUS`, `LOCATION`, `BUILDING_NAME`, `BUILDING_NUMBER`.
-     - Integrated `SEARCH(...)` for high-speed text queries.
-     - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate table count scan when 0 rows matched.
-     - 60s TTL in-memory LRU cache (`serviceCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
-     - Retained 100% field mapping and compatibility with Flutter `ServiceRequestModel.fromMap`.
+    - Switched table reference to `service_request_search_live`.
+    - Applied partition pruning on `service_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startDateStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endDateStr), INTERVAL 1 DAY)`.
+    - Applied direct clustered filters on `REGION`, `ROUTE_NUMBER`, `CUSTOMER_CATEGORY`, `SERVICE_STATUS`, `COMPLAINT_TYPE`, `ADDED_ADMIN_TYPE`, `STAFF_NAME`, `TECHNICIAN_NAME`, `COOLER_CATEGORY`, `PRODUCT_NAME`, `STANDBY_STATUS`, `LOCATION`, `BUILDING_NAME`, `BUILDING_NUMBER`.
+    - Integrated `SEARCH(...)` for high-speed text queries.
+    - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate table count scan when 0 rows matched.
+    - 60s TTL in-memory LRU cache (`serviceCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+    - Retained 100% field mapping and compatibility with Flutter `ServiceRequestModel.fromMap`.
 * **Impact**:
   - Drops BigQuery scan from **9.32 MB down to 0.06 MB (66 KB)** on standard date ranges (a **99.3% reduction** in scanned data).
   - Eliminates the previous duplicate table scan on empty results.
@@ -1531,25 +1558,25 @@
   - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
 * **What was changed**:
   1. **Partitioned & Clustered Base Snapshot Table (`riviere-a1ff4.CUSTOMER_CARE_LOGS.complaints_snapshot`)**:
-     - Partitioned by `complaint_date` (safely derived from `CREATED_AT_MILLIS`, `TIME_MILLIS`, `CREATED_AT._seconds`, string `DATE`, or document ID millis).
-     - Clustered by `REGION`, `ROUTE_NUMBER`, `STATUS`, `MAIN_ISSUE`.
-     - Baked 1,941 verified active complaint records out of 151,779 raw changelog entries (eliminating 97.8% unnecessary changelog logs).
+    - Partitioned by `complaint_date` (safely derived from `CREATED_AT_MILLIS`, `TIME_MILLIS`, `CREATED_AT._seconds`, string `DATE`, or document ID millis).
+    - Clustered by `REGION`, `ROUTE_NUMBER`, `STATUS`, `MAIN_ISSUE`.
+    - Baked 1,941 verified active complaint records out of 151,779 raw changelog entries (eliminating 97.8% unnecessary changelog logs).
   2. **BigQuery Search Index (`complaints_search_idx`)**:
-     - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, TICKET_ID, MAIN_ISSUE, COMPLAINT_BRIEF, BUILDING_NAME, ASSIGNED_TO)`.
+    - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, TICKET_ID, MAIN_ISSUE, COMPLAINT_BRIEF, BUILDING_NAME, ASSIGNED_TO)`.
   3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.CUSTOMER_CARE_LOGS.complaints_search_live`)**:
-     - `UNION ALL` between `complaints_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY complaint_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
-     - Prunes changelog scan to sub-1 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
+    - `UNION ALL` between `complaints_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY complaint_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+    - Prunes changelog scan to sub-1 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
   4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
-     - Created [`src/cron/complaintsSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/complaintsSnapshotCron.js) scheduled daily at **03:30 PM GST / UAE Time** (`30 15 * * *`).
-     - Registered manual trigger endpoint: `POST /api/admin/refresh-complaints-snapshot`.
+    - Created [`src/cron/complaintsSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/complaintsSnapshotCron.js) scheduled daily at **03:30 PM GST / UAE Time** (`30 15 * * *`).
+    - Registered manual trigger endpoint: `POST /api/admin/refresh-complaints-snapshot`.
   5. **Updated Backend Query Controller ([`fetchComplaintReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchComplaintReportBigQuery.js))**:
-     - Switched table reference to `complaints_search_live`.
-     - Applied partition pruning on `complaint_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startDateStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endDateStr), INTERVAL 1 DAY)`.
-     - Applied direct clustered filters on `REGION`, `ROUTE_NUMBER`, `STATUS`, `CALL_TYPE_STATUS`, `MAIN_ISSUE`, `COMPLAINT_BRIEF`, `CUSTOMER_CATEGORY`, `ADDED_ADMIN_TYPE`, `STAFF_NAME`, `LOCATION`, `BUILDING_NAME`, `BUILDING_NUMBER`.
-     - Integrated `SEARCH(...)` for high-speed text queries.
-     - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate 260 MB table count scan when 0 rows matched.
-     - 60s TTL in-memory LRU cache (`complaintCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
-     - Retained 100% field mapping and compatibility with Flutter `ComplaintsReportModel.fromMap`.
+    - Switched table reference to `complaints_search_live`.
+    - Applied partition pruning on `complaint_date BETWEEN DATE_SUB(PARSE_DATE('%Y-%m-%d', @startDateStr), INTERVAL 1 DAY) AND DATE_ADD(PARSE_DATE('%Y-%m-%d', @endDateStr), INTERVAL 1 DAY)`.
+    - Applied direct clustered filters on `REGION`, `ROUTE_NUMBER`, `STATUS`, `CALL_TYPE_STATUS`, `MAIN_ISSUE`, `COMPLAINT_BRIEF`, `CUSTOMER_CATEGORY`, `ADDED_ADMIN_TYPE`, `STAFF_NAME`, `LOCATION`, `BUILDING_NAME`, `BUILDING_NUMBER`.
+    - Integrated `SEARCH(...)` for high-speed text queries.
+    - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate 260 MB table count scan when 0 rows matched.
+    - 60s TTL in-memory LRU cache (`complaintCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+    - Retained 100% field mapping and compatibility with Flutter `ComplaintsReportModel.fromMap`.
 * **Impact**:
   - Drops BigQuery scan from **260.29 MB (520.58 MB on empty results) down to 0.68 MB - 0.70 MB** (a **99.73% reduction** in scanned data).
   - Eliminates the previous duplicate table scan on empty results.
@@ -1567,24 +1594,24 @@
   - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
 * **What was changed**:
   1. **Partitioned & Clustered Base Snapshot Table (`riviere-a1ff4.CUSTOMER_CARE_LOGS.lost_adjustment_snapshot`)**:
-     - Partitioned by `adjustment_date` (safely derived from `CREATED_AT_MILLIS`, `TIME_MILLIS`, `CREATED_AT._seconds`, `CREATED_AT.seconds`, `ADDED_DATE_MILLIS`, `ADDED_DATE._seconds`, `CREATED_AT` string, or `DATE`).
-     - Clustered by `REGION`, `ROUTE_NUMBER`, `STAFF_TYPE`, `STAFF_NAME`.
-     - Baked 4 verified active lost adjustment records out of 152,172 raw changelog entries (eliminating 99.997% unnecessary changelog logs).
+    - Partitioned by `adjustment_date` (safely derived from `CREATED_AT_MILLIS`, `TIME_MILLIS`, `CREATED_AT._seconds`, `CREATED_AT.seconds`, `ADDED_DATE_MILLIS`, `ADDED_DATE._seconds`, `CREATED_AT` string, or `DATE`).
+    - Clustered by `REGION`, `ROUTE_NUMBER`, `STAFF_TYPE`, `STAFF_NAME`.
+    - Baked 4 verified active lost adjustment records out of 152,172 raw changelog entries (eliminating 99.997% unnecessary changelog logs).
   2. **BigQuery Search Index (`lost_adjustment_search_idx`)**:
-     - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, REGION, ROUTE_NUMBER, STAFF_NAME, BUILDING_NAME)`.
+    - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, REGION, ROUTE_NUMBER, STAFF_NAME, BUILDING_NAME)`.
   3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.CUSTOMER_CARE_LOGS.lost_adjustment_search_live`)**:
-     - `UNION ALL` between `lost_adjustment_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
-     - Prunes changelog scan to sub-1 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
+    - `UNION ALL` between `lost_adjustment_snapshot` (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+    - Prunes changelog scan to sub-1 MB by applying `_PARTITIONTIME >= TIMESTAMP_SUB(TIMESTAMP '${currentUtcTimestamp}', INTERVAL 1 HOUR)`.
   4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
-     - Created [`src/cron/lostAdjustmentSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/lostAdjustmentSnapshotCron.js) scheduled daily at **03:35 PM GST / UAE Time** (`35 15 * * *`).
-     - Registered manual trigger endpoint: `POST /api/admin/refresh-lost-adjustment-snapshot`.
+    - Created [`src/cron/lostAdjustmentSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/lostAdjustmentSnapshotCron.js) scheduled daily at **03:35 PM GST / UAE Time** (`35 15 * * *`).
+    - Registered manual trigger endpoint: `POST /api/admin/refresh-lost-adjustment-snapshot`.
   5. **Updated Backend Query Controller ([`fetchLostAdjustmentReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchLostAdjustmentReportBigQuery.js))**:
-     - Switched table reference to `lost_adjustment_search_live`.
-     - Applied direct clustered filters on `REGION`, `ROUTE_NUMBER`, `CUSTOMER_CATEGORY`, `CUSTOMER_TYPE`, `STAFF_TYPE`, `STAFF_NAME`, `PRODUCT_NAME`, `SERVICE_DAYS`.
-     - Integrated `SEARCH(...)` for high-speed text queries.
-     - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate 258 MB table count scan when offset > 0 or on page changes.
-     - 60s TTL in-memory LRU cache (`lostAdjustmentCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
-     - Retained 100% field mapping and compatibility with Flutter `LostAdjustmentCustomerReportModel.fromMap`.
+    - Switched table reference to `lost_adjustment_search_live`.
+    - Applied direct clustered filters on `REGION`, `ROUTE_NUMBER`, `CUSTOMER_CATEGORY`, `CUSTOMER_TYPE`, `STAFF_TYPE`, `STAFF_NAME`, `PRODUCT_NAME`, `SERVICE_DAYS`.
+    - Integrated `SEARCH(...)` for high-speed text queries.
+    - Single-pass window pagination with `COUNT(1) OVER()` — completely eliminating the duplicate 258 MB table count scan when offset > 0 or on page changes.
+    - 60s TTL in-memory LRU cache (`lostAdjustmentCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+    - Retained 100% field mapping and compatibility with Flutter `LostAdjustmentCustomerReportModel.fromMap`.
 * **Impact**:
   - Drops BigQuery scan from **258.46 MB (516.92 MB on pagination) down to 10.45 KB** (a **99.996% reduction** in scanned data).
   - Eliminates the previous duplicate table scan on count queries.
@@ -1604,23 +1631,23 @@
   - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
 * **What was changed**:
   1. **Partitioned & Clustered Base Snapshot Tables**:
-     - `riviere-a1ff4.WATER_PRICE_DISCOUNT_APPROVALS.water_price_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, APPROVAL_STATUS, STAFF_TYPE`. Baked 8,057 verified active records from 12,850 raw changelog rows.
-     - `riviere-a1ff4.PETBOTTLE_PRICE_DISCOUNT_APPROVALS.petbottle_price_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, STAFF_TYPE, STAFF_NAME`. Baked 293 verified active records from 407 raw changelog rows.
+    - `riviere-a1ff4.WATER_PRICE_DISCOUNT_APPROVALS.water_price_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, APPROVAL_STATUS, STAFF_TYPE`. Baked 8,057 verified active records from 12,850 raw changelog rows.
+    - `riviere-a1ff4.PETBOTTLE_PRICE_DISCOUNT_APPROVALS.petbottle_price_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, STAFF_TYPE, STAFF_NAME`. Baked 293 verified active records from 407 raw changelog rows.
   2. **BigQuery Search Indexes**:
-     - Created `water_price_search_idx` and `petbottle_price_search_idx` on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, REGION, ROUTE_NUMBER, STAFF_NAME, BUILDING_NAME)`.
+    - Created `water_price_search_idx` and `petbottle_price_search_idx` on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, REGION, ROUTE_NUMBER, STAFF_NAME, BUILDING_NAME)`.
   3. **Zero-Delta Real-Time Hybrid Live Views**:
-     - `riviere-a1ff4.WATER_PRICE_DISCOUNT_APPROVALS.water_price_search_live`
-     - `riviere-a1ff4.PETBOTTLE_PRICE_DISCOUNT_APPROVALS.petbottle_price_search_live`
-     - `UNION ALL` between snapshot (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+    - `riviere-a1ff4.WATER_PRICE_DISCOUNT_APPROVALS.water_price_search_live`
+    - `riviere-a1ff4.PETBOTTLE_PRICE_DISCOUNT_APPROVALS.petbottle_price_search_live`
+    - `UNION ALL` between snapshot (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
   4. **Automated Daily Snapshot Refresh Cron & Manual Endpoint**:
-     - Created [`src/cron/priceRequestSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/priceRequestSnapshotCron.js) scheduled daily at **03:40 PM GST / UAE Time** (`40 15 * * *`).
-     - Registered manual trigger endpoint: `POST /api/admin/refresh-price-request-snapshot`.
+    - Created [`src/cron/priceRequestSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/priceRequestSnapshotCron.js) scheduled daily at **03:40 PM GST / UAE Time** (`40 15 * * *`).
+    - Registered manual trigger endpoint: `POST /api/admin/refresh-price-request-snapshot`.
   5. **Updated Backend Query Controllers**:
-     - Updated [`fetchPriceRequestReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchPriceRequestReportBigQuery.js) to query the hybrid live views.
-     - Single-pass `COUNT(1) OVER()` for Water Price (eliminates duplicate 62 MB count scan).
-     - Integrated `SEARCH(...)` for fast text queries.
-     - 60s TTL in-memory LRU cache (`priceRequestCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
-     - Updated GM and BM controllers to share the optimized implementation.
+    - Updated [`fetchPriceRequestReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchPriceRequestReportBigQuery.js) to query the hybrid live views.
+    - Single-pass `COUNT(1) OVER()` for Water Price (eliminates duplicate 62 MB count scan).
+    - Integrated `SEARCH(...)` for fast text queries.
+    - 60s TTL in-memory LRU cache (`priceRequestCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+    - Updated GM and BM controllers to share the optimized implementation.
 * **Impact**:
   - Drops Water Price scan from **62.35 MB (124.7 MB with count) down to partition-pruned scan (and 0 MB / 0 ms on cache hit)**.
   - Drops Pet Bottle Price scan from **1.66 MB down to 7.16 KB** (a **99.57% reduction**).
@@ -1640,26 +1667,26 @@
   - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
 * **What was changed**:
   1. **Partitioned & Clustered Base Snapshot Tables**:
-     - `riviere-a1ff4.FOC_REQUESTS.foc_request_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, STATUS, STAFF_TYPE`. Baked 2,033 verified active records from 2,737 raw changelog rows.
-     - `riviere-a1ff4.MARKETING_FOC_REQUESTS.marketing_foc_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, STATUS, STAFF_TYPE`. Baked 992 verified active records from 1,101 raw changelog rows.
-     - `riviere-a1ff4.PETBOTTLE_FOC_REQUESTS.petbottle_foc_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, STATUS, STAFF_TYPE`. Baked 197 verified active records from 204 raw changelog rows.
+    - `riviere-a1ff4.FOC_REQUESTS.foc_request_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, STATUS, STAFF_TYPE`. Baked 2,033 verified active records from 2,737 raw changelog rows.
+    - `riviere-a1ff4.MARKETING_FOC_REQUESTS.marketing_foc_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, STATUS, STAFF_TYPE`. Baked 992 verified active records from 1,101 raw changelog rows.
+    - `riviere-a1ff4.PETBOTTLE_FOC_REQUESTS.petbottle_foc_snapshot`: Partitioned by `added_date`, clustered by `REGION, ROUTE_NUMBER, STATUS, STAFF_TYPE`. Baked 197 verified active records from 204 raw changelog rows.
   2. **BigQuery Search Indexes**:
-     - Created `foc_search_idx`, `mfoc_search_idx`, and `petbottle_foc_search_idx` on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, REGION, ROUTE_NUMBER, STAFF_NAME, BUILDING_NAME)`.
+    - Created `foc_search_idx`, `mfoc_search_idx`, and `petbottle_foc_search_idx` on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, REGION, ROUTE_NUMBER, STAFF_NAME, BUILDING_NAME)`.
   3. **Zero-Delta Real-Time Hybrid Live Views**:
-     - `riviere-a1ff4.FOC_REQUESTS.foc_search_live`
-     - `riviere-a1ff4.MARKETING_FOC_REQUESTS.marketing_foc_search_live`
-     - `riviere-a1ff4.PETBOTTLE_FOC_REQUESTS.petbottle_foc_search_live`
-     - `UNION ALL` between snapshot (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+    - `riviere-a1ff4.FOC_REQUESTS.foc_search_live`
+    - `riviere-a1ff4.MARKETING_FOC_REQUESTS.marketing_foc_search_live`
+    - `riviere-a1ff4.PETBOTTLE_FOC_REQUESTS.petbottle_foc_search_live`
+    - `UNION ALL` between snapshot (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
   4. **Automated Daily Snapshot Refresh Cron**:
-     - Created [`src/cron/focRequestSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/focRequestSnapshotCron.js) scheduled daily at **03:45 PM GST / UAE Time** (`45 15 * * *`).
-     - Registered in `src/index.js`.
+    - Created [`src/cron/focRequestSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/focRequestSnapshotCron.js) scheduled daily at **03:45 PM GST / UAE Time** (`45 15 * * *`).
+    - Registered in `src/index.js`.
   5. **Updated Backend Query Controllers**:
-     - Updated [`fetchFocRequestReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchFocRequestReportBigQuery.js) to query the hybrid live views.
-     - Single-pass `COUNT(1) OVER()` for pagination (completely eliminates duplicate 5.75 MB count scans on empty or paginated results).
-     - Fixed status bug: Evaluates status *after* deduplicating the latest change, so approved requests never incorrectly show under 'Pending'.
-     - Integrated `SEARCH(...)` for fast multi-field text queries.
-     - 60s TTL in-memory LRU cache (`focRequestCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
-     - Updated GM and BM controllers to share the optimized implementation.
+    - Updated [`fetchFocRequestReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchFocRequestReportBigQuery.js) to query the hybrid live views.
+    - Single-pass `COUNT(1) OVER()` for pagination (completely eliminates duplicate 5.75 MB count scans on empty or paginated results).
+    - Fixed status bug: Evaluates status *after* deduplicating the latest change, so approved requests never incorrectly show under 'Pending'.
+    - Integrated `SEARCH(...)` for fast multi-field text queries.
+    - 60s TTL in-memory LRU cache (`focRequestCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+    - Updated GM and BM controllers to share the optimized implementation.
 * **Impact**:
   - Drops Regular FOC scan from **5.75 MB (11.5 MB with count) down to partition-pruned scan & 0 MB on cache hit**.
   - Drops Marketing FOC scan from **1.77 MB down to 1.59 MB (0 MB on cache hit)**.
@@ -1676,21 +1703,21 @@
   - [`src/index.js`](file:///d:/projects/rivierabackend/src/index.js)
 * **What was changed**:
   1. **Partitioned & Clustered Base Snapshot Table (`riviere-a1ff4.CANCELLED_DSR.cancelled_dsr_snapshot`)**:
-     - Partitioned by `cancelled_date` (safely derived from `CANCELLED_DATE._seconds`, `CANCELLED_DATE_MILLIS`, or ISO strings).
-     - Clustered by `REGION, ROUTE, CANCELLED_STAFF_TYPE, CANCELLED_REASON`.
-     - Baked 479,106 verified active records from 479,222 raw changelog rows.
+    - Partitioned by `cancelled_date` (safely derived from `CANCELLED_DATE._seconds`, `CANCELLED_DATE_MILLIS`, or ISO strings).
+    - Clustered by `REGION, ROUTE, CANCELLED_STAFF_TYPE, CANCELLED_REASON`.
+    - Baked 479,106 verified active records from 479,222 raw changelog rows.
   2. **BigQuery Search Index (`cancelled_dsr_search_idx`)**:
-     - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, REGION, ROUTE, CANCELLED_STAFF, BUILDING_NAME, LOCATION)`.
+    - Created search index on `(CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_ID, CUSTOMER_CODE, REGION, ROUTE, CANCELLED_STAFF, BUILDING_NAME, LOCATION)`.
   3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.CANCELLED_DSR.cancelled_dsr_search_live`)**:
-     - `UNION ALL` between snapshot (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY cancelled_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+    - `UNION ALL` between snapshot (priority 1) and raw changelog changes >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY cancelled_date, document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
   4. **Automated Daily Snapshot Refresh Cron**:
-     - Created [`src/cron/cancelledDsrSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/cancelledDsrSnapshotCron.js) scheduled daily at **03:50 PM GST / UAE Time** (`50 15 * * *`).
-     - Registered in `src/index.js`.
+    - Created [`src/cron/cancelledDsrSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/cancelledDsrSnapshotCron.js) scheduled daily at **03:50 PM GST / UAE Time** (`50 15 * * *`).
+    - Registered in `src/index.js`.
   5. **Updated Backend Query Controller**:
-     - Updated [`fetchCancelledDsrReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchCancelledDsrReportBigQuery.js) to query `cancelled_dsr_search_live`.
-     - Single-pass `COUNT(1) OVER()` for pagination (eliminates duplicate 48 MB count scan on empty results).
-     - Integrated `SEARCH(...)` for high-speed multi-field text queries.
-     - 60s TTL in-memory LRU cache (`cancelledDsrCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+    - Updated [`fetchCancelledDsrReportBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchCancelledDsrReportBigQuery.js) to query `cancelled_dsr_search_live`.
+    - Single-pass `COUNT(1) OVER()` for pagination (eliminates duplicate 48 MB count scan on empty results).
+    - Integrated `SEARCH(...)` for high-speed multi-field text queries.
+    - 60s TTL in-memory LRU cache (`cancelledDsrCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
 * **Impact**:
   - Drops single day scan from **48.00 MB (96 MB with count) down to 5.43 MB** (a **89% - 94% reduction**).
   - Repeat page navigation loads in **0 ms and 0 MB ($0.00)**.
@@ -1704,17 +1731,17 @@
   - [`fetchServiceAgreementsBigQuery.js`](file:///d:/projects/rivierabackend/src/admin/fetchServiceAgreementsBigQuery.js)
 * **What was changed**:
   1. **Switched Query Source to Hybrid Live View**:
-     - Changed `T_SERVICE` from `SERVICE_AGREEMENTS.SERVICE_AGREEMENTS_raw_changelog` (1.9+ GB table) to `SERVICE_AGREEMENTS.service_agreements_search_live`.
+    - Changed `T_SERVICE` from `SERVICE_AGREEMENTS.SERVICE_AGREEMENTS_raw_changelog` (1.9+ GB table) to `SERVICE_AGREEMENTS.service_agreements_search_live`.
   2. **Direct Partition & Cluster Pruning**:
-     - Filtered partitioned `added_date BETWEEN DATE(@startDateStr) AND DATE(@endDateStr)`.
-     - Filtered clustered `UPPER(TRIM(AGREEMENT_TYPE)) = 'NEW'`.
-     - Eliminated costly window deduplication subquery (`QUALIFY ROW_NUMBER() OVER(PARTITION BY document_name ORDER BY timestamp DESC) = 1`).
+    - Filtered partitioned `added_date BETWEEN DATE(@startDateStr) AND DATE(@endDateStr)`.
+    - Filtered clustered `UPPER(TRIM(AGREEMENT_TYPE)) = 'NEW'`.
+    - Eliminated costly window deduplication subquery (`QUALIFY ROW_NUMBER() OVER(PARTITION BY document_name ORDER BY timestamp DESC) = 1`).
   3. **Leveraged Top-Level Columns**:
-     - Filtered directly on `REGION`, `ROUTE_NUMBER`, `ADDED_ADMIN_TYPE`, `ADDED_BY_NAME`, `ADDED_BY_ID`, eliminating repetitive runtime JSON parsing.
+    - Filtered directly on `REGION`, `ROUTE_NUMBER`, `ADDED_ADMIN_TYPE`, `ADDED_BY_NAME`, `ADDED_BY_ID`, eliminating repetitive runtime JSON parsing.
   4. **60-Second In-Memory LRU Cache (`performanceReportCache`)**:
-     - Added cache with LRU eviction and `clearPerformanceReportCache()` export for instant **0 ms / 0 MB ($0.00)** responses on repeated pagination and filter adjustments.
+    - Added cache with LRU eviction and `clearPerformanceReportCache()` export for instant **0 ms / 0 MB ($0.00)** responses on repeated pagination and filter adjustments.
   5. **Automated Cache Invalidation**:
-     - Linked cache invalidation into [`src/cron/serviceAgreementSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/serviceAgreementSnapshotCron.js) to flush cache whenever daily snapshot auto-refreshes.
+    - Linked cache invalidation into [`src/cron/serviceAgreementSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/serviceAgreementSnapshotCron.js) to flush cache whenever daily snapshot auto-refreshes.
 * **Impact**:
   - Scanned data dropped from **172.91 MB (and 552.85 MB on multi-day) down to 1.93 MB on snapshot** (a **98.9% reduction**).
   - Repeat page navigation loads in **0 ms and 0 MB ($0.00)**.
@@ -1728,21 +1755,21 @@
   - [`customerSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/customerSnapshotCron.js)
 * **What was changed**:
   1. **Clustered Base Snapshot Table (`riviere-a1ff4.CUSTOMERS.reactive_customers_snapshot`)**:
-     - Clustered by `REGION, ROUTE_NUMBER`.
-     - Baked all 44 verified re-active customers (total size: ~170 KB) from the 17.48 GB changelog of 4.2 million rows.
-     - Extracted `reactive_timestamp`, `inactive_timestamp`, `sort_timestamp` into typed columns.
+    - Clustered by `REGION, ROUTE_NUMBER`.
+    - Baked all 44 verified re-active customers (total size: ~170 KB) from the 17.48 GB changelog of 4.2 million rows.
+    - Extracted `reactive_timestamp`, `inactive_timestamp`, `sort_timestamp` into typed columns.
   2. **BigQuery Search Index (`reactive_customers_search_idx`)**:
-     - Active on `(CUSTOMER_NAME, CUSTOMER_CODE, CUSTOMER_PHONE, CUSTOMER_ID, REGION, ROUTE_NUMBER, BUILDING_NAME, LOCATION)`.
+    - Active on `(CUSTOMER_NAME, CUSTOMER_CODE, CUSTOMER_PHONE, CUSTOMER_ID, REGION, ROUTE_NUMBER, BUILDING_NAME, LOCATION)`.
   3. **Zero-Delta Real-Time Hybrid Live View (`riviere-a1ff4.CUSTOMERS.reactive_customers_search_live`)**:
-     - `UNION ALL` between snapshot (priority 1) and raw changelog deltas >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
+    - `UNION ALL` between snapshot (priority 1) and raw changelog deltas >= cutoff timestamp (priority 2), deduplicated via `QUALIFY ROW_NUMBER() OVER(PARTITION BY document_id ORDER BY priority DESC) = 1 AND operation != 'DELETE'`.
   4. **Automated Daily Snapshot Refresh**:
-     - Created [`scripts/refresh_reactive_customers_snapshot.js`](file:///d:/projects/rivierabackend/scripts/refresh_reactive_customers_snapshot.js).
-     - Hooked into daily [`src/cron/customerSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/customerSnapshotCron.js) (scheduled daily at 03:00 PM GST).
+    - Created [`scripts/refresh_reactive_customers_snapshot.js`](file:///d:/projects/rivierabackend/scripts/refresh_reactive_customers_snapshot.js).
+    - Hooked into daily [`src/cron/customerSnapshotCron.js`](file:///d:/projects/rivierabackend/src/cron/customerSnapshotCron.js) (scheduled daily at 03:00 PM GST).
   5. **Optimized Backend Query Controller**:
-     - Switched query target to `reactive_customers_search_live`.
-     - Single-pass `COUNT(1) OVER()` for pagination (completely eliminates duplicate 19.63 GB count scans).
-     - Integrated `SEARCH(...)` for fast multi-field queries.
-     - 60s TTL in-memory LRU cache (`reActiveCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
+    - Switched query target to `reactive_customers_search_live`.
+    - Single-pass `COUNT(1) OVER()` for pagination (completely eliminates duplicate 19.63 GB count scans).
+    - Integrated `SEARCH(...)` for fast multi-field queries.
+    - 60s TTL in-memory LRU cache (`reActiveCache`) for instant **0 ms / 0 MB** responses on repeat pagination and filter clicks.
 * **Impact**:
   - Data scanned dropped from **19.63 GB (and 39.26 GB with count) down to 165 KB** (a **99.9991% reduction**).
   - Repeat page navigation loads in **0 ms and 0 MB ($0.00)**.

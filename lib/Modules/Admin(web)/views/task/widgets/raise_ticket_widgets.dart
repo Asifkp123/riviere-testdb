@@ -12,7 +12,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/models/raiseTicketModel.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
-import 'package:riviere/Widgets/firestore_pagination_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/task_rescheduled_date_helper.dart';
 
 // =============================================================================
 // 1. TICKET STATUS FILTER BAR
@@ -56,8 +56,8 @@ class TicketStatusFilterBar extends StatelessWidget {
                     fromDate: provider.fromDate,
                     regionQuery: provider.selectedRegionForDSR,
                     routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
-                            provider.selectedRouteNoForReport != 'Route' &&
-                            provider.selectedRouteNoForReport != 'All'
+                        provider.selectedRouteNoForReport != 'Route' &&
+                        provider.selectedRouteNoForReport != 'All'
                         ? provider.selectedRouteNoForReport
                         : provider.routeNumberController.text,
                     locationQuery: null,
@@ -145,15 +145,15 @@ class TicketStatusDropdownFilter extends StatelessWidget {
                 provider.setTicketStatus(value == 'ALL' ? 'ALL' : value);
 
                 final String? currentStatus =
-                    (value == 'ALL' || value.isEmpty) ? null : value;
+                (value == 'ALL' || value.isEmpty) ? null : value;
 
                 provider.fetchInitialTickets(
                   toDate: provider.toDate,
                   fromDate: provider.fromDate,
                   regionQuery: provider.selectedRegionForDSR,
                   routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
-                          provider.selectedRouteNoForReport != 'Route' &&
-                          provider.selectedRouteNoForReport != 'All'
+                      provider.selectedRouteNoForReport != 'Route' &&
+                      provider.selectedRouteNoForReport != 'All'
                       ? provider.selectedRouteNoForReport
                       : provider.routeNumberController.text,
                   locationQuery: null,
@@ -211,28 +211,28 @@ class RaiseTicketFilterButton extends StatelessWidget {
     final initialFilter = AdminFilterModel(
       dateRange: (prov.fromDate != null || prov.toDate != null)
           ? DateTimeRange(
-              start: prov.fromDate ?? defaultStart,
-              end: prov.toDate ?? defaultEnd,
-            )
+        start: prov.fromDate ?? defaultStart,
+        end: prov.toDate ?? defaultEnd,
+      )
           : DateTimeRange(start: defaultStart, end: defaultEnd),
       region: (prov.selectedRegionNameForDSR != "All" &&
-              prov.selectedRegionNameForDSR.isNotEmpty)
+          prov.selectedRegionNameForDSR.isNotEmpty)
           ? prov.selectedRegionNameForDSR
           : null,
       route: (prov.selectedRouteNoForReport.isNotEmpty &&
-              prov.selectedRouteNoForReport != 'Route' &&
-              prov.selectedRouteNoForReport != 'All')
+          prov.selectedRouteNoForReport != 'Route' &&
+          prov.selectedRouteNoForReport != 'All')
           ? prov.selectedRouteNoForReport
           : (prov.routeNumberController.text.isNotEmpty &&
-                  prov.routeNumberController.text != 'Route' &&
-                  prov.routeNumberController.text != 'All'
-              ? prov.routeNumberController.text
-              : null),
+          prov.routeNumberController.text != 'Route' &&
+          prov.routeNumberController.text != 'All'
+          ? prov.routeNumberController.text
+          : null),
       staff: currentStaffName,
       status: (prov.selectedTicketStatus.isNotEmpty &&
-              prov.selectedTicketStatus != 'ALL' &&
-              prov.selectedTicketStatus != 'All' &&
-              prov.selectedTicketStatus != 'Select Status')
+          prov.selectedTicketStatus != 'ALL' &&
+          prov.selectedTicketStatus != 'All' &&
+          prov.selectedTicketStatus != 'Select Status')
           ? prov.selectedTicketStatus
           : null,
     );
@@ -297,19 +297,19 @@ class RaiseTicketFilterButton extends StatelessWidget {
                 String? regionId;
                 try {
                   final regObj = currentProv.allRegionsList.firstWhere(
-                    (e) => e.regionName == region,
+                        (e) => e.regionName == region,
                   );
                   regionId = regObj.regionID;
                 } catch (_) {
                   try {
                     final regObj = currentProv.regionModelList.firstWhere(
-                      (e) => e.regionName == region,
+                          (e) => e.regionName == region,
                     );
                     regionId = regObj.regionId;
                   } catch (_) {
                     try {
                       final regObj = currentProv.regionsList.firstWhere(
-                        (e) => e.regionName == region,
+                            (e) => e.regionName == region,
                       );
                       regionId = regObj.regionId;
                     } catch (_) {
@@ -350,19 +350,19 @@ class RaiseTicketFilterButton extends StatelessWidget {
         String? regionId;
         try {
           final regObj = prov.allRegionsList.firstWhere(
-            (e) => e.regionName == result.region,
+                (e) => e.regionName == result.region,
           );
           regionId = regObj.regionID;
         } catch (_) {
           try {
             final regObj = prov.regionModelList.firstWhere(
-              (e) => e.regionName == result.region,
+                  (e) => e.regionName == result.region,
             );
             regionId = regObj.regionId;
           } catch (_) {
             try {
               final regObj = prov.regionsList.firstWhere(
-                (e) => e.regionName == result.region,
+                    (e) => e.regionName == result.region,
               );
               regionId = regObj.regionId;
             } catch (_) {
@@ -430,8 +430,8 @@ class RaiseTicketFilterButton extends StatelessWidget {
         fromDate: prov.fromDate,
         regionQuery: prov.selectedRegionForDSR,
         routeQuery: prov.selectedRouteNoForReport.isNotEmpty &&
-                prov.selectedRouteNoForReport != 'Route' &&
-                prov.selectedRouteNoForReport != 'All'
+            prov.selectedRouteNoForReport != 'Route' &&
+            prov.selectedRouteNoForReport != 'All'
             ? prov.selectedRouteNoForReport
             : prov.routeNumberController.text,
         locationQuery: null,
@@ -445,7 +445,7 @@ class RaiseTicketFilterButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" &&
-            adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
+        adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
         (adminCtrl.selectedTicketStatus.isNotEmpty &&
             adminCtrl.selectedTicketStatus != 'ALL' &&
             adminCtrl.selectedTicketStatus != 'All') ||
@@ -552,7 +552,7 @@ class TicketAppliedFiltersWidget extends StatelessWidget {
                 ),
               );
             }),
-           
+
           ],
         ),
       ),
@@ -588,23 +588,23 @@ Widget buildTicketTableHeader() {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: headers
             .map((header) => Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: Row(
-                    children: [
-                      Image.asset(header['icon']!, width: 24),
-                      const SizedBox(width: 5),
-                      Text(
-                        header['text']!,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: cl000000,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                  ),
-                ))
+          padding: const EdgeInsets.only(right: 10),
+          child: Row(
+            children: [
+              Image.asset(header['icon']!, width: 24),
+              const SizedBox(width: 5),
+              Text(
+                header['text']!,
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: cl000000,
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
+        ))
             .toList(),
       ),
     ),
@@ -888,6 +888,7 @@ class TicketCard extends StatelessWidget {
                         ),
                     ],
                   ),
+                  buildTicketRescheduledDateBadge(ticket),
                   if (ticket.ticketStatus.toLowerCase() == 'cancelled' &&
                       ticket.cancelReason.isNotEmpty) ...[
                     const SizedBox(height: 6),
@@ -952,27 +953,27 @@ class TicketCard extends StatelessWidget {
   }
 
   Widget customerCategoryBadge(String text) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: blueF3FF,
-          borderRadius: BorderRadius.circular(16),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      color: blueF3FF,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset('assets/images/user.png', width: 10, height: 10, color: blue3F9D),
+        sizedBoxWT5,
+        Text(
+          text.isNotEmpty ? text : 'Customer',
+          style: GoogleFonts.poppins(
+            fontSize: 11,
+            color: blue3F9D,
+            fontWeight: wt500,
+          ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset('assets/images/user.png', width: 10, height: 10, color: blue3F9D),
-            sizedBoxWT5,
-            Text(
-              text.isNotEmpty ? text : 'Customer',
-              style: GoogleFonts.poppins(
-                fontSize: 11,
-                color: blue3F9D,
-                fontWeight: wt500,
-              ),
-            ),
-          ],
-        ),
-      );
+      ],
+    ),
+  );
 
   Widget _creatorSourceBadge(String source) {
     Color bg = const Color(0xffEBF0FA);
@@ -1010,27 +1011,27 @@ class TicketCard extends StatelessWidget {
   }
 
   Widget _urgentBadge() => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: const Color(0xffFFECEB),
-          borderRadius: BorderRadius.circular(16),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      color: const Color(0xffFFECEB),
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.flash_on, size: 12, color: Color(0xffFF3B30)),
+        const SizedBox(width: 2),
+        Text(
+          'Urgent',
+          style: GoogleFonts.poppins(
+            fontSize: 11,
+            color: const Color(0xffFF3B30),
+            fontWeight: wt600,
+          ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.flash_on, size: 12, color: Color(0xffFF3B30)),
-            const SizedBox(width: 2),
-            Text(
-              'Urgent',
-              style: GoogleFonts.poppins(
-                fontSize: 11,
-                color: const Color(0xffFF3B30),
-                fontWeight: wt600,
-              ),
-            ),
-          ],
-        ),
-      );
+      ],
+    ),
+  );
 
   Widget _infoRow(String icon, String label, String value, {Color? color}) {
     return Row(
@@ -1121,7 +1122,7 @@ class TicketPaginationBar extends StatelessWidget {
   void _showRowsPerPageMenu(
       BuildContext context, TapDownDetails details, AdminProvider provider) {
     final RenderBox overlay =
-        Overlay.of(context).context.findRenderObject() as RenderBox;
+    Overlay.of(context).context.findRenderObject() as RenderBox;
     final position = RelativeRect.fromRect(
       Rect.fromLTWH(
           details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
@@ -1165,8 +1166,8 @@ class TicketPaginationBar extends StatelessWidget {
           fromDate: provider.fromDate,
           regionQuery: provider.selectedRegionForDSR,
           routeQuery: provider.selectedRouteNoForReport.isNotEmpty &&
-                  provider.selectedRouteNoForReport != 'Route' &&
-                  provider.selectedRouteNoForReport != 'All'
+              provider.selectedRouteNoForReport != 'Route' &&
+              provider.selectedRouteNoForReport != 'All'
               ? provider.selectedRouteNoForReport
               : provider.routeNumberController.text,
           locationQuery: null,
@@ -1187,9 +1188,9 @@ class TicketPaginationBar extends StatelessWidget {
         final totalItems = provider.ticketDocCount;
         final rowsPerPage = provider.ticketPageSize;
         final totalPages =
-            totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
+        totalItems > 0 ? (totalItems / rowsPerPage).ceil() : 1;
         final currentPg =
-            (provider.ticketCurrentPageIndex + 1).clamp(1, totalPages);
+        (provider.ticketCurrentPageIndex + 1).clamp(1, totalPages);
 
         return ReportPaginationWidget(
           currentPage: currentPg,
@@ -1423,8 +1424,8 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                     ),
                   ),
                 ),
-               
-              
+
+
               ],
             ),
           ),
@@ -1467,7 +1468,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                         (ticket.complaintImageUrl.isNotEmpty && ticket.complaintImageUrl != '-')) ...[
                       const Divider(color: Color(0xFFEBEBEB), height: 32),
                       _buildComplaintImageSection(context),
-                      
+
                     ],
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
                     //CUSTOMER DETAILS 

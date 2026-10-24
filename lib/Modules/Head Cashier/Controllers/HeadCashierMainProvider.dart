@@ -1259,6 +1259,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   //         final billDetail = BillDetail(
   //           customerName: data["CUSTOMER_NAME"] ?? "Unknown",
   //           customerPhone: customerPhone,
+  //           customerCode: (data["CUSTOMER_CODE"] ?? "").toString(),
   //           quantity: redeemedCount,
   //           totalPrice: lineTotal,
   //           time: saleDate,
@@ -1365,21 +1366,19 @@ class HeadCashierMainProvider with ChangeNotifier {
                         bdMap['customer_code'] ??
                         bdMap['CUSTOMER_NUMBER'] ??
                         bdMap['CUST_CODE'] ??
-                        "")
+                        '')
                     .toString()
                     .trim();
                 final String custId = (bdMap['customerId'] ??
-                        bdMap['customer id'] ??
                         bdMap['CUSTOMER_ID'] ??
-                        bdMap['customer_id'] ??
-                        bdMap['id'] ??
-                        "")
+                        bdMap['customer id'] ??
+                        '')
                     .toString()
                     .trim();
                 return BillDetail(
                   customerName: bdMap['customerName'] ?? "Unknown",
                   customerPhone: bdMap['customerPhone'] ?? "",
-                  customerCode: custCode,
+                  customerCode: custCode.isNotEmpty ? custCode : custId,
                   customerId: custId,
                   quantity: (bdMap['quantity'] ?? 0) as int,
                   totalPrice: (bdMap['totalPrice'] ?? 0.0).toDouble(),
@@ -5923,8 +5922,10 @@ class HeadCashierMainProvider with ChangeNotifier {
       final uri = Uri.parse("$backendUrl/api/se-or-route-sales-report-head-cashier").replace(
         queryParameters: queryParameters,
       );
+      debugPrint("📡 [HC Telemetry] Calling sales report API: $uri");
 
       final response = await http.get(uri);
+      debugPrint("📥 [HC Telemetry] Response status: ${response.statusCode}");
 
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
@@ -5968,7 +5969,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           throw Exception(jsonResponse['message'] ?? "Failed to fetch sales report data");
         }
       } else {
-        throw Exception("Server returned status code: ${response.statusCode}");
+        debugPrint("📥 [HC Telemetry] Response body: ${response.body}");
+        throw Exception("Server returned status code ${response.statusCode}: ${response.body}");
       }
 
       notifyListeners();
@@ -6631,22 +6633,25 @@ class HeadCashierMainProvider with ChangeNotifier {
   // }
 /// backend function
   Future<void> fetchShortageOrExcessForHeadCashier(
-      String regionId, String type) async {
+      String regionId, String type, {String? routeNumber}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchShortageOrExcessForHeadCashier',
       customTag: type,
     );
-    print("🔥 [HC Telemetry] fetchShortageOrExcessForHeadCashier started (type=$type, regionId=$regionId)");
+    print("🔥 [HC Telemetry] fetchShortageOrExcessForHeadCashier started (type=$type, regionId=$regionId, route=$routeNumber)");
     customersByPaymentTypeList.clear();
 
     try {
-      // Build URI with query parameters
-      // NOTE: Replace `baseUrl` with your actual API server URL variable
+      final Map<String, String> queryParameters = {
+        'regionId': regionId,
+        'type': type,
+      };
+      if (routeNumber != null && routeNumber.isNotEmpty) {
+        queryParameters['routeNumber'] = routeNumber;
+      }
+
       final uri = Uri.parse("$backendUrl/api/shortage-or-excess-head-cashier").replace(
-        queryParameters: {
-          'regionId': regionId,
-          'type': type,
-        },
+        queryParameters: queryParameters,
       );
 
       final response = await http.get(uri, headers: {
@@ -6662,7 +6667,35 @@ class HeadCashierMainProvider with ChangeNotifier {
             return Map<String, dynamic>.from(item);
           }).toList();
 
-          print("✅ [HC Telemetry] fetchShortageOrExcessForHeadCashier completed: ${customersByPaymentTypeList.length} records");
+          int totalQty = 0;
+          double totalAmt = 0.0;
+          for (var item in customersByPaymentTypeList) {
+            if (item['products'] != null && (item['products'] as List).isNotEmpty) {
+              for (var prod in (item['products'] as List)) {
+                if (prod is Map) {
+                  int q = ((prod['qty'] ?? prod['quantity'] ?? 0) as num).toInt();
+                  double p = ((prod['price'] ?? prod['PRICE'] ?? 0.0) as num).toDouble();
+                  totalQty += q;
+                  totalAmt += (p * q);
+                }
+              }
+            } else {
+              int q = ((item['quantity'] ?? item['qty'] ?? 0) as num).toInt();
+              double p = ((item['price'] ?? item['PRICE'] ?? 0.0) as num).toDouble();
+              totalQty += q;
+              totalAmt += (p * q);
+            }
+          }
+
+          if (type.toLowerCase() == 'shortage') {
+            shortageCount = totalQty;
+            shortageAmount = totalAmt;
+          } else if (type.toLowerCase() == 'excess') {
+            excessCount = totalQty;
+            excessAmount = totalAmt;
+          }
+
+          print("✅ [HC Telemetry] fetchShortageOrExcessForHeadCashier completed: ${customersByPaymentTypeList.length} records (count: $totalQty, amount: $totalAmt)");
         } else {
           throw Exception(responseData['message'] ?? "Unknown server error");
         }
@@ -9131,62 +9164,53 @@ class HeadCashierMainProvider with ChangeNotifier {
   Future<void> _enrichCouponLeafWiseCustomerCodes() async {
     try {
       final Set<String> phonesToFetch = {};
-      final Set<String> idsToFetch = {};
 
       for (final model in couponLeafWiseReportMap.values) {
         for (final detail in model.billDetails) {
-          final code = detail.customerCode.trim();
-          final id = detail.customerId.trim();
-          final phone = detail.customerPhone.trim();
-          if (code.isEmpty || code == '-' || (id.isNotEmpty && code == id)) {
-            if (id.isNotEmpty) idsToFetch.add(id);
+          if (detail.customerCode.isEmpty) {
+            final phone = detail.customerPhone.trim();
             if (phone.isNotEmpty) phonesToFetch.add(phone);
           }
         }
       }
 
       final Map<String, String> phoneToCode = {};
-      final Map<String, String> idToCode = {};
+      final phoneList = phonesToFetch.toList();
 
-      // 1. Fetch by customer document ID in chunks of 20
-      final idList = idsToFetch.toList();
-      for (var i = 0; i < idList.length; i += 20) {
-        final chunk = idList.sublist(
-            i, (i + 20 > idList.length) ? idList.length : i + 20);
-        final results = await Future.wait(
-          chunk.map((id) async {
-            try {
-              final doc = await db.collection("CUSTOMERS").doc(id).get();
-              if (doc.exists && doc.data() != null) {
-                final data = doc.data()!;
-                final code = (data['CUSTOMER_CODE'] ??
-                        data['CUSTOMER_NUMBER'] ??
-                        data['CUST_CODE'] ??
-                        data['customerCode'] ??
-                        data['customer_code'] ??
-                        '')
-                    .toString()
-                    .trim();
-                if (code.isNotEmpty) {
-                  return MapEntry(id, code);
-                }
-              }
-            } catch (_) {}
-            return null;
-          }),
-        );
-        for (var entry in results) {
-          if (entry != null) {
-            idToCode[entry.key] = entry.value;
+      // 1. Try resolving phones via BILLS collection
+      for (var i = 0; i < phoneList.length; i += 20) {
+        final chunk = phoneList.sublist(
+            i, (i + 20 > phoneList.length) ? phoneList.length : i + 20);
+        try {
+          final snap = await db
+              .collection("BILLS")
+              .where("CUSTOMER_PHONE", whereIn: chunk)
+              .get();
+          for (var doc in snap.docs) {
+            final data = doc.data();
+            final phone = (data['CUSTOMER_PHONE'] ?? '').toString().trim();
+            final code = (data['CUSTOMER_CODE'] ??
+                    data['CUSTOMER_NUMBER'] ??
+                    data['CUST_CODE'] ??
+                    data['customerCode'] ??
+                    data['customer_code'] ??
+                    data['CUSTOMER_ID'] ??
+                    '')
+                .toString()
+                .trim();
+            if (phone.isNotEmpty && code.isNotEmpty && !phoneToCode.containsKey(phone)) {
+              phoneToCode[phone] = code;
+            }
           }
-        }
+        } catch (_) {}
       }
 
-      // 2. Try resolving phones via CUSTOMER_PHONE
-      final phoneList = phonesToFetch.toList();
-      for (var i = 0; i < phoneList.length; i += 10) {
-        final chunk = phoneList.sublist(
-            i, (i + 10 > phoneList.length) ? phoneList.length : i + 10);
+      // 2. Try resolving remaining phones via CUSTOMERS collection (CUSTOMER_PHONE)
+      final remainingPhones1 =
+          phoneList.where((p) => !phoneToCode.containsKey(p)).toList();
+      for (var i = 0; i < remainingPhones1.length; i += 10) {
+        final chunk = remainingPhones1.sublist(
+            i, (i + 10 > remainingPhones1.length) ? remainingPhones1.length : i + 10);
         try {
           final snap = await db
               .collection("CUSTOMERS")
@@ -9203,14 +9227,14 @@ class HeadCashierMainProvider with ChangeNotifier {
                     doc.id)
                 .toString()
                 .trim();
-            if (phone.isNotEmpty && code.isNotEmpty) {
+            if (phone.isNotEmpty && code.isNotEmpty && !phoneToCode.containsKey(phone)) {
               phoneToCode[phone] = code;
             }
           }
         } catch (_) {}
       }
 
-      // 3. For remaining unresolved phones, try PHONE_NUMBER
+      // 2. For remaining unresolved phones, try PHONE_NUMBER
       final remainingPhones =
           phoneList.where((p) => !phoneToCode.containsKey(p)).toList();
       for (var i = 0; i < remainingPhones.length; i += 10) {
@@ -9243,17 +9267,11 @@ class HeadCashierMainProvider with ChangeNotifier {
       for (final key in couponLeafWiseReportMap.keys) {
         final model = couponLeafWiseReportMap[key]!;
         final updatedDetails = model.billDetails.map((detail) {
-          String code = detail.customerCode.trim();
-          final id = detail.customerId.trim();
           final phone = detail.customerPhone.trim();
-          if (code.isEmpty || code == '-' || (id.isNotEmpty && code == id)) {
-            if (idToCode.containsKey(id) && idToCode[id]!.isNotEmpty) {
-              code = idToCode[id]!;
-            } else if (phoneToCode.containsKey(phone) && phoneToCode[phone]!.isNotEmpty) {
-              code = phoneToCode[phone]!;
-            }
+          if (detail.customerCode.isEmpty && phoneToCode.containsKey(phone)) {
+            return detail.copyWith(customerCode: phoneToCode[phone]!);
           }
-          return detail.copyWith(customerCode: code.isNotEmpty ? code : '-');
+          return detail;
         }).toList();
 
         couponLeafWiseReportMap[key] = model.copyWith(billDetails: updatedDetails);

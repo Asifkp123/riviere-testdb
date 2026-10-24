@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/task_rescheduled_date_helper.dart';
 
 
 // =============================================================================
@@ -1031,6 +1032,7 @@ class ExistingCustomerCardItem extends StatelessWidget {
                 fontWeight: FontWeight.w400,
               ),
             ),
+            buildActivityRescheduledDateBadge(task),
             const SizedBox(height: 6),
             // ── Acknowledged by Staff Details ──
             Padding(

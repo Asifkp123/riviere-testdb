@@ -15244,24 +15244,34 @@ class BranchManagerProvider extends ChangeNotifier {
         'page': page.toString(),
         'pageSize': limit.toString(),
       };
-      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
-        queryParams['route'] = targetRoute;
+      if (route != null && route != 'Route' && route != 'All' && route.isNotEmpty) {
+        _focReqRoute = route.trim();
+        queryParams['route'] = _focReqRoute;
+      } else {
+        _focReqRoute = 'All';
       }
+
       if (staffType != null && staffType != 'Staff Type' && staffType != 'All' && staffType.trim().isNotEmpty) {
-        queryParams['staffType'] = staffType.trim();
+        _focReqStaffType = staffType.trim();
+        queryParams['staffType'] = _focReqStaffType;
+      } else {
+        _focReqStaffType = 'Staff Type';
       }
+
       if (staffName != null && staffName != 'Staff' && staffName != 'All' && staffName.trim().isNotEmpty) {
-        queryParams['staffName'] = staffName.trim();
+        _focReqStaffName = staffName.trim();
+        queryParams['staffName'] = _focReqStaffName;
+      } else {
+        _focReqStaffName = 'Staff';
       }
-      if (fromDate != null) _focReqFromDate = fromDate;
-      if (toDate != null) _focReqToDate = toDate;
-      final startDt = fromDate ?? _focReqFromDate;
-      if (startDt != null) {
-        queryParams['startDate'] = "${startDt.year}-${startDt.month.toString().padLeft(2, '0')}-${startDt.day.toString().padLeft(2, '0')}";
+
+      _focReqFromDate = fromDate;
+      _focReqToDate = toDate;
+      if (fromDate != null) {
+        queryParams['startDate'] = "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
       }
-      final endDt = toDate ?? _focReqToDate;
-      if (endDt != null) {
-        queryParams['endDate'] = "${endDt.year}-${endDt.month.toString().padLeft(2, '0')}-${endDt.day.toString().padLeft(2, '0')}";
+      if (toDate != null) {
+        queryParams['endDate'] = "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
       }
       if (queryText != null && queryText.trim().isNotEmpty) {
         queryParams['queryText'] = queryText.trim();
@@ -15559,19 +15569,22 @@ class BranchManagerProvider extends ChangeNotifier {
       if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
         queryParams['route'] = targetRoute;
       }
+      _priceReqFromDate = fromDate;
+      _priceReqToDate = toDate;
+      _priceReqStaffType = staffType ?? '';
+      _priceReqStaffName = staffName ?? '';
+
       if (staffType != null && staffType != 'Staff Type' && staffType != 'All' && staffType.trim().isNotEmpty) {
         queryParams['staffType'] = staffType.trim();
       }
       if (staffName != null && staffName != 'Staff' && staffName != 'All' && staffName.trim().isNotEmpty) {
         queryParams['staffName'] = staffName.trim();
       }
-      if (fromDate != null) _priceReqFromDate = fromDate;
-      if (toDate != null) _priceReqToDate = toDate;
-      final startDt = fromDate ?? _priceReqFromDate;
+      final startDt = fromDate;
       if (startDt != null) {
         queryParams['startDate'] = "${startDt.year}-${startDt.month.toString().padLeft(2, '0')}-${startDt.day.toString().padLeft(2, '0')}";
       }
-      final endDt = toDate ?? _priceReqToDate;
+      final endDt = toDate;
       if (endDt != null) {
         queryParams['endDate'] = "${endDt.year}-${endDt.month.toString().padLeft(2, '0')}-${endDt.day.toString().padLeft(2, '0')}";
       }
@@ -15633,7 +15646,7 @@ class BranchManagerProvider extends ChangeNotifier {
               );
               waterPriceRequestList.add(model);
             } else {
-              final productKey = (rawItem['productKey'] ?? '').toString();
+              final productKey = (rawItem['productKey'] ?? rawItem['PRODUCT_KEY'] ?? '').toString();
               final model = PetBottlePriceRequestModel.fromMap(
                 (rawItem['docId'] ?? rawItem['id'] ?? '').toString(),
                 rawItem,

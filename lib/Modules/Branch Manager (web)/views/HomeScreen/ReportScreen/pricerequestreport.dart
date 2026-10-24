@@ -12,7 +12,6 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_s
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Models/WaterPriceRequestModel.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class PriceRequestReportBM extends StatefulWidget {
   final String? userRole;
@@ -48,32 +47,62 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
     );
   }
 
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion {
+    if (appliedFilters?.region != null && appliedFilters!.region!.isNotEmpty) {
+      return appliedFilters!.region;
+    }
+    if (isBranchManager) {
+      final adPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adPro.bmRegionNames.isNotEmpty
+              ? adPro.bmRegionNames.first
+              : null);
+    }
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
-    appliedFilters = _getTodayDefaultFilter(defaultRegion: widget.branchRegion);
+    appliedFilters = _getTodayDefaultFilter();
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
+      appliedFilters =
+          _getTodayDefaultFilter().copyWith(region: widget.branchRegion);
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adPro = Provider.of<AdminProvider>(context, listen: false);
+      if (isBranchManager) {
+        final regions = await adPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (appliedFilters?.region == null ||
+              appliedFilters!.region!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                appliedFilters =
+                    (appliedFilters ?? _getTodayDefaultFilter())
+                        .copyWith(region: defaultReg);
+              });
+            }
+          }
+        }
+      }
       if (adPro.regionListForRepost.length <= 1) {
         adPro.fetchRegionsFromFirestore();
       }
       if (adPro.phoneOrderStaffList.isEmpty) {
         adPro.fetchStaffForPhoneOrderFilter();
-      }
-
-      String? effectiveRegion = widget.branchRegion;
-      if (effectiveRegion == null || effectiveRegion.isEmpty || effectiveRegion == 'Region' || effectiveRegion == 'All') {
-        final prefs = await SharedPreferences.getInstance();
-        final storedRegion = prefs.getString('region');
-        if (storedRegion != null && storedRegion.isNotEmpty && storedRegion != 'All' && storedRegion != 'Region') {
-          effectiveRegion = storedRegion;
-          if (mounted) {
-            setState(() {
-              appliedFilters = _getTodayDefaultFilter(defaultRegion: effectiveRegion);
-            });
-          }
-        }
       }
     });
   }
@@ -88,17 +117,15 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
     if (!mounted) return;
     final bmPro = Provider.of<BranchManagerProvider>(context, listen: false);
 
-    String? regionToUse = appliedFilters?.region ?? widget.branchRegion;
-    if (regionToUse == null || regionToUse.isEmpty || regionToUse == 'Region' || regionToUse == 'All') {
-      final prefs = await SharedPreferences.getInstance();
-      final storedRegion = prefs.getString('region');
-      if (storedRegion != null && storedRegion.isNotEmpty && storedRegion != 'All' && storedRegion != 'Region') {
-        regionToUse = storedRegion;
-      }
-    }
+    String? regionToUse = effectiveRegion;
 
     DateTime? fromDate = appliedFilters?.dateRange?.start;
     DateTime? toDate = appliedFilters?.dateRange?.end;
+
+    final effectiveStaffType =
+        appliedFilters?.addedByStaffType ?? appliedFilters?.staffType;
+    final effectiveStaff =
+        appliedFilters?.addedByStaff ?? appliedFilters?.staff;
 
     if (!mounted) return;
 
@@ -108,34 +135,42 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
       pageSize: rowsPerPage,
       region: regionToUse,
       route: appliedFilters?.route,
-      staffType: appliedFilters?.staffType,
-      staffName: appliedFilters?.staff,
+      staffType: effectiveStaffType,
+      staffName: effectiveStaff,
       fromDate: fromDate,
       toDate: toDate,
     );
   }
 
   void _openFilterDialog(
-    BuildContext context,
     AdminProvider adPro,
     BranchManagerProvider bmPro,
   ) async {
-    final effectiveReg = (widget.branchRegion != null && widget.branchRegion!.isNotEmpty)
-        ? widget.branchRegion
-        : appliedFilters?.region;
+    if (adPro.regionListForRepost.length <= 1) {
+      await adPro.fetchRegionsFromFirestore();
+    }
+    if (!mounted) return;
 
     final result = await showDialog<ReportFilterModel>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: appliedFilters,
+          initialFilter: isBranchManager
+              ? (appliedFilters ??
+                  (effectiveRegion != null
+                      ? _getTodayDefaultFilter().copyWith(region: effectiveRegion)
+                      : _getTodayDefaultFilter()))
+              : appliedFilters,
           // Enabled filters for Price Request Report
           showDate: true,
-          showRegion: false,
+          showRegion: true,
           showRoute: true,
           showStaffType: true,
           showStaff: true,
+          staffTypeHeading: 'Added By Staff Type',
+          staffHeading: 'Added By',
+          staffHintText: 'Select Added By Staff',
           // Disabled unused filters
           showCustomerType: false,
           showServiceDay: false,
@@ -153,15 +188,25 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
           showPrice: false,
           showOthers: false,
           // Dynamic data options
-          regions: adPro.regionListForRepost,
-          routes: adPro.getRoutesByRegion(
-            context,
-            effectiveReg ?? 'Region',
-          ),
+          regions: isBranchManager
+              ? adPro.bmRegionNames
+              : adPro.regionListForRepost,
+          routes: (effectiveRegion != null &&
+                  effectiveRegion!.isNotEmpty &&
+                  effectiveRegion != 'Region' &&
+                  effectiveRegion != 'All')
+              ? adPro.getRoutesByRegion(context, effectiveRegion!)
+              : [],
           onGetRoutesByRegion: (region) {
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
+            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
+              return [];
+            }
             return adPro.getRoutesByRegion(
               context,
-              effectiveReg ?? region ?? 'Region',
+              reg,
             );
           },
           staffTypes: const [
@@ -172,14 +217,20 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
             'CUSTOMER CARE',
           ],
           onGetStaffsByRegionAndType: (region, staffType) {
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
             return adPro.getStaffsByRegionAndType(
-              effectiveReg ?? region,
+              reg,
               staffType,
             );
           },
           onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
             return adPro.getStaffsByRegionAndType(
-              effectiveReg ?? region,
+              reg,
               staffType,
               route: route,
             );
@@ -190,9 +241,7 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
 
     if (result != null) {
       setState(() {
-        appliedFilters = (widget.branchRegion != null && widget.branchRegion!.isNotEmpty)
-            ? result.copyWith(region: widget.branchRegion)
-            : result;
+        appliedFilters = result.hasAnyFilter ? result : null;
         currentPage = 1;
       });
       _fetchData(page: 0);
@@ -443,23 +492,31 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
                 selected: bmPro.priceRequestType,
                 onChanged: (val) {
                   bmPro.setPriceRequestType(val);
-                  if (bmPro.isPriceRequestFetched) {
-                    setState(() {
-                      currentPage = 1;
-                    });
-                    _fetchData(page: 0);
-                  }
+                  setState(() {
+                    currentPage = 1;
+                  });
+                  _fetchData(page: 0);
                 },
               ),
               const SizedBox(width: 10),
 
               ReportFilterButton(
-                onTap: () => _openFilterDialog(context, adPro, bmPro),
-                hasActiveFilters: appliedFilters != null &&
-                    (appliedFilters!.route != null ||
-                        appliedFilters!.staffType != null ||
-                        appliedFilters!.staff != null ||
-                        appliedFilters!.dateRange != null),
+                onTap: () => _openFilterDialog(adPro, bmPro),
+                hasActiveFilters: isBranchManager
+                    ? (appliedFilters != null &&
+                        ((appliedFilters!.region != null &&
+                                appliedFilters!.region !=
+                                    (widget.branchRegion ??
+                                        (adPro.bmRegionNames.isNotEmpty
+                                            ? adPro.bmRegionNames.first
+                                            : null))) ||
+                            appliedFilters!.dateRange != null ||
+                            appliedFilters!.route != null ||
+                            appliedFilters!.staffType != null ||
+                            appliedFilters!.staff != null ||
+                            appliedFilters!.addedByStaffType != null ||
+                            appliedFilters!.addedByStaff != null))
+                    : (appliedFilters != null && appliedFilters!.hasAnyFilter),
               ),
               const SizedBox(width: 10),
 
@@ -476,14 +533,19 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
               // Refresh Button
               RefreshButton(
                 onTap: () {
-                  final reg = (widget.branchRegion != null && widget.branchRegion!.isNotEmpty)
-                      ? widget.branchRegion
-                      : appliedFilters?.region;
+                  final defaultRegion = isBranchManager
+                      ? (widget.branchRegion ??
+                          (adPro.bmRegionNames.isNotEmpty
+                              ? adPro.bmRegionNames.first
+                              : null))
+                      : null;
                   setState(() {
-                    appliedFilters = _getTodayDefaultFilter(defaultRegion: reg);
+                    appliedFilters = defaultRegion != null
+                        ? _getTodayDefaultFilter(defaultRegion: defaultRegion)
+                        : _getTodayDefaultFilter();
                     currentPage = 1;
                   });
-                  bmPro.clearPriceRequestFilters(defaultRegion: reg);
+                  bmPro.clearPriceRequestFilters(defaultRegion: defaultRegion);
                   _fetchData(page: 0);
                 },
               ),
@@ -497,20 +559,22 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
                     bmPro.setPriceReqFromDate(appliedFilters!.dateRange!.start);
                     bmPro.setPriceReqToDate(appliedFilters!.dateRange!.end);
                   }
-                  final effectiveRegion = (widget.branchRegion != null && widget.branchRegion!.isNotEmpty)
-                      ? widget.branchRegion!
-                      : (appliedFilters?.region ?? '');
-                  if (effectiveRegion.isNotEmpty) {
-                    bmPro.setPriceReqRegion(effectiveRegion);
+                  final reg = effectiveRegion ?? '';
+                  if (reg.isNotEmpty) {
+                    bmPro.setPriceReqRegion(reg);
                   }
                   if (appliedFilters?.route != null) {
                     bmPro.setPriceReqRoute(appliedFilters!.route!);
                   }
-                  if (appliedFilters?.staffType != null) {
-                    bmPro.setPriceReqStaffType(appliedFilters!.staffType!);
+                  final effectiveStaffType =
+                      appliedFilters?.addedByStaffType ?? appliedFilters?.staffType;
+                  final effectiveStaff =
+                      appliedFilters?.addedByStaff ?? appliedFilters?.staff;
+                  if (effectiveStaffType != null) {
+                    bmPro.setPriceReqStaffType(effectiveStaffType);
                   }
-                  if (appliedFilters?.staff != null) {
-                    bmPro.setPriceReqStaffName(appliedFilters!.staff!);
+                  if (effectiveStaff != null) {
+                    bmPro.setPriceReqStaffName(effectiveStaff);
                   }
                   bmPro.downloadExcelPriceReport(context);
                 },
@@ -518,10 +582,11 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
             ],
           ),
 
-          // Applied filter pills (region hidden since Branch Manager is already region locked)
+          // Applied filter pills
           ReportAppliedFiltersWidget(
             appliedFilters: appliedFilters,
-            showRegion: false,
+            staffLabel: 'Added By',
+            staffTypeLabel: 'Added By Staff Type',
           ),
         ],
       ),
@@ -543,12 +608,10 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
             child: InkWell(
               onTap: () {
                 bmPro.setPriceRequestStatus(tab);
-                if (bmPro.isPriceRequestFetched) {
-                  setState(() {
-                    currentPage = 1;
-                  });
-                  _fetchData(page: 0);
-                }
+                setState(() {
+                  currentPage = 1;
+                });
+                _fetchData(page: 0);
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
