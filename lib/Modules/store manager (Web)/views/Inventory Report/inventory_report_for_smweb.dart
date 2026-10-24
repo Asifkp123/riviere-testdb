@@ -919,7 +919,13 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                         break;
                                       case 4: // Warehouse
                                         value.calculateTotalPagesWareHouseReports(limit: rowsPerPage);
-                                        value.getWareHouseTransferReports(limit: rowsPerPage);
+                                        value.getWareHouseTransferReports(
+                                          limit: rowsPerPage,
+                                          productId: value.selectedWarehouseProduct,
+                                          fromDate: value.fromDateCurrentReportWareHouse,
+                                          toDate: value.toDateCurrentReportWareHouse,
+                                          isInitial: true,
+                                        );
                                         break;
                                     }
 

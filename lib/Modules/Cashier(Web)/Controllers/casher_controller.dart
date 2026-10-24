@@ -8220,7 +8220,32 @@ class CashierProvider with ChangeNotifier {
       } else if (routeData is String) {
         salesmanRouteString = routeData;
       }
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
 
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String addedDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')} "
+          "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
       final settlement = CreditSettlementModel(
         id: DateTime.now().microsecondsSinceEpoch.toString(),
         salesmanId: selectedSalesmanId,
@@ -8244,6 +8269,7 @@ class CashierProvider with ChangeNotifier {
 
       await db.collection('CREDIT_SETTLEMENT').doc(settlement.id).set({
         ...settlement.toJson(),
+        "ADDED_BY_DATE": addedDate,
         "ROUTE_NUMBER": salesmanList.firstWhere(
           (element) => element['id'] == selectedSalesmanId,
         )['route'],
@@ -8271,7 +8297,8 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> addCreditsettlementReportForSe(
-      String Route, String staffName, String staffJobRole) async {
+      String Route, String staffName, String staffJobRole)
+  async {
     try {
       print('route........' + Route);
       final prefs = await SharedPreferences.getInstance();
@@ -8972,7 +8999,8 @@ class CashierProvider with ChangeNotifier {
   Future<void> getCreditSettlementCardTotals({
     DateTime? fromDate,
     DateTime? toDate,
-  }) async {
+  })
+  async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final cashierId = prefs.getString('userId') ?? "Unknown";
@@ -9031,6 +9059,7 @@ class CashierProvider with ChangeNotifier {
 
         String startStr = formatter.format(start);
         String endStr = formatter.format(end);
+        // String startStr = formatter.format(start);
 
         print("Querying from: $startStr to $endStr");
 
@@ -9120,7 +9149,7 @@ class CashierProvider with ChangeNotifier {
         creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(), // Card 1
         settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(), // Card 2
         todayCreditQuery
-            .aggregate(sum('CREDIT_AMOUNT'))
+            .aggregate(sum('PENDING_AMOUNT'))
             .get(), // for one day back
         cashierSettlementQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
 
@@ -9131,7 +9160,7 @@ class CashierProvider with ChangeNotifier {
 
       final totalCreditQuery = results[0] as AggregateQuerySnapshot;
       final totalCashQuery = results[1] as AggregateQuerySnapshot;
-      final totalTodayCreditQuery = results[2] as AggregateQuerySnapshot;
+      // final totalTodayCreditQuery = results[2] as AggregateQuerySnapshot;
       final totalCashierSettlementQuery = results[3] as AggregateQuerySnapshot;
 
       final balanceCreditResult = results[4] as AggregateQuerySnapshot;
@@ -9140,8 +9169,8 @@ class CashierProvider with ChangeNotifier {
 
       double fetchedCreditAmt = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
       double totalSettleAmount = totalCashQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-      double fetchedTodayCredit =
-          totalTodayCreditQuery.getSum('CREDIT_AMOUNT') ?? 0; // NEW
+      // double fetchedTodayCredit =
+      //     totalTodayCreditQuery.getSum('PENDING_AMOUNT') ?? 0; // NEW
       double cashierSettlementAmt =
           totalCashierSettlementQuery.getSum('CREDIT_SETTLEMENT_AMOUNT') ??
               0; // NEW
@@ -9178,9 +9207,30 @@ class CashierProvider with ChangeNotifier {
       print('cashierSettlementAmtnewwwwwwww: $balanceCashierAmt');
 
       /// for one day back - Today credit
-      todayCreditAmountOneDayBack = fetchedTodayCredit;
 
-      print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF ');
+      double lastPending = 0;
+      if (fromDate != null) {
+        final s = DateTime(fromDate.year, fromDate.month, fromDate.day);
+        final pEnd = DateTime(s.year, s.month, s.day - 1, 23, 59, 59);
+        final pEndStr = formatter.format(pEnd);
+
+        final lastSnap = await db
+            .collection("CREDIT_SETTLEMENT")
+            .where('CASHIER_ID', isEqualTo: cashierId)
+            .where('TYPE', isEqualTo: 'SETTLED')
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: pEndStr)
+            .orderBy('ADDED_BY_DATE', descending: true)
+            .limit(1)
+            .get();
+
+        if (lastSnap.docs.isNotEmpty) {
+          final data = lastSnap.docs.first.data() as Map<String, dynamic>;
+          lastPending = (data['PENDING_AMOUNT'] ?? 0).toDouble();
+        }
+      }
+      todayCreditAmountOneDayBack = lastPending;
+
+      print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF1111111111111111111111111111 ');
       notifyListeners();
     } catch (e, stack) {
       print('Error in getCardTotals: $e');
@@ -9200,7 +9250,8 @@ class CashierProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? regionId,
-  }) async {
+  })
+  async {
     try {
       final prefs = await SharedPreferences.getInstance();
 
@@ -9252,11 +9303,11 @@ class CashierProvider with ChangeNotifier {
       if (fromDate != null && toDate != null) {
         DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
         DateTime end =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
 
         // === NEW: previous day = start - 1, end at 23:59:59 ===
         DateTime prevDayEnd =
-            DateTime(start.year, start.month, start.day - 1, 23, 59, 59);
+        DateTime(start.year, start.month, start.day - 1, 23, 59, 59);
         String prevDayEndStr = formatter.format(prevDayEnd);
         print("Today Credit fetching up to: $prevDayEndStr");
 
@@ -9273,9 +9324,9 @@ class CashierProvider with ChangeNotifier {
         // Card 2 — Timestamp date filter (new db ADDED_BY_DATE is Timestamp)
         settledQuery = settledQuery
             .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(start))
             .where('ADDED_BY_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(end));
+            isLessThanOrEqualTo: Timestamp.fromDate(end));
 
         todayCreditQuery = todayCreditQuery.where('ADDED_BY_DATE',
             isLessThanOrEqualTo: prevDayEndStr);
@@ -9355,7 +9406,7 @@ class CashierProvider with ChangeNotifier {
         creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(), // Card 1
         settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(), // Card 2
         todayCreditQuery
-            .aggregate(sum('CREDIT_AMOUNT'))
+            .aggregate(sum('PENDING_AMOUNT'))
             .get(), // for one day back
         cashierSettlementQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
 
@@ -9366,7 +9417,7 @@ class CashierProvider with ChangeNotifier {
 
       final totalCreditQuery = results[0] as AggregateQuerySnapshot;
       final totalCashQuery = results[1] as AggregateQuerySnapshot;
-      final totalTodayCreditQuery = results[2] as AggregateQuerySnapshot;
+      // final totalTodayCreditQuery = results[2] as AggregateQuerySnapshot;
       final totalCashierSettlementQuery = results[3] as AggregateQuerySnapshot;
 
       final balanceCreditResult = results[4] as AggregateQuerySnapshot;
@@ -9375,8 +9426,8 @@ class CashierProvider with ChangeNotifier {
 
       double fetchedCreditAmt = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
       double totalSettleAmount = totalCashQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-      double fetchedTodayCredit =
-          totalTodayCreditQuery.getSum('CREDIT_AMOUNT') ?? 0; // NEW
+      // double fetchedTodayCredit =
+      //     totalTodayCreditQuery.getSum('PENDING_AMOUNT') ?? 0; // NEW
       double cashierSettlementAmt =
           totalCashierSettlementQuery.getSum('CREDIT_SETTLEMENT_AMOUNT') ??
               0; // NEW
@@ -9413,9 +9464,35 @@ class CashierProvider with ChangeNotifier {
       print('cashierSettlementAmtnewwwwwwww: $balanceCashierAmt');
 
       /// for one day back - Today credit
-      todayCreditAmountOneDayBack = fetchedTodayCredit;
 
-      print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF ');
+      double lastPending = 0;
+      if (fromDate != null) {
+        final s = DateTime(fromDate.year, fromDate.month, fromDate.day);
+        final pEnd = DateTime(s.year, s.month, s.day - 1, 23, 59, 59);
+        final pEndStr = formatter.format(pEnd);
+
+        Query lastQuery = db
+            .collection("CREDIT_SETTLEMENT")
+            .where('TYPE', isEqualTo: 'SETTLED');
+
+        if (regionId != null && regionId.isNotEmpty) {
+          lastQuery = lastQuery.where('REGION_ID', isEqualTo: regionId);
+        }
+
+        final lastSnap = await lastQuery
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: pEndStr)
+            .orderBy('ADDED_BY_DATE', descending: true)
+            .limit(1)
+            .get();
+
+        if (lastSnap.docs.isNotEmpty) {
+          final data = lastSnap.docs.first.data() as Map<String, dynamic>;
+          lastPending = (data['PENDING_AMOUNT'] ?? 0).toDouble();
+        }
+      }
+      todayCreditAmountOneDayBack = lastPending;
+
+      print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF22222222222 ');
       notifyListeners();
     } catch (e, stack) {
       print('Error in getCardTotals: $e');
@@ -9430,7 +9507,6 @@ class CashierProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
 //   Future<void> downloadFilteredSettlementsAsPDF() async {
 //   final pdf = pw.Document();
 //
@@ -9867,7 +9943,7 @@ class CashierProvider with ChangeNotifier {
       dbExcessAmount = totalExcessAmount - totalShortageTaken;
       print(excessAmountSub.toString() + ' FJRNFJRRNasdasdasdadaF ');
       totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
-      print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF ');
+      print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF333333333 ');
       notifyListeners();
     } catch (e, stackTrace) {
       session.trackError(e.toString(), stackTrace);
@@ -9958,7 +10034,8 @@ class CashierProvider with ChangeNotifier {
     int penaltyCount,
     double receivedAmount,
     DateTime now,
-  ) async {
+  )
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addDailySettlement',
       customTag: item.searchType,

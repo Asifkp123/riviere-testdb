@@ -5833,21 +5833,30 @@ class BranchManagerProvider extends ChangeNotifier {
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegion = (regionName != null && regionName.isNotEmpty)
-          ? regionName
-          : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
+
+      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      String firstDateStr = fromDate != null
+          ? DateFormat('yyyy-MM-dd 00:00:00').format(fromDate!)
+          : DateFormat('yyyy-MM-dd 00:00:00').format(day);
+
+      String endDateStr = toDate != null
+          ? DateFormat('yyyy-MM-dd 23:59:59').format(toDate!)
+          : DateFormat('yyyy-MM-dd 23:59:59').format(day);
+
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
-          .where('ADDED_BY_TYPE', isEqualTo: 'Store Manager')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
-          .where('TYPE', isEqualTo: 'wareHouse')
-          .where('REGION_NAME', isEqualTo: staffRegion);
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDateStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDateStr)
+          .where("TYPE", isEqualTo: 'wareHouse');
+
+      if (staffRegionId.isNotEmpty && staffRegionId != 'null') {
+        query = query.where('PARTICIPANTS', arrayContains: staffRegionId);
+      }
+
 
       AggregateQuerySnapshot countSnapshot = await query.count().get();
       session.trackRead('STOCK_TRANSFER', 'query', 1);
