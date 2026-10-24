@@ -13869,10 +13869,11 @@ class SalesManagerMainProvider with ChangeNotifier {
   DocumentSnapshot? lastEnquiryDoc;
   bool hasMoreEnquiries = true;
   bool isEnquiryLoadingMore = false;
-  int enquiryLimit = 30;
+  int enquiryLimit = 50;
 
   int enquiryCurrentPage = 1;
   int enquiryTotalPages = 1;
+  int enquiryTotalDocs = 0;
   List<DocumentSnapshot> enquiryPageLastDocs = [];
 
   DateTime? enquirySelectedFromDate;
@@ -14503,6 +14504,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       final countSnapshot = await countQuery.count().get();
       int totalDocs = countSnapshot.count ?? 0;
+      enquiryTotalDocs = totalDocs;
       enquiryTotalPages = (totalDocs / enquiryLimit).ceil();
       if (enquiryTotalPages == 0) {
         enquiryTotalPages = 1;

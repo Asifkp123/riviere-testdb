@@ -18,17 +18,221 @@ import '../Branch Controller/dashboardScreenProviderforBM.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:riviere/Modules/SalesManager/modalClass/MissingAndExcessModel.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 
 
-class NewEnqueryScrennBM extends StatelessWidget {
-  String addedRegion;
-  NewEnqueryScrennBM({super.key,required this.addedRegion});
+class NewEnqueryScrennBM extends StatefulWidget {
+  final String addedRegion;
+  const NewEnqueryScrennBM({super.key, required this.addedRegion});
+
+  @override
+  State<NewEnqueryScrennBM> createState() => _NewEnqueryScrennBMState();
+}
+
+class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> { 
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
   final List<String> customerType = [
     'Corparate Customer',
     'Residence Customer',
     'Watchman',
     'Shop',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final salesPro =
+          Provider.of<SalesManagerMainProvider>(context, listen: false);
+      if (salesPro.enquiryLimit != rowsPerPage) {
+        salesPro.enquiryLimit = rowsPerPage;
+        salesPro.fetchEnquiriesPaginated(widget.addedRegion, isRefresh: true);
+      }
+    });
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (!mounted) return;
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        final salesPro =
+            Provider.of<SalesManagerMainProvider>(context, listen: false);
+        salesPro.enquiryLimit = newValue;
+        salesPro.fetchEnquiriesPaginated(widget.addedRegion, isRefresh: true);
+      }
+    });
+  }
+
+  Widget _buildPaginationRow(
+      SalesManagerMainProvider salesPro, int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        if (salesPro.isEnquiryLoading) return;
+        setState(() {
+          currentPage = page;
+        });
+        salesPro.fetchEnquiryPage(page, widget.addedRegion);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
+
+  Future<void> _showDateRangePickerDialog(
+      BuildContext context, SalesManagerMainProvider salesPro, String regionId) async {
+    PickerDateRange? pickedRange;
+    await showDialog(
+      barrierDismissible: false,
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text("Select Date Range"),
+              content: SizedBox(
+                width: 300,
+                height: 350,
+                child: SfDateRangePicker(
+                  headerStyle: DateRangePickerHeaderStyle(
+                    textStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  monthCellStyle: DateRangePickerMonthCellStyle(
+                    blackoutDateTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    disabledDatesTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    leadingDatesTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    textStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    weekendTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    todayTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    trailingDatesTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    specialDatesTextStyle: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  rangeSelectionColor: blue3F9D.withOpacity(0.1),
+                  todayHighlightColor: blue3F9D,
+                  selectionColor: blue3F9D,
+                  startRangeSelectionColor: blue3F9D,
+                  endRangeSelectionColor: blue3F9D,
+                  rangeTextStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  selectionMode: DateRangePickerSelectionMode.range,
+                  initialSelectedRange: salesPro.enquirySelectedFromDate != null &&
+                          salesPro.enquirySelectedToDate != null
+                      ? PickerDateRange(
+                          salesPro.enquirySelectedFromDate!,
+                          salesPro.enquirySelectedToDate!,
+                        )
+                      : null,
+                  minDate: DateTime(2020),
+                  maxDate: DateTime.now(),
+                  onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                    setDialogState(() {
+                      pickedRange = args.value;
+                    });
+                  },
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(
+                    "Cancel",
+                    style: GoogleFonts.poppins(color: blue3F9D),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: (pickedRange != null &&
+                          pickedRange!.startDate != null &&
+                          pickedRange!.endDate != null)
+                      ? () {
+                          setState(() {
+                            currentPage = 1;
+                          });
+                          salesPro.setEnquiryFilterDateRange(
+                            pickedRange!.startDate,
+                            pickedRange!.endDate,
+                            regionId,
+                          );
+                          Navigator.pop(context);
+                        }
+                      : null,
+                  child: Text(
+                    "OK",
+                    style: GoogleFonts.poppins(color: blue3F9D),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -53,7 +257,7 @@ class NewEnqueryScrennBM extends StatelessWidget {
               builder: (context, salesPro, child) {
                 // Ensure routes are loaded if they are empty
                 if (salesPro.combinedRouteAndStaffList.where((e) => e.type == "route").isEmpty) {
-                  salesPro.getSalesManagerRoutesAndExecutives(addedRegion);
+                  salesPro.getSalesManagerRoutesAndExecutives(widget.addedRegion);
                 }
 
                 List<RouteOrExecutiveModel> routeList = salesPro
@@ -69,7 +273,7 @@ class NewEnqueryScrennBM extends StatelessWidget {
                       Expanded(
                         child: InkWell(
                           onTap: () {
-                            _showDateRangePickerDialog(context, salesPro, addedRegion);
+                            _showDateRangePickerDialog(context, salesPro, widget.addedRegion);
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
@@ -137,7 +341,10 @@ class NewEnqueryScrennBM extends StatelessWidget {
                                 focusNode: focusNode,
                                 onChanged: (text) {
                                   if (text.isEmpty) {
-                                    salesPro.filterEnquiriesByRoutePaginated(null, addedRegion);
+                                    setState(() {
+                                      currentPage = 1;
+                                    });
+                                    salesPro.filterEnquiriesByRoutePaginated(null, widget.addedRegion);
                                   }
                                 },
                                 decoration: InputDecoration(
@@ -149,7 +356,10 @@ class NewEnqueryScrennBM extends StatelessWidget {
                                       ? InkWell(
                                           onTap: () {
                                             controller.clear();
-                                            salesPro.filterEnquiriesByRoutePaginated(null, addedRegion);
+                                            setState(() {
+                                              currentPage = 1;
+                                            });
+                                            salesPro.filterEnquiriesByRoutePaginated(null, widget.addedRegion);
                                             FocusScope.of(context).unfocus();
                                           },
                                           child: const Icon(Icons.clear, size: 18),
@@ -159,7 +369,10 @@ class NewEnqueryScrennBM extends StatelessWidget {
                               );
                             },
                             onSelected: (RouteOrExecutiveModel suggestion) {
-                              salesPro.filterEnquiriesByRoutePaginated(suggestion, addedRegion);
+                              setState(() {
+                                currentPage = 1;
+                              });
+                              salesPro.filterEnquiriesByRoutePaginated(suggestion, widget.addedRegion);
                             },
                           ),
                         ),
@@ -168,7 +381,10 @@ class NewEnqueryScrennBM extends StatelessWidget {
                       // Clear Filter Button
                       InkWell(
                         onTap: () {
-                          salesPro.clearEnquiryFilters(addedRegion);
+                          setState(() {
+                            currentPage = 1;
+                          });
+                          salesPro.clearEnquiryFilters(widget.addedRegion);
                         },
                         child: Container(
                           width: 40,
@@ -191,7 +407,7 @@ class NewEnqueryScrennBM extends StatelessWidget {
                         onTap: salesPro.isExportingEnquiriesExcel
                             ? null
                             : () {
-                                salesPro.exportEnquiriesToExcel(addedRegion);
+                                salesPro.exportEnquiriesToExcel(widget.addedRegion);
                               },
                         child:Container(
                           width: 40,
@@ -259,7 +475,7 @@ class NewEnqueryScrennBM extends StatelessWidget {
                                     callNext(
                                         NewEnqueryCustomerDetailScreen(
                                           enquiry: enquiryList[index],
-                                          addedRegion: addedRegion,
+                                          addedRegion: widget.addedRegion,
                                         ),
                                         context);
                                   },
@@ -274,9 +490,17 @@ class NewEnqueryScrennBM extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 10),
                   Consumer<SalesManagerMainProvider>(
                     builder: (context, salesPro, child) {
-                      return _buildPagination(context, salesPro, addedRegion);
+                      final int totalPages = salesPro.enquiryTotalDocs > 0
+                          ? (salesPro.enquiryTotalDocs / rowsPerPage).ceil().clamp(1, 1 << 30)
+                          : (salesPro.enquiryTotalPages > 0
+                              ? salesPro.enquiryTotalPages
+                              : 1);
+                      final int currentPg =
+                          currentPage.clamp(1, totalPages > 0 ? totalPages : 1);
+                      return _buildPaginationRow(salesPro, currentPg, totalPages);
                     },
                   ),
                 ],
@@ -412,220 +636,4 @@ class EnqueryDetailCard extends StatelessWidget {
       ),
     );
   }
-}
-
-Future<void> _showDateRangePickerDialog(
-    BuildContext context, SalesManagerMainProvider salesPro, String regionId) async {
-  PickerDateRange? pickedRange;
-  await showDialog(
-    barrierDismissible: false,
-    context: context,
-    builder: (context) {
-      return StatefulBuilder(
-        builder: (context, setState) {
-          return AlertDialog(
-            title: const Text("Select Date Range"),
-            content: SizedBox(
-              width: 300,
-              height: 350,
-              child: SfDateRangePicker(
-                headerStyle: DateRangePickerHeaderStyle(
-                  textStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                monthCellStyle: DateRangePickerMonthCellStyle(
-                  blackoutDateTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  disabledDatesTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  leadingDatesTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  textStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  weekendTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  todayTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  trailingDatesTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  specialDatesTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                rangeSelectionColor: blue3F9D.withOpacity(0.1),
-                todayHighlightColor: blue3F9D,
-                selectionColor: blue3F9D,
-                startRangeSelectionColor: blue3F9D,
-                endRangeSelectionColor: blue3F9D,
-                rangeTextStyle: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w500,
-                ),
-                selectionMode: DateRangePickerSelectionMode.range,
-                initialSelectedRange: salesPro.enquirySelectedFromDate != null &&
-                        salesPro.enquirySelectedToDate != null
-                    ? PickerDateRange(
-                        salesPro.enquirySelectedFromDate!,
-                        salesPro.enquirySelectedToDate!,
-                      )
-                    : null,
-                minDate: DateTime(2020),
-                maxDate: DateTime.now(),
-                onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                  setState(() {
-                    pickedRange = args.value;
-                  });
-                },
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  "Cancel",
-                  style: GoogleFonts.poppins(color: blue3F9D),
-                ),
-              ),
-              ElevatedButton(
-                onPressed: (pickedRange != null &&
-                        pickedRange!.startDate != null &&
-                        pickedRange!.endDate != null)
-                    ? () {
-                        salesPro.setEnquiryFilterDateRange(
-                          pickedRange!.startDate,
-                          pickedRange!.endDate,
-                          regionId,
-                        );
-                        Navigator.pop(context);
-                      }
-                    : null,
-                child: Text(
-                  "OK",
-                  style: GoogleFonts.poppins(color: blue3F9D),
-                ),
-              ),
-            ],
-          );
-        },
-      );
-    },
-  );
-}
-
-Widget _buildPagination(BuildContext context, SalesManagerMainProvider salesPro, String regionId) {
-  int currentPage = salesPro.enquiryCurrentPage;
-  int totalPages = salesPro.enquiryTotalPages;
-  if (totalPages <= 1) {
-    return const SizedBox();
-  }
-  int startPage = (currentPage - 2).clamp(1, totalPages);
-  int endPage = (currentPage + 2).clamp(1, totalPages);
-
-  if (currentPage <= 2) {
-    endPage = (5).clamp(1, totalPages);
-  } else if (currentPage >= totalPages - 1) {
-    startPage = (totalPages - 4).clamp(1, totalPages);
-  }
-
-  List<Widget> pageButtons = [];
-
-  // Add first page + ellipsis if needed
-  if (startPage > 1) {
-    pageButtons.add(_pageButton(salesPro, 1, currentPage, regionId));
-    if (startPage > 2) {
-      pageButtons.add(const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 4),
-        child: Text('...', style: TextStyle(color: Colors.grey)),
-      ));
-    }
-  }
-
-  // Add main page numbers
-  for (int i = startPage; i <= endPage; i++) {
-    pageButtons.add(_pageButton(salesPro, i, currentPage, regionId));
-  }
-
-  // Add ellipsis + last page if needed
-  if (endPage < totalPages) {
-    if (endPage < totalPages - 1) {
-      pageButtons.add(const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 4),
-        child: Text('...', style: TextStyle(color: Colors.grey)),
-      ));
-    }
-    pageButtons.add(_pageButton(salesPro, totalPages, currentPage, regionId));
-  }
-
-  return Container(
-    decoration: const BoxDecoration(
-      color: whiteFFFF,
-      boxShadow: [
-        BoxShadow(
-          color: Color(0x1F000000),
-          offset: Offset(0, -1),
-          blurRadius: 16.6,
-        ),
-      ],
-    ),
-    padding: const EdgeInsets.symmetric(vertical: 12),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        IconButton(
-          icon: const Icon(Icons.chevron_left),
-          onPressed: () {
-            if (currentPage > 1) {
-              salesPro.fetchEnquiryPage(currentPage - 1, regionId);
-            }
-          },
-          color: currentPage > 1 ? Colors.black : Colors.grey,
-        ),
-        ...pageButtons,
-        IconButton(
-          icon: const Icon(Icons.chevron_right),
-          onPressed: () {
-            if (currentPage < totalPages) {
-              salesPro.fetchEnquiryPage(currentPage + 1, regionId);
-            }
-          },
-          color: currentPage < totalPages ? Colors.black : Colors.grey,
-        ),
-      ],
-    ),
-  );
-}
-
-Widget _pageButton(SalesManagerMainProvider salesPro, int pageNum, int currentPage, String regionId) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 4),
-    child: InkWell(
-      onTap: () {
-        if (pageNum != currentPage) {
-          salesPro.fetchEnquiryPage(pageNum, regionId);
-        }
-      },
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: pageNum == currentPage ? blue3F9D.withOpacity(0.1) : Colors.transparent,
-        ),
-        child: Text(
-          '$pageNum',
-          style: TextStyle(
-            color: pageNum == currentPage ? blue3F9D : Colors.black,
-            fontSize: 14,
-            fontWeight: pageNum == currentPage ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
-      ),
-    ),
-  );
 }
