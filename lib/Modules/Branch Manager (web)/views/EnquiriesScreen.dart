@@ -281,105 +281,312 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
 
   Future<void> _showDateRangePickerDialog(
       BuildContext context, SalesManagerMainProvider salesPro, String regionId) async {
-    PickerDateRange? pickedRange;
+    DateTime? tempStart = salesPro.enquirySelectedFromDate;
+    DateTime? tempEnd = salesPro.enquirySelectedToDate;
+    bool isManual = false;
+
+    final fromController = TextEditingController(
+      text: tempStart != null
+          ? "${tempStart.day.toString().padLeft(2, '0')}/${tempStart.month.toString().padLeft(2, '0')}/${tempStart.year}"
+          : "",
+    );
+    final toController = TextEditingController(
+      text: tempEnd != null
+          ? "${tempEnd.day.toString().padLeft(2, '0')}/${tempEnd.month.toString().padLeft(2, '0')}/${tempEnd.year}"
+          : "",
+    );
+
     await showDialog(
-      barrierDismissible: false,
       context: context,
-      builder: (context) {
+      builder: (BuildContext ctx) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
-              title: const Text("Select Date Range"),
-              content: SizedBox(
-                width: 300,
-                height: 350,
-                child: SfDateRangePicker(
-                  headerStyle: DateRangePickerHeaderStyle(
-                    textStyle: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
+            return Dialog(
+              surfaceTintColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Container(
+                width: 360,
+                height: 430,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          "Select Date Range",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: Icon(
+                                isManual
+                                    ? Icons.calendar_month
+                                    : Icons.edit_calendar_outlined,
+                                size: 20,
+                                color: const Color(0xFF304BA5),
+                              ),
+                              tooltip: isManual
+                                  ? "Switch to Calendar"
+                                  : "Switch to Manual Input",
+                              onPressed: () {
+                                setDialogState(() {
+                                  isManual = !isManual;
+                                });
+                              },
+                            ),
+                            InkWell(
+                              onTap: () => Navigator.pop(ctx),
+                              borderRadius: BorderRadius.circular(15),
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color(0xFFF1F3F5),
+                                ),
+                                child: const Icon(
+                                  Icons.close,
+                                  size: 16,
+                                  color: Color(0xFF364152),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  ),
-                  monthCellStyle: DateRangePickerMonthCellStyle(
-                    blackoutDateTextStyle: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
+                    const SizedBox(height: 8),
+                    const Divider(height: 1),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: isManual
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 12,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  TextField(
+                                    controller: fromController,
+                                    keyboardType: TextInputType.datetime,
+                                    style: const TextStyle(fontSize: 13),
+                                    decoration: InputDecoration(
+                                      labelText: "From Date (DD/MM/YYYY)",
+                                      hintText: "DD/MM/YYYY",
+                                      labelStyle: const TextStyle(fontSize: 12),
+                                      hintStyle: const TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF7A8290),
+                                      ),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 12,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 18),
+                                  TextField(
+                                    controller: toController,
+                                    keyboardType: TextInputType.datetime,
+                                    style: const TextStyle(fontSize: 13),
+                                    decoration: InputDecoration(
+                                      labelText: "To Date (DD/MM/YYYY)",
+                                      hintText: "DD/MM/YYYY",
+                                      labelStyle: const TextStyle(fontSize: 12),
+                                      hintStyle: const TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF7A8290),
+                                      ),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 12,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : SfDateRangePicker(
+                              backgroundColor: Colors.white,
+                              selectionMode: DateRangePickerSelectionMode.range,
+                              selectionColor: const Color(0xFF304BA5),
+                              startRangeSelectionColor: const Color(0xFF304BA5),
+                              endRangeSelectionColor: const Color(0xFF304BA5),
+                              rangeSelectionColor:
+                                  const Color(0xFF304BA5).withOpacity(0.12),
+                              todayHighlightColor: const Color(0xFF304BA5),
+                              initialSelectedRange: tempStart != null &&
+                                      tempEnd != null
+                                  ? PickerDateRange(tempStart, tempEnd)
+                                  : (tempStart != null
+                                      ? PickerDateRange(tempStart, tempStart)
+                                      : null),
+                              headerStyle: const DateRangePickerHeaderStyle(
+                                backgroundColor: Colors.white,
+                                textAlign: TextAlign.center,
+                                textStyle: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              monthViewSettings:
+                                  const DateRangePickerMonthViewSettings(
+                                firstDayOfWeek: 1,
+                                viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                                  backgroundColor: Colors.white,
+                                ),
+                              ),
+                              monthCellStyle:
+                                  const DateRangePickerMonthCellStyle(
+                                textStyle: TextStyle(color: Colors.black87),
+                              ),
+                              onSelectionChanged:
+                                  (DateRangePickerSelectionChangedArgs args) {
+                                if (args.value is PickerDateRange) {
+                                  setDialogState(() {
+                                    tempStart = args.value.startDate;
+                                    tempEnd = args.value.endDate ??
+                                        args.value.startDate;
+                                    if (tempStart != null) {
+                                      fromController.text =
+                                          "${tempStart!.day.toString().padLeft(2, '0')}/${tempStart!.month.toString().padLeft(2, '0')}/${tempStart!.year}";
+                                    }
+                                    if (tempEnd != null) {
+                                      toController.text =
+                                          "${tempEnd!.day.toString().padLeft(2, '0')}/${tempEnd!.month.toString().padLeft(2, '0')}/${tempEnd!.year}";
+                                    }
+                                  });
+                                }
+                              },
+                            ),
                     ),
-                    disabledDatesTextStyle: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            setState(() {
+                              currentPage = 1;
+                            });
+                            salesPro.setEnquiryFilterDateRange(null, null, regionId);
+                            Navigator.pop(ctx);
+                          },
+                          child: const Text(
+                            "Clear",
+                            style: TextStyle(
+                              color: Colors.redAccent,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton(
+                          onPressed: () {
+                            if (isManual) {
+                              try {
+                                List<String> d1 =
+                                    fromController.text.trim().split('/');
+                                List<String> d2 =
+                                    toController.text.trim().split('/');
+
+                                if (d1.length == 3 && d2.length == 3) {
+                                  final s = DateTime(
+                                    int.parse(d1[2]),
+                                    int.parse(d1[1]),
+                                    int.parse(d1[0]),
+                                  );
+                                  final e = DateTime(
+                                    int.parse(d2[2]),
+                                    int.parse(d2[1]),
+                                    int.parse(d2[0]),
+                                    23,
+                                    59,
+                                    59,
+                                  );
+                                  setState(() {
+                                    currentPage = 1;
+                                  });
+                                  salesPro.setEnquiryFilterDateRange(
+                                      s, e, regionId);
+                                  Navigator.pop(ctx);
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                          "Invalid date format! Use DD/MM/YYYY"),
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                }
+                              } catch (e) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                        "Invalid date format! Use DD/MM/YYYY"),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
+                            } else {
+                              if (tempStart != null) {
+                                final end = tempEnd ?? tempStart!;
+                                setState(() {
+                                  currentPage = 1;
+                                });
+                                salesPro.setEnquiryFilterDateRange(
+                                    tempStart!, end, regionId);
+                              }
+                              Navigator.pop(ctx);
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF304BA5),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                          ),
+                          child: const Text(
+                            "Apply",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    leadingDatesTextStyle: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    textStyle: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    weekendTextStyle: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    todayTextStyle: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    trailingDatesTextStyle: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    specialDatesTextStyle: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  rangeSelectionColor: blue3F9D.withOpacity(0.1),
-                  todayHighlightColor: blue3F9D,
-                  selectionColor: blue3F9D,
-                  startRangeSelectionColor: blue3F9D,
-                  endRangeSelectionColor: blue3F9D,
-                  rangeTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  selectionMode: DateRangePickerSelectionMode.range,
-                  initialSelectedRange: salesPro.enquirySelectedFromDate != null &&
-                          salesPro.enquirySelectedToDate != null
-                      ? PickerDateRange(
-                          salesPro.enquirySelectedFromDate!,
-                          salesPro.enquirySelectedToDate!,
-                        )
-                      : null,
-                  minDate: DateTime(2020),
-                  maxDate: DateTime.now(),
-                  onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                    setDialogState(() {
-                      pickedRange = args.value;
-                    });
-                  },
+                  ],
                 ),
               ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(
-                    "Cancel",
-                    style: GoogleFonts.poppins(color: blue3F9D),
-                  ),
-                ),
-                ElevatedButton(
-                  onPressed: (pickedRange != null &&
-                          pickedRange!.startDate != null &&
-                          pickedRange!.endDate != null)
-                      ? () {
-                          setState(() {
-                            currentPage = 1;
-                          });
-                          salesPro.setEnquiryFilterDateRange(
-                            pickedRange!.startDate,
-                            pickedRange!.endDate,
-                            regionId,
-                          );
-                          Navigator.pop(context);
-                        }
-                      : null,
-                  child: Text(
-                    "OK",
-                    style: GoogleFonts.poppins(color: blue3F9D),
-                  ),
-                ),
-              ],
             );
           },
         );
@@ -453,6 +660,7 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                             ),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton<String>(
+                                dropdownColor: Colors.white,
                                 value: _assignedRegions.any((r) =>
                                         r['name'] == _selectedRegionName)
                                     ? _selectedRegionName
@@ -578,6 +786,51 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                                       textEditingValue.text.toLowerCase()));
                             },
                             displayStringForOption: (option) => option.displayName,
+                            optionsViewBuilder: (context, onSelected, options) {
+                              return Align(
+                                alignment: Alignment.topLeft,
+                                child: Material(
+                                  color: Colors.white,
+                                  elevation: 4.0,
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Container(
+                                    width: 280,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(color: Colors.grey.shade300),
+                                    ),
+                                    constraints: const BoxConstraints(maxHeight: 250),
+                                    child: ListView.builder(
+                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      shrinkWrap: true,
+                                      itemCount: options.length,
+                                      itemBuilder: (BuildContext context, int index) {
+                                        final RouteOrExecutiveModel option =
+                                            options.elementAt(index);
+                                        return InkWell(
+                                          onTap: () => onSelected(option),
+                                          child: Container(
+                                            color: Colors.white,
+                                            width: double.infinity,
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 16, vertical: 10),
+                                            child: Text(
+                                              option.displayName,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w500,
+                                                color: Colors.black87,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
                             fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
                               _routeTextController = controller;
                               return TextField(
