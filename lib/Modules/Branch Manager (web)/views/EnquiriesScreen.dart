@@ -2,21 +2,18 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
-import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/newEnqueryCustomerDetailScreen.dart';
+import 'new_enquiry_details_for_bm.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
-import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
-import '../Branch Controller/dashboardScreenProviderforBM.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:intl/intl.dart';
 import 'package:riviere/Modules/SalesManager/modalClass/MissingAndExcessModel.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 
@@ -236,7 +233,7 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
-    final value = Provider.of<DashboardScreenProviderForBM>(context);
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_WidgetBM(
@@ -443,51 +440,46 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
             Expanded(
               child: Column(
                 children: [
+                 
+                  sizedBoxHT10,
                   Expanded(
-                    child: ListView(
-                      children: [
-                        Consumer<SalesManagerMainProvider>(
-                          builder: (context58, val, child) {
-                            if (val.isEnquiryLoading) {
-                              return const Center(
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 40.0),
-                                  child: CircularProgressIndicator(),
-                                ),
-                              );
-                            }
+                    child: Consumer<SalesManagerMainProvider>(
+                      builder: (context58, val, child) {
+                        if (val.isEnquiryLoading) {
+                          return const Center(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(vertical: 40.0),
+                              child: CircularProgressIndicator(),
+                            ),
+                          );
+                        }
 
-                            List<EnquiryModel> enquiryList = val.filteredEnquirySM;
-                            if (enquiryList.isEmpty) {
-                              return SizedBox(
-                                  height: height / 2.5,
-                                  child: const Center(
-                                      child: Text_Widget(
-                                    text: "No enquiries found",
-                                    fontSize: 15,
-                                  )));
-                            }
-                            return ListView.separated(
-                                physics: const NeverScrollableScrollPhysics(),
-                                shrinkWrap: true,
-                                itemBuilder: (context, index) => InkWell(
-                                  onTap: () {
-                                    callNext(
-                                        NewEnqueryCustomerDetailScreen(
-                                          enquiry: enquiryList[index],
-                                          addedRegion: widget.addedRegion,
-                                        ),
-                                        context);
-                                  },
-                                  child: EnqueryDetailCard(
-                                      showRedGreenIcon: false,
-                                      customerType: enquiryList[index]),
-                                ),
-                                separatorBuilder: (context, index) => sizedBoxHT10,
-                                itemCount: enquiryList.length);
-                          },
-                        )
-                      ],
+                        List<EnquiryModel> enquiryList = val.filteredEnquirySM;
+                        if (enquiryList.isEmpty) {
+                          return SizedBox(
+                              height: height / 2.5,
+                              child: const Center(
+                                  child: Text_Widget(
+                                text: "No enquiries found",
+                                fontSize: 15,
+                              )));
+                        }
+                        return ListView.separated(
+                            itemBuilder: (context, index) => InkWell(
+                              onTap: () {
+                                callNext(
+                                    NewEnquiryDetailsForBM(
+                                      enquiry: enquiryList[index],
+                                      addedRegion: widget.addedRegion,
+                                    ),
+                                    context);
+                              },
+                              child: AdminEnquiryCard(
+                                  enquiry: enquiryList[index]),
+                            ),
+                            separatorBuilder: (context, index) => sizedBoxHT10,
+                            itemCount: enquiryList.length);
+                      },
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -513,127 +505,386 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
   }
 }
 
-class EnqueryDetailCard extends StatelessWidget {
-  const EnqueryDetailCard(
-      {super.key, required this.customerType, required this.showRedGreenIcon});
-  final EnquiryModel customerType;
-  final bool showRedGreenIcon;
+class AdminEnquiryCard extends StatelessWidget {
+  final EnquiryModel enquiry;
+  const AdminEnquiryCard({super.key, required this.enquiry});
 
   @override
   Widget build(BuildContext context) {
-    final focProvider = Provider.of<SalesManagerHomeScreenProvider>(context);
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    final width = MediaQuery.of(context).size.width;
+    final iconSize = width / 67.36 > 18 ? width / 67.36 : 18.0;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15),
-        color: whiteFFFF,
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: whiteEBEB),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                decoration: BoxDecoration(
-                  color: blueF3FF,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                customerCategoryBadge(enquiry.customerCategory),
+                const SizedBox(height: 8),
+                Row(
                   children: [
-                    Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: customerType.customerCategory == "Residence Customer"
-                            ? const Icon(
-                          CupertinoIcons.person,
-                          color: Colors
-                              .blue, // Replace with your blue3F9D color
-                          size: 13,
-                        )
-                            : customerType.customerCategory == "Corporate Customer"
-                            ? Image.asset(
-                          "assets/icons/corporate.png",
-                          scale: 2.5,
-                          color: blue3F9D,
-                        )
-                            : customerType.customerCategory == "Residence Customer"
-                            ? Image.asset(
-                          "assets/images/person.png",
-                          scale: 2.5,
-                          color: blue3F9D,
-                        )
-                            : customerType.customerCategory == "Shop"
-                            ? Image.asset(
-                          "assets/icons/shop.png",
-                          scale: 2.5,
-                          color: blue3F9D,
-                        )
-                            : Image.asset(
-                          "assets/icons/watchman.png",
-                          scale: 2.5,
-                          color: blue3F9D,
-                        )),
-                    Padding(
-                      padding:
-                      const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                      child: Text_Widget(
-                        text: customerType.customerCategory.toString(),
-                        fontSize: font11,
-                        color: blue3F9D,
+                    Image.asset(
+                      'assets/web/icons/personWithCircle.png',
+                      width: iconSize,
+                    ),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: Text(
+                        enquiry.customerName,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: black0000,
+                          ),
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
                 ),
-              ),
-
-              Padding(
-                padding:
-                const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                child: Text_Widget(
-                  text: customerType.addedBy.toString(),
-                  fontSize: font11,
-                  color: blue3F9D,
+                sizedBoxHT10,
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Image.asset(
+                            'assets/icons/buildingblackicon.png',
+                            width: iconSize,
+                          ),
+                          sizedBoxWT10,
+                          Text(
+                            enquiry.buildingName,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                fontSize: 16,
+                                fontWeight: wt600,
+                                color: black1111,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      sizedBoxWT10,
+                      Row(
+                        children: [
+                          Image.asset(
+                            'assets/web/icons/mage_building-b.png',
+                            width: iconSize,
+                          ),
+                          sizedBoxWT3,
+                          Text(
+                            enquiry.buildingNumber.isNotEmpty
+                                ? enquiry.buildingNumber
+                                : 'N/A',
+                            style: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                fontSize: 16,
+                                color: black1111,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                sizedBoxHT10,
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: _buildDetailsRow(width, enquiry),
+                  ),
+                ),
+                sizedBoxHT10,
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      Text(
+                        'Enquiry  -',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            color: grey5454,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT3,
+                      Text(
+                        enquiry.addedBy.isNotEmpty ? enquiry.addedBy : 'N/A',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT10,
+                      Text(
+                        'Enquiry Status -',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            color: grey5454,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT5,
+                      statusBadge(enquiry.enquiryStatus),
+                      sizedBoxWT10,
+                      Text(
+                        'Customer Code -',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            color: grey5454,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT3,
+                      Text(
+                        enquiry.customerCode.isNotEmpty
+                            ? enquiry.customerCode
+                            : 'N/A',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                DateFormat('dd/MM/yyyy HH:mm:a').format(enquiry.enquiryDate),
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    fontSize: 13,
+                    color: Colors.grey,
+                  ),
                 ),
               ),
-            ],
-          ),
-          sizedBoxHT5,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
+              sizedBoxHT20,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Icon(
-                    Icons.corporate_fare_outlined,
-                    color: black0000,
-                    size: 24,
+                  Text_Widget(
+                    text: enquiry.addedType.isNotEmpty ? enquiry.addedType : 'N/A',
+                    fontSize: 14,
+                    fontweight: wt400,
+                    color: black1111,
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: Text_Widget(
-                      text: customerType.buildingName,
-                      fontSize: font14,
-                      fontweight: wt500,
-                    ),
-                  )
+                  sizedBoxHT5,
                 ],
               ),
-              Container()
             ],
-          ),
-          CustomerCardWidget(
-            showCustomerId: false,items: customerType,
-            // roomType: customerType == "Residence Customer" ? 'Room' : "Floor",
-            showContactButtons: false,
           ),
         ],
       ),
     );
   }
+}
+
+class EnqueryDetailCard extends StatelessWidget {
+  final EnquiryModel customerType;
+  final bool showRedGreenIcon;
+  const EnqueryDetailCard(
+      {super.key, required this.customerType, required this.showRedGreenIcon});
+
+  @override
+  Widget build(BuildContext context) {
+    return AdminEnquiryCard(enquiry: customerType);
+  }
+}
+
+
+
+List<Widget> _buildDetailsRow(double width, EnquiryModel enquiry) {
+  final iconSize = width / 67.36 > 16 ? width / 67.36 : 16.0;
+  final List<Map<String, dynamic>> details = [
+    {
+      'icon': 'assets/icons/call.png',
+      'text': enquiry.customerPhone.isNotEmpty ? enquiry.customerPhone : 'N/A',
+      'isBlue': false,
+    },
+    {
+      'icon': 'assets/web/icons/emptyGallonBottleNew.png',
+      'text': enquiry.requiredBottles.toString(),
+      'isBlue': false,
+    },
+    {
+      'icon': 'assets/icons/floor.png',
+      'text': enquiry.floor.isNotEmpty ? enquiry.floor : 'N/A',
+      'isBlue': false,
+    },
+    {
+      'icon': 'assets/images/bed.png',
+      'text': enquiry.roomNumber.isNotEmpty ? enquiry.roomNumber : 'N/A',
+      'isBlue': false,
+    },
+    {
+      'icon': 'assets/images/location.png',
+      'text': enquiry.region.isNotEmpty ? enquiry.region : 'N/A',
+      'isBlue': true,
+    },
+    {
+      'icon': 'assets/icons/routeIcon.png',
+      'text': enquiry.route.isNotEmpty ? enquiry.route : 'N/A',
+      'isBlue': false,
+    },
+    {
+      'icon': 'assets/web/icons/mage_building-b.png',
+      'text': enquiry.buildingNumber.isNotEmpty ? enquiry.buildingNumber : 'N/A',
+      'isBlue': false,
+    },
+    {
+      'icon': 'assets/web/icons/customer id.png',
+      'text': enquiry.customerCode.isNotEmpty
+          ? enquiry.customerCode
+          : (enquiry.customerId.isNotEmpty ? enquiry.customerId : 'N/A'),
+      'isBlue': false,
+    },
+    {
+      'icon': 'assets/web/icons/price.png',
+      'text': enquiry.customerPrice > 0
+          ? '${enquiry.customerPrice.toStringAsFixed(enquiry.customerPrice.truncateToDouble() == enquiry.customerPrice ? 0 : 2)} AED'
+          : 'N/A',
+      'isBlue': false,
+    },
+  ];
+
+  return details
+      .expand((detail) => [
+            Image.asset(
+              detail['icon'],
+              width: iconSize,
+              color: detail['isBlue'] ? blue8ED0 : null,
+            ),
+            sizedBoxWT5,
+            Text(
+              detail['text'],
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: detail['isBlue'] ? blue8ED0 : black1111,
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+          ])
+      .toList();
+}
+
+Widget customerCategoryBadge(String text) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7.5),
+      decoration: BoxDecoration(
+        color: blueF3FF,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Image.asset(
+            'assets/images/user.png',
+            width: 11,
+            height: 11,
+            color: blue3F9D,
+          ),
+          sizedBoxWT5,
+          Text(
+            text.isNotEmpty ? text : 'Customer',
+            style: GoogleFonts.poppins(
+              fontSize: 10,
+              color: blue3F9D,
+              fontWeight: wt500,
+            ),
+          ),
+        ],
+      ),
+    );
+
+Widget statusBadge(String status) {
+  Color bgColor;
+  Color textColor;
+  String displayName;
+
+  switch (status.toUpperCase()) {
+    case 'SALE':
+      bgColor = const Color(0xFFE8F5E9);
+      textColor = const Color(0xFF2E7D32);
+      displayName = 'Saled';
+      break;
+    case 'SAVED':
+      bgColor = const Color(0xFFE3F2FD);
+      textColor = const Color(0xFF1565C0);
+      displayName = 'Saved';
+      break;
+    case 'FOLLOW_UP':
+      bgColor = const Color(0xFFFFF3E0);
+      textColor = const Color(0xFFE65100);
+      displayName = 'Follow Up';
+      break;
+    case 'CANCELLED':
+      bgColor = const Color(0xFFFFEBEE);
+      textColor = const Color(0xFFC62828);
+      displayName = 'Cancelled';
+      break;
+    case 'NOT_REQUIRED':
+      bgColor = const Color(0xFFECEFF1);
+      textColor = const Color(0xFF37474F);
+      displayName = 'Not Required';
+      break;
+    case 'COMPLETED':
+      bgColor = const Color(0xFFE8F5E9);
+      textColor = const Color(0xFF2E7D32);
+      displayName = 'Completed';
+      break;
+    default:
+      bgColor = const Color(0xFFF5F5F5);
+      textColor = const Color(0xFF616161);
+      displayName = status.isNotEmpty ? status : 'Pending';
+  }
+
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: textColor.withOpacity(0.3)),
+    ),
+    child: Text(
+      displayName,
+      style: GoogleFonts.poppins(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: textColor,
+      ),
+    ),
+  );
 }
