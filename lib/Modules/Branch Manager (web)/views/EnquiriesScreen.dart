@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -8,6 +10,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'new_enquiry_details_for_bm.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
 
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
@@ -20,7 +23,14 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_s
 
 class NewEnqueryScrennBM extends StatefulWidget {
   final String addedRegion;
-  const NewEnqueryScrennBM({super.key, required this.addedRegion});
+  final String? regionName;
+  final String? regionId;
+  const NewEnqueryScrennBM({
+    super.key,
+    required this.addedRegion,
+    this.regionName,
+    this.regionId,
+  });
 
   @override
   State<NewEnqueryScrennBM> createState() => _NewEnqueryScrennBMState();
@@ -29,6 +39,11 @@ class NewEnqueryScrennBM extends StatefulWidget {
 class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> { 
   int currentPage = 1;
   int rowsPerPage = 50;
+
+  List<Map<String, String>> _assignedRegions = [];
+  String _selectedRegionId = '';
+  String _selectedRegionName = '';
+  TextEditingController? _routeTextController;
 
   final List<String> customerType = [
     'Corparate Customer',
@@ -40,14 +55,150 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final salesPro =
-          Provider.of<SalesManagerMainProvider>(context, listen: false);
-      if (salesPro.enquiryLimit != rowsPerPage) {
-        salesPro.enquiryLimit = rowsPerPage;
-        salesPro.fetchEnquiriesPaginated(widget.addedRegion, isRefresh: true);
+    _selectedRegionName = widget.regionName ?? '';
+    _selectedRegionId = widget.regionId ?? widget.addedRegion;
+    _loadAssignedRegions();
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = widget.regionName ?? prefs.getString('region') ?? (widget.addedRegion.isNotEmpty ? widget.addedRegion : '');
+      final singleId = widget.regionId ?? prefs.getString('regionId') ?? (widget.addedRegion.isNotEmpty ? widget.addedRegion : '');
+      if (singleRegion.isNotEmpty) {
+        names = [singleRegion];
+        ids = [singleId];
       }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching regions in EnquiriesScreen: $e");
+      }
+    }
+
+    List<Map<String, String>> regions = [];
+    for (int i = 0; i < names.length; i++) {
+      regions.add({
+        'name': names[i],
+        'id': i < ids.length ? ids[i] : '',
+      });
+    }
+
+    if (mounted) {
+      setState(() {
+        _assignedRegions = regions;
+        if (_selectedRegionName.isEmpty && regions.isNotEmpty) {
+          _selectedRegionName = regions.first['name'] ?? '';
+          _selectedRegionId = regions.first['id'] ?? '';
+        } else if (_selectedRegionId.isEmpty && regions.isNotEmpty) {
+          final match = regions.firstWhere(
+            (r) => r['name'] == _selectedRegionName,
+            orElse: () => regions.first,
+          );
+          _selectedRegionName = match['name'] ?? '';
+          _selectedRegionId = match['id'] ?? '';
+        }
+      });
+
+      if (_selectedRegionId.isNotEmpty) {
+        final branchProvider =
+            Provider.of<BranchManagerProvider>(context, listen: false);
+        branchProvider.fetchCurrentStockStatus(
+          regionId: _selectedRegionId,
+          regionName: _selectedRegionName,
+        );
+        _fetchDataForCurrentSelection();
+      }
+    }
+  }
+
+  void _onRegionSelected(Map<String, String> region) {
+    if (_selectedRegionId == region['id'] && _selectedRegionName == region['name']) {
+      return;
+    }
+    setState(() {
+      _selectedRegionName = region['name'] ?? '';
+      _selectedRegionId = region['id'] ?? '';
+      currentPage = 1;
     });
+
+    _routeTextController?.clear();
+
+    final branchProvider =
+        Provider.of<BranchManagerProvider>(context, listen: false);
+    branchProvider.fetchCurrentStockStatus(
+      regionId: _selectedRegionId,
+      regionName: _selectedRegionName,
+    );
+
+    final salesPro =
+        Provider.of<SalesManagerMainProvider>(context, listen: false);
+    salesPro.selectedNewEnquiryRoute = '';
+    salesPro.getSalesManagerRoutesAndExecutives(_selectedRegionId);
+    salesPro.fetchEnquiriesPaginated(_selectedRegionId, isRefresh: true);
+  }
+
+  void _fetchDataForCurrentSelection() {
+    final salesPro =
+        Provider.of<SalesManagerMainProvider>(context, listen: false);
+    salesPro.enquiryLimit = rowsPerPage;
+    salesPro.getSalesManagerRoutesAndExecutives(_selectedRegionId);
+    salesPro.fetchEnquiriesPaginated(_selectedRegionId, isRefresh: true);
   }
 
   void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
@@ -97,8 +248,11 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
         });
         final salesPro =
             Provider.of<SalesManagerMainProvider>(context, listen: false);
+        final currentRegionId = _selectedRegionId.isNotEmpty
+            ? _selectedRegionId
+            : widget.addedRegion;
         salesPro.enquiryLimit = newValue;
-        salesPro.fetchEnquiriesPaginated(widget.addedRegion, isRefresh: true);
+        salesPro.fetchEnquiriesPaginated(currentRegionId, isRefresh: true);
       }
     });
   }
@@ -114,7 +268,10 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
         setState(() {
           currentPage = page;
         });
-        salesPro.fetchEnquiryPage(page, widget.addedRegion);
+        final currentRegionId = _selectedRegionId.isNotEmpty
+            ? _selectedRegionId
+            : widget.addedRegion;
+        salesPro.fetchEnquiryPage(page, currentRegionId);
       },
       onRowsPerPageTap: (details) {
         _showRowsPerPageMenu(context, details);
@@ -233,7 +390,6 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_WidgetBM(
@@ -252,28 +408,124 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
             // FILTERS ROW
             Consumer<SalesManagerMainProvider>(
               builder: (context, salesPro, child) {
+                final currentRegionId = _selectedRegionId.isNotEmpty
+                    ? _selectedRegionId
+                    : widget.addedRegion;
+
                 // Ensure routes are loaded if they are empty
-                if (salesPro.combinedRouteAndStaffList.where((e) => e.type == "route").isEmpty) {
-                  salesPro.getSalesManagerRoutesAndExecutives(widget.addedRegion);
+                if (salesPro.combinedRouteAndStaffList
+                        .where((e) => e.type == "route")
+                        .isEmpty &&
+                    currentRegionId.isNotEmpty) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) {
+                      salesPro.getSalesManagerRoutesAndExecutives(currentRegionId);
+                    }
+                  });
                 }
 
                 List<RouteOrExecutiveModel> routeList = salesPro
                     .combinedRouteAndStaffList
-                    .where((e) => e.type == "route")
+                    .where((e) =>
+                        e.type == "route" &&
+                        e.id.trim().isNotEmpty &&
+                        e.displayName.trim().isNotEmpty &&
+                        e.displayName.trim().toLowerCase() != 'all' &&
+                        e.displayName.trim().toLowerCase() != 'all routes' &&
+                        e.displayName.trim().toLowerCase() != 'all route' &&
+                        (e.regionId.isEmpty || e.regionId == currentRegionId))
                     .toList();
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12.0),
                   child: Row(
                     children: [
+                      // Region Dropdown Filter
+                      if (_assignedRegions.isNotEmpty) ...[
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            height: 46,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              border: Border.all(color: Colors.grey.shade300),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                value: _assignedRegions.any((r) =>
+                                        r['name'] == _selectedRegionName)
+                                    ? _selectedRegionName
+                                    : null,
+                                hint: Row(
+                                  children: [
+                                    const Icon(Icons.location_on_outlined,
+                                        size: 18, color: black5454),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        _selectedRegionName.isNotEmpty
+                                            ? _selectedRegionName
+                                            : "Select Region",
+                                        style: const TextStyle(
+                                            fontSize: 14, color: black5454),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                icon: const Icon(Icons.keyboard_arrow_down,
+                                    size: 18, color: black5454),
+                                isExpanded: true,
+                                items: _assignedRegions.map((region) {
+                                  final rName = region['name'] ?? '';
+                                  return DropdownMenuItem<String>(
+                                    value: rName,
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.location_on_outlined,
+                                            size: 16, color: blue3F9D),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            rName,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w500,
+                                              color: Colors.black87,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }).toList(),
+                                onChanged: (val) {
+                                  if (val == null) return;
+                                  final match = _assignedRegions.firstWhere(
+                                    (r) => r['name'] == val,
+                                    orElse: () => {'id': '', 'name': val},
+                                  );
+                                  _onRegionSelected(match);
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                      ],
                       // Date Range Picker Button
                       Expanded(
                         child: InkWell(
                           onTap: () {
-                            _showDateRangePickerDialog(context, salesPro, widget.addedRegion);
+                            _showDateRangePickerDialog(
+                                context, salesPro, currentRegionId);
                           },
                           child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 12),
+                            height: 46,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
                               color: Colors.white,
@@ -327,12 +579,7 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                             },
                             displayStringForOption: (option) => option.displayName,
                             fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                              if (salesPro.selectedNewEnquiryRoute.isEmpty && controller.text.isNotEmpty) {
-                                controller.text = '';
-                              } else if (salesPro.selectedNewEnquiryRoute.isNotEmpty &&
-                                  controller.text != salesPro.selectedNewEnquiryRoute) {
-                                controller.text = salesPro.selectedNewEnquiryRoute;
-                              }
+                              _routeTextController = controller;
                               return TextField(
                                 controller: controller,
                                 focusNode: focusNode,
@@ -341,7 +588,7 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                                     setState(() {
                                       currentPage = 1;
                                     });
-                                    salesPro.filterEnquiriesByRoutePaginated(null, widget.addedRegion);
+                                    salesPro.filterEnquiriesByRoutePaginated(null, currentRegionId);
                                   }
                                 },
                                 decoration: InputDecoration(
@@ -349,14 +596,15 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                                   border: InputBorder.none,
                                   hintStyle: const TextStyle(fontSize: 14, color: black5454),
                                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                                  suffixIcon: salesPro.selectedNewEnquiryRoute.isNotEmpty
+                                  suffixIcon: (salesPro.selectedNewEnquiryRoute.isNotEmpty ||
+                                          controller.text.isNotEmpty)
                                       ? InkWell(
                                           onTap: () {
                                             controller.clear();
                                             setState(() {
                                               currentPage = 1;
                                             });
-                                            salesPro.filterEnquiriesByRoutePaginated(null, widget.addedRegion);
+                                            salesPro.filterEnquiriesByRoutePaginated(null, currentRegionId);
                                             FocusScope.of(context).unfocus();
                                           },
                                           child: const Icon(Icons.clear, size: 18),
@@ -369,19 +617,27 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                               setState(() {
                                 currentPage = 1;
                               });
-                              salesPro.filterEnquiriesByRoutePaginated(suggestion, widget.addedRegion);
+                              salesPro.filterEnquiriesByRoutePaginated(suggestion, currentRegionId);
                             },
                           ),
                         ),
                       ),
                       const SizedBox(width: 12),
-                      // Clear Filter Button
+                      // Refresh / Clear Filter Button
                       InkWell(
                         onTap: () {
                           setState(() {
                             currentPage = 1;
                           });
-                          salesPro.clearEnquiryFilters(widget.addedRegion);
+                          _routeTextController?.clear();
+                          salesPro.clearEnquiryFilters(currentRegionId);
+                          salesPro.getSalesManagerRoutesAndExecutives(currentRegionId);
+                          final branchProvider =
+                              Provider.of<BranchManagerProvider>(context, listen: false);
+                          branchProvider.fetchCurrentStockStatus(
+                            regionId: currentRegionId,
+                            regionName: _selectedRegionName,
+                          );
                         },
                         child: Container(
                           width: 40,
@@ -404,9 +660,9 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                         onTap: salesPro.isExportingEnquiriesExcel
                             ? null
                             : () {
-                                salesPro.exportEnquiriesToExcel(widget.addedRegion);
+                                salesPro.exportEnquiriesToExcel(currentRegionId);
                               },
-                        child:Container(
+                        child: Container(
                           width: 40,
                           height: 40,
                           decoration: BoxDecoration(
@@ -420,15 +676,15 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                                   width: 25,
                                   height: 25,
                                   child: CircularProgressIndicator(
-                                    color:  Colors.grey,
+                                    color: Colors.grey,
                                     strokeWidth: 2,
                                   ),
                                 )
                               : Image.asset(
-                            "assets/icons/excel.png",
-                            height: 20,
-                            width: 20,
-                          ),
+                                  "assets/icons/excel.png",
+                                  height: 20,
+                                  width: 20,
+                                ),
                         ),
                       ),
                     ],
@@ -470,7 +726,9 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                                 callNext(
                                     NewEnquiryDetailsForBM(
                                       enquiry: enquiryList[index],
-                                      addedRegion: widget.addedRegion,
+                                      addedRegion: _selectedRegionId.isNotEmpty
+                                          ? _selectedRegionId
+                                          : widget.addedRegion,
                                     ),
                                     context);
                               },
