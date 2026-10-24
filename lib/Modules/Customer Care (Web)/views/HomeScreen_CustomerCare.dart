@@ -1332,130 +1332,283 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                               true, // Ensure the GridView takes only the space it needs
                           physics:
                               const NeverScrollableScrollPhysics(), // Disable scrolling if you want it to fit within a parent
-                          children: context
-                              .watch<CustomerCareWebMainProvider>()
-                              .recentSearches
-                              .take(10)
-                              .toList()
-                              .asMap()
-                              .entries
-                              .map((entry) {
-                            int index = entry.key;
-                            CustomerSearch customer = entry.value;
+                          children: () {
+                            final rawSearches = context
+                                .watch<CustomerCareWebMainProvider>()
+                                .recentSearches;
 
-                            return Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
-                              child: InkWell(
-                                onTap: () async {
-                                  handleSearch(
-                                      context,
-                                      customer.customerCode ?? customer.custId,
-                                      context
-                                          .read<CustomerCareWebMainProvider>(),
-                                      context.read<ActivityLogsProvider>(),
-                                      context.read<CustomerDetailsProvider>(),
-                                      context.read<SalesExecutiveProvider>());
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal:
-                                          10), // Adjust padding if needed
-                                  child: Stack(
-                                    children: [
-                                      Container(
-                                        width: width /
-                                            4.6, // Adjust width to fit 5 items
-                                        height: height /
-                                            10, // Even smaller height for each item
-                                        decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color:
-                                                  Colors.grey.withOpacity(0.5),
-                                              spreadRadius: -4,
-                                              blurRadius: 13,
-                                              offset: const Offset(0, 5),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.start,
-                                          children: [
-                                            const Padding(
-                                              padding: EdgeInsets.all(8.0),
-                                              child: CircleAvatar(
-                                                backgroundColor: blue3F9D,
-                                                radius: 15,
-                                                child: Icon(
-                                                  Icons.person_2_outlined,
-                                                  color: whiteFFFF,
-                                                  size: 20,
+                            bool hasValidCode(CustomerSearch c) {
+                              final code = c.customerCode?.trim();
+                              if (code != null &&
+                                  code.isNotEmpty &&
+                                  !code.toUpperCase().startsWith('CCE')) {
+                                return true;
+                              }
+                              final id = c.custId.trim();
+                              if (id.isNotEmpty &&
+                                  !id.toUpperCase().startsWith('CCE') &&
+                                  id.length <= 10) {
+                                return true;
+                              }
+                              return false;
+                            }
+
+                            String getValidCode(CustomerSearch c) {
+                              final code = c.customerCode?.trim();
+                              if (code != null &&
+                                  code.isNotEmpty &&
+                                  !code.toUpperCase().startsWith('CCE')) {
+                                return code;
+                              }
+                              final id = c.custId.trim();
+                              if (id.isNotEmpty &&
+                                  !id.toUpperCase().startsWith('CCE') &&
+                                  id.length <= 10) {
+                                return id;
+                              }
+                              return '';
+                            }
+
+                            String normalizeName(String name) =>
+                                name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+                            CustomerSearch mergeEntries(
+                                CustomerSearch primary, CustomerSearch secondary) {
+                              return CustomerSearch(
+                                primary.custId.isNotEmpty ? primary.custId : secondary.custId,
+                                primary.customerName.trim().isNotEmpty
+                                    ? primary.customerName
+                                    : secondary.customerName,
+                                primary.customerPhone.trim().isNotEmpty
+                                    ? primary.customerPhone
+                                    : secondary.customerPhone,
+                                primary.customerRegion.trim().isNotEmpty
+                                    ? primary.customerRegion
+                                    : secondary.customerRegion,
+                                primary.customerLocation.trim().isNotEmpty
+                                    ? primary.customerLocation
+                                    : secondary.customerLocation,
+                                primary.buildingName.trim().isNotEmpty
+                                    ? primary.buildingName
+                                    : secondary.buildingName,
+                                primary.buildingNumber.trim().isNotEmpty
+                                    ? primary.buildingNumber
+                                    : secondary.buildingNumber,
+                                primary.routeNumber.trim().isNotEmpty
+                                    ? primary.routeNumber
+                                    : secondary.routeNumber,
+                                primary.floorNumber.trim().isNotEmpty
+                                    ? primary.floorNumber
+                                    : secondary.floorNumber,
+                                primary.roomNumber.trim().isNotEmpty
+                                    ? primary.roomNumber
+                                    : secondary.roomNumber,
+                                primary.deliveryDay.isNotEmpty
+                                    ? primary.deliveryDay
+                                    : secondary.deliveryDay,
+                                (primary.customerCode != null &&
+                                        primary.customerCode!.trim().isNotEmpty)
+                                    ? primary.customerCode
+                                    : secondary.customerCode,
+                              );
+                            }
+
+                            final List<MapEntry<int, CustomerSearch>> uniqueEntries =
+                                [];
+                            for (int i = 0; i < rawSearches.length; i++) {
+                              final entry = rawSearches[i];
+                              int existingIdx = uniqueEntries.indexWhere((u) {
+                                final existing = u.value;
+
+                                // 1. Match by customer code
+                                final codeA = getValidCode(entry);
+                                final codeB = getValidCode(existing);
+                                if (codeA.isNotEmpty &&
+                                    codeB.isNotEmpty &&
+                                    codeA.toUpperCase() == codeB.toUpperCase()) {
+                                  return true;
+                                }
+
+                                // 2. Match by normalized phone
+                                final phoneA =
+                                    entry.customerPhone.replaceAll(RegExp(r'\D'), '');
+                                final phoneB =
+                                    existing.customerPhone.replaceAll(RegExp(r'\D'), '');
+                                if (phoneA.isNotEmpty && phoneB.isNotEmpty) {
+                                  if (phoneA == phoneB ||
+                                      (phoneA.length >= 7 && phoneB.endsWith(phoneA)) ||
+                                      (phoneB.length >= 7 && phoneA.endsWith(phoneB))) {
+                                    return true;
+                                  }
+                                }
+
+                                // 3. Match by custId
+                                if (entry.custId.trim().isNotEmpty &&
+                                    existing.custId.trim().isNotEmpty &&
+                                    entry.custId.trim() == existing.custId.trim()) {
+                                  return true;
+                                }
+
+                                // 4. Match if same name
+                                final nameA = normalizeName(entry.customerName);
+                                final nameB = normalizeName(existing.customerName);
+                                if (nameA.isNotEmpty && nameA != '-' && nameA == nameB) {
+                                  return true;
+                                }
+
+                                return false;
+                              });
+
+                              if (existingIdx == -1) {
+                                uniqueEntries.add(MapEntry(i, entry));
+                              } else {
+                                final existing = uniqueEntries[existingIdx].value;
+                                final existingHasCode = hasValidCode(existing);
+                                final currentHasCode = hasValidCode(entry);
+
+                                if (!existingHasCode && currentHasCode) {
+                                  // Entry has customer code: replace non-code entry, merge details
+                                  uniqueEntries[existingIdx] =
+                                      MapEntry(i, mergeEntries(entry, existing));
+                                } else if (existingHasCode && !currentHasCode) {
+                                  // Existing already has customer code: keep existing, merge details
+                                  uniqueEntries[existingIdx] = MapEntry(
+                                      uniqueEntries[existingIdx].key,
+                                      mergeEntries(existing, entry));
+                                } else {
+                                  // Both have code or neither has code: keep existing, merge details
+                                  uniqueEntries[existingIdx] = MapEntry(
+                                      uniqueEntries[existingIdx].key,
+                                      mergeEntries(existing, entry));
+                                }
+                              }
+                            }
+
+                            return uniqueEntries.take(10).map((mapEntry) {
+                              int originalIndex = mapEntry.key;
+                              CustomerSearch customer = mapEntry.value;
+                              final validCode = getValidCode(customer);
+
+                              return Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 10),
+                                child: InkWell(
+                                  onTap: () async {
+                                    handleSearch(
+                                        context,
+                                        validCode.isNotEmpty
+                                            ? validCode
+                                            : (customer.customerPhone.trim().isNotEmpty
+                                                ? customer.customerPhone.trim()
+                                                : customer.custId),
+                                        context
+                                            .read<CustomerCareWebMainProvider>(),
+                                        context.read<ActivityLogsProvider>(),
+                                        context.read<CustomerDetailsProvider>(),
+                                        context.read<SalesExecutiveProvider>());
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal:
+                                            10), // Adjust padding if needed
+                                    child: Stack(
+                                      children: [
+                                        Container(
+                                          width: width /
+                                              4.6, // Adjust width to fit 5 items
+                                          height: height /
+                                              10, // Even smaller height for each item
+                                          decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color:
+                                                    Colors.grey.withOpacity(0.5),
+                                                spreadRadius: -4,
+                                                blurRadius: 13,
+                                                offset: const Offset(0, 5),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
+                                            children: [
+                                              const Padding(
+                                                padding: EdgeInsets.all(8.0),
+                                                child: CircleAvatar(
+                                                  backgroundColor: blue3F9D,
+                                                  radius: 15,
+                                                  child: Icon(
+                                                    Icons.person_2_outlined,
+                                                    color: whiteFFFF,
+                                                    size: 20,
+                                                  ),
                                                 ),
                                               ),
-                                            ),
-                                            sizedBoxWT5,
-                                            Expanded(
-                                              child: Padding(
-                                                padding: const EdgeInsets.only(
-                                                    right: 35),
-                                                child: Column(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text_Widget(
-                                                      text: customer
-                                                              .customerCode ??
-                                                          customer.custId,
-                                                      fontSize: font10,
-                                                      fontweight: wt500,
-                                                      color: blue3F9D,
-                                                    ),
-                                                    Text_Widget(
-                                                      text:
-                                                          "${customer.customerName}, ${customer.customerRegion}, ${customer.customerLocation}",
-                                                      fontSize: font12,
-                                                      fontweight: wt500,
-                                                      color: blue3F9D,
-                                                      textOverflow:
-                                                          TextOverflow.ellipsis,
-                                                      maxLine: 1,
-                                                    ),
-                                                  ],
+                                              sizedBoxWT5,
+                                              Expanded(
+                                                child: Padding(
+                                                  padding: const EdgeInsets.only(
+                                                      right: 35),
+                                                  child: Column(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment.center,
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text_Widget(
+                                                        text: validCode.isNotEmpty
+                                                            ? validCode
+                                                            : (customer.customerPhone.trim().isNotEmpty
+                                                                ? customer.customerPhone
+                                                                : customer.custId),
+                                                        fontSize: font10,
+                                                        fontweight: wt500,
+                                                        color: blue3F9D,
+                                                      ),
+                                                      Text_Widget(
+                                                        text:
+                                                            "${customer.customerName}, ${customer.customerRegion}, ${customer.customerLocation}",
+                                                        fontSize: font12,
+                                                        fontweight: wt500,
+                                                        color: blue3F9D,
+                                                        textOverflow:
+                                                            TextOverflow.ellipsis,
+                                                        maxLine: 1,
+                                                      ),
+                                                    ],
+                                                  ),
                                                 ),
                                               ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Positioned(
-                                        right: 8,
-                                        top: 8,
-                                        child: GestureDetector(
-                                          onTap: () {
-                                            context
-                                                .read<
-                                                    CustomerCareWebMainProvider>()
-                                                .removeRecentSearch(index);
-                                          },
-                                          child: const Icon(
-                                            Icons.cancel,
-                                            color: blue8ED0,
+                                            ],
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                        Positioned(
+                                          right: 8,
+                                          top: 8,
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              context
+                                                  .read<
+                                                      CustomerCareWebMainProvider>()
+                                                  .removeRecentSearch(originalIndex);
+                                            },
+                                            child: const Icon(
+                                              Icons.cancel,
+                                              color: blue8ED0,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          }).toList(),
+                              );
+                            }).toList();
+                          }(),
                         ),
                       )
                     ],

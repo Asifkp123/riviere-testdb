@@ -14,11 +14,13 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_s
 class DSRClearanceReportScreen extends StatefulWidget {
   final String? userRole;
   final String? branchRegion;
+  final String? branchRegionId;
 
   const DSRClearanceReportScreen({
     super.key,
     this.userRole,
     this.branchRegion,
+    this.branchRegionId,
   });
 
   @override
@@ -48,20 +50,57 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
       widget.userRole == 'Branch Manager' ||
       (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
 
-  String? get effectiveRegion =>
-      isBranchManager ? widget.branchRegion : appliedFilters?.region;
+  String? get effectiveRegion {
+    if (appliedFilters?.region != null && appliedFilters!.region!.isNotEmpty) {
+      return appliedFilters!.region;
+    }
+    if (isBranchManager) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adminPro.bmRegionNames.isNotEmpty
+              ? adminPro.bmRegionNames.first
+              : null);
+    }
+    return null;
+  }
 
   @override
   void initState() {
     super.initState();
     appliedFilters = _getTodayDefaultFilter();
-    if (isBranchManager && widget.branchRegion != null) {
-      appliedFilters = ReportFilterModel(region: widget.branchRegion);
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
+      appliedFilters =
+          _getTodayDefaultFilter().copyWith(region: widget.branchRegion);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (isBranchManager) {
+        final regions = await adminPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (appliedFilters?.region == null ||
+              appliedFilters!.region!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                appliedFilters =
+                    (appliedFilters ?? _getTodayDefaultFilter())
+                        .copyWith(region: defaultReg);
+              });
+            }
+          }
+        }
+      }
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
+      }
+      if (adminPro.phoneOrderStaffList.isEmpty) {
+        adminPro.fetchStaffForPhoneOrderFilter();
       }
       _fetchData(page: 0);
     });
@@ -99,6 +138,9 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
     if (adminPro.regionListForRepost.length <= 1) {
       await adminPro.fetchRegionsFromFirestore();
     }
+    if (adminPro.phoneOrderStaffList.isEmpty) {
+      await adminPro.fetchStaffForPhoneOrderFilter();
+    }
     if (!mounted) return;
 
     final ReportFilterModel? result = await showDialog<ReportFilterModel>(
@@ -107,11 +149,13 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
       builder: (context) {
         return ReportFilterDialog(
           initialFilter: isBranchManager
-              ? (appliedFilters?.copyWith(region: widget.branchRegion) ??
-                  ReportFilterModel(region: widget.branchRegion))
+              ? (appliedFilters ??
+                  (effectiveRegion != null
+                      ? _getTodayDefaultFilter().copyWith(region: effectiveRegion)
+                      : _getTodayDefaultFilter()))
               : appliedFilters,
           showDate: true,
-          showRegion: !isBranchManager,
+          showRegion: true,
           showRoute: true,
           showStaff: true,
           // Disabled unused filters
@@ -134,7 +178,9 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
           showPrice: false,
           showOthers: false,
           // Dynamic data options
-          regions: adminPro.regionListForRepost,
+          regions: isBranchManager
+              ? adminPro.bmRegionNames
+              : adminPro.regionListForRepost,
           // List route only when region is applied
           routes: (effectiveRegion != null &&
                   effectiveRegion!.isNotEmpty &&
@@ -143,46 +189,87 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
               ? adminPro.getRoutesByRegion(context, effectiveRegion!)
               : [],
           onGetRoutesByRegion: (region) {
-            if (region == null ||
-                region.isEmpty ||
-                region == 'Region' ||
-                region == 'All') {
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
+            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
               return [];
             }
-            return adminPro.getRoutesByRegion(
-              context,
-              isBranchManager ? (widget.branchRegion ?? region) : region,
-            );
+            return adminPro.getRoutesByRegion(context, reg);
           },
-          // List staffs only when region AND route are applied
-          onGetStaffsByRegionRouteAndType: (region, route, staffType) async {
-            final reg = isBranchManager ? widget.branchRegion : region;
-            if (reg == null ||
-                reg.isEmpty ||
-                reg == 'Region' ||
-                reg == 'All' ||
-                route == null ||
-                route.isEmpty ||
-                route == 'Route' ||
-                route == 'All') {
-              return <String>[];
+          onGetStaffsByRegionAndType: (region, staffType) async {
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
+            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
+              if (adminPro.phoneOrderStaffList.isEmpty) {
+                await adminPro.fetchStaffForPhoneOrderFilter();
+              }
+              return adminPro.phoneOrderStaffList
+                  .map((e) => e.staffName.trim())
+                  .where((name) => name.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
             }
+            return adminPro.getStaffsByRegionAndType(reg, staffType);
+          },
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) async {
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
+            final bool hasReg =
+                reg.isNotEmpty && reg != 'Region' && reg != 'All';
+            final bool hasRoute = route != null &&
+                route.isNotEmpty &&
+                route != 'Route' &&
+                route != 'All';
+
+            if (!hasReg && !hasRoute) {
+              if (adminPro.phoneOrderStaffList.isEmpty) {
+                await adminPro.fetchStaffForPhoneOrderFilter();
+              }
+              return adminPro.phoneOrderStaffList
+                  .map((e) => e.staffName.trim())
+                  .where((name) => name.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
+            }
+
+            if (hasRoute && hasReg) {
+              final byRoute = await adminPro.getStaffsByRegionAndType(
+                reg,
+                staffType,
+                route: route,
+              );
+              final byRegion = await adminPro.getStaffsByRegionAndType(
+                reg,
+                staffType,
+              );
+              final combined = {...byRoute, ...byRegion}.toList()..sort();
+              return combined.isNotEmpty ? combined : byRoute;
+            }
+
             return adminPro.getStaffsByRegionAndType(
-              reg,
+              hasReg ? reg : null,
               staffType,
-              route: route,
+              route: hasRoute ? route : null,
             );
           },
-          staffs: const [],
+          staffs: adminPro.phoneOrderStaffList
+              .map((e) => e.staffName.trim())
+              .where((name) => name.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort(),
         );
       },
     );
 
     if (result != null) {
       setState(() {
-        appliedFilters = isBranchManager
-            ? result.copyWith(region: widget.branchRegion)
-            : result;
+        appliedFilters = result.hasAnyFilter ? result : null;
         currentPage = 1;
       });
       _fetchData(page: 0);
@@ -261,6 +348,7 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
     final rp = Provider.of<ReportsProvider>(context);
+    final adminPro = Provider.of<AdminProvider>(context);
 
     final totalPages = rp.dsrClearanceReportTotalPages > 0
         ? rp.dsrClearanceReportTotalPages
@@ -312,8 +400,19 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
                               const SizedBox(width: 10),
                               ReportFilterButton(
                                 onTap: _openFilterDialog,
-                                hasActiveFilters:
-                                    appliedFilters?.hasAnyFilter ?? false,
+                                hasActiveFilters: isBranchManager
+                                    ? (appliedFilters != null &&
+                                        ((appliedFilters!.region != null &&
+                                                appliedFilters!.region !=
+                                                    (widget.branchRegion ??
+                                                        (adminPro.bmRegionNames.isNotEmpty
+                                                            ? adminPro.bmRegionNames.first
+                                                            : null))) ||
+                                            appliedFilters!.dateRange != null ||
+                                            appliedFilters!.route != null ||
+                                            appliedFilters!.staff != null))
+                                    : (appliedFilters != null &&
+                                        appliedFilters!.hasAnyFilter),
                               ),
                               const SizedBox(width: 10),
                               ReportSearchButton(
@@ -328,10 +427,16 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
                               // REFRESH BUTTON
                               RefreshButton(
                                 onTap: () {
+                                  final defaultRegion = isBranchManager
+                                      ? (widget.branchRegion ??
+                                          (adminPro.bmRegionNames.isNotEmpty
+                                              ? adminPro.bmRegionNames.first
+                                              : null))
+                                      : null;
                                   setState(() {
-                                    appliedFilters = isBranchManager
-                                        ? ReportFilterModel(
-                                            region: widget.branchRegion)
+                                    appliedFilters = defaultRegion != null
+                                        ? _getTodayDefaultFilter()
+                                            .copyWith(region: defaultRegion)
                                         : _getTodayDefaultFilter();
                                     searchController.clear();
                                     currentPage = 1;

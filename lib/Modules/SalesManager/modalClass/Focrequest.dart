@@ -91,7 +91,12 @@ class FOCCombinedModel {
       if (filterByApprovalStatus != null) {
         final entries = rawProducts.entries.where((entry) {
           final productMap = entry.value as Map<String, dynamic>?;
-          return productMap?['FOC_APPROVAL_STATUS'] == filterByApprovalStatus;
+          final prodStatus = productMap?['FOC_APPROVAL_STATUS']?.toString().toUpperCase();
+          if (prodStatus != null && prodStatus.isNotEmpty) {
+            return prodStatus == filterByApprovalStatus.toUpperCase();
+          }
+          final docStatus = (focData['STATUS'] ?? 'PENDING').toString().toUpperCase();
+          return docStatus == filterByApprovalStatus.toUpperCase();
         });
         filteredProducts = entries.isNotEmpty
             ? Map<String, dynamic>.fromEntries(entries)

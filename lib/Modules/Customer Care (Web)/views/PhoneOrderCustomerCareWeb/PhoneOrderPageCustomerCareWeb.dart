@@ -57,10 +57,12 @@ class _PhoneOrderPageCustomerCareWebState
     print("📱 initState - isEdit=${widget.isEdit}");
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context
-          .read<CustomerCareWebMainProvider>()
-          .ensureFilledFiveGallonSelected(region: widget.region);
-      context.read<CustomerCareWebMainProvider>().resetAddOtherProducts();
+      final careProvider = context.read<CustomerCareWebMainProvider>();
+      careProvider.regionName = widget.region;
+      careProvider.selectedPhoneOrderRegionName = widget.region;
+      careProvider.routeController.clear();
+      careProvider.ensureFilledFiveGallonSelected(region: widget.region);
+      careProvider.resetAddOtherProducts();
     });
     // Small delay to ensure provider data is ready
     if (widget.isEdit) {
@@ -807,6 +809,7 @@ class _PhoneOrderPageCustomerCareWebState
                         AssigncheckboxforcustomerPhoneOrder(
                           routeId: widget.routeId,
                           routeNo: widget.routeNo,
+                          region: widget.region,
                         ),
                         sizedBoxHT10,
                         // Display selected assignment
@@ -1308,8 +1311,9 @@ class _PhoneOrderPageCustomerCareWebState
 
 class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
   String routeId, routeNo;
+  String? region;
   AssigncheckboxforcustomerPhoneOrder(
-      {super.key, required this.routeId, required this.routeNo});
+      {super.key, required this.routeId, required this.routeNo, this.region});
 
   @override
   Widget build(BuildContext context) {
@@ -1372,6 +1376,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                 showLoaderDialog(context);
                 if (provider.fetchPhoneOrderJobRolesList[index].jobRollName ==
                     'Route') {
+                  provider.routeController.clear();
                   await provider.fetchRoutesData(context);
                   // Set initial route if not already set, but allow user to change it in dialog
                   if (provider.selectedPhoneOrderRouteId == null ||
@@ -1380,7 +1385,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                     provider.notifyListeners();
                   }
                   hideLoader(context);
-                  showRouteSelectionAlert(context, provider, jobRolesList: provider.fetchPhoneOrderJobRolesList);
+                  showRouteSelectionAlert(context, provider, customerRegion: region, jobRolesList: provider.fetchPhoneOrderJobRolesList);
                 } else if (provider
                         .fetchPhoneOrderJobRolesList[index].jobRollName ==
                     'Sales Manager') {
@@ -1546,8 +1551,9 @@ void showDashboardAlert(BuildContext context, String message) {
 }
 
 void showRouteSelectionNewAlert(
-  BuildContext context,
-) {
+  BuildContext context, {
+  String? customerRegion,
+}) {
   showDialog(
     context: context,
     barrierDismissible: false,
@@ -1558,19 +1564,33 @@ void showRouteSelectionNewAlert(
         backgroundColor: Colors.transparent,
         child: Consumer<CustomerCareWebMainProvider>(
           builder: (context1, provider, child) {
+            final targetRegion = (customerRegion != null && customerRegion.trim().isNotEmpty)
+                ? customerRegion.trim().toLowerCase()
+                : (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.trim().isNotEmpty)
+                    ? provider.selectedPhoneOrderRegionName!.trim().toLowerCase()
+                    : provider.regionName.trim().isNotEmpty
+                        ? provider.regionName.trim().toLowerCase()
+                        : provider.regionId.trim().toLowerCase();
+
             /// Filter routes
             final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
               final routeNumber =
                   route['routeNumber']?.toString().toLowerCase() ?? '';
-              final routeRegionId = route['regionId']?.toString() ?? '';
-              final routeRegionName = route['regionName']?.toString() ?? '';
+              final routeRegionId = route['regionId']?.toString().trim().toLowerCase() ?? '';
+              final routeRegionName = route['regionName']?.toString().trim().toLowerCase() ?? '';
 
               bool matchesRegion = true;
-              if (provider.regionId.isNotEmpty) {
-                matchesRegion = routeRegionId == provider.regionId;
-              } else if (provider.regionName.isNotEmpty) {
-                matchesRegion = routeRegionName.toLowerCase() ==
-                    provider.regionName.toLowerCase();
+              if (targetRegion.isNotEmpty) {
+                final cleanTarget = targetRegion.replaceAll(' ', '');
+                final cleanRouteRegion = routeRegionName.replaceAll(' ', '');
+                final cleanRouteRegionId = routeRegionId.replaceAll(' ', '');
+
+                matchesRegion = (routeRegionName == targetRegion ||
+                    routeRegionId == targetRegion ||
+                    cleanRouteRegion == cleanTarget ||
+                    cleanRouteRegionId == cleanTarget ||
+                    routeRegionName.contains(targetRegion) ||
+                    targetRegion.contains(routeRegionName));
               }
 
               return matchesRegion &&
@@ -1709,7 +1729,7 @@ void showRouteSelectionNewAlert(
 }
 
 void showRouteSelectionAlert(
-    BuildContext context, CustomerCareWebMainProvider provider, {List<JobRolls>? jobRolesList}) {
+    BuildContext context, CustomerCareWebMainProvider provider, {String? customerRegion, List<JobRolls>? jobRolesList}) {
   showDialog(
     context: context,
     builder: (context) {
@@ -1719,20 +1739,34 @@ void showRouteSelectionAlert(
         builder: (context, setState) {
           return Consumer<CustomerCareWebMainProvider>(
             builder: (context3, provider, child) {
+              final targetRegion = (customerRegion != null && customerRegion.trim().isNotEmpty)
+                  ? customerRegion.trim().toLowerCase()
+                  : (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.trim().isNotEmpty)
+                      ? provider.selectedPhoneOrderRegionName!.trim().toLowerCase()
+                      : provider.regionName.trim().isNotEmpty
+                          ? provider.regionName.trim().toLowerCase()
+                          : provider.regionId.trim().toLowerCase();
+
               // Filter routes based on search query and selected region
               final filteredRoutes =
                   provider.phoneOrderRoutesList.where((route) {
                 final routeNumber =
                     route['routeNumber']?.toString().toLowerCase() ?? '';
-                final routeRegionId = route['regionId']?.toString() ?? '';
-                final routeRegionName = route['regionName']?.toString() ?? '';
+                final routeRegionId = route['regionId']?.toString().trim().toLowerCase() ?? '';
+                final routeRegionName = route['regionName']?.toString().trim().toLowerCase() ?? '';
 
                 bool matchesRegion = true;
-                if (provider.regionId.isNotEmpty) {
-                  matchesRegion = routeRegionId == provider.regionId;
-                } else if (provider.regionName.isNotEmpty) {
-                  matchesRegion = routeRegionName.toLowerCase() ==
-                      provider.regionName.toLowerCase();
+                if (targetRegion.isNotEmpty) {
+                  final cleanTarget = targetRegion.replaceAll(' ', '');
+                  final cleanRouteRegion = routeRegionName.replaceAll(' ', '');
+                  final cleanRouteRegionId = routeRegionId.replaceAll(' ', '');
+
+                  matchesRegion = (routeRegionName == targetRegion ||
+                      routeRegionId == targetRegion ||
+                      cleanRouteRegion == cleanTarget ||
+                      cleanRouteRegionId == cleanTarget ||
+                      routeRegionName.contains(targetRegion) ||
+                      targetRegion.contains(routeRegionName));
                 }
 
                 return matchesRegion &&

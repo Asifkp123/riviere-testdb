@@ -313,9 +313,10 @@ class CustomerDamageModel {
         customerMessage: '',
         acknowledgmentStatus: 'PENDING',
       ),
-      damageItems: json['DAMAGE_ITEMS'] != null
+      damageItems: (json['DAMAGE_ITEMS'] ?? json['CUSTOMER_DATA']?['DAMAGE_ITEMS']) != null
           ? List<Map<String, dynamic>>.from(
-          (json['DAMAGE_ITEMS'] as List).map((e) => Map<String, dynamic>.from(e)))
+          ((json['DAMAGE_ITEMS'] ?? json['CUSTOMER_DATA']['DAMAGE_ITEMS']) as List)
+              .map((e) => Map<String, dynamic>.from(e)))
           : [],
       areaOfDamage: _parseStringOrList(json['AREA_OF_DAMAGE']),
       mfdDateOfBottle: _parseStringOrList(json['MFD_DATE_OF_BOTTLE']),

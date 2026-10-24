@@ -218,6 +218,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
         value.fetchRoutesByRegion(effRegionId);
         value.fetchSeOrRouteSalesReportForHeadCashier(
             effRegionId, firstDate, endDate, null);
+        value.fetchShortageOrExcessForHeadCashier(
+            effRegionId, 'Shortage');
         value.fetchCouponSalesForHeadCashierNew(
             effRegionId, firstDate, endDate, null);
         value.fetchCouponReportsByRouteHeadCashier(
@@ -1989,6 +1991,10 @@ Widget routeWiseDropdown(
                 headDashPro.endDateForRegionSalesReport ?? endDate,
                 headMainPro.selectedSalesReportRoute,
                 staffId: staffId);
+            headMainPro.fetchShortageOrExcessForHeadCashier(
+                effectiveRegionId,
+                'Shortage',
+                routeNumber: result);
           }
         },
         child: Container(
@@ -2054,6 +2060,8 @@ Widget routeWiseDropdown(
                         headDashPro.endDateForRegionSalesReport ?? endDate,
                         null,
                         staffId: staffId);
+                    headMainPro.fetchShortageOrExcessForHeadCashier(
+                        effectiveRegionId, 'Shortage');
                   },
                   child: const Icon(Icons.close, size: 16, color: Colors.grey),
                 )

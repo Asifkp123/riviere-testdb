@@ -5081,6 +5081,7 @@ return [];
     couponRedemptionReportTotalPages = 0;
     couponRedemptionReportDocCount = 0;
     isUsingAlgoliaForCouponRedemptionReport = false;
+    resetCouponRedemptionReportPaginationCursors();
     notifyListeners();
   }
 
@@ -5138,46 +5139,24 @@ return [];
     notifyListeners();
 
     try {
-      final hasFilters = hasActiveCouponRedemptionFilters(
+      resetCouponRedemptionReportPaginationCursors();
+      couponRedemptionReportCurrentPageIndex = 0;
+
+      final results = await searchCouponRedemptionReport(
         queryText: queryText,
-        regionQuery: regionQuery,
         customerCategory: customerCategory,
+        regionQuery: regionQuery,
         routeQuery: routeQuery,
         fromDate: fromDate,
         toDate: toDate,
         staffType: staffType,
         customerName: customerName,
+        page: 0,
       );
 
-      if (!hasFilters) {
-        isUsingAlgoliaForCouponRedemptionReport = false;
+      assignSerialNumbersCouponRedemptionReport(results, start: 1);
 
-        couponRedemptionReportList.clear();
-        filterCouponRedemptionReportList.clear();
-
-        couponRedemptionReportCurrentPageIndex = 0;
-        couponRedemptionReportTotalPages = 0;
-        couponRedemptionReportDocCount = 0;
-      } else {
-        isUsingAlgoliaForCouponRedemptionReport = true;
-        couponRedemptionReportCurrentPageIndex = 0;
-
-        final results = await searchCouponRedemptionReport(
-          queryText: queryText,
-          customerCategory: customerCategory,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          staffType: staffType,
-          customerName: customerName,
-          page: 0,
-        );
-
-        assignSerialNumbersCouponRedemptionReport(results, start: 1);
-
-        _processFetchedDataForCouponRedemptionReport(results);
-      }
+      _processFetchedDataForCouponRedemptionReport(results);
     } catch (e, st) {
       print("Error in fetchInitialCouponRedemptionReport: $e\n$st");
     } finally {
@@ -5257,8 +5236,11 @@ return [];
     filtersList.add('STATUS:"COMPLETED"');
 
     if (fromDate != null && toDate != null) {
-      final fromMs = fromDate.millisecondsSinceEpoch;
-      final toMs = toDate.millisecondsSinceEpoch;
+      final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day);
+      final endOfDay =
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+      final fromMs = startOfDay.millisecondsSinceEpoch;
+      final toMs = endOfDay.millisecondsSinceEpoch;
       filtersList.add(
           'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
     }
@@ -5399,6 +5381,10 @@ return [];
       print("✅ Coupon Redemption Excel downloaded");
     } catch (e, st) {
       print("❌ Excel export error: $e\n$st");
+      print("🔄 Falling back to client-side Excel generation...");
+      _isDownloadingCouponRedemptionExcel = false;
+      await downloadCouponRedemptionReportAsExcel(adminPro);
+      return;
     } finally {
       _isDownloadingCouponRedemptionExcel = false;
       notifyListeners();
@@ -5544,9 +5530,9 @@ return [];
     String? staffType,
     String? customerName,
   }) async {
-    if (!isUsingAlgoliaForCouponRedemptionReport) return;
-
-    if (pageIndex < 0 || pageIndex >= couponRedemptionReportTotalPages) return;
+    if (pageIndex < 0 ||
+        (couponRedemptionReportTotalPages > 0 &&
+            pageIndex >= couponRedemptionReportTotalPages)) return;
 
     isLoadingCouponRedemptionReport = true;
     notifyListeners();
@@ -5626,6 +5612,7 @@ return [];
     final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
 
     if (hasQueryText) {
+      isUsingAlgoliaForCouponRedemptionReport = true;
       return _searchCouponRedemptionReportWithAlgolia(
         queryText: queryText,
         regionQuery: regionQuery,
@@ -5639,6 +5626,7 @@ return [];
       );
     }
 
+    isUsingAlgoliaForCouponRedemptionReport = false;
     return _searchCouponRedemptionReportFirestoreCursorPaginated(
       regionQuery: regionQuery,
       routeQuery: routeQuery,
@@ -5694,9 +5682,14 @@ return [];
       filtersList.add('COUPON_COUNT > 0');
 
       if (fromDate != null && toDate != null) {
-        final fromMs = fromDate.millisecondsSinceEpoch;
-        final toMs = toDate.millisecondsSinceEpoch;
-        filtersList.add('ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
+        final startOfDay =
+            DateTime(fromDate.year, fromDate.month, fromDate.day);
+        final endOfDay =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final fromMs = startOfDay.millisecondsSinceEpoch;
+        final toMs = endOfDay.millisecondsSinceEpoch;
+        filtersList.add(
+            'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
       }
 
       if (filtersList.isNotEmpty || queryText.trim().isNotEmpty) {

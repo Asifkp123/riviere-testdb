@@ -88,8 +88,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
   @override
   void dispose() {
-    _salesEx?.clearScannedRedeemedLeafs();
-    _salesEx?.clearScannedCouponBooksForSale();
+    final salesEx = _salesEx;
+    if (salesEx != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        salesEx.clearScannedRedeemedLeafs();
+        salesEx.clearScannedCouponBooksForSale();
+      });
+    }
     super.dispose();
   }
 
@@ -7370,7 +7375,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
-                " assets/images/Comfirm_Successfull-ezgif.com-gif-to-webp-converter.webp",
+                "assets/images/Comfirm_Successfull.gif",
                 scale: 7,
               ),
               const Text(

@@ -229,7 +229,8 @@ class StatsGridForHeadCashier extends StatelessWidget {
           onTap: () async {
             await _showLoadingAndExecute(context, () async {
               await mainprovider.fetchShortageOrExcessForHeadCashier(
-                  adminRegionId, 'Shortage');
+                  adminRegionId, 'Shortage',
+                  routeNumber: mainprovider.selectedSalesReportRoute);
             });
             callNext(
                 HeadCashierShortageExcess(

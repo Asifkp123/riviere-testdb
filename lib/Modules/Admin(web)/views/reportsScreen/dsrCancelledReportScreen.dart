@@ -14,7 +14,16 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_s
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class DsrCancelledReportScreen extends StatefulWidget {
-  const DsrCancelledReportScreen({super.key});
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
+
+  const DsrCancelledReportScreen({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
 
   @override
   State<DsrCancelledReportScreen> createState() =>
@@ -37,14 +46,58 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
     );
   }
 
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion {
+    if (appliedFilters?.region != null && appliedFilters!.region!.isNotEmpty) {
+      return appliedFilters!.region;
+    }
+    if (isBranchManager) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adminPro.bmRegionNames.isNotEmpty
+              ? adminPro.bmRegionNames.first
+              : null);
+    }
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
     appliedFilters = _getTodayDefaultFilter();
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
+      appliedFilters =
+          _getTodayDefaultFilter().copyWith(region: widget.branchRegion);
+    }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
 
+      if (isBranchManager) {
+        final regions = await adminPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (appliedFilters?.region == null ||
+              appliedFilters!.region!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                appliedFilters =
+                    (appliedFilters ?? _getTodayDefaultFilter())
+                        .copyWith(region: defaultReg);
+              });
+            }
+          }
+        }
+      }
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
       }
@@ -60,6 +113,9 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
       if (appliedFilters?.dateRange != null) {
         adminPro.fromCustomerReportDate = appliedFilters!.dateRange!.start;
         adminPro.toCustomerReportDate = appliedFilters!.dateRange!.end;
+      }
+      if (effectiveRegion != null) {
+        adminPro.selectedRegionForCustomerReport = effectiveRegion!;
       }
 
       _fetchData(page: 0);
@@ -82,7 +138,7 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
       pageSize: rowsPerPage,
       queryText: reportsPro.cancelledDsrSearchQuery.text.trim(),
       regionQuery:
-          appliedFilters?.region ?? adminPro.selectedRegionForCustomerReport,
+          effectiveRegion ?? adminPro.selectedRegionForCustomerReport,
       routeQuery: appliedFilters?.route ?? adminPro.selectedRouteNoForReport,
       customerTypeQuery: appliedFilters?.customerType ??
           adminPro.selectedCustomerTypeForReport,
@@ -173,7 +229,12 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
       barrierColor: Colors.black.withOpacity(0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: appliedFilters,
+          initialFilter: isBranchManager
+              ? (appliedFilters ??
+                  (effectiveRegion != null
+                      ? _getTodayDefaultFilter().copyWith(region: effectiveRegion)
+                      : _getTodayDefaultFilter()))
+              : appliedFilters,
           // Enabled filters for DSR Cancelled Report
           showDate: true,
           showRegion: true,
@@ -198,11 +259,23 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
           showPrice: false,
           showOthers: false,
           // Dynamic data options
-          regions: adminPro.regionListForRepost,
-          routes: adminPro.getRoutesByRegion(
-              context, appliedFilters?.region ?? 'Region'),
+          regions: isBranchManager
+              ? adminPro.bmRegionNames
+              : adminPro.regionListForRepost,
+          routes: (effectiveRegion != null &&
+                  effectiveRegion!.isNotEmpty &&
+                  effectiveRegion != 'Region' &&
+                  effectiveRegion != 'All')
+              ? adminPro.getRoutesByRegion(context, effectiveRegion!)
+              : [],
           onGetRoutesByRegion: (region) {
-            return adminPro.getRoutesByRegion(context, region ?? 'Region');
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
+            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
+              return [];
+            }
+            return adminPro.getRoutesByRegion(context, reg);
           },
           serviceDays: const [
             'Saturday',
@@ -219,10 +292,16 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
             'Customer Care',
           ],
           onGetStaffsByRegionAndType: (region, staffType) {
-            return adminPro.getStaffsByRegionAndType(region, staffType);
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
+            return adminPro.getStaffsByRegionAndType(reg, staffType);
           },
           onGetStaffsByRegionRouteAndType: (region, route, staffType) {
-            return adminPro.getStaffsByRegionAndType(region, staffType,
+            final reg = isBranchManager
+                ? (region ?? effectiveRegion ?? 'Region')
+                : (region ?? 'Region');
+            return adminPro.getStaffsByRegionAndType(reg, staffType,
                 route: route);
           },
           staffs: adminPro.cancelledDsrStaffNames,
@@ -259,7 +338,8 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
         adminPro.fromCustomerReportDate = null;
         adminPro.toCustomerReportDate = null;
       }
-      adminPro.selectedRegionForCustomerReport = result.region ?? 'Region';
+      adminPro.selectedRegionForCustomerReport =
+          result.region ?? (effectiveRegion ?? 'Region');
       adminPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
       reportsPro.setSelectedServiceDayForCancelledDsr(
           result.serviceDay ?? 'Service Day');
@@ -360,7 +440,22 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
                     ReportFilterButton(
                       onTap: () =>
                           _openFilterDialog(context, adminPro, reportsPro),
-                      hasActiveFilters: appliedFilters != null,
+                      hasActiveFilters: isBranchManager
+                          ? (appliedFilters != null &&
+                              ((appliedFilters!.region != null &&
+                                      appliedFilters!.region !=
+                                          (widget.branchRegion ??
+                                              (adminPro.bmRegionNames.isNotEmpty
+                                                  ? adminPro.bmRegionNames.first
+                                                  : null))) ||
+                                  appliedFilters!.dateRange != null ||
+                                  appliedFilters!.route != null ||
+                                  appliedFilters!.serviceDay != null ||
+                                  appliedFilters!.staffType != null ||
+                                  appliedFilters!.staff != null ||
+                                  appliedFilters!.cancelType != null))
+                          : (appliedFilters != null &&
+                              appliedFilters!.hasAnyFilter),
                     ),
                     const SizedBox(width: 10),
                     ReportSearchButton(
@@ -374,12 +469,22 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
                     const Spacer(),
                     RefreshButton(
                       onTap: () {
+                        final defaultRegion = isBranchManager
+                            ? (widget.branchRegion ??
+                                (adminPro.bmRegionNames.isNotEmpty
+                                    ? adminPro.bmRegionNames.first
+                                    : null))
+                            : null;
                         setState(() {
-                          appliedFilters = _getTodayDefaultFilter();
+                          appliedFilters = defaultRegion != null
+                              ? _getTodayDefaultFilter()
+                                  .copyWith(region: defaultRegion)
+                              : _getTodayDefaultFilter();
                           currentPage = 1;
                         });
                         reportsPro.cancelledDsrSearchQuery.clear();
-                        adminPro.selectedRegionForCustomerReport = "Region";
+                        adminPro.selectedRegionForCustomerReport =
+                            defaultRegion ?? "Region";
                         adminPro.setSelectedRouteForCustomerReport("Route");
                         adminPro.selectedCustomerTypeForReport =
                             "Customer Type";
@@ -405,7 +510,7 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
                           queryText: reportsPro
                               .cancelledDsrSearchQuery.text
                               .trim(),
-                          regionQuery: appliedFilters?.region ??
+                          regionQuery: effectiveRegion ??
                               adminPro.selectedRegionForCustomerReport,
                           routeQuery: appliedFilters?.route ??
                               adminPro.selectedRouteNoForReport,

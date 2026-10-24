@@ -133,20 +133,7 @@ class _AddEnquiryResidence_ScreenState
     requiredBottlesFocusNode = FocusNode();
     bottlePriceFocusNode = FocusNode();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final provider =
-          Provider.of<SalesExecutiveProvider>(context, listen: false);
-      final bool isNewCustomer = widget.callType
-              .trim()
-              .toUpperCase()
-              .replaceAll('_', ' ') ==
-          "NEW CUSTOMER";
-      if (isNewCustomer &&
-          provider.enquiryCustomerReferralCodeCt.text.isEmpty) {
-        provider.enquiryCustomerReferralCodeCt.text = "Company";
-      }
-    });
+
   }
 
   @override
