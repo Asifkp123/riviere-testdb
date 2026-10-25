@@ -17,6 +17,8 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:universal_html/html.dart' as html;
+import 'package:http/http.dart' as http;
+import 'package:riviere/utils/api_urls.dart';
 
 import '../../../../Constants/myColors.dart';
 import '../../../../Models/couponModel.dart';
@@ -14777,18 +14779,65 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   bool isExportingEnquiriesExcel = false;
+  double _enquiriesExcelProgress = 0.0;
+  double get enquiriesExcelProgress => _enquiriesExcelProgress;
 
-  Future<void> exportEnquiriesToExcel(String regionId) async {
-    isExportingEnquiriesExcel = true;
-    notifyListeners();
+  Future<void> exportEnquiriesToExcel(
+    String regionId, {
+    BuildContext? context,
+    String? regionName,
+    String? routeText,
+  }) async {
+    if (isExportingEnquiriesExcel) return;
 
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'exportEnquiriesToExcel',
-    );
     try {
-      DateTime startDate;
-      DateTime endDate;
+      isExportingEnquiriesExcel = true;
+      _enquiriesExcelProgress = 0.0;
+      notifyListeners();
 
+      String effRegionId = regionId.trim();
+      String effRegionName = (regionName ?? '').trim();
+
+      if ((effRegionId.isEmpty || effRegionId == 'all') &&
+          (effRegionName.isEmpty || effRegionName == 'All' || effRegionName == 'Region')) {
+        final prefs = await SharedPreferences.getInstance();
+        final storedId = prefs.getString('regionId');
+        final storedName = prefs.getString('region');
+        if (storedId != null && storedId.isNotEmpty && storedId != 'all') {
+          effRegionId = storedId.trim();
+        }
+        if (storedName != null && storedName.isNotEmpty && storedName != 'All' && storedName != 'Region') {
+          effRegionName = storedName.trim();
+        }
+      }
+
+      final Map<String, String> queryParams = {};
+      if (effRegionId.isNotEmpty && effRegionId != 'all') {
+        queryParams['regionId'] = effRegionId;
+      }
+      if (effRegionName.isNotEmpty && effRegionName != 'All' && effRegionName != 'Region') {
+        queryParams['region'] = effRegionName;
+        queryParams['regionName'] = effRegionName;
+      }
+
+      final effRoute = (routeText ?? selectedNewEnquiryRoute).trim();
+      if (effRoute.isNotEmpty && effRoute != 'All' && effRoute != 'Route') {
+        queryParams['route'] = effRoute;
+        queryParams['routeNumber'] = effRoute;
+      }
+
+      if (selectedNewEnquiryExecutiveId.isNotEmpty && selectedNewEnquiryExecutiveId != 'All') {
+        queryParams['executiveId'] = selectedNewEnquiryExecutiveId.trim();
+        queryParams['staffId'] = selectedNewEnquiryExecutiveId.trim();
+      }
+
+      if (_selectedEnquiriesType.isNotEmpty) {
+        queryParams['enquiryType'] = _selectedEnquiriesType;
+        queryParams['type'] = _selectedEnquiriesType;
+      }
+
+      DateTime? startDate;
+      DateTime? endDate;
       if (enquirySelectedFromDate != null && enquirySelectedToDate != null) {
         startDate = DateTime(
           enquirySelectedFromDate!.year,
@@ -14804,161 +14853,142 @@ class SalesManagerMainProvider with ChangeNotifier {
           59,
           999,
         );
-      } else {
-        DateTime startDateLocal = DateTime(homeSelectedDate.year,
-            homeSelectedDate.month, homeSelectedDate.day);
-        DateTime endDateLocal = startDateLocal.add(const Duration(
-            hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
-        startDate = startDateLocal;
-        endDate = endDateLocal;
+      } else if (enquirySelectedFromDate != null) {
+        startDate = DateTime(
+          enquirySelectedFromDate!.year,
+          enquirySelectedFromDate!.month,
+          enquirySelectedFromDate!.day,
+        );
+        endDate = DateTime(
+          enquirySelectedFromDate!.year,
+          enquirySelectedFromDate!.month,
+          enquirySelectedFromDate!.day,
+          23,
+          59,
+          59,
+          999,
+        );
       }
 
-      Query<Map<String, dynamic>> query =
-          db.collection("ENQUIRIES").where("REGION_ID", isEqualTo: regionId);
-
-      if (selectedNewEnquiryRoute.isNotEmpty &&
-          selectedNewEnquiryRoute != "All") {
-        query = query.where("ROUTE_NUMBER", isEqualTo: selectedNewEnquiryRoute);
+      if (startDate != null) {
+        queryParams['fromDate'] = startDate.toIso8601String();
+        queryParams['startDate'] =
+            "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}";
+      }
+      if (endDate != null) {
+        queryParams['toDate'] = endDate.toIso8601String();
+        queryParams['endDate'] =
+            "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
       }
 
-      if (selectedNewEnquiryExecutiveId.isNotEmpty) {
-        query = query.where("ADDED_BY_ID",
-            isEqualTo: selectedNewEnquiryExecutiveId);
+      final primaryUri = Uri.parse('$backendUrl/api/branch-manager/new-enquiries-bigquery/excel')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/branch-manager/enquiries/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      final client = http.Client();
+      http.Request request = http.Request('GET', primaryUri);
+      http.StreamedResponse streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        debugPrint("⚠️ Primary enquiries excel endpoint returned ${streamedResponse.statusCode}, falling back to $fallbackUri");
+        request = http.Request('GET', fallbackUri);
+        streamedResponse = await client.send(request);
       }
 
-      if (_selectedEnquiriesType == 'Enq') {
-        query = query
-            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
-            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
-            .orderBy("ENQUIRY_DATE", descending: true);
-      } else if (_selectedEnquiriesType == 'Sale') {
-        query = query
-            .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
-            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
-            .orderBy("ENQUIRY_DATE", descending: true);
-      } else if (_selectedEnquiriesType == 'followUp') {
-        query = query
-            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
-            .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
-            .orderBy("FOLLOW_UP_DATE", descending: true);
-      }
-
-      final querySnapshot = await query.get();
-      session.trackRead('ENQUIRIES', 'REGION=$regionId, EXPORT_EXCEL', querySnapshot.docs.length);
-      if (querySnapshot.docs.isEmpty) {
-        isExportingEnquiriesExcel = false;
-        notifyListeners();
+      if (streamedResponse.statusCode != 200) {
+        final errMsg = 'BM New Enquiries report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Backend server is not reachable. Please check"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        client.close();
         return;
       }
 
-      final excel = excelLib.Excel.createExcel();
-      final excelLib.Sheet sheet = excel['Sheet1'];
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
 
-      final headers = [
-        'SL',
-        'Customer Name',
-        'Phone',
-        'Route',
-        'Building Name',
-        'Building Number',
-        'Room Number',
-        'Floor',
-        'Required Bottles',
-        'DSR Bottles',
-        'Enquiry Date',
-        'Follow Up Date',
-        'Status',
-        'Added By',
-      ];
-
-      List<dynamic> headerRow = headers;
-      sheet.appendRow(headerRow);
-
-      for (int i = 0; i < headers.length; i++) {
-        var cell = sheet.cell(
-          excelLib.CellIndex.indexByColumnRow(
-            columnIndex: i,
-            rowIndex: 0,
-          ),
-        );
-        cell.cellStyle = excelLib.CellStyle(
-          bold: true,
-          horizontalAlign: excelLib.HorizontalAlign.Center,
-        );
-      }
-
-      int slNo = 1;
-      final dateFormat = DateFormat('dd-MM-yyyy');
-
-      for (var doc in querySnapshot.docs) {
-        var map = doc.data();
-        String customerPhone = "";
-        if (map["CUSTOMER_PHONE"] is String) {
-          customerPhone = map["CUSTOMER_PHONE"] ?? "";
-        } else if (map["CUSTOMER_PHONE"] is List) {
-          customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
-              ? (map["CUSTOMER_PHONE"] as List).first.toString()
-              : "";
-        }
-
-        DateTime enquiryDate =
-            (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now();
-        DateTime followUpDate =
-            (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now();
-
-        final row = [
-          slNo++,
-          map["CUSTOMER_NAME"] ?? "",
-          customerPhone,
-          map["ROUTE_NUMBER"] ?? "",
-          map["BUILDING_NAME"] ?? "",
-          map["BUILDING_NUMBER"] ?? "",
-          map["ROOM_NUMBER"] ?? "",
-          map["FLOOR"] ?? "",
-          _parseToInt(map["REQUIRED_BOTTLES"]),
-          _parseToInt(map["DSR_BOTTLES"]),
-          dateFormat.format(enquiryDate),
-          dateFormat.format(followUpDate),
-          map["ENQUIRY_STATUS"] ?? "",
-          map["ADDED_BY_NAME"] ?? "",
-        ];
-        sheet.appendRow(row);
-      }
-
-      for (int i = 0; i < headers.length; i++) {
-        sheet.setColWidth(i, 18);
-      }
-
-      final bytes = excel.encode();
-      if (bytes != null) {
-        final String fileName =
-            "Enquiries_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx";
-        final String mimeType =
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-
-        if (kIsWeb) {
-          final blob = html.Blob([bytes], mimeType);
-          final url = html.Url.createObjectUrlFromBlob(blob);
-          final anchor = html.AnchorElement(href: url)
-            ..setAttribute("download", fileName)
-            ..click();
-          html.Url.revokeObjectUrl(url);
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _enquiriesExcelProgress = (receivedBytes / totalBytes) * 100;
         } else {
-          final XFile xFile = XFile.fromData(
-            Uint8List.fromList(bytes),
-            name: fileName,
-            mimeType: mimeType,
-          );
-          await Share.shareXFiles([xFile]);
+          _enquiriesExcelProgress = (receivedBytes / (receivedBytes + 5000)) * 100;
         }
+        notifyListeners();
+      }
+      client.close();
+
+      final bytes = Uint8List.fromList(bytesList);
+      if (bytes.isEmpty) {
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("No enquiries found for selected filters."),
+              backgroundColor: Colors.orange,
+            ),
+          );
+        }
+        return;
+      }
+
+      final dateStr = DateFormat('dd-MM-yyyy').format(DateTime.now());
+      String fileName = "new_enquiries_report_$dateStr.xlsx";
+
+      final contentDisposition = streamedResponse.headers['content-disposition'];
+      if (contentDisposition != null) {
+        final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+        if (match != null && match.group(1) != null) {
+          fileName = match.group(1)!;
+        }
+      }
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Excel report downloaded successfully"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      } else {
+        final XFile xFile = XFile.fromData(
+          bytes,
+          name: fileName,
+          mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        await Share.shareXFiles([xFile]);
       }
     } catch (e) {
-      debugPrint("🔥 Enquiry Excel Export Error: $e");
+      debugPrint('exportEnquiriesToExcel error: $e');
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     } finally {
-      session.end();
       isExportingEnquiriesExcel = false;
       notifyListeners();
     }
