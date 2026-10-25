@@ -910,11 +910,19 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                       const SizedBox(width: 12),
                       // Export Excel Button
                       InkWell(
-                        onTap: salesPro.isExportingEnquiriesExcel
-                            ? null
-                            : () {
-                                salesPro.exportEnquiriesToExcel(currentRegionId);
-                              },
+                        // onTap: salesPro.isExportingEnquiriesExcel
+                        //     ? null
+                        //     : () {
+                        //         final effRoute = (salesPro.selectedNewEnquiryRoute.isNotEmpty
+                        //             ? salesPro.selectedNewEnquiryRoute
+                        //             : _routeTextController?.text?.trim() ?? '');
+                        //         salesPro.exportEnquiriesToExcel(
+                        //           currentRegionId,
+                        //           context: context,
+                        //           regionName: _selectedRegionName,
+                        //           routeText: effRoute,
+                        //         );
+                        //       },
                         child: Container(
                           width: 40,
                           height: 40,

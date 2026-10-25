@@ -1,6 +1,5 @@
 import 'package:riviere/Services/firestore_logger.dart';
 import 'dart:typed_data';
-import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/foundation.dart';
@@ -10,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:excel/excel.dart' as excelLib;
 import 'package:universal_html/html.dart' as html;
 import 'package:share_plus/share_plus.dart';
+import 'package:http/http.dart' as http;
+import 'package:riviere/utils/api_urls.dart';
 
 import '../../../../../Models/productModel.dart';
 import '../../../Branch Controller/branchProvider.dart';
@@ -704,254 +705,214 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }
 
   bool isExportingExcel = false;
+  double _customerExcelProgress = 0.0;
+  double get customerExcelProgress => _customerExcelProgress;
 
-  Future<void> exportNewCustomersToExcel({
-    required String screenType, // 'BM', 'GM', or 'GM_HOME'
-    required String from,
-    required String routeNo,
+  /// Download New Customers Report as Excel following downloadExcelPriceReport pattern
+  Future<void> exportNewCustomersExcel({
+    BuildContext? context,
+    String? region,
     String? regionId,
+    String? routeNo,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? from,
+    String? screenType,
   }) async {
-    isExportingExcel = true;
-    notifyListeners();
+    if (isExportingExcel) return;
 
     try {
-      String resolvedRegionID = '';
-      if (screenType == 'BM') {
+      isExportingExcel = true;
+      _customerExcelProgress = 0.0;
+      notifyListeners();
+
+      String effRegion = (region ?? selectedRegionIdForCustomer).trim();
+      String effRegionId = (regionId ?? '').trim();
+
+      if ((effRegion.isEmpty || effRegion == 'Region' || effRegion == 'All') &&
+          (effRegionId.isEmpty || effRegionId == 'all')) {
         final prefs = await SharedPreferences.getInstance();
-        resolvedRegionID = prefs.getString('regionId') ?? '';
-      } else if (screenType == 'GM') {
-        resolvedRegionID = regionId ?? regionIdpassed;
+        final storedRegion = prefs.getString('region');
+        final storedRegionId = prefs.getString('regionId');
+        if (storedRegionId != null && storedRegionId.trim().isNotEmpty && storedRegionId != 'all') {
+          effRegionId = storedRegionId.trim();
+        }
+        if (storedRegion != null && storedRegion.trim().isNotEmpty && storedRegion != 'All' && storedRegion != 'Region') {
+          effRegion = storedRegion.trim();
+        }
       }
 
-      Query query;
-      if (screenType == 'GM_HOME') {
-        query = _baseCustomerQueryGMHome(from, routeNo);
-      } else {
-        query = _baseCustomerQuery(resolvedRegionID, from, routeNo);
+      final Map<String, String> queryParams = {};
+
+      if (effRegionId.isNotEmpty && effRegionId != 'all') {
+        queryParams['regionId'] = effRegionId;
+      }
+      if (effRegion.isNotEmpty && effRegion != 'All' && effRegion != 'Region') {
+        queryParams['region'] = effRegion;
+        queryParams['regionName'] = effRegion;
       }
 
-      // Sort by ADDED_DATE exactly as getBranchAllNewCustomers does
-      query = query.orderBy('ADDED_DATE', descending: true);
+      final effRoute = (routeNo ?? selectedActivityRoutee ?? routeNoSelected).trim();
+      if (effRoute.isNotEmpty && effRoute != 'All' && effRoute != 'Route') {
+        queryParams['route'] = effRoute;
+        queryParams['routeNumber'] = effRoute;
+      }
 
-      final snap = await query.get();
+      final effStaffType = (staffType ?? filterSelectedCategory ?? '').trim();
+      if (effStaffType.isNotEmpty && effStaffType != 'All' && effStaffType != 'Select Added Type') {
+        queryParams['staffType'] = effStaffType;
+        queryParams['addedAdminType'] = effStaffType;
+      }
 
-      if (snap.docs.isEmpty) {
-        isExportingExcel = false;
-        notifyListeners();
+      final effFrom = fromDate ?? _selectedFromDate;
+      final effTo = toDate ?? _selectedToDate;
+      if (effFrom != null) {
+        queryParams['fromDate'] = effFrom.toIso8601String();
+        queryParams['startDate'] =
+            "${effFrom.year}-${effFrom.month.toString().padLeft(2, '0')}-${effFrom.day.toString().padLeft(2, '0')}";
+      }
+      if (effTo != null) {
+        queryParams['toDate'] = DateTime(effTo.year, effTo.month, effTo.day, 23, 59, 59).toIso8601String();
+        queryParams['endDate'] =
+            "${effTo.year}-${effTo.month.toString().padLeft(2, '0')}-${effTo.day.toString().padLeft(2, '0')}";
+      }
+
+      if (from != null && from.trim().isNotEmpty) {
+        queryParams['from'] = from.trim();
+      }
+      if (screenType != null && screenType.trim().isNotEmpty) {
+        queryParams['screenType'] = screenType.trim();
+      }
+
+      final bigQueryUri = Uri.parse('$backendUrl/api/branch-manager/new-customers-bigquery/excel')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/branch-manager/new-customers/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      final client = http.Client();
+      http.Request request = http.Request('GET', bigQueryUri);
+      http.StreamedResponse streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        debugPrint("⚠️ BigQuery excel endpoint returned ${streamedResponse.statusCode}, falling back to $fallbackUri");
+        request = http.Request('GET', fallbackUri);
+        streamedResponse = await client.send(request);
+      }
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg = 'BM New Customers report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Backend server is not reachable. Please check"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        client.close();
         return;
       }
 
-      final docs = snap.docs;
-      
-      DateTime now = DateTime.now().toUtc();
-      DateTime lastSunday(DateTime date) =>
-          date.subtract(Duration(days: date.weekday % 7));
-      DateTime weekSaturday(DateTime sunday) => sunday.add(Duration(
-          days: 6, hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
 
-      DateTime thisWeekStart = lastSunday(now);
-      DateTime thisWeekEnd = weekSaturday(thisWeekStart);
-      DateTime lastWeekStart = thisWeekStart.subtract(Duration(days: 7));
-      DateTime lastWeekEnd = weekSaturday(lastWeekStart);
-      DateTime secondLastWeekStart = lastWeekStart.subtract(Duration(days: 7));
-      DateTime secondLastWeekEnd = weekSaturday(secondLastWeekStart);
-
-      List<String> customerIds = docs
-          .map((doc) =>
-              (doc.data() as Map<String, dynamic>)['CUSTOMER_ID'] as String? ??
-              '')
-          .where((id) => id.isNotEmpty)
-          .cast<String>()
-          .toList();
-
-      final billsByCustomer = <String, Map<String, int>>{};
-      if (customerIds.isNotEmpty) {
-        const batchSize = 30;
-        for (int i = 0; i < customerIds.length; i += batchSize) {
-          final batch = customerIds.sublist(
-              i,
-              (i + batchSize) > customerIds.length
-                  ? customerIds.length
-                  : i + batchSize);
-
-          final allBillsSnap = await db
-              .collection('BILLS')
-              .where('CUSTOMER_ID', whereIn: batch)
-              .where('ADDED_BY_DATE',
-                  isGreaterThanOrEqualTo:
-                      Timestamp.fromDate(secondLastWeekStart.toUtc()))
-              .where('ADDED_BY_DATE',
-                  isLessThanOrEqualTo: Timestamp.fromDate(thisWeekEnd.toUtc()))
-              .get();
-
-          for (var doc in allBillsSnap.docs) {
-            final billData = doc.data() as Map<String, dynamic>;
-            final customerId = billData['CUSTOMER_ID'] ?? '';
-            final addedDate = (billData['ADDED_BY_DATE'] as Timestamp).toDate();
-            final bottles = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-
-            if (customerId.isNotEmpty) {
-              billsByCustomer.putIfAbsent(
-                  customerId, () => {'week1': 0, 'week2': 0, 'week3': 0});
-
-              if (addedDate.isAfter(thisWeekStart) &&
-                  addedDate.isBefore(thisWeekEnd)) {
-                billsByCustomer[customerId]!['week1'] =
-                    (billsByCustomer[customerId]!['week1'] ?? 0) + bottles;
-              } else if (addedDate.isAfter(lastWeekStart) &&
-                  addedDate.isBefore(lastWeekEnd)) {
-                billsByCustomer[customerId]!['week2'] =
-                    (billsByCustomer[customerId]!['week2'] ?? 0) + bottles;
-              } else if (addedDate.isAfter(secondLastWeekStart) &&
-                  addedDate.isBefore(secondLastWeekEnd)) {
-                billsByCustomer[customerId]!['week3'] =
-                    (billsByCustomer[customerId]!['week3'] ?? 0) + bottles;
-              }
-            }
-          }
-        }
-      }
-
-      List<NewCustomerModel> exportCustomerList = [];
-      for (int i = 0; i < docs.length; i++) {
-        var doc = docs[i];
-        final data = doc.data() as Map<String, dynamic>;
-        final customerId = data['CUSTOMER_ID'] ?? '';
-        final weekData =
-            billsByCustomer[customerId] ?? {'week1': 0, 'week2': 0, 'week3': 0};
-
-        exportCustomerList.add(
-          NewCustomerModel(
-            i + 1,
-            customerId,
-            data['CUSTOMER_NAME']?.toString().trim().isNotEmpty == true
-                ? data['CUSTOMER_NAME'].toString().trim()
-                : '-',
-            data['ROUTE_NUMBER']?.toString().trim().isNotEmpty == true
-                ? data['ROUTE_NUMBER'].toString().trim()
-                : '-',
-            _parseJoinDate(data['joinedDate'] ??
-                data['CUSTOMER_JOINED_DATE'] ??
-                data['JOINED_DATE'] ??
-                data['ADDED_DATE']),
-            data['ADDED_BY_NAME']?.toString().trim().isNotEmpty == true
-                ? data['ADDED_BY_NAME'].toString().trim()
-                : '-',
-            (data['FIVE_GALLON_BOTTLE'] != null
-                    ? (data['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0)
-                    : 0)
-                .toInt(),
-            (data['DSR_BOTTLES'] ?? 0).toInt(),
-            weekData['week1'].toString(),
-            weekData['week2'].toString(),
-            weekData['week3'].toString(),
-            data['REGION']?.toString().trim().isNotEmpty == true
-                ? data['REGION'].toString().trim()
-                : (data['REGION_NAME']?.toString().trim().isNotEmpty == true
-                    ? data['REGION_NAME'].toString().trim()
-                    : '-'),
-            data['CUSTOMER_CATEGORY']?.toString().trim().isNotEmpty == true
-                ? data['CUSTOMER_CATEGORY'].toString().trim()
-                : '-',
-            _extractCustomerType(data),
-            data['ADDED_ADMIN_TYPE']?.toString().trim().isNotEmpty == true
-                ? data['ADDED_ADMIN_TYPE'].toString().trim()
-                : '-',
-          ),
-        );
-      }
-
-      final excel = excelLib.Excel.createExcel();
-      final excelLib.Sheet sheet = excel['Sheet1'];
-
-      final headers = [
-        'Sl No',
-        'Region',
-        'Route',
-        'Join Date',
-        'Customer Category',
-        'Customer Type',
-        'Added By Type',
-        'Added By Staff',
-        'Customer Name',
-        'Initial Bottles',
-        'DSR Bottles',
-        'This Week',
-        'Last Week',
-        '2nd Last Week'
-      ];
-
-      List<dynamic> headerRow = headers;
-      sheet.appendRow(headerRow);
-
-      for (int i = 0; i < headers.length; i++) {
-        var cell = sheet.cell(
-          excelLib.CellIndex.indexByColumnRow(
-            columnIndex: i,
-            rowIndex: 0,
-          ),
-        );
-        cell.cellStyle = excelLib.CellStyle(
-          bold: true,
-          horizontalAlign: excelLib.HorizontalAlign.Center,
-        );
-      }
-
-      for (final customer in exportCustomerList) {
-        final row = [
-          customer.slNo,
-          customer.region,
-          customer.rountNo,
-          customer.joinDate != null
-              ? "${customer.joinDate!.day.toString().padLeft(2, '0')}/${customer.joinDate!.month.toString().padLeft(2, '0')}/${customer.joinDate!.year}"
-              : "-",
-          customer.customerCategory,
-          customer.customerType,
-          customer.addedByType,
-          customer.addedExcecutive,
-          customer.name,
-          customer.intialBottles,
-          customer.dsrBottles,
-          int.tryParse(customer.thisWeek) ?? 0,
-          int.tryParse(customer.lastWeek) ?? 0,
-          int.tryParse(customer.secondLastWeek) ?? 0,
-        ];
-        sheet.appendRow(row);
-      }
-
-      for (int i = 0; i < headers.length; i++) {
-        sheet.setColWidth(i, 18);
-      }
-
-      final bytes = excel.encode();
-      if (bytes != null) {
-        final String fileName =
-            "New_Customers_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx";
-        final String mimeType =
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-
-        if (kIsWeb) {
-          final blob = html.Blob([bytes], mimeType);
-          final url = html.Url.createObjectUrlFromBlob(blob);
-          final anchor = html.AnchorElement(href: url)
-            ..setAttribute("download", fileName)
-            ..click();
-          html.Url.revokeObjectUrl(url);
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _customerExcelProgress = (receivedBytes / totalBytes) * 100;
         } else {
-          final XFile xFile = XFile.fromData(
-            Uint8List.fromList(bytes),
-            name: fileName,
-            mimeType: mimeType,
-          );
-          await Share.shareXFiles([xFile]);
+          _customerExcelProgress = (receivedBytes / (receivedBytes + 5000)) * 100;
         }
+        notifyListeners();
+      }
+      client.close();
+
+      final bytes = Uint8List.fromList(bytesList);
+      if (bytes.isEmpty) {
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("No customer data found for selected filters."),
+              backgroundColor: Colors.orange,
+            ),
+          );
+        }
+        return;
+      }
+
+      final dateStr = DateFormat('dd-MM-yyyy').format(DateTime.now());
+      String fileName = "new_customers_report_$dateStr.xlsx";
+
+      final contentDisposition = streamedResponse.headers['content-disposition'];
+      if (contentDisposition != null) {
+        final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+        if (match != null && match.group(1) != null) {
+          fileName = match.group(1)!;
+        }
+      }
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Excel report downloaded successfully"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      } else {
+        final XFile xFile = XFile.fromData(
+          bytes,
+          name: fileName,
+          mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        await Share.shareXFiles([xFile]);
       }
     } catch (e) {
-      debugPrint("🔥 Excel Export Error: $e");
+      debugPrint('exportNewCustomersExcel error: $e');
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     } finally {
       isExportingExcel = false;
       notifyListeners();
     }
+  }
+
+  // Backward compatibility alias for newCustomerScreen.dart
+  Future<void> exportNewCustomersToExcel({
+    required String screenType,
+    required String from,
+    required String routeNo,
+    String? regionId,
+    BuildContext? context,
+  }) async {
+    await exportNewCustomersExcel(
+      context: context,
+      screenType: screenType,
+      from: from,
+      routeNo: routeNo,
+      regionId: regionId,
+    );
   }
 
   List<NewCustomerModel> branchWiseNewCustomersList = [];

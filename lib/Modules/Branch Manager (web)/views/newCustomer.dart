@@ -748,17 +748,21 @@ class _NewCustomerState extends State<NewCustomer> {
               onTap: val.isExportingExcel
                   ? null
                   : () {
+                      final adminPro =
+                          Provider.of<AdminProvider>(context, listen: false);
                       final reg = effectiveRegion;
-                      final regionId = _resolveRegionId(adminPro, reg);
-                      val.exportNewCustomersToExcel(
-                        screenType: regionId.isNotEmpty
-                            ? 'GM'
-                            : (isBranchManager ? 'BM' : 'GM_HOME'),
+                      final regId = _resolveRegionId(adminPro, reg);
+
+                      val.exportNewCustomersExcel(
+                        context: context,
+                        region: reg,
+                        regionId: regId,
+                        routeNo: val.selectedActivityRoutee,
+                        staffType: val.filterSelectedCategory,
+                        fromDate: val.selectedFromDate,
+                        toDate: val.selectedToDate,
                         from: widget.from,
-                        routeNo: val.routeNoSelected,
-                        regionId: regionId.isNotEmpty
-                            ? regionId
-                            : val.regionIdpassed,
+                        screenType: isBranchManager ? 'BM' : 'GM_HOME',
                       );
                     },
               child: Container(
