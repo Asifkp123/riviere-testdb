@@ -5481,6 +5481,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
+      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
       String staffRegion = (regionName != null && regionName.isNotEmpty)
           ? regionName
           : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
@@ -5492,7 +5493,7 @@ class BranchManagerProvider extends ChangeNotifier {
         String productName = '';
         try {
           final selectedProduct = allProducts.firstWhere(
-            (product) => product.productId == productId,
+                (product) => product.productId == productId,
           );
           productName = selectedProduct.productName.toLowerCase();
         } catch (e) {
@@ -5506,37 +5507,38 @@ class BranchManagerProvider extends ChangeNotifier {
         isFilledBottle = productName.contains("filled");
         isEmptyBottle = productName.contains("empty");
       }
+
       DateTime day = DateTime.now();
-      DateTime queryFromDate;
-      DateTime queryToDate;
+      final effectiveFromDate = fromDate ?? fromDateCurrentReportWareHouse;
+      final effectiveToDate = toDate ?? toDateCurrentReportWareHouse;
 
-      if (fromDate != null) {
-        queryFromDate = DateTime(fromDate.year, fromDate.month, fromDate.day);
-      } else {
-        queryFromDate = DateTime(day.year, day.month, day.day);
-      }
+      // Firestore stores ADDED_DATE as String ('yyyy-MM-dd HH:mm:ss')
+      String firstDateStr = effectiveFromDate != null
+          ? DateFormat('yyyy-MM-dd 00:00:00').format(effectiveFromDate)
+          : DateFormat('yyyy-MM-dd 00:00:00').format(day);
 
-      if (toDate != null) {
-        queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-      } else if (fromDate == null) {
-        queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
-      } else {
-        return [];
-      }
-      
-      debugPrint("   - REGION_NAME (staffRegion): $staffRegion");
+      String endDateStr = effectiveToDate != null
+          ? DateFormat('yyyy-MM-dd 23:59:59').format(effectiveToDate)
+          : DateFormat('yyyy-MM-dd 23:59:59').format(day);
+
+      debugPrint("   - REGION_NAME (staffRegion): $staffRegion, staffRegionId: $staffRegionId");
 
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
-          .where("TYPE", isEqualTo: 'wareHouse')
-          .where('REGION_NAME', isEqualTo: staffRegion);
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDateStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDateStr)
+          .where("TYPE", isEqualTo: 'wareHouse');
+
+      if (staffRegionId.isNotEmpty && staffRegionId != 'null') {
+        query = query.where('PARTICIPANTS', arrayContains: staffRegionId);
+      } else if (staffRegion.isNotEmpty) {
+        query = query.where('REGION_NAME', isEqualTo: staffRegion);
+      }
 
       QuerySnapshot stockTransferSnapshot = await query.get();
-      
+
       List combinedDocs = stockTransferSnapshot.docs;
       List<List<String>> wareHouseRowList = [];
       int docIndex = 0;
@@ -5548,16 +5550,18 @@ class BranchManagerProvider extends ChangeNotifier {
         DateTime addedDate = data['ADDED_DATE'] is Timestamp
             ? (data['ADDED_DATE'] as Timestamp).toDate()
             : DateTime.tryParse(data['ADDED_DATE']?.toString() ??
-                    DateTime.now().toString()) ??
-                DateTime.now();
+            DateTime.now().toString()) ??
+            DateTime.now();
 
-        if (fromDate != null && addedDate.isBefore(fromDate)) {
-          continue;
+        if (effectiveFromDate != null) {
+          DateTime startDate = DateTime(effectiveFromDate.year, effectiveFromDate.month, effectiveFromDate.day, 0, 0, 0);
+          if (addedDate.isBefore(startDate)) {
+            continue;
+          }
         }
 
-        if (toDate != null) {
-          DateTime endDate =
-              DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        if (effectiveToDate != null) {
+          DateTime endDate = DateTime(effectiveToDate.year, effectiveToDate.month, effectiveToDate.day, 23, 59, 59);
           if (addedDate.isAfter(endDate)) {
             continue;
           }
@@ -5700,6 +5704,7 @@ class BranchManagerProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
 
   void jumpToWareHousePage(int page, {int? limit}) {
     final effectiveLimit = limit ?? itemsPerPage;
@@ -6118,7 +6123,12 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
   int itemsPerPage = 20;
-  Future<void> calculateTotalPagesWareHouseReports({String? regionName, int? limit}) async {
+  Future<void> calculateTotalPagesWareHouseReports({
+    String? regionName,
+    int? limit,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     final effectiveLimit = limit ?? itemsPerPage;
     itemsPerPage = effectiveLimit;
 
@@ -6137,14 +6147,20 @@ class BranchManagerProvider extends ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegion = (regionName != null && regionName.isNotEmpty)
+          ? regionName
+          : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
+
+      final effectiveFromDate = fromDate ?? fromDateCurrentReportWareHouse;
+      final effectiveToDate = toDate ?? toDateCurrentReportWareHouse;
 
       DateTime day = DateTime.now();
-      String firstDateStr = fromDate != null
-          ? DateFormat('yyyy-MM-dd 00:00:00').format(fromDate!)
+      String firstDateStr = effectiveFromDate != null
+          ? DateFormat('yyyy-MM-dd 00:00:00').format(effectiveFromDate)
           : DateFormat('yyyy-MM-dd 00:00:00').format(day);
 
-      String endDateStr = toDate != null
-          ? DateFormat('yyyy-MM-dd 23:59:59').format(toDate!)
+      String endDateStr = effectiveToDate != null
+          ? DateFormat('yyyy-MM-dd 23:59:59').format(effectiveToDate)
           : DateFormat('yyyy-MM-dd 23:59:59').format(day);
 
       Query query = FirebaseFirestore.instance
@@ -6157,8 +6173,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
       if (staffRegionId.isNotEmpty && staffRegionId != 'null') {
         query = query.where('PARTICIPANTS', arrayContains: staffRegionId);
+      } else if (staffRegion.isNotEmpty) {
+        query = query.where('REGION_NAME', isEqualTo: staffRegion);
       }
-
 
       AggregateQuerySnapshot countSnapshot = await query.count().get();
       session.trackRead('STOCK_TRANSFER', 'query', 1);
@@ -6177,6 +6194,7 @@ class BranchManagerProvider extends ChangeNotifier {
       session.end();
     }
   }
+
 
   Future<void> goToPreviousPage() async {
     if (currentPage > 1) {

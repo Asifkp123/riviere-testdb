@@ -1911,19 +1911,31 @@
 
 ---
 
-### 15. Finance Manager Online Payments Table: Reference Code & Payment Status Fetch
+### 15. Finance Manager & General Manager Dashboard: All-Region Lag & Loader Freezing Optimization
 
-#### A. Field Mapping in `financeManagerMainProvider.dart` & `sales_by_card_for_cashier.dart`
+#### A. Pre-fetching & Eliminating In-Build Firestore Querying (`dashboardSection.dart`, `financeManagerMainProvider.dart`, `dashboardScreenController.dart`, `sideBar.dart`)
 * **Files**:
-  - `lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`: `fetchCustomersByPaymentType`, `fetchCustomersByPaymentTypeForBM`
-  - `lib/Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart`: `SalesByOnlineForCashier` (`widget.fromWhere == "FINANCE" || widget.fromWhere == "FM"`)
+  - `lib/Modules/Finance Manager(Web)/views/DashboardScreen/Views/dashboardSection.dart`
+  - `lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`
+  - `lib/Modules/Finance Manager(Web)/Controllers/dashboardScreenController.dart`
+  - `lib/Modules/Finance Manager(Web)/views/DashboardScreen/widgets/sideBar.dart`
 * **What was changed**:
-  - In `fetchCustomersByPaymentType` and `fetchCustomersByPaymentTypeForBM`, mapped `REFERENCE_CODE`, `paymentStatus`, `PAYMENT_LINK_STATUS`, `BANK_TRANSFER_STATUS`, and `paymentMethod` directly along with `customer code` into each item in `customersByPaymentTypeList`.
-  - In `SalesByOnlineForCashier` (`sales_by_card_for_cashier.dart`), added support for `fromWhere == "FINANCE"` and `fromWhere == "FM"` to bind to `FinanaceManagerMainProvider`.
-* **Impact**: Directly populates and displays the Reference Code and Payment Status in the Online Payments table without complex external queries.
+  - **Identified Root Causes**:
+    1. In `dashboardSection.dart`, when "All" regions was selected, the `GridView.builder` instantiated a `FutureBuilder<double>(future: provider.getRegionTotalAmount(region.regionName, ...))` directly inside `itemBuilder`. Every UI rebuild re-invoked `getRegionTotalAmount` across all regions concurrently.
+    2. Setting dates in `_showDatePicker` triggered 4 consecutive `notifyListeners()` calls on `DashboardScreenProvider`, rebuilding the widget tree 4 times and launching 4 waves of Firestore queries on collection `BILLS`.
+    3. The Search, Reset, and Tab Change actions only waited for `fetchAllSalesCountAndAmounts`, leaving region total queries un-awaited in the background. Meanwhile, `_showLoadingAndExecute` displayed an animated `.webp` asset which froze due to single-threaded CPU starvation on Flutter Web during concurrent Firestore document deserialization.
+  - **Resolution**:
+    1. Added `Map<String, double> regionTotalAmounts = {}` and `fetchAllRegionsTotalAmounts(DateTime startDate, {DateTime? endDate})` to `FinanaceManagerMainProvider`.
+    2. Replaced `FutureBuilder` inside `GridView.builder` with direct synchronous state access: `provider.regionTotalAmounts[region.regionName] ?? 0.0`.
+    3. Added `setCreditHeadDateRange({required DateTime start, required DateTime end})` and `resetCreditHeadDates()` to `DashboardScreenProvider` to batch date updates into a single notification.
+    4. Converted `Dashboardsection` into a `StatefulWidget` with post-frame initial fetch to ensure initial region data loads seamlessly.
+    5. Updated Search, Reset, Tab Change, and Sidebar actions to fetch both `fetchAllSalesCountAndAmounts` and `fetchAllRegionsTotalAmounts` in parallel using `Future.wait`.
+    6. Upgraded `_showLoadingAndExecute` to yield a 100ms mount frame before heavy asynchronous execution, wrapped in a styled card with a smooth vector `CircularProgressIndicator` layered with the branding asset to prevent frame freezing even on multi-day queries.
+* **Impact**: Eliminates repeated concurrent Firestore queries, removes UI jank and loader freezing, and enables instantaneous O(1) rendering of region cards across single or multiple-day date filters.
 * **How to Revert**:
-  - In `financeManagerMainProvider.dart`, remove the direct field mapping lines for `REFERENCE_CODE`, `paymentStatus`, etc., from `fetchCustomersByPaymentType` and `fetchCustomersByPaymentTypeForBM`.
-  - In `sales_by_card_for_cashier.dart`, remove `|| widget.fromWhere == "FINANCE" || widget.fromWhere == "FM"` from `SalesByOnlineForCashier`.
+  - In `dashboardSection.dart`, revert `Dashboardsection` back to `StatelessWidget` and restore `FutureBuilder` inside `GridView.builder`.
+  - In `financeManagerMainProvider.dart`, remove `regionTotalAmounts` and `fetchAllRegionsTotalAmounts`.
+  - In `dashboardScreenController.dart`, remove `setCreditHeadDateRange` and `resetCreditHeadDates`.
 
 ---
 

@@ -294,7 +294,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
       firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-      await fetchAllSalesCountAndAmounts(firstDate, endDate);
+      await Future.wait([
+        fetchAllSalesCountAndAmounts(firstDate, endDate),
+        fetchAllRegionsTotalAmounts(firstDate, endDate: endDate),
+      ]);
       await fetchSettlementsForRoute();
       await fetchCorporateCustomer();
       print(
@@ -395,10 +398,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       double totalAmount = 0.0;
       for (var doc in snapshot.docs) {
-        // totalAmount += (doc.data() as Map<String, dynamic>)['TOTAL_SALES_AMOUNT'] ?? 0.0;
-        totalAmount +=
-            (doc.data() as Map<String, dynamic>)['SALES_AMOUNT_TOTAL_ONLY'] ??
-                0.0;
+        final data = doc.data() as Map<String, dynamic>?;
+        if (data != null) {
+          final val = data['SALES_AMOUNT_TOTAL_ONLY'];
+          if (val is num) {
+            totalAmount += val.toDouble();
+          }
+        }
       }
       print("✅ [FM Telemetry] getRegionTotalAmount completed: $totalAmount");
       return totalAmount;
@@ -408,6 +414,39 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       return 0.0;
     } finally {
       session.end();
+    }
+  }
+
+  Map<String, double> regionTotalAmounts = {};
+  bool isRegionAmountsLoading = false;
+
+  Future<void> fetchAllRegionsTotalAmounts(
+    DateTime startDate, {
+    DateTime? endDate,
+  }) async {
+    isRegionAmountsLoading = true;
+    notifyListeners();
+    try {
+      if (regionsListForFM.isEmpty) {
+        await fetchRegions();
+      }
+
+      final futures = regionsListForFM.map((region) async {
+        final amount = await getRegionTotalAmount(
+          region.regionName,
+          startDate,
+          endDate: endDate,
+        );
+        return MapEntry(region.regionName, amount);
+      });
+
+      final results = await Future.wait(futures);
+      regionTotalAmounts = Map.fromEntries(results);
+    } catch (e) {
+      print("❌ [FM Telemetry] Error in fetchAllRegionsTotalAmounts: $e");
+    } finally {
+      isRegionAmountsLoading = false;
+      notifyListeners();
     }
   }
 

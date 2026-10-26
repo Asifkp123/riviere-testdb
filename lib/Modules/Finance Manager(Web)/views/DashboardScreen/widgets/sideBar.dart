@@ -126,10 +126,16 @@ void _handleSidebarTap(
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
           firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-      await financeProvider.fetchAllSalesCountAndAmounts(
-        firstDate,
-        endDate,
-      );
+      await Future.wait([
+        financeProvider.fetchAllSalesCountAndAmounts(
+          firstDate,
+          endDate,
+        ),
+        financeProvider.fetchAllRegionsTotalAmounts(
+          firstDate,
+          endDate: endDate,
+        ),
+      ]);
 
       break;
     case 1: // Head Cashiers
