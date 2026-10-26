@@ -393,6 +393,14 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return ServiceAgreementTabBar(
               userPhone: widget.phoneNumber,
               userRegionId: widget.regionId,
+              regionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionName: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName
+                  : widget.regionName,
               routeNumber: sidebarProvider.selectedRouteNumber ?? '',
               from: sidebarProvider.fromServi ?? '',
             );
@@ -450,6 +458,14 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return ServiceAgreementTabBar(
               userPhone: widget.phoneNumber,
               userRegionId: widget.regionId,
+              regionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionName: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName
+                  : widget.regionName,
               routeNumber: sidebarProvider.selectedRouteNumber ?? "",
               from: sidebarProvider.fromServi ?? '',
             );
