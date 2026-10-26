@@ -1218,8 +1218,13 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
           sizedBoxHT10,
           _buildOnlineHeader(),
           sizedBoxHT10,
-          widget.fromWhere == "HC"|| widget.fromWhere == "BM"|| widget.fromWhere == "GM"|| widget.fromWhere == "HC"?
-              SizedBox():
+          widget.fromWhere == "HC" ||
+                  widget.fromWhere == "BM" ||
+                  widget.fromWhere == "GM" ||
+                  widget.fromWhere == "FINANCE" ||
+                  widget.fromWhere == "FM"
+              ? const SizedBox()
+              :
           Consumer<CashierProvider>(
             builder: (context32, cashierPro, child) {
               return cashierPro.isRouteReportSelected
@@ -1319,8 +1324,11 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
               );
             },
           ):
-          widget.fromWhere == "BM"|| widget.fromWhere == "GM"?
-          Consumer<FinanaceManagerMainProvider>(
+          widget.fromWhere == "BM" ||
+                  widget.fromWhere == "GM" ||
+                  widget.fromWhere == "FINANCE" ||
+                  widget.fromWhere == "FM"
+              ? Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1405,8 +1413,11 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
           ),
         )
             :
-        widget.fromWhere == "BM"|| widget.fromWhere == "GM"?
-        Expanded(
+        widget.fromWhere == "BM" ||
+                widget.fromWhere == "GM" ||
+                widget.fromWhere == "FINANCE" ||
+                widget.fromWhere == "FM"
+            ? Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
             builder: (context34, cashierPro, child) {
               final filtered = getFilteredList(cashierPro.customersByPaymentTypeList);

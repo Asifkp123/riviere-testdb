@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/PriceRequest/price_request_screen_gm.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/branchRouteScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driver%20Toggle.dart';
@@ -394,7 +396,10 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
         // ---------- REGION ADD ----------
 
         case 28:
-          print("➡ Add Building Screen");
+          final generalProvider =
+              Provider.of<GeneralProvider>(context, listen: false);
+          generalProvider.initGmPriceRequests();
+          print("➡ Price Request");
           break;
 
         case 29:
@@ -449,9 +454,9 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     // InventoryReportTabGen(),
     InventoryReportForSMWeb(isFromGm: true),
     StoreOperatorsScreenBranch(),
-    AddBuildingScreen(),
-    AddRoutesScreen(),
-    AddRegionScreen(addedBy: ''),
+    const PriceRequestScreenGM(), // 28
+    AddRoutesScreen(), // 29
+    AddRegionScreen(addedBy: ''), // 30
   ];
 
   @override
@@ -586,6 +591,9 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           if (sidebarProvider.showRouteWiseStorageStatus == true)
             return RoutescreenviewGen();
           return sections[26];
+
+        case 28:
+          return const PriceRequestScreenGM();
 
         case 30:
           return const GMProfileScreen();

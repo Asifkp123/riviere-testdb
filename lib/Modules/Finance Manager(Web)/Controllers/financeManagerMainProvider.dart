@@ -13493,6 +13493,32 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               listData.map((item) {
                 final m = Map<String, dynamic>.from(item);
                 m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
+                m['REFERENCE_CODE'] = (m['REFERENCE_CODE'] ??
+                        m['reference_code'] ??
+                        m['referenceCode'] ??
+                        m['PAYMENT_REFERENCE'] ??
+                        m['REFERENCE_NO'] ??
+                        m['REF_CODE'] ??
+                        '')
+                    .toString()
+                    .trim();
+                m['paymentStatus'] = (m['PAYMENT_LINK_STATUS'] ??
+                        m['BANK_TRANSFER_STATUS'] ??
+                        m['paymentStatus'] ??
+                        m['PAYMENT_STATUS'] ??
+                        m['status'] ??
+                        '')
+                    .toString()
+                    .trim();
+                m['PAYMENT_LINK_STATUS'] = (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '').toString().trim();
+                m['BANK_TRANSFER_STATUS'] = (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '').toString().trim();
+                m['paymentMethod'] = (m['paymentMethod'] ??
+                        m['payment_method'] ??
+                        (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
+                        (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
+                        '')
+                    .toString()
+                    .trim();
                 return m;
               }));
           await _enrichCustomerCodes(customersByPaymentTypeList);
@@ -14367,6 +14393,32 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               listData.map((item) {
                 final m = Map<String, dynamic>.from(item);
                 m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
+                m['REFERENCE_CODE'] = (m['REFERENCE_CODE'] ??
+                        m['reference_code'] ??
+                        m['referenceCode'] ??
+                        m['PAYMENT_REFERENCE'] ??
+                        m['REFERENCE_NO'] ??
+                        m['REF_CODE'] ??
+                        '')
+                    .toString()
+                    .trim();
+                m['paymentStatus'] = (m['PAYMENT_LINK_STATUS'] ??
+                        m['BANK_TRANSFER_STATUS'] ??
+                        m['paymentStatus'] ??
+                        m['PAYMENT_STATUS'] ??
+                        m['status'] ??
+                        '')
+                    .toString()
+                    .trim();
+                m['PAYMENT_LINK_STATUS'] = (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '').toString().trim();
+                m['BANK_TRANSFER_STATUS'] = (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '').toString().trim();
+                m['paymentMethod'] = (m['paymentMethod'] ??
+                        m['payment_method'] ??
+                        (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
+                        (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
+                        '')
+                    .toString()
+                    .trim();
                 return m;
               }));
           await _enrichCustomerCodes(customersByPaymentTypeList);

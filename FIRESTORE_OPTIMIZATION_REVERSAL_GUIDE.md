@@ -1911,6 +1911,22 @@
 
 ---
 
+### 15. Finance Manager Online Payments Table: Reference Code & Payment Status Fetch
+
+#### A. Field Mapping in `financeManagerMainProvider.dart` & `sales_by_card_for_cashier.dart`
+* **Files**:
+  - `lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`: `fetchCustomersByPaymentType`, `fetchCustomersByPaymentTypeForBM`
+  - `lib/Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart`: `SalesByOnlineForCashier` (`widget.fromWhere == "FINANCE" || widget.fromWhere == "FM"`)
+* **What was changed**:
+  - In `fetchCustomersByPaymentType` and `fetchCustomersByPaymentTypeForBM`, mapped `REFERENCE_CODE`, `paymentStatus`, `PAYMENT_LINK_STATUS`, `BANK_TRANSFER_STATUS`, and `paymentMethod` directly along with `customer code` into each item in `customersByPaymentTypeList`.
+  - In `SalesByOnlineForCashier` (`sales_by_card_for_cashier.dart`), added support for `fromWhere == "FINANCE"` and `fromWhere == "FM"` to bind to `FinanaceManagerMainProvider`.
+* **Impact**: Directly populates and displays the Reference Code and Payment Status in the Online Payments table without complex external queries.
+* **How to Revert**:
+  - In `financeManagerMainProvider.dart`, remove the direct field mapping lines for `REFERENCE_CODE`, `paymentStatus`, etc., from `fetchCustomersByPaymentType` and `fetchCustomersByPaymentTypeForBM`.
+  - In `sales_by_card_for_cashier.dart`, remove `|| widget.fromWhere == "FINANCE" || widget.fromWhere == "FM"` from `SalesByOnlineForCashier`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
@@ -1918,6 +1934,7 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
+
 
 
 

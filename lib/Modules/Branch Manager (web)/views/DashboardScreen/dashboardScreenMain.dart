@@ -1,5 +1,6 @@
-  import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/PriceRequest/price_request_screen_bm.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/companyAdjustmentDetailScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/corporateCustomerDetailScreen.dart';
@@ -336,7 +337,12 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       CurrentStatusScreenBm(), //25
       BranchRouteScreenBm(),
       BMInventoryReportScreen(),
-      // StoreOperatorsScreenBranch(), //28
+      // StoreOperatorsScreenBranch(), //27
+      const SizedBox(), //27
+      PriceRequestScreenBM( //28
+        regionId: widget.regionId,
+        regionName: widget.regionName,
+      ),
 
       // AddBuildingScreen(),
       // AddRoutesScreen(),
@@ -567,6 +573,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             );
           return sections[24];
 
+        case 28:
+          return PriceRequestScreenBM(
+            regionId: widget.regionId,
+            regionName: widget.regionName,
+          );
         case 30:
           return const BMProfileScreen();
         // if (sidebarProvider.showSalesExecutiveCurrentStatus == true)

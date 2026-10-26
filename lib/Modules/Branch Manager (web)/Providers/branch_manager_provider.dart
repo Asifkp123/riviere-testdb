@@ -21,6 +21,7 @@ import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:pdf/pdf.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Models/WaterPriceRequestModel.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Models/PriceRequestModelBM.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:universal_html/html.dart' as html;
@@ -2041,6 +2042,307 @@ class BranchManagerProvider extends ChangeNotifier {
       notifyListeners(); // Update the UI
     } catch (e) {
       print("Error fetching routes for region $regionName: $e");
+    }
+  }
+
+  // ── BM Region & Route Filter Methods ──
+  List<Map<String, String>> bmAssignedRegions = [];
+  String? selectedBmRegionName;
+  String? selectedBmRegionId;
+  List<String> bmRoutesList = [];
+  String? selectedBmRoute;
+  bool isLoadingBmRoutes = false;
+
+  void setAssignedRegions(List<String> names, List<String> ids) {
+    bmAssignedRegions = [];
+    for (int i = 0; i < names.length; i++) {
+      bmAssignedRegions.add({
+        'name': names[i],
+        'id': i < ids.length ? ids[i] : '',
+      });
+    }
+    selectedBmRegionName = null;
+    selectedBmRegionId = null;
+    selectedBmRoute = null;
+    notifyListeners();
+  }
+
+  Future<void> initBmRegionAndRoutes(
+      {String? initialRegionName, String? initialRegionId}) async {
+    if (bmAssignedRegions.isEmpty) {
+      final prefs = await SharedPreferences.getInstance();
+      List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+      List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+      if (names.isEmpty) {
+        final singleName = prefs.getString('region') ?? '';
+        final singleId = prefs.getString('regionId') ?? '';
+        if (singleName.isNotEmpty) {
+          names = [singleName];
+          ids = [singleId];
+        }
+      }
+      bmAssignedRegions = [];
+      for (int i = 0; i < names.length; i++) {
+        bmAssignedRegions.add({
+          'name': names[i],
+          'id': i < ids.length ? ids[i] : '',
+        });
+      }
+    }
+
+    if (initialRegionName != null &&
+        initialRegionName.isNotEmpty &&
+        initialRegionName != 'All Regions') {
+      selectedBmRegionName = initialRegionName;
+      selectedBmRegionId = initialRegionId;
+    } else {
+      selectedBmRegionName = null;
+      selectedBmRegionId = null;
+    }
+
+    selectedBmRoute = null;
+    notifyListeners();
+
+    if (selectedBmRegionName != null && selectedBmRegionName!.isNotEmpty) {
+      await fetchBmRoutesForRegion(selectedBmRegionName!,
+          regionId: selectedBmRegionId);
+    } else {
+      bmRoutesList = [];
+      notifyListeners();
+    }
+  }
+
+  void setSelectedBmRegion(String? regionName) {
+    if (regionName == null || regionName == 'All Regions') {
+      selectedBmRegionName = null;
+      selectedBmRegionId = null;
+      selectedBmRoute = null;
+      bmRoutesList = [];
+      notifyListeners();
+      return;
+    }
+    if (regionName == selectedBmRegionName) return;
+    final match = bmAssignedRegions.firstWhere(
+      (r) => r['name'] == regionName,
+      orElse: () => {'name': regionName, 'id': ''},
+    );
+    selectedBmRegionName = match['name'];
+    selectedBmRegionId = match['id'];
+    selectedBmRoute = null;
+    notifyListeners();
+    if (selectedBmRegionName != null && selectedBmRegionName!.isNotEmpty) {
+      fetchBmRoutesForRegion(selectedBmRegionName!,
+          regionId: selectedBmRegionId);
+    }
+  }
+
+  void setSelectedBmRoute(String? route) {
+    selectedBmRoute = (route == 'All Routes') ? null : route;
+    notifyListeners();
+  }
+
+  // ── BM Price Request Tab State ──
+  String bmPriceRequestStatus = 'Pending';
+  List<PriceRequestItem> bmPriceRequests = [];
+
+  void setBmPriceRequestStatus(String status) {
+    bmPriceRequestStatus = status;
+    notifyListeners();
+  }
+
+  void updateBmPriceRequestStatus(String id, String newStatus) {
+    final index = bmPriceRequests.indexWhere((e) => e.id == id);
+    if (index != -1) {
+      bmPriceRequests[index].status = newStatus;
+      notifyListeners();
+    }
+  }
+
+  void loadBmPriceRequests() {
+    bmPriceRequests = [
+      PriceRequestItem(
+        id: 'PR-1001',
+        customerName: 'Mohammed Al Hashemi',
+        customerCode: 'CUST-10492',
+        customerId: 'ID: #883921',
+        phone: '+971 50 847 3829',
+        location: 'Al Barsha South',
+        buildingName: 'Marina Heights',
+        buildingNumber: 'Building 42',
+        floor: 'Floor: 04',
+        room: 'Room: 402',
+        date: '26/10/2026',
+        staffName: 'Rahul Sharma (Salesman)',
+        status: 'Pending',
+        route: 'Route 101',
+        products: [
+          PriceRequestProduct(name: '5 Gallon Water Bottle', amount: '7.50'),
+          PriceRequestProduct(name: '200ml Pet Bottle Carton', amount: '12.00'),
+        ],
+      ),
+      PriceRequestItem(
+        id: 'PR-1002',
+        customerName: 'Fatima Noor Trading LLC',
+        customerCode: 'CUST-08472',
+        customerId: 'ID: #748291',
+        phone: '+971 52 918 2736',
+        location: 'Deira, Dubai',
+        buildingName: 'City Centre Tower',
+        buildingNumber: 'Building 12',
+        floor: 'Floor: 02',
+        room: 'Room: 205',
+        date: '25/10/2026',
+        staffName: 'Ahmed Tariq (Salesman)',
+        status: 'Pending',
+        route: 'Route 102',
+        products: [
+          PriceRequestProduct(name: '5 Gallon Water Bottle', amount: '8.00'),
+        ],
+      ),
+      PriceRequestItem(
+        id: 'PR-1003',
+        customerName: 'Rashid Salim Al Kaabi',
+        customerCode: 'CUST-11930',
+        customerId: 'ID: #903812',
+        phone: '+971 55 647 8291',
+        location: 'Al Nahda 2',
+        buildingName: 'Al Ameer Residence',
+        buildingNumber: 'Building 08',
+        floor: 'Floor: 07',
+        room: 'Room: 710',
+        date: '24/10/2026',
+        staffName: 'Santhosh Kumar (Salesman)',
+        status: 'Pending',
+        route: 'Route 103',
+        products: [
+          PriceRequestProduct(name: '5 Gallon Water Bottle', amount: '7.00'),
+          PriceRequestProduct(name: '500ml Pet Bottle Carton', amount: '14.50'),
+        ],
+      ),
+      PriceRequestItem(
+        id: 'PR-1004',
+        customerName: 'Khalid Bin Waleed',
+        customerCode: 'CUST-07231',
+        customerId: 'ID: #629104',
+        phone: '+971 54 382 9102',
+        location: 'Jumeirah Village Circle',
+        buildingName: 'Silver Park',
+        buildingNumber: 'Building 19',
+        floor: 'Floor: 01',
+        room: 'Room: 104',
+        date: '23/10/2026',
+        staffName: 'Rahul Sharma (Salesman)',
+        status: 'Approved',
+        route: 'Route 101',
+        products: [
+          PriceRequestProduct(name: '5 Gallon Water Bottle', amount: '8.50'),
+        ],
+      ),
+      PriceRequestItem(
+        id: 'PR-1005',
+        customerName: 'Al Amal Grocery',
+        customerCode: 'CUST-05391',
+        customerId: 'ID: #491028',
+        phone: '+971 56 192 8374',
+        location: 'Bur Dubai',
+        buildingName: 'Al Souq Building',
+        buildingNumber: 'Building 03',
+        floor: 'Floor: Ground',
+        room: 'Shop: 02',
+        date: '22/10/2026',
+        staffName: 'Imran Khan (Salesman)',
+        status: 'Rejected',
+        route: 'Route 104',
+        products: [
+          PriceRequestProduct(name: '5 Gallon Water Bottle', amount: '5.00'),
+        ],
+      ),
+    ];
+    notifyListeners();
+  }
+
+  List<PriceRequestItem> get filteredBmPriceRequests {
+    return bmPriceRequests.where((item) {
+      if (item.status.toLowerCase() != bmPriceRequestStatus.toLowerCase()) {
+        return false;
+      }
+      if (selectedBmRegionName != null &&
+          selectedBmRegionName!.isNotEmpty &&
+          selectedBmRegionName != 'All Regions') {
+        if (item.region != null &&
+            item.region!.isNotEmpty &&
+            item.region!.toLowerCase() != selectedBmRegionName!.toLowerCase()) {
+          return false;
+        }
+      }
+      if (selectedBmRoute != null &&
+          selectedBmRoute!.isNotEmpty &&
+          selectedBmRoute != 'All Routes') {
+        if (item.route == null ||
+            item.route!.toLowerCase() != selectedBmRoute!.toLowerCase()) {
+          return false;
+        }
+      }
+      return true;
+    }).toList();
+  }
+
+  Future<void> refreshBmFilters({String? initialRegionName, String? initialRegionId}) async {
+    selectedBmRegionName = null;
+    selectedBmRegionId = null;
+    selectedBmRoute = null;
+    bmRoutesList = [];
+    loadBmPriceRequests();
+    notifyListeners();
+  }
+
+  Future<void> fetchBmRoutesForRegion(String regionName,
+      {String? regionId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBmRoutesForRegion',
+    );
+    isLoadingBmRoutes = true;
+    bmRoutesList = [];
+    selectedBmRoute = null;
+    notifyListeners();
+
+    try {
+      QuerySnapshot querySnapshot;
+      if (regionId != null && regionId.isNotEmpty) {
+        querySnapshot = await db
+            .collection("ROUTES")
+            .where("REGION_ID", isEqualTo: regionId)
+            .get();
+        if (querySnapshot.docs.isEmpty && regionName.isNotEmpty) {
+          querySnapshot = await db
+              .collection("ROUTES")
+              .where("REGION_NAME", isEqualTo: regionName)
+              .get();
+        }
+      } else {
+        querySnapshot = await db
+            .collection("ROUTES")
+            .where("REGION_NAME", isEqualTo: regionName)
+            .get();
+      }
+      session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
+
+      List<String> routes = [];
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final routeNo = data["ROUTE_NO"]?.toString() ?? '';
+        if (routeNo.isNotEmpty && !routes.contains(routeNo)) {
+          routes.add(routeNo);
+        }
+      }
+      routes.sort((a, b) => a.compareTo(b));
+      bmRoutesList = routes;
+    } catch (e) {
+      print("Error fetching routes for region $regionName: $e");
+    } finally {
+      isLoadingBmRoutes = false;
+      session.end();
+      notifyListeners();
     }
   }
 
