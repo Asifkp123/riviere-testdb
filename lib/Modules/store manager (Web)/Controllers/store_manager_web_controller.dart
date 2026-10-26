@@ -9354,7 +9354,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where("TYPE", isEqualTo: 'wareHouse');
 
         if (staffRegionId != null && staffRegionId.isNotEmpty) {
-          query = query.where('REGION_ID', isEqualTo: staffRegionId);
+          query = query.where('PARTICIPANTS', arrayContains: staffRegionId);
         }
 
         query = query.orderBy('ADDED_DATE', descending: true);

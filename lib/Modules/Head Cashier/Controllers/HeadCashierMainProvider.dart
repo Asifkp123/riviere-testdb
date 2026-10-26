@@ -199,6 +199,13 @@ class HeadCashierMainProvider with ChangeNotifier {
         staffId: "",
       );
 
+      await fetchShortageOrExcessForHeadCashier(
+        effectiveRegionId,
+        'Shortage',
+        startDate: firstDate,
+        endDate: endDate,
+      );
+
       await headDashPro.fetchSettlementCountForDateForCash(
         firstDate,
         endDate,
@@ -5922,9 +5929,26 @@ class HeadCashierMainProvider with ChangeNotifier {
       final uri = Uri.parse("$backendUrl/api/se-or-route-sales-report-head-cashier").replace(
         queryParameters: queryParameters,
       );
+      final shortageUri = Uri.parse("$backendUrl/api/shortage-or-excess-head-cashier").replace(
+        queryParameters: {
+          'regionId': regionId,
+          'type': 'Shortage',
+          'startDate': startDateStr,
+          'endDate': endDateStr,
+          if (routeNumber != null && routeNumber.isNotEmpty) 'routeNumber': routeNumber,
+          if (staffId != null && staffId.isNotEmpty) 'staffId': staffId,
+        },
+      );
       debugPrint("📡 [HC Telemetry] Calling sales report API: $uri");
+      debugPrint("📡 [HC Telemetry] Calling shortage API: $shortageUri");
 
-      final response = await http.get(uri);
+      final results = await Future.wait([
+        http.get(uri),
+        http.get(shortageUri).catchError((_) => http.Response('{"success":false}', 500)),
+      ]);
+
+      final response = results[0];
+      final shortageResponse = results[1];
       debugPrint("📥 [HC Telemetry] Response status: ${response.statusCode}");
 
       if (response.statusCode == 200) {
@@ -5954,6 +5978,30 @@ class HeadCashierMainProvider with ChangeNotifier {
           shortageCount = (data['shortageCount'] ?? 0).toInt();
           excessCount = (data['excessCount'] ?? 0).toInt();
           excessAmount = (data['excessAmount'] ?? 0).toDouble();
+
+          if (shortageResponse.statusCode == 200) {
+            try {
+              final shortageDecoded = json.decode(shortageResponse.body);
+              if (shortageDecoded != null && shortageDecoded['success'] == true) {
+                final List<dynamic> sList = shortageDecoded['data'] ?? [];
+                int sQty = 0;
+                double sAmt = 0.0;
+                for (var item in sList) {
+                  if (item is Map) {
+                    int q = ((item['quantity'] ?? item['qty'] ?? 0) as num).toInt();
+                    double p = ((item['price'] ?? item['PRICE'] ?? 0.0) as num).toDouble();
+                    sQty += q;
+                    sAmt += (p * q);
+                  }
+                }
+                shortageCount = sQty;
+                shortageAmount = sAmt;
+              }
+            } catch (e) {
+              debugPrint("Error parsing parallel shortage response: $e");
+            }
+          }
+
           totalLostAmount = (data['totalLostAmount'] ?? 0).toDouble();
           totalDepositReturnBottles = (data['totalDepositReturnBottles'] ?? 0).toDouble();
           couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
@@ -6064,15 +6112,42 @@ class HeadCashierMainProvider with ChangeNotifier {
 
           .replace(queryParameters: queryParams);
 
-      debugPrint("📡 Calling API: $uri");
+      final Map<String, String> shortageParams = {
+        'regionId': regionId,
+        'type': 'Shortage',
+        'startDate': startDate.toIso8601String(),
+        'endDate': endDate.toIso8601String(),
+      };
+      if (routeNumber != null && routeNumber.isNotEmpty) {
+        shortageParams['routeNumber'] = routeNumber;
+      }
+      if (staffId != null && staffId.isNotEmpty) {
+        shortageParams['staffId'] = staffId;
+      }
+      final shortageUri = Uri.parse("$backendUrl/api/shortage-or-excess-head-cashier")
+          .replace(queryParameters: shortageParams);
 
-      final response = await http.get(uri).timeout(
-        const Duration(seconds: 30),
-        onTimeout: () {
-          throw TimeoutException(
-              "Request to se-or-route-sales-report-cashier timed out");
-        },
-      );
+      debugPrint("📡 Calling API: $uri");
+      debugPrint("📡 Calling Shortage API: $shortageUri");
+
+      final results = await Future.wait([
+        http.get(uri).timeout(
+          const Duration(seconds: 30),
+          onTimeout: () {
+            throw TimeoutException(
+                "Request to se-or-route-sales-report-cashier timed out");
+          },
+        ),
+        http.get(shortageUri).timeout(
+          const Duration(seconds: 15),
+          onTimeout: () {
+            return http.Response('{"success":false}', 408);
+          },
+        ).catchError((_) => http.Response('{"success":false}', 500)),
+      ]);
+
+      final response = results[0];
+      final shortageResponse = results[1];
 
       debugPrint("📥 Response status: ${response.statusCode}");
       debugPrint("📥 Response body: ${response.body}");
@@ -6120,6 +6195,34 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalSalesCouponAmount = (data["totalSalesCouponAmount"] ?? 0).toDouble();
       totalSalesByOnlineAmount = (data["totalSalesByOnlineAmount"] ?? 0).toDouble();   // ★ NEW
       totalCountByOnline = data["totalCountByOnline"] ?? 0;
+      shortageAmount = (data["shortageAmount"] ?? 0).toDouble();
+      shortageCount = (data["shortageCount"] ?? 0).toInt();
+      excessCount = (data["excessCount"] ?? 0).toInt();
+      excessAmount = (data["excessAmount"] ?? 0).toDouble();
+
+      // Ensure shortage values match real records fetched from shortage-or-excess API
+      if (shortageResponse.statusCode == 200) {
+        try {
+          final shortageDecoded = json.decode(shortageResponse.body);
+          if (shortageDecoded != null && shortageDecoded['success'] == true) {
+            final List<dynamic> sList = shortageDecoded['data'] ?? [];
+            int sQty = 0;
+            double sAmt = 0.0;
+            for (var item in sList) {
+              if (item is Map) {
+                int q = ((item['quantity'] ?? item['qty'] ?? 0) as num).toInt();
+                double p = ((item['price'] ?? item['PRICE'] ?? 0.0) as num).toDouble();
+                sQty += q;
+                sAmt += (p * q);
+              }
+            }
+            shortageCount = sQty;
+            shortageAmount = sAmt;
+          }
+        } catch (e) {
+          debugPrint("Error parsing parallel shortage response: $e");
+        }
+      }
       debugPrint("🌐 totalSalesByOnlineAmount: $totalSalesByOnlineAmount");
       debugPrint("🌐 totalCountByOnline: $totalCountByOnline");
       debugPrint("✅ Sales report fetched successfully");
@@ -6633,12 +6736,13 @@ class HeadCashierMainProvider with ChangeNotifier {
   // }
 /// backend function
   Future<void> fetchShortageOrExcessForHeadCashier(
-      String regionId, String type, {String? routeNumber}) async {
+      String regionId, String type,
+      {String? routeNumber, DateTime? startDate, DateTime? endDate}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchShortageOrExcessForHeadCashier',
       customTag: type,
     );
-    print("🔥 [HC Telemetry] fetchShortageOrExcessForHeadCashier started (type=$type, regionId=$regionId, route=$routeNumber)");
+    print("🔥 [HC Telemetry] fetchShortageOrExcessForHeadCashier started (type=$type, regionId=$regionId, route=$routeNumber, start=$startDate, end=$endDate)");
     customersByPaymentTypeList.clear();
 
     try {
@@ -6648,6 +6752,12 @@ class HeadCashierMainProvider with ChangeNotifier {
       };
       if (routeNumber != null && routeNumber.isNotEmpty) {
         queryParameters['routeNumber'] = routeNumber;
+      }
+      if (startDate != null) {
+        queryParameters['startDate'] = startDate.toIso8601String();
+      }
+      if (endDate != null) {
+        queryParameters['endDate'] = endDate.toIso8601String();
       }
 
       final uri = Uri.parse("$backendUrl/api/shortage-or-excess-head-cashier").replace(
@@ -6717,33 +6827,33 @@ class HeadCashierMainProvider with ChangeNotifier {
     print("Fetching $type for region via API: $regionId");
     customersByPaymentTypeList.clear();
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? cashierId = prefs.getString("userId");
-
-    if (cashierId == null) {
-      print("Error: Cashier ID not found in SharedPreferences");
-      return;
-    }
-
     final dateProvider =
     Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-    final start = dateProvider.startDateForRegionSalesReport ?? dateProvider.selectedDate;
-    final end = dateProvider.endDateForRegionSalesReport ?? (dateProvider.selectedEndDate ?? dateProvider.selectedDate);
+    final rawStart = dateProvider.startDateForRegionSalesReport ?? dateProvider.selectedDate;
+    final rawEnd = dateProvider.endDateForRegionSalesReport ?? (dateProvider.selectedEndDate ?? dateProvider.selectedDate);
+
+    DateTime firstDate = DateTime(rawStart.year, rawStart.month, rawStart.day);
+    DateTime endDate = DateTime(rawEnd.year, rawEnd.month, rawEnd.day, 23, 59, 59, 999);
 
     // Format dates to ISO strings for API request
-    String startStr = start.toIso8601String();
-    String endStr = end.toIso8601String();
+    String startStr = firstDate.toIso8601String();
+    String endStr = endDate.toIso8601String();
 
-    final uri = Uri.parse("$backendUrl/api/shortage-or-excess-cashier").replace(
-      queryParameters: {
-        "regionId": regionId,
-        "routeNumber": routeNumber,
-        "type": type,
-        "startDate": startStr,
-        "endDate": endStr,
-        "staffId": staffId ?? "",
-        "cashierId": cashierId,
-      },
+    final Map<String, String> queryParameters = {
+      "regionId": regionId,
+      "type": type,
+      "startDate": startStr,
+      "endDate": endStr,
+    };
+    if (routeNumber.isNotEmpty) {
+      queryParameters["routeNumber"] = routeNumber;
+    }
+    if (staffId != null && staffId.isNotEmpty) {
+      queryParameters["staffId"] = staffId;
+    }
+
+    final uri = Uri.parse("$backendUrl/api/shortage-or-excess-head-cashier").replace(
+      queryParameters: queryParameters,
     );
 
     try {
@@ -6757,57 +6867,100 @@ class HeadCashierMainProvider with ChangeNotifier {
           print("Docs fetched via API: ${dataList.length}");
 
           List<Map<String, dynamic>> mappedList = [];
+          int totalQty = 0;
+          double totalAmt = 0.0;
+
           for (var item in dataList) {
             if (item is Map) {
               final Map<String, dynamic> rawDoc = Map<String, dynamic>.from(item);
 
-              // Map products list
-              final List<dynamic> rawProducts = rawDoc['products'] ?? [];
-              List<Map<String, dynamic>> productsList = [];
-              for (var rawProd in rawProducts) {
-                if (rawProd is Map) {
-                  final Map<String, dynamic> prodMap = Map<String, dynamic>.from(rawProd);
-                  productsList.add({
-                    'productName': prodMap['productName'] ?? '',
-                    'category': prodMap['category'] ?? '',
-                    'price': (prodMap['price'] ?? 0).toDouble(),
-                    'qty': (prodMap['qty'] ?? 0).toDouble(),
-                    'agreementType': prodMap['agreementType'] ?? '',
-                    'plan': prodMap['plan'] ?? '',
-                    'productId': prodMap['productId'] ?? '',
-                    'returnProductId': prodMap['returnProductId'] ?? '',
-                    'imageUrl': prodMap['imageUrl'] ?? '',
-                    if (prodMap.containsKey('offPrice'))
-                      'offPrice': (prodMap['offPrice'] ?? 0).toDouble(),
-                    if (prodMap.containsKey('offerPrice'))
-                      'offerPrice': (prodMap['offerPrice'] ?? 0).toDouble(),
-                    if (prodMap.containsKey('transferId'))
-                      'transferId': prodMap['transferId'] ?? '',
-                  });
+              final List<dynamic>? rawProducts = rawDoc['products'] as List<dynamic>?;
+              if (rawProducts != null && rawProducts.isNotEmpty) {
+                List<Map<String, dynamic>> productsList = [];
+                for (var rawProd in rawProducts) {
+                  if (rawProd is Map) {
+                    final Map<String, dynamic> prodMap = Map<String, dynamic>.from(rawProd);
+                    int q = ((prodMap['qty'] ?? prodMap['quantity'] ?? 0) as num).toInt();
+                    double p = ((prodMap['price'] ?? prodMap['PRICE'] ?? 0.0) as num).toDouble();
+                    totalQty += q;
+                    totalAmt += (p * q);
+                    productsList.add({
+                      'productName': prodMap['productName'] ?? prodMap['product_name'] ?? '',
+                      'product_name': prodMap['productName'] ?? prodMap['product_name'] ?? '',
+                      'category': prodMap['category'] ?? '',
+                      'price': p,
+                      'qty': q,
+                      'quantity': q,
+                      'agreementType': prodMap['agreementType'] ?? '',
+                      'plan': prodMap['plan'] ?? '',
+                      'productId': prodMap['productId'] ?? '',
+                      'returnProductId': prodMap['returnProductId'] ?? '',
+                      'imageUrl': prodMap['imageUrl'] ?? '',
+                      if (prodMap.containsKey('offPrice'))
+                        'offPrice': (prodMap['offPrice'] ?? 0).toDouble(),
+                      if (prodMap.containsKey('offerPrice'))
+                        'offerPrice': (prodMap['offerPrice'] ?? 0).toDouble(),
+                      if (prodMap.containsKey('transferId'))
+                        'transferId': prodMap['transferId'] ?? '',
+                    });
+                  }
                 }
-              }
 
-              // Parse addedDate safely from API response (ISO string)
-              DateTime? addedDateVal;
-              if (rawDoc['addedDate'] != null) {
-                try {
-                  addedDateVal = DateTime.parse(rawDoc['addedDate'].toString());
-                } catch (e) {
-                  print("Error parsing addedDate: ${rawDoc['addedDate']}, error: $e");
+                DateTime? addedDateVal;
+                if (rawDoc['addedDate'] != null) {
+                  try {
+                    addedDateVal = DateTime.parse(rawDoc['addedDate'].toString());
+                  } catch (e) {
+                    print("Error parsing addedDate: ${rawDoc['addedDate']}, error: $e");
+                  }
                 }
-              }
 
-              mappedList.add({
-                'route': rawDoc['route'] ?? '',
-                'products': productsList,
-                'type': rawDoc['type'] ?? type,
-                'regionId': rawDoc['regionId'] ?? regionId,
-                'addedDate': addedDateVal,
-              });
+                mappedList.add({
+                  'route': rawDoc['route'] ?? '',
+                  'products': productsList,
+                  'type': rawDoc['type'] ?? type,
+                  'regionId': rawDoc['regionId'] ?? regionId,
+                  'addedDate': addedDateVal,
+                });
+              } else {
+                int q = ((rawDoc['quantity'] ?? rawDoc['qty'] ?? 0) as num).toInt();
+                double p = ((rawDoc['price'] ?? rawDoc['PRICE'] ?? 0.0) as num).toDouble();
+                String pName = (rawDoc['product_name'] ?? rawDoc['productName'] ?? '').toString();
+                totalQty += q;
+                totalAmt += (p * q);
+
+                mappedList.add({
+                  'route': rawDoc['route'] ?? '',
+                  'product_name': pName,
+                  'productName': pName,
+                  'quantity': q,
+                  'qty': q,
+                  'price': p,
+                  'type': rawDoc['type'] ?? type,
+                  'regionId': rawDoc['regionId'] ?? regionId,
+                  'products': [
+                    {
+                      'product_name': pName,
+                      'productName': pName,
+                      'quantity': q,
+                      'qty': q,
+                      'price': p,
+                    }
+                  ],
+                });
+              }
             }
           }
 
           customersByPaymentTypeList = mappedList;
+
+          if (type.toLowerCase() == 'shortage') {
+            shortageCount = totalQty;
+            shortageAmount = totalAmt;
+          } else if (type.toLowerCase() == 'excess') {
+            excessCount = totalQty;
+            excessAmount = totalAmt;
+          }
         } else {
           print("API returned success: false or empty response");
         }

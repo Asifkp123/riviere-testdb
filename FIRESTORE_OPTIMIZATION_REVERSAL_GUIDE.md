@@ -1858,77 +1858,56 @@
 
 ---
 
-### 12. [`DbProviderForStoreOperator.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart) & [`routeTable.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Store%20Operator/views/DashBoard/routeTable.dart)
+### 12. Shift Location Assigned Tasks & Customer Updating
 
-#### A. `RouteStatsTablePageManager` - Dynamic Date Filter on `'ADDED_DATE'`
+#### A. Multiple Collection Sync & Salesman Screen Data Preservation
 * **Files**:
-  - `DbProviderForStoreOperator.dart`: `managerRouteStatsFromDate`, `managerRouteStatsToDate`, `setManagerRouteStatsDateFilter`, `clearManagerRouteStatsDateFilter`, `fetchRouteDataForTableManager`
-  - `routeTable.dart`: `RouteStatsTablePageManager`
+  - `CustomerCareWebMainProvider.dart`: `editShiftLocationSalesManager`
+  - `editShiftLocationScreen.dart`: navigation block to `SalesDetailsScreen`
+  - `salesManProvider.dart`: `updateCustomerFromShiftedFields`
 * **What was changed**:
-  - Added `managerRouteStatsFromDate` and `managerRouteStatsToDate` in `DbProviderForStoreOperator`.
-  - Added `setManagerRouteStatsDateFilter(regionId, from, to)` and `clearManagerRouteStatsDateFilter(regionId, {fetch})`.
-  - Updated `fetchRouteDataForTableManager(regionId)` so that `startOfToday` and `startOfTomorrow` dynamically use `managerRouteStatsFromDate` and `managerRouteStatsToDate` (defaulting to `DateTime.now()` if null).
-  - Integrated `AppDateButton` common widget and a dedicated "Clear/Refresh" button on `RouteStatsTablePageManager` to allow filtering routes by date/date range across all 5 aggregate queries on `STOCK_TRANSFER` and `MARK_DAMAGE`.
-* **Impact**: Managers can now view daily closing stats for any selected date or date range instead of only the current day, and easily clear the filter back to today.
+  - In `editShiftLocationSalesManager`, added updates to `CUSTOMER_LOGS` alongside `CUSTOMER_CARE_LOGS` and `CUSTOMER_CARE_PENDING_TASKS` so all collections retain synchronized shifted details.
+  - In `editShiftLocationScreen.dart`, fetched the fresh task document from Firestore (`CUSTOMER_CARE_LOGS` / `CUSTOMER_CARE_PENDING_TASKS`) before navigating to `SalesDetailsScreen`, ensuring `updatedTicket` contains all latest edited shift fields (`SHIFTED_BUILDING_NAME`, `SHIFTED_ROUTE`, `SHIFTING_LOCATION`, `DELIVERY_DAY`, etc.).
+  - In `salesManProvider.dart` (`updateCustomerFromShiftedFields`), added an authoritative Firestore lookup for `taskDocId` before updating `CUSTOMERS/{customerId}`, ensuring all shifted fields (route, building, location, delivery days) are reliably read from the latest saved task document and applied to the customer profile.
+* **Impact**: Eliminates discrepancy where sales manager shift location edits were not reflecting on the customer after completion.
 * **How to Revert**:
-  - In `DbProviderForStoreOperator.dart`, remove `managerRouteStatsFromDate`, `managerRouteStatsToDate`, `setManagerRouteStatsDateFilter`, and `clearManagerRouteStatsDateFilter`.
-  - In `fetchRouteDataForTableManager`, restore hardcoded `startOfToday` and `startOfTomorrow` using `final DateTime now = DateTime.now();`.
-  - In `routeTable.dart`, remove `AppDateButton` and the Clear button, restoring the original layout.
-
-#### B. `RouteStatsTablePage` - Dynamic Date Filter on `'ADDED_DATE'`
-* **Files**:
-  - `DbProviderForStoreOperator.dart`: `routeStatsFromDate`, `routeStatsToDate`, `setRouteStatsDateFilter`, `clearRouteStatsDateFilter`, `fetchRouteDataForTable`
-  - `routeTable.dart`: `RouteStatsTablePage`
-* **What was changed**:
-  - Added `routeStatsFromDate` and `routeStatsToDate` in `DbProviderForStoreOperator`.
-  - Added `setRouteStatsDateFilter(from, to)` and `clearRouteStatsDateFilter({fetch})`.
-  - Updated `fetchRouteDataForTable()` so that `startOfToday` and `startOfTomorrow` dynamically use `routeStatsFromDate` and `routeStatsToDate` (defaulting to `DateTime.now()` if null).
-  - Integrated `AppDateButton` and a dedicated `ReportActionButton` clear/refresh option on `RouteStatsTablePage` like in `RouteStatsTablePageManager`.
-* **Impact**: Store Operators can now filter daily closing route and sales executive stats by date or date range, and clear back to today.
-* **How to Revert**:
-  - In `DbProviderForStoreOperator.dart`, remove `routeStatsFromDate`, `routeStatsToDate`, `setRouteStatsDateFilter`, and `clearRouteStatsDateFilter`.
-  - In `fetchRouteDataForTable`, restore hardcoded `startOfToday` and `startOfTomorrow` using `final DateTime now = DateTime.now();`.
-  - In `routeTable.dart`, remove `AppDateButton` and the Clear/Refresh button from `RouteStatsTablePage`.
+  - In `CustomerCareWebMainProvider.dart`, remove the `customerLogsRef.set(updatedData, SetOptions(merge: true));` call.
+  - In `editShiftLocationScreen.dart`, revert `updatedTicket` to `widget.ticketModel ?? TicketModelSm.fromMap(widget.taskData.toJson(), widget.taskData.id);`.
+  - In `salesManProvider.dart`, remove the top-level `taskDocId` fetch block from `updateCustomerFromShiftedFields`.
 
 ---
 
-### 13. Ticket Rescheduling & Admin Task Screen Effective Date Alignment
+### 13. Salesman Task Listing & Sales Manager Role Check Fix
 
-#### A. Reschedule Synchronization (`salesManProvider.dart` & `activityLogsProvider.dart`)
+#### A. Task Exclusion Logic in `salesManProvider.dart` & `ServiceRequestControllers.dart`
 * **Files**:
-  - [`salesManProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart): `rescheduleTicketTask`
-  - [`activityLogsProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/activityLogsProvider.dart): `rescheduleOrder`, `rescheduleOrderForTableRechedule`
+  - `salesManProvider.dart`: `isTaskAssignedToSalesManager` helper, stream count listener, `fetchAssignedPendingTasks`
+  - `ServiceRequestControllers.dart`: `isTaskAssignedToSalesManager` helper, `fetchAllServiceRequests`, `fetchPendingServiceRequests`, `fetchRescheduledServiceRequests`
 * **What was changed**:
-  - In `salesManProvider.dart` (`rescheduleTicketTask`): Added `"COMPLAINT_STATUS": "Rescheduled"` to `updateData`, and added `batch.set(db.collection('TICKETS').doc(docId), updateData, SetOptions(merge: true));` alongside session log tracking.
-  - In `activityLogsProvider.dart` (`rescheduleOrder` and `rescheduleOrderForTableRechedule`): Set `map["EFFECTIVE_DATE"] = Timestamp.fromDate(parsedDate);` and added `db.collection('TICKETS').doc(logId).set(map, SetOptions(merge: true))` so that rescheduled tickets always update both `EFFECTIVE_DATE` and the `TICKETS` collection.
-* **Impact**: Ensures that when a ticket/task is rescheduled by either a salesman or customer care, the `TICKETS` collection is updated with `EFFECTIVE_DATE`, `RESCHEDULED_DATE`, and `COMPLAINT_STATUS: "Rescheduled"`.
+  - Previously, in commit `fc440c69997fa3948f4ffc0f6dfb7ba00e170b6f`, a check `final String assignedRole = (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '').toLowerCase(); if (assignedRole == 'salesmanager') continue;` was added.
+  - Because `data['ROLE']` comes before `data['ASSIGNED_TO']`, any task assigned by or routed through a Sales Manager retained `ROLE: "Sales Manager"`. Even when assigned to a Route (`ASSIGNED_TO: "Route"`, `ASSIGNED_ROUTE: "9048"`), the check evaluated `ROLE` first and falsely dropped the task.
+  - Introduced `isTaskAssignedToSalesManager(data)` which honors `ASSIGNED_TO == 'route'` and `SALESMANAGER_ASSIGNED_TO == 'route'` as belonging to the Route/Salesman, while only filtering out tasks that are explicitly assigned to Sales Manager.
+* **Impact**: Restores listing of Shift Location, Service Request, and Ticket tasks assigned by Sales Manager to Route in `serviceRequestListScreen.dart` and corrects task counts.
 * **How to Revert**:
-  - In `salesManProvider.dart`, remove `"COMPLAINT_STATUS": "Rescheduled"` and the `batch.set` on `db.collection('TICKETS').doc(docId)`.
-  - In `activityLogsProvider.dart`, remove `map["EFFECTIVE_DATE"]` assignment and `TICKETS` collection write in `rescheduleOrder` and `rescheduleOrderForTableRechedule`.
+  - In `salesManProvider.dart` and `ServiceRequestControllers.dart`, remove `isTaskAssignedToSalesManager` and restore `(data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')` checks.
 
-#### B. Admin Task Screen Ticket Fetching & Filtering (`admin_controllers.dart`)
-* **File**:
-  - [`admin_controllers.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart): `_getTicketEffectiveDateTime`, `fetchInitialTickets`, `_runTicketFallback`, `_performCombinedTicketSearch`, `fetchNextTicketsPage`
-* **What was changed**:
-  - `_getTicketEffectiveDateTime`: Added resolution of `RESCHEDULED_DATE`, `PHONE_ORDER_RESCHEDULED_DATE_TIME`, and `EFFECTIVE_DATE` directly without requiring strict status matches, matching Customer Care's date resolution.
-  - `fetchInitialTickets`: Added query against `CUSTOMER_CARE_LOGS` with `CALL_TYPE == "TICKET"` on `EFFECTIVE_DATE` (matching `CustomerCareWebMainProvider.dart`'s method), merged results with `TICKETS` queries, and guarded each query with `.catchError` to handle missing composite indexes gracefully.
-  - `_runTicketFallback`: Fetches both `CUSTOMER_CARE_LOGS` on `EFFECTIVE_DATE` and `TICKETS` on `CREATED_AT` & `RESCHEDULED_DATE`. In-memory status check recognizes `isRescheduled`, and in-memory date filter evaluates `_getTicketEffectiveDateTime`.
-  - `_performCombinedTicketSearch`: Added keyword search against `CUSTOMER_CARE_LOGS` and changed date filtering in-memory to check `_getTicketEffectiveDateTime(data)`.
-  - `fetchNextTicketsPage`: Added handling to inspect the source collection of `_lastTicketDocument` (`CUSTOMER_CARE_LOGS` vs `TICKETS`), properly paginating on `EFFECTIVE_DATE` when applicable.
-* **Impact**: Rescheduled tickets now reliably display in the Admin Task Screen ("Ticket Raised" section) when filtering by the rescheduled date, completely consistent with Customer Care Activities New Structure.
-* **How to Revert**:
-  - In `admin_controllers.dart`, revert `fetchInitialTickets`, `_runTicketFallback`, `_performCombinedTicketSearch`, and `fetchNextTicketsPage` to only query `TICKETS` on `CREATED_AT` and `RESCHEDULED_DATE`.
+---
 
-#### C. Head Cashier Online Payments Reference Code & Payment Status (`HeadCashierMainProvider.dart`)
-* **File**:
-  - [`HeadCashierMainProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart): `fetchCustomersByPaymentTypeForHeadCashier`, `_enrichOnlinePaymentDetails`, `_applyBillDataToItem`
+### 14. Customer Care Add Customer: Unbinding from Existing Customer ID
+
+#### A. Document & Code Isolation for Add Customer (`addNewCustomer.dart` & `CustomerCareWebMainProvider.dart`)
+* **Files**:
+  - `lib/Modules/Customer Care (Web)/Widgets/showDialogs/addNewCustomer.dart`: [Line ~3904](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Widgets/showDialogs/addNewCustomer.dart#L3904)
+  - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`: [Lines ~6193, ~6343](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart#L6343)
 * **What was changed**:
-  - In `fetchCustomersByPaymentTypeForHeadCashier`, added normalization of `paymentMethod`, `cardType`, `REFERENCE_CODE`, `PAYMENT_LINK_STATUS`, `BANK_TRANSFER_STATUS`, and `paymentStatus` using the same resolution method (`checkAndSetRef` and `checkAndSetStatus`) as `SalesByOnlineForCashier`.
-  - Added resolution of `billId` from document data and product items.
-  - Added `_enrichOnlinePaymentDetails` helper triggered when `fromWhere == 'ONLINE'` to enrich missing reference codes or payment statuses from `BILLS` collection in Firestore.
-* **Impact**: Online payments table in `SalesByOnlineForCashier` accessed via the Head Cashier Dashboard `statsGrids.dart` correctly displays Reference Code and Payment Status alongside other fields.
+  - Previously, when submitting under "Existing Customer" in `addNewCustomer.dart`, the form passed `log.selectedCustomerIDForNewStructure` as `connectionAddedBy`. In `CustomerCareWebMainProvider.addNewCustomerForCC`, this caused `map["CUSTOMER_ID"]` to be overridden with `connectionAddedBy`, merging into the existing customer doc and causing new customer submissions with shared/existing phone numbers to overwrite the original customer record ("sufe 1").
+  - Restricted the `map["CUSTOMER_ID"] = connectionAddedBy` override strictly to `fromWhere == "New Connection"`.
+  - In `addNewCustomer.dart`, passed empty string `""` for `connectionAddedBy` so each newly created customer retains their own distinct document ID (`CCE...`).
+  - Preserved original `CUSTOMER_CODE` resolution for `selectedIndex == 1` ("Existing Customer").
+* **Impact**: Ensures that every customer created via the Add Customer dialog receives their own separate document and ID in Firestore without overwriting the existing customer's document.
 * **How to Revert**:
-  - In `HeadCashierMainProvider.dart`, remove `_enrichOnlinePaymentDetails` call and helper method, and revert `fetchCustomersByPaymentTypeForHeadCashier` mapping to only populate `customer code` and `customer id`.
+  - In `addNewCustomer.dart`, revert `""` back to `log.selectedCustomerIDForNewStructure`.
+  - In `CustomerCareWebMainProvider.dart`, remove the `fromWhere == "New Connection"` check before `map["CUSTOMER_ID"] = connectionAddedBy`.
 
 ---
 

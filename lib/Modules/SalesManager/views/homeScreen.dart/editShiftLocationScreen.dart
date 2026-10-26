@@ -2858,10 +2858,23 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                       salesmanPro.notifySalesShowCount(customerDetailsModel);
                                                       salesmanPro.getFiveGallonProductId();
 
+                                                      DocumentSnapshot freshTaskDoc = await FirebaseFirestore.instance
+                                                          .collection('CUSTOMER_CARE_LOGS')
+                                                          .doc(widget.taskData.id)
+                                                          .get();
+                                                      if (!freshTaskDoc.exists) {
+                                                        freshTaskDoc = await FirebaseFirestore.instance
+                                                            .collection('CUSTOMER_CARE_PENDING_TASKS')
+                                                            .doc(widget.taskData.id)
+                                                            .get();
+                                                      }
+                                                      final freshMap = freshTaskDoc.exists
+                                                          ? (freshTaskDoc.data() as Map<String, dynamic>)
+                                                          : widget.taskData.toJson();
+                                                      final updatedTicket = TicketModelSm.fromMap(freshMap, widget.taskData.id);
+
                                                       Navigator.of(context, rootNavigator: true).pop();
                                                       value10.clearShiftCustomer();
-
-                                                      final updatedTicket = widget.ticketModel ?? TicketModelSm.fromMap(widget.taskData.toJson(), widget.taskData.id);
 
                                                       callNextReplacement(
                                                         SalesDetailsScreen(

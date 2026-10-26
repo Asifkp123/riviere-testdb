@@ -7054,13 +7054,7 @@ class SalesManProvider extends ChangeNotifier {
             final data = doc.data();
 
             // Exclude tasks assigned to Sales Manager from Salesman/Driver view
-            final String assignedRole =
-                (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')
-                    .toString()
-                    .trim()
-                    .replaceAll(' ', '')
-                    .toLowerCase();
-            if (assignedRole == 'salesmanager') continue;
+            if (isTaskAssignedToSalesManager(data)) continue;
 
             final callType = data['CALL_TYPE']?.toString() ?? '';
             if (!allowedCallTypes.contains(callType)) continue;
@@ -7231,13 +7225,7 @@ class SalesManProvider extends ChangeNotifier {
         sub2 = serviceQuery.snapshots().listen((snapshot) {
           countServiceReq = snapshot.docs.where((doc) {
             final data = doc.data();
-            final String assignedRole =
-                (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')
-                    .toString()
-                    .trim()
-                    .replaceAll(' ', '')
-                    .toLowerCase();
-            return assignedRole != 'salesmanager';
+            return !isTaskAssignedToSalesManager(data);
           }).length;
           update();
         }, onError: (e) {
@@ -7252,6 +7240,41 @@ class SalesManProvider extends ChangeNotifier {
 
     _cachedAssignedTasksCountStream = controller.stream;
     return _cachedAssignedTasksCountStream!;
+  }
+
+  static bool isTaskAssignedToSalesManager(Map<String, dynamic> data) {
+    final String assignedTo =
+        (data['ASSIGNED_TO'] ?? '').toString().trim().toLowerCase();
+    final String smAssignedTo = (data['SALESMANAGER_ASSIGNED_TO'] ?? '')
+        .toString()
+        .trim()
+        .toLowerCase();
+
+    // If explicitly assigned to Route, it belongs to the Route / Salesman
+    if (assignedTo == 'route' || smAssignedTo == 'route') {
+      return false;
+    }
+
+    // If explicitly assigned to Sales Manager
+    if (assignedTo == 'sales manager' ||
+        assignedTo == 'salesmanager' ||
+        smAssignedTo == 'sales manager' ||
+        smAssignedTo == 'salesmanager') {
+      return true;
+    }
+
+    // If assignedTo is not specified, check ROLE fallback
+    final String role = (data['ROLE'] ?? '').toString().trim().toLowerCase();
+    if (assignedTo.isEmpty &&
+        (role == 'sales manager' || role == 'salesmanager')) {
+      final String assignedRoute =
+          (data['ASSIGNED_ROUTE'] ?? data['ROUTE_NUMBER'] ?? '')
+              .toString()
+              .trim();
+      return assignedRoute.isEmpty;
+    }
+
+    return false;
   }
 
 
@@ -9444,6 +9467,92 @@ class SalesManProvider extends ChangeNotifier {
     try {
       final db = FirebaseFirestore.instance;
       final prefs = await SharedPreferences.getInstance();
+
+      // If taskDocId is provided, fetch latest authoritative shifted details from Firestore
+      if (taskDocId != null && taskDocId.isNotEmpty) {
+        try {
+          DocumentSnapshot taskDoc =
+              await db.collection('CUSTOMER_CARE_LOGS').doc(taskDocId).get();
+          session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
+          if (!taskDoc.exists) {
+            taskDoc = await db
+                .collection('CUSTOMER_CARE_PENDING_TASKS')
+                .doc(taskDocId)
+                .get();
+            session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'query', 1);
+          }
+          if (!taskDoc.exists) {
+            taskDoc = await db.collection('CUSTOMER_LOGS').doc(taskDocId).get();
+            session.trackRead('CUSTOMER_LOGS', 'query', 1);
+          }
+          if (taskDoc.exists) {
+            final taskData = taskDoc.data() as Map<String, dynamic>;
+            if (taskData['SHIFTED_BUILDING_NAME'] != null) {
+              shiftedBuildingName = taskData['SHIFTED_BUILDING_NAME'].toString();
+            }
+            if (taskData['SHIFTED_BUILDING_NUMBER'] != null) {
+              shiftedBuildingNumber = taskData['SHIFTED_BUILDING_NUMBER'].toString();
+            }
+            if (taskData['SHIFTED_FLOOR'] != null) {
+              shiftedFloor = taskData['SHIFTED_FLOOR'].toString();
+            }
+            if (taskData['SHIFTED_ROOM_NUMBER'] != null) {
+              shiftedRoomNumber = taskData['SHIFTED_ROOM_NUMBER'].toString();
+            }
+            if (taskData['SHIFTED_REGION'] != null &&
+                taskData['SHIFTED_REGION'].toString().isNotEmpty) {
+              shiftedRegion = taskData['SHIFTED_REGION'].toString();
+            }
+            if (taskData['SHIFTED_REGION_ID'] != null &&
+                taskData['SHIFTED_REGION_ID'].toString().isNotEmpty) {
+              shiftedRegionId = taskData['SHIFTED_REGION_ID'].toString();
+            }
+            if (taskData['SHIFTED_ROUTE'] != null &&
+                taskData['SHIFTED_ROUTE'].toString().isNotEmpty) {
+              shiftedRoute = taskData['SHIFTED_ROUTE'].toString();
+            }
+            if (taskData['SHIFTED_ROUTE_ID'] != null &&
+                taskData['SHIFTED_ROUTE_ID'].toString().isNotEmpty) {
+              shiftedRouteId = taskData['SHIFTED_ROUTE_ID'].toString();
+            }
+            if (taskData['SHIFTED_LAND_MARK'] != null) {
+              shiftedLandMark = taskData['SHIFTED_LAND_MARK'].toString();
+            }
+            if (taskData['SHIFTED_STREET_NAME'] != null) {
+              shiftedStreetName = taskData['SHIFTED_STREET_NAME'].toString();
+            }
+            if (taskData['SHIFTED_STREET_LAT'] != null) {
+              shiftedStreetLat = (taskData['SHIFTED_STREET_LAT'] is num)
+                  ? (taskData['SHIFTED_STREET_LAT'] as num).toDouble()
+                  : double.tryParse(taskData['SHIFTED_STREET_LAT'].toString());
+            }
+            if (taskData['SHIFTED_STREET_LONG'] != null) {
+              shiftedStreetLong = (taskData['SHIFTED_STREET_LONG'] is num)
+                  ? (taskData['SHIFTED_STREET_LONG'] as num).toDouble()
+                  : double.tryParse(taskData['SHIFTED_STREET_LONG'].toString());
+            }
+            if (taskData['SHIFTED_LOCATION'] != null &&
+                taskData['SHIFTED_LOCATION'].toString().trim().isNotEmpty) {
+              shiftedLocation = taskData['SHIFTED_LOCATION'].toString().trim();
+            }
+            if (taskData['SHIFTING_LOCATION'] != null &&
+                taskData['SHIFTING_LOCATION'].toString().trim().isNotEmpty) {
+              shiftingLocation = taskData['SHIFTING_LOCATION'].toString().trim();
+            }
+            if (taskData['SHIFTED_MAIN_ROAD'] != null) {
+              shiftedMainRoad = taskData['SHIFTED_MAIN_ROAD'].toString();
+            }
+            if (taskData['DELIVERY_DAY'] != null && taskData['DELIVERY_DAY'] is List) {
+              shiftedDeliveryDay = List<dynamic>.from(taskData['DELIVERY_DAY']);
+            }
+            print(
+                "DEBUG: Loaded authoritative shifted data from task doc $taskDocId: Route=$shiftedRoute, Building=$shiftedBuildingName, Location=$shiftedLocation, ShiftingLocation=$shiftingLocation");
+          }
+        } catch (e) {
+          print(
+              "DEBUG: Error reading latest taskDoc in updateCustomerFromShiftedFields: $e");
+        }
+      }
 
       // Get current timestamp
       final now = DateTime.now();
@@ -19828,13 +19937,8 @@ class SalesManProvider extends ChangeNotifier {
         var data = doc.data();
 
         // Exclude tasks assigned to Sales Manager from Salesman/Driver view
-        final String assignedRole = (data['ROLE'] ?? data['ASSIGNED_TO'] ?? '')
-            .toString()
-            .trim()
-            .replaceAll(' ', '')
-            .toLowerCase();
         if ((fromWhere == "SALESMAN" || fromWhere == "DRIVER") &&
-            assignedRole == 'salesmanager') {
+            isTaskAssignedToSalesManager(data)) {
           continue;
         }
 

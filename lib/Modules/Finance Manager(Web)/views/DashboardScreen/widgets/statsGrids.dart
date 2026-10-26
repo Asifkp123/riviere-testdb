@@ -76,8 +76,9 @@ class _StatsGridState extends State<StatsGrid> {
         Provider.of<DashboardScreenProvider>(context);
     return Consumer<DashboardScreenProvider>(
         builder: (context2, value2, child) {
-      return Consumer<FinanaceManagerMainProvider>(
-        builder: (context, provider, child) {
+      return Consumer2<FinanaceManagerMainProvider, HeadCashierDashboardScreenProvider>(
+        builder: (context, provider, headPro, child) {
+          final headCashierProvider = Provider.of<HeadCashierProvider>(context);
           print("UI Coupon Amount: ${provider.totalCouponBookSaleAmount}");
           print(widget.fromWhere);
           String selectedRegionId = (provider.selectedRegionId != null && provider.selectedRegionId!.isNotEmpty)
@@ -87,13 +88,40 @@ class _StatsGridState extends State<StatsGrid> {
                   provider.totalSalesByCardAmount + provider.totalSalesByOnlineAmount+
                   provider.couponReceivedCash) -
               provider.depositReturnedAmount.abs();
+
+          DateTime effectiveStartDate = widget.fromWhere == 'BM'
+              ? headPro.selectedDate
+              : widget.selectedDate;
+
+          DateTime? effectiveEndDate = widget.fromWhere == 'BM'
+              ? headPro.selectedEndDate
+              : widget.endDate;
+
+          DateTime firstDate = DateTime(
+            effectiveStartDate.year,
+            effectiveStartDate.month,
+            effectiveStartDate.day,
+          );
+
+          DateTime endDate = effectiveEndDate != null
+              ? DateTime(
+                  effectiveEndDate.year,
+                  effectiveEndDate.month,
+                  effectiveEndDate.day,
+                  23,
+                  59,
+                  59,
+                  999,
+                )
+              : firstDate.add(
+                  const Duration(hours: 23, minutes: 59, seconds: 59, milliseconds: 999),
+                );
+
           return SingleChildScrollView(
             child: Column(
               children: [
-                Consumer<HeadCashierDashboardScreenProvider>(
-                  builder: (context,headPro,child) {
-                    final headCashierProvider = Provider.of<HeadCashierProvider>(context);
-                    return widget.fromWhere=='BM'?Row(
+                widget.fromWhere == 'BM'
+                    ? Row(
                       children: [
                        const Spacer(),
                         InkWell(
@@ -395,9 +423,8 @@ class _StatsGridState extends State<StatsGrid> {
                           ),
                         ),
                       ],
-                    ):const SizedBox.shrink();
-                  }
-                ),
+                    )
+                  : const SizedBox.shrink(),
                 sizedBoxHT20,
                 if (widget.fromWhere == "BM") ...[
                   Consumer<HeadCashierDashboardScreenProvider>(
@@ -565,13 +592,6 @@ class _StatsGridState extends State<StatsGrid> {
                     InkWell(
                       onTap: () async {
                         print('${widget.fromWhere} KMRFKLRMFERLKFMER ');
-                        DateTime firstDate = DateTime(widget.selectedDate.year,
-                            widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = widget.endDate != null
-                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
-                            : firstDate.add(
-                                const Duration(hours: 23, minutes: 59, seconds: 59));
-
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchTotalProductsFromTotalSalesForBM(
@@ -622,13 +642,6 @@ class _StatsGridState extends State<StatsGrid> {
                     // ── Total Received Amount ───────────────────────────────
                     InkWell(
                       onTap: () async {
-                        DateTime firstDate = DateTime(widget.selectedDate.year,
-                            widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = widget.endDate != null
-                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
-                            : firstDate.add(
-                                const Duration(hours: 23, minutes: 59, seconds: 59));
-
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersByCashReceivedForBM(
@@ -674,13 +687,6 @@ class _StatsGridState extends State<StatsGrid> {
                     // ── Sales By Cash ───────────────────────────────────────
                     InkWell(
                       onTap: () async {
-                        DateTime firstDate = DateTime(widget.selectedDate.year,
-                            widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = widget.endDate != null
-                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
-                            : firstDate.add(
-                                const Duration(hours: 23, minutes: 59, seconds: 59));
-
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersByPaymentTypeForBM(
@@ -732,13 +738,6 @@ class _StatsGridState extends State<StatsGrid> {
                     // ── Sales By Card ───────────────────────────────────────
                     InkWell(
                       onTap: () async {
-                        DateTime firstDate = DateTime(widget.selectedDate.year,
-                            widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = widget.endDate != null
-                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
-                            : firstDate.add(
-                                const Duration(hours: 23, minutes: 59, seconds: 59));
-
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersByPaymentTypeForBM(
@@ -789,11 +788,6 @@ class _StatsGridState extends State<StatsGrid> {
                     InkWell(
                       onTap: () async {
                         print("DEBUG >>> selectedRegionId at tap: $selectedRegionId");
-                        DateTime firstDate = DateTime(widget.selectedDate.year, widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = widget.endDate != null
-                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
-                            : firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersByPaymentTypeForBM(
@@ -836,13 +830,6 @@ class _StatsGridState extends State<StatsGrid> {
                     // ── Corporate Customers ─────────────────────────────────
                     InkWell(
                       onTap: () async {
-                        DateTime firstDate = DateTime(widget.selectedDate.year,
-                            widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = widget.endDate != null
-                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
-                            : firstDate.add(
-                                const Duration(hours: 23, minutes: 59, seconds: 59));
-
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersByPaymentTypeForBM(
@@ -897,13 +884,6 @@ class _StatsGridState extends State<StatsGrid> {
                     // ── Bottle Lost ─────────────────────────────────────────
                     InkWell(
                       onTap: () async {
-                        DateTime firstDate = DateTime(widget.selectedDate.year,
-                            widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = widget.endDate != null
-                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
-                            : firstDate.add(
-                                const Duration(hours: 23, minutes: 59, seconds: 59));
-
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersByPaymentTypeForBM(
@@ -953,13 +933,6 @@ class _StatsGridState extends State<StatsGrid> {
                     // ── Shortage ────────────────────────────────────────────
                     InkWell(
                       onTap: () async {
-                        DateTime firstDate = DateTime(widget.selectedDate.year,
-                            widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = widget.endDate != null
-                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
-                            : firstDate.add(
-                                const Duration(hours: 23, minutes: 59, seconds: 59));
-
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchShortageOrExcessForBM(firstDate,
@@ -1015,13 +988,6 @@ class _StatsGridState extends State<StatsGrid> {
                         CashierProvider cashierProvider =
                             Provider.of<CashierProvider>(context, listen: false);
                         print(' FIJRIFRFRFR ');
-                        DateTime firstDate = DateTime(widget.selectedDate.year,
-                            widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = widget.endDate != null
-                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
-                            : firstDate.add(
-                                const Duration(hours: 23, minutes: 59, seconds: 59));
-
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCouponSalesForBM(
@@ -1095,13 +1061,6 @@ class _StatsGridState extends State<StatsGrid> {
                     // ── Sales By Credit ─────────────────────────────────────
                     InkWell(
                       onTap: () async {
-                        DateTime firstDate = DateTime(widget.selectedDate.year,
-                            widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = widget.endDate != null
-                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
-                            : firstDate.add(
-                                const Duration(hours: 23, minutes: 59, seconds: 59));
-
                         if (widget.fromWhere == "BM") {
                           await _showLoadingAndExecute(context, () async {
                             await provider.fetchCustomersCreditForBM(
@@ -1109,7 +1068,7 @@ class _StatsGridState extends State<StatsGrid> {
                           });
                           callNext(
                               SalesByCreditCutomersForCashier(
-                                  fromWhere: 'FINANCE'),
+                                  fromWhere: 'BM'),
                               context);
                         }
                         else if (widget.fromWhere == "GM") {
@@ -1154,13 +1113,6 @@ class _StatsGridState extends State<StatsGrid> {
                     // ── Deposit Returned ────────────────────────────────────
                     InkWell(
                       onTap: () async {
-                        DateTime firstDate = DateTime(widget.selectedDate.year,
-                            widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = widget.endDate != null
-                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
-                            : firstDate.add(
-                                const Duration(hours: 23, minutes: 59, seconds: 59));
-
                         if (widget.fromWhere == "BM") {
                           print(widget.fromWhere);
                           print(' DEPOSIT RETURNED BM ');
@@ -1212,12 +1164,6 @@ class _StatsGridState extends State<StatsGrid> {
                     // ── Coupon Book Sale ────────────────────────────────────
                     InkWell(
                       onTap: () async {
-                        DateTime firstDate = DateTime(widget.selectedDate.year,
-                            widget.selectedDate.month, widget.selectedDate.day);
-                        DateTime endDate = widget.endDate != null
-                            ? DateTime(widget.endDate!.year, widget.endDate!.month, widget.endDate!.day, 23, 59, 59)
-                            : firstDate.add(
-                                const Duration(hours: 23, minutes: 59, seconds: 59));
                         final cashierProvider =
                             Provider.of<CashierProvider>(context, listen: false);
 

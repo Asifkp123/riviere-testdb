@@ -113,6 +113,8 @@ void showSearchDialog(
       return StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
             contentPadding: const EdgeInsets.all(5),
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.zero,
@@ -252,6 +254,7 @@ Widget buildDropdownField(
                 padding:
                 const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 child: DropdownButton<String>(
+                  dropdownColor: Colors.white,
                   hint: Text(
                     label,
                     style: GoogleFonts.poppins(

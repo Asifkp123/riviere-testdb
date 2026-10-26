@@ -46,7 +46,7 @@ import '../head_cashiers/widgets/couponBookDetailScreenHC.dart';
 import '../profile/fm_profile_screen.dart';
 import '../loginScreen/loginScreenForFM.dart';
 
-const String financeManagerVersion = "1";
+const String financeManagerVersion = "2";
 
 class DashboardScreenForFinanceManager extends StatelessWidget {
   final String? staffName;
