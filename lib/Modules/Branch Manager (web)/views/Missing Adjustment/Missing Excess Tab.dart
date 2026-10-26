@@ -1,5 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -23,15 +25,328 @@ import '../../Widgets/Route DropDown.dart';
 import 'Widgets/ExcessList.dart';
 import 'Widgets/MissingList.dart';
 
-class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
-  String routeId;
-  String regionId;
-  String from;
-  MissingAdjustmentAndExcessTabBar(
-      {super.key,
-      required this.routeId,
-      required this.regionId,
-      required this.from});
+class MissingAdjustmentAndExcessTabBar extends StatefulWidget {
+  final String routeId;
+  final String regionId;
+  final String from;
+  final String? regionName;
+
+  MissingAdjustmentAndExcessTabBar({
+    super.key,
+    required this.routeId,
+    required this.regionId,
+    required this.from,
+    this.regionName,
+  });
+
+  @override
+  State<MissingAdjustmentAndExcessTabBar> createState() =>
+      _MissingAdjustmentAndExcessTabBarState();
+}
+
+class _MissingAdjustmentAndExcessTabBarState
+    extends State<MissingAdjustmentAndExcessTabBar> {
+  String _selectedRegionId = '';
+  String _selectedRegionName = '';
+  List<Map<String, String>> _assignedRegions = [];
+  final TextEditingController _routeController = TextEditingController();
+
+  @override
+  void dispose() {
+    _routeController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedRegionId = widget.regionId;
+    _selectedRegionName = widget.regionName ?? '';
+    _loadAssignedRegions();
+  }
+
+  @override
+  void didUpdateWidget(covariant MissingAdjustmentAndExcessTabBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.regionId != widget.regionId ||
+        oldWidget.regionName != widget.regionName) {
+      _selectedRegionId = widget.regionId;
+      _selectedRegionName = widget.regionName ?? '';
+      _loadAssignedRegions();
+    }
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = widget.regionName ?? prefs.getString('region') ?? '';
+      final singleId = widget.regionId.isNotEmpty
+          ? widget.regionId
+          : (prefs.getString('regionId') ?? '');
+      if (singleRegion.isNotEmpty || singleId.isNotEmpty) {
+        if (singleRegion.isNotEmpty) names = [singleRegion];
+        if (singleId.isNotEmpty) ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching regions in MissingAdjustmentAndExcessTabBar: $e");
+      }
+    }
+
+    List<Map<String, String>> regions = [];
+    final Set<String> seenIds = {};
+    for (int i = 0; i < names.length; i++) {
+      final name = names[i].trim();
+      final id = (i < ids.length && ids[i].trim().isNotEmpty) ? ids[i].trim() : name;
+      if (name.isNotEmpty && !seenIds.contains(id)) {
+        seenIds.add(id);
+        regions.add({
+          'name': name,
+          'id': id,
+        });
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _assignedRegions = regions;
+        if (regions.isNotEmpty) {
+          final prefRegionId = prefs.getString('regionId') ?? '';
+          final prefRegionName = prefs.getString('region') ?? '';
+          final targetId = _selectedRegionId.isNotEmpty
+              ? _selectedRegionId
+              : (widget.regionId.isNotEmpty ? widget.regionId : prefRegionId);
+          final targetName = _selectedRegionName.isNotEmpty
+              ? _selectedRegionName
+              : ((widget.regionName != null && widget.regionName!.isNotEmpty)
+                  ? widget.regionName!
+                  : prefRegionName);
+
+          final matchById = regions.firstWhere(
+            (r) => (r['id']?.isNotEmpty ?? false) && r['id'] == targetId,
+            orElse: () => {},
+          );
+          if (matchById.isNotEmpty) {
+            _selectedRegionId = matchById['id'] ?? '';
+            _selectedRegionName = matchById['name'] ?? '';
+          } else {
+            final matchByName = regions.firstWhere(
+              (r) =>
+                  (r['name']?.isNotEmpty ?? false) && r['name'] == targetName,
+              orElse: () => {},
+            );
+            if (matchByName.isNotEmpty) {
+              _selectedRegionId = matchByName['id'] ?? '';
+              _selectedRegionName = matchByName['name'] ?? '';
+            } else {
+              _selectedRegionId = regions.first['id'] ?? '';
+              _selectedRegionName = regions.first['name'] ?? '';
+            }
+          }
+        }
+      });
+
+      if (_selectedRegionId.isNotEmpty && widget.from != "route") {
+        final provider =
+            Provider.of<BranchManagerProvider>(context, listen: false);
+        _routeController.clear();
+        provider.selectedRouteForMiss = '';
+        provider.selectRouteNumber('');
+        if (provider.salesManagerRoutes.isEmpty ||
+            provider.salesManagerRoutes.any((r) => !_routeMatchesSelectedRegion(r))) {
+          provider.salesManagerRoutes.clear();
+          provider.fetchRoutesForMissing(
+            regionId: _selectedRegionId,
+            regionName: _selectedRegionName,
+          );
+        }
+
+        // Only fetch data if the resolved region changed from initial widget.regionId or data is not yet loaded/loading
+        final bool regionChanged = widget.regionId.isNotEmpty && _selectedRegionId != widget.regionId;
+        final bool notLoaded = provider.missingProductsList.isEmpty &&
+            provider.excessProductsList.isEmpty &&
+            !provider.isLoadingMissing;
+
+        if (regionChanged || notLoaded) {
+          _fetchDataForCurrentSelection(route: 'All');
+        }
+      }
+    }
+  }
+
+  bool _routeMatchesSelectedRegion(RoutesForSalesManagerModel route) {
+    final curId = _selectedRegionId.trim().toLowerCase();
+    final curName = _selectedRegionName.trim().toLowerCase();
+    if (curId.isEmpty && curName.isEmpty) return true;
+
+    final routeRegionId = route.regionId.trim().toLowerCase();
+    final routeRegionName = route.region.trim().toLowerCase();
+
+    if (curId.isNotEmpty) {
+      if (routeRegionId == curId || routeRegionName == curId) {
+        return true;
+      }
+    }
+    if (curName.isNotEmpty) {
+      if (routeRegionName == curName || routeRegionId == curName) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  void _onRegionSelected(Map<String, String> region) async {
+    final String newRegionId = region['id'] ?? '';
+    final String newRegionName = region['name'] ?? '';
+
+    if (_selectedRegionId == newRegionId &&
+        _selectedRegionName == newRegionName) {
+      return;
+    }
+
+    final provider = Provider.of<BranchManagerProvider>(context, listen: false);
+
+    // Clear previously selected route and reset route filter immediately
+    _routeController.clear();
+    provider.selectedRouteForMiss = '';
+    provider.selectRouteNumber('');
+    provider.salesManagerRoutes.clear();
+    provider.notifyListeners();
+
+    setState(() {
+      _selectedRegionName = newRegionName;
+      _selectedRegionId = newRegionId;
+    });
+
+    // Reset data fetching for new region with route = 'All'
+    _fetchDataForCurrentSelection(route: 'All');
+
+    // Dynamically update the Route filter to display only routes belonging to that region
+    await provider.fetchRoutesForMissing(
+      regionId: newRegionId,
+      regionName: newRegionName,
+    );
+  }
+
+  void _fetchDataForCurrentSelection({String? route}) {
+    final provider = Provider.of<BranchManagerProvider>(context, listen: false);
+
+    DateTime firstDate;
+    DateTime endDate;
+    if (provider.missingFromDateTime != null &&
+        provider.missingToDateTime != null) {
+      firstDate = provider.missingFromDateTime!;
+      endDate = provider.missingToDateTime!;
+    } else {
+      DateTime day = DateTime.now();
+      firstDate = DateTime(day.year, day.month, day.day);
+      endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    }
+
+    String category = provider.selectedRouteCategoryForMissingOrExcessAdjust;
+    String subTab = provider.selectedShortageSubTab;
+    String routeNumber = (route != null && route.isNotEmpty)
+        ? route
+        : (provider.selectedRouteForMiss.isNotEmpty
+            ? provider.selectedRouteForMiss
+            : 'All');
+
+    if (widget.from == "home" || widget.from != "route") {
+      if (category == "Missing") {
+        provider.fetchMissingCountsRegion(
+            firstDate, endDate, _selectedRegionId, "All");
+        provider.fetchMissingProductsRegion(
+          firstDate,
+          endDate,
+          _selectedRegionId,
+          routeNumber,
+          subTab,
+        );
+      } else {
+        provider.fetchExcessProductsRegion(
+          firstDate,
+          endDate,
+          _selectedRegionId,
+          routeNumber,
+        );
+      }
+    } else {
+      if (category == "Missing") {
+        provider.fetchMissingCounts(firstDate, endDate, widget.routeId, "All");
+        provider.fetchMissingProducts(
+          firstDate,
+          endDate,
+          widget.routeId,
+          routeNumber,
+          subTab,
+        );
+      } else {
+        provider.fetchExcessProducts(
+          firstDate,
+          endDate,
+          widget.routeId,
+          routeNumber,
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +360,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
-            from == "admin" ? back(context) : provider.backMissing();
+            widget.from == "admin" ? back(context) : provider.backMissing();
           },
         ),
         body: Padding(
@@ -55,7 +370,8 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
             String selectedCategory =
                 value.selectedRouteCategoryForMissingOrExcessAdjust;
             final isMissing = selectedCategory == "Missing";
-            final fromDate = isMissing ? value.missingFromDate : value.excessFromDate;
+            final fromDate =
+                isMissing ? value.missingFromDate : value.excessFromDate;
             final toDate = isMissing ? value.missingToDate : value.excessToDate;
             final dateText = (fromDate.isNotEmpty && toDate.isNotEmpty)
                 ? "$fromDate - $toDate"
@@ -63,6 +379,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
 
             return Column(
               children: [
+
                 Row(
                   children: [
                     Expanded(
@@ -70,49 +387,58 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                         categories: const ['Missing', 'Excess'],
                         selectedCategory: selectedCategory,
                         onCategorySelected: (category) {
-                          if (category == "Missing" && value.isLoadingMissing) return;
-                          if (category == "Excess" && value.isLoadingExcess) return;
+                          if (category == "Missing" && value.isLoadingMissing)
+                            return;
+                          if (category == "Excess" && value.isLoadingExcess)
+                            return;
                           if (category == "Missing") {
                             value.resetShortageToDefault();
                           }
-                          value.setRouteCategoryForMissingOrExcessAdjust(category);
+                          value.setRouteCategoryForMissingOrExcessAdjust(
+                              category);
                           DateTime firstDate;
                           DateTime endDate;
-                          if (value.missingFromDateTime != null && value.missingToDateTime != null) {
+                          if (value.missingFromDateTime != null &&
+                              value.missingToDateTime != null) {
                             firstDate = value.missingFromDateTime!;
                             endDate = value.missingToDateTime!;
                           } else {
                             DateTime day = DateTime.now();
                             firstDate = DateTime(day.year, day.month, day.day);
-                            endDate = firstDate.add(
-                                const Duration(hours: 23, seconds: 59, minutes: 59));
+                            endDate = firstDate.add(const Duration(
+                                hours: 23, seconds: 59, minutes: 59));
                           }
-                          String routeNumber = value.selectedRouteForMiss.isNotEmpty
-                              ? value.selectedRouteForMiss
-                              : 'All';
-                          if (from == "route") {
+                          String routeNumber =
+                              value.selectedRouteForMiss.isNotEmpty
+                                  ? value.selectedRouteForMiss
+                                  : 'All';
+                          if (widget.from == "route") {
                             if (category == "Excess") {
-                              value.fetchExcessProducts(
-                                  firstDate, endDate, routeId, routeNumber);
+                              value.fetchExcessProducts(firstDate, endDate,
+                                  widget.routeId, routeNumber);
                             } else {
-                              value.fetchMissingProducts(
-                                  firstDate, endDate, routeId, routeNumber, "Pending");
+                              value.fetchMissingProducts(firstDate, endDate,
+                                  widget.routeId, routeNumber, "Pending");
                             }
-                          } else if (from == "home") {
+                          } else if (widget.from == "home") {
                             if (category == "Excess") {
-                              value.fetchExcessProductsRegion(
-                                  firstDate, endDate, regionId, routeNumber);
+                              value.fetchExcessProductsRegion(firstDate,
+                                  endDate, _selectedRegionId, routeNumber);
                             } else {
                               value.fetchMissingProductsRegion(
-                                  firstDate, endDate, regionId, routeNumber, "Pending");
+                                  firstDate,
+                                  endDate,
+                                  _selectedRegionId,
+                                  routeNumber,
+                                  "Pending");
                             }
-                          } else if (from == "admin") {
+                          } else if (widget.from == "admin") {
                             if (category == "Excess") {
-                              value.fetchExcessProducts(
-                                  firstDate, endDate, routeId, routeNumber);
+                              value.fetchExcessProducts(firstDate, endDate,
+                                  widget.routeId, routeNumber);
                             } else {
-                              value.fetchMissingProducts(
-                                  firstDate, endDate, routeId, routeNumber, "Pending");
+                              value.fetchMissingProducts(firstDate, endDate,
+                                  widget.routeId, routeNumber, "Pending");
                             }
                           }
                         },
@@ -129,16 +455,18 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                           value,
                           selectedCategory,
                           (DateTime start, DateTime end) {
-                            String routeNumber = value.selectedRouteForMiss.isNotEmpty
-                                ? value.selectedRouteForMiss
-                                : 'All';
-                            if (from == "route") {
+                            String routeNumber =
+                                value.selectedRouteForMiss.isNotEmpty
+                                    ? value.selectedRouteForMiss
+                                    : 'All';
+                            if (widget.from == "route") {
                               if (selectedCategory == "Missing") {
-                                value.fetchMissingCounts(start, end, routeId, "All");
+                                value.fetchMissingCounts(
+                                    start, end, widget.routeId, "All");
                                 value.fetchMissingProducts(
                                   start,
                                   end,
-                                  routeId,
+                                  widget.routeId,
                                   routeNumber,
                                   value.selectedShortageSubTab,
                                 );
@@ -146,17 +474,18 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                                 value.fetchExcessProducts(
                                   start,
                                   end,
-                                  routeId,
+                                  widget.routeId,
                                   routeNumber,
                                 );
                               }
-                            } else if (from == "home") {
+                            } else if (widget.from == "home") {
                               if (selectedCategory == "Missing") {
-                                value.fetchMissingCountsRegion(start, end, regionId, "All");
+                                value.fetchMissingCountsRegion(
+                                    start, end, _selectedRegionId, "All");
                                 value.fetchMissingProductsRegion(
                                   start,
                                   end,
-                                  regionId,
+                                  _selectedRegionId,
                                   routeNumber,
                                   value.selectedShortageSubTab,
                                 );
@@ -164,16 +493,16 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                                 value.fetchExcessProductsRegion(
                                   start,
                                   end,
-                                  regionId,
+                                  _selectedRegionId,
                                   routeNumber,
                                 );
                               }
-                            } else if (from == "admin") {
+                            } else if (widget.from == "admin") {
                               if (selectedCategory == "Missing") {
                                 value.fetchMissingProducts(
                                   start,
                                   end,
-                                  routeId,
+                                  widget.routeId,
                                   routeNumber,
                                   value.selectedShortageSubTab,
                                 );
@@ -181,7 +510,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                                 value.fetchExcessProducts(
                                   start,
                                   end,
-                                  routeId,
+                                  widget.routeId,
                                   routeNumber,
                                 );
                               }
@@ -220,237 +549,225 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (from != "route") ...[
+                if (widget.from != "route") ...[
                   sizedBoxHT15,
                   Consumer<BranchManagerProvider>(
-                  builder: (context32, salesManagerPro, child) {
-                    bool isFiltered = salesManagerPro.selectedRouteForMiss != "All" ||
-                        salesManagerPro.missingFromDateTime != null;
-                    return Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            height: 50,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 15, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: Colors.white),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: TypeAheadField<RoutesForSalesManagerModel>(
-                              builder: (context, controller, focusNode) {
-                                controller.text =
-                                    salesManagerPro.selectedRouteForMiss.isNotEmpty
-                                        ? salesManagerPro.selectedRouteForMiss
-                                        : '';
-                                return TextField(
-                                  controller: controller,
-                                  focusNode: focusNode,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    color: Colors.black,
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: "Route",
-                                    hintStyle: GoogleFonts.poppins(
-                                      height: 1.4,
-                                      fontSize: 14,
-                                      color: Colors.black,
-                                    ),
-                                    border: InputBorder.none,
-                                    contentPadding:
-                                        const EdgeInsets.symmetric(vertical: 8),
-                                    suffixIcon: const Icon(
-                                        Icons.keyboard_arrow_down), // Dropdown icon
-                                  ),
-                                  onTap: () {
-                                    if (controller.text ==
-                                        salesManagerPro.selectedRoute) {
-                                      controller.clear();
-                                    }
-                                  },
-                                );
-                              },
-                              constraints: const BoxConstraints(maxHeight: 200),
-                              decorationBuilder: (context, child) {
-                                return Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.1),
-                                        spreadRadius: 1,
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
+                    builder: (context32, salesManagerPro, child) {
+                      bool isFiltered = (salesManagerPro
+                                  .selectedRouteForMiss !=
+                              "All" &&
+                          salesManagerPro.selectedRouteForMiss.isNotEmpty) ||
+                          salesManagerPro.missingFromDateTime != null;
+                      return Row(
+                        children: [
+                          if (_assignedRegions.isNotEmpty) ...[
+                            Expanded(
+                              child: Container(
+                                height: 50,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 15, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(color: Colors.white),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: DropdownButtonHideUnderline(
+                                  child: DropdownButton<String>(
+                                    value: _assignedRegions.any((r) => r['id'] == _selectedRegionId)
+                                        ? _selectedRegionId
+                                        : (_assignedRegions.isNotEmpty
+                                            ? _assignedRegions.first['id']
+                                            : null),
+                                    isExpanded: true,
+                                    hint: Text(
+                                      "Region",
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        color: Colors.black,
                                       ),
-                                    ],
-                                  ),
-                                  child: child,
-                                );
-                              },
-                              suggestionsCallback: (pattern) async {
-                                return salesManagerPro.salesManagerRoutes
-                                    .where((route) => route.routeName
-                                        .toLowerCase()
-                                        .contains(pattern.toLowerCase()))
-                                    .toList();
-                              },
-                              itemBuilder:
-                                  (context, RoutesForSalesManagerModel suggestion) {
-                                return ListTile(
-                                  title: Text(
-                                    suggestion.routeName,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: "Poppins",
+                                    ),
+                                    icon: const Icon(
+                                      Icons.keyboard_arrow_down,
                                       color: Colors.black,
                                     ),
-                                  ),
-                                );
-                              },
-                              onSelected: (RoutesForSalesManagerModel suggestion) {
-                                // Update the selected route
-                                salesManagerPro
-                                    .selectRouteNumber(suggestion.routeName);
-                                DateTime firstDate;
-                                DateTime endDate;
-                                if (salesManagerPro.missingFromDateTime != null && salesManagerPro.missingToDateTime != null) {
-                                  firstDate = salesManagerPro.missingFromDateTime!;
-                                  endDate = salesManagerPro.missingToDateTime!;
-                                } else {
-                                  DateTime day = DateTime.now();
-                                  firstDate = DateTime(day.year, day.month, day.day);
-                                  endDate = firstDate.add(const Duration(
-                                      hours: 23, minutes: 59, seconds: 59));
-                                }
-
-                                if (from == "route") {
-                                  if (value
-                                          .selectedRouteCategoryForMissingOrExcessAdjust ==
-                                      "Missing") {
-                                    salesManagerPro.fetchMissingProducts(
-                                      firstDate,
-                                      endDate,
-                                      routeId,
-                                      suggestion.routeName,
-                                      "Pending",
-                                    );
-                                  } else {
-                                    salesManagerPro.fetchExcessProducts(
-                                      firstDate,
-                                      endDate,
-                                      routeId,
-                                      suggestion.routeName,
-                                    );
-                                  }
-                                } else if (from == "home") {
-                                  if (value
-                                          .selectedRouteCategoryForMissingOrExcessAdjust ==
-                                      "Missing") {
-                                    salesManagerPro.fetchMissingProductsRegion(
-                                      firstDate,
-                                      endDate,
-                                      regionId,
-                                      suggestion.routeName,
-                                      "Pending",
-                                    );
-                                  } else {
-                                    salesManagerPro.fetchExcessProductsRegion(
-                                      firstDate,
-                                      endDate,
-                                      regionId,
-                                      suggestion.routeName,
-                                    );
-                                  }
-                                }
-
-                                // Close the suggestions after selection to prevent re-selection
-                                FocusScope.of(context).unfocus();
-                              },
-                              emptyBuilder: (context) => const Padding(
-                                padding: EdgeInsets.all(8.0),
-                                child: Text(
-                                  'No routes found',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: "Poppins",
-                                    color: Colors.black,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      color: Colors.black,
+                                    ),
+                                    dropdownColor: Colors.white,
+                                    borderRadius: BorderRadius.circular(14),
+                                    onChanged: (String? newRegionId) {
+                                      if (newRegionId != null) {
+                                        final selected = _assignedRegions.firstWhere(
+                                          (r) => r['id'] == newRegionId,
+                                          orElse: () => {},
+                                        );
+                                        if (selected.isNotEmpty) {
+                                          _onRegionSelected(selected);
+                                        }
+                                      }
+                                    },
+                                    items: _assignedRegions.map((region) {
+                                      return DropdownMenuItem<String>(
+                                        value: region['id'],
+                                        child: Text(
+                                          region['name'] ?? '',
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
                                   ),
                                 ),
                               ),
-                              // Disable multiple selections explicitly
-                              hideOnEmpty: true,
-                              hideOnError: true,
-                              hideOnLoading: true,
                             ),
-                          ),
-                        ),
-                        if (isFiltered) ...[
-                          const SizedBox(width: 10),
-                          InkWell(
-                            onTap: () {
-                              salesManagerPro.clearMissingControllers();
-                              salesManagerPro.clearExcessControllers();
-                              
-                              DateTime day = DateTime.now();
-                              DateTime firstDate = DateTime(day.year, day.month, day.day);
-                              DateTime endDate = firstDate.add(
-                                  const Duration(hours: 23, seconds: 59, minutes: 59));
-                              
-                              String category = salesManagerPro.selectedRouteCategoryForMissingOrExcessAdjust;
-                              String subTab = salesManagerPro.selectedShortageSubTab;
-                              
-                              if (from == "route") {
-                                if (category == "Missing") {
-                                  salesManagerPro.fetchMissingCounts(firstDate, endDate, routeId, "All");
-                                  salesManagerPro.fetchMissingProducts(firstDate, endDate, routeId, "All", subTab);
-                                } else {
-                                  salesManagerPro.fetchExcessProducts(firstDate, endDate, routeId, "All");
-                                }
-                              } else if (from == "home") {
-                                if (category == "Missing") {
-                                  salesManagerPro.fetchMissingCountsRegion(firstDate, endDate, regionId, "All");
-                                  salesManagerPro.fetchMissingProductsRegion(firstDate, endDate, regionId, "All", subTab);
-                                } else {
-                                  salesManagerPro.fetchExcessProductsRegion(firstDate, endDate, regionId, "All");
-                                }
-                              } else if (from == "admin") {
-                                if (category == "Missing") {
-                                  salesManagerPro.fetchMissingProducts(firstDate, endDate, routeId, "All", subTab);
-                                } else {
-                                  salesManagerPro.fetchExcessProducts(firstDate, endDate, routeId, "All");
-                                }
-                              }
-                            },
+                            const SizedBox(width: 10),
+                          ],
+                          Expanded(
                             child: Container(
                               height: 50,
-                              width: 50,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: blue3F9D,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 15, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                border: Border.all(color: Colors.white),
+                                borderRadius: BorderRadius.circular(14),
                               ),
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                Icons.replay,
-                                size: 24,
-                                color: whiteFFFF,
+                              child: Builder(
+                                builder: (context) {
+                                  final regionRoutes = salesManagerPro.salesManagerRoutes.where((route) {
+                                    if (route.routeName.trim().isEmpty ||
+                                        route.routeName.trim().toLowerCase() == 'all') {
+                                      return false;
+                                    }
+                                    if (_selectedRegionId.isNotEmpty ||
+                                        _selectedRegionName.isNotEmpty) {
+                                      if (!_routeMatchesSelectedRegion(route)) {
+                                        return false;
+                                      }
+                                    }
+                                    return true;
+                                  }).toList();
+
+                                  final List<String> uniqueRouteNames = [];
+                                  final Set<String> seenNames = {};
+                                  for (var r in regionRoutes) {
+                                    final name = r.routeName.trim();
+                                    if (name.isNotEmpty && !seenNames.contains(name)) {
+                                      seenNames.add(name);
+                                      uniqueRouteNames.add(name);
+                                    }
+                                  }
+
+                                  final currentSelected = salesManagerPro.selectedRouteForMiss.trim();
+                                  final String dropdownValue = (currentSelected.isNotEmpty &&
+                                          currentSelected.toLowerCase() != 'all' &&
+                                          uniqueRouteNames.contains(currentSelected))
+                                      ? currentSelected
+                                      : 'All';
+
+                                  return DropdownButtonHideUnderline(
+                                    child: DropdownButton<String>(
+                                      value: dropdownValue,
+                                      isExpanded: true,
+                                      hint: Text(
+                                        "Route",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 14,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.keyboard_arrow_down,
+                                        color: Colors.black,
+                                      ),
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        color: Colors.black,
+                                      ),
+                                      dropdownColor: Colors.white,
+                                      borderRadius: BorderRadius.circular(14),
+                                      onChanged: (String? newRoute) {
+                                        if (newRoute == null) return;
+                                        final isAll = newRoute == 'All' || newRoute.toLowerCase() == 'all';
+                                        final routeToSelect = isAll ? '' : newRoute;
+                                        _routeController.text = isAll ? '' : newRoute;
+                                        salesManagerPro.selectedRouteForMiss = isAll ? 'All' : newRoute;
+                                        salesManagerPro.selectRouteNumber(routeToSelect);
+                                        _fetchDataForCurrentSelection(route: isAll ? 'All' : newRoute);
+                                      },
+                                      items: [
+                                        DropdownMenuItem<String>(
+                                          value: 'All',
+                                          child: Text(
+                                            "All Routes",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 14,
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                        ),
+                                        ...uniqueRouteNames.map((name) {
+                                          return DropdownMenuItem<String>(
+                                            value: name,
+                                            child: Text(
+                                              name,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 14,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          );
+                                        }),
+                                      ],
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                           ),
+                          if (isFiltered) ...[
+                            const SizedBox(width: 10),
+                            InkWell(
+                              onTap: () {
+                                salesManagerPro.clearMissingControllers();
+                                salesManagerPro.clearExcessControllers();
+                                salesManagerPro.selectedRouteForMiss = '';
+                                salesManagerPro.selectRouteNumber('');
+                                _routeController.clear();
+
+                                _fetchDataForCurrentSelection(route: 'All');
+                              },
+                              child: Container(
+                                height: 50,
+                                width: 50,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: blue3F9D,
+                                ),
+                                alignment: Alignment.center,
+                                child: const Icon(
+                                  Icons.replay,
+                                  size: 24,
+                                  color: whiteFFFF,
+                                ),
+                              ),
+                            ),  
+                          ],
+                          
                         ],
-                      ],
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
                 ],
                 _getContentForSelectedCategoryForMissingOrExcess(
                     value.selectedRouteCategoryForMissingOrExcessAdjust,
-                    routeId,
+                    widget.routeId,
                     context,
-                    regionId,
-                    from)
+                    _selectedRegionId,
+                    widget.from)
               ],
             );
           }),
@@ -823,126 +1140,114 @@ class MissingAdjustmentAndExcessTabBarGmHome extends StatelessWidget {
                               border: Border.all(color: Colors.white),
                               borderRadius: BorderRadius.circular(14),
                             ),
-                            child: TypeAheadField<RoutesForSalesManagerModel>(
-                              builder: (context, controller, focusNode) {
-                                controller.text =
-                                    salesManagerPro.selectedRouteForMiss.isNotEmpty
-                                        ? salesManagerPro.selectedRouteForMiss
-                                        : '';
-                                return TextField(
-                                  controller: controller,
-                                  focusNode: focusNode,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    color: Colors.black,
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: "Route",
-                                    hintStyle: GoogleFonts.poppins(
-                                      height: 1.4,
+                            child: Builder(
+                              builder: (context) {
+                                final List<String> uniqueRouteNames = [];
+                                final Set<String> seenNames = {};
+                                for (var r in salesManagerPro.salesManagerRoutes) {
+                                  final name = r.routeName.trim();
+                                  if (name.isNotEmpty &&
+                                      name.toLowerCase() != 'all' &&
+                                      !seenNames.contains(name)) {
+                                    seenNames.add(name);
+                                    uniqueRouteNames.add(name);
+                                  }
+                                }
+
+                                final currentSelected = salesManagerPro.selectedRouteForMiss.trim();
+                                final String dropdownValue = (currentSelected.isNotEmpty &&
+                                        currentSelected.toLowerCase() != 'all' &&
+                                        uniqueRouteNames.contains(currentSelected))
+                                    ? currentSelected
+                                    : 'All';
+
+                                return DropdownButtonHideUnderline(
+                                  child: DropdownButton<String>(
+                                    value: dropdownValue,
+                                    isExpanded: true,
+                                    hint: Text(
+                                      "Route",
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                    icon: const Icon(
+                                      Icons.keyboard_arrow_down,
+                                      color: Colors.black,
+                                    ),
+                                    style: GoogleFonts.poppins(
                                       fontSize: 14,
                                       color: Colors.black,
                                     ),
-                                    border: InputBorder.none,
-                                    contentPadding:
-                                        const EdgeInsets.symmetric(vertical: 8),
-                                    suffixIcon: const Icon(Icons.keyboard_arrow_down),
-                                  ),
-                                  onTap: () {
-                                    if (controller.text ==
-                                        salesManagerPro.selectedRoute) {
-                                      controller.clear();
-                                    }
-                                  },
-                                );
-                              },
-                              constraints: const BoxConstraints(maxHeight: 200),
-                              decorationBuilder: (context, child) {
-                                return Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
+                                    dropdownColor: Colors.white,
                                     borderRadius: BorderRadius.circular(14),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.1),
-                                        spreadRadius: 1,
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
+                                    onChanged: (String? newRoute) {
+                                      if (newRoute == null) return;
+                                      final isAll = newRoute == 'All' || newRoute.toLowerCase() == 'all';
+                                      final routeToSelect = isAll ? '' : newRoute;
+                                      salesManagerPro.selectedRouteForMiss = isAll ? 'All' : newRoute;
+                                      salesManagerPro.selectRouteNumber(routeToSelect);
+
+                                      DateTime firstDate;
+                                      DateTime endDate;
+                                      if (salesManagerPro.missingFromDateTime != null &&
+                                          salesManagerPro.missingToDateTime != null) {
+                                        firstDate = salesManagerPro.missingFromDateTime!;
+                                        endDate = salesManagerPro.missingToDateTime!;
+                                      } else {
+                                        DateTime day = DateTime.now();
+                                        firstDate = DateTime(day.year, day.month, day.day);
+                                        endDate = firstDate.add(const Duration(
+                                            hours: 23, minutes: 59, seconds: 59));
+                                      }
+
+                                      String category = salesManagerPro
+                                          .selectedRouteCategoryForMissingOrExcessAdjust;
+                                      String subTab = salesManagerPro.selectedShortageSubTab;
+                                      final fetchRoute = isAll ? 'All' : newRoute;
+                                      if (category == "Missing") {
+                                        salesManagerPro.fetchMissingProductsGmHome(
+                                          firstDate,
+                                          endDate,
+                                          fetchRoute,
+                                          subTab,
+                                        );
+                                      } else {
+                                        salesManagerPro.fetchExcessProductsGmHome(
+                                          firstDate,
+                                          endDate,
+                                          fetchRoute,
+                                        );
+                                      }
+                                    },
+                                    items: [
+                                      DropdownMenuItem<String>(
+                                        value: 'All',
+                                        child: Text(
+                                          "All Routes",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            color: Colors.black,
+                                          ),
+                                        ),
                                       ),
+                                      ...uniqueRouteNames.map((name) {
+                                        return DropdownMenuItem<String>(
+                                          value: name,
+                                          child: Text(
+                                            name,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 14,
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                        );
+                                      }),
                                     ],
                                   ),
-                                  child: child,
                                 );
                               },
-                              suggestionsCallback: (pattern) async {
-                                return salesManagerPro.salesManagerRoutes
-                                    .where((route) => route.routeName
-                                        .toLowerCase()
-                                        .contains(pattern.toLowerCase()))
-                                    .toList();
-                              },
-                              itemBuilder:
-                                  (context, RoutesForSalesManagerModel suggestion) {
-                                return ListTile(
-                                  title: Text(
-                                    suggestion.routeName,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: "Poppins",
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                );
-                              },
-                              onSelected: (RoutesForSalesManagerModel suggestion) {
-                                salesManagerPro
-                                    .selectRouteNumber(suggestion.routeName);
-
-                                DateTime firstDate;
-                                DateTime endDate;
-                                if (salesManagerPro.missingFromDateTime != null && salesManagerPro.missingToDateTime != null) {
-                                  firstDate = salesManagerPro.missingFromDateTime!;
-                                  endDate = salesManagerPro.missingToDateTime!;
-                                } else {
-                                  DateTime day = DateTime.now();
-                                  firstDate = DateTime(day.year, day.month, day.day);
-                                  endDate = firstDate.add(const Duration(
-                                      hours: 23, minutes: 59, seconds: 59));
-                                }
-
-                                if (salesManagerPro
-                                        .selectedRouteCategoryForMissingOrExcessAdjust ==
-                                    "Missing") {
-                                  salesManagerPro.fetchMissingProductsGmHome(
-                                    firstDate,
-                                    endDate,
-                                    suggestion.routeName,
-                                    salesManagerPro.selectedShortageSubTab,
-                                  );
-                                } else {
-                                  salesManagerPro.fetchExcessProductsGmHome(
-                                    firstDate,
-                                    endDate,
-                                    suggestion.routeName,
-                                  );
-                                }
-
-                                FocusScope.of(context).unfocus();
-                              },
-                              emptyBuilder: (context) => const Padding(
-                                padding: EdgeInsets.all(8.0),
-                                child: Text(
-                                  'No routes found',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: "Poppins",
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ),
-                              hideOnEmpty: true,
-                              hideOnError: true,
-                              hideOnLoading: true,
                             ),
                           ),
                         ),

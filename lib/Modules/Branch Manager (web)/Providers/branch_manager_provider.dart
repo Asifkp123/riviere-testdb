@@ -8459,8 +8459,10 @@ class BranchManagerProvider extends ChangeNotifier {
           productList,
           addedDate,
         );
-        missingProductsList.add(model);
-        setInitialQuantities(model);
+        if (!missingProductsList.any((m) => m.docId == doc.id)) {
+          missingProductsList.add(model);
+          setInitialQuantities(model);
+        }
       }
       isLoadingMissing = false;
       notifyListeners();
@@ -8576,8 +8578,10 @@ class BranchManagerProvider extends ChangeNotifier {
           productList,
           addedDate,
         );
-        missingProductsList.add(model);
-        setInitialQuantities(model);
+        if (!missingProductsList.any((m) => m.docId == doc.id)) {
+          missingProductsList.add(model);
+          setInitialQuantities(model);
+        }
       }
       isLoadingMissing = false;
       notifyListeners();
@@ -8701,8 +8705,10 @@ class BranchManagerProvider extends ChangeNotifier {
           productList,
           addedDate,
         );
-        missingProductsList.add(model);
-        setInitialQuantities(model);
+        if (!missingProductsList.any((m) => m.docId == doc.id)) {
+          missingProductsList.add(model);
+          setInitialQuantities(model);
+        }
       }
       isLoadingMissing = false;
       notifyListeners();
@@ -8714,7 +8720,7 @@ class BranchManagerProvider extends ChangeNotifier {
       session.end();
     }
   }
-
+ // 
   Future<void> fetchExcessProducts(DateTime startDate, DateTime endDate,
       String routeId, String routeNumber) async {
         final session = FirestoreLogger.I.startSession(
@@ -8777,18 +8783,20 @@ class BranchManagerProvider extends ChangeNotifier {
           }
         }
 
-        excessProductsList.add(
-          MissingAndExcessModel(
-            data["ADDED_BY_NAME"] ?? "",
-            doc.id,
-            docRouteNumber,
-            data["ORDER_STATUS"] ?? "",
-            data["TYPE"] ?? "",
-            data["APPROVAL_STATUS"] ?? "",
-            productList,
-            addedDate,
-          ),
-        );
+        if (!excessProductsList.any((m) => m.docId == doc.id)) {
+          excessProductsList.add(
+            MissingAndExcessModel(
+              data["ADDED_BY_NAME"] ?? "",
+              doc.id,
+              docRouteNumber,
+              data["ORDER_STATUS"] ?? "",
+              data["TYPE"] ?? "",
+              data["APPROVAL_STATUS"] ?? "",
+              productList,
+              addedDate,
+            ),
+          );
+        }
       }
 
       isLoadingExcess = false;
@@ -8863,18 +8871,20 @@ class BranchManagerProvider extends ChangeNotifier {
           }
         }
 
-        excessProductsList.add(
-          MissingAndExcessModel(
-            data["ADDED_BY_NAME"] ?? "",
-            doc.id,
-            docRouteNumber,
-            data["ORDER_STATUS"] ?? "",
-            data["TYPE"] ?? "",
-            data["APPROVAL_STATUS"] ?? "",
-            productList,
-            addedDate,
-          ),
-        );
+        if (!excessProductsList.any((m) => m.docId == doc.id)) {
+          excessProductsList.add(
+            MissingAndExcessModel(
+              data["ADDED_BY_NAME"] ?? "",
+              doc.id,
+              docRouteNumber,
+              data["ORDER_STATUS"] ?? "",
+              data["TYPE"] ?? "",
+              data["APPROVAL_STATUS"] ?? "",
+              productList,
+              addedDate,
+            ),
+          );
+        }
       }
 
       isLoadingExcess = false;
@@ -8950,18 +8960,20 @@ class BranchManagerProvider extends ChangeNotifier {
           }
         }
 
-        excessProductsList.add(
-          MissingAndExcessModel(
-            data["ADDED_BY_NAME"] ?? "",
-            doc.id,
-            docRouteNumber,
-            data["ORDER_STATUS"] ?? "",
-            data["TYPE"] ?? "",
-            data["APPROVAL_STATUS"] ?? "",
-            productList,
-            addedDate,
-          ),
-        );
+        if (!excessProductsList.any((m) => m.docId == doc.id)) {
+          excessProductsList.add(
+            MissingAndExcessModel(
+              data["ADDED_BY_NAME"] ?? "",
+              doc.id,
+              docRouteNumber,
+              data["ORDER_STATUS"] ?? "",
+              data["TYPE"] ?? "",
+              data["APPROVAL_STATUS"] ?? "",
+              productList,
+              addedDate,
+            ),
+          );
+        }
       }
 
       isLoadingExcess = false;
@@ -9229,42 +9241,99 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchRoutesForMissing() async {
+  Future<void> fetchRoutesForMissing({String? regionId, String? regionName}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRoutesForMissing',
     );
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionId = prefs.getString('regionId').toString();
+    String targetRegionId = (regionId != null && regionId.isNotEmpty) ? regionId.trim() : '';
+    if (targetRegionId.isEmpty) {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      targetRegionId = prefs.getString('regionId')?.toString().trim() ?? '';
+    }
+    String targetRegionName = (regionName != null && regionName.isNotEmpty) ? regionName.trim() : '';
+    if (targetRegionName.isEmpty) {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      targetRegionName = prefs.getString('region')?.toString().trim() ?? '';
+    }
     salesManagerRoutes.clear();
     try {
-      salesManagerRoutes.add(RoutesForSalesManagerModel(
-        "",
-        "All",
-        "",
-        '',
-      ));
-      final routesSnapshot = await db
-          .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
-          .get();
-          session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
-      if (routesSnapshot.docs.isNotEmpty) {
+      QuerySnapshot? routesSnapshot;
+      if (targetRegionId.isNotEmpty) {
+        routesSnapshot = await db
+            .collection('ROUTES')
+            .where('REGION_ID', isEqualTo: targetRegionId)
+            .get();
+        session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+
+        if (routesSnapshot.docs.isEmpty) {
+          final intVal = int.tryParse(targetRegionId);
+          if (intVal != null) {
+            routesSnapshot = await db
+                .collection('ROUTES')
+                .where('REGION_ID', isEqualTo: intVal)
+                .get();
+            session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+          }
+        }
+      }
+
+      // If no routes found by REGION_ID, try by REGION_NAME
+      if ((routesSnapshot == null || routesSnapshot.docs.isEmpty) && targetRegionName.isNotEmpty) {
+        routesSnapshot = await db
+            .collection('ROUTES')
+            .where('REGION_NAME', isEqualTo: targetRegionName)
+            .get();
+        session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+      }
+
+      // Fallback: If targetRegionId itself was a region name
+      if ((routesSnapshot == null || routesSnapshot.docs.isEmpty) && targetRegionId.isNotEmpty) {
+        routesSnapshot = await db
+            .collection('ROUTES')
+            .where('REGION_NAME', isEqualTo: targetRegionId)
+            .get();
+        session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+      }
+
+      // Fallback: REGION field
+      if ((routesSnapshot == null || routesSnapshot.docs.isEmpty) && targetRegionName.isNotEmpty) {
+        routesSnapshot = await db
+            .collection('ROUTES')
+            .where('REGION', isEqualTo: targetRegionName)
+            .get();
+        session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+      }
+      if ((routesSnapshot == null || routesSnapshot.docs.isEmpty) && targetRegionId.isNotEmpty) {
+        routesSnapshot = await db
+            .collection('ROUTES')
+            .where('REGION', isEqualTo: targetRegionId)
+            .get();
+        session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+      }
+
+      if (routesSnapshot != null && routesSnapshot.docs.isNotEmpty) {
         for (final doc in routesSnapshot.docs) {
-          final data = doc.data();
+          final data = doc.data() as Map<String, dynamic>;
           final routeId = data["ROUTE_ID"] ?? "";
           final routeName = data["ROUTE_NO"] ?? "";
-          final regionName = data["REGION_NAME"] ?? "";
+          final rName = data["REGION_NAME"] ?? data["REGION"] ?? targetRegionName;
+          final rId = data["REGION_ID"] ?? targetRegionId;
 
-          // Add the route to the list
-          salesManagerRoutes.add(RoutesForSalesManagerModel(
-            routeId,
-            routeName,
-            regionName,
-            regionId,
-          ));
+          // Add the route to the list if not already present and not 'all'
+          if (routeName.toString().trim().isNotEmpty &&
+              routeName.toString().trim().toLowerCase() != 'all' &&
+              !salesManagerRoutes.any((r) => r.routeName == routeName)) {
+            salesManagerRoutes.add(RoutesForSalesManagerModel(
+              routeId,
+              routeName,
+              rName,
+              rId.toString(),
+            ));
+          }
         }
-        notifyListeners();
+        salesManagerRoutes.sort((a, b) => a.routeName.compareTo(b.routeName));
       }
+      notifyListeners();
     } catch (e) {
       notifyListeners();
     } finally {
@@ -9272,40 +9341,42 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchRoutesForMissingGmHome() async {
+  Future<void> fetchRoutesForMissingGmHome({String? regionId, String? regionName}) async {
+    if ((regionId != null && regionId.isNotEmpty && regionId != "all" && regionId != "All") ||
+        (regionName != null && regionName.isNotEmpty && regionName != "all" && regionName != "All")) {
+      await fetchRoutesForMissing(regionId: regionId, regionName: regionName);
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRoutesForMissingGmHome',
     );
     salesManagerRoutes.clear();
     try {
-      salesManagerRoutes.add(RoutesForSalesManagerModel(
-        "",
-        "All",
-        "",
-        '',
-      ));
       final routesSnapshot = await db
           .collection('ROUTES')
-          // .where('REGION_ID', isEqualTo: regionId)
           .get();
-          session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+      session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
       if (routesSnapshot.docs.isNotEmpty) {
         for (final doc in routesSnapshot.docs) {
           final data = doc.data();
           final routeId = data["ROUTE_ID"] ?? "";
           final routeName = data["ROUTE_NO"] ?? "";
-          final regionName = data["REGION_NAME"] ?? "";
+          final rName = data["REGION_NAME"] ?? "";
+          final rId = data["REGION_ID"] ?? "";
 
-          // Add the route to the list
-          salesManagerRoutes.add(RoutesForSalesManagerModel(
-            routeId,
-            routeName,
-            regionName,
-            "regionId",
-          ));
+          // Add the route to the list if not duplicate and not all
+          if (routeName.toString().toLowerCase() != 'all' &&
+              !salesManagerRoutes.any((r) => r.routeName == routeName)) {
+            salesManagerRoutes.add(RoutesForSalesManagerModel(
+              routeId,
+              routeName,
+              rName,
+              rId.toString(),
+            ));
+          }
         }
-        notifyListeners();
       }
+      notifyListeners();
     } catch (e) {
       notifyListeners();
     } finally {
@@ -9313,47 +9384,8 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchRoutesForMissingForAdmin(String regionId) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchRoutesForMissingForAdmin',
-    );
-    // SharedPreferences prefs = await SharedPreferences.getInstance();
-    // String regionId = prefs.getString('regionId').toString();
-    salesManagerRoutes.clear();
-    try {
-      salesManagerRoutes.add(RoutesForSalesManagerModel(
-        "",
-        "All",
-        "",
-        '',
-      ));
-      final routesSnapshot = await db
-          .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
-          .get();
-          session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
-      if (routesSnapshot.docs.isNotEmpty) {
-        for (final doc in routesSnapshot.docs) {
-          final data = doc.data();
-          final routeId = data["ROUTE_ID"] ?? "";
-          final routeName = data["ROUTE_NO"] ?? "";
-          final regionName = data["REGION_NAME"] ?? "";
-
-          // Add the route to the list
-          salesManagerRoutes.add(RoutesForSalesManagerModel(
-            routeId,
-            routeName,
-            regionName,
-            regionId,
-          ));
-        }
-        notifyListeners();
-      }
-    } catch (e) {
-      notifyListeners();
-    } finally {
-      session.end();
-    }
+  Future<void> fetchRoutesForMissingForAdmin(String regionId, {String? regionName}) async {
+    await fetchRoutesForMissing(regionId: regionId, regionName: regionName);
   }
 
   Map<String, int> initialQuantities = {};

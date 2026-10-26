@@ -393,7 +393,14 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentAndExcessTabBar(
               routeId: sidebarProvider.selectedRouteId ?? '',
-              regionId: widget.regionId,
+              regionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionName: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName
+                  : widget.regionName,
               from: sidebarProvider.fromShortage ?? '',
             );
           // if (sidebarProvider.newEnqu == true)
@@ -437,7 +444,14 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentAndExcessTabBar(
               routeId: sidebarProvider.selectedRouteId ?? '',
-              regionId: widget.regionId,
+              regionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionName: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName
+                  : widget.regionName,
               from: sidebarProvider.fromShortage ?? '',
             );
 
