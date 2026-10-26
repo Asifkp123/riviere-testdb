@@ -31,6 +31,11 @@ class AppDateButton extends StatelessWidget {
 
   String _getDisplayText() {
     if (fromDate != null && toDate != null) {
+      if (fromDate!.year == toDate!.year &&
+          fromDate!.month == toDate!.month &&
+          fromDate!.day == toDate!.day) {
+        return _formatDate(fromDate!);
+      }
       return "${_formatDate(fromDate!)} - ${_formatDate(toDate!)}";
     } else if (fromDate != null) {
       return _formatDate(fromDate!);

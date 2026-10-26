@@ -1595,6 +1595,7 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> updateData = {
         "CALLED_STATUS": "Rescheduled",
         "CALL_TYPE_STATUS": "RESCHEDULED",
+        "COMPLAINT_STATUS": "Rescheduled",
         "ORDER_STATUS": "Rescheduled",
         "PHONE_ORDER_STATUS": "Rescheduled",
         "STATUS": "Rescheduled",
@@ -1632,6 +1633,9 @@ class SalesManProvider extends ChangeNotifier {
       batch.set(db.collection('CUSTOMER_COMPLAINTS').doc(docId), updateData,
           SetOptions(merge: true));
       session.trackWrite('CUSTOMER_COMPLAINTS', 'doc');
+      batch.set(db.collection('TICKETS').doc(docId), updateData,
+          SetOptions(merge: true));
+      session.trackWrite('TICKETS', 'doc');
 
       // Also update SERVICE_REQUEST if it exists
       batch.set(

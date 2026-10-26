@@ -455,8 +455,13 @@ class _HomeScreenForBranchManagerState extends State<HomeScreenForBranchManager>
                                         Expanded(
                                           child: InkWell(
                                             onTap: () {
+                                              final effectiveRegionId = _selectedRegionId.isNotEmpty
+                                                  ? _selectedRegionId
+                                                  : (widget.regionId ?? '');
                                               provider.showNewCustomerScreen(
                                                 Provider.of<BranchManagerSalesProvider>(context, listen: false),
+                                                regionId: effectiveRegionId,
+                                                regionName: _selectedRegionName,
                                               );
                                               //callNext(const AssignedToMeScreen(), context);
                                             },

@@ -1,115 +1,336 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
+import 'package:riviere/Modules/Branch Manager (web)/Branch Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Providers/MainProvider.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/widgets/widget_for_customer_care_manager.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/models/NewCustomerModel.dart';
+import 'package:riviere/Modules/Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
+import 'package:riviere/Modules/Branch Manager (web)/views/sales/Sales Men/models/NewCustomerModel.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 
-class NewCustomer extends StatelessWidget {
+class NewCustomer extends StatefulWidget {
   final String from;
-  NewCustomer({super.key, this.from = 'HOME'});
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
 
-  List<String> generateRoutes() {
-    return List.generate(
-      55,
-      (index) => 'Route-${101 + index}',
+  const NewCustomer({
+    super.key,
+    this.from = 'HOME',
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
+
+  @override
+  State<NewCustomer> createState() => _NewCustomerState();
+}
+
+class _NewCustomerState extends State<NewCustomer> {
+  final ValueNotifier<String?> selectedRegionNotifier =
+      ValueNotifier<String?>(null);
+  String? _savedJobRole;
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      _savedJobRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion {
+    if (selectedRegionNotifier.value != null &&
+        selectedRegionNotifier.value!.isNotEmpty) {
+      return selectedRegionNotifier.value;
+    }
+    if (isBranchManager) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      return widget.branchRegion ??
+          (adminPro.bmRegionNames.isNotEmpty
+              ? adminPro.bmRegionNames.first
+              : null);
+    }
+    return null;
+  }
+
+  String _resolveRegionId(AdminProvider adminPro, String? regionName) {
+    if (regionName == null ||
+        regionName.isEmpty ||
+        regionName == 'Region' ||
+        regionName == 'All') {
+      return '';
+    }
+    if (widget.branchRegion != null &&
+        widget.branchRegion!.toLowerCase() == regionName.toLowerCase() &&
+        widget.branchRegionId != null &&
+        widget.branchRegionId!.isNotEmpty) {
+      return widget.branchRegionId!;
+    }
+    final bmIdx = adminPro.bmRegionNames.indexOf(regionName);
+    if (bmIdx != -1 && bmIdx < adminPro.bmRegionIds.length) {
+      return adminPro.bmRegionIds[bmIdx];
+    }
+    for (var r in adminPro.regionModelList) {
+      if (r.regionName.toLowerCase() == regionName.toLowerCase()) {
+        return r.regionId;
+      }
+    }
+    return '';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (isBranchManager &&
+        widget.branchRegion != null &&
+        widget.branchRegion!.isNotEmpty) {
+      selectedRegionNotifier.value = widget.branchRegion;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      final storedRole = prefs.getString('job_role') ??
+          prefs.getString('STAFF_JOB_ROLE') ??
+          prefs.getString('jobRole') ??
+          prefs.getString('staffJobRole');
+      if (storedRole != null && storedRole.isNotEmpty) {
+        _savedJobRole = storedRole;
+      }
+
+      if (!mounted) return;
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      final bmPro =
+          Provider.of<BranchManagerSalesProvider>(context, listen: false);
+
+      if (isBranchManager) {
+        final regions = await adminPro.loadBmAssignedRegions(
+          branchRegion: widget.branchRegion,
+          branchRegionId: widget.branchRegionId,
+        );
+        if (mounted) {
+          if (selectedRegionNotifier.value == null ||
+              selectedRegionNotifier.value!.isEmpty) {
+            final defaultReg = widget.branchRegion ??
+                (regions.isNotEmpty ? regions.first : null);
+            if (defaultReg != null && defaultReg.isNotEmpty) {
+              setState(() {
+                selectedRegionNotifier.value = defaultReg;
+              });
+            }
+          }
+        }
+      }
+
+      if (adminPro.regionListForRepost.length <= 1) {
+        adminPro.fetchRegionsFromFirestore();
+      }
+
+      final currentReg = effectiveRegion;
+      final regId = _resolveRegionId(adminPro, currentReg);
+      if (regId.isNotEmpty) {
+        bmPro.fetchRoutesByRegionGMHome(regionId: regId);
+      } else {
+        bmPro.fetchRoutesByRegionGMHome();
+      }
+
+      final now = DateTime.now();
+      final start = DateTime(now.year, now.month, now.day);
+      final end = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      bmPro.setDateRange(start, end);
+
+      _fetchData();
+    });
+  }
+
+  @override
+  void dispose() {
+    selectedRegionNotifier.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant NewCustomer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.branchRegion != oldWidget.branchRegion ||
+        widget.branchRegionId != oldWidget.branchRegionId) {
+      if (widget.branchRegion != null && widget.branchRegion!.isNotEmpty) {
+        selectedRegionNotifier.value = widget.branchRegion;
+      }
+      final now = DateTime.now();
+      final start = DateTime(now.year, now.month, now.day);
+      final end = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final bmPro =
+          Provider.of<BranchManagerSalesProvider>(context, listen: false);
+      bmPro.setDateRange(start, end);
+      _fetchData();
+    }
+  }
+
+  void _fetchData({int page = 0}) {
+    if (!mounted) return;
+    final salesPro =
+        Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    final reg = effectiveRegion;
+    final regionId = _resolveRegionId(adminPro, reg);
+
+    salesPro.limit = rowsPerPage;
+    salesPro.gmLimit = rowsPerPage;
+
+    if (page == 0) {
+      if (regionId.isNotEmpty) {
+        salesPro.setBranchRegion(regionId);
+        salesPro.getBranchAllNewCustomersGM(
+          widget.from,
+          salesPro.routeNoSelected,
+          regionId,
+        );
+      } else if (isBranchManager) {
+        salesPro.getBranchAllNewCustomers(
+          widget.from,
+          salesPro.routeNoSelected,
+        );
+      } else {
+        salesPro.getBranchAllNewCustomersGMHome(
+          widget.from,
+          salesPro.routeNoSelected,
+        );
+      }
+    } else {
+      if (regionId.isNotEmpty) {
+        salesPro.fetchCustomersReportsAtPageGM(
+          page,
+          widget.from,
+          salesPro.routeNoSelected,
+          regionId,
+        );
+      } else if (isBranchManager) {
+        salesPro.fetchCustomersReportsAtPage(
+          page,
+          widget.from,
+          salesPro.routeNoSelected,
+        );
+      } else {
+        salesPro.fetchCustomersReportsAtPageGMHome(
+          page,
+          widget.from,
+          salesPro.routeNoSelected,
+        );
+      }
+    }
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
+      }
+    });
+  }
+
+  Widget _buildPaginationRow(
+      BranchManagerSalesProvider salesPro, int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        if (salesPro.loaderBool) return;
+        setState(() {
+          currentPage = page;
+        });
+        _fetchData(page: page - 1);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
     );
   }
 
+
+
   final List<String> allColumns = [
-    'SL',
+    'Sl No',
+    'Region',
     'Route',
-    'Customer',
-    'Joined Date',
-    'Sales Executive',
+    'Join Date',
+    'Customer Category',
+    'Added By Type',
+    'Added By Staff',
+    'Customer Name',
     'Initial Bottles',
     'DSR Bottles',
     'This Week',
     'Last Week',
-    '2nd Last week'
-  ];
-  final List<List<String>> allRows = [
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2',
-    ],
-    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2'
-    ],
-    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2'
-    ],
-    [
-      '109',
-      'Faris KP',
-      '08/12/2024/',
-      'Muhammed RC',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2',
-    ],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
+    '2nd Last Week',
   ];
 
   Widget _buildDataTable(List<String> columns,
       List<NewCustomerModel> customerList, BuildContext context) {
-    // Define fixed column widths matching the headers and rows perfectly
     final Map<int, TableColumnWidth> columnWidths = const {
-      0: FixedColumnWidth(60.0),   // SL
-      1: FixedColumnWidth(100.0),  // Route
-      2: FixedColumnWidth(200.0),  // Customer
-      3: FixedColumnWidth(130.0),  // Joined Date
-      4: FixedColumnWidth(180.0),  // Sales Executive
-      5: FixedColumnWidth(120.0),  // Initial Bottles
-      6: FixedColumnWidth(120.0),  // DSR Bottles
-      7: FixedColumnWidth(100.0),  // This Week
-      8: FixedColumnWidth(100.0),  // Last Week
-      9: FixedColumnWidth(120.0),  // 2nd Last week
+      0: FixedColumnWidth(60.0), // Sl No
+      1: FixedColumnWidth(120.0), // Region
+      2: FixedColumnWidth(100.0), // Route
+      3: FixedColumnWidth(120.0), // Join Date
+      4: FixedColumnWidth(160.0), // Customer Category
+      5: FixedColumnWidth(140.0), // Added By Type
+      6: FixedColumnWidth(160.0), // Added By Staff
+      7: FixedColumnWidth(200.0), // Customer Name
+      8: FixedColumnWidth(120.0), // Initial Bottles
+      9: FixedColumnWidth(120.0), // DSR Bottles
+      10: FixedColumnWidth(100.0), // This Week
+      11: FixedColumnWidth(100.0), // Last Week
+      12: FixedColumnWidth(120.0), // 2nd Last Week
     };
 
     final headerTable = Table(
@@ -134,12 +355,12 @@ class NewCustomer extends StatelessWidget {
             );
 
             if ([
-              'Joined Date',
+              'Join Date',
               'Initial Bottles',
               'DSR Bottles',
               'This Week',
               'Last Week',
-              '2nd Last week'
+              '2nd Last Week'
             ].contains(column)) {
               label = Row(
                 mainAxisSize: MainAxisSize.min,
@@ -179,15 +400,22 @@ class NewCustomer extends StatelessWidget {
           final customer = customerList[index];
           final List<String> rowData = [
             customer.slNo.toString(),
-            customer.rountNo,
-            customer.name,
+            customer.region.isNotEmpty ? customer.region : '-',
+            customer.rountNo.isNotEmpty ? customer.rountNo : '-',
             _formatDate(customer.joinDate),
-            customer.addedExcecutive,
+            customer.customerCategory.isNotEmpty
+                ? customer.customerCategory
+                : '-',
+            customer.addedByType.isNotEmpty ? customer.addedByType : '-',
+            customer.addedExcecutive.isNotEmpty
+                ? customer.addedExcecutive
+                : '-',
+            customer.name.isNotEmpty ? customer.name : '-',
             customer.intialBottles.toString(),
             customer.dsrBottles.toString(),
-            customer.thisWeek,
-            customer.lastWeek,
-            customer.secondLastWeek,
+            customer.thisWeek.isNotEmpty ? customer.thisWeek : '-',
+            customer.lastWeek.isNotEmpty ? customer.lastWeek : '-',
+            customer.secondLastWeek.isNotEmpty ? customer.secondLastWeek : '-',
           ];
 
           return TableRow(
@@ -198,7 +426,8 @@ class NewCustomer extends StatelessWidget {
               final cell = entry.value;
               final columnIndex = entry.key;
               return Container(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
                 alignment: _isAlignedRight(columnIndex, columns)
                     ? Alignment.centerRight
                     : Alignment.centerLeft,
@@ -217,7 +446,7 @@ class NewCustomer extends StatelessWidget {
       ),
     );
 
-    const double totalWidth = 1230.0;
+    const double totalWidth = 1620.0;
 
     return SizedBox(
       width: double.infinity,
@@ -247,7 +476,7 @@ class NewCustomer extends StatelessWidget {
       'DSR Bottles',
       'This Week',
       'Last Week',
-      '2nd Last week'
+      '2nd Last Week'
     ];
     if (columnIndex < columns.length) {
       return alignedColumns.contains(columns[columnIndex]);
@@ -255,8 +484,16 @@ class NewCustomer extends StatelessWidget {
     return false;
   }
 
-  Widget _buildFilters(BuildContext context, BranchManagerSalesProvider salesPro,
-      double height, double width) {
+  Widget _buildFilters(
+      BuildContext context,
+      BranchManagerSalesProvider salesPro,
+      AdminProvider adminPro,
+      double height,
+      double width) {
+    final regionList = isBranchManager
+        ? adminPro.bmRegionNames
+        : adminPro.regionListForRepost.where((r) => r != 'Region').toList();
+
     return Row(
       children: [
         Expanded(
@@ -266,21 +503,36 @@ class NewCustomer extends StatelessWidget {
             return Row(
               children: [
                 Visibility(
-                    visible: from == 'ROUTE',
-                    child: IconButton(
-                        onPressed: () {
-                          finish(context);
-                        },
-                        icon: const Icon(Icons.arrow_back_ios))),
+                  visible: widget.from == 'ROUTE',
+                  child: IconButton(
+                    onPressed: () {
+                      finish(context);
+                    },
+                    icon: const Icon(Icons.arrow_back_ios),
+                  ),
+                ),
+                // Region Filter (Added to old filters)
                 Visibility(
-                  visible: from != 'ROUTE',
+                  visible: widget.from != 'ROUTE',
                   child: Expanded(
                     child: buildDropdownField(
-                      ' Route',
-                      bmPro.routeList,
-                      bmPro.selectedActivityRoute,
+                      'Region',
+                      regionList,
+                      selectedRegionNotifier,
                       (value) {
-                        bmPro.selectedActivityRoutee = value;
+                        setState(() {
+                          selectedRegionNotifier.value = value;
+                          currentPage = 1;
+                        });
+                        bmPro.selectedActivityRoutee = null;
+                        bmPro.selectedActivityRoute.value = null;
+
+                        final regId = _resolveRegionId(adminPro, value);
+                        if (regId.isNotEmpty) {
+                          bmPro.fetchRoutesByRegionGMHome(regionId: regId);
+                        } else {
+                          bmPro.fetchRoutesByRegionGMHome();
+                        }
                       },
                       100,
                       height / 17,
@@ -289,19 +541,48 @@ class NewCustomer extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 16.0),
+                if (widget.from != 'ROUTE') const SizedBox(width: 16.0),
+                // Route Filter
+                Visibility(
+                  visible: widget.from != 'ROUTE',
+                  child: Expanded(
+                    child: buildDropdownField(
+                      ' Route',
+                      bmPro.routeList,
+                      bmPro.selectedActivityRoute,
+                      (value) {
+                        bmPro.selectedActivityRoutee = value;
+                        setState(() {
+                          currentPage = 1;
+                        });
+                      },
+                      100,
+                      height / 17,
+                      width / 125,
+                      16,
+                    ),
+                  ),
+                ),
+                if (widget.from != 'ROUTE') const SizedBox(width: 16.0),
+                // Date Range Filter
                 SizedBox(
-                  width: 300,
+                  width: 250,
                   child: InkWell(
                     onTap: () {
-                      _showDateRangePickerDialog(context, salesPro);
+                      _showDateRangePickerDialog(context, salesPro, () {
+                        setState(() {
+                          currentPage = 1;
+                        });
+                      });
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      height: height / 17,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(30),
                         color: Colors.white,
-                        border: Border.all(color: Colors.grey),
+                        border: Border.all(
+                            color: const Color(0xFF9B9B9B), width: 1),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,
@@ -309,19 +590,21 @@ class NewCustomer extends StatelessWidget {
                           const Icon(
                             Icons.calendar_month,
                             color: black5454,
-                            size: 24,
+                            size: 20,
                           ),
-                          const SizedBox(width: 5),
-                          Text(
-                            salesPro.selectedFromDate != null &&
-                                    salesPro.selectedToDate != null
-                                ? "${salesPro.formattedSelectedFromDate} - ${salesPro.formattedSelectedToDate}"
-                                : "Select Date Range",
-                            style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: black5454),
-                            overflow: TextOverflow.ellipsis,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              salesPro.selectedFromDate != null &&
+                                      salesPro.selectedToDate != null
+                                  ? "${_formatDate(salesPro.selectedFromDate)} - ${_formatDate(salesPro.selectedToDate)}"
+                                  : "Select Date Range",
+                              style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: black5454),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ],
                       ),
@@ -329,13 +612,17 @@ class NewCustomer extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 16.0),
+                // Added By Type Filter
                 Expanded(
                   child: buildDropdownField(
                     'Select Added Type',
-                    ['salesman', 'sales executive'],
+                    ['salesman', 'sales executive', 'driver', 'sales manager'],
                     bmPro.selectedAddedType,
                     (value) {
                       bmPro.filterSelectedCategory = value;
+                      setState(() {
+                        currentPage = 1;
+                      });
                     },
                     100,
                     height / 17,
@@ -347,11 +634,9 @@ class NewCustomer extends StatelessWidget {
             );
           }),
         ),
-        const SizedBox(
-          width: 10,
-        ),
-        Consumer<BranchManagerSalesProvider>(
-            builder: (context, valuee, child) {
+        const SizedBox(width: 10),
+        // Apply Button
+        Consumer<BranchManagerSalesProvider>(builder: (context, valuee, child) {
           return ElevatedButton(
             style: ElevatedButton.styleFrom(
               elevation: 0,
@@ -363,16 +648,20 @@ class NewCustomer extends StatelessWidget {
               if (valuee.selectedFromDate != null ||
                   valuee.selectedToDate != null ||
                   valuee.selectedActivityRoutee != null ||
-                  valuee.filterSelectedCategory != null) {
-                valuee.getBranchAllNewCustomers(
-                    from, valuee.routeNoSelected);
+                  valuee.filterSelectedCategory != null ||
+                  (selectedRegionNotifier.value != null &&
+                      selectedRegionNotifier.value!.isNotEmpty)) {
+                setState(() {
+                  currentPage = 1;
+                });
+                _fetchData(page: 0);
               } else {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(const SnackBar(
-                  content: Center(
-                      child: Text('Please select Filter Options')),
-                  backgroundColor: Colors.black,
-                ));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Center(child: Text('Please select Filter Options')),
+                    backgroundColor: Colors.black,
+                  ),
+                );
               }
             },
             child: Container(
@@ -380,7 +669,7 @@ class NewCustomer extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: blue3F9D,
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(30),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -395,15 +684,47 @@ class NewCustomer extends StatelessWidget {
             ),
           );
         }),
-        const SizedBox(
-          width: 10,
-        ),
+        const SizedBox(width: 10),
+        // Refresh Button
         InkWell(
           onTap: () {
+            setState(() {
+              currentPage = 1;
+            });
             BranchManagerSalesProvider bmSalesProvider =
-                Provider.of<BranchManagerSalesProvider>(context,
-                    listen: false);
-            bmSalesProvider.clearFilterNewCustomers(from);
+                Provider.of<BranchManagerSalesProvider>(context, listen: false);
+            bmSalesProvider.limit = rowsPerPage;
+            bmSalesProvider.gmLimit = rowsPerPage;
+            final now = DateTime.now();
+            final start = DateTime(now.year, now.month, now.day);
+            final end = DateTime(now.year, now.month, now.day, 23, 59, 59);
+            if (isBranchManager) {
+              bmSalesProvider.clearFilterNewCustomers(widget.from);
+              bmSalesProvider.setDateRange(start, end);
+              final defReg = widget.branchRegion ??
+                  (adminPro.bmRegionNames.isNotEmpty
+                      ? adminPro.bmRegionNames.first
+                      : null);
+              setState(() {
+                selectedRegionNotifier.value = defReg;
+              });
+              final regId = _resolveRegionId(adminPro, defReg);
+              if (regId.isNotEmpty) {
+                bmSalesProvider.fetchRoutesByRegionGMHome(regionId: regId);
+                bmSalesProvider.getBranchAllNewCustomersGM(
+                    widget.from, '', regId);
+              } else {
+                bmSalesProvider.getBranchAllNewCustomers(widget.from, '');
+              }
+            } else {
+              bmSalesProvider.clearFilterNewCustomersGMHome(widget.from);
+              bmSalesProvider.setDateRange(start, end);
+              setState(() {
+                selectedRegionNotifier.value = null;
+              });
+              bmSalesProvider.fetchRoutesByRegionGMHome();
+              bmSalesProvider.getBranchAllNewCustomersGMHome(widget.from, '');
+            }
           },
           child: Container(
             width: 35,
@@ -419,19 +740,29 @@ class NewCustomer extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(
-          width: 10,
-        ),
+        const SizedBox(width: 10),
+        // Excel Export Button
         Consumer<BranchManagerSalesProvider>(
           builder: (context, val, _) {
             return InkWell(
               onTap: val.isExportingExcel
                   ? null
                   : () {
-                      val.exportNewCustomersToExcel(
-                        screenType: 'BM',
-                        from: from,
-                        routeNo: val.routeNoSelected,
+                      final adminPro =
+                          Provider.of<AdminProvider>(context, listen: false);
+                      final reg = effectiveRegion;
+                      final regId = _resolveRegionId(adminPro, reg);
+
+                      val.exportNewCustomersExcel(
+                        context: context,
+                        region: reg,
+                        regionId: regId,
+                        routeNo: val.selectedActivityRoutee,
+                        staffType: val.filterSelectedCategory,
+                        fromDate: val.selectedFromDate,
+                        toDate: val.selectedToDate,
+                        from: widget.from,
+                        screenType: isBranchManager ? 'BM' : 'GM_HOME',
                       );
                     },
               child: Container(
@@ -459,54 +790,37 @@ class NewCustomer extends StatelessWidget {
               ),
             );
           },
-        )
+        ),
       ],
     );
   }
 
-  Widget _buildTableSection(BranchManagerSalesProvider va, double height,
-      double width, BuildContext context) {
+  Widget _buildTableSection(BranchManagerSalesProvider va, AdminProvider adminPro,
+      double height, double width, BuildContext context) {
     if (va.loaderBool && va.filterBranchWiseNewCustomersList.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
     if (va.filterBranchWiseNewCustomersList.isEmpty) {
       return const Center(child: Text("No Customers Available"));
     }
-    return NotificationListener<ScrollNotification>(
-      onNotification: (ScrollNotification notification) {
-        if (notification is ScrollEndNotification) {
-          double maxScroll = notification.metrics.maxScrollExtent;
-          double currentScroll = notification.metrics.pixels;
-          if (maxScroll - currentScroll < 100) {
-            if (!va.isLoadingMoreCustomers && va.hasMoreCustomers) {
-              va.loadMoreCustomersGM(
-                  from, va.routeNoSelected, va.regionIdpassed);
-            }
-          }
-        }
-        return false;
-      },
-      child: Column(
-        children: [
-          Expanded(
-            child: _buildDataTable(
-                allColumns, va.filterBranchWiseNewCustomersList, context),
-          ),
-          if (va.isLoadingMoreCustomers)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16.0),
-              child: CircularProgressIndicator(),
-            ),
-          if (!va.hasMoreCustomers &&
-              va.filterBranchWiseNewCustomersList.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0),
-              child: Text('No more customers to load',
-                  style: TextStyle(color: Colors.grey[600], fontSize: 12)),
-            ),
-        ],
-      ),
-    );
+    if (va.loaderBool) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final List<NewCustomerModel> displayList;
+    if (va.customerDocCount <= 0 &&
+        va.filterBranchWiseNewCustomersList.length > rowsPerPage) {
+      int start = (currentPage - 1) * rowsPerPage;
+      int end = (start + rowsPerPage)
+          .clamp(0, va.filterBranchWiseNewCustomersList.length);
+      displayList = start < va.filterBranchWiseNewCustomersList.length
+          ? va.filterBranchWiseNewCustomersList.sublist(start, end)
+          : <NewCustomerModel>[];
+    } else {
+      displayList = va.filterBranchWiseNewCustomersList;
+    }
+
+    return _buildDataTable(allColumns, displayList, context);
   }
 
   @override
@@ -514,6 +828,7 @@ class NewCustomer extends StatelessWidget {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
     final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context);
+    final adminPro = Provider.of<AdminProvider>(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
@@ -543,7 +858,8 @@ class NewCustomer extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         border: Border.all(
-                            color: CupertinoColors.inactiveGray.withOpacity(0.34)),
+                            color:
+                                CupertinoColors.inactiveGray.withOpacity(0.34)),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -567,7 +883,7 @@ class NewCustomer extends StatelessWidget {
             ),
           ),
 
-          // 2. Main Content (Filters and Scrollable Table Body)
+          // 2. Main Content (Filters, Scrollable Table Body, and Pagination Footer)
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -581,17 +897,30 @@ class NewCustomer extends StatelessWidget {
                 ),
                 child: Consumer<BranchManagerSalesProvider>(
                   builder: (context1, salesPro, child) {
+                    final totalCount = salesPro.customerDocCount > 0
+                        ? salesPro.customerDocCount
+                        : salesPro.filterBranchWiseNewCustomersList.length;
+                    final totalPages =
+                        totalCount > 0 ? (totalCount / rowsPerPage).ceil() : 1;
+                    final currentPg = salesPro.customerDocCount > 0
+                        ? (salesPro.customerCurrentPageIndex + 1)
+                            .clamp(1, totalPages)
+                        : currentPage.clamp(1, totalPages);
+
                     return Padding(
                       padding: const EdgeInsets.all(15),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _buildFilters(context, salesPro, height, width),
+                          _buildFilters(
+                              context, salesPro, adminPro, height, width),
                           sizedBoxHT10,
                           Expanded(
                             child: _buildTableSection(
-                                salesPro, height, width, context),
+                                salesPro, adminPro, height, width, context),
                           ),
+                          const SizedBox(height: 10),
+                          _buildPaginationRow(salesPro, currentPg, totalPages),
                         ],
                       ),
                     );
@@ -600,246 +929,320 @@ class NewCustomer extends StatelessWidget {
               ),
             ),
           ),
-
-          // 3. Pagination Widget (Fixed at the bottom of the page)
-          Consumer<BranchManagerSalesProvider>(
-            builder: (context45, va, _) {
-              if (va.customerDocCount <= 0) {
-                return const SizedBox();
-              }
-              int totalPages = (va.customerDocCount / va.limit).ceil();
-              int startPage =
-                  (va.customerCurrentPageIndex - 4).clamp(1, totalPages);
-              int endPage = (startPage + 9).clamp(startPage, totalPages);
-
-              return Container(
-                height: height / 17,
-                padding: EdgeInsets.symmetric(horizontal: width / 185),
-                decoration: BoxDecoration(
-                  color: clFFFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      offset: const Offset(0, -4),
-                      blurRadius: 10,
-                      spreadRadius: 2,
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    SizedBox(width: width / 10),
-                    Row(
-                      children: [
-                        SizedBox(
-                          height: width / 50,
-                          width: width / 50,
-                          child: ElevatedButton(
-                            onPressed:
-                                va.loaderBool || va.customerCurrentPageIndex <= 0
-                                    ? null
-                                    : () => va.fetchCustomersReportsAtPage(
-                                        va.customerCurrentPageIndex - 1,
-                                        from,
-                                        va.routeNoSelected),
-                            style: ElevatedButton.styleFrom(
-                                padding: EdgeInsets.zero),
-                            child: Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              color: cl000000,
-                              size: width / 142.51,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        if (va.loaderBool)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20),
-                            child: SizedBox(
-                              width: 25,
-                              height: 25,
-                              child: CircularProgressIndicator(),
-                            ),
-                          )
-                        else
-                          Row(
-                            children: [
-                              for (int i = startPage; i <= endPage; i++)
-                                InkWell(
-                                  onTap: () => va.fetchCustomersReportsAtPage(
-                                      i - 1, from, va.routeNoSelected),
-                                  child: Container(
-                                    margin: EdgeInsets.symmetric(
-                                        horizontal: width / 350),
-                                    padding: EdgeInsets.all(width / 220),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        strokeAlign: 0.5,
-                                        color: va.customerCurrentPageIndex +
-                                                    1 ==
-                                                i
-                                            ? grey9B9B
-                                            : Colors.transparent,
-                                        width: 0.5,
-                                      ),
-                                      borderRadius: BorderRadius.circular(5.0),
-                                    ),
-                                    child: Text(
-                                      '$i',
-                                      style: TextStyle(
-                                        color: va.customerCurrentPageIndex +
-                                                    1 ==
-                                                i
-                                            ? cl000000
-                                            : grey9B9B,
-                                        fontSize: width / 125,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        const SizedBox(width: 10),
-                        SizedBox(
-                          height: width / 50,
-                          width: width / 50,
-                          child: ElevatedButton(
-                            onPressed: va.loaderBool ||
-                                    (va.customerCurrentPageIndex + 1) >=
-                                        totalPages
-                                ? null
-                                : () => va.fetchCustomersReportsAtPage(
-                                    va.customerCurrentPageIndex + 1,
-                                    from,
-                                    va.routeNoSelected),
-                            style: ElevatedButton.styleFrom(
-                                padding: EdgeInsets.zero),
-                            child: Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: cl000000,
-                              size: width / 142.51,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(width: width / 10),
-                  ],
-                ),
-              );
-            },
-          ),
         ],
       ),
     );
   }
 }
 
-String _formatDate(DateTime date) {
+String _formatDate(DateTime? date) {
+  if (date == null) return '-';
   return '${date.day.toString().padLeft(2, '0')}/'
       '${date.month.toString().padLeft(2, '0')}/'
       '${date.year}';
 }
 
 Future<void> _showDateRangePickerDialog(
-    BuildContext context, BranchManagerSalesProvider salesPro) async {
-  PickerDateRange? pickedRange;
+    BuildContext context, BranchManagerSalesProvider salesPro,
+    [VoidCallback? onApplied]) async {
+  DateTime? tempStart = salesPro.selectedFromDate;
+  DateTime? tempEnd = salesPro.selectedToDate;
+  bool isManual = false;
+
+  final fromController = TextEditingController(
+    text: tempStart != null
+        ? "${tempStart.day.toString().padLeft(2, '0')}/${tempStart.month.toString().padLeft(2, '0')}/${tempStart.year}"
+        : "",
+  );
+  final toController = TextEditingController(
+    text: tempEnd != null
+        ? "${tempEnd.day.toString().padLeft(2, '0')}/${tempEnd.month.toString().padLeft(2, '0')}/${tempEnd.year}"
+        : "",
+  );
+
   await showDialog(
-    barrierDismissible: false,
     context: context,
-    builder: (context) {
+    builder: (BuildContext ctx) {
       return StatefulBuilder(
-        builder: (context, setState) {
-          return AlertDialog(
-            title: const Text("Select Date Range"),
-            content: SizedBox(
-              width: 300,
-              height: 350,
-              child: SfDateRangePicker(
-                headerStyle: DateRangePickerHeaderStyle(
-                  textStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
+        builder: (context, setDialogState) {
+          return Dialog(
+            surfaceTintColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Container(
+              width: 360,
+              height: 430,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        "Select Date Range",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: Icon(
+                              isManual
+                                  ? Icons.calendar_month
+                                  : Icons.edit_calendar_outlined,
+                              size: 20,
+                              color: const Color(0xFF304BA5),
+                            ),
+                            tooltip: isManual
+                                ? "Switch to Calendar"
+                                : "Switch to Manual Input",
+                            onPressed: () {
+                              setDialogState(() {
+                                isManual = !isManual;
+                              });
+                            },
+                          ),
+                          InkWell(
+                            onTap: () => Navigator.pop(ctx),
+                            borderRadius: BorderRadius.circular(15),
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xFFF1F3F5),
+                              ),
+                              child: const Icon(
+                                Icons.close,
+                                size: 16,
+                                color: Color(0xFF364152),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ),
-                monthCellStyle: DateRangePickerMonthCellStyle(
-                  blackoutDateTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
+                  const SizedBox(height: 8),
+                  const Divider(height: 1),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: isManual
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 12,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                TextField(
+                                  controller: fromController,
+                                  keyboardType: TextInputType.datetime,
+                                  style: const TextStyle(fontSize: 13),
+                                  decoration: InputDecoration(
+                                    labelText: "From Date (DD/MM/YYYY)",
+                                    hintText: "DD/MM/YYYY",
+                                    labelStyle: const TextStyle(fontSize: 12),
+                                    hintStyle: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF7A8290),
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    contentPadding:
+                                        const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 12,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                TextField(
+                                  controller: toController,
+                                  keyboardType: TextInputType.datetime,
+                                  style: const TextStyle(fontSize: 13),
+                                  decoration: InputDecoration(
+                                    labelText: "To Date (DD/MM/YYYY)",
+                                    hintText: "DD/MM/YYYY",
+                                    labelStyle: const TextStyle(fontSize: 12),
+                                    hintStyle: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF7A8290),
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    contentPadding:
+                                        const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 12,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : SfDateRangePicker(
+                            backgroundColor: Colors.white,
+                            selectionMode: DateRangePickerSelectionMode.range,
+                            selectionColor: const Color(0xFF304BA5),
+                            startRangeSelectionColor: const Color(0xFF304BA5),
+                            endRangeSelectionColor: const Color(0xFF304BA5),
+                            rangeSelectionColor:
+                                const Color(0xFF304BA5).withOpacity(0.12),
+                            todayHighlightColor: const Color(0xFF304BA5),
+                            initialSelectedRange: tempStart != null &&
+                                    tempEnd != null
+                                ? PickerDateRange(tempStart, tempEnd)
+                                : (tempStart != null
+                                    ? PickerDateRange(tempStart, tempStart)
+                                    : null),
+                            headerStyle: const DateRangePickerHeaderStyle(
+                              backgroundColor: Colors.white,
+                              textAlign: TextAlign.center,
+                              textStyle: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black87,
+                              ),
+                            ),
+                            monthViewSettings:
+                                const DateRangePickerMonthViewSettings(
+                              firstDayOfWeek: 1,
+                              viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                                backgroundColor: Colors.white,
+                              ),
+                            ),
+                            monthCellStyle:
+                                const DateRangePickerMonthCellStyle(
+                              textStyle: TextStyle(color: Colors.black87),
+                            ),
+                            onSelectionChanged:
+                                (DateRangePickerSelectionChangedArgs args) {
+                              if (args.value is PickerDateRange) {
+                                setDialogState(() {
+                                  tempStart = args.value.startDate;
+                                  tempEnd = args.value.endDate ??
+                                      args.value.startDate;
+                                  if (tempStart != null) {
+                                    fromController.text =
+                                        "${tempStart!.day.toString().padLeft(2, '0')}/${tempStart!.month.toString().padLeft(2, '0')}/${tempStart!.year}";
+                                  }
+                                  if (tempEnd != null) {
+                                    toController.text =
+                                        "${tempEnd!.day.toString().padLeft(2, '0')}/${tempEnd!.month.toString().padLeft(2, '0')}/${tempEnd!.year}";
+                                  }
+                                });
+                              }
+                            },
+                          ),
                   ),
-                  disabledDatesTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () {
+                          salesPro.setDateRange(null, null);
+                          onApplied?.call();
+                          Navigator.pop(ctx);
+                        },
+                        child: const Text(
+                          "Clear",
+                          style: TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: () {
+                          if (isManual) {
+                            try {
+                              List<String> d1 =
+                                  fromController.text.trim().split('/');
+                              List<String> d2 =
+                                  toController.text.trim().split('/');
+
+                              if (d1.length == 3 && d2.length == 3) {
+                                final s = DateTime(
+                                  int.parse(d1[2]),
+                                  int.parse(d1[1]),
+                                  int.parse(d1[0]),
+                                );
+                                final e = DateTime(
+                                  int.parse(d2[2]),
+                                  int.parse(d2[1]),
+                                  int.parse(d2[0]),
+                                  23,
+                                  59,
+                                  59,
+                                );
+                                salesPro.setDateRange(s, e);
+                                onApplied?.call();
+                                Navigator.pop(ctx);
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                        "Invalid date format! Use DD/MM/YYYY"),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                      "Invalid date format! Use DD/MM/YYYY"),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          } else {
+                            if (tempStart != null) {
+                              final end = tempEnd ?? tempStart!;
+                              salesPro.setDateRange(tempStart!, end);
+                              onApplied?.call();
+                            }
+                            Navigator.pop(ctx);
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF304BA5),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                        ),
+                        child: const Text(
+                          "Apply",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  leadingDatesTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  textStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  weekendTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  todayTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  trailingDatesTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  specialDatesTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                rangeSelectionColor: blue3F9D.withOpacity(0.1),
-                todayHighlightColor: blue3F9D,
-                selectionColor: blue3F9D,
-                startRangeSelectionColor: blue3F9D,
-                endRangeSelectionColor: blue3F9D,
-                rangeTextStyle: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w500,
-                ),
-                selectionMode: DateRangePickerSelectionMode.range,
-                initialSelectedRange: salesPro.selectedFromDate != null &&
-                        salesPro.selectedToDate != null
-                    ? PickerDateRange(
-                        salesPro.selectedFromDate!,
-                        salesPro.selectedToDate!,
-                      )
-                    : null,
-                minDate: DateTime(2020),
-                maxDate: DateTime.now(),
-                onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                  setState(() {
-                    pickedRange = args.value;
-                  });
-                },
+                ],
               ),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  "Cancel",
-                  style: GoogleFonts.poppins(color: blue3F9D),
-                ),
-              ),
-              ElevatedButton(
-                onPressed: (pickedRange != null &&
-                        pickedRange!.startDate != null &&
-                        pickedRange!.endDate != null)
-                    ? () {
-                        salesPro.setDateRange(
-                          pickedRange!.startDate,
-                          pickedRange!.endDate,
-                        );
-                        Navigator.pop(context);
-                      }
-                    : null,
-                child: Text(
-                  "OK",
-                  style: GoogleFonts.poppins(color: blue3F9D),
-                ),
-              ),
-            ],
           );
         },
       );
