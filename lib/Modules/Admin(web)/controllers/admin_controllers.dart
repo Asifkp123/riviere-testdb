@@ -19047,7 +19047,11 @@ class AdminProvider with ChangeNotifier {
             '')
         .toString()
         .toUpperCase();
-    if (status == 'RESCHEDULED') {
+    final hasRescheduledDate = data['RESCHEDULED_DATE'] != null ||
+        data['PHONE_ORDER_RESCHEDULED_DATE_TIME'] != null ||
+        data['POSTPONED_TIME'] != null;
+
+    if (status == 'RESCHEDULED' || hasRescheduledDate) {
       final resDate = data['RESCHEDULED_DATE'] ??
           data['POSTPONED_TIME'] ??
           data['EFFECTIVE_DATE'] ??
@@ -19063,6 +19067,20 @@ class AdminProvider with ChangeNotifier {
         } catch (_) {}
       }
     }
+
+    if (data['EFFECTIVE_DATE'] != null) {
+      final effDate = data['EFFECTIVE_DATE'];
+      if (effDate is Timestamp) return effDate.toDate();
+      if (effDate is DateTime) return effDate;
+      if (effDate is String) {
+        final parsed = DateTime.tryParse(effDate);
+        if (parsed != null) return parsed;
+        try {
+          return DateFormat('dd-MM-yyyy').parse(effDate);
+        } catch (_) {}
+      }
+    }
+
     final created = data['CREATED_AT'] ?? data['ADDED_DATE'] ?? data['DATE'];
     if (created is Timestamp) return created.toDate();
     if (created is DateTime) return created;
@@ -19664,7 +19682,7 @@ class AdminProvider with ChangeNotifier {
       final isPending = effectiveStatus == "PENDING";
 
       if (hasDateFilter && isRescheduledOnly) {
-        // ── 1. RESCHEDULED TICKETS ONLY ──
+        // ── 1. RESCHEDULED TICKETS ONLY (CUSTOMER_CARE_LOGS & TICKETS) ──
         Query<Map<String, dynamic>> resQuery =
             applyCommonFilters(db.collection("TICKETS"));
         resQuery = resQuery
@@ -19676,6 +19694,16 @@ class AdminProvider with ChangeNotifier {
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
             .orderBy("RESCHEDULED_DATE", descending: true);
 
+        Query<Map<String, dynamic>> careResQuery =
+            applyCommonFilters(db.collection("CUSTOMER_CARE_LOGS"))
+                .where("CALL_TYPE", isEqualTo: "TICKET")
+                .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
+                .where("EFFECTIVE_DATE",
+                    isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+                .where("EFFECTIVE_DATE",
+                    isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+                .orderBy("EFFECTIVE_DATE", descending: true);
+
         if (queryText != null && queryText.trim().isNotEmpty) {
           await _performCombinedTicketSearch(
               queryText, resQuery.limit(ticketPageSize), resQuery);
@@ -19683,27 +19711,67 @@ class AdminProvider with ChangeNotifier {
         }
 
         try {
-          final snapshotCount =
-              await resQuery.count().get(source: AggregateSource.server);
-          ticketDocCount = snapshotCount.count ?? 0;
-        } catch (cntErr) {
-          debugPrint("⚠️ Tickets count failed: $cntErr");
-        }
+          final queryResults = await Future.wait([
+            resQuery.limit(ticketPageSize).get().catchError((e) {
+              debugPrint("⚠️ TICKETS resQuery failed ($e)");
+              return null;
+            }),
+            careResQuery.limit(ticketPageSize).get().catchError((e) {
+              debugPrint("⚠️ CUSTOMER_CARE_LOGS careResQuery failed ($e)");
+              return null;
+            }),
+          ]);
 
-        final value = await resQuery.limit(ticketPageSize).get();
-        session.trackRead('TICKETS', 'rescheduled_query', value.docs.length);
+          final Map<String, DocumentSnapshot> mergedDocs = {};
+          if (queryResults[0] != null) {
+            session.trackRead('TICKETS', 'rescheduled_query', queryResults[0]!.docs.length);
+            for (var doc in queryResults[0]!.docs) {
+              mergedDocs[doc.id] = doc;
+            }
+          }
+          if (queryResults[1] != null) {
+            session.trackRead('CUSTOMER_CARE_LOGS', 'care_rescheduled_query', queryResults[1]!.docs.length);
+            for (var doc in queryResults[1]!.docs) {
+              mergedDocs[doc.id] = doc;
+            }
+          }
 
-        if (value.docs.isNotEmpty) {
-          ticketPages = [value.docs];
-          ticketCurrentPageIndex = 0;
-          ticketLastDocument = value.docs.last;
-          _processFetchedTickets(value.docs, startSerial: 1);
-        } else {
-          adminTicketsList.clear();
-          filterAdminTicketsList.clear();
+          ticketDocCount = mergedDocs.length;
+          List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
+          allDocs.sort((a, b) {
+            final dateA = _getTicketEffectiveDateTime(a.data() as Map<String, dynamic>?);
+            final dateB = _getTicketEffectiveDateTime(b.data() as Map<String, dynamic>?);
+            return dateB.compareTo(dateA);
+          });
+
+          if (allDocs.isNotEmpty) {
+            ticketPages = [];
+            for (int i = 0; i < allDocs.length; i += ticketPageSize) {
+              int end = (i + ticketPageSize < allDocs.length) ? i + ticketPageSize : allDocs.length;
+              ticketPages.add(allDocs.sublist(i, end));
+            }
+            ticketCurrentPageIndex = 0;
+            ticketLastDocument = ticketPages[0].last;
+            _processFetchedTickets(ticketPages[0], startSerial: 1);
+          } else {
+            adminTicketsList.clear();
+            filterAdminTicketsList.clear();
+          }
+        } catch (queryErr) {
+          debugPrint("⚠️ Tickets rescheduled query failed ($queryErr), using resilient fallback...");
+          await _runTicketFallback(
+            session: session,
+            effectiveStatus: effectiveStatus,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            locationQuery: locationQuery,
+            staffQuery: staffQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+          );
         }
       } else if (hasDateFilter && (isAllOrEmpty || isPending)) {
-        // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED IN RANGE) ──
+        // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED VIA EFFECTIVE_DATE) ──
         Query<Map<String, dynamic>> createdQuery =
             applyCommonFilters(db.collection("TICKETS"));
         if (isPending) {
@@ -19728,6 +19796,22 @@ class AdminProvider with ChangeNotifier {
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
             .orderBy("RESCHEDULED_DATE", descending: true);
 
+        // Mirror Customer Care method from CustomerCareWebMainProvider:
+        // Query CUSTOMER_CARE_LOGS where CALL_TYPE == "TICKET" on EFFECTIVE_DATE
+        Query<Map<String, dynamic>> careQuery =
+            applyCommonFilters(db.collection("CUSTOMER_CARE_LOGS"))
+                .where("CALL_TYPE", isEqualTo: "TICKET")
+                .where("EFFECTIVE_DATE",
+                    isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+                .where("EFFECTIVE_DATE",
+                    isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+                .orderBy("EFFECTIVE_DATE", descending: true);
+
+        if (isPending) {
+          careQuery = careQuery.where("CALL_TYPE_STATUS",
+              whereIn: ["PENDING", "Pending", "pending", "RESCHEDULED", "Rescheduled", "rescheduled"]);
+        }
+
         if (queryText != null && queryText.trim().isNotEmpty) {
           await _performCombinedTicketSearch(
               queryText, createdQuery.limit(ticketPageSize), createdQuery);
@@ -19735,34 +19819,42 @@ class AdminProvider with ChangeNotifier {
         }
 
         try {
-          final countResults = await Future.wait([
-            createdQuery.count().get(source: AggregateSource.server),
-            resQuery.count().get(source: AggregateSource.server),
-          ]);
-          ticketDocCount =
-              (countResults[0].count ?? 0) + (countResults[1].count ?? 0);
-        } catch (cntErr) {
-          debugPrint("⚠️ Tickets aggregate count failed: $cntErr");
-        }
-
-        try {
           final queryResults = await Future.wait([
-            createdQuery.limit(ticketPageSize).get(),
-            resQuery.limit(ticketPageSize).get(),
+            createdQuery.limit(ticketPageSize).get().catchError((e) {
+              debugPrint("⚠️ TICKETS createdQuery failed ($e)");
+              return null;
+            }),
+            resQuery.limit(ticketPageSize).get().catchError((e) {
+              debugPrint("⚠️ TICKETS resQuery failed ($e)");
+              return null;
+            }),
+            careQuery.limit(ticketPageSize).get().catchError((e) {
+              debugPrint("⚠️ CUSTOMER_CARE_LOGS careQuery failed ($e)");
+              return null;
+            }),
           ]);
-          session.trackRead(
-              'TICKETS', 'created_query', queryResults[0].docs.length);
-          session.trackRead(
-              'TICKETS', 'rescheduled_query', queryResults[1].docs.length);
 
           final Map<String, DocumentSnapshot> mergedDocs = {};
-          for (var doc in queryResults[1].docs) {
-            mergedDocs[doc.id] = doc;
+          if (queryResults[0] != null) {
+            session.trackRead('TICKETS', 'created_query', queryResults[0]!.docs.length);
+            for (var doc in queryResults[0]!.docs) {
+              mergedDocs[doc.id] = doc;
+            }
           }
-          for (var doc in queryResults[0].docs) {
-            mergedDocs[doc.id] = doc;
+          if (queryResults[1] != null) {
+            session.trackRead('TICKETS', 'rescheduled_query', queryResults[1]!.docs.length);
+            for (var doc in queryResults[1]!.docs) {
+              mergedDocs[doc.id] = doc;
+            }
+          }
+          if (queryResults[2] != null) {
+            session.trackRead('CUSTOMER_CARE_LOGS', 'care_query', queryResults[2]!.docs.length);
+            for (var doc in queryResults[2]!.docs) {
+              mergedDocs[doc.id] = doc; // care docs take precedence with updated reschedule fields
+            }
           }
 
+          ticketDocCount = mergedDocs.length;
           List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
           allDocs.sort((a, b) {
             final dateA = _getTicketEffectiveDateTime(
@@ -19912,56 +20004,96 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    Query fallbackQ = db.collection("TICKETS");
+    final Map<String, DocumentSnapshot> mergedRawDocs = {};
+
     if (fromDate != null && toDate != null) {
       final startDateTime =
           DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
       final endDateTime =
           DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-      fallbackQ = fallbackQ
-          .where("CREATED_AT",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-          .where("CREATED_AT",
-              isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-          .orderBy("CREATED_AT", descending: true);
-    } else {
-      fallbackQ = fallbackQ
-          .orderBy("CREATED_AT", descending: true)
-          .limit(ticketPageSize * 4);
-    }
 
-    final rawSnapshot = await fallbackQ.get();
-    session.trackRead('TICKETS', 'fallback_get', rawSnapshot.docs.length);
-
-    List<DocumentSnapshot> allRawDocs = List.from(rawSnapshot.docs);
-    if (fromDate != null &&
-        toDate != null &&
-        (effectiveStatus.isEmpty ||
-            effectiveStatus == "ALL" ||
-            effectiveStatus == "PENDING" ||
-            effectiveStatus == "RESCHEDULED")) {
+      // 1. Fetch from CUSTOMER_CARE_LOGS using Customer Care's EFFECTIVE_DATE method
       try {
-        final startDateTime =
-            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final careSnapshot = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "TICKET")
+            .where("EFFECTIVE_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("EFFECTIVE_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .limit(ticketPageSize * 4)
+            .get();
+        session.trackRead('CUSTOMER_CARE_LOGS', 'fallback_care', careSnapshot.docs.length);
+        for (var doc in careSnapshot.docs) {
+          mergedRawDocs[doc.id] = doc;
+        }
+      } catch (e) {
+        debugPrint("⚠️ Fallback CUSTOMER_CARE_LOGS query: $e");
+      }
+
+      // 2. Fetch from TICKETS by CREATED_AT
+      try {
+        final fallbackQ = db
+            .collection("TICKETS")
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
+            .limit(ticketPageSize * 4);
+        final rawSnapshot = await fallbackQ.get();
+        session.trackRead('TICKETS', 'fallback_created', rawSnapshot.docs.length);
+        for (var doc in rawSnapshot.docs) {
+          mergedRawDocs.putIfAbsent(doc.id, () => doc);
+        }
+      } catch (e) {
+        debugPrint("⚠️ Fallback TICKETS created query: $e");
+      }
+
+      // 3. Fetch from TICKETS by RESCHEDULED_DATE
+      try {
         final resFallbackQ = db
             .collection("TICKETS")
-            .where("COMPLAINT_STATUS",
-                whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"])
             .where("RESCHEDULED_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
             .where("RESCHEDULED_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .limit(ticketPageSize * 2);
+            .limit(ticketPageSize * 4);
         final resSnapshot = await resFallbackQ.get();
+        session.trackRead('TICKETS', 'fallback_res', resSnapshot.docs.length);
         for (var doc in resSnapshot.docs) {
-          if (!allRawDocs.any((d) => d.id == doc.id)) {
-            allRawDocs.add(doc);
-          }
+          mergedRawDocs[doc.id] = doc;
+        }
+      } catch (e) {
+        debugPrint("⚠️ Fallback TICKETS res query: $e");
+      }
+    } else {
+      try {
+        final careSnapshot = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "TICKET")
+            .orderBy("EFFECTIVE_DATE", descending: true)
+            .limit(ticketPageSize * 4)
+            .get();
+        session.trackRead('CUSTOMER_CARE_LOGS', 'fallback_care_nodate', careSnapshot.docs.length);
+        for (var doc in careSnapshot.docs) {
+          mergedRawDocs[doc.id] = doc;
+        }
+      } catch (_) {}
+
+      try {
+        final rawSnapshot = await db
+            .collection("TICKETS")
+            .orderBy("CREATED_AT", descending: true)
+            .limit(ticketPageSize * 4)
+            .get();
+        session.trackRead('TICKETS', 'fallback_nodate', rawSnapshot.docs.length);
+        for (var doc in rawSnapshot.docs) {
+          mergedRawDocs.putIfAbsent(doc.id, () => doc);
         }
       } catch (_) {}
     }
+
+    final allRawDocs = mergedRawDocs.values.toList();
 
     final filteredDocs = allRawDocs.where((doc) {
       final data = doc.data() as Map<String, dynamic>?;
@@ -19979,14 +20111,20 @@ class AdminProvider with ChangeNotifier {
             .toString()
             .trim()
             .toUpperCase();
-        if (effectiveStatus == "PENDING" && st != "PENDING") return false;
+        final isRescheduled = st == "RESCHEDULED" ||
+            data["RESCHEDULED_DATE"] != null ||
+            data["PHONE_ORDER_RESCHEDULED_DATE_TIME"] != null;
+
+        if (effectiveStatus == "PENDING" && st != "PENDING" && !isRescheduled) {
+          return false;
+        }
         if ((effectiveStatus == "COMPLETED" ||
                 effectiveStatus == "RESOLVED") &&
             (st != "COMPLETED" && st != "RESOLVED")) return false;
         if ((effectiveStatus == "CANCELLED" ||
                 effectiveStatus == "CANCELED") &&
             (st != "CANCELLED" && st != "CANCELED")) return false;
-        if (effectiveStatus == "RESCHEDULED" && st != "RESCHEDULED") return false;
+        if (effectiveStatus == "RESCHEDULED" && !isRescheduled) return false;
       }
 
       // Date range in-memory check
@@ -20114,7 +20252,7 @@ class AdminProvider with ChangeNotifier {
     final session =
         FirestoreLogger.I.startSession(functionName: "_performCombinedTicketSearch");
 
-    // Method 1: Keyword search via SEARCHABLE_FIELD
+    // Method 1: Keyword search via SEARCHABLE_FIELD (TICKETS & CUSTOMER_CARE_LOGS)
     try {
       final keywordQuery = db
           .collection("TICKETS")
@@ -20128,6 +20266,19 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       print("Error in ticket keyword search: $e");
     }
+
+    try {
+      final careKeywordQuery = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "TICKET")
+          .where("SEARCHABLE_FIELD", arrayContains: searchText)
+          .limit(100);
+      final careKeywordSnapshot = await careKeywordQuery.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'query', careKeywordSnapshot.docs.length);
+      for (var doc in careKeywordSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (_) {}
 
     // Method 2: Customer ID exact
     try {
@@ -20195,12 +20346,18 @@ class AdminProvider with ChangeNotifier {
             .toString()
             .trim()
             .toUpperCase();
-        if (effectiveStatus == "PENDING" && st != "PENDING") return false;
+        final isRescheduled = st == "RESCHEDULED" ||
+            data["RESCHEDULED_DATE"] != null ||
+            data["PHONE_ORDER_RESCHEDULED_DATE_TIME"] != null;
+
+        if (effectiveStatus == "PENDING" && st != "PENDING" && !isRescheduled) {
+          return false;
+        }
         if ((effectiveStatus == "COMPLETED" || effectiveStatus == "RESOLVED") &&
             (st != "COMPLETED" && st != "RESOLVED")) return false;
         if ((effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") &&
             (st != "CANCELLED" && st != "CANCELED")) return false;
-        if (effectiveStatus == "RESCHEDULED" && st != "RESCHEDULED") return false;
+        if (effectiveStatus == "RESCHEDULED" && !isRescheduled) return false;
       }
 
       // Region filter
@@ -20232,17 +20389,28 @@ class AdminProvider with ChangeNotifier {
 
       // Date range filter
       if (fromDate != null && toDate != null) {
-        final createdAt = data["CREATED_AT"] ?? data["ADDED_DATE"] ?? data["DATE"] ?? data["ADDED_BY_DATE"];
-        DateTime? dt;
-        if (createdAt is Timestamp) {
-          dt = createdAt.toDate();
-        } else if (createdAt is String) {
-          dt = DateTime.tryParse(createdAt);
-        }
-        if (dt != null) {
-          final startDateTime = DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
-          final endDateTime = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
-          if (dt.isBefore(startDateTime) || dt.isAfter(endDateTime)) return false;
+        final startDateTime = DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+        final endDateTime = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+        final effDate = _getTicketEffectiveDateTime(data);
+        if (effDate.year > 1970) {
+          if (effDate.isBefore(startDateTime) || effDate.isAfter(endDateTime)) return false;
+        } else {
+          final rawDate = data["EFFECTIVE_DATE"] ??
+              data["RESCHEDULED_DATE"] ??
+              data["CREATED_AT"] ??
+              data["ADDED_DATE"] ??
+              data["DATE"];
+          DateTime? dt;
+          if (rawDate is Timestamp) {
+            dt = rawDate.toDate();
+          } else if (rawDate is DateTime) {
+            dt = rawDate;
+          } else if (rawDate is String) {
+            dt = DateTime.tryParse(rawDate);
+          }
+          if (dt != null && (dt.isBefore(startDateTime) || dt.isAfter(endDateTime))) {
+            return false;
+          }
         }
       }
 
@@ -20307,12 +20475,20 @@ class AdminProvider with ChangeNotifier {
 
     final effectiveStatus = selectedTicketStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final isCareDoc = ticketLastDocument?.reference.parent.id == "CUSTOMER_CARE_LOGS";
+    final dateField = isCareDoc
+        ? "EFFECTIVE_DATE"
+        : (isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT");
+    final targetColl = isCareDoc ? "CUSTOMER_CARE_LOGS" : "TICKETS";
 
     dynamic query = db
-        .collection("TICKETS")
+        .collection(targetColl)
         .orderBy(dateField, descending: true)
         .limit(ticketPageSize);
+
+    if (isCareDoc) {
+      query = query.where("CALL_TYPE", isEqualTo: "TICKET");
+    }
 
     if (selectedTicketStatus.isNotEmpty &&
         selectedTicketStatus.toUpperCase() != "ALL" &&
@@ -20344,7 +20520,8 @@ class AdminProvider with ChangeNotifier {
       } else {
         statusVariants = [normalizedStatus];
       }
-      query = query.where("COMPLAINT_STATUS", whereIn: statusVariants);
+      final statusField = isCareDoc ? "CALL_TYPE_STATUS" : "COMPLAINT_STATUS";
+      query = query.where(statusField, whereIn: statusVariants);
     }
     if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
       String regionName = (selectedRegionNameForDSR.isNotEmpty && selectedRegionNameForDSR != "All")
@@ -20414,7 +20591,7 @@ class AdminProvider with ChangeNotifier {
 
     try {
       final value = await query.get();
-      session.trackRead('TICKETS', 'query', value.docs.length);
+      session.trackRead(targetColl, 'query', value.docs.length);
       if (value.docs.isNotEmpty) {
         ticketPages.add(value.docs);
         ticketLastDocument = value.docs.last;

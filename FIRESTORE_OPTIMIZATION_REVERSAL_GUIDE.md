@@ -1858,6 +1858,80 @@
 
 ---
 
+### 12. [`DbProviderForStoreOperator.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart) & [`routeTable.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Store%20Operator/views/DashBoard/routeTable.dart)
+
+#### A. `RouteStatsTablePageManager` - Dynamic Date Filter on `'ADDED_DATE'`
+* **Files**:
+  - `DbProviderForStoreOperator.dart`: `managerRouteStatsFromDate`, `managerRouteStatsToDate`, `setManagerRouteStatsDateFilter`, `clearManagerRouteStatsDateFilter`, `fetchRouteDataForTableManager`
+  - `routeTable.dart`: `RouteStatsTablePageManager`
+* **What was changed**:
+  - Added `managerRouteStatsFromDate` and `managerRouteStatsToDate` in `DbProviderForStoreOperator`.
+  - Added `setManagerRouteStatsDateFilter(regionId, from, to)` and `clearManagerRouteStatsDateFilter(regionId, {fetch})`.
+  - Updated `fetchRouteDataForTableManager(regionId)` so that `startOfToday` and `startOfTomorrow` dynamically use `managerRouteStatsFromDate` and `managerRouteStatsToDate` (defaulting to `DateTime.now()` if null).
+  - Integrated `AppDateButton` common widget and a dedicated "Clear/Refresh" button on `RouteStatsTablePageManager` to allow filtering routes by date/date range across all 5 aggregate queries on `STOCK_TRANSFER` and `MARK_DAMAGE`.
+* **Impact**: Managers can now view daily closing stats for any selected date or date range instead of only the current day, and easily clear the filter back to today.
+* **How to Revert**:
+  - In `DbProviderForStoreOperator.dart`, remove `managerRouteStatsFromDate`, `managerRouteStatsToDate`, `setManagerRouteStatsDateFilter`, and `clearManagerRouteStatsDateFilter`.
+  - In `fetchRouteDataForTableManager`, restore hardcoded `startOfToday` and `startOfTomorrow` using `final DateTime now = DateTime.now();`.
+  - In `routeTable.dart`, remove `AppDateButton` and the Clear button, restoring the original layout.
+
+#### B. `RouteStatsTablePage` - Dynamic Date Filter on `'ADDED_DATE'`
+* **Files**:
+  - `DbProviderForStoreOperator.dart`: `routeStatsFromDate`, `routeStatsToDate`, `setRouteStatsDateFilter`, `clearRouteStatsDateFilter`, `fetchRouteDataForTable`
+  - `routeTable.dart`: `RouteStatsTablePage`
+* **What was changed**:
+  - Added `routeStatsFromDate` and `routeStatsToDate` in `DbProviderForStoreOperator`.
+  - Added `setRouteStatsDateFilter(from, to)` and `clearRouteStatsDateFilter({fetch})`.
+  - Updated `fetchRouteDataForTable()` so that `startOfToday` and `startOfTomorrow` dynamically use `routeStatsFromDate` and `routeStatsToDate` (defaulting to `DateTime.now()` if null).
+  - Integrated `AppDateButton` and a dedicated `ReportActionButton` clear/refresh option on `RouteStatsTablePage` like in `RouteStatsTablePageManager`.
+* **Impact**: Store Operators can now filter daily closing route and sales executive stats by date or date range, and clear back to today.
+* **How to Revert**:
+  - In `DbProviderForStoreOperator.dart`, remove `routeStatsFromDate`, `routeStatsToDate`, `setRouteStatsDateFilter`, and `clearRouteStatsDateFilter`.
+  - In `fetchRouteDataForTable`, restore hardcoded `startOfToday` and `startOfTomorrow` using `final DateTime now = DateTime.now();`.
+  - In `routeTable.dart`, remove `AppDateButton` and the Clear/Refresh button from `RouteStatsTablePage`.
+
+---
+
+### 13. Ticket Rescheduling & Admin Task Screen Effective Date Alignment
+
+#### A. Reschedule Synchronization (`salesManProvider.dart` & `activityLogsProvider.dart`)
+* **Files**:
+  - [`salesManProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart): `rescheduleTicketTask`
+  - [`activityLogsProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/activityLogsProvider.dart): `rescheduleOrder`, `rescheduleOrderForTableRechedule`
+* **What was changed**:
+  - In `salesManProvider.dart` (`rescheduleTicketTask`): Added `"COMPLAINT_STATUS": "Rescheduled"` to `updateData`, and added `batch.set(db.collection('TICKETS').doc(docId), updateData, SetOptions(merge: true));` alongside session log tracking.
+  - In `activityLogsProvider.dart` (`rescheduleOrder` and `rescheduleOrderForTableRechedule`): Set `map["EFFECTIVE_DATE"] = Timestamp.fromDate(parsedDate);` and added `db.collection('TICKETS').doc(logId).set(map, SetOptions(merge: true))` so that rescheduled tickets always update both `EFFECTIVE_DATE` and the `TICKETS` collection.
+* **Impact**: Ensures that when a ticket/task is rescheduled by either a salesman or customer care, the `TICKETS` collection is updated with `EFFECTIVE_DATE`, `RESCHEDULED_DATE`, and `COMPLAINT_STATUS: "Rescheduled"`.
+* **How to Revert**:
+  - In `salesManProvider.dart`, remove `"COMPLAINT_STATUS": "Rescheduled"` and the `batch.set` on `db.collection('TICKETS').doc(docId)`.
+  - In `activityLogsProvider.dart`, remove `map["EFFECTIVE_DATE"]` assignment and `TICKETS` collection write in `rescheduleOrder` and `rescheduleOrderForTableRechedule`.
+
+#### B. Admin Task Screen Ticket Fetching & Filtering (`admin_controllers.dart`)
+* **File**:
+  - [`admin_controllers.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart): `_getTicketEffectiveDateTime`, `fetchInitialTickets`, `_runTicketFallback`, `_performCombinedTicketSearch`, `fetchNextTicketsPage`
+* **What was changed**:
+  - `_getTicketEffectiveDateTime`: Added resolution of `RESCHEDULED_DATE`, `PHONE_ORDER_RESCHEDULED_DATE_TIME`, and `EFFECTIVE_DATE` directly without requiring strict status matches, matching Customer Care's date resolution.
+  - `fetchInitialTickets`: Added query against `CUSTOMER_CARE_LOGS` with `CALL_TYPE == "TICKET"` on `EFFECTIVE_DATE` (matching `CustomerCareWebMainProvider.dart`'s method), merged results with `TICKETS` queries, and guarded each query with `.catchError` to handle missing composite indexes gracefully.
+  - `_runTicketFallback`: Fetches both `CUSTOMER_CARE_LOGS` on `EFFECTIVE_DATE` and `TICKETS` on `CREATED_AT` & `RESCHEDULED_DATE`. In-memory status check recognizes `isRescheduled`, and in-memory date filter evaluates `_getTicketEffectiveDateTime`.
+  - `_performCombinedTicketSearch`: Added keyword search against `CUSTOMER_CARE_LOGS` and changed date filtering in-memory to check `_getTicketEffectiveDateTime(data)`.
+  - `fetchNextTicketsPage`: Added handling to inspect the source collection of `_lastTicketDocument` (`CUSTOMER_CARE_LOGS` vs `TICKETS`), properly paginating on `EFFECTIVE_DATE` when applicable.
+* **Impact**: Rescheduled tickets now reliably display in the Admin Task Screen ("Ticket Raised" section) when filtering by the rescheduled date, completely consistent with Customer Care Activities New Structure.
+* **How to Revert**:
+  - In `admin_controllers.dart`, revert `fetchInitialTickets`, `_runTicketFallback`, `_performCombinedTicketSearch`, and `fetchNextTicketsPage` to only query `TICKETS` on `CREATED_AT` and `RESCHEDULED_DATE`.
+
+#### C. Head Cashier Online Payments Reference Code & Payment Status (`HeadCashierMainProvider.dart`)
+* **File**:
+  - [`HeadCashierMainProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart): `fetchCustomersByPaymentTypeForHeadCashier`, `_enrichOnlinePaymentDetails`, `_applyBillDataToItem`
+* **What was changed**:
+  - In `fetchCustomersByPaymentTypeForHeadCashier`, added normalization of `paymentMethod`, `cardType`, `REFERENCE_CODE`, `PAYMENT_LINK_STATUS`, `BANK_TRANSFER_STATUS`, and `paymentStatus` using the same resolution method (`checkAndSetRef` and `checkAndSetStatus`) as `SalesByOnlineForCashier`.
+  - Added resolution of `billId` from document data and product items.
+  - Added `_enrichOnlinePaymentDetails` helper triggered when `fromWhere == 'ONLINE'` to enrich missing reference codes or payment statuses from `BILLS` collection in Firestore.
+* **Impact**: Online payments table in `SalesByOnlineForCashier` accessed via the Head Cashier Dashboard `statsGrids.dart` correctly displays Reference Code and Payment Status alongside other fields.
+* **How to Revert**:
+  - In `HeadCashierMainProvider.dart`, remove `_enrichOnlinePaymentDetails` call and helper method, and revert `fetchCustomersByPaymentTypeForHeadCashier` mapping to only populate `customer code` and `customer id`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

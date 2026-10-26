@@ -694,7 +694,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForStoreOperator(),
             // home:SplashScreenForStoreOperator(),
 
-            home: SplashScreenForStoreManager(),
+            // home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
@@ -716,8 +716,8 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForServiceTechnician(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForSalesMan(),
-            // home: SplashScreenForCashier(),ç
-            // home: SplashScreenForHeadCashier(),
+            // home: SplashScreenForCashier(),
+            home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
             // home: SplashScreenForBranchManager(),

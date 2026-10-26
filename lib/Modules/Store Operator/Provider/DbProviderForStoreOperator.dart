@@ -8480,6 +8480,32 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<RouteStatsModel> routeStatsList = [];
   String? regionId;
 
+  DateTime? routeStatsFromDate = DateTime.now();
+  DateTime? routeStatsToDate = DateTime.now();
+
+  void setRouteStatsDateFilter(DateTime? from, DateTime? to) {
+    if (from == null && to == null) {
+      final now = DateTime.now();
+      routeStatsFromDate = DateTime(now.year, now.month, now.day);
+      routeStatsToDate = DateTime(now.year, now.month, now.day);
+    } else {
+      routeStatsFromDate = from;
+      routeStatsToDate = to ?? from;
+    }
+    notifyListeners();
+    fetchRouteDataForTable();
+  }
+
+  void clearRouteStatsDateFilter({bool fetch = true}) {
+    final now = DateTime.now();
+    routeStatsFromDate = DateTime(now.year, now.month, now.day);
+    routeStatsToDate = DateTime(now.year, now.month, now.day);
+    notifyListeners();
+    if (fetch) {
+      fetchRouteDataForTable();
+    }
+  }
+
   Future<void> fetchRouteDataForTable() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRouteDataForTable',
@@ -8514,11 +8540,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
       routeStatsList.clear();
 
       final DateTime now = DateTime.now();
+      final DateTime today = DateTime(now.year, now.month, now.day);
+      if (routeStatsFromDate == null) {
+        routeStatsFromDate = today;
+        routeStatsToDate = today;
+      }
+
+      final DateTime startDate = routeStatsFromDate ?? today;
+      final DateTime endDate = routeStatsToDate ?? startDate;
+
       final String startOfToday =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
 
       final String startOfTomorrow =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
       for (var routeDoc in routesSnapshot.docs) {
         final routeData = routeDoc.data();
@@ -8699,6 +8734,32 @@ class DbProviderForStoreOperator with ChangeNotifier {
     notifyListeners();
   }
 
+  DateTime? managerRouteStatsFromDate = DateTime.now();
+  DateTime? managerRouteStatsToDate = DateTime.now();
+
+  void setManagerRouteStatsDateFilter(String regionId, DateTime? from, DateTime? to) {
+    if (from == null && to == null) {
+      final now = DateTime.now();
+      managerRouteStatsFromDate = DateTime(now.year, now.month, now.day);
+      managerRouteStatsToDate = DateTime(now.year, now.month, now.day);
+    } else {
+      managerRouteStatsFromDate = from;
+      managerRouteStatsToDate = to ?? from;
+    }
+    notifyListeners();
+    fetchRouteDataForTableManager(regionId);
+  }
+
+  void clearManagerRouteStatsDateFilter(String regionId, {bool fetch = true}) {
+    final now = DateTime.now();
+    managerRouteStatsFromDate = DateTime(now.year, now.month, now.day);
+    managerRouteStatsToDate = DateTime(now.year, now.month, now.day);
+    notifyListeners();
+    if (fetch) {
+      fetchRouteDataForTableManager(regionId);
+    }
+  }
+
   Future<void> fetchRouteDataForTableManager(String regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRouteDataForTableManager',
@@ -8722,11 +8783,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
       routeStatsList.clear();
 
       final DateTime now = DateTime.now();
+      final DateTime today = DateTime(now.year, now.month, now.day);
+      if (managerRouteStatsFromDate == null) {
+        managerRouteStatsFromDate = today;
+        managerRouteStatsToDate = today;
+      }
+
+      final DateTime startDate = managerRouteStatsFromDate ?? today;
+      final DateTime endDate = managerRouteStatsToDate ?? startDate;
+
       final String startOfToday =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
 
       final String startOfTomorrow =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
       for (var routeDoc in routesSnapshot.docs) {
         final routeData = routeDoc.data();

@@ -2377,6 +2377,7 @@ class ActivityLogsProvider with ChangeNotifier {
       map["CALL_TYPE_STATUS"] = "RESCHEDULED";
       map["DATE"] = DateFormat('yyyy-MM-dd').format(parsedDate);
       map["RESCHEDULED_DATE"] = Timestamp.fromDate(parsedDate);
+      map["EFFECTIVE_DATE"] = Timestamp.fromDate(parsedDate);
       map["RESCHEDULED_DATE_STR"] = DateFormat('yyyy-MM-dd').format(parsedDate);
       map["RESCHEDULED_REMARK"] = message;
 
@@ -2453,6 +2454,10 @@ class ActivityLogsProvider with ChangeNotifier {
           callType == "Quality") {
         futures.add(db
             .collection('CUSTOMER_COMPLAINTS')
+            .doc(logId)
+            .set(map, SetOptions(merge: true)));
+        futures.add(db
+            .collection('TICKETS')
             .doc(logId)
             .set(map, SetOptions(merge: true)));
       }
@@ -2556,6 +2561,7 @@ class ActivityLogsProvider with ChangeNotifier {
       map["CALL_TYPE_STATUS"] = "RESCHEDULED";
       map["DATE"] = DateFormat('yyyy-MM-dd').format(parsedDate);
       map["RESCHEDULED_DATE"] = Timestamp.fromDate(parsedDate);
+      map["EFFECTIVE_DATE"] = Timestamp.fromDate(parsedDate);
       map["RESCHEDULED_DATE_STR"] = DateFormat('yyyy-MM-dd').format(parsedDate);
       map["RESCHEDULED_REMARK"] = message;
 
@@ -2627,6 +2633,10 @@ class ActivityLogsProvider with ChangeNotifier {
           callType == "Quality") {
         futures.add(db
             .collection('CUSTOMER_COMPLAINTS')
+            .doc(logId)
+            .set(map, SetOptions(merge: true)));
+        futures.add(db
+            .collection('TICKETS')
             .doc(logId)
             .set(map, SetOptions(merge: true)));
       }
