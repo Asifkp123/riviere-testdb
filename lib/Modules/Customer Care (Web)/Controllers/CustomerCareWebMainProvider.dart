@@ -2600,6 +2600,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     buildingNumberController.clear();
     locationController.clear();
     _selectedLocations = null;
+    availableLoc.clear();
+    clearLocationsByRouteCCCache();
     _routeNo = '';
     _routeID = '';
 
@@ -2879,8 +2881,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<List<String>> getLocationByRoutesCC(
       BuildContext context, String route,
       {bool forceRefresh = false}) async {
-    if (!forceRefresh && _cachedLocationsByRouteCCMap.containsKey(route)) {
-      availableLoc = List<String>.from(_cachedLocationsByRouteCCMap[route]!);
+    final String cacheKey = "${_regionName}_$route";
+    if (!forceRefresh && _cachedLocationsByRouteCCMap.containsKey(cacheKey)) {
+      availableLoc = List<String>.from(_cachedLocationsByRouteCCMap[cacheKey]!);
+      notifyListeners();
       return availableLoc;
     }
     final session = FirestoreLogger.I.startSession(
@@ -2889,31 +2893,59 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       if (route.isEmpty) {
         print("No Routes selected, no Location to display");
+        availableLoc = [];
         return [];
       } else {
         try {
           // Query Firestore for routes matching the region
-          final querySnapshot = await db
+          var querySnapshot = await db
               .collection("LOCATIONS")
               .where("LOCATION_ROUTE", isEqualTo: route)
               .get();
           session.trackRead('LOCATIONS', 'get', querySnapshot.docs.length);
 
+          List<DocumentSnapshot> docs = querySnapshot.docs;
+          if (docs.isEmpty) {
+            final routeInt = int.tryParse(route);
+            if (routeInt != null) {
+              final queryInt = await db
+                  .collection("LOCATIONS")
+                  .where("LOCATION_ROUTE", isEqualTo: routeInt)
+                  .get();
+              session.trackRead('LOCATIONS', 'get', queryInt.docs.length);
+              docs = queryInt.docs;
+            }
+          }
+
           // Process the results
           List<String> locationList = [];
 
-          for (var doc in querySnapshot.docs) {
-            // Assuming ROUTE_NO is the field you want to extract
-            String location = doc.data()["LOCATION_NAME"] ?? "-";
-            locationList.add(location);
+          for (var doc in docs) {
+            final data = doc.data() as Map<String, dynamic>;
+            final locRegion = data["LOCATION_REGION"]?.toString().trim();
+            if (_regionName.isNotEmpty &&
+                locRegion != null &&
+                locRegion.isNotEmpty &&
+                locRegion != "-") {
+              if (locRegion.toLowerCase() != _regionName.toLowerCase()) {
+                continue;
+              }
+            }
+            String location = data["LOCATION_NAME"] ?? "-";
+            if (location != "-" &&
+                location.trim().isNotEmpty &&
+                !locationList.contains(location.trim())) {
+              locationList.add(location.trim());
+            }
           }
 
           print("Location for Routesssss $route: $locationList");
           availableLoc = locationList;
-          _cachedLocationsByRouteCCMap[route] = List<String>.from(locationList);
+          _cachedLocationsByRouteCCMap[cacheKey] = List<String>.from(locationList);
           return locationList;
         } catch (e) {
           print("Error fetching Location for Routes $route: $e");
+          availableLoc = [];
           return [];
         }
       }
@@ -3408,6 +3440,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     roomController.clear();
     buildingNumberController.clear();
     locationController.clear();
+    availableLoc.clear();
+    clearLocationsByRouteCCCache();
     buildingNameController.clear();
     buildingNumberController.clear();
     fiveGallonDepositController.clear();
@@ -5704,17 +5738,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (fromWhere == "New Connection") {
         // Will be updated from fetched document below
       } else if (selectedIndex == 1) {
-        // Existing Customer: extract CUSTOMER_CODE from selected customer or connection ID
+        // Existing Customer: extract CUSTOMER_CODE from selected customer or connection ID if matched
         if (_selectedIndexNewStructureForSelectionTab >= 0 &&
             _selectedIndexNewStructureForSelectionTab <
                 customerDataForNewStructireHome.length) {
           final selectedCus =
               customerDataForNewStructireHome[_selectedIndexNewStructureForSelectionTab];
-          customerCode = (selectedCus['CUSTOMER_CODE'] ??
-                  selectedCus['CUSTOMER_CODE_LEGACY'] ??
-                  selectedCus['CUSTOMER_NUMBER'] ??
-                  '')
-              .toString();
+          final currentPhone = (map["CUSTOMER_PHONE"] ?? '').toString().trim();
+          final selPhone = (selectedCus['CUSTOMER_PHONE'] ?? '').toString().trim();
+          final selPhones = (selectedCus['CUSTOMER_PHONE_NUMBERS'] is List)
+              ? (selectedCus['CUSTOMER_PHONE_NUMBERS'] as List)
+                  .map((e) => e.toString().trim())
+                  .toList()
+              : <String>[];
+          final selId = (selectedCus['CUSTOMER_ID'] ?? selectedCus['id'] ?? '')
+              .toString()
+              .trim();
+
+          final bool isMatch = (connectionAddedBy != null &&
+                  connectionAddedBy.isNotEmpty &&
+                  connectionAddedBy == selId) ||
+              (currentPhone.isNotEmpty &&
+                  (selPhone == currentPhone || selPhones.contains(currentPhone)));
+
+          if (isMatch) {
+            customerCode = (selectedCus['CUSTOMER_CODE'] ??
+                    selectedCus['CUSTOMER_CODE_LEGACY'] ??
+                    selectedCus['CUSTOMER_NUMBER'] ??
+                    '')
+                .toString();
+          }
         }
         if (customerCode.isEmpty &&
             connectionAddedBy != null &&
@@ -5756,6 +5809,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       } else {
         // New Customer (selectedIndex == 0)
+        customerCode = id;
+      }
+
+      if (customerCode.isEmpty) {
         customerCode = id;
       }
 
@@ -6666,11 +6723,30 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 customerDataForNewStructireHome.length) {
           final selectedCus =
               customerDataForNewStructireHome[_selectedIndexNewStructureForSelectionTab];
-          adminCustomerCode = (selectedCus['CUSTOMER_CODE'] ??
-                  selectedCus['CUSTOMER_CODE_LEGACY'] ??
-                  selectedCus['CUSTOMER_NUMBER'] ??
-                  '')
-              .toString();
+          final currentPhone = (map["CUSTOMER_PHONE"] ?? '').toString().trim();
+          final selPhone = (selectedCus['CUSTOMER_PHONE'] ?? '').toString().trim();
+          final selPhones = (selectedCus['CUSTOMER_PHONE_NUMBERS'] is List)
+              ? (selectedCus['CUSTOMER_PHONE_NUMBERS'] as List)
+                  .map((e) => e.toString().trim())
+                  .toList()
+              : <String>[];
+          final selId = (selectedCus['CUSTOMER_ID'] ?? selectedCus['id'] ?? '')
+              .toString()
+              .trim();
+
+          final bool isMatch = (connectionAddedBy != null &&
+                  connectionAddedBy.isNotEmpty &&
+                  connectionAddedBy == selId) ||
+              (currentPhone.isNotEmpty &&
+                  (selPhone == currentPhone || selPhones.contains(currentPhone)));
+
+          if (isMatch) {
+            adminCustomerCode = (selectedCus['CUSTOMER_CODE'] ??
+                    selectedCus['CUSTOMER_CODE_LEGACY'] ??
+                    selectedCus['CUSTOMER_NUMBER'] ??
+                    '')
+                .toString();
+          }
         }
         if (adminCustomerCode.isEmpty &&
             connectionAddedBy != null &&
@@ -6711,6 +6787,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           adminCustomerCode = connectionAddedBy;
         }
       } else {
+        adminCustomerCode = id;
+      }
+
+      if (adminCustomerCode.isEmpty) {
         adminCustomerCode = id;
       }
 
@@ -7273,6 +7353,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _selectedLocations = "";
     _selectedBuildingName = "";
     _buildingId = "";
+    clearCustomerSearchData();
     // Reset checkboxes
 
     // _isDoNotDistrub = false;
@@ -9864,6 +9945,14 @@ pageSize        : $pageSize
     }
 
     notifyListeners(); // Notify UI to rebuild
+  }
+
+  void clearCustomerSearchData() {
+    customerDataForNewStructireHome.clear();
+    _selectedIndexNewStructureForSelectionTab = -1;
+    selectedCustomerIDForNewStructure = "";
+    selectedCustomerRegionForNewStructure = "";
+    notifyListeners();
   }
 
   // Existing fetch method

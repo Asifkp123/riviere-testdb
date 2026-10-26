@@ -720,6 +720,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             data['LAND_MARK'] = data['LAND_MARK'].toString();
           }
 
+          // Exclude PHONEORDER if already assigned to a route
+          final callType = (data['CALL_TYPE'] ?? '').toString();
+          final assignedTo =
+              (data['ASSIGNED_TO'] ?? '').toString().toUpperCase();
+          final assignedRoute = (data['ASSIGNED_ROUTE'] ?? '').toString();
+          if (callType == 'PHONEORDER' &&
+              (assignedTo == 'ROUTE' || assignedRoute.isNotEmpty)) {
+            continue;
+          }
+
           if (data['CALL_TYPE'] == 'LostAdjustment' ||
               data['CALL_TYPE'] == 'LostAgreement') {
             if (data['DOC_ID'] is List && (data['DOC_ID'] as List).isNotEmpty) {
@@ -1120,6 +1130,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             data['LAND_MARK'] = data['LAND_MARK'].toString();
           }
 
+          // Exclude PHONEORDER if already assigned to a route
+          final callType = (data['CALL_TYPE'] ?? '').toString();
+          final assignedTo =
+              (data['ASSIGNED_TO'] ?? '').toString().toUpperCase();
+          final assignedRoute = (data['ASSIGNED_ROUTE'] ?? '').toString();
+          if (callType == 'PHONEORDER' &&
+              (assignedTo == 'ROUTE' || assignedRoute.isNotEmpty)) {
+            continue;
+          }
+
           // Match region: If the doc has a region specified, it must match the Sales Manager's region
           if (regionId != null && regionId.isNotEmpty) {
             String docRegionId =
@@ -1452,6 +1472,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
           if (data['LAND_MARK'] != null && data['LAND_MARK'] is! String) {
             data['LAND_MARK'] = data['LAND_MARK'].toString();
+          }
+
+          // Exclude PHONEORDER if already assigned to a route
+          final callType = (data['CALL_TYPE'] ?? '').toString();
+          final assignedTo =
+              (data['ASSIGNED_TO'] ?? '').toString().toUpperCase();
+          final assignedRoute = (data['ASSIGNED_ROUTE'] ?? '').toString();
+          if (callType == 'PHONEORDER' &&
+              (assignedTo == 'ROUTE' || assignedRoute.isNotEmpty)) {
+            continue;
           }
 
           // Match region: If the doc has a region specified, it must match the Sales Manager's region
@@ -5267,6 +5297,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final Map<String, bool> uniqueMap = {};
       for (final doc in allDocs) {
         final data = doc.data();
+
+        // Exclude PHONEORDER if already assigned to a route
+        final callType = (data['CALL_TYPE'] ?? '').toString();
+        final assignedTo =
+            (data['ASSIGNED_TO'] ?? '').toString().toUpperCase();
+        final assignedRoute = (data['ASSIGNED_ROUTE'] ?? '').toString();
+        if (callType == 'PHONEORDER' &&
+            (assignedTo == 'ROUTE' || assignedRoute.isNotEmpty)) {
+          continue;
+        }
 
         bool shouldAdd = true;
         DateTime? resolvedDate;

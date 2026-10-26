@@ -2390,7 +2390,15 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
     }
 
-    extraAgreementAccessoriesList = accessoriesList.toSet().toList();
+    // Deduplicate accessories by normalized product name
+    final Map<String, ProductModel> uniqueAccessoriesMap = {};
+    for (var item in accessoriesList) {
+      final key = item.productName.trim().toLowerCase();
+      if (key.isNotEmpty && !uniqueAccessoriesMap.containsKey(key)) {
+        uniqueAccessoriesMap[key] = item;
+      }
+    }
+    extraAgreementAccessoriesList = uniqueAccessoriesMap.values.toList();
     existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
       return ExistingProductModel(
         e.productId,
@@ -6898,6 +6906,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       element.plans = '';
       element.salesCount = 0;
     }
+    for (var element in existingAccessoriesList) {
+      element.productSaleQuantity.clear();
+      element.productFacilityQuantity.clear();
+      element.salesCount = 0;
+      element.isSelected = false;
+      element.plans = '';
+    }
     for (var element in manualCouponList) {
       element.isSelected = false;
     }
@@ -7017,6 +7032,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       element.isSelected = false;
       element.plans = '';
       element.salesCount = 0;
+    }
+    for (var element in existingAccessoriesList) {
+      element.productSaleQuantity.clear();
+      element.productFacilityQuantity.clear();
+      element.salesCount = 0;
+      element.isSelected = false;
+      element.plans = '';
     }
     for (var element in manualCouponList) {
       element.isSelected = false;
