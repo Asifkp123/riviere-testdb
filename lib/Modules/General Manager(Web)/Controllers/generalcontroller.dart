@@ -11,6 +11,7 @@ import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Models/WaterPriceRequestModel.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Models/PriceRequestModelGM.dart';
 import 'package:riviere/Modules/SalesManager/modalClass/Focrequest.dart';
 
 class GeneralProvider extends ChangeNotifier {
@@ -1369,6 +1370,272 @@ class GeneralProvider extends ChangeNotifier {
     _gmPriceReqFromDate = null;
     _gmPriceReqToDate = null;
     notifyListeners();
+  }
+
+  // ==================== PRICE REQUEST (DASHBOARD) - GM ====================
+
+  String gmPriceRequestTabStatus = 'Pending';
+  String? selectedGmPriceRequestRegion;
+  String? selectedGmPriceRequestRoute;
+  List<String> gmPriceRequestRouteList = [];
+  bool isLoadingGmPriceRequestRoutes = false;
+  List<PriceRequestItemGM> gmPriceRequests = [];
+
+  void setGmPriceRequestTabStatus(String status) {
+    gmPriceRequestTabStatus = status;
+    notifyListeners();
+  }
+
+  void updateGmPriceRequestStatus(String id, String newStatus) {
+    final index = gmPriceRequests.indexWhere((e) => e.id == id);
+    if (index != -1) {
+      gmPriceRequests[index].status = newStatus;
+      notifyListeners();
+    }
+  }
+
+  Future<void> setSelectedGmPriceRequestRegion(String? regionName) async {
+    if (regionName == null || regionName == 'All Regions') {
+      selectedGmPriceRequestRegion = null;
+      selectedGmPriceRequestRoute = null;
+      gmPriceRequestRouteList = [];
+      notifyListeners();
+      return;
+    }
+    if (regionName == selectedGmPriceRequestRegion) return;
+    selectedGmPriceRequestRegion = regionName;
+    selectedGmPriceRequestRoute = null;
+    isLoadingGmPriceRequestRoutes = true;
+    notifyListeners();
+
+    try {
+      await fetchSharedGMRoutes(region: regionName);
+      gmPriceRequestRouteList = getRoutesByRegion(regionName);
+    } catch (e) {
+      debugPrint('Error fetching routes for GM price request: $e');
+    } finally {
+      isLoadingGmPriceRequestRoutes = false;
+      notifyListeners();
+    }
+  }
+
+  void setSelectedGmPriceRequestRoute(String? route) {
+    selectedGmPriceRequestRoute = (route == 'All Routes') ? null : route;
+    notifyListeners();
+  }
+
+  Future<void> refreshGmPriceRequestFilters() async {
+    selectedGmPriceRequestRegion = null;
+    selectedGmPriceRequestRoute = null;
+    gmPriceRequestRouteList = [];
+    loadGmPriceRequests();
+    notifyListeners();
+  }
+
+  Future<void> initGmPriceRequests() async {
+    if (_gmRegionList.isEmpty) {
+      await fetchGMRegions();
+    }
+    if (gmPriceRequests.isEmpty) {
+      loadGmPriceRequests();
+    }
+  }
+
+  void loadGmPriceRequests() {
+    gmPriceRequests = [
+      PriceRequestItemGM(
+        id: 'PR-2001',
+        customerName: 'Mohammed Al Hashemi',
+        customerCode: 'CUST-10492',
+        customerId: 'ID: #883921',
+        phone: '+971 50 847 3829',
+        location: 'Al Barsha South',
+        buildingName: 'Marina Heights',
+        buildingNumber: 'Building 42',
+        floor: 'Floor: 04',
+        room: 'Room: 402',
+        date: '26/10/2026',
+        staffName: 'Rahul Sharma (Salesman)',
+        status: 'Pending',
+        region: 'Dubai',
+        route: 'Route 101',
+        products: [
+          PriceRequestProductGM(name: '5 Gallon Water Bottle', amount: '7.50'),
+          PriceRequestProductGM(name: '200ml Pet Bottle Carton', amount: '12.00'),
+        ],
+      ),
+      PriceRequestItemGM(
+        id: 'PR-2002',
+        customerName: 'Fatima Noor Trading LLC',
+        customerCode: 'CUST-08472',
+        customerId: 'ID: #748291',
+        phone: '+971 52 918 2736',
+        location: 'Deira, Dubai',
+        buildingName: 'City Centre Tower',
+        buildingNumber: 'Building 12',
+        floor: 'Floor: 02',
+        room: 'Room: 205',
+        date: '25/10/2026',
+        staffName: 'Ahmed Tariq (Salesman)',
+        status: 'Pending',
+        region: 'Dubai',
+        route: 'Route 102',
+        products: [
+          PriceRequestProductGM(name: '5 Gallon Water Bottle', amount: '8.00'),
+        ],
+      ),
+      PriceRequestItemGM(
+        id: 'PR-2003',
+        customerName: 'Rashid Salim Al Kaabi',
+        customerCode: 'CUST-11930',
+        customerId: 'ID: #903812',
+        phone: '+971 55 647 8291',
+        location: 'Al Nahda 2',
+        buildingName: 'Al Ameer Residence',
+        buildingNumber: 'Building 08',
+        floor: 'Floor: 07',
+        room: 'Room: 710',
+        date: '24/10/2026',
+        staffName: 'Santhosh Kumar (Salesman)',
+        status: 'Pending',
+        region: 'Sharjah',
+        route: 'Route 103',
+        products: [
+          PriceRequestProductGM(name: '5 Gallon Water Bottle', amount: '7.00'),
+          PriceRequestProductGM(name: '500ml Pet Bottle Carton', amount: '14.50'),
+        ],
+      ),
+      PriceRequestItemGM(
+        id: 'PR-2004',
+        customerName: 'Khalid Bin Waleed',
+        customerCode: 'CUST-07231',
+        customerId: 'ID: #629104',
+        phone: '+971 54 382 9102',
+        location: 'Jumeirah Village Circle',
+        buildingName: 'Silver Park',
+        buildingNumber: 'Building 19',
+        floor: 'Floor: 01',
+        room: 'Room: 104',
+        date: '23/10/2026',
+        staffName: 'Rahul Sharma (Salesman)',
+        status: 'Approved',
+        region: 'Dubai',
+        route: 'Route 101',
+        products: [
+          PriceRequestProductGM(name: '5 Gallon Water Bottle', amount: '8.50'),
+        ],
+      ),
+      PriceRequestItemGM(
+        id: 'PR-2005',
+        customerName: 'Al Amal Grocery',
+        customerCode: 'CUST-05391',
+        customerId: 'ID: #491028',
+        phone: '+971 56 192 8374',
+        location: 'Bur Dubai',
+        buildingName: 'Al Souq Building',
+        buildingNumber: 'Building 03',
+        floor: 'Floor: Ground',
+        room: 'Shop: 02',
+        date: '22/10/2026',
+        staffName: 'Imran Khan (Salesman)',
+        status: 'Rejected',
+        region: 'Dubai',
+        route: 'Route 104',
+        products: [
+          PriceRequestProductGM(name: '5 Gallon Water Bottle', amount: '5.00'),
+        ],
+      ),
+      PriceRequestItemGM(
+        id: 'PR-2006',
+        customerName: 'Al Baraka Supermarket LLC',
+        customerCode: 'CUST-14280',
+        customerId: 'ID: #819203',
+        phone: '+971 50 334 1122',
+        location: 'Corniche Area',
+        buildingName: 'Pearl Tower',
+        buildingNumber: 'Building 15',
+        floor: 'Floor: 01',
+        room: 'Shop: 01',
+        date: '25/10/2026',
+        staffName: 'Zubair Ali (Salesman)',
+        status: 'Pending',
+        region: 'Abu Dhabi',
+        route: 'Route 201',
+        products: [
+          PriceRequestProductGM(name: '5 Gallon Water Bottle', amount: '7.00'),
+          PriceRequestProductGM(name: '200ml Pet Bottle Carton', amount: '11.50'),
+        ],
+      ),
+      PriceRequestItemGM(
+        id: 'PR-2007',
+        customerName: 'Emirates Catering Services',
+        customerCode: 'CUST-09182',
+        customerId: 'ID: #391029',
+        phone: '+971 54 887 6655',
+        location: 'Industrial Area 4',
+        buildingName: 'Grand Warehouse',
+        buildingNumber: 'Building 50',
+        floor: 'Floor: Ground',
+        room: 'Office: 03',
+        date: '21/10/2026',
+        staffName: 'Santhosh Kumar (Salesman)',
+        status: 'Approved',
+        region: 'Sharjah',
+        route: 'Route 301',
+        products: [
+          PriceRequestProductGM(name: '5 Gallon Water Bottle', amount: '6.50'),
+        ],
+      ),
+      PriceRequestItemGM(
+        id: 'PR-2008',
+        customerName: 'Golden Oasis Cafeteria',
+        customerCode: 'CUST-06192',
+        customerId: 'ID: #551920',
+        phone: '+971 55 998 1234',
+        location: 'Al Majaz 3',
+        buildingName: 'Lake View Residence',
+        buildingNumber: 'Building 22',
+        floor: 'Floor: Ground',
+        room: 'Shop: 04',
+        date: '20/10/2026',
+        staffName: 'Ahmed Tariq (Salesman)',
+        status: 'Rejected',
+        region: 'Sharjah',
+        route: 'Route 302',
+        products: [
+          PriceRequestProductGM(name: '5 Gallon Water Bottle', amount: '5.50'),
+        ],
+      ),
+    ];
+    notifyListeners();
+  }
+
+  List<PriceRequestItemGM> get filteredGmPriceRequests {
+    return gmPriceRequests.where((item) {
+      if (item.status.toLowerCase() != gmPriceRequestTabStatus.toLowerCase()) {
+        return false;
+      }
+      if (selectedGmPriceRequestRegion != null &&
+          selectedGmPriceRequestRegion!.isNotEmpty &&
+          selectedGmPriceRequestRegion != 'All Regions') {
+        if (item.region != null &&
+            item.region!.isNotEmpty &&
+            item.region!.toLowerCase() !=
+                selectedGmPriceRequestRegion!.toLowerCase()) {
+          return false;
+        }
+      }
+      if (selectedGmPriceRequestRoute != null &&
+          selectedGmPriceRequestRoute!.isNotEmpty &&
+          selectedGmPriceRequestRoute != 'All Routes') {
+        if (item.route == null ||
+            item.route!.toLowerCase() !=
+                selectedGmPriceRequestRoute!.toLowerCase()) {
+          return false;
+        }
+      }
+      return true;
+    }).toList();
   }
 
   // ==================== FOC REQUESTS - GM ====================

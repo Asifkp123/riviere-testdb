@@ -357,11 +357,14 @@ class DashboardScreenProviderForBM with ChangeNotifier {
     notifyListeners();
   }
 String? fromShortage;
-  void showMissingAdjustmentScreen(String regionId,String routeId,String from) {
+  void showMissingAdjustmentScreen(String regionId,String routeId,String from, [String? regionName]) {
     showMissingAdjustment = true;
     selectedRegionId = regionId;
     selectedRouteId = routeId;
     fromShortage = from;
+    if (regionName != null && regionName.isNotEmpty) {
+      selectedRegionName = regionName;
+    }
     notifyListeners();
   }
   void backMissing() {

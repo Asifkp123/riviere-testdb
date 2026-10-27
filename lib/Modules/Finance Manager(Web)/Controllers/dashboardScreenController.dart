@@ -71,6 +71,27 @@ class DashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void setCreditHeadDateRange({
+    required DateTime start,
+    required DateTime end,
+  }) {
+    _startCreditHeadDate = start;
+    _endCreditHeadDate = end;
+    _filterStartDate = start;
+    _filterEndDate = end;
+    notifyListeners();
+  }
+
+  void resetCreditHeadDates() {
+    _startCreditHeadDate = null;
+    _endCreditHeadDate = null;
+    _filterStartDate = null;
+    _filterEndDate = null;
+    _selectedMonthDate = null;
+    _selectedDate = DateTime.now();
+    notifyListeners();
+  }
+
   bool? showSalesByCardHC;
   bool? showSalesByCashHC;
   bool? showPenaltyDetailScreenHC;

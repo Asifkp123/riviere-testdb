@@ -8,6 +8,8 @@ class MissingAndExcessModel {
   List<ProductsForSalesManagerModel>productsList;
   DateTime addedDate;
 
+  String get id => docId;
+
   MissingAndExcessModel(
       this.addedByName,
       this.docId,

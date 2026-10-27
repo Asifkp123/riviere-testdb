@@ -1,9 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Providers/MainProvider.dart';
 import '../../../SalesManager/modalClass/MissingAndExcessModel.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -14,31 +14,304 @@ import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
-import '../../../Salesman/views/salesReportScreen.dart/views/product_wise_sale_screen.dart';
 import '../../Branch Controller/dashboardScreenProviderforBM.dart';
 
-class ProductWiseSalesReport extends StatelessWidget {
-  String regionId;
-  String regionName;
-  String from;
-  String routeId;
-  String routeNumber;
-  ProductWiseSalesReport(
-      {super.key,
-      required this.regionId,
-      required this.regionName,
-      required this.from,
-      required this.routeId,
-      required this.routeNumber});
+class ProductWiseSalesReport extends StatefulWidget {
+  final String? regionId;
+  final String? regionName;
+  final String? from;
+  final String? routeId;
+  final String? routeNumber;
+
+  const ProductWiseSalesReport({
+    super.key,
+    this.regionId,
+    this.regionName,
+    this.from,
+    this.routeId,
+    this.routeNumber,
+  });
+
+  @override
+  State<ProductWiseSalesReport> createState() => _ProductWiseSalesReportState();
+}
+
+class _ProductWiseSalesReportState extends State<ProductWiseSalesReport> {
+  List<Map<String, String>> _assignedRegions = [];
+  String _selectedRegionId = '';
+  String _selectedRegionName = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedRegionId = widget.regionId ?? '';
+    _selectedRegionName = widget.regionName ?? '';
+    _loadAssignedRegions();
+  }
+
+  @override
+  void didUpdateWidget(covariant ProductWiseSalesReport oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final newId = widget.regionId ?? '';
+    final oldId = oldWidget.regionId ?? '';
+    final newName = widget.regionName ?? '';
+    final oldName = oldWidget.regionName ?? '';
+    if ((newId.isNotEmpty && newId != oldId) ||
+        (newName.isNotEmpty && newName != oldName)) {
+      setState(() {
+        _selectedRegionId = newId;
+        _selectedRegionName = newName;
+      });
+      _fetchProductSalesReport();
+    }
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = widget.regionName ?? prefs.getString('region') ?? '';
+      final singleId = widget.regionId ?? prefs.getString('regionId') ?? '';
+      if (singleRegion.isNotEmpty) {
+        names = [singleRegion];
+        ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching regions in homeScreen: $e");
+      }
+    }
+
+    List<Map<String, String>> regions = [];
+    for (int i = 0; i < names.length; i++) {
+      final name = names[i].trim();
+      final id = (i < ids.length && ids[i].trim().isNotEmpty) ? ids[i].trim() : name;
+      regions.add({
+        'name': name,
+        'id': id,
+      });
+    }
+
+    if (mounted) {
+      setState(() {
+        _assignedRegions = regions;
+        if (_selectedRegionName.isEmpty && regions.isNotEmpty) {
+          _selectedRegionName = regions.first['name'] ?? '';
+          _selectedRegionId = regions.first['id'] ?? '';
+        }
+      });
+    }
+  }
+
+  void _onRegionSelected(Map<String, String> region) {
+    if (_selectedRegionId == region['id'] &&
+        _selectedRegionName == region['name']) {
+      return;
+    }
+    setState(() {
+      _selectedRegionName = region['name'] ?? '';
+      _selectedRegionId = region['id'] ?? '';
+    });
+
+    final smMainPro =
+        Provider.of<SalesManagerMainProvider>(context, listen: false);
+
+    // Clear previous route / executive selection when changing region
+    smMainPro.clearProductWiseSalesReportFilters();
+
+    // Dynamically update Route and Executive lists based on the selected region
+    smMainPro.getSalesManagerRoutesAndExecutives(_selectedRegionId);
+
+    // Fetch and display product-wise report for the selected region
+    _fetchProductSalesReport();
+  }
+
+  void _fetchProductSalesReport() {
+    final smMainPro =
+        Provider.of<SalesManagerMainProvider>(context, listen: false);
+    if (_selectedRegionId.isEmpty) return;
+
+    DateTime startDate;
+    DateTime endDate;
+    if (smMainPro.salesReportFromDateTime != null &&
+        smMainPro.salesReportToDateTime != null) {
+      startDate = smMainPro.salesReportFromDateTime!;
+      endDate = smMainPro.salesReportToDateTime!;
+    } else {
+      DateTime day = DateTime.now();
+      startDate = DateTime(day.year, day.month, day.day);
+      endDate =
+          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      smMainPro.setSalesReportFromDate(day);
+      smMainPro.setSalesReportToDate(day);
+    }
+
+    final selectedRouteName =
+        smMainPro.selectedNewEnquiryRouteForProductWiseSalesReport;
+    if (widget.from == "route") {
+      smMainPro.fetchProductSalesReportForSmAllData(
+        regionId: _selectedRegionId,
+        startDate: startDate,
+        endDate: endDate,
+        regionName: _selectedRegionName,
+        routeNumber: widget.routeNumber ?? '',
+      );
+    } else if (selectedRouteName.isNotEmpty && selectedRouteName != "All") {
+      smMainPro.fetchProductSalesReportForSmAllData(
+        regionId: _selectedRegionId,
+        startDate: startDate,
+        endDate: endDate,
+        regionName: _selectedRegionName,
+        routeNumber: selectedRouteName,
+      );
+    } else {
+      smMainPro.fetchProductSalesReportForSmAllData(
+        regionId: _selectedRegionId,
+        startDate: startDate,
+        endDate: endDate,
+        regionName: _selectedRegionName,
+      );
+    }
+  }
+
+  Widget _buildRegionDropdown(bool isWeb) {
+    final List<Map<String, String>> dropdownRegions = [];
+    final Set<String> seenIds = {};
+
+    for (final r in _assignedRegions) {
+      final id = r['id'] ?? '';
+      final name = r['name'] ?? '';
+      if (id.isNotEmpty && seenIds.add(id)) {
+        dropdownRegions.add({'id': id, 'name': name.isNotEmpty ? name : id});
+      }
+    }
+
+    if (_selectedRegionId.isNotEmpty && seenIds.add(_selectedRegionId)) {
+      dropdownRegions.add({
+        'id': _selectedRegionId,
+        'name': _selectedRegionName.isNotEmpty
+            ? _selectedRegionName
+            : _selectedRegionId,
+      });
+    }
+
+    final bool hasSelected =
+        dropdownRegions.any((r) => r['id'] == _selectedRegionId);
+    final String? currentValue =
+        hasSelected && _selectedRegionId.isNotEmpty ? _selectedRegionId : null;
+
+    return Container(
+      height: isWeb ? 50 : 40,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.white),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          isExpanded: true,
+          value: currentValue,
+          hint: Text(
+            "Region",
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: Colors.black,
+            ),
+          ),
+          icon: const Icon(
+            Icons.keyboard_arrow_down,
+            color: Colors.black,
+          ),
+          dropdownColor: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          items: dropdownRegions.map((region) {
+            return DropdownMenuItem<String>(
+              value: region['id'],
+              child: Text(
+                region['name'] ?? '',
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: Colors.black,
+                ),
+              ),
+            );
+          }).toList(),
+          onChanged: (String? newRegionId) {
+            if (newRegionId != null) {
+              final selected = dropdownRegions.firstWhere(
+                (r) => r['id'] == newRegionId,
+                orElse: () => {'name': '', 'id': newRegionId},
+              );
+              _onRegionSelected(selected);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     var isWeb = width > 600;
-    final smMainProInstance = Provider.of<SalesManagerMainProvider>(context, listen: false);
-    if (smMainProInstance.combinedRouteAndStaffList.isEmpty || smMainProInstance.salesManagerRoutes.length <= 1) {
-      Future.microtask(() => smMainProInstance.getSalesManagerRoutesAndExecutives(regionId));
-    }
     return Consumer<DashboardScreenProviderForBM>(
         builder: (context, valuePr, child) {
       return Scaffold(
@@ -48,7 +321,7 @@ class ProductWiseSalesReport extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
-            from == "admin" ? back(context) : valuePr.backProduct();
+            widget.from == "admin" ? back(context) : valuePr.backProduct();
           },
         ),
         body: SingleChildScrollView(
@@ -66,30 +339,32 @@ class ProductWiseSalesReport extends StatelessWidget {
                           context: context,
                           smMainPro: smMainPro,
                           onRangeSelected: (firstDate, endDate) {
-                            if (from == "route") {
+                            if (widget.from == "route") {
                               smMainPro.fetchProductSalesReportForSmAllData(
-                                regionId: regionId,
+                                regionId: _selectedRegionId,
                                 startDate: firstDate,
                                 endDate: endDate,
-                                regionName: regionName,
-                                routeNumber: routeNumber,
+                                regionName: _selectedRegionName,
+                                routeNumber: widget.routeNumber ?? '',
                               );
                             } else {
-                              final selectedRouteName = smMainPro.selectedNewEnquiryRouteForProductWiseSalesReport;
-                              if (selectedRouteName.isNotEmpty && selectedRouteName != "All") {
+                              final selectedRouteName = smMainPro
+                                  .selectedNewEnquiryRouteForProductWiseSalesReport;
+                              if (selectedRouteName.isNotEmpty &&
+                                  selectedRouteName != "All") {
                                 smMainPro.fetchProductSalesReportForSmAllData(
-                                  regionId: regionId,
+                                  regionId: _selectedRegionId,
                                   startDate: firstDate,
                                   endDate: endDate,
-                                  regionName: regionName,
+                                  regionName: _selectedRegionName,
                                   routeNumber: selectedRouteName,
                                 );
                               } else {
                                 smMainPro.fetchProductSalesReportForSmAllData(
-                                  regionId: regionId,
+                                  regionId: _selectedRegionId,
                                   startDate: firstDate,
                                   endDate: endDate,
-                                  regionName: regionName,
+                                  regionName: _selectedRegionName,
                                 );
                               }
                             }
@@ -133,13 +408,18 @@ class ProductWiseSalesReport extends StatelessWidget {
                     },
                   ),
                 ),
-                if (from != "route") ...[
+                if (widget.from != "route") ...[
                   const SizedBox(height: 12),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
+                        Expanded(
+                          flex: 1,
+                          child: _buildRegionDropdown(isWeb),
+                        ),
+                        const SizedBox(width: 8),
                         Consumer<SalesManagerMainProvider>(
                           builder: (context32, salesManagerPro, child) {
                             List<RouteOrExecutiveModel> routeList =
@@ -162,7 +442,7 @@ class ProductWiseSalesReport extends StatelessWidget {
                                 ),
                                 child: Autocomplete<RouteOrExecutiveModel>(
                                   key: ValueKey(
-                                      'route_${salesManagerPro.selectedNewEnquiryRouteForProductWiseSalesReport}|${salesManagerPro.selectedNewEnquiryExecutiveIdForProductWiseSalesReport}'),
+                                      'route_${_selectedRegionId}|${salesManagerPro.selectedNewEnquiryRouteForProductWiseSalesReport}|${salesManagerPro.selectedNewEnquiryExecutiveIdForProductWiseSalesReport}'),
                                   optionsBuilder:
                                       (TextEditingValue textEditingValue) {
                                     if (textEditingValue.text.isEmpty) {
@@ -297,7 +577,7 @@ class ProductWiseSalesReport extends StatelessWidget {
                                 ),
                                 child: Autocomplete<RouteOrExecutiveModel>(
                                   key: ValueKey(
-                                      'executive_${salesManagerPro.selectedNewEnquiryExecutiveIdForProductWiseSalesReport}|${salesManagerPro.selectedNewEnquiryRouteForProductWiseSalesReport}'),
+                                      'executive_${_selectedRegionId}|${salesManagerPro.selectedNewEnquiryExecutiveIdForProductWiseSalesReport}|${salesManagerPro.selectedNewEnquiryRouteForProductWiseSalesReport}'),
                                   optionsBuilder:
                                       (TextEditingValue textEditingValue) {
                                     if (textEditingValue.text.isEmpty) {

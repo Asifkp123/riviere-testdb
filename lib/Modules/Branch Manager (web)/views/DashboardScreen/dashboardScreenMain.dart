@@ -1,5 +1,6 @@
-  import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/PriceRequest/price_request_screen_bm.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/companyAdjustmentDetailScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/corporateCustomerDetailScreen.dart';
@@ -336,7 +337,12 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       CurrentStatusScreenBm(), //25
       BranchRouteScreenBm(),
       BMInventoryReportScreen(),
-      // StoreOperatorsScreenBranch(), //28
+      // StoreOperatorsScreenBranch(), //27
+      const SizedBox(), //27
+      PriceRequestScreenBM( //28
+        regionId: widget.regionId,
+        regionName: widget.regionName,
+      ),
 
       // AddBuildingScreen(),
       // AddRoutesScreen(),
@@ -358,8 +364,14 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return TotalRaisedTickets();
           if (sidebarProvider.showProductWiseSalesReport == true)
             return ProductWiseSalesReport(
-              regionId: widget.regionId,
-              regionName: widget.regionName,
+              regionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionName: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName!
+                  : widget.regionName,
               from: sidebarProvider.fromProduct ?? "",
               routeId: sidebarProvider.selectedRouteId ?? '',
               routeNumber: sidebarProvider.selectedRouteNumber ?? '',
@@ -381,13 +393,28 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return ServiceAgreementTabBar(
               userPhone: widget.phoneNumber,
               userRegionId: widget.regionId,
+              regionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionName: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName
+                  : widget.regionName,
               routeNumber: sidebarProvider.selectedRouteNumber ?? '',
               from: sidebarProvider.fromServi ?? '',
             );
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentAndExcessTabBar(
               routeId: sidebarProvider.selectedRouteId ?? '',
-              regionId: widget.regionId,
+              regionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionName: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName
+                  : widget.regionName,
               from: sidebarProvider.fromShortage ?? '',
             );
           // if (sidebarProvider.newEnqu == true)
@@ -402,8 +429,14 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return SalesExecutiveviewActive();
           if (sidebarProvider.showProductWiseSalesReport == true)
             return ProductWiseSalesReport(
-              regionId: widget.regionId,
-              regionName: widget.regionName,
+              regionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionName: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName!
+                  : widget.regionName,
               from: sidebarProvider.fromProduct ?? "",
               routeId: sidebarProvider.selectedRouteId ?? '',
               routeNumber: sidebarProvider.selectedRouteNumber ?? '',
@@ -425,13 +458,28 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return ServiceAgreementTabBar(
               userPhone: widget.phoneNumber,
               userRegionId: widget.regionId,
+              regionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionName: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName
+                  : widget.regionName,
               routeNumber: sidebarProvider.selectedRouteNumber ?? "",
               from: sidebarProvider.fromServi ?? '',
             );
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentAndExcessTabBar(
               routeId: sidebarProvider.selectedRouteId ?? '',
-              regionId: widget.regionId,
+              regionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionName: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName
+                  : widget.regionName,
               from: sidebarProvider.fromShortage ?? '',
             );
 
@@ -567,6 +615,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             );
           return sections[24];
 
+        case 28:
+          return PriceRequestScreenBM(
+            regionId: widget.regionId,
+            regionName: widget.regionName,
+          );
         case 30:
           return const BMProfileScreen();
         // if (sidebarProvider.showSalesExecutiveCurrentStatus == true)

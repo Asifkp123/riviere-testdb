@@ -720,7 +720,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
-            // home: SplashScreenForBranchManager(),
+            home: SplashScreenForBranchManager(),
            
             // home: const SplashScreenForRiviere(),
             // home: LoginScreen(),
@@ -728,7 +728,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForRiviere(),
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),
-            // home: SplashScreenForRiviere(),
+            home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoopScreen(),
 
