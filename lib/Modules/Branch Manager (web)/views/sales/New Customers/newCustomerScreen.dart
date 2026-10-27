@@ -52,6 +52,11 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
     final position = details.globalPosition;
     showMenu<int>(
       context: context,
+      color: Colors.white,
+      surfaceTintColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
       position: RelativeRect.fromLTRB(
         position.dx,
         position.dy - 160,
@@ -917,22 +922,11 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
                                   borderRadius: BorderRadius.circular(28),
                                 ),
                                 child: Center(
-                                  child: valuee.loaderBool
-                                      ? const SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                    Colors.white),
-                                          ),
-                                        )
-                                      : Text_Widget(
-                                          text: "Apply",
-                                          fontSize: width / 118,
-                                          fontweight: wt500,
-                                          color: Colors.white),
+                                  child: Text_Widget(
+                                      text: "Apply",
+                                      fontSize: width / 118,
+                                      fontweight: wt500,
+                                      color: Colors.white),
                                 ),
                               ),
                             );
@@ -1134,6 +1128,11 @@ class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
     final position = details.globalPosition;
     showMenu<int>(
       context: context,
+      color: Colors.white,
+      surfaceTintColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
       position: RelativeRect.fromLTRB(
         position.dx,
         position.dy - 160,
