@@ -55,8 +55,11 @@ function createBigQuerySyncTrigger({
       useNewSnapshotQuerySyntax: false,
       viewType,
       logLevel: process.env.LOG_LEVEL || "info",
-      partitioning: {granularity: "NONE"},
-      clustering: null,
+      partitioning: {
+        granularity: "DAY",
+        bigqueryColumnName: "timestamp",
+      },
+      clustering: ["document_id"],
     });
 
     const tracker = new FirestoreBigQueryEventHistoryTracker(
