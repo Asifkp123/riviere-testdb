@@ -248,7 +248,9 @@ Widget _buildActiveCustomerTable(
                     customer.region,
                     customer.routeNumber,
                     customer.customerName,
-                    customer.customerId,
+                    (customer.customerCode.trim().isNotEmpty && customer.customerCode != 'null')
+                        ? customer.customerCode
+                        : customer.customerId,
                     formattedJoinedDate,
                     customer.mobilenumber,
                     customer.serviceDay.join(', '),
