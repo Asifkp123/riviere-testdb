@@ -2,52 +2,49 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:math' hide log;
-import 'dart:typed_data';
-import 'package:http/http.dart' as http;
+
+import 'package:algoliasearch/algoliasearch.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
-import 'package:excel/excel.dart';
-import 'package:firebase_database/firebase_database.dart' hide Query;
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTaskProviderNew.dart';
-import 'package:riviere/Modules/Salesman/models/ticketPendingModel.dart';
-import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
-// import 'dart:html' as html;
-import 'package:universal_html/html.dart' as html;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import '../../../utils/api_urls.dart';
-import 'fcm_token_helper.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/mapProvider.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/GoogleMapLocation/map_utils.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/mapProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTaskProviderNew.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
+import 'package:riviere/Modules/Salesman/models/ticketPendingModel.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
+// import 'dart:html' as html;
+import 'package:universal_html/html.dart' as html;
 
 import '../../../Constants/myColors.dart';
-import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import '../../../Models/ComplaintTypeModel.dart';
 import '../../../Models/callBackModel.dart';
 import '../../../Models/newProductModel.dart';
 import '../../../Models/productModel.dart';
 import '../../../add_customer.dart';
+import '../../../utils/api_urls.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Customer App/Models/myOrdersModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/buildingModel.dart' hide ProductClass;
 import '../../SalesManager/modalClass/coupenModel.dart';
-import '../../Store Operator/modals/class.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../Widgets/Container/resultContainer.dart';
 import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
-import '../Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/builidng_model.dart';
@@ -58,10 +55,7 @@ import '../modalClass/routeModel.dart';
 import '../views/AdvancedSearch.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
-import 'mapProvider.dart';
-import 'package:algolia_helper_flutter/algolia_helper_flutter.dart';
-import 'package:algoliasearch/algoliasearch.dart';
-import 'package:riviere/Services/firestore_logger.dart';
+import 'fcm_token_helper.dart';
 
 // Mock DocumentSnapshot class for Algolia compatibility
 class MockDocumentSnapshot implements DocumentSnapshot {
@@ -7335,7 +7329,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<Customer> searchResults = []; // To store search results
   int loadMoreCount = 250; // To track how many times load more has been called
   int searchCurrentPage = 0; // Track current page for pagination
-  int pageSize = 50; // Items per page
+  int pageSize = 100; // Items per page (BigQuery scans same MB for 50 or 100, saving repeat scans)
+  int maxBigQueryPages = 2; // Capped to 2 pages (200 records max) to prevent repeat scan charges
   bool hasMoreResults = false; // Track if there are more results to load
   int totalSearchCount = 0;
   int totalSearchPages = 0;
@@ -7597,13 +7592,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String? customerIdQuery,
     String? mainRoadQuery,
     String? buildingNoQuery,
+    String? salesManQuery,
+    String? salesExecutiveQuery,
+    String? customerPriceQuery,
+    String? customerTypeQuery,
     int? page,
   }) async {
     try {
       searchLoader = true;
       notifyListeners();
 
-      final uri = Uri.parse('$backendUrl/api/admin/search-customers-bigquery');
+      final uri = Uri.parse('$backendUrl/api/customer-care/customers-adv-search-bigquery');
       final targetPage = page ?? searchCurrentPage;
 
       // Extract text search query across identifier fields (Priority: ID > Phone > WhatsApp > Name > Email)
@@ -7688,7 +7687,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'routeNumber': effectiveRoute,
         'route': effectiveRoute,
         'customerCategory': effectiveCategory,
-        'customerType': effectiveCategory,
+        'customerType': customerTypeQuery?.trim() ?? effectiveCategory,
         'buildingName': effectiveBuildingName,
         'building': effectiveBuildingName,
         'buildingNumber': effectiveBuildingNumber,
@@ -7705,6 +7704,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'mainRoad': mainRoadQuery?.trim() ?? '',
         'landmark': landmarkQuery?.trim() ?? '',
         'landMark': landmarkQuery?.trim() ?? '',
+        'salesMan': salesManQuery?.trim() ?? '',
+        'salesExecutive': salesExecutiveQuery?.trim() ?? '',
+        'customerPrice': customerPriceQuery?.trim() ?? '',
         'page': targetPage,
         'pageSize': pageSize,
       };
@@ -7747,7 +7749,7 @@ pageSize        : $pageSize
           totalSearchCount = decoded['totalCount'] ?? 0;
           totalSearchPages = decoded['totalPages'] ?? 1;
           searchCurrentPage = decoded['currentPage'] ?? targetPage;
-          hasMoreResults = (searchCurrentPage + 1) < totalSearchPages;
+          hasMoreResults = (searchCurrentPage + 1) < totalSearchPages && (searchCurrentPage + 1) < maxBigQueryPages;
 
           final rawList = (decoded['data'] as List<dynamic>?) ?? [];
           debugPrint(
