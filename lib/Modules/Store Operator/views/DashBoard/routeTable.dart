@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import '../../../../Widgets/calendarWidgets/app_date_button.dart';
 import '../../../Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
@@ -8,28 +9,49 @@ import '../../Provider/DbProviderForStoreOperator.dart';
 
 
 class RouteStatsTablePage extends StatefulWidget {
-  const RouteStatsTablePage({Key? key}) : super(key: key);
+  final String regionId;
+  const RouteStatsTablePage({super.key, required this.regionId});
 
   @override
   State<RouteStatsTablePage> createState() => _RouteStatsTablePageState();
 }
 class _RouteStatsTablePageState extends State<RouteStatsTablePage> {
+  String _effectiveRegionId = '';
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-      final DateTime now = DateTime.now();
-      final DateTime today = DateTime(now.year, now.month, now.day);
-      provider.setRouteStatsDateFilter(today, today);
+    _effectiveRegionId = widget.regionId;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (_effectiveRegionId.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        final saved = prefs.getString('operatorRegionId') ?? prefs.getString('staffRegionId') ?? '';
+        if (mounted && saved.isNotEmpty) {
+          setState(() {
+            _effectiveRegionId = saved;
+          });
+        }
+      }
+      if (mounted) {
+        final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+        final DateTime now = DateTime.now();
+        final DateTime today = DateTime(now.year, now.month, now.day);
+        provider.setRouteStatsDateFilter(
+          today,
+          today,
+          _effectiveRegionId.isNotEmpty ? _effectiveRegionId : widget.regionId,
+        );
+      }
     });
   }
 
   @override
   void dispose() {
     Provider.of<DbProviderForStoreOperator>(context, listen: false)
-        .clearRouteStatsDateFilter(fetch: false);
+        .clearRouteStatsDateFilter(
+      _effectiveRegionId.isNotEmpty ? _effectiveRegionId : widget.regionId,
+      fetch: false,
+    );
     super.dispose();
   }
 
@@ -83,17 +105,20 @@ class _RouteStatsTablePageState extends State<RouteStatsTablePage> {
                           toDate: provider.routeStatsToDate,
                           label: "Select Date",
                           onDateRangeSelected: (start, end) {
+                            final effectiveReg = _effectiveRegionId.isNotEmpty ? _effectiveRegionId : widget.regionId;
                             if (start == null && end == null) {
-                              provider.clearRouteStatsDateFilter();
+                              provider.clearRouteStatsDateFilter(effectiveReg);
                             } else {
                               provider.setRouteStatsDateFilter(
                                 start,
                                 end ?? start,
+                                effectiveReg,
                               );
                             }
                           },
                           onClear: () {
-                            provider.clearRouteStatsDateFilter();
+                            final effectiveReg = _effectiveRegionId.isNotEmpty ? _effectiveRegionId : widget.regionId;
+                            provider.clearRouteStatsDateFilter(effectiveReg);
                           },
                         ),
                       ),
@@ -102,7 +127,8 @@ class _RouteStatsTablePageState extends State<RouteStatsTablePage> {
                         icon: Icons.refresh,
                         tooltip: 'Refresh',
                         onTap: () {
-                          provider.clearRouteStatsDateFilter();
+                          final effectiveReg = _effectiveRegionId.isNotEmpty ? _effectiveRegionId : widget.regionId;
+                          provider.clearRouteStatsDateFilter(effectiveReg);
                         },
                       ),
                     ],
@@ -259,22 +285,42 @@ class RouteStatsTablePageManager extends StatefulWidget {
   State<RouteStatsTablePageManager> createState() => _RouteStatsTablePageManagerState();
 }
 class _RouteStatsTablePageManagerState extends State<RouteStatsTablePageManager> {
+  String _effectiveRegionId = '';
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-      final DateTime now = DateTime.now();
-      final DateTime today = DateTime(now.year, now.month, now.day);
-      provider.setManagerRouteStatsDateFilter(widget.regionId, today, today);
+    _effectiveRegionId = widget.regionId;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (_effectiveRegionId.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        final saved = prefs.getString('staffRegionId') ?? prefs.getString('operatorRegionId') ?? '';
+        if (mounted && saved.isNotEmpty) {
+          setState(() {
+            _effectiveRegionId = saved;
+          });
+        }
+      }
+      if (mounted) {
+        final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+        final DateTime now = DateTime.now();
+        final DateTime today = DateTime(now.year, now.month, now.day);
+        provider.setManagerRouteStatsDateFilter(
+          _effectiveRegionId.isNotEmpty ? _effectiveRegionId : widget.regionId,
+          today,
+          today,
+        );
+      }
     });
   }
 
   @override
   void dispose() {
     Provider.of<DbProviderForStoreOperator>(context, listen: false)
-        .clearManagerRouteStatsDateFilter(widget.regionId, fetch: false);
+        .clearManagerRouteStatsDateFilter(
+      _effectiveRegionId.isNotEmpty ? _effectiveRegionId : widget.regionId,
+      fetch: false,
+    );
     super.dispose();
   }
 
@@ -328,18 +374,20 @@ class _RouteStatsTablePageManagerState extends State<RouteStatsTablePageManager>
                           toDate: provider.managerRouteStatsToDate,
                           label: "Select Date",
                           onDateRangeSelected: (start, end) {
+                            final effectiveReg = _effectiveRegionId.isNotEmpty ? _effectiveRegionId : widget.regionId;
                             if (start == null && end == null) {
-                              provider.clearManagerRouteStatsDateFilter(widget.regionId);
+                              provider.clearManagerRouteStatsDateFilter(effectiveReg);
                             } else {
                               provider.setManagerRouteStatsDateFilter(
-                                widget.regionId,
+                                effectiveReg,
                                 start,
                                 end ?? start,
                               );
                             }
                           },
                           onClear: () {
-                            provider.clearManagerRouteStatsDateFilter(widget.regionId);
+                            final effectiveReg = _effectiveRegionId.isNotEmpty ? _effectiveRegionId : widget.regionId;
+                            provider.clearManagerRouteStatsDateFilter(effectiveReg);
                           },
                         ),
                       ),
@@ -348,7 +396,8 @@ class _RouteStatsTablePageManagerState extends State<RouteStatsTablePageManager>
                         icon: Icons.refresh,
                         tooltip: 'Refresh',
                         onTap: () {
-                          provider.clearManagerRouteStatsDateFilter(widget.regionId);
+                          final effectiveReg = _effectiveRegionId.isNotEmpty ? _effectiveRegionId : widget.regionId;
+                          provider.clearManagerRouteStatsDateFilter(effectiveReg);
                         },
                       ),
                     ],

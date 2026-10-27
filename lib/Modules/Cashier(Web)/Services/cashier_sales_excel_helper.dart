@@ -408,4 +408,223 @@ class CashierSalesExcelHelper {
       print('Error exporting Corporate Customers excel: $e');
     }
   }
+
+  /// 5. Export Sales By Online
+  static Future<void> exportSalesByOnlineExcel(
+      List<Map<String, dynamic>> salesList) async {
+    try {
+      final excel = Excel.createExcel();
+      final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+      final Sheet sheet = excel[sheetName];
+
+      // Title
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        ..value = 'Online Payments Report'
+        ..cellStyle = CellStyle(bold: true, fontSize: 14);
+
+      // Date
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value =
+          'Date: ${DateFormat('dd-MM-yyyy').format(DateTime.now())}';
+
+      // Headers
+      final headers = [
+        'SL No.',
+        'Customer Name',
+        'Route',
+        'Mobile number',
+        'Customer Code',
+        'Product',
+        'Price (AED)',
+        'Qty',
+        'Amount (AED)',
+        'Payment Method',
+        'Reference Code',
+        'Payment Status',
+        'Time'
+      ];
+      for (int c = 0; c < headers.length; c++) {
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 3))
+          ..value = headers[c]
+          ..cellStyle = CellStyle(bold: true);
+      }
+
+      int rowIndex = 4;
+      final DateFormat outputTimeFormat = DateFormat('hh:mm a');
+
+      for (int index = 0; index < salesList.length; index++) {
+        final row = salesList[index];
+        List<Map<String, dynamic>> productList = [];
+        if (row['products'] != null && row['products'] is List) {
+          productList = List<Map<String, dynamic>>.from(row['products']);
+        }
+        if (productList.isEmpty) {
+          productList.add({'productName': '-', 'price': 0.0, 'qty': 0});
+        }
+
+        String referenceCode = '';
+        void checkAndSetRef(dynamic val) {
+          if (referenceCode.isNotEmpty) return;
+          if (val == null) return;
+          final s = val.toString().trim();
+          if (s.isNotEmpty &&
+              s.toLowerCase() != 'null' &&
+              s.toLowerCase() != 'unknown' &&
+              s != '-') {
+            referenceCode = s;
+          }
+        }
+
+        checkAndSetRef(row['REFERENCE_CODE']);
+        checkAndSetRef(row['reference_code']);
+        checkAndSetRef(row['referenceCode']);
+        checkAndSetRef(row['PAYMENT_REFERENCE']);
+        checkAndSetRef(row['REFERENCE_NO']);
+        checkAndSetRef(row['REF_CODE']);
+        checkAndSetRef(row['ref_code']);
+
+        String paymentStatus = '';
+        void checkAndSetStatus(dynamic val) {
+          if (paymentStatus.isNotEmpty) return;
+          if (val == null) return;
+          final s = val.toString().trim();
+          if (s.isNotEmpty &&
+              s.toLowerCase() != 'null' &&
+              s.toLowerCase() != 'unknown' &&
+              s != '-') {
+            paymentStatus = s;
+          }
+        }
+
+        final method = (row['paymentMethod'] ?? row['payment_method'] ?? '')
+            .toString()
+            .toUpperCase();
+        if (method.contains('LINK')) {
+          checkAndSetStatus(row['PAYMENT_LINK_STATUS']);
+          checkAndSetStatus(row['paymentLinkStatus']);
+        } else if (method.contains('BANK') || method.contains('TRANSFER')) {
+          checkAndSetStatus(row['BANK_TRANSFER_STATUS']);
+          checkAndSetStatus(row['bankTransferStatus']);
+        }
+        checkAndSetStatus(row['paymentStatus']);
+        checkAndSetStatus(row['PAYMENT_STATUS']);
+        checkAndSetStatus(row['PAYMENT_LINK_STATUS']);
+        checkAndSetStatus(row['BANK_TRANSFER_STATUS']);
+        checkAndSetStatus(row['paymentLinkStatus']);
+        checkAndSetStatus(row['bankTransferStatus']);
+        checkAndSetStatus(row['STATUS']);
+        checkAndSetStatus(row['status']);
+
+        for (int i = 0; i < productList.length; i++) {
+          final product = productList[i];
+          final String slNo = i == 0 ? '${index + 1}' : '';
+          final String custName =
+              i == 0 ? (row['customer name'] ?? '').toString() : '';
+          final String route = i == 0 ? (row['route'] ?? '').toString() : '';
+          final String phone =
+              i == 0 ? (row['customer phone'] ?? '').toString() : '';
+          final String custCode = i == 0
+              ? (((row['customer code'] ?? row['CUSTOMER_CODE'] ?? '')
+                          .toString()
+                          .trim()
+                          .isNotEmpty)
+                  ? (row['customer code'] ?? row['CUSTOMER_CODE'])
+                      .toString()
+                      .trim()
+                  : '-')
+              : '';
+          final String prodName = (product['productName'] ?? '-').toString();
+          final String price = (product['price'] ?? 0).toStringAsFixed(2);
+          final String qty = (product['qty'] ?? 0).toString();
+          final String totalAmt = i == 0
+              ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'
+              : '';
+          final String paymentMethodStr =
+              i == 0 ? (row['paymentMethod'] ?? '').toString() : '';
+          final String refCodeStr =
+              i == 0 ? (referenceCode.isNotEmpty ? referenceCode : '-') : '';
+          final String statusStr =
+              i == 0 ? (paymentStatus.isNotEmpty ? paymentStatus : '-') : '';
+
+          String timeStr = '';
+          if (i == 0) {
+            final timeVal = row['time'];
+            if (timeVal == null) {
+              timeStr = '';
+            } else if (timeVal is DateTime) {
+              timeStr = outputTimeFormat.format(timeVal);
+            } else if (timeVal.runtimeType.toString() == 'Timestamp') {
+              try {
+                timeStr =
+                    outputTimeFormat.format((timeVal as dynamic).toDate());
+              } catch (_) {
+                timeStr = timeVal.toString();
+              }
+            } else if (timeVal is String) {
+              if (timeVal.trim().isEmpty) {
+                timeStr = '';
+              } else {
+                final parsed = DateTime.tryParse(timeVal);
+                if (parsed != null) {
+                  timeStr = outputTimeFormat.format(parsed);
+                } else {
+                  timeStr = timeVal;
+                }
+              }
+            } else {
+              timeStr = timeVal.toString();
+            }
+          }
+
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 0, rowIndex: rowIndex))
+              .value = slNo;
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 1, rowIndex: rowIndex))
+              .value = custName;
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 2, rowIndex: rowIndex))
+              .value = route;
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 3, rowIndex: rowIndex))
+              .value = phone;
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 4, rowIndex: rowIndex))
+              .value = custCode;
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 5, rowIndex: rowIndex))
+              .value = prodName;
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 6, rowIndex: rowIndex))
+              .value = price;
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 7, rowIndex: rowIndex))
+              .value = qty;
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 8, rowIndex: rowIndex))
+              .value = totalAmt;
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 9, rowIndex: rowIndex))
+              .value = paymentMethodStr;
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 10, rowIndex: rowIndex))
+              .value = refCodeStr;
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 11, rowIndex: rowIndex))
+              .value = statusStr;
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 12, rowIndex: rowIndex))
+              .value = timeStr;
+
+          rowIndex++;
+        }
+      }
+
+      excel.save(
+          fileName:
+              'Sales_By_Online_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx');
+    } catch (e) {
+      print('Error exporting Sales By Online excel: $e');
+    }
+  }
 }
+

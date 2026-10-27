@@ -8259,8 +8259,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
   Future<void> fetchDashboardDataStoreManager(String regionId) async {
     isDashLoading = true;
     notifyListeners();
-    // SharedPreferences prefs = await SharedPreferences.getInstance();
-    // final regionId = prefs.getString('operatorRegionId');
 
     final DateTime now = DateTime.now();
     final String startOfToday =
@@ -8270,11 +8268,24 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
     try {
+      String targetRegion = regionId;
+      if (targetRegion.isEmpty) {
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
+        targetRegion = prefs.getString('staffRegionId') ?? prefs.getString('operatorRegionId') ?? '';
+      }
+
+      if (targetRegion.isEmpty) {
+        debugPrint('fetchDashboardDataStoreManager: Region ID not found');
+        isDashLoading = false;
+        notifyListeners();
+        return;
+      }
+
       final futures = await Future.wait([
         // 1️ Loaded bottles
         db
             .collection('STOCK_TRANSFER')
-            .where('REGION_ID', isEqualTo: regionId)
+            .where('REGION_ID', isEqualTo: targetRegion)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
@@ -8285,7 +8296,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // 2️ Unloaded bottles
         db
             .collection('STOCK_TRANSFER')
-            .where('REGION_ID', isEqualTo: regionId)
+            .where('REGION_ID', isEqualTo: targetRegion)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
@@ -8296,7 +8307,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // 3️ Damaged bottles
         db
             .collection('MARK_DAMAGE')
-            .where('REGION_ID', isEqualTo: regionId)
+            .where('REGION_ID', isEqualTo: targetRegion)
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
             .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
@@ -8305,7 +8316,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // 4 Sold bottles
         db
             .collection('BILLS')
-            .where('REGION_ID', isEqualTo: regionId)
+            .where('REGION_ID', isEqualTo: targetRegion)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
@@ -8314,7 +8325,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // 5 Unloaded empty bottles
         db
             .collection('STOCK_TRANSFER')
-            .where('REGION_ID', isEqualTo: regionId)
+            .where('REGION_ID', isEqualTo: targetRegion)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
@@ -8324,7 +8335,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // 6 Damaged bottles empty
         db
             .collection('MARK_DAMAGE')
-            .where('REGION_ID', isEqualTo: regionId)
+            .where('REGION_ID', isEqualTo: targetRegion)
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
             .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
@@ -8332,7 +8343,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // foc
         db
             .collection('BILLS')
-            .where('REGION_ID', isEqualTo: regionId)
+            .where('REGION_ID', isEqualTo: targetRegion)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FOC_BOTTLES'))
@@ -8483,7 +8494,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   DateTime? routeStatsFromDate = DateTime.now();
   DateTime? routeStatsToDate = DateTime.now();
 
-  void setRouteStatsDateFilter(DateTime? from, DateTime? to) {
+  void setRouteStatsDateFilter(DateTime? from, DateTime? to, String passedRegionId) {
     if (from == null && to == null) {
       final now = DateTime.now();
       routeStatsFromDate = DateTime(now.year, now.month, now.day);
@@ -8493,20 +8504,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
       routeStatsToDate = to ?? from;
     }
     notifyListeners();
-    fetchRouteDataForTable();
+    fetchRouteDataForTable(passedRegionId);
   }
 
-  void clearRouteStatsDateFilter({bool fetch = true}) {
+  void clearRouteStatsDateFilter(String passedRegionId,{bool fetch = true}) {
     final now = DateTime.now();
     routeStatsFromDate = DateTime(now.year, now.month, now.day);
     routeStatsToDate = DateTime(now.year, now.month, now.day);
     notifyListeners();
     if (fetch) {
-      fetchRouteDataForTable();
+      fetchRouteDataForTable(passedRegionId);
     }
   }
 
-  Future<void> fetchRouteDataForTable() async {
+  Future<void> fetchRouteDataForTable(String passedRegionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRouteDataForTable',
     );
@@ -8515,27 +8526,30 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      regionId = prefs.getString('operatorRegionId');
+      String targetRegion = passedRegionId;
+      if (targetRegion.isEmpty) {
+        targetRegion = prefs.getString('operatorRegionId') ?? prefs.getString('staffRegionId') ?? '';
+      }
 
-      if (regionId == null) {
-        debugPrint('Region ID not found');
+      if (targetRegion.isEmpty) {
+        debugPrint('fetchRouteDataForTable: Region ID not found');
         isLoading = false;
         notifyListeners();
         return;
       }
       final routesSnapshot = await db
           .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
+          .where('REGION_ID', isEqualTo: targetRegion)
           .get();
       session.trackRead("ROUTES", "query", routesSnapshot.docs.length);
 
       final salesExecutiveSnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: "Sales Executive")
-          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_REGION_ID', isEqualTo: targetRegion)
           .where('STATUS', isEqualTo: "ACTIVE")
           .get();
-      session.trackRead("STAFF_DETAILS", "query", salesExecutiveSnapshot.docs.length); 
+      session.trackRead("STAFF_DETAILS", "query", salesExecutiveSnapshot.docs.length);
 
       routeStatsList.clear();
 
@@ -8567,7 +8581,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
               .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
               .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
@@ -8578,7 +8592,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('STOCK_TRANSFER')
               .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
               .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
@@ -8590,7 +8604,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('MARK_DAMAGE')
               .where('ADDED_BY_TYPE', isNotEqualTo: "Sales Executive")
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
               .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
@@ -8600,7 +8614,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           db
               .collection('STOCK_TRANSFER')
               .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
@@ -8612,7 +8626,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('MARK_DAMAGE')
               .where('ADDED_BY_TYPE', isNotEqualTo: "Sales Executive")
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
               .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
@@ -8650,7 +8664,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
               .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
               .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
@@ -8661,7 +8675,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('STOCK_TRANSFER')
               .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
               .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
@@ -8673,7 +8687,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('MARK_DAMAGE')
               .where('ADDED_BY_TYPE', isEqualTo: "Sales Executive")
               .where('ADDED_BY', isEqualTo: executiveId)
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
               .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
@@ -8683,7 +8697,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           db
               .collection('STOCK_TRANSFER')
               .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
@@ -8695,7 +8709,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('MARK_DAMAGE')
               .where('ADDED_BY_TYPE', isEqualTo: "Sales Executive")
               .where('ADDED_BY', isEqualTo: executiveId)
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
               .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
@@ -8768,15 +8782,21 @@ class DbProviderForStoreOperator with ChangeNotifier {
     notifyListeners();
 
     try {
-      if (regionId == null) {
-        debugPrint('Region ID not found');
+      String targetRegion = regionId;
+      if (targetRegion.isEmpty) {
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
+        targetRegion = prefs.getString('staffRegionId') ?? prefs.getString('operatorRegionId') ?? '';
+      }
+
+      if (targetRegion.isEmpty) {
+        debugPrint('fetchRouteDataForTableManager: Region ID not found');
         isLoading = false;
         notifyListeners();
         return;
       }
       final routesSnapshot = await db
           .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
+          .where('REGION_ID', isEqualTo: targetRegion)
           .get();
       session.trackRead("ROUTES", "query", routesSnapshot.docs.length);
 
@@ -8810,7 +8830,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
               .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
               .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
@@ -8821,7 +8841,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('STOCK_TRANSFER')
               .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
               .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
@@ -8832,7 +8852,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           db
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
               .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
@@ -8842,7 +8862,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           db
               .collection('STOCK_TRANSFER')
               .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
@@ -8853,7 +8873,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           db
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: targetRegion)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
               .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))

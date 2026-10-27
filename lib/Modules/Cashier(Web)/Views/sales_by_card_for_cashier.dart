@@ -1011,8 +1011,8 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
 
 }
 class SalesByOnlineForCashier extends StatefulWidget {
-  String fromWhere;
-  SalesByOnlineForCashier({super.key, required this.fromWhere});
+  final String fromWhere;
+  const SalesByOnlineForCashier({super.key, required this.fromWhere});
 
   @override
   State<SalesByOnlineForCashier> createState() => _SalesByOnlineForCashierState();
@@ -1021,6 +1021,16 @@ class SalesByOnlineForCashier extends StatefulWidget {
 class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
   String selectedType = 'All';
   List<String> filterOptions = ['All', 'Payment Link', 'Insta Shop', 'Bank Transfer'];
+
+  List<Map<String, dynamic>> getFilteredList(List list) {
+    if (selectedType == 'All') return List<Map<String, dynamic>>.from(list);
+    return list
+        .where((item) =>
+            (item['paymentMethod'] ?? item['payment_method'] ?? '').toString() ==
+            selectedType)
+        .toList()
+        .cast<Map<String, dynamic>>();
+  }
 
   @override
   void initState() {
@@ -1066,73 +1076,140 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
                       onTap: () => back(context),
                       child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
                     ),
-                    const SizedBox(width: 10),
+                    sizedBoxWT10,
                     Text_Widget(
                       text: 'Online Payments',
                       fontSize: 16,
                       fontweight: wt600,
                       color: black1111,
                     ),
-                  ],
-                ),
-                // ========== MODERN FILTER DROPDOWN ==========
-                Align(
-                  alignment: Alignment.center,
-                  child: Container(
-                    width: 220,
-                    height: 42,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),          // curve
-                      border: Border.all(color: const Color(0xFFE0E0E0)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.06),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: selectedType,
-                        isExpanded: true,
-                        icon: const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: Color(0xFF6B7280),
-                          size: 22,
-                        ),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF111111),
-                        ),
-                        dropdownColor: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        items: filterOptions.map((String value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: Text(
-                              value,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: selectedType == value ? FontWeight.w600 : FontWeight.w400,
-                                color: selectedType == value
-                                    ? const Color(0xFFEC4899)           // selected = pink
-                                    : const Color(0xFF111111),
+                    const Spacer(),
+                    // ========== MODERN FILTER DROPDOWN ==========
+                    Container(
+                      width: 220,
+                      height: 38,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFE0E0E0)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.06),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: selectedType,
+                          isExpanded: true,
+                          icon: const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: Color(0xFF6B7280),
+                            size: 22,
+                          ),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF111111),
+                          ),
+                          dropdownColor: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          items: filterOptions.map((String value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(
+                                value,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: selectedType == value ? FontWeight.w600 : FontWeight.w400,
+                                  color: selectedType == value
+                                      ? const Color(0xFFEC4899)
+                                      : const Color(0xFF111111),
+                                ),
                               ),
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (String? newValue) {
-                          setState(() {
-                            selectedType = newValue ?? 'All';
-                          });
-                        },
+                            );
+                          }).toList(),
+                          onChanged: (String? newValue) {
+                            setState(() {
+                              selectedType = newValue ?? 'All';
+                            });
+                          },
+                        ),
                       ),
                     ),
-                  ),
+                    sizedBoxWT10,
+                    // ========== DOWNLOAD EXCEL BUTTON ==========
+                    InkWell(
+                      onTap: () {
+                        final List<Map<String, dynamic>> listData;
+                        if (widget.fromWhere == "FINANCE" ||
+                            widget.fromWhere == "BM" ||
+                            widget.fromWhere == "GM" ||
+                            widget.fromWhere == "FM") {
+                          listData = Provider.of<FinanaceManagerMainProvider>(
+                                  context,
+                                  listen: false)
+                              .customersByPaymentTypeList;
+                        } else if (widget.fromWhere == "sale" ||
+                            widget.fromWhere == "HC") {
+                          listData = Provider.of<HeadCashierMainProvider>(
+                                  context,
+                                  listen: false)
+                              .customersByPaymentTypeList;
+                        } else {
+                          listData = Provider.of<CashierProvider>(
+                                  context,
+                                  listen: false)
+                              .customersByPaymentTypeList;
+                        }
+                        CashierSalesExcelHelper.exportSalesByOnlineExcel(
+                            getFilteredList(listData));
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xff238D3E)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              "assets/web/images/excel icon.png",
+                              height: 20,
+                              width: 20,
+                              color: const Color(0xff238D3E),
+                              errorBuilder: (context, error, stackTrace) {
+                                return const Icon(
+                                  Icons.download,
+                                  color: Color(0xff238D3E),
+                                  size: 20,
+                                );
+                              },
+                            ),
+                            sizedBoxWT5,
+                            Text_Widget(
+                              text: "Download Excel",
+                              fontSize: 14,
+                              fontweight: wt600,
+                              color: const Color(0xff238D3E),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 sizedBoxHT10,
 
@@ -1315,11 +1392,18 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
           widget.fromWhere == "HC"
               ? Consumer<HeadCashierMainProvider>(
             builder: (context, hcProvider, child) {
+              final filtered = getFilteredList(hcProvider.customersByPaymentTypeList);
+              final count = selectedType == 'All'
+                  ? '${hcProvider.totalCountByOnline}'
+                  : '${filtered.length}';
+              final amount = selectedType == 'All'
+                  ? '${hcProvider.totalSalesByOnlineAmount}'
+                  : amountFormat(filtered.fold<double>(0.0, (acc, item) => acc + ((item['totalAmount'] ?? 0) as num).toDouble()));
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildSummaryColumn('${hcProvider.totalCountByOnline}', 'Count'),
-                  _buildSummaryColumn('${hcProvider.totalSalesByOnlineAmount} AED', 'Payments'),
+                  _buildSummaryColumn(count, 'Count'),
+                  _buildSummaryColumn('$amount AED', 'Payments'),
                 ],
               );
             },
@@ -1330,22 +1414,36 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
                   widget.fromWhere == "FM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
+              final filtered = getFilteredList(hcProvider.customersByPaymentTypeList);
+              final count = selectedType == 'All'
+                  ? '${hcProvider.totalCountByOnline}'
+                  : '${filtered.length}';
+              final amount = selectedType == 'All'
+                  ? '${hcProvider.totalSalesByOnlineAmount}'
+                  : amountFormat(filtered.fold<double>(0.0, (acc, item) => acc + ((item['totalAmount'] ?? 0) as num).toDouble()));
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildSummaryColumn('${hcProvider.totalCountByOnline}', 'Count'),
-                  _buildSummaryColumn('${hcProvider.totalSalesByOnlineAmount} AED', 'Payments'),
+                  _buildSummaryColumn(count, 'Count'),
+                  _buildSummaryColumn('$amount AED', 'Payments'),
                 ],
               );
             },
           ):
           Consumer<CashierProvider>(
             builder: (context21, cashierPro, child) {
+              final filtered = getFilteredList(cashierPro.customersByPaymentTypeList);
+              final count = selectedType == 'All'
+                  ? '${cashierPro.totalCountByOnline}'
+                  : '${filtered.length}';
+              final amount = selectedType == 'All'
+                  ? amountFormat(cashierPro.totalSalesByOnlineAmount)
+                  : amountFormat(filtered.fold<double>(0.0, (acc, item) => acc + ((item['totalAmount'] ?? 0) as num).toDouble()));
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildSummaryColumn('${cashierPro.totalCountByOnline}', 'Count'),
-                  _buildSummaryColumn('${amountFormat(cashierPro.totalSalesByOnlineAmount)} AED', 'Payments'),
+                  _buildSummaryColumn(count, 'Count'),
+                  _buildSummaryColumn('$amount AED', 'Payments'),
                 ],
               );
             },
@@ -1382,13 +1480,6 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
   }
 
   Widget _buildMainTableSection(BuildContext context) {
-    List<Map<String, dynamic>> getFilteredList(List list) {
-      if (selectedType == 'All') return List<Map<String, dynamic>>.from(list);
-      return list
-          .where((item) => (item['paymentMethod'] ?? '').toString() == selectedType)
-          .toList()
-          .cast<Map<String, dynamic>>();
-    }
     var height = MediaQuery.of(context).size.height;
     return Column(
       children: [
