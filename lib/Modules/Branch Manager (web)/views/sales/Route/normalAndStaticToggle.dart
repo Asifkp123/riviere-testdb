@@ -222,6 +222,7 @@ class _NormalAndStaticState extends State<NormalAndStatic> {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
+          dropdownColor: Colors.white,
           isExpanded: true,
           value: currentValue,
           hint: Row(
@@ -247,7 +248,7 @@ class _NormalAndStaticState extends State<NormalAndStatic> {
             color: grey5454,
             size: 20,
           ),
-          dropdownColor: whiteFFFF,
+          
           borderRadius: BorderRadius.circular(14),
           items: dropdownRegions.map((region) {
             return DropdownMenuItem<String>(

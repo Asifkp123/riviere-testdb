@@ -231,6 +231,7 @@ class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
+          dropdownColor: Colors.white,
           isExpanded: true,
           value: currentValue,
           hint: Row(
@@ -256,7 +257,6 @@ class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
             color: grey5454,
             size: 20,
           ),
-          dropdownColor: whiteFFFF,
           borderRadius: BorderRadius.circular(14),
           items: dropdownRegions.map((region) {
             return DropdownMenuItem<String>(

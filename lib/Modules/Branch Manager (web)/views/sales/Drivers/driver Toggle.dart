@@ -196,6 +196,7 @@ class _DriverToggleState extends State<DriverToggle> {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
+          dropdownColor: Colors.white,
           value: _assignedRegionIds.contains(_selectedRegionId)
               ? _selectedRegionId
               : (_assignedRegionIds.isNotEmpty ? _assignedRegionIds.first : null),
