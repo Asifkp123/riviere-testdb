@@ -1,13 +1,34 @@
-const {
-  handleDocumentWrite,
-  resolveExportConfig,
-  toTrackerConfig,
-} = require("@firebase-function-kits/firestore-bigquery-export/lib");
-const {
-  FirestoreBigQueryEventHistoryTracker,
-} = require("@firebaseextensions/firestore-bigquery-change-tracker");
 const {onDocumentWritten} = require("firebase-functions/v2/firestore");
 const {initializeApp, getApps} = require("firebase-admin/app");
+
+let exportLib;
+let trackerLib;
+
+/**
+ * Lazy loads the Firebase Function Kit export library.
+ * @return {object} Library exports.
+ */
+function getExportLib() {
+  if (!exportLib) {
+    exportLib = require(
+        "@firebase-function-kits/firestore-bigquery-export/lib",
+    );
+  }
+  return exportLib;
+}
+
+/**
+ * Lazy loads the BigQuery event history tracker library.
+ * @return {object} Library exports.
+ */
+function getTrackerLib() {
+  if (!trackerLib) {
+    trackerLib = require(
+        "@firebaseextensions/firestore-bigquery-change-tracker",
+    );
+  }
+  return trackerLib;
+}
 
 /**
  * Factory function to create a Firestore -> BigQuery sync trigger.
@@ -42,6 +63,9 @@ function createBigQuerySyncTrigger({
     if (getApps().length === 0) {
       initializeApp();
     }
+    const {resolveExportConfig, toTrackerConfig} = getExportLib();
+    const {FirestoreBigQueryEventHistoryTracker} = getTrackerLib();
+
     const config = resolveExportConfig({
       collectionPath,
       datasetId,
@@ -106,6 +130,7 @@ function createBigQuerySyncTrigger({
         );
 
         try {
+          const {handleDocumentWrite} = getExportLib();
           const result = await handleDocumentWrite(event, getContext());
           const durationMs = Date.now() - startTime;
           console.log(
