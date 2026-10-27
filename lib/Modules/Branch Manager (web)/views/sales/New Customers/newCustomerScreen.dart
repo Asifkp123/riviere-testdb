@@ -17,9 +17,225 @@ import '../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../Branch Controller/salesProvider.dart';
 import '../Sales Men/models/NewCustomerModel.dart';
 
-class NewCustomerScreen extends StatelessWidget {
-  String from;
-  NewCustomerScreen({super.key, required this.from});
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class NewCustomerScreen extends StatefulWidget {
+  final String from;
+  final String? regionId;
+  final String? regionName;
+  const NewCustomerScreen({super.key, required this.from, this.regionId, this.regionName});
+
+  @override
+  State<NewCustomerScreen> createState() => _NewCustomerScreenState();
+}
+
+class _NewCustomerScreenState extends State<NewCustomerScreen> {
+  List<String> _assignedRegionNames = [];
+  List<String> _assignedRegionIds = [];
+  String _selectedRegionId = '';
+  String _selectedRegionName = '';
+  bool _isLoadingRegions = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAssignedRegions();
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = widget.regionName ?? prefs.getString('region') ?? '';
+      final singleId = widget.regionId ?? prefs.getString('regionId') ?? '';
+      if (singleRegion.isNotEmpty) {
+        names = [singleRegion];
+        ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching regions in NewCustomerScreen: $e");
+      }
+    }
+
+    String initialId = widget.regionId ?? prefs.getString('regionId') ?? '';
+    String initialName = widget.regionName ?? prefs.getString('region') ?? '';
+
+    if (initialId.isEmpty && ids.isNotEmpty) {
+      initialId = ids.first;
+      initialName = names.isNotEmpty ? names.first : '';
+    } else if (initialName.isEmpty && names.isNotEmpty) {
+      int idx = ids.indexOf(initialId);
+      if (idx != -1 && idx < names.length) {
+        initialName = names[idx];
+      } else {
+        initialName = names.first;
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _assignedRegionNames = names;
+        _assignedRegionIds = ids;
+        _selectedRegionId = initialId;
+        _selectedRegionName = initialName;
+        _isLoadingRegions = false;
+      });
+
+      _fetchDataForSelectedRegion();
+    }
+  }
+
+  void _fetchDataForSelectedRegion() {
+    final bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    bmSalesProvider.fetchRoutesByRegion(regionName: _selectedRegionName, regionId: _selectedRegionId);
+    bmSalesProvider.getBranchAllNewCustomers(widget.from, '', regionId: _selectedRegionId);
+  }
+
+  void _onRegionSelected(String id, String name) {
+    setState(() {
+      _selectedRegionId = id;
+      _selectedRegionName = name;
+    });
+    _fetchDataForSelectedRegion();
+  }
+
+  Widget _buildRegionDropdown() {
+    if (_isLoadingRegions) {
+      return Container(
+        height: 48,
+        width: 170,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.grey.withOpacity(0.34)),
+        ),
+        child: const Center(
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+
+    if (_assignedRegionIds.isEmpty) {
+      return const SizedBox();
+    }
+
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.withOpacity(0.34)),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: _assignedRegionIds.contains(_selectedRegionId)
+              ? _selectedRegionId
+              : (_assignedRegionIds.isNotEmpty ? _assignedRegionIds.first : null),
+          icon: const Icon(Icons.arrow_drop_down, color: Colors.black87),
+          elevation: 2,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: Colors.black87,
+          ),
+          onChanged: (String? newId) {
+            if (newId != null && newId != _selectedRegionId) {
+              int index = _assignedRegionIds.indexOf(newId);
+              String newName = (index != -1 && index < _assignedRegionNames.length)
+                  ? _assignedRegionNames[index]
+                  : '';
+              _onRegionSelected(newId, newName);
+            }
+          },
+          items: List.generate(_assignedRegionIds.length, (index) {
+            final id = _assignedRegionIds[index];
+            final name = index < _assignedRegionNames.length
+                ? _assignedRegionNames[index]
+                : id;
+            return DropdownMenuItem<String>(
+              value: id,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.location_on_outlined, size: 16, color: blue3F9D),
+                  const SizedBox(width: 6),
+                  Text(
+                    name,
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
   List<String> generateRoutes() {
     return List.generate(
       55,
@@ -477,7 +693,7 @@ class NewCustomerScreen extends StatelessWidget {
                               return Row(
                                 children: [
                                   Visibility(
-                                      visible: from == 'ROUTE',
+                                      visible: widget.from == 'ROUTE',
                                       child: IconButton(
                                           onPressed: () {
                                             finish(context);
@@ -485,7 +701,12 @@ class NewCustomerScreen extends StatelessWidget {
                                           icon: const Icon(
                                               Icons.arrow_back_ios))),
                                   Visibility(
-                                    visible: from != 'ROUTE',
+                                    visible: widget.from != 'ROUTE',
+                                    child: _buildRegionDropdown(),
+                                  ),
+                                  if (widget.from != 'ROUTE') const SizedBox(width: 12.0),
+                                  Visibility(
+                                    visible: widget.from != 'ROUTE',
                                     child: Expanded(
                                       child: buildDropdownField(
                                         ' Route',
@@ -579,9 +800,11 @@ class NewCustomerScreen extends StatelessWidget {
                                 if (valuee.selectedFromDate != null ||
                                     valuee.selectedToDate != null ||
                                     valuee.selectedActivityRoutee != null ||
-                                    valuee.filterSelectedCategory != null) {
+                                    valuee.filterSelectedCategory != null ||
+                                    _selectedRegionId.isNotEmpty) {
                                   valuee.getBranchAllNewCustomers(
-                                      from, valuee.routeNoSelected);
+                                      widget.from, valuee.routeNoSelected,
+                                      regionId: _selectedRegionId);
                                 } else {
                                   ScaffoldMessenger.of(context)
                                       .showSnackBar(const SnackBar(
@@ -602,8 +825,6 @@ class NewCustomerScreen extends StatelessWidget {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    // const Icon(Icons.search, color: whiteFFFF,size: 15, ),
-                                    // sizedBoxWT5,
                                     Text_Widget(
                                         text: "Apply",
                                         fontSize: width / 118,
@@ -623,13 +844,12 @@ class NewCustomerScreen extends StatelessWidget {
                                   Provider.of<BranchManagerSalesProvider>(
                                       context,
                                       listen: false);
-                              bmSalesProvider.clearFilterNewCustomers(from);
+                              bmSalesProvider.clearFilterNewCustomers(widget.from);
+                              _fetchDataForSelectedRegion();
                             },
                             child: Container(
-                              // margin: EdgeInsets.only(top: 10),
                               width: 35,
                               height: 35,
-                              // padding: EdgeInsets.all(5),
                               decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: blue3F9D,
@@ -652,7 +872,7 @@ class NewCustomerScreen extends StatelessWidget {
                                     : () {
                                         val.exportNewCustomersToExcel(
                                           screenType: 'BM',
-                                          from: from,
+                                          from: widget.from,
                                           routeNo: val.routeNoSelected,
                                         );
                                       },
@@ -711,7 +931,7 @@ class NewCustomerScreen extends StatelessWidget {
                                     if (!va.isLoadingMoreCustomers &&
                                         va.hasMoreCustomers) {
                                       va.loadMoreCustomersGM(
-                                          from,
+                                          widget.from,
                                           va.routeNoSelected,
                                           va.regionIdpassed);
                                     }
@@ -804,7 +1024,7 @@ class NewCustomerScreen extends StatelessWidget {
                                                 va.fetchCustomersReportsAtPage(
                                                     va.customerCurrentPageIndex -
                                                         1,
-                                                    from,
+                                                    widget.from,
                                                     va.routeNoSelected),
                                         style: ElevatedButton.styleFrom(
                                             padding: EdgeInsets.zero),
@@ -836,7 +1056,7 @@ class NewCustomerScreen extends StatelessWidget {
                                               onTap: () => va
                                                   .fetchCustomersReportsAtPage(
                                                       i - 1,
-                                                      from,
+                                                      widget.from,
                                                       va.routeNoSelected),
                                               child: Container(
                                                 margin: EdgeInsets.symmetric(
@@ -890,7 +1110,7 @@ class NewCustomerScreen extends StatelessWidget {
                                                 va.fetchCustomersReportsAtPage(
                                                     va.customerCurrentPageIndex +
                                                         1,
-                                                    from,
+                                                    widget.from,
                                                     va.routeNoSelected),
                                         style: ElevatedButton.styleFrom(
                                             padding: EdgeInsets.zero),

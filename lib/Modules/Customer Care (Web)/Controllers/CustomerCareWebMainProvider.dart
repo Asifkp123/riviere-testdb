@@ -20364,12 +20364,19 @@ pageSize        : $pageSize
     }
   }
 
-  Future<void> fetchInitialCustomersBranchWise() async {
+  String selectedBmRegionId = '';
+
+  Future<void> fetchInitialCustomersBranchWise({String? regionId}) async {
     _isLoading = true;
     notifyListeners();
 
+    if (regionId != null && regionId.isNotEmpty) {
+      selectedBmRegionId = regionId;
+    }
     final prefs = await SharedPreferences.getInstance();
-    String regionID = prefs.getString('regionId').toString();
+    String regionID = selectedBmRegionId.isNotEmpty
+        ? selectedBmRegionId
+        : prefs.getString('regionId').toString();
 
     String? selectedStatus;
 
@@ -20521,10 +20528,15 @@ pageSize        : $pageSize
     }
   }
 
-  Future<void> _fetchFilteredCountsBranchWise() async {
+  Future<void> _fetchFilteredCountsBranchWise({String? regionId}) async {
     print(' IFJRIFRFN ');
+    if (regionId != null && regionId.isNotEmpty) {
+      selectedBmRegionId = regionId;
+    }
     final prefs = await SharedPreferences.getInstance();
-    String regionID = prefs.getString('regionId').toString();
+    String regionID = selectedBmRegionId.isNotEmpty
+        ? selectedBmRegionId
+        : prefs.getString('regionId').toString();
     try {
       // Reset counts
       counts = {
@@ -20635,7 +20647,9 @@ pageSize        : $pageSize
     // if (customerLastDocument == null && customerPages.isEmpty) return;
 
     final prefs = await SharedPreferences.getInstance();
-    String regionID = prefs.getString('regionId').toString();
+    String regionID = selectedBmRegionId.isNotEmpty
+        ? selectedBmRegionId
+        : prefs.getString('regionId').toString();
 
     _isLoading = true;
     notifyListeners();
@@ -21525,7 +21539,10 @@ pageSize        : $pageSize
     filterCustomersReportList.clear();
   }
 
-  Future<void> refreshBmViewCustomers(String from) async {
+  Future<void> refreshBmViewCustomers(String from, {String? regionId}) async {
+    if (regionId != null && regionId.isNotEmpty) {
+      selectedBmRegionId = regionId;
+    }
     customerPages.clear();
     customerCurrentPageIndex = 0;
     customerLastDocument = null;
@@ -21535,7 +21552,7 @@ pageSize        : $pageSize
     _selectedCustomerRegion = '';
     _selectedCustomerRoute = '';
     setSelectedStatus(from);
-    await fetchInitialCustomersBranchWise();
+    await fetchInitialCustomersBranchWise(regionId: selectedBmRegionId);
   }
 
   Future<void> refreshBmViewCustomersGM(String from) async {

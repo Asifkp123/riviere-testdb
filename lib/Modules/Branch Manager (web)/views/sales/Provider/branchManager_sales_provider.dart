@@ -96,7 +96,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }
 
   bool loaderBool = false;
-  Future<void> fetchBranchWiseSalesMan(String status) async {
+  Future<void> fetchBranchWiseSalesMan(String status, {String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBranchWiseSalesMan',
     );
@@ -110,7 +110,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     loaderBool = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionID = prefs.getString('regionId').toString();
+    String regionID = (regionId != null && regionId.isNotEmpty)
+        ? regionId
+        : prefs.getString('regionId').toString();
     String region = prefs.getString('region').toString();
 
     final querySnapshot = await db
@@ -928,11 +930,15 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
   bool isFetchingPage = false;
   bool isProcessingCustomers = false;
+  String? selectedBmCustomerRegionId;
 
-  Future<void> getBranchAllNewCustomers(String from, String routeNo) async {
+  Future<void> getBranchAllNewCustomers(String from, String routeNo, {String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getBranchAllNewCustomers',
     );
+    if (regionId != null && regionId.isNotEmpty) {
+      selectedBmCustomerRegionId = regionId;
+    }
     customerPages.clear();
     customerLastDocument = null;
     customerCurrentPageIndex = 0;
@@ -944,7 +950,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId') ?? '';
+      String regionID = (selectedBmCustomerRegionId != null && selectedBmCustomerRegionId!.isNotEmpty)
+          ? selectedBmCustomerRegionId!
+          : (prefs.getString('regionId') ?? '');
 
       Query query = _baseCustomerQuery(regionID, from, routeNo);
 
@@ -2152,35 +2160,50 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   ValueNotifier<String?> selectedAddedType = ValueNotifier<String?>(null);
   String? filterSelectedCategory;
 
-  Future<void> fetchRoutesByRegion() async {
+  Future<void> fetchRoutesByRegion({String? regionName, String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRoutesByRegion',
     );
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionName = prefs.getString('region').toString();
-    if (regionName.isEmpty) {
-      print("No region selected, no routes to display");
-      return;
-    }
+    String effectiveRegionName = (regionName != null && regionName.isNotEmpty)
+        ? regionName
+        : (prefs.getString('region')?.toString() ?? '');
+    String effectiveRegionId = (regionId != null && regionId.isNotEmpty)
+        ? regionId
+        : (prefs.getString('regionId')?.toString() ?? '');
+
     try {
-      final querySnapshot = await db
-          .collection("ROUTES")
-          .where("REGION_NAME", isEqualTo: regionName)
-          .get();
+      Query query = db.collection("ROUTES");
+      if (effectiveRegionId.isNotEmpty) {
+        query = query.where("REGION_ID", isEqualTo: effectiveRegionId);
+      } else if (effectiveRegionName.isNotEmpty) {
+        query = query.where("REGION_NAME", isEqualTo: effectiveRegionName);
+      } else {
+        print("No region selected, no routes to display");
+        return;
+      }
+      final querySnapshot = await query.get();
       session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
 
       routeList.clear();
-      for (var doc in querySnapshot.docs) {
-        String routeNo = doc.data()["ROUTE_NO"];
-        routeList.add(routeNo);
-      }
+     for (var doc in querySnapshot.docs) {
+     final data = doc.data();
 
-      print("Routes for region $regionName: $routeList");
+     if (data is Map<String, dynamic>) {
+       String routeNo = data["ROUTE_NO"]?.toString() ?? '';
+
+       if (routeNo.isNotEmpty) {
+      routeList.add(routeNo);
+    }
+  }
+}
+
+      print("Routes for region $effectiveRegionName / $effectiveRegionId: $routeList");
       // Reset the selected route to avoid inconsistencies
       selectedActivityRoute.value = null;
       notifyListeners(); // Update the UI
     } catch (e) {
-      print("Error fetching routes for region $regionName: $e");
+      print("Error fetching routes for region $effectiveRegionName: $e");
     } finally {
       session.end();
     }
@@ -2283,7 +2306,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }
 
   bool excecutiveLoader = false;
-  Future<void> getRegionWiseExcecutives(String status) async {
+  Future<void> getRegionWiseExcecutives(String status, {String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRegionWiseExcecutives',
     );
@@ -2297,7 +2320,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     excecutiveLoader = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionID = prefs.getString('regionId') ?? prefs.getString('regionID') ?? '';
+    String regionID = (regionId != null && regionId.isNotEmpty)
+        ? regionId
+        : (prefs.getString('regionId') ?? prefs.getString('regionID') ?? '');
     try {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
@@ -2733,7 +2758,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   List<RouteDataModel> branchRoutesList = [];
   List<RouteDataModel> filterBranchRoutesList = [];
   bool regionLoader = false;
-  Future<void> fetchRegionWiseAll() async {
+  Future<void> fetchRegionWiseAll({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRegionWiseAll',
     );
@@ -2742,7 +2767,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     filterBranchRoutesList.clear();
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionID = prefs.getString('regionId') ?? '';
+    String regionID = (regionId != null && regionId.isNotEmpty)
+        ? regionId
+        : (prefs.getString('regionId') ?? '');
     if (regionID.isEmpty) {
       print("No region selected, no routes to display");
       return;

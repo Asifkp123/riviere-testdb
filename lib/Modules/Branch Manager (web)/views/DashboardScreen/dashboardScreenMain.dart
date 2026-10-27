@@ -288,15 +288,28 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       ),
       NormalAndStatic(
         regionId: widget.regionId,
+        regionName: widget.regionName,
       ),
-      SalesExecutiveToggle(),
-      SalesMenToggle(),
+      SalesExecutiveToggle(
+        regionId: widget.regionId,
+        regionName: widget.regionName,
+      ),
+      SalesMenToggle(
+        regionId: widget.regionId,
+        regionName: widget.regionName,
+      ),
       DriverToggle(
         regionId: widget.regionId,
+        regionName: widget.regionName,
       ),
-      CustomersScreenBm(),
+      CustomersScreenBm(
+        regionId: widget.regionId,
+        regionName: widget.regionName,
+      ),
       NewCustomerScreen(
         from: 'HOME',
+        regionId: widget.regionId,
+        regionName: widget.regionName,
       ), //pending
       DashboardScreenForCMR(),
       TotalRaisedTickets(),
