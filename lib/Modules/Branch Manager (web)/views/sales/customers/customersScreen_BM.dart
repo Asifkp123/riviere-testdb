@@ -8,6 +8,7 @@ import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../../../Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'activeCustomersScreen_BM.dart';
 import 'inactiveCustomersScreen_BM.dart';
 
@@ -27,12 +28,18 @@ class _CustomersScreenBmState extends State<CustomersScreenBm> {
   List<String> _assignedRegionNames = [];
   List<String> _assignedRegionIds = [];
   String _selectedRegionId = '';
-  String _selectedRegionName = '';
   bool _isLoadingRegions = true;
+  int currentPage = 1;
+  int rowsPerPage = 50;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final custCareProvider =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      custCareProvider.customerPageSize = rowsPerPage;
+    });
     _loadAssignedRegions();
   }
 
@@ -127,7 +134,6 @@ class _CustomersScreenBmState extends State<CustomersScreenBm> {
         _assignedRegionNames = names;
         _assignedRegionIds = ids;
         _selectedRegionId = initialId;
-        _selectedRegionName = initialName;
         _isLoadingRegions = false;
       });
 
@@ -139,6 +145,8 @@ class _CustomersScreenBmState extends State<CustomersScreenBm> {
     final provider2 = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     final custCareProvider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
+    custCareProvider.customerPageSize = rowsPerPage;
+
     String currentStatus = provider2.currentCustomerTab == 'Active Customers'
         ? 'ACTIVE'
         : (provider2.currentCustomerTab == 'On Vacation' ? 'VACATION' : 'INACTIVE');
@@ -149,9 +157,87 @@ class _CustomersScreenBmState extends State<CustomersScreenBm> {
   void _onRegionSelected(String id, String name) {
     setState(() {
       _selectedRegionId = id;
-      _selectedRegionName = name;
+      currentPage = 1;
     });
     _fetchCustomersForSelectedRegion();
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        final custCareProvider =
+            Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        custCareProvider.customerPageSize = rowsPerPage;
+        _fetchCustomersForSelectedRegion();
+      }
+    });
+  }
+
+  Widget _buildPaginationRow(CustomerCareWebMainProvider custCareProvider) {
+    final int totalPages = custCareProvider.customerDocCount > 0
+        ? (custCareProvider.customerDocCount / rowsPerPage).ceil()
+        : 1;
+    final int currentPg = custCareProvider.customerDocCount > 0
+        ? (custCareProvider.customerCurrentPageIndex + 1).clamp(1, totalPages)
+        : currentPage.clamp(1, totalPages);
+
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        if (custCareProvider.isLoading) return;
+        setState(() {
+          currentPage = page;
+        });
+        custCareProvider.fetchCustomersAtPageBranchWise(
+            page - 1, context, 'BRANCH_MANAGER');
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
   }
 
   Widget _buildRegionDropdown() {
@@ -249,28 +335,145 @@ class _CustomersScreenBmState extends State<CustomersScreenBm> {
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(width / 106.66),
             border: Border.all(color: whiteEBEB)),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Column(
-              children: [
-                FilterButtons(
-                  selectedRegionId: _selectedRegionId,
-                  regionDropdown: _buildRegionDropdown(),
-                ),
-                provider.currentCustomerTab == 'Active Customers'
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          child: Column(
+            children: [
+              FilterButtons(
+                selectedRegionId: _selectedRegionId,
+                regionDropdown: _buildRegionDropdown(),
+                onResetPage: () {
+                  setState(() {
+                    currentPage = 1;
+                  });
+                },
+              ),
+              Expanded(
+                child: provider.currentCustomerTab == 'Active Customers'
                     ? const ActiveCustomersScreenBm()
-                    : const InactiveCustomersScreenBm()
-              ],
-            ),
+                    : const InactiveCustomersScreenBm(),
+              ),
+              Consumer<CustomerCareWebMainProvider>(
+                builder: (context, custCareProvider, child) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: _buildPaginationRow(custCareProvider),
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 }
-class CustomersScreenGM extends StatelessWidget {
+
+class CustomersScreenGM extends StatefulWidget {
   const CustomersScreenGM({super.key});
+
+  @override
+  State<CustomersScreenGM> createState() => _CustomersScreenGMState();
+}
+
+class _CustomersScreenGMState extends State<CustomersScreenGM> {
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final custCareProvider =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      custCareProvider.customerPageSize = rowsPerPage;
+    });
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        final provider =
+            Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+        final custCareProvider =
+            Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        custCareProvider.customerPageSize = rowsPerPage;
+        String currentStatus = provider.currentCustomerTab == 'Active Customers'
+            ? 'ACTIVE'
+            : (provider.currentCustomerTab == 'On Vacation'
+                ? 'VACATION'
+                : 'INACTIVE');
+        custCareProvider.refreshBmViewCustomersGM(currentStatus);
+      }
+    });
+  }
+
+  Widget _buildPaginationRow(CustomerCareWebMainProvider custCareProvider) {
+    final int totalPages = custCareProvider.customerDocCount > 0
+        ? (custCareProvider.customerDocCount / rowsPerPage).ceil()
+        : 1;
+    final int currentPg = custCareProvider.customerDocCount > 0
+        ? (custCareProvider.customerCurrentPageIndex + 1).clamp(1, totalPages)
+        : currentPage.clamp(1, totalPages);
+
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        if (custCareProvider.isLoading) return;
+        setState(() {
+          currentPage = page;
+        });
+        custCareProvider.fetchCustomersAtPageBranchWiseGM(
+            page - 1, context, 'BRANCH_MANAGER');
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -281,15 +484,14 @@ class CustomersScreenGM extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Container(
-        margin: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(width / 106.66),
             border: Border.all(color: whiteEBEB)),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Column(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          child: Column(
               children: [
                 Consumer<MainProvider>(
                   builder: (context, regionProvider, child) {
@@ -339,6 +541,9 @@ class CustomersScreenGM extends StatelessWidget {
                                   highlightColor: Colors.transparent,
                                   focusColor: Colors.transparent,
                                   onTap: () async {
+                                    setState(() {
+                                      currentPage = 1;
+                                    });
                                     String currentStatus = provider
                                                 .currentCustomerTab ==
                                             'Active Customers'
@@ -406,27 +611,44 @@ class CustomersScreenGM extends StatelessWidget {
                     );
                   },
                 ),
-                FilterButtonsGM(),
-                provider.currentCustomerTab == 'Active Customers'
-                    ? ActiveCustomersScreenGM()
-                    : InactiveCustomersScreenGM()
+                FilterButtonsGM(
+                  onResetPage: () {
+                    setState(() {
+                      currentPage = 1;
+                    });
+                  },
+                ),
+                Expanded(
+                  child: provider.currentCustomerTab == 'Active Customers'
+                      ? const ActiveCustomersScreenGM()
+                      : const InactiveCustomersScreenGM(),
+                ),
+                Consumer<CustomerCareWebMainProvider>(
+                  builder: (context, custCareProvider, child) {
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: _buildPaginationRow(custCareProvider),
+                    );
+                  },
+                ),
               ],
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 }
 
 class FilterButtons extends StatelessWidget {
   final String? selectedRegionId;
   final Widget? regionDropdown;
+  final VoidCallback? onResetPage;
 
   FilterButtons({
     Key? key,
     this.selectedRegionId,
     this.regionDropdown,
+    this.onResetPage,
   }) : super(key: key);
 
   final List<String> categories = [
@@ -469,6 +691,7 @@ class FilterButtons extends StatelessWidget {
                             onTap: () {
                               final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
                               filterProvider.updateCustomerTab(category);
+                              onResetPage?.call();
 
                               print('$category JRKFNRJKRF');
                               provider.refreshBmViewCustomers(statusForCount, regionId: selectedRegionId);
@@ -583,6 +806,7 @@ class FilterButtons extends StatelessWidget {
                   return InkWell(
                     onTap: (){
                       if(provider.searchCustomerCtrl.text.isNotEmpty) {
+                        onResetPage?.call();
                         provider.setSearchQuery(provider.searchCustomerCtrl.text);
                         provider.fetchInitialCustomersBranchWise(regionId: selectedRegionId);
                       }
@@ -611,6 +835,7 @@ class FilterButtons extends StatelessWidget {
                         CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
                         DashboardScreenProviderForAdmin provider2 = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
 
+                        onResetPage?.call();
                         provider2.updateCustomerTab('Active Customers');
                         provider.refreshBmViewCustomers('ACTIVE', regionId: selectedRegionId);
                       },
@@ -638,8 +863,11 @@ class FilterButtons extends StatelessWidget {
   }
 }
 class FilterButtonsGM extends StatelessWidget {
+  final VoidCallback? onResetPage;
+
   FilterButtonsGM({
     Key? key,
+    this.onResetPage,
   }) : super(key: key);
 
   final List<String> categories = [
@@ -681,6 +909,7 @@ class FilterButtonsGM extends StatelessWidget {
                             onTap: () {
                               final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
                               filterProvider.updateCustomerTab(category);
+                              onResetPage?.call();
 
                               print('$category JRKFNRJKRFdfdfgm');
                               provider.refreshBmViewCustomersGM(statusForCount);
@@ -796,6 +1025,7 @@ class FilterButtonsGM extends StatelessWidget {
                   return InkWell(
                     onTap: (){
                       if(provider.searchCustomerCtrl.text.isNotEmpty) {
+                        onResetPage?.call();
                         provider.setSearchQuery(provider.searchCustomerCtrl.text);
                         provider.fetchInitialCustomersBranchWiseGM();
                       }
@@ -826,6 +1056,7 @@ class FilterButtonsGM extends StatelessWidget {
                         CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
                         DashboardScreenProviderForAdmin provider2 = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
 
+                        onResetPage?.call();
                         provider2.updateCustomerTab('Active Customers');
                         provider.refreshBmViewCustomersGM('ACTIVE');
                       },

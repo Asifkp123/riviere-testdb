@@ -43,20 +43,23 @@ class ActiveCustomersScreenBm extends StatelessWidget {
                 ],
               ),
             ),
-            value.isLoading?
-            const Center(
-              child: CircularProgressIndicator(
-                color: blue0DED,
-              ),
-            ):
-            value.customerList.isEmpty
-                ? const Center(child: Text("No customers found"))
-            // : _buildActiveCustomerTable(value.getFilteredCustomers(value.customerList), context),
-                : SizedBox(
-                width: width*0.8,
-                height: height*0.7,
-                child: _buildActiveCustomerTable(value.customerList, context)),
-            PaginationForActiveCustomerBmVIew()
+            value.isLoading
+                ? const Expanded(
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: blue0DED,
+                      ),
+                    ),
+                  )
+                : value.customerList.isEmpty
+                    ? const Expanded(
+                        child: Center(child: Text("No customers found")))
+                    : Expanded(
+                        child: SizedBox(
+                            width: width * 0.8,
+                            child: _buildActiveCustomerTable(
+                                value.customerList, context)),
+                      ),
           ],
         );
       }
@@ -90,20 +93,23 @@ class ActiveCustomersScreenGM extends StatelessWidget {
                 ],
               ),
             ),
-            value.isLoading?
-            const Center(
-              child: CircularProgressIndicator(
-                color: blue0DED,
-              ),
-            ):
-            value.customerList.isEmpty
-                ? const Center(child: Text("No customers found"))
-            // : _buildActiveCustomerTable(value.getFilteredCustomers(value.customerList), context),
-                : SizedBox(
-                width: width*0.8,
-                height: height*0.7,
-                child: _buildActiveCustomerTable(value.customerList, context)),
-            PaginationForActiveCustomerGMVIew()
+            value.isLoading
+                ? const Expanded(
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: blue0DED,
+                      ),
+                    ),
+                  )
+                : value.customerList.isEmpty
+                    ? const Expanded(
+                        child: Center(child: Text("No customers found")))
+                    : Expanded(
+                        child: SizedBox(
+                            width: width * 0.8,
+                            child: _buildActiveCustomerTable(
+                                value.customerList, context)),
+                      ),
           ],
         );
       }

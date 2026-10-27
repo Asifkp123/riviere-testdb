@@ -8,6 +8,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
@@ -31,6 +32,9 @@ class NewCustomerScreen extends StatefulWidget {
 }
 
 class _NewCustomerScreenState extends State<NewCustomerScreen> {
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
   List<String> _assignedRegionNames = [];
   List<String> _assignedRegionIds = [];
   String _selectedRegionId = '';
@@ -41,6 +45,73 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
   void initState() {
     super.initState();
     _loadAssignedRegions();
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final position = details.globalPosition;
+    showMenu<int>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        position.dy - 160,
+        position.dx + 1,
+        position.dy,
+      ),
+      items: [25, 50, 100, 200].map((int value) {
+        return PopupMenuItem<int>(
+          value: value,
+          height: 36,
+          child: Text(
+            '$value',
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight:
+                  rowsPerPage == value ? FontWeight.w600 : FontWeight.w400,
+              color: rowsPerPage == value ? blue3F9D : cl000000,
+            ),
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        final salesPro =
+            Provider.of<BranchManagerSalesProvider>(context, listen: false);
+        salesPro.limit = rowsPerPage;
+        salesPro.gmLimit = rowsPerPage;
+        _fetchDataForSelectedRegion(page: 0);
+      }
+    });
+  }
+
+  Widget _buildPaginationRow(BranchManagerSalesProvider salesPro) {
+    final totalCount = salesPro.customerDocCount > 0
+        ? salesPro.customerDocCount
+        : salesPro.filterBranchWiseNewCustomersList.length;
+    final int totalPages = totalCount > 0 ? (totalCount / rowsPerPage).ceil() : 1;
+    final int currentPg = salesPro.customerDocCount > 0
+        ? (salesPro.customerCurrentPageIndex + 1).clamp(1, totalPages)
+        : currentPage.clamp(1, totalPages);
+
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        if (salesPro.loaderBool) return;
+        setState(() {
+          currentPage = page;
+        });
+        salesPro.fetchCustomersReportsAtPage(
+            page - 1, widget.from, salesPro.routeNoSelected);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
   }
 
   Future<void> _loadAssignedRegions() async {
@@ -142,18 +213,25 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
     }
   }
 
-  void _fetchDataForSelectedRegion() {
+  void _fetchDataForSelectedRegion({int page = 0}) {
     final bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context, listen: false);
-    bmSalesProvider.fetchRoutesByRegion(regionName: _selectedRegionName, regionId: _selectedRegionId);
-    bmSalesProvider.getBranchAllNewCustomers(widget.from, '', regionId: _selectedRegionId);
+    bmSalesProvider.limit = rowsPerPage;
+    bmSalesProvider.gmLimit = rowsPerPage;
+    if (page == 0) {
+      bmSalesProvider.fetchRoutesByRegion(regionName: _selectedRegionName, regionId: _selectedRegionId);
+      bmSalesProvider.getBranchAllNewCustomers(widget.from, bmSalesProvider.routeNoSelected, regionId: _selectedRegionId);
+    } else {
+      bmSalesProvider.fetchCustomersReportsAtPage(page, widget.from, bmSalesProvider.routeNoSelected);
+    }
   }
 
   void _onRegionSelected(String id, String name) {
     setState(() {
       _selectedRegionId = id;
       _selectedRegionName = name;
+      currentPage = 1;
     });
-    _fetchDataForSelectedRegion();
+    _fetchDataForSelectedRegion(page: 0);
   }
 
   Widget _buildRegionDropdown() {
@@ -803,6 +881,10 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
                                     valuee.selectedActivityRoutee != null ||
                                     valuee.filterSelectedCategory != null ||
                                     _selectedRegionId.isNotEmpty) {
+                                  setState(() {
+                                    currentPage = 1;
+                                  });
+                                  valuee.limit = rowsPerPage;
                                   valuee.getBranchAllNewCustomers(
                                       widget.from, valuee.routeNoSelected,
                                       regionId: _selectedRegionId);
@@ -841,10 +923,14 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
                           ),
                           InkWell(
                             onTap: () {
+                              setState(() {
+                                currentPage = 1;
+                              });
                               BranchManagerSalesProvider bmSalesProvider =
                                   Provider.of<BranchManagerSalesProvider>(
                                       context,
                                       listen: false);
+                              bmSalesProvider.limit = rowsPerPage;
                               bmSalesProvider.clearFilterNewCustomers(widget.from);
                               _fetchDataForSelectedRegion();
                             },
@@ -973,161 +1059,9 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
                         ),
                       ),
                       sizedBoxHT20,
-                      // Pagination (removed for infinite scroll)
-                      // Padding(
-                      //   padding: const EdgeInsets.all(16),
-                      //   child:  Consumer<BranchManagerSalesProvider>(
-                      //       builder: (contextww,value,child) {
-                      //       return _buildPagination(context,value);
-                      //     }
-                      //   ),
-                      // ),
                       Consumer<BranchManagerSalesProvider>(
                         builder: (context45, va, _) {
-                          if (va.customerDocCount <= 0) {
-                            return const SizedBox();
-                          }
-                          int totalPages =
-                              (va.customerDocCount / va.limit).ceil();
-                          int startPage = (va.customerCurrentPageIndex - 4)
-                              .clamp(1, totalPages);
-                          int endPage =
-                              (startPage + 9).clamp(startPage, totalPages);
-
-                          return Container(
-                            height: height / 17,
-                            padding: EdgeInsets.only(left: width / 185),
-                            decoration: BoxDecoration(
-                              color: clFFFFFF,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  offset: const Offset(0, -4),
-                                  blurRadius: 10,
-                                  spreadRadius: 2,
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                SizedBox(width: width / 10),
-                                Row(
-                                  children: [
-                                    SizedBox(
-                                      height: width / 50,
-                                      width: width / 50,
-                                      child: ElevatedButton(
-                                        onPressed: va.loaderBool ||
-                                                va.customerCurrentPageIndex <= 0
-                                            ? null
-                                            : () =>
-                                                va.fetchCustomersReportsAtPage(
-                                                    va.customerCurrentPageIndex -
-                                                        1,
-                                                    widget.from,
-                                                    va.routeNoSelected),
-                                        style: ElevatedButton.styleFrom(
-                                            padding: EdgeInsets.zero),
-                                        child: Icon(
-                                          Icons.arrow_back_ios_new_rounded,
-                                          color: cl000000,
-                                          size: width / 142.51,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    if (va.loaderBool)
-                                      const Padding(
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal: 20),
-                                        child: SizedBox(
-                                          width: 25,
-                                          height: 25,
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                      )
-                                    else
-                                      Row(
-                                        children: [
-                                          for (int i = startPage;
-                                              i <= endPage;
-                                              i++)
-                                            InkWell(
-                                              onTap: () => va
-                                                  .fetchCustomersReportsAtPage(
-                                                      i - 1,
-                                                      widget.from,
-                                                      va.routeNoSelected),
-                                              child: Container(
-                                                margin: EdgeInsets.symmetric(
-                                                    horizontal: width / 350),
-                                                padding:
-                                                    EdgeInsets.all(width / 220),
-                                                decoration: BoxDecoration(
-                                                  border: Border.all(
-                                                    strokeAlign: 0.5,
-                                                    color:
-                                                        va.customerCurrentPageIndex +
-                                                                    1 ==
-                                                                i
-                                                            ? grey9B9B
-                                                            : Colors
-                                                                .transparent,
-                                                    width: 0.5,
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          5.0),
-                                                ),
-                                                child: Text(
-                                                  '$i',
-                                                  style: TextStyle(
-                                                    color:
-                                                        va.customerCurrentPageIndex +
-                                                                    1 ==
-                                                                i
-                                                            ? cl000000
-                                                            : grey9B9B,
-                                                    fontSize: width / 125,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    const SizedBox(width: 10),
-                                    SizedBox(
-                                      height: width / 50,
-                                      width: width / 50,
-                                      child: ElevatedButton(
-                                        onPressed: va.loaderBool ||
-                                                (va.customerCurrentPageIndex +
-                                                        1) >=
-                                                    totalPages
-                                            ? null
-                                            : () =>
-                                                va.fetchCustomersReportsAtPage(
-                                                    va.customerCurrentPageIndex +
-                                                        1,
-                                                    widget.from,
-                                                    va.routeNoSelected),
-                                        style: ElevatedButton.styleFrom(
-                                            padding: EdgeInsets.zero),
-                                        child: Icon(
-                                          Icons.arrow_forward_ios_rounded,
-                                          color: cl000000,
-                                          size: width / 142.51,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(width: width / 10),
-                              ],
-                            ),
-                          );
+                          return _buildPaginationRow(va);
                         },
                       )
                     ],
@@ -1144,9 +1078,101 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
   }
 }
 
-class NewCustomerScreenGM extends StatelessWidget {
-  String from;
-  NewCustomerScreenGM({super.key, required this.from});
+class NewCustomerScreenGM extends StatefulWidget {
+  final String from;
+  const NewCustomerScreenGM({super.key, required this.from});
+
+  @override
+  State<NewCustomerScreenGM> createState() => _NewCustomerScreenGMState();
+}
+
+class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
+  String get from => widget.from;
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final salesPro =
+          Provider.of<BranchManagerSalesProvider>(context, listen: false);
+      salesPro.limit = rowsPerPage;
+      salesPro.gmLimit = rowsPerPage;
+    });
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final position = details.globalPosition;
+    showMenu<int>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        position.dy - 160,
+        position.dx + 1,
+        position.dy,
+      ),
+      items: [25, 50, 100, 200].map((int value) {
+        return PopupMenuItem<int>(
+          value: value,
+          height: 36,
+          child: Text(
+            '$value',
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight:
+                  rowsPerPage == value ? FontWeight.w600 : FontWeight.w400,
+              color: rowsPerPage == value ? blue3F9D : cl000000,
+            ),
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        final salesPro =
+            Provider.of<BranchManagerSalesProvider>(context, listen: false);
+        salesPro.limit = rowsPerPage;
+        salesPro.gmLimit = rowsPerPage;
+        salesPro.getBranchAllNewCustomersGM(
+            widget.from, salesPro.routeNoSelected, salesPro.regionIdpassed);
+      }
+    });
+  }
+
+  Widget _buildPaginationRow(BranchManagerSalesProvider salesPro) {
+    final totalCount = salesPro.customerDocCount > 0
+        ? salesPro.customerDocCount
+        : salesPro.filterBranchWiseNewCustomersList.length;
+    final int totalPages = totalCount > 0 ? (totalCount / rowsPerPage).ceil() : 1;
+    final int currentPg = salesPro.customerDocCount > 0
+        ? (salesPro.customerCurrentPageIndex + 1).clamp(1, totalPages)
+        : currentPage.clamp(1, totalPages);
+
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        if (salesPro.loaderBool) return;
+        setState(() {
+          currentPage = page;
+        });
+        salesPro.fetchCustomersReportsAtPageGM(
+            page - 1,
+            widget.from,
+            salesPro.routeNoSelected,
+            salesPro.regionIdpassed);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
+
   List<String> generateRoutes() {
     return List.generate(
       55,
@@ -1707,6 +1733,11 @@ class NewCustomerScreenGM extends StatelessWidget {
                                     valuee.selectedToDate != null ||
                                     valuee.selectedActivityRoutee != null ||
                                     valuee.filterSelectedCategory != null) {
+                                  setState(() {
+                                    currentPage = 1;
+                                  });
+                                  valuee.limit = rowsPerPage;
+                                  valuee.gmLimit = rowsPerPage;
                                   valuee.getBranchAllNewCustomersGM(
                                       from,
                                       valuee.routeNoSelected,
@@ -1748,10 +1779,15 @@ class NewCustomerScreenGM extends StatelessWidget {
                           ),
                           InkWell(
                             onTap: () {
+                              setState(() {
+                                currentPage = 1;
+                              });
                               BranchManagerSalesProvider bmSalesProvider =
                                   Provider.of<BranchManagerSalesProvider>(
                                       context,
                                       listen: false);
+                              bmSalesProvider.limit = rowsPerPage;
+                              bmSalesProvider.gmLimit = rowsPerPage;
                               bmSalesProvider.clearFilterNewCustomersGM(from);
                             },
                             child: Container(
@@ -1844,156 +1880,9 @@ class NewCustomerScreenGM extends StatelessWidget {
                       //       return _buildPagination(context,value);
                       //     }
                       //   ),
-                      // ),
                       Consumer<BranchManagerSalesProvider>(
                         builder: (context45, va, _) {
-                          if (va.customerDocCount <= 0) {
-                            return const SizedBox();
-                          }
-                          int totalPages =
-                              (va.customerDocCount / va.limit).ceil();
-                          int startPage = (va.customerCurrentPageIndex - 4)
-                              .clamp(1, totalPages);
-                          int endPage =
-                              (startPage + 9).clamp(startPage, totalPages);
-
-                          return Container(
-                            height: height / 17,
-                            padding: EdgeInsets.only(left: width / 185),
-                            decoration: BoxDecoration(
-                              color: clFFFFFF,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  offset: const Offset(0, -4),
-                                  blurRadius: 10,
-                                  spreadRadius: 2,
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                SizedBox(width: width / 10),
-                                Row(
-                                  children: [
-                                    SizedBox(
-                                      height: width / 50,
-                                      width: width / 50,
-                                      child: ElevatedButton(
-                                        onPressed: va.loaderBool ||
-                                                va.customerCurrentPageIndex <= 0
-                                            ? null
-                                            : () => va
-                                                .fetchCustomersReportsAtPageGM(
-                                                    va.customerCurrentPageIndex -
-                                                        1,
-                                                    from,
-                                                    va.routeNoSelected,
-                                                    va.regionIdpassed),
-                                        style: ElevatedButton.styleFrom(
-                                            padding: EdgeInsets.zero),
-                                        child: Icon(
-                                          Icons.arrow_back_ios_new_rounded,
-                                          color: cl000000,
-                                          size: width / 142.51,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    if (va.loaderBool)
-                                      const Padding(
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal: 20),
-                                        child: SizedBox(
-                                          width: 25,
-                                          height: 25,
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                      )
-                                    else
-                                      Row(
-                                        children: [
-                                          for (int i = startPage;
-                                              i <= endPage;
-                                              i++)
-                                            InkWell(
-                                              onTap: () => va
-                                                  .fetchCustomersReportsAtPageGM(
-                                                      i - 1,
-                                                      from,
-                                                      va.routeNoSelected,
-                                                      va.regionIdpassed),
-                                              child: Container(
-                                                margin: EdgeInsets.symmetric(
-                                                    horizontal: width / 350),
-                                                padding:
-                                                    EdgeInsets.all(width / 220),
-                                                decoration: BoxDecoration(
-                                                  border: Border.all(
-                                                    strokeAlign: 0.5,
-                                                    color:
-                                                        va.customerCurrentPageIndex +
-                                                                    1 ==
-                                                                i
-                                                            ? grey9B9B
-                                                            : Colors
-                                                                .transparent,
-                                                    width: 0.5,
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          5.0),
-                                                ),
-                                                child: Text(
-                                                  '$i',
-                                                  style: TextStyle(
-                                                    color:
-                                                        va.customerCurrentPageIndex +
-                                                                    1 ==
-                                                                i
-                                                            ? cl000000
-                                                            : grey9B9B,
-                                                    fontSize: width / 125,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    const SizedBox(width: 10),
-                                    SizedBox(
-                                      height: width / 50,
-                                      width: width / 50,
-                                      child: ElevatedButton(
-                                        onPressed: va.loaderBool ||
-                                                (va.customerCurrentPageIndex +
-                                                        1) >=
-                                                    totalPages
-                                            ? null
-                                            : () => va
-                                                .fetchCustomersReportsAtPageGM(
-                                                    va.customerCurrentPageIndex +
-                                                        1,
-                                                    from,
-                                                    va.routeNoSelected,
-                                                    va.regionIdpassed),
-                                        style: ElevatedButton.styleFrom(
-                                            padding: EdgeInsets.zero),
-                                        child: Icon(
-                                          Icons.arrow_forward_ios_rounded,
-                                          color: cl000000,
-                                          size: width / 142.51,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(width: width / 10),
-                              ],
-                            ),
-                          );
+                          return _buildPaginationRow(va);
                         },
                       )
                     ],
