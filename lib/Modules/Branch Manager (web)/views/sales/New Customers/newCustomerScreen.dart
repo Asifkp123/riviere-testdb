@@ -40,6 +40,7 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
   String _selectedRegionId = '';
   String _selectedRegionName = '';
   bool _isLoadingRegions = true;
+  bool _hasAppliedFilters = false;
 
   @override
   void initState() {
@@ -209,7 +210,10 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
         _isLoadingRegions = false;
       });
 
-      _fetchDataForSelectedRegion();
+      // Load routes for the dropdown and fetch customer records
+      final bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+      bmSalesProvider.fetchRoutesByRegion(regionName: _selectedRegionName, regionId: _selectedRegionId);
+      _fetchDataForSelectedRegion(page: 0);
     }
   }
 
@@ -219,7 +223,12 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
     bmSalesProvider.gmLimit = rowsPerPage;
     if (page == 0) {
       bmSalesProvider.fetchRoutesByRegion(regionName: _selectedRegionName, regionId: _selectedRegionId);
-      bmSalesProvider.getBranchAllNewCustomers(widget.from, bmSalesProvider.routeNoSelected, regionId: _selectedRegionId);
+      bmSalesProvider.getBranchAllNewCustomers(
+        widget.from,
+        bmSalesProvider.routeNoSelected,
+        regionId: _selectedRegionId,
+        regionName: _selectedRegionName,
+      );
     } else {
       bmSalesProvider.fetchCustomersReportsAtPage(page, widget.from, bmSalesProvider.routeNoSelected);
     }
@@ -231,6 +240,12 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
       _selectedRegionName = name;
       currentPage = 1;
     });
+    final bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    // Reset route filters when switching regions
+    bmSalesProvider.routeNoSelected = '';
+    bmSalesProvider.selectedActivityRoutee = null;
+    bmSalesProvider.selectedActivityRoute.value = null;
+    bmSalesProvider.fetchRoutesByRegion(regionName: name, regionId: id);
     _fetchDataForSelectedRegion(page: 0);
   }
 
@@ -323,16 +338,19 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
   }
 
   List<String> allColumns = [
-    'SL',
+    'Sl No',
+    'Region',
     'Route',
-    'Customer',
-    'Joined Date',
-    'Sales Executive',
+    'Join Date',
+    'Customer Category',
+    'Added By Type',
+    'Added By Staff',
+    'Customer Name',
     'Initial Bottles',
     'DSR Bottles',
     'This Week',
     'Last Week',
-    '2nd Last week'
+    '2nd Last Week'
   ];
   List<List<String>> allRows = [
     [
@@ -435,12 +453,12 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
                   );
 
                   if ([
-                    'Joined Date',
+                    'Join Date',
                     'Initial Bottles',
                     'DSR Bottles',
                     'This Week',
                     'Last Week',
-                    '2nd Last week'
+                    '2nd Last Week'
                   ].contains(column)) {
                     label = Row(
                       mainAxisSize: MainAxisSize.min,
@@ -465,10 +483,13 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
                   final customer = customerList[index];
                   final List<String> rowData = [
                     customer.slNo.toString(),
+                    customer.region,
                     customer.rountNo,
-                    customer.name,
                     _formatDate(customer.joinDate),
+                    customer.customerCategory,
+                    customer.addedByType,
                     customer.addedExcecutive,
+                    customer.name,
                     customer.intialBottles.toString(),
                     customer.dsrBottles.toString(),
                     customer.thisWeek,
@@ -516,7 +537,7 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
       'DSR Bottles',
       'This Week',
       'Last Week',
-      '2nd Last week'
+      '2nd Last Week'
     ];
     if (columnIndex < columns.length) {
       return alignedColumns.contains(columns[columnIndex]);
@@ -875,29 +896,19 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(30)),
                               ),
-                              onPressed: () {
-                                if (valuee.selectedFromDate != null ||
-                                    valuee.selectedToDate != null ||
-                                    valuee.selectedActivityRoutee != null ||
-                                    valuee.filterSelectedCategory != null ||
-                                    _selectedRegionId.isNotEmpty) {
-                                  setState(() {
-                                    currentPage = 1;
-                                  });
-                                  valuee.limit = rowsPerPage;
-                                  valuee.getBranchAllNewCustomers(
-                                      widget.from, valuee.routeNoSelected,
-                                      regionId: _selectedRegionId);
-                                } else {
-                                  ScaffoldMessenger.of(context)
-                                      .showSnackBar(const SnackBar(
-                                    content: Center(
-                                        child: Text(
-                                            'Please select Filter Options')),
-                                    backgroundColor: Colors.black,
-                                  ));
-                                }
-                              },
+                              onPressed: valuee.loaderBool
+                                  ? null
+                                  : () {
+                                      setState(() {
+                                        _hasAppliedFilters = true;
+                                        currentPage = 1;
+                                      });
+                                      valuee.limit = rowsPerPage;
+                                      valuee.getBranchAllNewCustomers(
+                                          widget.from, valuee.routeNoSelected,
+                                          regionId: _selectedRegionId,
+                                          regionName: _selectedRegionName);
+                                    },
                               child: Container(
                                 width: 80,
                                 height: 40,
@@ -905,15 +916,23 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
                                   color: blue3F9D,
                                   borderRadius: BorderRadius.circular(28),
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text_Widget(
-                                        text: "Apply",
-                                        fontSize: width / 118,
-                                        fontweight: wt500,
-                                        color: Colors.white),
-                                  ],
+                                child: Center(
+                                  child: valuee.loaderBool
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                    Colors.white),
+                                          ),
+                                        )
+                                      : Text_Widget(
+                                          text: "Apply",
+                                          fontSize: width / 118,
+                                          fontweight: wt500,
+                                          color: Colors.white),
                                 ),
                               ),
                             );
@@ -924,6 +943,7 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
                           InkWell(
                             onTap: () {
                               setState(() {
+                                _hasAppliedFilters = false;
                                 currentPage = 1;
                               });
                               BranchManagerSalesProvider bmSalesProvider =
@@ -932,7 +952,7 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
                                       listen: false);
                               bmSalesProvider.limit = rowsPerPage;
                               bmSalesProvider.clearFilterNewCustomers(widget.from);
-                              _fetchDataForSelectedRegion();
+                              _fetchDataForSelectedRegion(page: 0);
                             },
                             child: Container(
                               width: 35,
@@ -958,9 +978,15 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
                                     ? null
                                     : () {
                                         val.exportNewCustomersToExcel(
+                                          context: context,
                                           screenType: 'BM',
                                           from: widget.from,
-                                          routeNo: val.routeNoSelected,
+                                          routeNo: val.selectedActivityRoutee ?? val.routeNoSelected,
+                                          region: _selectedRegionName,
+                                          regionId: _selectedRegionId,
+                                          staffType: val.filterSelectedCategory,
+                                          fromDate: val.selectedFromDate,
+                                          toDate: val.selectedToDate,
                                         );
                                       },
                                 child: Container(
@@ -997,8 +1023,7 @@ class _NewCustomerScreenState extends State<NewCustomerScreen> {
                       Expanded(
                         child: Consumer<BranchManagerSalesProvider>(
                           builder: (context, va, child) {
-                            if (va.loaderBool &&
-                                va.filterBranchWiseNewCustomersList.isEmpty) {
+                            if (va.loaderBool) {
                               return const Center(
                                   child: CircularProgressIndicator());
                             }
@@ -1090,6 +1115,7 @@ class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
   String get from => widget.from;
   int currentPage = 1;
   int rowsPerPage = 50;
+  bool _hasAppliedFilters = false;
 
   @override
   void initState() {
@@ -1099,6 +1125,8 @@ class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
           Provider.of<BranchManagerSalesProvider>(context, listen: false);
       salesPro.limit = rowsPerPage;
       salesPro.gmLimit = rowsPerPage;
+      salesPro.getBranchAllNewCustomersGM(
+          widget.from, salesPro.routeNoSelected, salesPro.regionIdpassed);
     });
   }
 
@@ -1181,72 +1209,21 @@ class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
   }
 
   List<String> allColumns = [
-    'SL',
+    'Sl No',
+    'Region',
     'Route',
-    'Customer',
-    'Joined Date',
-    'Sales Executive',
+    'Join Date',
+    'Customer Category',
+    'Added By Type',
+    'Added By Staff',
+    'Customer Name',
     'Initial Bottles',
     'DSR Bottles',
     'This Week',
     'Last Week',
-    '2nd Last week'
+    '2nd Last Week',
   ];
-  List<List<String>> allRows = [
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2',
-    ],
-    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2'
-    ],
-    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2'
-    ],
-    [
-      '109',
-      'Faris KP',
-      '08/12/2024/',
-      'Muhammed RC',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2',
-    ],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-  ];
+
 
   Widget _buildDataTable(List<String> columns,
       List<NewCustomerModel> customerList, BuildContext context) {
@@ -1293,12 +1270,12 @@ class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
                   );
 
                   if ([
-                    'Joined Date',
+                    'Join Date',
                     'Initial Bottles',
                     'DSR Bottles',
                     'This Week',
                     'Last Week',
-                    '2nd Last week'
+                    '2nd Last Week'
                   ].contains(column)) {
                     label = Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1323,10 +1300,13 @@ class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
                   final customer = customerList[index];
                   final List<String> rowData = [
                     customer.slNo.toString(),
+                    customer.region,
                     customer.rountNo,
-                    customer.name,
                     _formatDate(customer.joinDate),
+                    customer.customerCategory,
+                    customer.addedByType,
                     customer.addedExcecutive,
+                    customer.name,
                     customer.intialBottles.toString(),
                     customer.dsrBottles.toString(),
                     customer.thisWeek,
@@ -1374,7 +1354,7 @@ class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
       'DSR Bottles',
       'This Week',
       'Last Week',
-      '2nd Last week'
+      '2nd Last Week'
     ];
     if (columnIndex < columns.length) {
       return alignedColumns.contains(columns[columnIndex]);
@@ -1729,28 +1709,16 @@ class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
                                     borderRadius: BorderRadius.circular(30)),
                               ),
                               onPressed: () {
-                                if (valuee.selectedFromDate != null ||
-                                    valuee.selectedToDate != null ||
-                                    valuee.selectedActivityRoutee != null ||
-                                    valuee.filterSelectedCategory != null) {
-                                  setState(() {
-                                    currentPage = 1;
-                                  });
-                                  valuee.limit = rowsPerPage;
-                                  valuee.gmLimit = rowsPerPage;
-                                  valuee.getBranchAllNewCustomersGM(
-                                      from,
-                                      valuee.routeNoSelected,
-                                      valuee.regionIdpassed);
-                                } else {
-                                  ScaffoldMessenger.of(context)
-                                      .showSnackBar(const SnackBar(
-                                    content: Center(
-                                        child: Text(
-                                            'Please select Filter Options')),
-                                    backgroundColor: Colors.black,
-                                  ));
-                                }
+                                setState(() {
+                                  _hasAppliedFilters = true;
+                                  currentPage = 1;
+                                });
+                                valuee.limit = rowsPerPage;
+                                valuee.gmLimit = rowsPerPage;
+                                valuee.getBranchAllNewCustomersGM(
+                                    from,
+                                    valuee.routeNoSelected,
+                                    valuee.regionIdpassed);
                               },
                               child: Container(
                                 width: 80,
@@ -1788,7 +1756,7 @@ class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
                                       listen: false);
                               bmSalesProvider.limit = rowsPerPage;
                               bmSalesProvider.gmLimit = rowsPerPage;
-                              bmSalesProvider.clearFilterNewCustomersGM(from);
+                              bmSalesProvider.clearFilterNewCustomersGM(from, fetchAfterClear: true);
                             },
                             child: Container(
                               // margin: EdgeInsets.only(top: 10),
@@ -1816,10 +1784,14 @@ class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
                                     ? null
                                     : () {
                                         val.exportNewCustomersToExcel(
+                                          context: context,
                                           screenType: 'GM',
                                           from: from,
-                                          routeNo: val.routeNoSelected,
+                                          routeNo: val.selectedActivityRoutee ?? val.routeNoSelected,
                                           regionId: val.regionIdpassed,
+                                          staffType: val.filterSelectedCategory,
+                                          fromDate: val.selectedFromDate,
+                                          toDate: val.selectedToDate,
                                         );
                                       },
                                 child: Container(
@@ -1911,16 +1883,19 @@ class NewCustomerScreenGMHome extends StatelessWidget {
   }
 
   List<String> allColumns = [
-    'SL',
+    'Sl No',
+    'Region',
     'Route',
-    'Customer',
-    'Joined Date',
-    'Sales Executive',
+    'Join Date',
+    'Customer Category',
+    'Added By Type',
+    'Added By Staff',
+    'Customer Name',
     'Initial Bottles',
     'DSR Bottles',
     'This Week',
     'Last Week',
-    '2nd Last week'
+    '2nd Last Week'
   ];
   List<List<String>> allRows = [
     [
@@ -2023,12 +1998,12 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                   );
 
                   if ([
-                    'Joined Date',
+                    'Join Date',
                     'Initial Bottles',
                     'DSR Bottles',
                     'This Week',
                     'Last Week',
-                    '2nd Last week'
+                    '2nd Last Week'
                   ].contains(column)) {
                     label = Row(
                       mainAxisSize: MainAxisSize.min,
@@ -2053,10 +2028,13 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                   final customer = customerList[index];
                   final List<String> rowData = [
                     customer.slNo.toString(),
+                    customer.region,
                     customer.rountNo,
-                    customer.name,
                     _formatDate(customer.joinDate),
+                    customer.customerCategory,
+                    customer.addedByType,
                     customer.addedExcecutive,
+                    customer.name,
                     customer.intialBottles.toString(),
                     customer.dsrBottles.toString(),
                     customer.thisWeek,
@@ -2104,7 +2082,7 @@ class NewCustomerScreenGMHome extends StatelessWidget {
       'DSR Bottles',
       'This Week',
       'Last Week',
-      '2nd Last week'
+      '2nd Last Week'
     ];
     if (columnIndex < columns.length) {
       return alignedColumns.contains(columns[columnIndex]);
@@ -2877,9 +2855,14 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                                         ? null
                                         : () {
                                             val.exportNewCustomersToExcel(
+                                              context: context,
                                               screenType: 'GM_HOME',
                                               from: from,
-                                              routeNo: val.routeNoSelected,
+                                              routeNo: val.selectedActivityRoutee ?? val.routeNoSelected,
+                                              regionId: val.regionIdpassed,
+                                              staffType: val.filterSelectedCategory,
+                                              fromDate: val.selectedFromDate,
+                                              toDate: val.selectedToDate,
                                             );
                                           },
                                     child: Container(

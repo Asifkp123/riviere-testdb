@@ -1,4 +1,5 @@
 import 'package:riviere/Services/firestore_logger.dart';
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
@@ -905,7 +906,11 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     required String screenType,
     required String from,
     required String routeNo,
+    String? region,
     String? regionId,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
     BuildContext? context,
   }) async {
     await exportNewCustomersExcel(
@@ -913,7 +918,11 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       screenType: screenType,
       from: from,
       routeNo: routeNo,
+      region: region,
       regionId: regionId,
+      staffType: staffType,
+      fromDate: fromDate,
+      toDate: toDate,
     );
   }
 
@@ -931,56 +940,164 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   bool isFetchingPage = false;
   bool isProcessingCustomers = false;
   String? selectedBmCustomerRegionId;
+  String? selectedBmCustomerRegionName;
 
-  Future<void> getBranchAllNewCustomers(String from, String routeNo, {String? regionId}) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'getBranchAllNewCustomers',
-    );
-    if (regionId != null && regionId.isNotEmpty) {
-      selectedBmCustomerRegionId = regionId;
-    }
-    customerPages.clear();
-    customerLastDocument = null;
-    customerCurrentPageIndex = 0;
-    branchWiseNewCustomersList.clear();
-    filterBranchWiseNewCustomersList.clear();
+  bool isBackendServerNotFound = false;
+  String? backendServerErrorMessage;
+
+  Future<void> fetchNewCustomersBigQuery({
+    BuildContext? context,
+    required String from,
+    String? routeNo,
+    String? regionId,
+    String? regionName,
+    int page = 0,
+    int? pageSize,
+  }) async {
     isFetchingPage = true;
     loaderBool = true;
+    isBackendServerNotFound = false;
+    backendServerErrorMessage = null;
     notifyListeners();
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      String regionID = (selectedBmCustomerRegionId != null && selectedBmCustomerRegionId!.isNotEmpty)
-          ? selectedBmCustomerRegionId!
-          : (prefs.getString('regionId') ?? '');
+      String regId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : ((selectedBmCustomerRegionId != null && selectedBmCustomerRegionId!.isNotEmpty)
+              ? selectedBmCustomerRegionId!
+              : (prefs.getString('regionId') ?? ''));
 
-      Query query = _baseCustomerQuery(regionID, from, routeNo);
+      String regName = (regionName != null && regionName.isNotEmpty)
+          ? regionName
+          : ((selectedBmCustomerRegionName != null && selectedBmCustomerRegionName!.isNotEmpty)
+              ? selectedBmCustomerRegionName!
+              : (prefs.getString('region') ?? ''));
 
-      // 🔢 Count
-      final countSnap = await query.count().get();
-      session.trackRead('QUERY', 'query', 1);
-      customerDocCount = countSnap.count ?? 0;
+      final uri = Uri.parse('$backendUrl/api/branch-manager/new-customers-bigquery');
 
-      // 📥 First page
-      final snap = await query
-          .orderBy('ADDED_DATE', descending: true)
-          .limit(limit)
-          .get();
-      session.trackRead('QUERY', 'query', snap.docs.length);
+      final effRoute = (routeNo != null && routeNo.isNotEmpty)
+          ? routeNo
+          : (selectedActivityRoutee ?? '');
 
-      if (snap.docs.isNotEmpty) {
-        customerPages.add(snap.docs);
-        customerLastDocument = snap.docs.last;
-        await _processCustomers(snap.docs);
+      final effStaffType = (filterSelectedCategory ?? '').trim();
+
+      String? fromDateStr;
+      String? toDateStr;
+      if (_selectedFromDate != null) {
+        fromDateStr = "${_selectedFromDate!.year}-${_selectedFromDate!.month.toString().padLeft(2, '0')}-${_selectedFromDate!.day.toString().padLeft(2, '0')}";
       }
-    } catch (e) {
-      debugPrint("🔥 Initial fetch error: $e");
-    }
+      if (_selectedToDate != null) {
+        toDateStr = "${_selectedToDate!.year}-${_selectedToDate!.month.toString().padLeft(2, '0')}-${_selectedToDate!.day.toString().padLeft(2, '0')}";
+      }
 
-    isFetchingPage = false;
-    loaderBool = false;
-    notifyListeners();
-    session.end();
+      final pageLimit = pageSize ?? limit;
+
+      final body = {
+        'regionId': regId,
+        'region': regName,
+        'route': effRoute,
+        'staffType': effStaffType,
+        'startDate': fromDateStr,
+        'endDate': toDateStr,
+        'page': page,
+        'pageSize': pageLimit,
+      };
+
+      http.Response response;
+      try {
+        response = await http.post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        ).timeout(const Duration(seconds: 30));
+      } catch (netErr) {
+        isBackendServerNotFound = true;
+        backendServerErrorMessage = "Backend server not reachable";
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Backend server is not reachable. Please check"),
+              backgroundColor: Colors.red,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+        branchWiseNewCustomersList.clear();
+        filterBranchWiseNewCustomersList.clear();
+        customerDocCount = 0;
+        loaderBool = false;
+        isFetchingPage = false;
+        notifyListeners();
+        return;
+      }
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        final List<dynamic> rows = decoded['data'] ?? [];
+        final int totalCount = decoded['total'] ?? decoded['totalCount'] ?? 0;
+
+        customerDocCount = totalCount;
+        customerCurrentPageIndex = page;
+
+        branchWiseNewCustomersList.clear();
+        for (int i = 0; i < rows.length; i++) {
+          final r = rows[i] as Map<String, dynamic>;
+          branchWiseNewCustomersList.add(
+            NewCustomerModel(
+              (r['slNo'] is int) ? r['slNo'] : (page * pageLimit + i + 1),
+              r['customerID']?.toString() ?? '',
+              r['name']?.toString() ?? '-',
+              r['route']?.toString() ?? '-',
+              _parseJoinDate(r['joinDate']),
+              r['addedByStaff']?.toString() ?? '-',
+              int.tryParse(r['initialBottles'].toString()) ?? 0,
+              int.tryParse(r['dsrBottles'].toString()) ?? 0,
+              r['thisWeek']?.toString() ?? '0',
+              r['lastWeek']?.toString() ?? '0',
+              r['secondLastWeek']?.toString() ?? '0',
+              r['region']?.toString() ?? '-',
+              r['customerCategory']?.toString() ?? '-',
+              r['customerType']?.toString() ?? '-',
+              r['addedByType']?.toString() ?? '-',
+            ),
+          );
+        }
+
+        filterBranchWiseNewCustomersList = List.from(branchWiseNewCustomersList);
+      } else {
+        debugPrint("❌ Failed to fetch BigQuery new customers: ${response.statusCode} ${response.body}");
+        branchWiseNewCustomersList.clear();
+        filterBranchWiseNewCustomersList.clear();
+        customerDocCount = 0;
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in fetchNewCustomersBigQuery: $e\n$st");
+      branchWiseNewCustomersList.clear();
+      filterBranchWiseNewCustomersList.clear();
+      customerDocCount = 0;
+    } finally {
+      loaderBool = false;
+      isFetchingPage = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> getBranchAllNewCustomers(String from, String routeNo, {String? regionId, String? regionName}) async {
+    if (regionId != null && regionId.isNotEmpty) {
+      selectedBmCustomerRegionId = regionId;
+    }
+    if (regionName != null && regionName.isNotEmpty) {
+      selectedBmCustomerRegionName = regionName;
+    }
+    await fetchNewCustomersBigQuery(
+      from: from,
+      routeNo: routeNo,
+      regionId: regionId,
+      regionName: regionName,
+      page: 0,
+      pageSize: limit,
+    );
   }
 
   int gmLimit = 30; // Limit for GM screen infinite scroll
@@ -989,53 +1106,13 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
   Future<void> getBranchAllNewCustomersGM(
       String from, String routeNo, String regionID) async {
-    customerPages.clear();
-    customerLastDocument = null;
-    customerCurrentPageIndex = 0;
-    branchWiseNewCustomersList.clear();
-    filterBranchWiseNewCustomersList.clear();
-    isFetchingPage = true;
-    loaderBool = true;
-    isLoadingMoreCustomers = false;
-    hasMoreCustomers = true;
-    notifyListeners();
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'getBranchAllNewCustomersGM',
+    await fetchNewCustomersBigQuery(
+      from: from,
+      routeNo: routeNo,
+      regionId: regionID,
+      page: 0,
+      pageSize: gmLimit,
     );
-
-    try {
-      Query query = _baseCustomerQuery(regionID, from, routeNo);
-
-      final countSnap = await query.count().get();
-      session.trackRead('QUERY', 'query', 1);
-      customerDocCount = countSnap.count ?? 0;
-      final snap = await query
-          .orderBy('ADDED_DATE', descending: true)
-          .limit(gmLimit)
-          .get();
-      session.trackRead('QUERY', 'query', snap.docs.length);
-
-      if (snap.docs.isNotEmpty) {
-        customerPages.add(snap.docs);
-        customerLastDocument = snap.docs.last;
-        if (snap.docs.length < gmLimit) {
-          hasMoreCustomers = false;
-        }
-        await _processCustomers(snap.docs);
-      } else {
-        hasMoreCustomers = false;
-      }
-    } catch (e) {
-      debugPrint("Initial fetch error: $e");
-      hasMoreCustomers = false;
-    } finally {
-      session.end();
-    }
-
-    isFetchingPage = false;
-    loaderBool = false;
-    isLoadingMoreCustomers = false;
-    notifyListeners();
   }
 
   Future<void> loadMoreCustomersGM(
@@ -1195,77 +1272,35 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
   Future<void> fetchCustomersReportsAtPage(
       int pageIndex, String from, String routeNo) async {
-    if (pageIndex < 0 || pageIndex >= (customerDocCount / limit).ceil()) return;
-
-    customerCurrentPageIndex = pageIndex;
-
-    // ✅ Already fetched → just show
-    if (pageIndex < customerPages.length) {
-      await _processCustomers(customerPages[pageIndex]);
-      notifyListeners();
-      return;
-    }
-
-    // 🚀 Fetch required pages sequentially
-    for (int i = customerPages.length; i <= pageIndex; i++) {
-      await _fetchNextPage(from, routeNo);
-    }
-
-    if (pageIndex < customerPages.length) {
-      await _processCustomers(customerPages[pageIndex]);
-    }
-
-    notifyListeners();
+    await fetchNewCustomersBigQuery(
+      from: from,
+      routeNo: routeNo,
+      regionId: selectedBmCustomerRegionId,
+      regionName: selectedBmCustomerRegionName,
+      page: pageIndex,
+      pageSize: limit,
+    );
   }
 
   Future<void> fetchCustomersReportsAtPageGM(
       int pageIndex, String from, String routeNo, String regionId) async {
-    if (pageIndex < 0 || pageIndex >= (customerDocCount / limit).ceil()) return;
-
-    customerCurrentPageIndex = pageIndex;
-
-    // ✅ Already fetched → just show
-    if (pageIndex < customerPages.length) {
-      await _processCustomers(customerPages[pageIndex]);
-      notifyListeners();
-      return;
-    }
-
-    // 🚀 Fetch required pages sequentially
-    for (int i = customerPages.length; i <= pageIndex; i++) {
-      await _fetchNextPageGM(from, routeNo, regionId);
-    }
-
-    if (pageIndex < customerPages.length) {
-      await _processCustomers(customerPages[pageIndex]);
-    }
-
-    notifyListeners();
+    await fetchNewCustomersBigQuery(
+      from: from,
+      routeNo: routeNo,
+      regionId: regionId,
+      page: pageIndex,
+      pageSize: gmLimit,
+    );
   }
 
   Future<void> fetchCustomersReportsAtPageGMHome(
       int pageIndex, String from, String routeNo) async {
-    if (pageIndex < 0 || pageIndex >= (customerDocCount / limit).ceil()) return;
-
-    customerCurrentPageIndex = pageIndex;
-
-    // ✅ Already fetched → just show
-    if (pageIndex < customerPages.length) {
-      await _processCustomers(customerPages[pageIndex]);
-      notifyListeners();
-      return;
-    }
-
-    // 🚀 Fetch required pages sequentially
-    for (int i = customerPages.length; i <= pageIndex; i++) {
-      await _fetchNextPageGMHome(from, routeNo);
-    }
-
-    if (pageIndex < customerPages.length) {
-      await _processCustomers(customerPages[pageIndex]);
-    }
-
-    notifyListeners();
+    await fetchNewCustomersBigQuery(
+      from: from,
+      routeNo: routeNo,
+      page: pageIndex,
+      pageSize: limit,
+    );
   }
 
   Future<void> _fetchNextPage(String from, String routeNo) async {
@@ -2099,38 +2134,49 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   //   }
   // }
 
-  clearFilterNewCustomers(String from) {
+  clearFilterNewCustomers(String from, {bool fetchAfterClear = false}) {
     filterSelectedCategory = null;
     selectedAddedType.value = null;
     selectedActivityRoutee = null;
     selectedActivityRoute.value = null;
     _selectedToDate = null;
     _selectedFromDate = null;
-    if (from == 'ROUTE') {
-      print('dhfhjbfhjdfh');
-      getBranchAllNewCustomers(from, routeNoSelected);
-    } else {
-      getBranchAllNewCustomers('', '');
+    branchWiseNewCustomersList.clear();
+    filterBranchWiseNewCustomersList.clear();
+    customerDocCount = 0;
+    customerCurrentPageIndex = 0;
+    if (fetchAfterClear) {
+      if (from == 'ROUTE') {
+        getBranchAllNewCustomers(from, routeNoSelected);
+      } else {
+        getBranchAllNewCustomers('', '');
+      }
     }
     notifyListeners();
   }
 
-  clearFilterNewCustomersGM(String from) {
+  clearFilterNewCustomersGM(String from, {bool fetchAfterClear = false}) {
     filterSelectedCategory = null;
     selectedAddedType.value = null;
     selectedActivityRoutee = null;
     selectedActivityRoute.value = null;
     _selectedToDate = null;
     _selectedFromDate = null;
-    if (from == 'ROUTE') {
-      getBranchAllNewCustomersGM(from, routeNoSelected, regionIdpassed);
-    } else {
-      getBranchAllNewCustomers('', '');
+    branchWiseNewCustomersList.clear();
+    filterBranchWiseNewCustomersList.clear();
+    customerDocCount = 0;
+    customerCurrentPageIndex = 0;
+    if (fetchAfterClear) {
+      if (from == 'ROUTE') {
+        getBranchAllNewCustomersGM(from, routeNoSelected, regionIdpassed);
+      } else {
+        getBranchAllNewCustomers('', '');
+      }
     }
     notifyListeners();
   }
 
-  clearFilterNewCustomersGMHome(String from) {
+  clearFilterNewCustomersGMHome(String from, {bool fetchAfterClear = false}) {
     filterSelectedCategory = null;
     selectedAddedType.value = null;
     selectedActivityRoutee = null;
@@ -2139,15 +2185,21 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     _selectedFromDate = null;
     selectedRegionNameForCustomer = "All Regions";
     selectedRegionIdForCustomer = "all";
-    if (from == 'ROUTE') {
-      fetchRoutesByRegionGMHome(regionId: routeNoSelected);
-      getBranchAllNewCustomersGMHome(
-        from,
-        routeNoSelected,
-      );
-    } else {
-      fetchRoutesByRegionGMHome();
-      getBranchAllNewCustomersGMHome('', '');
+    branchWiseNewCustomersList.clear();
+    filterBranchWiseNewCustomersList.clear();
+    customerDocCount = 0;
+    customerCurrentPageIndex = 0;
+    if (fetchAfterClear) {
+      if (from == 'ROUTE') {
+        fetchRoutesByRegionGMHome(regionId: routeNoSelected);
+        getBranchAllNewCustomersGMHome(
+          from,
+          routeNoSelected,
+        );
+      } else {
+        fetchRoutesByRegionGMHome();
+        getBranchAllNewCustomersGMHome('', '');
+      }
     }
     notifyListeners();
   }
