@@ -151,7 +151,8 @@ class _CustomersScreenBmState extends State<CustomersScreenBm> {
         ? 'ACTIVE'
         : (provider2.currentCustomerTab == 'On Vacation' ? 'VACATION' : 'INACTIVE');
 
-    custCareProvider.refreshBmViewCustomers(currentStatus, regionId: _selectedRegionId);
+    custCareProvider.refreshBmViewCustomers(currentStatus,
+        regionId: _selectedRegionId, context: context);
   }
 
   void _onRegionSelected(String id, String name) {
@@ -215,8 +216,17 @@ class _CustomersScreenBmState extends State<CustomersScreenBm> {
   }
 
   Widget _buildPaginationRow(CustomerCareWebMainProvider custCareProvider) {
+    final provider2 = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+    final String currentStatus = provider2.currentCustomerTab == 'Active Customers'
+        ? 'ACTIVE'
+        : (provider2.currentCustomerTab == 'On Vacation' ? 'VACATION' : 'INACTIVE');
+
+    final int effectivePageSize = rowsPerPage > 0
+        ? rowsPerPage
+        : (custCareProvider.customerPageSize > 0 ? custCareProvider.customerPageSize : 50);
+
     final int totalPages = custCareProvider.customerDocCount > 0
-        ? (custCareProvider.customerDocCount / rowsPerPage).ceil()
+        ? (custCareProvider.customerDocCount / effectivePageSize).ceil()
         : 1;
     final int currentPg = custCareProvider.customerDocCount > 0
         ? (custCareProvider.customerCurrentPageIndex + 1).clamp(1, totalPages)
@@ -225,14 +235,15 @@ class _CustomersScreenBmState extends State<CustomersScreenBm> {
     return ReportPaginationWidget(
       currentPage: currentPg,
       totalPages: totalPages,
-      rowsPerPage: rowsPerPage,
+      rowsPerPage: effectivePageSize,
       onPageChanged: (page) {
         if (custCareProvider.isLoading) return;
         setState(() {
           currentPage = page;
         });
+        custCareProvider.customerPageSize = effectivePageSize;
         custCareProvider.fetchCustomersAtPageBranchWise(
-            page - 1, context, 'BRANCH_MANAGER');
+            page - 1, context, currentStatus);
       },
       onRowsPerPageTap: (details) {
         _showRowsPerPageMenu(context, details);
@@ -444,14 +455,24 @@ class _CustomersScreenGMState extends State<CustomersScreenGM> {
             : (provider.currentCustomerTab == 'On Vacation'
                 ? 'VACATION'
                 : 'INACTIVE');
-        custCareProvider.refreshBmViewCustomersGM(currentStatus);
+        custCareProvider.refreshBmViewCustomersGM(currentStatus,
+            context: context);
       }
     });
   }
 
   Widget _buildPaginationRow(CustomerCareWebMainProvider custCareProvider) {
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+    final String currentStatus = provider.currentCustomerTab == 'Active Customers'
+        ? 'ACTIVE'
+        : (provider.currentCustomerTab == 'On Vacation' ? 'VACATION' : 'INACTIVE');
+
+    final int effectivePageSize = rowsPerPage > 0
+        ? rowsPerPage
+        : (custCareProvider.customerPageSize > 0 ? custCareProvider.customerPageSize : 50);
+
     final int totalPages = custCareProvider.customerDocCount > 0
-        ? (custCareProvider.customerDocCount / rowsPerPage).ceil()
+        ? (custCareProvider.customerDocCount / effectivePageSize).ceil()
         : 1;
     final int currentPg = custCareProvider.customerDocCount > 0
         ? (custCareProvider.customerCurrentPageIndex + 1).clamp(1, totalPages)
@@ -460,14 +481,15 @@ class _CustomersScreenGMState extends State<CustomersScreenGM> {
     return ReportPaginationWidget(
       currentPage: currentPg,
       totalPages: totalPages,
-      rowsPerPage: rowsPerPage,
+      rowsPerPage: effectivePageSize,
       onPageChanged: (page) {
         if (custCareProvider.isLoading) return;
         setState(() {
           currentPage = page;
         });
+        custCareProvider.customerPageSize = effectivePageSize;
         custCareProvider.fetchCustomersAtPageBranchWiseGM(
-            page - 1, context, 'BRANCH_MANAGER');
+            page - 1, context, currentStatus);
       },
       onRowsPerPageTap: (details) {
         _showRowsPerPageMenu(context, details);
@@ -693,8 +715,8 @@ class FilterButtons extends StatelessWidget {
                               filterProvider.updateCustomerTab(category);
                               onResetPage?.call();
 
-                              print('$category JRKFNRJKRF');
-                              provider.refreshBmViewCustomers(statusForCount, regionId: selectedRegionId);
+                              provider.refreshBmViewCustomers(statusForCount,
+                                  regionId: selectedRegionId, context: context);
                             },
                             child: Container(
                               padding: EdgeInsets.symmetric(vertical: height / 120),
@@ -780,6 +802,15 @@ class FilterButtons extends StatelessWidget {
                       ),
                       child: TextField(
                         controller: value.searchCustomerCtrl,
+                        onSubmitted: (submittedVal) {
+                          final currentStatus = filterProvider.currentCustomerTab == 'Active Customers'
+                              ? 'ACTIVE'
+                              : (filterProvider.currentCustomerTab == 'On Vacation' ? 'VACATION' : 'INACTIVE');
+                          onResetPage?.call();
+                          value.setSearchQuery(submittedVal);
+                          value.refreshBmViewCustomers(currentStatus,
+                              regionId: selectedRegionId, context: context);
+                        },
                         decoration: InputDecoration(
                           prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
                           hintText:
@@ -805,11 +836,13 @@ class FilterButtons extends StatelessWidget {
                 builder: (context11,provider,child) {
                   return InkWell(
                     onTap: (){
-                      if(provider.searchCustomerCtrl.text.isNotEmpty) {
-                        onResetPage?.call();
-                        provider.setSearchQuery(provider.searchCustomerCtrl.text);
-                        provider.fetchInitialCustomersBranchWise(regionId: selectedRegionId);
-                      }
+                      final currentStatus = filterProvider.currentCustomerTab == 'Active Customers'
+                          ? 'ACTIVE'
+                          : (filterProvider.currentCustomerTab == 'On Vacation' ? 'VACATION' : 'INACTIVE');
+                      onResetPage?.call();
+                      provider.setSearchQuery(provider.searchCustomerCtrl.text);
+                      provider.refreshBmViewCustomers(currentStatus,
+                          regionId: selectedRegionId, context: context);
                     },
                     child: Container(
                       width: 35,
@@ -837,7 +870,8 @@ class FilterButtons extends StatelessWidget {
 
                         onResetPage?.call();
                         provider2.updateCustomerTab('Active Customers');
-                        provider.refreshBmViewCustomers('ACTIVE', regionId: selectedRegionId);
+                        provider.refreshBmViewCustomers('ACTIVE',
+                            regionId: selectedRegionId, resetFilters: true, context: context);
                       },
                       child: Container(
                         width: 35,
@@ -911,8 +945,8 @@ class FilterButtonsGM extends StatelessWidget {
                               filterProvider.updateCustomerTab(category);
                               onResetPage?.call();
 
-                              print('$category JRKFNRJKRFdfdfgm');
-                              provider.refreshBmViewCustomersGM(statusForCount);
+                              provider.refreshBmViewCustomersGM(statusForCount,
+                                  context: context);
                             },
                             child: Container(
                               padding: EdgeInsets.symmetric(vertical: height / 120),
@@ -1000,6 +1034,15 @@ class FilterButtonsGM extends StatelessWidget {
                       ),
                       child: TextField(
                         controller: value.searchCustomerCtrl,
+                        onSubmitted: (submittedVal) {
+                          final currentStatus = filterProvider.currentCustomerTab == 'Active Customers'
+                              ? 'ACTIVE'
+                              : (filterProvider.currentCustomerTab == 'On Vacation' ? 'VACATION' : 'INACTIVE');
+                          onResetPage?.call();
+                          value.setSearchQuery(submittedVal);
+                          value.refreshBmViewCustomersGM(currentStatus,
+                              context: context);
+                        },
                         decoration: InputDecoration(
                           prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
                           hintText:
@@ -1024,11 +1067,13 @@ class FilterButtonsGM extends StatelessWidget {
                 builder: (context11,provider,child) {
                   return InkWell(
                     onTap: (){
-                      if(provider.searchCustomerCtrl.text.isNotEmpty) {
-                        onResetPage?.call();
-                        provider.setSearchQuery(provider.searchCustomerCtrl.text);
-                        provider.fetchInitialCustomersBranchWiseGM();
-                      }
+                      final currentStatus = filterProvider.currentCustomerTab == 'Active Customers'
+                          ? 'ACTIVE'
+                          : (filterProvider.currentCustomerTab == 'On Vacation' ? 'VACATION' : 'INACTIVE');
+                      onResetPage?.call();
+                      provider.setSearchQuery(provider.searchCustomerCtrl.text);
+                      provider.refreshBmViewCustomersGM(currentStatus,
+                          context: context);
                     },
                     child: Container(
                       // margin: EdgeInsets.only(top: 10),
@@ -1058,7 +1103,8 @@ class FilterButtonsGM extends StatelessWidget {
 
                         onResetPage?.call();
                         provider2.updateCustomerTab('Active Customers');
-                        provider.refreshBmViewCustomersGM('ACTIVE');
+                        provider.refreshBmViewCustomersGM('ACTIVE',
+                            resetFilters: true, context: context);
                       },
                       child: Container(
                         // margin: EdgeInsets.only(top: 10),

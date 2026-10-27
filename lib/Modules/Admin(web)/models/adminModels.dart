@@ -770,6 +770,10 @@ class CustomerDetails {
   final int dsrBottleCount;
   final DateTime followUpDate;
   final DateTime enquiryDate;
+  final String customerCategory;
+  final String addedByName;
+  final String joinedDate;
+  final String inactiveDate;
 
   CustomerDetails({
     required this.slNO,
@@ -808,6 +812,10 @@ class CustomerDetails {
     required this.dsrBottleCount,
     required this.followUpDate,
     required this.enquiryDate,
+    this.customerCategory = '',
+    this.addedByName = '',
+    this.joinedDate = '',
+    this.inactiveDate = '',
   });
 }
 
