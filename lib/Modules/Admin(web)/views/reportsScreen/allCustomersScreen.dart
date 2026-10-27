@@ -58,7 +58,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
     'Route',
     'Customer Category',
     'Customer Name',
-    'Customer ID',
+    'Customer Code/ID',
     'Phone Number',
     'Service Day',
     'DSR Bottles',
@@ -550,7 +550,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       100, // Route
       150, // Customer Category
       200, // Customer Name
-      120, // Customer ID
+      130, // Customer Code/ID
       130, // Phone Number
       120, // Service Day
       100, // DSR Bottles
@@ -751,7 +751,9 @@ List<List<String>> convertCustomerReportToRows(
       report.route,
       report.customerCategory,
       report.customerName,
-      report.customerId,
+      report.customerCode.trim().isNotEmpty
+          ? report.customerCode.trim()
+          : report.customerId,
       report.customerPhone,
       report.serviceDay.join(', '),
       report.dsrBottles.toString(),

@@ -52224,6 +52224,10 @@ $st
       final queryParams = <String, String>{
         'page': page.toString(),
         'pageSize': limit.toString(),
+        'existingCustomer': 'YES',
+        'isExistingCustomer': 'YES',
+        'fromWhere': 'Existing',
+        'callType': 'EXISTING CUSTOMER',
       };
 
       if (fromDate != null && toDate != null) {
@@ -52352,6 +52356,14 @@ $st
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
+          debugPrint("🔍 [ExistingCustomers] uri: $uri");
+          debugPrint("🔍 [ExistingCustomers] totalCount: ${jsonResponse['totalCount']}, returned: ${listData.length}");
+          if (listData.isNotEmpty) {
+            final sample = Map<String, dynamic>.from(listData.first);
+            debugPrint("🔍 [ExistingCustomers] sample keys: ${sample.keys.toList()}");
+            debugPrint("🔍 [ExistingCustomers] sample EXISTING_CUSTOMER: ${sample['EXISTING_CUSTOMER']}");
+            debugPrint("🔍 [ExistingCustomers] sample CALL_TYPE: ${sample['CALL_TYPE']}");
+          }
 
           final results = listData.map((e) {
             return CustomerReportModel.fromMap(Map<String, dynamic>.from(e));
@@ -52421,7 +52433,12 @@ $st
     notifyListeners();
 
     try {
-      final queryParams = <String, String>{};
+      final queryParams = <String, String>{
+        'existingCustomer': 'YES',
+        'isExistingCustomer': 'YES',
+        'fromWhere': 'Existing',
+        'callType': 'EXISTING CUSTOMER',
+      };
 
       if (fromDate != null && toDate != null) {
         queryParams['startDate'] =

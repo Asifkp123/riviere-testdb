@@ -26,11 +26,26 @@ class ServiceAgreementProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
-  // Filter variables
-  DateTime? fromDate=DateTime.now().subtract(const Duration(days: 180));
-  DateTime? toDate=DateTime.now();
+  // Filter variables - defaults to today
+  static DateTime get todayStart {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day, 0, 0, 0);
+  }
+  static DateTime get todayEnd {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+  }
+
+  DateTime? fromDate = todayStart;
+  DateTime? toDate = todayEnd;
   String? selectedWeek;
   String? selectedActivityMonth;
+
+  void setDefaultTodayDate() {
+    fromDate = todayStart;
+    toDate = todayEnd;
+    notifyListeners();
+  }
 
   // Date range for week/month filters
   DateTime? weekStart;
@@ -179,8 +194,8 @@ class ServiceAgreementProvider with ChangeNotifier {
   //   notifyListeners();
   // }
   void setActivityAllDateClear() {
-    fromDate = DateTime.now().subtract(const Duration(days: 180));
-    toDate = DateTime.now();
+    fromDate = todayStart;
+    toDate = todayEnd;
     selectedWeek = "Select Week";
     selectedMonth = "Select Month";
     pendingSearchController.clear();
@@ -209,19 +224,18 @@ class ServiceAgreementProvider with ChangeNotifier {
       print("User ID: $userID");
 
       dynamic query;
-      if(callType !='ALL') {
+      if (callType != 'ALL') {
         query = db
             .collection("SERVICE_AGREEMENTS")
             .where("AGREEMENT_TYPE", isEqualTo: callType);
-      }
-      else{
+      } else {
         query = db.collection("SERVICE_AGREEMENTS");
       }
       // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
 
       if (pendingSearchController.text.isNotEmpty) {
         query = query.where("SEARCHABLE_FIELD",
-            arrayContainsAny: [pendingSearchController.text]);
+            arrayContainsAny: [pendingSearchController.text.toLowerCase()]);
         print("Applied search filter: ${pendingSearchController.text}");
       }
 
@@ -231,7 +245,7 @@ class ServiceAgreementProvider with ChangeNotifier {
       }
       if (toDate != null) {
         DateTime endOfDay =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
         query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
         print("Applied toDate filter: $endOfDay");
       }
@@ -247,7 +261,7 @@ class ServiceAgreementProvider with ChangeNotifier {
       if (selectedPendingTaskRoute.value != null &&
           selectedPendingTaskRoute.value!.isNotEmpty &&
           selectedPendingTaskRoute.value != "Select Route") {
-        query = query.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+        query = query.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
         print("Applied route filter: ${selectedPendingTaskRoute.value}");
       }
 
@@ -330,8 +344,8 @@ class ServiceAgreementProvider with ChangeNotifier {
         59,
       );
     } else {
-      fromDate = null;
-      toDate = null;
+      fromDate = todayStart;
+      toDate = todayEnd;
     }
     print(fromDate);
     print(toDate);
@@ -424,8 +438,8 @@ class ServiceAgreementProvider with ChangeNotifier {
     selectedMonth = month;
 
     if (selectedMonth == "Select Month") {
-      fromDate = null;
-      toDate = null;
+      fromDate = todayStart;
+      toDate = todayEnd;
     } else {
       int monthIndex = _getMonthIndex(month); // 1 = Jan, 12 = Dec
       DateTime now = DateTime.now();
@@ -915,9 +929,8 @@ class ServiceAgreementProvider with ChangeNotifier {
       return;
     }
 
-    DateTime now = DateTime.now();
-    fromDate = null;
-    toDate = null;
+    fromDate ??= todayStart;
+    toDate ??= todayEnd;
 
     print(fromWhere);
     print("fromWherefromWhere");
@@ -1105,14 +1118,19 @@ class ServiceAgreementProvider with ChangeNotifier {
       print("Fetching specific page: $pageIndex for callType: $callType");
 
       // Build the base query with all filters (same as fetchNextActivity)
-      var query = db
-          .collection("SERVICE_AGREEMENTS")
-          .where("AGREEMENT_TYPE", isEqualTo: callType);
+      dynamic query;
+      if (callType != 'ALL') {
+        query = db
+            .collection("SERVICE_AGREEMENTS")
+            .where("AGREEMENT_TYPE", isEqualTo: callType);
+      } else {
+        query = db.collection("SERVICE_AGREEMENTS");
+      }
 
       // Apply search filter
       if (pendingSearchController.text.isNotEmpty) {
         query = query.where("SEARCHABLE_FIELD",
-            arrayContainsAny: [pendingSearchController.text]);
+            arrayContainsAny: [pendingSearchController.text.toLowerCase()]);
       }
 
       // Apply date filters
@@ -1121,7 +1139,7 @@ class ServiceAgreementProvider with ChangeNotifier {
       }
       if (toDate != null) {
         DateTime endOfDay =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
         query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
       }
 
@@ -1137,7 +1155,7 @@ class ServiceAgreementProvider with ChangeNotifier {
       if (selectedPendingTaskRoute.value != null &&
           selectedPendingTaskRoute.value!.isNotEmpty &&
           selectedPendingTaskRoute.value != "Select Route") {
-        query = query.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+        query = query.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
       }
 
       // Order by date descending
@@ -1455,9 +1473,8 @@ class ServiceAgreementProvider with ChangeNotifier {
     print("======= RESETTING FILTERS =======");
 
     // Set date filters to today's start and end time
-    DateTime now = DateTime.now();
-    fromDate = null; // Start of today
-    toDate = null; // End of today
+    fromDate = todayStart;
+    toDate = todayEnd;
     selectedWeek = "Select Week";
     selectedMonth = "Select Month";
     isAgreementFilterBool = false;
@@ -1569,40 +1586,119 @@ class ServiceAgreementProvider with ChangeNotifier {
     serviceAgreements = agreements;
     notifyListeners();
   }
+  bool isExportingExcel = false;
+
   Future<void> exportServiceAgreementExcel(
       String selectedLabel,
-      BuildContext context,
-      List<ServiceAgreementModel> agreements,
-      ) async {
-    final homeProvider =
-    Provider.of<HomeScreenProviderForCC>(context, listen: false);
+      BuildContext context, {
+      String fromWhere = '',
+      List<ServiceAgreementModel>? agreements,
+      }) async {
+    if (isExportingExcel) return;
+    isExportingExcel = true;
+    notifyListeners();
 
-    final newProvider =
-    Provider.of<CustomerCareWebProvider>(context, listen: false);
+    try {
+      List<ServiceAgreementModel> allAgreements = [];
 
-    // -----------------------------
-    // FILTER
-    // -----------------------------
-    var filteredAgreements = agreements.where((agreement) {
-      final agreementDate =
-      DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis);
+      // -----------------------------
+      // FETCH COMPLETE DATA BASED ON APPLIED FILTER
+      // -----------------------------
+      dynamic query;
+      if (selectedLabel != 'ALL') {
+        query = db
+            .collection("SERVICE_AGREEMENTS")
+            .where("AGREEMENT_TYPE", isEqualTo: selectedLabel);
+      } else {
+        query = db.collection("SERVICE_AGREEMENTS");
+      }
 
-      return homeProvider.isDateInRange(agreementDate);
-    }).toList();
+      if (fromWhere != "home" && fromWhere.isNotEmpty) {
+        final activityLogsPro =
+            Provider.of<ActivityLogsProvider>(context, listen: false);
+        if (activityLogsPro.selectedCustomerID != null &&
+            activityLogsPro.selectedCustomerID!.isNotEmpty) {
+          query = query.where(
+            "CUSTOMER_ID",
+            isEqualTo: activityLogsPro.selectedCustomerID,
+          );
+        }
+      }
 
-    if (newProvider.searchQuery?.isNotEmpty ?? false) {
-      final query = newProvider.searchQuery!.toLowerCase();
+      // Apply search filter
+      if (pendingSearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [pendingSearchController.text.toLowerCase()]);
+      }
 
-      filteredAgreements = filteredAgreements.where((agreement) {
-        return agreement.customerName.toLowerCase().contains(query) ||
-            agreement.customerId.toLowerCase().contains(query) ||
-            agreement.customerPhone.toLowerCase().contains(query) ||
-            agreement.addedByName.toLowerCase().contains(query) ||
-            agreement.customerType.toLowerCase().contains(query) ||
-            agreement.region.toLowerCase().contains(query) ||
-            agreement.route.toLowerCase().contains(query);
-      }).toList();
-    }
+      // Apply date range filters
+      if (fromDate != null) {
+        query = query.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate);
+      }
+      if (toDate != null) {
+        DateTime endOfDay =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+        query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      }
+
+      // Apply region filter
+      if (selectedPendingTaskRegion.value != null &&
+          selectedPendingTaskRegion.value!.isNotEmpty &&
+          selectedPendingTaskRegion.value != "Select Region") {
+        query =
+            query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+      }
+
+      // Apply route filter
+      if (selectedPendingTaskRoute.value != null &&
+          selectedPendingTaskRoute.value!.isNotEmpty &&
+          selectedPendingTaskRoute.value != "Select Route") {
+        query = query.where("ROUTE_NUMBER",
+            isEqualTo: selectedPendingTaskRoute.value);
+      }
+
+      // Order by date descending
+      query = query.orderBy("ADDED_BY_DATE", descending: true);
+
+      // Execute query without pagination limit to get full data
+      final snapshot = await query.get();
+      print("Exporting ${snapshot.docs.length} service agreements to Excel...");
+
+      for (int i = 0; i < snapshot.docs.length; i++) {
+        final doc = snapshot.docs[i];
+        final data = doc.data() as Map<String, dynamic>;
+        data['_id'] = doc.id;
+        data['serialNumber'] = i + 1;
+        allAgreements.add(ServiceAgreementModel.fromMap(data, i));
+      }
+
+      final newProvider =
+          Provider.of<CustomerCareWebProvider>(context, listen: false);
+
+      var filteredAgreements = allAgreements;
+      if (newProvider.searchQuery?.isNotEmpty ?? false) {
+        final queryStr = newProvider.searchQuery!.toLowerCase();
+        filteredAgreements = filteredAgreements.where((agreement) {
+          return agreement.customerName.toLowerCase().contains(queryStr) ||
+              agreement.customerId.toLowerCase().contains(queryStr) ||
+              agreement.customerCode.toLowerCase().contains(queryStr) ||
+              agreement.customerPhone.toLowerCase().contains(queryStr) ||
+              agreement.addedByName.toLowerCase().contains(queryStr) ||
+              agreement.customerType.toLowerCase().contains(queryStr) ||
+              agreement.region.toLowerCase().contains(queryStr) ||
+              agreement.route.toLowerCase().contains(queryStr);
+        }).toList();
+      }
+
+      if (filteredAgreements.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("No data found for the applied filter to export"),
+            // backgroundColor: Colors.orange,
+          ),
+        );
+        return;
+      }
 
     // -----------------------------
     // HEADERS
@@ -1719,9 +1815,6 @@ class ServiceAgreementProvider with ChangeNotifier {
       serial++;
     }
 
-    // -----------------------------
-    // DOWNLOAD
-    // -----------------------------
     final bytes = workbook.saveAsStream();
     workbook.dispose();
 
@@ -1733,6 +1826,18 @@ class ServiceAgreementProvider with ChangeNotifier {
       ..click();
 
     html.Url.revokeObjectUrl(url);
+    } catch (e) {
+      print("Error exporting Excel: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error generating Excel: $e"),
+          // backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      isExportingExcel = false;
+      notifyListeners();
+    }
   }
   List<String> _getExcelHeaders(String type) {
     switch (type) {
@@ -1840,7 +1945,7 @@ class ServiceAgreementProvider with ChangeNotifier {
         return [
           "SL.No",
           "Customer Name",
-          "Customer ID",
+          "Customer Code/ID",
           "Mobile Number",
           "Route",
           "Region",
@@ -1954,7 +2059,7 @@ class ServiceAgreementProvider with ChangeNotifier {
         return [
           isFirst ? serial.toString() : "",
           isFirst ? agreement.customerName : "",
-          isFirst ? agreement.customerId : "",
+          isFirst ? agreement.customerCodeOrId : "",
           isFirst ? agreement.customerPhone : "",
           isFirst ? agreement.route : "",
           isFirst ? agreement.region : "",
