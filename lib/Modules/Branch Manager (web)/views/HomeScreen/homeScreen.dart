@@ -209,9 +209,11 @@ class _HomeScreenForBranchManagerState extends State<HomeScreenForBranchManager>
 
     List<Map<String, String>> regions = [];
     for (int i = 0; i < names.length; i++) {
+      final name = names[i].trim();
+      final id = (i < ids.length && ids[i].trim().isNotEmpty) ? ids[i].trim() : name;
       regions.add({
-        'name': names[i],
-        'id': i < ids.length ? ids[i] : '',
+        'name': name,
+        'id': id,
       });
     }
 
@@ -677,14 +679,18 @@ class _HomeScreenForBranchManagerState extends State<HomeScreenForBranchManager>
                                           child: InkWell(
                                             onTap: () {
                                               final salesManagerPro =Provider.of<BranchManagerProvider>(context, listen: false);
-                                              final effectiveRegionId = _selectedRegionId.isNotEmpty ? _selectedRegionId : (widget.regionId ?? '');
-                                              provider.showMissingAdjustmentScreen(effectiveRegionId,"","home");
+                                              final effectiveRegionId = _selectedRegionId.isNotEmpty
+                                                  ? _selectedRegionId
+                                                  : ((widget.regionId != null && widget.regionId!.isNotEmpty)
+                                                      ? widget.regionId!
+                                                      : _selectedRegionName);
+                                              provider.showMissingAdjustmentScreen(effectiveRegionId, "", "home", _selectedRegionName);
                                               DateTime day = DateTime.now();
                                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                               salesManagerPro.clearMissingControllers();
                                               salesManagerPro.clearExcessControllers();
-                                              salesManagerPro.fetchRoutesForMissing();
+                                              salesManagerPro.fetchRoutesForMissing(regionId: effectiveRegionId, regionName: _selectedRegionName);
                                               salesManagerPro.resetShortageToDefault();
                                               salesManagerPro.setRouteCategoryForMissingOrExcessAdjust("Missing");
                                               salesManagerPro.fetchMissingProductsRegion(firstDate,endDate,effectiveRegionId,"All","Pending");
