@@ -669,6 +669,28 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                               }).toList(),
                           ],
                           sizedBoxHT8,
+                          Text_Widget(
+                            text: "Remark",
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: grey9B9B,
+                          ),
+                          sizedBoxHT4,
+                          Text_Widget(
+                            text: (customerData.cancelRemark != null &&
+                                    customerData.cancelRemark != '-' &&
+                                    customerData.cancelRemark!.trim().isNotEmpty)
+                                ? customerData.cancelRemark!
+                                : (customerData.remarks != null &&
+                                        customerData.remarks != '-' &&
+                                        customerData.remarks!.trim().isNotEmpty)
+                                    ? customerData.remarks!
+                                    : '-',
+                            fontSize: font13,
+                            fontweight: wt500,
+                            color: Colors.black,
+                          ),
+                          sizedBoxHT8,
                         ],
                       ))
                   : from == "cancel"
@@ -736,7 +758,15 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                               ),
                               sizedBoxHT4,
                               Text_Widget(
-                                text: customerData.cancelRemark ?? '-',
+                                text: (customerData.cancelRemark != null &&
+                                        customerData.cancelRemark != '-' &&
+                                        customerData.cancelRemark!.trim().isNotEmpty)
+                                    ? customerData.cancelRemark!
+                                    : (customerData.remarks != null &&
+                                            customerData.remarks != '-' &&
+                                            customerData.remarks!.trim().isNotEmpty)
+                                        ? customerData.remarks!
+                                        : '-',
                                 fontSize: font13,
                                 fontweight: wt500,
                                 color: Colors.black,
@@ -956,6 +986,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                               value
                                                   .updateLostAdjustmentForArray(
                                                 customerData.id,
+                                                remarkController.text.trim(),
                                               );
 
                                               Navigator.pop(
@@ -1057,6 +1088,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                                       .pop();
                                                   value.updateLostAdjustment(
                                                     customerData.id,
+                                                    remarkController.text.trim(),
                                                   );
 
                                                   Navigator.pop(

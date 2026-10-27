@@ -2725,6 +2725,46 @@ class TicketCard extends StatelessWidget {
                 ),
               ),
             ),
+          if ((ticket.callType == "LostAgreement" ||
+                  ticket.callType == "LostAdjustment" ||
+                  ticket.callType == "CancelAgreement")) ...[
+            if (ticket.salesManagerRemark != null &&
+                ticket.salesManagerRemark!.trim().isNotEmpty &&
+                ticket.salesManagerRemark != '-')
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(top: 8.0),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text_Widget(
+                        text: "Remark: ",
+                        fontSize: font12,
+                        fontweight: wt600,
+                        color: blue3F9D,
+                      ),
+                      Expanded(
+                        child: Text_Widget(
+                          text: ticket.salesManagerRemark!,
+                          fontSize: font12,
+                          fontweight: wt400,
+                          color: black0000,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+          ],
           sizedBoxHT10,
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -3053,7 +3093,7 @@ class TicketCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.do_disturb_alt_rounded,
                   size: 30,
                   color: Colors.red,
@@ -3067,19 +3107,6 @@ class TicketCard extends StatelessWidget {
                     fontweight: wt500,
                   ),
                 ),
-              ],
-            ),
-            Row(
-              children: [
-                SizedBox(width: width * .085),
-                // Expanded(
-                //   child: Text_Widget(
-                //     text: ticket.bottleType??'',
-                //     fontSize: font12,
-                //     color: Colors.black87,
-                //     fontweight: wt400,
-                //   ),
-                // ),
               ],
             ),
           ],

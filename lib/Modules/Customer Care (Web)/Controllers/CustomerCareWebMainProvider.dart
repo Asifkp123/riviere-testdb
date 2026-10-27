@@ -105,6 +105,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       getUAEDateTime().millisecondsSinceEpoch,
     );
   }
+
+  /// Checks if a given date (DateTime, Timestamp, or String) is scheduled for today in UAE timezone
+  bool isDateScheduledForToday(dynamic dateVal) {
+    if (dateVal == null) return true;
+    DateTime? dt;
+    if (dateVal is DateTime) {
+      dt = dateVal;
+    } else if (dateVal is Timestamp) {
+      dt = dateVal.toDate();
+    } else if (dateVal is String) {
+      dt = DateTime.tryParse(dateVal);
+    }
+    if (dt == null) return true;
+    final uaeNow = getUAEDateTime();
+    return dt.year == uaeNow.year &&
+        dt.month == uaeNow.month &&
+        dt.day == uaeNow.day;
+  }
+
   bool isOutsideCooler = false;
 
   void toggleOutsideCooler(bool value) {
@@ -1120,6 +1139,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             : generateShortOrderNumber('PH'),
         'DELIVERY_DATE': formattedDate,
         'EFFECTIVE_DATE': selectedDate,
+        'NOTIFICATION_SENT': isDateScheduledForToday(selectedDate),
         'PHONE_ORDER_PAYMENT_STATUS': "PENDING",
         'DELIVERY_DATE_MILLIES': selectedDate,
         'ORDER_BY_DATE': selectedDate ?? now,
@@ -1459,17 +1479,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               : 'Driver/Salesman');
 
       // 🔔 Send notification to Driver and Salesman (or selected Sales Executives & Sales Managers)
-      sendPhoneOrderNotificationToDriverAndSalesman(
-        customerId: customerId,
-        customerName: (customerData['CUSTOMER_NAME'] ?? '').toString(),
-        routeId: routeId,
-        routeNo: effectiveRouteNo,
-        targetRole: targetRole,
-        selectedStaffIds: allSelectedStaffIds,
-        fiveGallonBottles: fiveGallonBottles,
-        formattedDate: formattedDate,
-        forwardedByName: forwardedByName,
-      );
+      // Only send immediate notification if scheduled for today; future dates are dispatched at 12:00 AM UAE on that day
+      if (isDateScheduledForToday(selectedDate)) {
+        sendPhoneOrderNotificationToDriverAndSalesman(
+          customerId: customerId,
+          customerName: (customerData['CUSTOMER_NAME'] ?? '').toString(),
+          routeId: routeId,
+          routeNo: effectiveRouteNo,
+          targetRole: targetRole,
+          selectedStaffIds: allSelectedStaffIds,
+          fiveGallonBottles: fiveGallonBottles,
+          formattedDate: formattedDate,
+          forwardedByName: forwardedByName,
+        );
+      }
       print(
           "⏱️ [addCustomerPhoneOrder] Notification triggered: ${sw.elapsedMilliseconds} ms");
 
@@ -5519,6 +5542,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = getUAETimestamp();
       map["EFFECTIVE_DATE"] = selectedDeliveryDate;
+      map["NOTIFICATION_SENT"] = isDateScheduledForToday(selectedDeliveryDate);
       map["DATE"] = getUAETimestamp();
       map["ADDED_BY_DATE"] = now;
       map["ADDED_DATE"] = now;
@@ -6423,87 +6447,89 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         SetOptions(merge: true),
       );
 
-      // 🔔 Send push notification for New Connection / New Customer
-      try {
-        String notificationEndpoint =
-            "$backendUrl/api/notifications/send-phone-order";
+      // 🔔 Send push notification for New Connection / New Customer (only if scheduled for today)
+      if (isDateScheduledForToday(selectedDeliveryDate)) {
+        try {
+          String notificationEndpoint =
+              "$backendUrl/api/notifications/send-phone-order";
 
-        List<String> targetStaffIds = [];
-        if (selectedJobRoll.jobRollName == 'Sales Manager') {
-          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
-        } else if (selectedJobRoll.jobRollName == 'Sales Executive') {
-          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+          List<String> targetStaffIds = [];
+          if (selectedJobRoll.jobRollName == 'Sales Manager') {
+            targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+          } else if (selectedJobRoll.jobRollName == 'Sales Executive') {
+            targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+          }
+
+          final String resolvedRouteNo = (selectedPhoneOrderRouteId != null &&
+                  selectedPhoneOrderRouteId!.isNotEmpty)
+              ? selectedPhoneOrderRouteId!
+              : (_selectedRoutes ??
+                  (map["ROUTE_NUMBER"]?.toString() ??
+                      map["ROUTE"]?.toString() ??
+                      ''));
+
+          final String resolvedRouteId = (map["ROUTE_ID"]?.toString() ??
+              map["ROUTE_NUMBER"]?.toString() ??
+              resolvedRouteNo);
+
+          final bool isExistingCust = fromWhere == "Existing Customer" ||
+              fromWhere == "Existing Connection" ||
+              selectedIndex == 1;
+
+          final bool isNewConn = fromWhere == "New Connection" ||
+              fromWhere == "NEW_CONNECTION" ||
+              (fromWhere != null && fromWhere.toString().toLowerCase().contains("connection") && !isExistingCust);
+
+          final String notifTitle = isExistingCust
+              ? "Existing Customer Request"
+              : (isNewConn ? "New Connection Request" : "New Customer Request");
+
+          final String callTypeVal = isExistingCust
+              ? "EXISTING_CUSTOMER"
+              : (isNewConn ? "NEW_CONNECTION" : "NEW_CUSTOMER");
+
+          final String mainIssueVal = isExistingCust
+              ? "Existing Customer"
+              : (isNewConn ? "New Connection" : "New Customer");
+
+          final payload = {
+            "customerId": id,
+            "customerName": map["CUSTOMER_NAME"] ?? '',
+            "routeNo": resolvedRouteNo,
+            "routeId": resolvedRouteId,
+            "targetRole": selectedJobRoll.jobRollName == 'Sales Executive'
+                ? 'Sales Executive'
+                : (selectedJobRoll.jobRollName == 'Sales Manager'
+                    ? 'Sales Manager'
+                    : 'Driver/Salesman'),
+            "selectedStaffIds": targetStaffIds,
+            "assignedByName": userName ?? "Customer Care",
+            "notificationTitle": notifTitle,
+            "notificationType": "TICKET",
+            "callType": callTypeVal,
+            "mainIssue": mainIssueVal,
+          };
+
+          debugPrint(
+              "🚀 [addNewCustomerForCC] Posting notification to backend: $notificationEndpoint");
+          debugPrint("📦 [addNewCustomerForCC] Payload: ${jsonEncode(payload)}");
+
+          http
+              .post(
+            Uri.parse(notificationEndpoint),
+            headers: {"Content-Type": "application/json"},
+            body: jsonEncode(payload),
+          )
+              .then((response) {
+            debugPrint(
+                "✅ [addNewCustomerForCC] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
+          }).catchError((e) {
+            debugPrint(
+                "⚠️ [addNewCustomerForCC] Error triggering notification: $e");
+          });
+        } catch (e) {
+          debugPrint("⚠️ [addNewCustomerForCC] Notification block error: $e");
         }
-
-        final String resolvedRouteNo = (selectedPhoneOrderRouteId != null &&
-                selectedPhoneOrderRouteId!.isNotEmpty)
-            ? selectedPhoneOrderRouteId!
-            : (_selectedRoutes ??
-                (map["ROUTE_NUMBER"]?.toString() ??
-                    map["ROUTE"]?.toString() ??
-                    ''));
-
-        final String resolvedRouteId = (map["ROUTE_ID"]?.toString() ??
-            map["ROUTE_NUMBER"]?.toString() ??
-            resolvedRouteNo);
-
-        final bool isExistingCust = fromWhere == "Existing Customer" ||
-            fromWhere == "Existing Connection" ||
-            selectedIndex == 1;
-
-        final bool isNewConn = fromWhere == "New Connection" ||
-            fromWhere == "NEW_CONNECTION" ||
-            (fromWhere != null && fromWhere.toString().toLowerCase().contains("connection") && !isExistingCust);
-
-        final String notifTitle = isExistingCust
-            ? "Existing Customer Request"
-            : (isNewConn ? "New Connection Request" : "New Customer Request");
-
-        final String callTypeVal = isExistingCust
-            ? "EXISTING_CUSTOMER"
-            : (isNewConn ? "NEW_CONNECTION" : "NEW_CUSTOMER");
-
-        final String mainIssueVal = isExistingCust
-            ? "Existing Customer"
-            : (isNewConn ? "New Connection" : "New Customer");
-
-        final payload = {
-          "customerId": id,
-          "customerName": map["CUSTOMER_NAME"] ?? '',
-          "routeNo": resolvedRouteNo,
-          "routeId": resolvedRouteId,
-          "targetRole": selectedJobRoll.jobRollName == 'Sales Executive'
-              ? 'Sales Executive'
-              : (selectedJobRoll.jobRollName == 'Sales Manager'
-                  ? 'Sales Manager'
-                  : 'Driver/Salesman'),
-          "selectedStaffIds": targetStaffIds,
-          "assignedByName": userName ?? "Customer Care",
-          "notificationTitle": notifTitle,
-          "notificationType": "TICKET",
-          "callType": callTypeVal,
-          "mainIssue": mainIssueVal,
-        };
-
-        debugPrint(
-            "🚀 [addNewCustomerForCC] Posting notification to backend: $notificationEndpoint");
-        debugPrint("📦 [addNewCustomerForCC] Payload: ${jsonEncode(payload)}");
-
-        http
-            .post(
-          Uri.parse(notificationEndpoint),
-          headers: {"Content-Type": "application/json"},
-          body: jsonEncode(payload),
-        )
-            .then((response) {
-          debugPrint(
-              "✅ [addNewCustomerForCC] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
-        }).catchError((e) {
-          debugPrint(
-              "⚠️ [addNewCustomerForCC] Error triggering notification: $e");
-        });
-      } catch (e) {
-        debugPrint("⚠️ [addNewCustomerForCC] Notification block error: $e");
       }
 
       // Pop the dialog(s) immediately so the UI feels instant
@@ -17664,6 +17690,7 @@ pageSize        : $pageSize
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': getUAETimestamp(),
         'EFFECTIVE_DATE': selectedDate ?? getUAETimestamp(),
+        'NOTIFICATION_SENT': isDateScheduledForToday(selectedDate),
         'DELIVERY_DATE_MILLIES': selectedDate,
         'CALL_TYPE': "TICKET",
         'COMPLAINT_STATUS': "PENDING",
@@ -17737,52 +17764,54 @@ pageSize        : $pageSize
 
       clearCustomerMessage();
 
-      // 🔔 Send push notification asynchronously (non-blocking)
-      try {
-        String notificationEndpoint =
-            "$backendUrl/api/notifications/send-phone-order";
+      // 🔔 Send push notification asynchronously (non-blocking, only if scheduled for today)
+      if (isDateScheduledForToday(selectedDate)) {
+        try {
+          String notificationEndpoint =
+              "$backendUrl/api/notifications/send-phone-order";
 
-        List<String> targetStaffIds = [];
-        if (selectedRole == 'Sales Manager') {
-          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
-        } else if (selectedRole == 'Sales Executive') {
-          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+          List<String> targetStaffIds = [];
+          if (selectedRole == 'Sales Manager') {
+            targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+          } else if (selectedRole == 'Sales Executive') {
+            targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+          }
+
+          String assignedRouteStr = selectedRole == 'Route'
+              ? (selectedPhoneOrderRouteId != null &&
+                      selectedPhoneOrderRouteId!.isNotEmpty
+                  ? selectedPhoneOrderRouteId!
+                  : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
+                      .toString())
+              : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
+                  .toString();
+
+          http.post(
+            Uri.parse(notificationEndpoint),
+            headers: {"Content-Type": "application/json"},
+            body: jsonEncode({
+              "customerId": pro.selectedCustomerID,
+              "customerName": customerData['CUSTOMER_NAME'] ?? '',
+              "routeNo": assignedRouteStr,
+              "selectedStaffIds": targetStaffIds,
+              "targetRole": selectedRole == 'Sales Executive'
+                  ? 'Sales Executive'
+                  : (selectedRole == 'Route' ? 'Driver/Salesman' : null),
+              "assignedByName": forwardedByName,
+              "notificationTitle": "New Ticket Raised",
+              "notificationType": "TICKET",
+              "mainIssue": _mainComplaint ?? "",
+              "subIssue": _subComplaint ?? "",
+            }),
+          ).then((res) {
+            print(
+                "✅ Notification trigger sent for Ticket creation: Customer: ${customerData['CUSTOMER_NAME']}, Role: $selectedRole, Staff: $targetStaffIds");
+          }).catchError((notifErr) {
+            print("⚠️ Error triggering notification on ticket creation: $notifErr");
+          });
+        } catch (notifErr) {
+          print("⚠️ Error preparing notification payload: $notifErr");
         }
-
-        String assignedRouteStr = selectedRole == 'Route'
-            ? (selectedPhoneOrderRouteId != null &&
-                    selectedPhoneOrderRouteId!.isNotEmpty
-                ? selectedPhoneOrderRouteId!
-                : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
-                    .toString())
-            : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
-                .toString();
-
-        http.post(
-          Uri.parse(notificationEndpoint),
-          headers: {"Content-Type": "application/json"},
-          body: jsonEncode({
-            "customerId": pro.selectedCustomerID,
-            "customerName": customerData['CUSTOMER_NAME'] ?? '',
-            "routeNo": assignedRouteStr,
-            "selectedStaffIds": targetStaffIds,
-            "targetRole": selectedRole == 'Sales Executive'
-                ? 'Sales Executive'
-                : (selectedRole == 'Route' ? 'Driver/Salesman' : null),
-            "assignedByName": forwardedByName,
-            "notificationTitle": "New Ticket Raised",
-            "notificationType": "TICKET",
-            "mainIssue": _mainComplaint ?? "",
-            "subIssue": _subComplaint ?? "",
-          }),
-        ).then((res) {
-          print(
-              "✅ Notification trigger sent for Ticket creation: Customer: ${customerData['CUSTOMER_NAME']}, Role: $selectedRole, Staff: $targetStaffIds");
-        }).catchError((notifErr) {
-          print("⚠️ Error triggering notification on ticket creation: $notifErr");
-        });
-      } catch (notifErr) {
-        print("⚠️ Error preparing notification payload: $notifErr");
       }
 
       return TicketResult(success: true, message: 'Ticket raised successfully');
@@ -17970,6 +17999,7 @@ pageSize        : $pageSize
             (isEditing
                 ? (oldDocData?['EFFECTIVE_DATE'] ?? getUAETimestamp())
                 : getUAETimestamp()),
+        'NOTIFICATION_SENT': isDateScheduledForToday(selectedDate),
         'DELIVERY_DATE_MILLIES':
             selectedDate ?? oldDocData?['DELIVERY_DATE_MILLIES'],
         'CALL_TYPE': "OTHERCALL",
@@ -18163,58 +18193,60 @@ pageSize        : $pageSize
         }
       }
 
-      // 🔔 Send push notification for Other Call
-      try {
-        String notificationEndpoint =
-            "$backendUrl/api/notifications/send-phone-order";
+      // 🔔 Send push notification for Other Call (only if scheduled for today)
+      if (isDateScheduledForToday(selectedDate)) {
+        try {
+          String notificationEndpoint =
+              "$backendUrl/api/notifications/send-phone-order";
 
-        List<String> targetStaffIds = [];
-        if (selectedRole == 'Sales Manager') {
-          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
-        } else if (selectedRole == 'Sales Executive') {
-          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+          List<String> targetStaffIds = [];
+          if (selectedRole == 'Sales Manager') {
+            targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+          } else if (selectedRole == 'Sales Executive') {
+            targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+          }
+
+          final targetRouteNo = (ticketData['ASSIGNED_ROUTE'] ?? '').toString();
+
+          final payload = {
+            "customerId": customerId,
+            "customerName": customerData['CUSTOMER_NAME'] ?? '',
+            "routeNo": targetRouteNo,
+            "routeId": customerData['ROUTE_ID'] ?? '',
+            "targetRole": selectedRole == 'Sales Executive'
+                ? 'Sales Executive'
+                : (selectedRole == 'Sales Manager'
+                    ? 'Sales Manager'
+                    : 'Driver/Salesman'),
+            "selectedStaffIds": targetStaffIds,
+            "assignedByName": forwardedByName,
+            "notificationTitle": "New Ticket Raised",
+            "notificationType": "TICKET",
+            "callType": "OTHERCALL",
+            "mainIssue": remark ?? "Other Call",
+          };
+
+          debugPrint(
+              "🚀 [addOtherCallToFirestore] Posting notification to backend: $notificationEndpoint");
+          debugPrint(
+              "📦 [addOtherCallToFirestore] Payload: ${jsonEncode(payload)}");
+
+          http
+              .post(
+            Uri.parse(notificationEndpoint),
+            headers: {"Content-Type": "application/json"},
+            body: jsonEncode(payload),
+          )
+              .then((response) {
+            debugPrint(
+                "✅ [addOtherCallToFirestore] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
+          }).catchError((e) {
+            debugPrint(
+                "⚠️ [addOtherCallToFirestore] Error triggering notification: $e");
+          });
+        } catch (e) {
+          debugPrint("⚠️ [addOtherCallToFirestore] Notification block error: $e");
         }
-
-        final targetRouteNo = (ticketData['ASSIGNED_ROUTE'] ?? '').toString();
-
-        final payload = {
-          "customerId": customerId,
-          "customerName": customerData['CUSTOMER_NAME'] ?? '',
-          "routeNo": targetRouteNo,
-          "routeId": customerData['ROUTE_ID'] ?? '',
-          "targetRole": selectedRole == 'Sales Executive'
-              ? 'Sales Executive'
-              : (selectedRole == 'Sales Manager'
-                  ? 'Sales Manager'
-                  : 'Driver/Salesman'),
-          "selectedStaffIds": targetStaffIds,
-          "assignedByName": forwardedByName,
-          "notificationTitle": "New Ticket Raised",
-          "notificationType": "TICKET",
-          "callType": "OTHERCALL",
-          "mainIssue": remark ?? "Other Call",
-        };
-
-        debugPrint(
-            "🚀 [addOtherCallToFirestore] Posting notification to backend: $notificationEndpoint");
-        debugPrint(
-            "📦 [addOtherCallToFirestore] Payload: ${jsonEncode(payload)}");
-
-        http
-            .post(
-          Uri.parse(notificationEndpoint),
-          headers: {"Content-Type": "application/json"},
-          body: jsonEncode(payload),
-        )
-            .then((response) {
-          debugPrint(
-              "✅ [addOtherCallToFirestore] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
-        }).catchError((e) {
-          debugPrint(
-              "⚠️ [addOtherCallToFirestore] Error triggering notification: $e");
-        });
-      } catch (e) {
-        debugPrint("⚠️ [addOtherCallToFirestore] Notification block error: $e");
       }
 
       pro.addActivityLogOptimistically(ticketData, key);
@@ -18480,6 +18512,7 @@ pageSize        : $pageSize
         'SELECTED_CHANNEL': selectedActionLabel,
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
         'EFFECTIVE_DATE': selectedServiceRequestDate,
+        'NOTIFICATION_SENT': isDateScheduledForToday(selectedServiceRequestDate),
       };
 
       // Handle image upload to Firebase Storage
@@ -18532,39 +18565,41 @@ pageSize        : $pageSize
             .delete();
       }
 
-      // 🔔 Send push notification for Service Request
-      try {
-        String notificationEndpoint =
-            "$backendUrl/api/notifications/send-phone-order";
+      // 🔔 Send push notification for Service Request (only if scheduled for today)
+      if (isDateScheduledForToday(selectedServiceRequestDate)) {
+        try {
+          String notificationEndpoint =
+              "$backendUrl/api/notifications/send-phone-order";
 
-        List<String> targetStaffIds = [];
-        if (selectedRole == 'Sales Manager') {
-          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
-        } else if (selectedRole == 'Sales Executive') {
-          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+          List<String> targetStaffIds = [];
+          if (selectedRole == 'Sales Manager') {
+            targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+          } else if (selectedRole == 'Sales Executive') {
+            targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+          }
+
+          await http.post(
+            Uri.parse(notificationEndpoint),
+            headers: {"Content-Type": "application/json"},
+            body: jsonEncode({
+              "customerId": pro.selectedCustomerID,
+              "customerName": customerData['CUSTOMER_NAME'] ?? '',
+              "routeNo": customerData['ROUTE_NUMBER']?.toString() ?? '',
+              "routeId": customerData['ROUTE_ID']?.toString() ?? '',
+              "targetRole": selectedRole,
+              "selectedStaffIds": targetStaffIds,
+              "assignedByName": forwardedByName,
+              "notificationTitle": "New Service Request",
+              "notificationType": "TICKET",
+              "callType": "SERVICE_REQUEST",
+              "mainIssue": selectedComplaintForComplaintForm ?? "Service Request",
+            }),
+          );
+          print(
+              "✅ Service Request notification sent successfully for role: $selectedRole, targetStaff: $targetStaffIds");
+        } catch (e) {
+          print("⚠️ Error triggering push notification for service request: $e");
         }
-
-        await http.post(
-          Uri.parse(notificationEndpoint),
-          headers: {"Content-Type": "application/json"},
-          body: jsonEncode({
-            "customerId": pro.selectedCustomerID,
-            "customerName": customerData['CUSTOMER_NAME'] ?? '',
-            "routeNo": customerData['ROUTE_NUMBER']?.toString() ?? '',
-            "routeId": customerData['ROUTE_ID']?.toString() ?? '',
-            "targetRole": selectedRole,
-            "selectedStaffIds": targetStaffIds,
-            "assignedByName": forwardedByName,
-            "notificationTitle": "New Service Request",
-            "notificationType": "TICKET",
-            "callType": "SERVICE_REQUEST",
-            "mainIssue": selectedComplaintForComplaintForm ?? "Service Request",
-          }),
-        );
-        print(
-            "✅ Service Request notification sent successfully for role: $selectedRole, targetStaff: $targetStaffIds");
-      } catch (e) {
-        print("⚠️ Error triggering push notification for service request: $e");
       }
 
       // Clear fields after submission
@@ -18717,7 +18752,7 @@ pageSize        : $pageSize
         'SELECTED_CHANNEL': selectedActionLabel,
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
         'EFFECTIVE_DATE': selectedServiceRequestDate,
-
+        'NOTIFICATION_SENT': isDateScheduledForToday(selectedServiceRequestDate),
 
         'OUT_SIDE_COOLER': 'YES',
         'OUT_SIDE_COOLER_STATUS': 'Pending',
@@ -18773,36 +18808,39 @@ pageSize        : $pageSize
             .delete();
       }
 
-      try {
-        String notificationEndpoint =
-            "$backendUrl/api/notifications/send-phone-order";
+      // 🔔 Send push notification for Outside Cooler Service Request (only if scheduled for today)
+      if (isDateScheduledForToday(selectedServiceRequestDate)) {
+        try {
+          String notificationEndpoint =
+              "$backendUrl/api/notifications/send-phone-order";
 
-        List<String> targetStaffIds = [];
-        if (selectedRole == 'Sales Manager') {
-          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
-        } else if (selectedRole == 'Sales Executive') {
-          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+          List<String> targetStaffIds = [];
+          if (selectedRole == 'Sales Manager') {
+            targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+          } else if (selectedRole == 'Sales Executive') {
+            targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+          }
+
+          await http.post(
+            Uri.parse(notificationEndpoint),
+            headers: {"Content-Type": "application/json"},
+            body: jsonEncode({
+              "customerId": pro.selectedCustomerID,
+              "customerName": customerData['CUSTOMER_NAME'] ?? '',
+              "routeNo": customerData['ROUTE_NUMBER']?.toString() ?? '',
+              "routeId": customerData['ROUTE_ID']?.toString() ?? '',
+              "targetRole": selectedRole,
+              "selectedStaffIds": targetStaffIds,
+              "assignedByName": forwardedByName,
+              "notificationTitle": "New Service Request",
+              "notificationType": "TICKET",
+              "callType": "SERVICE_REQUEST",
+              "mainIssue": selectedComplaintForComplaintForm ?? "Service Request",
+            }),
+          );
+        } catch (e) {
+          print("⚠️ Error triggering push notification: $e");
         }
-
-        await http.post(
-          Uri.parse(notificationEndpoint),
-          headers: {"Content-Type": "application/json"},
-          body: jsonEncode({
-            "customerId": pro.selectedCustomerID,
-            "customerName": customerData['CUSTOMER_NAME'] ?? '',
-            "routeNo": customerData['ROUTE_NUMBER']?.toString() ?? '',
-            "routeId": customerData['ROUTE_ID']?.toString() ?? '',
-            "targetRole": selectedRole,
-            "selectedStaffIds": targetStaffIds,
-            "assignedByName": forwardedByName,
-            "notificationTitle": "New Service Request",
-            "notificationType": "TICKET",
-            "callType": "SERVICE_REQUEST",
-            "mainIssue": selectedComplaintForComplaintForm ?? "Service Request",
-          }),
-        );
-      } catch (e) {
-        print("⚠️ Error triggering push notification: $e");
       }
 
       clearServiceRequest();
@@ -22861,6 +22899,7 @@ pageSize        : $pageSize
       'ADDED_DATE': getUAETimestamp(),
       'CREATED_AT': getUAETimestamp(),
       'EFFECTIVE_DATE': shiftingDate,
+      'NOTIFICATION_SENT': isDateScheduledForToday(shiftingDate),
       'CALL_TYPE': "SHIFT_LOCATION",
       'PAYMENT_TYPE': _radioVal,
       'SHIFTING_DATE': formattedDate,
@@ -23005,43 +23044,45 @@ pageSize        : $pageSize
 
     // await Future.wait(writes);
 
-    // 🔔 Send push notification for Location Shift
-    try {
-      String notificationEndpoint =
-          "$backendUrl/api/notifications/send-phone-order";
+    // 🔔 Send push notification for Location Shift (only if scheduled for today)
+    if (isDateScheduledForToday(shiftingDate)) {
+      try {
+        String notificationEndpoint =
+            "$backendUrl/api/notifications/send-phone-order";
 
-      List<String> targetStaffIds = [];
-      if (selectedRole == 'Sales Manager') {
-        targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
-      } else if (selectedRole == 'Sales Executive') {
-        targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        List<String> targetStaffIds = [];
+        if (selectedRole == 'Sales Manager') {
+          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        } else if (selectedRole == 'Sales Executive') {
+          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        }
+
+        final String targetRouteNo =
+            (routeNo != null && routeNo!.trim().isNotEmpty)
+                ? routeNo!.trim()
+                : (ticketData['SHIFTED_ROUTE']?.toString() ?? '');
+
+        await http.post(
+          Uri.parse(notificationEndpoint),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "customerId": pro.selectedCustomerID,
+            "customerName": customerData['CUSTOMER_NAME'] ?? '',
+            "routeNo": targetRouteNo,
+            "routeId": routeIdValue,
+            "targetRole": selectedRole,
+            "selectedStaffIds": targetStaffIds,
+            "assignedByName": forwardedByName,
+            "notificationTitle": "Location Shift Request",
+            "notificationType": "TICKET",
+            "mainIssue": "Location Shift",
+          }),
+        );
+        print(
+            "✅ Location shift notification trigger sent successfully for role: $selectedRole, targetStaff: $targetStaffIds, route: $targetRouteNo");
+      } catch (e) {
+        print("⚠️ Error triggering push notification for location shift: $e");
       }
-
-      final String targetRouteNo =
-          (routeNo != null && routeNo!.trim().isNotEmpty)
-              ? routeNo!.trim()
-              : (ticketData['SHIFTED_ROUTE']?.toString() ?? '');
-
-      await http.post(
-        Uri.parse(notificationEndpoint),
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({
-          "customerId": pro.selectedCustomerID,
-          "customerName": customerData['CUSTOMER_NAME'] ?? '',
-          "routeNo": targetRouteNo,
-          "routeId": routeIdValue,
-          "targetRole": selectedRole,
-          "selectedStaffIds": targetStaffIds,
-          "assignedByName": forwardedByName,
-          "notificationTitle": "Location Shift Request",
-          "notificationType": "TICKET",
-          "mainIssue": "Location Shift",
-        }),
-      );
-      print(
-          "✅ Location shift notification trigger sent successfully for role: $selectedRole, targetStaff: $targetStaffIds, route: $targetRouteNo");
-    } catch (e) {
-      print("⚠️ Error triggering push notification for location shift: $e");
     }
 
     // pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
@@ -26500,6 +26541,8 @@ pageSize        : $pageSize
         'FORWARDED_BY_NAME': forwardedByName,
         'CUSTOMER_MESSAGE': message1,
         'CREATED_AT': getUAETimestamp(),
+        'EFFECTIVE_DATE': getUAETimestamp(),
+        'NOTIFICATION_SENT': true,
         'CALL_TYPE': "CALL_BACK",
         'CALLED_STATUS': "Pending",
       };
@@ -31851,6 +31894,7 @@ pageSize        : $pageSize
         "CALLED_STATUS": "Pending",
         "RETURN_DATE": returnProductDateNew,
         "EFFECTIVE_DATE": returnProductDateNew,
+        'NOTIFICATION_SENT': isDateScheduledForToday(returnProductDateNew),
         "ASSIGNED_ROUTE": routeNo,
         'SELECTED_CHANNEL': selectedActionLabel,
       };
@@ -31923,65 +31967,67 @@ pageSize        : $pageSize
         ticketData['ID'] = key;
       }
 
-      // 🔔 Send push notification for Product Return Request
-      try {
-        String notificationEndpoint =
-            "$backendUrl/api/notifications/send-phone-order";
+      // 🔔 Send push notification for Product Return Request (only if scheduled for today)
+      if (isDateScheduledForToday(returnProductDateNew)) {
+        try {
+          String notificationEndpoint =
+              "$backendUrl/api/notifications/send-phone-order";
 
-        final String selectedRole = selectedJobRoll.jobRollName;
-        List<String> targetStaffIds = [];
-        if (selectedRole == 'Sales Manager') {
-          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
-        } else if (selectedRole == 'Sales Executive') {
-          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+          final String selectedRole = selectedJobRoll.jobRollName;
+          List<String> targetStaffIds = [];
+          if (selectedRole == 'Sales Manager') {
+            targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+          } else if (selectedRole == 'Sales Executive') {
+            targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+          }
+
+          final targetRouteNo = selectedPhoneOrderRouteId != null &&
+                  selectedPhoneOrderRouteId!.isNotEmpty
+              ? selectedPhoneOrderRouteId!
+              : (routeNo.isNotEmpty
+                  ? routeNo
+                  : (customerData['ROUTE_NUMBER']?.toString() ?? ''));
+
+          final payload = {
+            "customerId": customerId,
+            "customerName": customerData['CUSTOMER_NAME'] ?? '',
+            "routeNo": targetRouteNo,
+            "routeId": routeId,
+            "targetRole": selectedRole == 'Sales Executive'
+                ? 'Sales Executive'
+                : (selectedRole == 'Sales Manager'
+                    ? 'Sales Manager'
+                    : 'Driver/Salesman'),
+            "selectedStaffIds": targetStaffIds,
+            "assignedByName": forwardedByName,
+            "notificationTitle": effectivelyReassign
+                ? "Product Return Reassigned"
+                : "Product Return Request",
+            "notificationType": "TICKET",
+            "callType": "PRODUCT_RETURN",
+            "mainIssue": "Product Return",
+          };
+
+          debugPrint(
+              "🚀 [submitReturnRequest] Posting notification to backend: $notificationEndpoint");
+          debugPrint("📦 [submitReturnRequest] Payload: ${jsonEncode(payload)}");
+
+          http
+              .post(
+            Uri.parse(notificationEndpoint),
+            headers: {"Content-Type": "application/json"},
+            body: jsonEncode(payload),
+          )
+              .then((response) {
+            debugPrint(
+                "✅ [submitReturnRequest] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
+          }).catchError((e) {
+            debugPrint(
+                "⚠️ [submitReturnRequest] Error triggering notification: $e");
+          });
+        } catch (e) {
+          debugPrint("⚠️ [submitReturnRequest] Notification block error: $e");
         }
-
-        final targetRouteNo = selectedPhoneOrderRouteId != null &&
-                selectedPhoneOrderRouteId!.isNotEmpty
-            ? selectedPhoneOrderRouteId!
-            : (routeNo.isNotEmpty
-                ? routeNo
-                : (customerData['ROUTE_NUMBER']?.toString() ?? ''));
-
-        final payload = {
-          "customerId": customerId,
-          "customerName": customerData['CUSTOMER_NAME'] ?? '',
-          "routeNo": targetRouteNo,
-          "routeId": routeId,
-          "targetRole": selectedRole == 'Sales Executive'
-              ? 'Sales Executive'
-              : (selectedRole == 'Sales Manager'
-                  ? 'Sales Manager'
-                  : 'Driver/Salesman'),
-          "selectedStaffIds": targetStaffIds,
-          "assignedByName": forwardedByName,
-          "notificationTitle": effectivelyReassign
-              ? "Product Return Reassigned"
-              : "Product Return Request",
-          "notificationType": "TICKET",
-          "callType": "PRODUCT_RETURN",
-          "mainIssue": "Product Return",
-        };
-
-        debugPrint(
-            "🚀 [submitReturnRequest] Posting notification to backend: $notificationEndpoint");
-        debugPrint("📦 [submitReturnRequest] Payload: ${jsonEncode(payload)}");
-
-        http
-            .post(
-          Uri.parse(notificationEndpoint),
-          headers: {"Content-Type": "application/json"},
-          body: jsonEncode(payload),
-        )
-            .then((response) {
-          debugPrint(
-              "✅ [submitReturnRequest] Backend Response Status: ${response.statusCode}, Body: ${response.body}");
-        }).catchError((e) {
-          debugPrint(
-              "⚠️ [submitReturnRequest] Error triggering notification: $e");
-        });
-      } catch (e) {
-        debugPrint("⚠️ [submitReturnRequest] Notification block error: $e");
       }
 
       final db = FirebaseFirestore.instance;
@@ -34296,6 +34342,8 @@ pageSize        : $pageSize
       // Uses selectedDate's date so salesman query finds this bill for the right day
       'ADDED_BY_DATE': addedDate,
       'ADDED_BY_DATE_MILLIS': DateTime.now().microsecondsSinceEpoch,
+      'EFFECTIVE_DATE': Timestamp.fromDate(selectedDate),
+      'NOTIFICATION_SENT': isDateScheduledForToday(selectedDate),
       'ORDER_TYPE': 'DSR',
       'SEARCHABLE_FIELD': searchableField,
     };
@@ -34342,6 +34390,8 @@ pageSize        : $pageSize
       'DATE': DateFormat('yyyy-MM-dd').format(selectedDate),
       'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
       'CREATED_AT': FieldValue.serverTimestamp(),
+      'EFFECTIVE_DATE': Timestamp.fromDate(selectedDate),
+      'NOTIFICATION_SENT': isDateScheduledForToday(selectedDate),
       'CALL_TYPE': 'CANCELLED_ORDER',
       'CUSTOMER_MESSAGE': customerMessage,
       'CALLED_STATUS': 'Pending',

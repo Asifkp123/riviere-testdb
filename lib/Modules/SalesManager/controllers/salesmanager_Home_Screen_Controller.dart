@@ -7352,8 +7352,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   /// update the lost adjustment data's...........
 
   Future<void> updateLostAdjustment(
-    String docId,
-  ) async {
+    String docId, [
+    String? remark,
+  ]) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateLostAdjustment',
     );
@@ -7363,24 +7364,34 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
       notifyListeners();
       String complaintId = "Complaint$docId";
+      Map<String, dynamic> updateData = {
+        'APPROVED_BY_ID': userId,
+        'APPROVED_STATUS': "APPROVED",
+        'CALL_TYPE_STATUS': "APPROVED",
+      };
+      if (remark != null && remark.trim().isNotEmpty) {
+        updateData['APPROVED_REMARK'] = remark.trim();
+        updateData['SM_REMARK'] = remark.trim();
+        updateData['SALES_MANAGER_REMARK'] = remark.trim();
+        updateData['REMARKS'] = remark.trim();
+      }
+
       final complaintsDoc =
           await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).get();
       if (complaintsDoc.exists) {
-        await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).set({
-          'APPROVED_BY_ID': userId,
-          'APPROVED_STATUS': "APPROVED",
-          'CALL_TYPE_STATUS': "APPROVED",
-        }, SetOptions(merge: true));
+        await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).set(
+              updateData,
+              SetOptions(merge: true),
+            );
       }
 
       final careLogsDoc =
           await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
       if (careLogsDoc.exists) {
-        await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
-          'APPROVED_BY_ID': userId,
-          'APPROVED_STATUS': "APPROVED",
-          'CALL_TYPE_STATUS': "APPROVED",
-        }, SetOptions(merge: true));
+        await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set(
+              updateData,
+              SetOptions(merge: true),
+            );
       }
     } catch (e) {
       print('Error updating bottle count: $e');
@@ -7389,7 +7400,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updateLostAdjustmentForArray(String docId) async {
+  Future<void> updateLostAdjustmentForArray(
+    String docId, [
+    String? remark,
+  ]) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateLostAdjustmentForArray',
     );
@@ -7411,6 +7425,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         'APPROVED_STATUS': "APPROVED",
         'CALL_TYPE_STATUS': "APPROVED",
       };
+      if (remark != null && remark.trim().isNotEmpty) {
+        updateData['APPROVED_REMARK'] = remark.trim();
+        updateData['SM_REMARK'] = remark.trim();
+        updateData['SALES_MANAGER_REMARK'] = remark.trim();
+        updateData['REMARKS'] = remark.trim();
+      }
 
       for (String id in docIdsToUpdate) {
         String complaintId = "Complaint$id";
