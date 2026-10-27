@@ -34,6 +34,8 @@ class ServiceAgreementModelForSalesman {
   Map<String, dynamic>? petBottleProducts;
   String? productStatus;
   final List<CouponData> couponData;
+  String? referralByName;
+  String? referralByStaffType;
 
   ServiceAgreementModelForSalesman({
     required this.agreementId,
@@ -68,6 +70,8 @@ class ServiceAgreementModelForSalesman {
     this.petBottleProducts,
     this.productStatus,
     this.couponData = const [],
+    this.referralByName = '',
+    this.referralByStaffType = '',
   }) : fiveGallonBottle = fiveGallonBottle ??
       FiveGallonBottleModel(
         deposit: 0,
@@ -125,6 +129,8 @@ class ServiceAgreementModelForSalesman {
       petBottleProducts: order.petBottleProducts,
       productStatus: null,
       couponData: const [],
+      referralByName: order.referralByName,
+      referralByStaffType: order.referralByStaffType,
     );
   }
   factory ServiceAgreementModelForSalesman.fromMap(Map<String, dynamic> map) {
@@ -229,6 +235,8 @@ class ServiceAgreementModelForSalesman {
       petBottleProducts: map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?,
       productStatus: map['PRODUCT_STATUS']?.toString(),
       couponData: couponDataList,
+      referralByName: (map['REFERAL_BY_NAME'] ?? map['referalByName'] ?? map['REFERRAL_BY_NAME'] ?? map['referralByName'] ?? '').toString(),
+      referralByStaffType: (map['REFERAL_BY_STAFF_TYPE'] ?? map['referalByStaffType'] ?? map['REFERRAL_BY_STAFF_TYPE'] ?? map['referralByStaffType'] ?? '').toString(),
     );
   }
 
@@ -249,6 +257,8 @@ class ServiceAgreementModelForSalesman {
       "ROUTE_NUMBER": route,
       "FLOOR": floor,
       "ADDED_BY_DATE": addedDate,
+      if (referralByName != null && referralByName!.isNotEmpty) "REFERAL_BY_NAME": referralByName,
+      if (referralByStaffType != null && referralByStaffType!.isNotEmpty) "REFERAL_BY_STAFF_TYPE": referralByStaffType,
       "FIVE_GALLON_BOTTLE": fiveGallonBottle.toMap(),
       // ✅ Convert back to map<String,dynamic>
       "PRODUCTS": {

@@ -38,6 +38,11 @@ class _AllServiceAgreementScreenState extends State<AllServiceAgreementScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
+        final servicePro =
+            Provider.of<ServiceAgreementProvider>(context, listen: false);
+        if (servicePro.fromDate == null || servicePro.toDate == null) {
+          servicePro.setDefaultTodayDate();
+        }
         setState(() {
           _isLayoutReady = true;
         });
@@ -79,13 +84,18 @@ class _AllServiceAgreementScreenState extends State<AllServiceAgreementScreen> {
   }
 
   Widget _buildAgreementsTable(List<ServiceAgreementModel> agreements, {required BuildContext context}) {
-    final homeProvider = Provider.of<HomeScreenProviderForCC>(context, listen: false);
+    final servicePro = Provider.of<ServiceAgreementProvider>(context, listen: false);
     final newProvider = Provider.of<CustomerCareWebProvider>(context, listen: false);
 
-    // Apply filters
+    // Apply filters based on ServiceAgreementProvider date range
     var filteredAgreements = agreements.where((agreement) {
-      final agreementDate = DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis);
-      return homeProvider.isDateInRange(agreementDate);
+      if (servicePro.fromDate != null && servicePro.toDate != null) {
+        final agreementDate = DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis);
+        final start = DateTime(servicePro.fromDate!.year, servicePro.fromDate!.month, servicePro.fromDate!.day, 0, 0, 0);
+        final end = DateTime(servicePro.toDate!.year, servicePro.toDate!.month, servicePro.toDate!.day, 23, 59, 59, 999);
+        return !agreementDate.isBefore(start) && !agreementDate.isAfter(end);
+      }
+      return true;
     }).toList();
 
     if (newProvider.searchQuery?.isNotEmpty ?? false) {

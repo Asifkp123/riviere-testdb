@@ -18,23 +18,20 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addN
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/order_trace_roadmap_dialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/utils/SearchCustomerWidget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/AdvancedSearch.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/advance_search_big_quary.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/ExistingCustomer_Details.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/active_customers_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/callLoggs/call_loggs.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/profile/cc_profile_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/profile/cc_profile_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../Providers/MainProvider.dart';
 import '../../../Providers/ServiceAgrementProvider.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
-import '../Controllers/authProviderForCustomerCare.dart';
 import '../Controllers/callback_alert_provider.dart';
 import '../Controllers/cc_profile_provider.dart';
 import '../Controllers/home_screen_provider.dart';
@@ -664,14 +661,16 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                       final careProRead = context
                                           .read<CustomerCareWebMainProvider>();
                                       careProRead.loadMoreCount = 10;
-                                      clearProValues(context);
+                                      // clearProValues(context);
+                                      clearProValuesBigQuery(context);
                                       careProRead.setDeliveryDayName(null,
                                           -1); // Reset to null to show hint
                                       careProRead.toggleRegion(
                                           '', ''); // Reset to empty strings
                                       // _customerFormData.emiratesController.clear(); // Clear the controller
                                       // _customerMessageController.clear();
-                                      callNext(const AdvancedSearch(), context);
+                                      // callNext(const AdvancedSearch(), context);
+                                      callNext(const AdvanceSearchBigQuary(), context);
                                     },
                                     child: Container(
                                       height: height / 12,

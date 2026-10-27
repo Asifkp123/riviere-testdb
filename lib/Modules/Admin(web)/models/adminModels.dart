@@ -1235,6 +1235,17 @@ class CustomerReportModel {
   final DateTime? activeDate;
   final DateTime? joinedDate;
   final String addedByName;
+  String existingCustomer;
+
+  bool get isExistingCustomer {
+    final upper = existingCustomer.trim().toUpperCase();
+    return upper == 'YES' ||
+        upper == 'TRUE' ||
+        upper == '1' ||
+        upper == 'EXISTING CUSTOMER' ||
+        upper == 'EXISTING_CUSTOMER';
+  }
+
   CustomerReportModel(
       this.enquiryId,
       this.customerCategory,
@@ -1303,7 +1314,8 @@ class CustomerReportModel {
       this.trNumber = "",
       this.creditLimit = "",
       this.paymentMode = "",
-      this.paymentTerm = ""});
+      this.paymentTerm = "",
+      this.existingCustomer = ""});
 
    CustomerReportModel copyWith({
     String? customerName,
@@ -1353,6 +1365,7 @@ class CustomerReportModel {
     String? creditLimit,
     String? paymentMode,
     String? paymentTerm,
+    String? existingCustomer,
   }) {
     return CustomerReportModel(
       enquiryId,
@@ -1423,6 +1436,7 @@ class CustomerReportModel {
       creditLimit: creditLimit ?? this.creditLimit,
       paymentMode: paymentMode ?? this.paymentMode,
       paymentTerm: paymentTerm ?? this.paymentTerm,
+      existingCustomer: existingCustomer ?? this.existingCustomer,
     );
   }
 
@@ -1545,6 +1559,31 @@ class CustomerReportModel {
         creditLimit: _parseFirstNonEmptyString([map["CREDIT_LIMIT"], map["creditLimit"]]),
         paymentMode: _parseFirstNonEmptyString([map["PAYMENT_MODE"], map["paymentMode"]]),
         paymentTerm: _parseFirstNonEmptyString([map["PAYMENT_TERM"], map["paymentTerm"]]),
+        existingCustomer: (() {
+          final raw = map["EXISTING_CUSTOMER"] ??
+              map["existingCustomer"] ??
+              map["CUSTOMER_EXISTING_CUSTOMER"] ??
+              map["customerExistingCustomer"] ??
+              map["isExistingCustomer"] ??
+              map["existing_customer"] ??
+              map["EXISTINGCUSTOMER"] ??
+              map["existingcustomer"] ??
+              map["CALL_TYPE"] ??
+              map["callType"] ??
+              map["call_type"];
+          if (raw is bool) return raw ? 'YES' : 'NO';
+          if (raw == 1 || raw == '1') return 'YES';
+          final str = (raw ?? '').toString().trim();
+          final upper = str.toUpperCase();
+          if (upper == 'YES' ||
+              upper == 'TRUE' ||
+              upper == '1' ||
+              upper == 'EXISTING CUSTOMER' ||
+              upper == 'EXISTING_CUSTOMER') {
+            return 'YES';
+          }
+          return str;
+        })(),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');

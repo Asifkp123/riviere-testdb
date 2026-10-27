@@ -1771,6 +1771,34 @@ class AdminProvider with ChangeNotifier {
       String? adminId = pref.getString(
         'adminId',
       );
+      // Referral fields for service agreements
+      String refName = customerData.referralByName.trim();
+      if (refName.isEmpty) {
+        refName = customerData.addedByName.trim();
+      }
+      String refStaffType = customerData.referralByStaffType.trim();
+      if (refStaffType.isEmpty) {
+        refStaffType = (customerData.addedByType ?? "").trim();
+      }
+      if ((refName.isEmpty || refStaffType.isEmpty) && customerData.customerId.isNotEmpty) {
+        try {
+          final cDoc = await db.collection("CUSTOMERS").doc(customerData.customerId).get();
+          if (cDoc.exists) {
+            final cMap = cDoc.data() ?? {};
+            if (refName.isEmpty) {
+              refName = (cMap["REFERAL_BY_NAME"] ?? "").toString().trim();
+              if (refName.isEmpty) refName = (cMap["ADDED_BY_NAME"] ?? "").toString().trim();
+            }
+            if (refStaffType.isEmpty) {
+              refStaffType = (cMap["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
+              if (refStaffType.isEmpty) refStaffType = (cMap["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
+            }
+          }
+        } catch (e) {
+          print("Error fetching referral details from CUSTOMERS: $e");
+        }
+      }
+
       // 3. Submit Extra Agreement if any
       if (extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) {
         String docId = timestamp;
@@ -1783,6 +1811,8 @@ class AdminProvider with ChangeNotifier {
           "AGREEMENT_TYPE": "EXTRA",
           "ADDED_BY_ID": adminId ?? "",
           "ADDED_BY_NAME": adminName ?? "",
+          "REFERAL_BY_NAME": refName,
+          "REFERAL_BY_STAFF_TYPE": refStaffType,
           "STATUS": "COMPLETED",
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": extraDeposit,
@@ -1806,6 +1836,8 @@ class AdminProvider with ChangeNotifier {
           "AGREEMENT_TYPE": "LOST",
           "ADDED_BY_ID": adminId ?? "",
           "ADDED_BY_NAME": adminName ?? "",
+          "REFERAL_BY_NAME": refName,
+          "REFERAL_BY_STAFF_TYPE": refStaffType,
           "STATUS": "COMPLETED",
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": cancelDeposit,
@@ -52192,6 +52224,10 @@ $st
       final queryParams = <String, String>{
         'page': page.toString(),
         'pageSize': limit.toString(),
+        'existingCustomer': 'YES',
+        'isExistingCustomer': 'YES',
+        'fromWhere': 'Existing',
+        'callType': 'EXISTING CUSTOMER',
       };
 
       if (fromDate != null && toDate != null) {
@@ -52320,6 +52356,14 @@ $st
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
+          debugPrint("🔍 [ExistingCustomers] uri: $uri");
+          debugPrint("🔍 [ExistingCustomers] totalCount: ${jsonResponse['totalCount']}, returned: ${listData.length}");
+          if (listData.isNotEmpty) {
+            final sample = Map<String, dynamic>.from(listData.first);
+            debugPrint("🔍 [ExistingCustomers] sample keys: ${sample.keys.toList()}");
+            debugPrint("🔍 [ExistingCustomers] sample EXISTING_CUSTOMER: ${sample['EXISTING_CUSTOMER']}");
+            debugPrint("🔍 [ExistingCustomers] sample CALL_TYPE: ${sample['CALL_TYPE']}");
+          }
 
           final results = listData.map((e) {
             return CustomerReportModel.fromMap(Map<String, dynamic>.from(e));
@@ -52389,7 +52433,12 @@ $st
     notifyListeners();
 
     try {
-      final queryParams = <String, String>{};
+      final queryParams = <String, String>{
+        'existingCustomer': 'YES',
+        'isExistingCustomer': 'YES',
+        'fromWhere': 'Existing',
+        'callType': 'EXISTING CUSTOMER',
+      };
 
       if (fromDate != null && toDate != null) {
         queryParams['startDate'] =

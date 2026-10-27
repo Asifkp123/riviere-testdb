@@ -105,11 +105,23 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
       if (mounted) {
         _cachedServiceProvider =
             Provider.of<ServiceAgreementProvider>(context, listen: false);
-        // Preload regions in background for better performance
-        if (_cachedServiceProvider != null &&
-            _cachedServiceProvider!.regionModelList.isEmpty) {
-          Future.microtask(
-              () => _cachedServiceProvider!.fetchActivityRegions());
+        if (_cachedServiceProvider != null) {
+          if (_cachedServiceProvider!.fromDate == null ||
+              _cachedServiceProvider!.toDate == null) {
+            _cachedServiceProvider!.setDefaultTodayDate();
+          }
+          if (_cachedServiceProvider!.pendingTaskList.isEmpty &&
+              !_cachedServiceProvider!.isLoadingFetchpendingTask) {
+            _cachedServiceProvider!.fetchCountOfTotalAgreements(
+                "ALL", widget.fromWhere, context);
+            _cachedServiceProvider!.fetchInitalPendingTasks(
+                "ALL", widget.fromWhere, context);
+          }
+          // Preload regions in background for better performance
+          if (_cachedServiceProvider!.regionModelList.isEmpty) {
+            Future.microtask(
+                () => _cachedServiceProvider!.fetchActivityRegions());
+          }
         }
         setState(() {
           _isLayoutReady = true;
@@ -475,7 +487,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                                   Text(
                                     dateRange.item1 != null &&
                                             dateRange.item2 != null
-                                        ? "${dateRange.item1!.day}/${dateRange.item1!.month}/${dateRange.item1!.year} - ${dateRange.item2!.day}/${dateRange.item2!.month}/${dateRange.item2!.year}"
+                                        ? "${dateRange.item1!.day.toString().padLeft(2, '0')}/${dateRange.item1!.month.toString().padLeft(2, '0')}/${dateRange.item1!.year} - ${dateRange.item2!.day.toString().padLeft(2, '0')}/${dateRange.item2!.month.toString().padLeft(2, '0')}/${dateRange.item2!.year}"
                                         : " Date ",
                                     style: TextStyle(
                                       fontSize: 14,
@@ -801,56 +813,78 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                             ),
                           ),
                           const Spacer(),
-                          Consumer2<PendingTasksProvider,
-                                  CustomerCareWebMainProvider>(
-                              builder:
-                                  (context, pendingPro, customerPro, child) {
-                            return InkWell(
-                              onTap: () {
-                                print("Downloading...");
-                                    servicePro
-                                    .exportServiceAgreementExcel(servicePro.tabOptions[servicePro.selectedTabIndex]['label'].toString().toUpperCase(),context,servicePro.pendingTaskList);
-                              },
-                              child: Container(
-                                height: height / 16.5,
-                                width: width / 10,
-                                decoration: BoxDecoration(
-                                  color: clFFFFFF,
-                                  borderRadius: BorderRadius.circular(8),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.2),
-                                      blurRadius: 6,
-                                      spreadRadius: -0.25,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
+                          Selector<ServiceAgreementProvider, bool>(
+                            selector: (context, provider) =>
+                                provider.isExportingExcel,
+                            builder: (context, isExporting, child) {
+                              return InkWell(
+                                onTap: isExporting
+                                    ? null
+                                    : () {
+                                        print("Downloading complete excel...");
+                                        servicePro.exportServiceAgreementExcel(
+                                          servicePro.tabOptions[servicePro.selectedTabIndex]['label']
+                                              .toString()
+                                              .toUpperCase(),
+                                          context,
+                                          fromWhere: widget.fromWhere,
+                                        );
+                                      },
+                                child: Container(
+                                  height: height / 16.5,
+                                  width: width / 10,
+                                  decoration: BoxDecoration(
+                                    color: clFFFFFF,
+                                    borderRadius: BorderRadius.circular(8),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.1),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.2),
+                                        blurRadius: 6,
+                                        spreadRadius: -0.25,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: isExporting
+                                      ? const Center(
+                                          child: SizedBox(
+                                            width: 18,
+                                            height: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                      Color(0xff238D3E)),
+                                            ),
+                                          ),
+                                        )
+                                      : Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Image.asset(
+                                              "assets/web/images/excel icon.png",
+                                              scale: 4.5,
+                                              color: const Color(0xff238D3E),
+                                            ),
+                                            sizedBoxWT5,
+                                            Text_Widget(
+                                              text: "Download",
+                                              fontSize: width / 108,
+                                              fontweight: wt500,
+                                              color: const Color(0xff238D3E),
+                                            ),
+                                          ],
+                                        ),
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      "assets/web/images/excel icon.png",
-                                      scale: 4.5,
-                                      color: const Color(0xff238D3E),
-                                    ),
-                                    sizedBoxWT5,
-                                    Text_Widget(
-                                      text: "Download",
-                                      fontSize: width / 108,
-                                      fontweight: wt500,
-                                      color: const Color(0xff238D3E),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
+                              );
+                            },
+                          ),
                           const SizedBox(width: 16.0),
                         ],
                       );
