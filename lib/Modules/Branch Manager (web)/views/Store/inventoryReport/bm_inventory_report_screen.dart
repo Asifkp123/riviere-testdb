@@ -269,6 +269,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
       provider.getRoutes(id);
       provider.fetchSalesExecutives(regionId: id);
     }
+    provider.clearDropdownSelection();
     provider.getAllProductsForCurrentReport(
       regionId: id.isNotEmpty ? id : null,
       regionName: name.isNotEmpty ? name : null,
@@ -1621,7 +1622,28 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
             break;
         }
 
-        List<ProductClass> filteredProducts = productProvider.allProducts;
+        List<ProductClass> filteredProducts = productProvider.allProducts.where((p) {
+          if (_selectedRegionName.isEmpty && _selectedRegionId.isEmpty) return true;
+          String name = p.productName.toLowerCase();
+          if (name.contains('five gallon') || name.contains('5 gallon')) return true;
+          if (p.regionalPrices.isEmpty) return true;
+
+          bool hasRegion = p.regionalPrices.keys.any((k) =>
+              (_selectedRegionName.isNotEmpty && k.trim().toLowerCase() == _selectedRegionName.trim().toLowerCase()) ||
+              (_selectedRegionId.isNotEmpty && k.trim().toLowerCase() == _selectedRegionId.trim().toLowerCase()));
+          if (!hasRegion) return false;
+
+          var matchedPriceEntry = p.regionalPrices.entries.firstWhere(
+            (e) => (_selectedRegionName.isNotEmpty && e.key.trim().toLowerCase() == _selectedRegionName.trim().toLowerCase()) ||
+                   (_selectedRegionId.isNotEmpty && e.key.trim().toLowerCase() == _selectedRegionId.trim().toLowerCase()),
+          );
+          var priceObj = matchedPriceEntry.value;
+
+          bool hasValidPrice = priceObj.price > 0 || priceObj.offerPrice > 0 || priceObj.offPrice > 0;
+          bool hasPriceInOtherRegions = p.regionalPrices.values.any((pr) => pr.price > 0);
+          if (!hasValidPrice && hasPriceInOtherRegions) return false;
+          return true;
+        }).toList();
 
         String selectedName = 'All';
         if (selectedValue != 'All') {
@@ -1650,7 +1672,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
             color: Colors.white,
           ),
           child: Autocomplete<String>(
-            key: ValueKey('bm_product_${productProvider.selectedFilter}_$selectedName'),
+            key: ValueKey('bm_product_${productProvider.selectedFilter}_${_selectedRegionId}_$selectedName'),
             initialValue: TextEditingValue(text: selectedName == 'All' ? '' : selectedName),
             optionsBuilder: (TextEditingValue textEditingValue) {
               return allOptions.where((String option) =>
