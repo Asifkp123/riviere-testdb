@@ -315,6 +315,34 @@ class AuthProviderForBM with ChangeNotifier {
 
  // late BranchManagerDetails bmDetails;
   BranchManagerDetails? bmDetails;
+
+  List<String> bmRegionNames = [];
+  List<String> bmRegionIds = [];
+
+  List<Map<String, String>> get assignedRegions {
+    List<Map<String, String>> regions = [];
+    for (int i = 0; i < bmRegionNames.length; i++) {
+      regions.add({
+        'name': bmRegionNames[i],
+        'id': i < bmRegionIds.length ? bmRegionIds[i] : '',
+      });
+    }
+    return regions;
+  }
+
+  Future<void> loadBmAssignedRegions() async {
+    if (bmRegionNames.isEmpty || bmRegionIds.isEmpty) {
+      final prefs = await SharedPreferences.getInstance();
+      final names = prefs.getStringList('bmRegionNames') ?? [];
+      final ids = prefs.getStringList('bmRegionIds') ?? [];
+      if (names.isNotEmpty) {
+        bmRegionNames = names;
+        bmRegionIds = ids;
+        notifyListeners();
+      }
+    }
+  }
+
   Future<void> userAuthorizedForBM(String? phoneNumber, BuildContext context) async {
     BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(context, listen: false);
     BranchManagerSalesProvider bmSale = Provider.of<BranchManagerSalesProvider>(context, listen: false);
@@ -414,10 +442,13 @@ class AuthProviderForBM with ChangeNotifier {
       prefs.setString('regionId', staffRegionId);
       prefs.setStringList('bmRegionNames', assignedRegionNames);
       prefs.setStringList('bmRegionIds', assignedRegionIds);
+      bmRegionNames = assignedRegionNames;
+      bmRegionIds = assignedRegionIds;
       prefs.setString('job_role', staffJobRole);
       prefs.setString('phoneNumber', phoneNumber!);
       prefs.setString('loginType', 'BranchManager');
       bmDetails = BranchManagerDetails(staffId,staffName,staffPhone,staffRegion);
+      bmProvider.setAssignedRegions(assignedRegionNames, assignedRegionIds);
       bmProvider.fetchRoutesByRegion(staffRegion);
       bmProvider.fetchRegions();
       bmProvider.fetchCurrentStockStatus();
@@ -486,6 +517,8 @@ class AuthProviderForBM with ChangeNotifier {
                       otpController.clear();
                         pushAndRemoveUntil(LoginScreenForBM(), context);
                         prefs.clear();
+                        bmRegionNames.clear();
+                        bmRegionIds.clear();
 
                       notifyListeners();
                     }),

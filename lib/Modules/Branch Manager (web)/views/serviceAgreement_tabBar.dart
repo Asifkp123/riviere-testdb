@@ -1,8 +1,10 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
@@ -25,17 +27,303 @@ import '../../Salesman/controllers/serviceAgreementController.dart';
 import '../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
 import '../Branch Controller/dashboardScreenProviderforBM.dart';
 
-class ServiceAgreementTabBar extends StatelessWidget {
-  String userPhone;
-  String userRegionId;
-  String routeNumber;
-  String from;
-  ServiceAgreementTabBar(
-      {super.key,
-      required this.userPhone,
-      required this.userRegionId,
-      required this.routeNumber,
-      required this.from});
+class ServiceAgreementTabBar extends StatefulWidget {
+  final String userPhone;
+  final String userRegionId;
+  final String routeNumber;
+  final String from;
+  final String? regionName;
+  final String? regionId;
+
+  const ServiceAgreementTabBar({
+    super.key,
+    required this.userPhone,
+    required this.userRegionId,
+    required this.routeNumber,
+    required this.from,
+    this.regionName,
+    this.regionId,
+  });
+
+  @override
+  State<ServiceAgreementTabBar> createState() => _ServiceAgreementTabBarState();
+}
+
+class _ServiceAgreementTabBarState extends State<ServiceAgreementTabBar> {
+  List<Map<String, String>> _assignedRegions = [];
+  String _selectedRegionId = '';
+  String _selectedRegionName = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedRegionId = (widget.regionId != null && widget.regionId!.isNotEmpty)
+        ? widget.regionId!
+        : widget.userRegionId;
+    _selectedRegionName = widget.regionName ?? '';
+    _loadAssignedRegions();
+  }
+
+  @override
+  void didUpdateWidget(covariant ServiceAgreementTabBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if ((widget.regionId != null && widget.regionId != oldWidget.regionId) ||
+        (widget.userRegionId != oldWidget.userRegionId) ||
+        (widget.routeNumber != oldWidget.routeNumber) ||
+        (widget.from != oldWidget.from)) {
+      if (widget.regionId != null && widget.regionId!.isNotEmpty) {
+        _selectedRegionId = widget.regionId!;
+      } else if (widget.userRegionId.isNotEmpty) {
+        _selectedRegionId = widget.userRegionId;
+      }
+      if (widget.regionName != null && widget.regionName!.isNotEmpty) {
+        _selectedRegionName = widget.regionName!;
+      }
+      _loadAssignedRegions();
+    }
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = widget.regionName ?? prefs.getString('region') ?? '';
+      final singleId = widget.regionId ??
+          (widget.userRegionId.isNotEmpty
+              ? widget.userRegionId
+              : (prefs.getString('regionId') ?? ''));
+      if (singleRegion.isNotEmpty || singleId.isNotEmpty) {
+        if (singleRegion.isNotEmpty) names = [singleRegion];
+        if (singleId.isNotEmpty) ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = (widget.userPhone.isNotEmpty
+                ? widget.userPhone
+                : (prefs.getString('phoneNumber') ?? ''))
+            .trim();
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching regions in homeScreen: $e");
+      }
+    }
+
+    List<Map<String, String>> regions = [];
+    final Set<String> seenIds = {};
+    for (int i = 0; i < names.length; i++) {
+      final name = names[i].trim();
+      final id = (i < ids.length && ids[i].trim().isNotEmpty) ? ids[i].trim() : name;
+      if (name.isNotEmpty && !seenIds.contains(id)) {
+        seenIds.add(id);
+        regions.add({
+          'name': name,
+          'id': id,
+        });
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _assignedRegions = regions;
+        if (regions.isNotEmpty) {
+          final prefRegionId = prefs.getString('regionId') ?? '';
+          final prefRegionName = prefs.getString('region') ?? '';
+          final targetId = _selectedRegionId.isNotEmpty
+              ? _selectedRegionId
+              : ((widget.regionId != null && widget.regionId!.isNotEmpty)
+                  ? widget.regionId!
+                  : (widget.userRegionId.isNotEmpty ? widget.userRegionId : prefRegionId));
+          final targetName = _selectedRegionName.isNotEmpty
+              ? _selectedRegionName
+              : ((widget.regionName != null && widget.regionName!.isNotEmpty)
+                  ? widget.regionName!
+                  : prefRegionName);
+
+          final matchById = regions.firstWhere(
+            (r) => (r['id']?.isNotEmpty ?? false) && r['id'] == targetId,
+            orElse: () => {},
+          );
+          if (matchById.isNotEmpty) {
+            _selectedRegionId = matchById['id'] ?? '';
+            _selectedRegionName = matchById['name'] ?? '';
+          } else {
+            final matchByName = regions.firstWhere(
+              (r) =>
+                  (r['name']?.isNotEmpty ?? false) && r['name'] == targetName,
+              orElse: () => {},
+            );
+            if (matchByName.isNotEmpty) {
+              _selectedRegionId = matchByName['id'] ?? '';
+              _selectedRegionName = matchByName['name'] ?? '';
+            } else {
+              _selectedRegionId = regions.first['id'] ?? '';
+              _selectedRegionName = regions.first['name'] ?? '';
+            }
+          }
+        }
+      });
+
+      _fetchAgreementsAndCounts();
+    }
+  }
+
+  void _onRegionSelected(Map<String, String> region) {
+    if (_selectedRegionId == region['id'] &&
+        _selectedRegionName == region['name']) {
+      return;
+    }
+    setState(() {
+      _selectedRegionName = region['name'] ?? '';
+      _selectedRegionId = region['id'] ?? '';
+    });
+
+    _fetchAgreementsAndCounts();
+  }
+
+  void _fetchAgreementsAndCounts() {
+    if (!mounted) return;
+    final categoryProvider = Provider.of<MainProvider>(context, listen: false);
+    final homeProvider =
+        Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+
+    final effectiveRegionId = _selectedRegionId.isNotEmpty
+        ? _selectedRegionId
+        : widget.userRegionId;
+    if (effectiveRegionId.isEmpty) return;
+
+    final isDifferentRegion = widget.userRegionId.isNotEmpty &&
+        effectiveRegionId != widget.userRegionId;
+    final activeRoute = isDifferentRegion ? '' : widget.routeNumber;
+    final activeFrom =
+        (isDifferentRegion && widget.from != "ADMIN") ? "home" : widget.from;
+
+    DateTime firstDate;
+    DateTime endDate;
+    if (homeProvider.serviceAgreementStartDate != null &&
+        homeProvider.serviceAgreementEndDate != null) {
+      final s = homeProvider.serviceAgreementStartDate!;
+      final e = homeProvider.serviceAgreementEndDate!;
+      firstDate = DateTime(s.year, s.month, s.day, 0, 0, 0);
+      endDate = DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
+    } else {
+      DateTime day = DateTime.now();
+      firstDate = DateTime(day.year, day.month, day.day, 0, 0, 0);
+      endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+      homeProvider.initializeServiceAgreementDate(day);
+    }
+
+    final currentCategory =
+        categoryProvider.selectedSalesManagerCategory.isNotEmpty
+            ? categoryProvider.selectedSalesManagerCategory
+            : "NEW";
+
+    if (activeFrom == "ADMIN") {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      adminPro.fetchServiceAgreementsForAdmin(
+        effectiveRegionId,
+        activeRoute,
+        currentCategory.toUpperCase(),
+        firstDate,
+        endDate,
+      );
+      categoryProvider.fetchServiceAgreementCountsForSalesManager(
+        effectiveRegionId,
+        firstDate,
+        endDate,
+        selectedRoute: (activeRoute == 'All' ||
+                activeRoute == 'Route' ||
+                activeRoute.isEmpty)
+            ? null
+            : activeRoute,
+      );
+    } else if (activeFrom == "home") {
+      categoryProvider.fetchServiceAgreementsForSalesManager(
+        effectiveRegionId,
+        currentCategory.toUpperCase(),
+        firstDate,
+        endDate,
+        page: 0,
+        queryText: categoryProvider.agreementSearchController.text,
+      );
+      categoryProvider.fetchServiceAgreementCountsForSalesManager(
+        effectiveRegionId,
+        firstDate,
+        endDate,
+      );
+    } else {
+      categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
+        effectiveRegionId,
+        activeRoute,
+        currentCategory.toUpperCase(),
+        firstDate,
+        endDate,
+        page: 0,
+        queryText: categoryProvider.agreementSearchController.text,
+      );
+      categoryProvider.fetchServiceAgreementCountsForSalesManager(
+        effectiveRegionId,
+        firstDate,
+        endDate,
+        selectedRoute: (activeRoute == 'All' ||
+                activeRoute == 'Route' ||
+                activeRoute.isEmpty)
+            ? null
+            : activeRoute,
+      );
+    }
+  }
 
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider = Provider.of<ServiceAgreementProviderForSalesMan>(
@@ -43,13 +331,120 @@ class ServiceAgreementTabBar extends StatelessWidget {
         listen: false);
     final categoryProvider = Provider.of<MainProvider>(context, listen: false);
 
+    final effectiveRegionId =
+        _selectedRegionId.isNotEmpty ? _selectedRegionId : widget.userRegionId;
+    final isDifferentRegion = widget.userRegionId.isNotEmpty &&
+        effectiveRegionId != widget.userRegionId;
+    final activeRoute = isDifferentRegion ? '' : widget.routeNumber;
+    final activeFrom =
+        (isDifferentRegion && widget.from != "ADMIN") ? "home" : widget.from;
+
     await _showDateRangePickerDialog(
       context,
       dateProvider,
       categoryProvider,
-      userRegionId,
-      routeNumber,
-      from,
+      effectiveRegionId,
+      activeRoute,
+      activeFrom,
+    );
+  }
+
+  Widget _buildRegionDropdown() {
+    final List<Map<String, String>> dropdownRegions = [];
+    final Set<String> seenIds = {};
+
+    for (final r in _assignedRegions) {
+      final id = r['id'] ?? '';
+      final name = r['name'] ?? '';
+      if (id.isNotEmpty && seenIds.add(id)) {
+        dropdownRegions.add({'id': id, 'name': name.isNotEmpty ? name : id});
+      }
+    }
+
+    if (_selectedRegionId.isNotEmpty && seenIds.add(_selectedRegionId)) {
+      dropdownRegions.add({
+        'id': _selectedRegionId,
+        'name': _selectedRegionName.isNotEmpty
+            ? _selectedRegionName
+            : _selectedRegionId,
+      });
+    }
+
+    final bool hasSelected =
+        dropdownRegions.any((r) => r['id'] == _selectedRegionId);
+    final String? currentValue =
+        hasSelected && _selectedRegionId.isNotEmpty ? _selectedRegionId : null;
+
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          isExpanded: true,
+          value: currentValue,
+          hint: Row(
+            children: [
+              const Icon(Icons.location_on_outlined, size: 18, color: grey5454),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _selectedRegionName.isNotEmpty
+                      ? _selectedRegionName
+                      : "Region",
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: grey5454,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          icon: const Icon(
+            Icons.keyboard_arrow_down,
+            color: grey5454,
+            size: 20,
+          ),
+          dropdownColor: whiteFFFF,
+          borderRadius: BorderRadius.circular(14),
+          items: dropdownRegions.map((region) {
+            return DropdownMenuItem<String>(
+              value: region['id'],
+              child: Row(
+                children: [
+                  const Icon(Icons.location_on_outlined,
+                      size: 16, color: blue3F9D),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      region['name'] ?? '',
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: black0000,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+          onChanged: (String? newRegionId) {
+            if (newRegionId != null) {
+              final selected = dropdownRegions.firstWhere(
+                (r) => r['id'] == newRegionId,
+                orElse: () => {'name': '', 'id': newRegionId},
+              );
+              _onRegionSelected(selected);
+            }
+          },
+        ),
+      ),
     );
   }
 
@@ -63,6 +458,15 @@ class ServiceAgreementTabBar extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     final categoryProvider = Provider.of<MainProvider>(context);
 
+    final effectiveRegionId = _selectedRegionId.isNotEmpty
+        ? _selectedRegionId
+        : widget.userRegionId;
+    final isDifferentRegion = widget.userRegionId.isNotEmpty &&
+        effectiveRegionId != widget.userRegionId;
+    final activeRoute = isDifferentRegion ? '' : widget.routeNumber;
+    final activeFrom =
+        (isDifferentRegion && widget.from != "ADMIN") ? "home" : widget.from;
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (categoryProvider.countNewSA == 0 &&
           categoryProvider.countExtraSA == 0 &&
@@ -72,14 +476,14 @@ class ServiceAgreementTabBar extends StatelessWidget {
         final start = homeProvider.serviceAgreementStartDate ?? DateTime.now();
         final end = homeProvider.serviceAgreementEndDate ?? DateTime.now();
         categoryProvider.fetchServiceAgreementCountsForSalesManager(
-          userRegionId,
+          effectiveRegionId,
           start,
           end,
-          selectedRoute: (routeNumber == 'All' ||
-                  routeNumber == 'Route' ||
-                  routeNumber.isEmpty)
+          selectedRoute: (activeRoute == 'All' ||
+                  activeRoute == 'Route' ||
+                  activeRoute.isEmpty)
               ? null
-              : routeNumber,
+              : activeRoute,
         );
       }
     });
@@ -91,7 +495,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
-            from == "ADMIN" ? back(context) : provider.backAgreement();
+            widget.from == "ADMIN" ? back(context) : provider.backAgreement();
           },
         ),
         body: Padding(
@@ -136,9 +540,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
                     //               endDate);
                     // },
                     onCategorySelected: (category) {
-                      print("fromeisis$from");
-                      print("routenumbe$routeNumber");
-                      print("regionId$userRegionId");
+                      
 
                       final dateProvider =
                           Provider.of<ServiceAgreementProviderForSalesMan>(
@@ -168,29 +570,29 @@ class ServiceAgreementTabBar extends StatelessWidget {
                       categoryProvider.setSalesManagerCategory(category);
                       smPro.selectedRoute = "All";
 
-                      if (from == "ADMIN") {
+                      if (activeFrom == "ADMIN") {
                         final adminPro =
                             Provider.of<AdminProvider>(context, listen: false);
                         adminPro.fetchServiceAgreementsForAdmin(
-                          userRegionId,
-                          routeNumber,
+                          effectiveRegionId,
+                          activeRoute,
                           category.toUpperCase(),
                           firstDate,
                           endDate,
                         );
                         categoryProvider.fetchServiceAgreementCountsForSalesManager(
-                          userRegionId,
+                          effectiveRegionId,
                           firstDate,
                           endDate,
-                          selectedRoute: (routeNumber == 'All' ||
-                                  routeNumber == 'Route' ||
-                                  routeNumber.isEmpty)
+                          selectedRoute: (activeRoute == 'All' ||
+                                  activeRoute == 'Route' ||
+                                  activeRoute.isEmpty)
                               ? null
-                              : routeNumber,
+                              : activeRoute,
                         );
-                      } else if (from == "home") {
+                      } else if (activeFrom == "home") {
                         categoryProvider.fetchServiceAgreementsForSalesManager(
-                          userRegionId,
+                          effectiveRegionId,
                           category.toUpperCase(),
                           firstDate,
                           endDate,
@@ -199,15 +601,15 @@ class ServiceAgreementTabBar extends StatelessWidget {
                               categoryProvider.agreementSearchController.text,
                         );
                         categoryProvider.fetchServiceAgreementCountsForSalesManager(
-                          userRegionId,
+                          effectiveRegionId,
                           firstDate,
                           endDate,
                         );
                       } else {
                         categoryProvider
                             .fetchServiceAgreementsForSalesManagerBMRoute(
-                          userRegionId,
-                          routeNumber,
+                          effectiveRegionId,
+                          activeRoute,
                           category.toUpperCase(),
                           firstDate,
                           endDate,
@@ -216,14 +618,14 @@ class ServiceAgreementTabBar extends StatelessWidget {
                               categoryProvider.agreementSearchController.text,
                         );
                         categoryProvider.fetchServiceAgreementCountsForSalesManager(
-                          userRegionId,
+                          effectiveRegionId,
                           firstDate,
                           endDate,
-                          selectedRoute: (routeNumber == 'All' ||
-                                  routeNumber == 'Route' ||
-                                  routeNumber.isEmpty)
+                          selectedRoute: (activeRoute == 'All' ||
+                                  activeRoute == 'Route' ||
+                                  activeRoute.isEmpty)
                               ? null
-                              : routeNumber,
+                              : activeRoute,
                         );
                       }
                     },
@@ -247,6 +649,13 @@ class ServiceAgreementTabBar extends StatelessWidget {
               ),
               Row(
                 children: [
+                  if (widget.from != "ADMIN") ...[
+                    SizedBox(
+                      width: 200,
+                      child: _buildRegionDropdown(),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                   Expanded(
                     child: Container(
                       height: 48,
@@ -267,7 +676,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
                               controller:
                                   categoryProvider.agreementSearchController,
                               onChanged: (value) {
-                                if (from == "ADMIN") {
+                                if (widget.from == "ADMIN") {
                                   final adminPro = Provider.of<AdminProvider>(
                                       context,
                                       listen: false);
@@ -280,7 +689,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
                                 }
                               },
                               onFieldSubmitted: (value) {
-                                if (from == "ADMIN") {
+                                if (widget.from == "ADMIN") {
                                   final adminPro = Provider.of<AdminProvider>(
                                       context,
                                       listen: false);
@@ -352,7 +761,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
                       final query = categoryProvider
                           .agreementSearchController.text
                           .trim();
-                      if (from == "ADMIN") {
+                      if (widget.from == "ADMIN") {
                         final adminPro =
                             Provider.of<AdminProvider>(context, listen: false);
                         adminPro.searchServiceAgreementsForAdmin(query);
@@ -409,20 +818,20 @@ class ServiceAgreementTabBar extends StatelessWidget {
                           final currentCategory =
                               categoryProvider.selectedSalesManagerCategory;
 
-                          if (from == "ADMIN") {
+                          if (activeFrom == "ADMIN") {
                             final adminPro = Provider.of<AdminProvider>(context,
                                 listen: false);
                             adminPro.fetchServiceAgreementsForAdmin(
-                              userRegionId,
-                              routeNumber,
+                              effectiveRegionId,
+                              activeRoute,
                               currentCategory.toUpperCase(),
                               startOfDay,
                               endOfDay,
                             );
-                          } else if (from == "home") {
+                          } else if (activeFrom == "home") {
                             categoryProvider
                                 .fetchServiceAgreementsForSalesManager(
-                              userRegionId,
+                              effectiveRegionId,
                               currentCategory.toUpperCase(),
                               startOfDay,
                               endOfDay,
@@ -430,15 +839,15 @@ class ServiceAgreementTabBar extends StatelessWidget {
                               queryText: "",
                             );
                             categoryProvider.fetchServiceAgreementCountsForSalesManager(
-                              userRegionId,
+                              effectiveRegionId,
                               startOfDay,
                               endOfDay,
                             );
                           } else {
                             categoryProvider
                                 .fetchServiceAgreementsForSalesManagerBMRoute(
-                              userRegionId,
-                              routeNumber,
+                              effectiveRegionId,
+                              activeRoute,
                               currentCategory.toUpperCase(),
                               startOfDay,
                               endOfDay,
@@ -446,14 +855,14 @@ class ServiceAgreementTabBar extends StatelessWidget {
                               queryText: "",
                             );
                             categoryProvider.fetchServiceAgreementCountsForSalesManager(
-                              userRegionId,
+                              effectiveRegionId,
                               startOfDay,
                               endOfDay,
-                              selectedRoute: (routeNumber == 'All' ||
-                                      routeNumber == 'Route' ||
-                                      routeNumber.isEmpty)
+                              selectedRoute: (activeRoute == 'All' ||
+                                      activeRoute == 'Route' ||
+                                      activeRoute.isEmpty)
                                   ? null
-                                  : routeNumber,
+                                  : activeRoute,
                             );
                           }
                         },
@@ -483,15 +892,15 @@ class ServiceAgreementTabBar extends StatelessWidget {
                 height: 16,
               ),
               Expanded(
-                child: from == "ADMIN"
+                child: widget.from == "ADMIN"
                     ? ServiceAgreementForAdmin(context) // ← Admin list widget
-                    : ServiceAgreementForSalesManagerBM(userPhone: userPhone),
+                    : ServiceAgreementForSalesManagerBM(userPhone: widget.userPhone),
               ),
-              if (from != "ADMIN")
+              if (widget.from != "ADMIN")
                 SalesManagerPaginationWidget(
-                  userRegionId: userRegionId,
-                  routeNumber: routeNumber,
-                  from: from,
+                  userRegionId: effectiveRegionId,
+                  routeNumber: activeRoute,
+                  from: activeFrom,
                 )
             ],
           ),

@@ -52,7 +52,7 @@ class NavBar_storeOparator extends StatelessWidget {
         addedByName: addedByName,
       ),
       StockTransferScreen_StoreOprator(),
-      dashBoardScreen(),
+      dashBoardScreen(regionId: regionId,),
       InventoryStoreOperator(),
 
     ];

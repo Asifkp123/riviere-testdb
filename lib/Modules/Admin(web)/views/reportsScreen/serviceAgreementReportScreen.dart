@@ -803,7 +803,7 @@ class NewAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Customer ID',
+              'Customer Code/ID',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -952,7 +952,7 @@ class NewAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerId,
+                  model.customerCodeOrId,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -1226,7 +1226,7 @@ class ExtraAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Customer ID',
+              'Customer Code/ID',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -1376,7 +1376,7 @@ class ExtraAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerId,
+                  model.customerCodeOrId,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -1591,7 +1591,7 @@ class ReturnAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Customer ID',
+              'Customer Code/ID',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -1751,7 +1751,7 @@ class ReturnAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerId,
+                  model.customerCodeOrId,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -1969,7 +1969,7 @@ class LostAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Customer ID',
+              'Customer Code/ID',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -2132,7 +2132,7 @@ class LostAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerId,
+                  model.customerCodeOrId,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -2347,7 +2347,7 @@ class CancelAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Customer ID',
+              'Customer Code/ID',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -2506,7 +2506,7 @@ class CancelAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerId,
+                  model.customerCodeOrId,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,

@@ -4371,11 +4371,12 @@ class RouteDetailScreenForGM extends StatelessWidget {
                     ? null
                     : routeNumber,
               );
-              // provider.showServiceAgreementScreen(regionId??"",'',routeNumber,"route");
               callNext(
-                  ServiceAgreementTabBarGM(
-                    userPhone: "555555",
+                  ServiceAgreementTabBar(
+                    userPhone: "",
                     userRegionId: regionId ?? '',
+                    regionId: regionId ?? '',
+                    regionName: regionName,
                     routeNumber: routeNumber,
                     from: "route",
                   ),

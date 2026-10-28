@@ -35,6 +35,9 @@ class Sidebar extends StatelessWidget {
 
     return Consumer2<StoreManagerWebProvider, DbProviderForStoreOperator>(
         builder: (context1, value, dbpro, child) {
+      final effectiveRegion = (regionId != null && regionId!.isNotEmpty)
+          ? regionId
+          : value.currentStaffDetails?.staffRegionId;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         decoration: BoxDecoration(
@@ -123,11 +126,11 @@ class Sidebar extends StatelessWidget {
                         // Then fetch route data
                         print("📋 Loading pending routes...");
                         await value.getStoreManagerApprovalPendingRoute(
-                            regionId: regionId);
+                            regionId: effectiveRegion);
 
                         print("👤 Loading pending executives...");
                         await value.getStoreManagerApprovalPendingExecutive(
-                            regionId: regionId);
+                            regionId: effectiveRegion);
                         await value.fetchDailyClosingCounts();
                         print("✅ Route tab data loading completed");
                       });
@@ -274,7 +277,7 @@ class Sidebar extends StatelessWidget {
                       sidebarProvider.routeVisible = false;
                       // Load data asynchronously to prevent blocking
                       Future.microtask(() =>
-                          dbpro.fetchDashboardDataStoreManager(regionId ?? ''));
+                          dbpro.fetchDashboardDataStoreManager(effectiveRegion ?? ''));
                     }),
                 SidebarItem(
                   unselectedicon: "assets/web/couponnew.png",

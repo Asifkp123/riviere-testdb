@@ -16,11 +16,234 @@ import 'Widgets/driverInactiveList.dart';
 import 'Widgets/driverLeaveList.dart';
 import 'Widgets/driverVacationList.dart';
 
-class DriverToggle extends StatelessWidget {
-  String regionId;
-  DriverToggle({super.key,required this.regionId});
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+class DriverToggle extends StatefulWidget {
+  final String? regionId;
+  final String? regionName;
+  const DriverToggle({super.key, this.regionId, this.regionName});
+
+  @override
+  State<DriverToggle> createState() => _DriverToggleState();
+}
+
+class _DriverToggleState extends State<DriverToggle> {
   int selectedIndex = 0;
+  List<String> _assignedRegionNames = [];
+  List<String> _assignedRegionIds = [];
+  String _selectedRegionId = '';
+  String _selectedRegionName = '';
+  bool _isLoadingRegions = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAssignedRegions();
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = widget.regionName ?? prefs.getString('region') ?? '';
+      final singleId = widget.regionId ?? prefs.getString('regionId') ?? '';
+      if (singleRegion.isNotEmpty) {
+        names = [singleRegion];
+        ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching regions in DriverToggle: $e");
+      }
+    }
+
+    String initialId = widget.regionId ?? prefs.getString('regionId') ?? '';
+    String initialName = widget.regionName ?? prefs.getString('region') ?? '';
+
+    if (initialId.isEmpty && ids.isNotEmpty) {
+      initialId = ids.first;
+      initialName = names.isNotEmpty ? names.first : '';
+    } else if (initialName.isEmpty && names.isNotEmpty) {
+      int idx = ids.indexOf(initialId);
+      if (idx != -1 && idx < names.length) {
+        initialName = names[idx];
+      } else {
+        initialName = names.first;
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _assignedRegionNames = names;
+        _assignedRegionIds = ids;
+        _selectedRegionId = initialId;
+        _selectedRegionName = initialName;
+        _isLoadingRegions = false;
+      });
+
+      _fetchDataForSelectedRegion();
+    }
+  }
+
+  void _fetchDataForSelectedRegion() {
+    final branchController = Provider.of<BranchProvider>(context, listen: false);
+    final branchProvider = Provider.of<BranchManagerProvider>(context, listen: false);
+
+    String status = "ACTIVE";
+    if (branchController.selectedDriverBmIndex == 1) {
+      status = "On Vacation";
+    } else if (branchController.selectedDriverBmIndex == 2) {
+      status = "INACTIVE";
+    }
+
+    branchProvider.getDriversForBm(_selectedRegionId, statusType: status);
+  }
+
+  void _onRegionSelected(String id, String name) {
+    setState(() {
+      _selectedRegionId = id;
+      _selectedRegionName = name;
+    });
+    _fetchDataForSelectedRegion();
+  }
+
+  Widget _buildRegionDropdown() {
+    if (_isLoadingRegions) {
+      return Container(
+        height: 48,
+        width: 170,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: CupertinoColors.inactiveGray.withOpacity(0.34)),
+        ),
+        child: const Center(
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+
+    if (_assignedRegionIds.isEmpty) {
+      return const SizedBox();
+    }
+
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: CupertinoColors.inactiveGray.withOpacity(0.34)),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          dropdownColor: Colors.white,
+          value: _assignedRegionIds.contains(_selectedRegionId)
+              ? _selectedRegionId
+              : (_assignedRegionIds.isNotEmpty ? _assignedRegionIds.first : null),
+          icon: const Icon(Icons.arrow_drop_down, color: Colors.black87),
+          elevation: 2,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: Colors.black87,
+          ),
+          onChanged: (String? newId) {
+            if (newId != null && newId != _selectedRegionId) {
+              int index = _assignedRegionIds.indexOf(newId);
+              String newName = (index != -1 && index < _assignedRegionNames.length)
+                  ? _assignedRegionNames[index]
+                  : '';
+              _onRegionSelected(newId, newName);
+            }
+          },
+          items: List.generate(_assignedRegionIds.length, (index) {
+            final id = _assignedRegionIds[index];
+            final name = index < _assignedRegionNames.length
+                ? _assignedRegionNames[index]
+                : id;
+            return DropdownMenuItem<String>(
+              value: id,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.location_on_outlined, size: 16, color: Color(0xFF3F51B5)),
+                  const SizedBox(width: 6),
+                  Text(
+                    name,
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,9 +275,9 @@ class DriverToggle extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         Row(
-                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Expanded(
+                              flex: 3,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8),
                                 height: 55,
@@ -65,7 +288,7 @@ class DriverToggle extends StatelessWidget {
                                         color: CupertinoColors.inactiveGray
                                             .withOpacity(0.34))),
                                 child: Consumer<BranchManagerProvider>(
-                                  builder: (context23,bmPro,child) {
+                                  builder: (context23, bmPro, child) {
                                     return Center(
                                       child: Row(
                                         children: [
@@ -73,7 +296,8 @@ class DriverToggle extends StatelessWidget {
                                             child: _buildToggleButton(
                                               context,
                                               0,
-                                              'Active',regionId,
+                                              'Active',
+                                              _selectedRegionId,
                                               count: bmPro.activeDriversCount,
                                             ),
                                           ),
@@ -82,7 +306,8 @@ class DriverToggle extends StatelessWidget {
                                             child: _buildToggleButton(
                                               context,
                                               1,
-                                              'Vacation',regionId,
+                                              'Vacation',
+                                              _selectedRegionId,
                                               count: bmPro.vacationDriversCount,
                                             ),
                                           ),
@@ -91,23 +316,27 @@ class DriverToggle extends StatelessWidget {
                                             child: _buildToggleButton(
                                               context,
                                               2,
-                                              'Inactive',regionId,
+                                              'Inactive',
+                                              _selectedRegionId,
                                               count: bmPro.inactiveDriversCount,
                                             ),
                                           ),
                                         ],
                                       ),
                                     );
-                                  }
+                                  },
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
+                            _buildRegionDropdown(),
+                            const SizedBox(width: 8),
                             Expanded(
+                              flex: 2,
                               child: Consumer<BranchManagerProvider>(
-                                  builder: (context23,bmPro,child) {
+                                builder: (context23, bmPro, child) {
                                   return Container(
-                                    height: height / 15,
+                                    height: 55,
                                     decoration: BoxDecoration(
                                       color: Colors.transparent,
                                       borderRadius: BorderRadius.circular(10),
@@ -116,7 +345,6 @@ class DriverToggle extends StatelessWidget {
                                       ),
                                     ),
                                     child: TextField(
-
                                       decoration: InputDecoration(
                                         prefixIcon: const Icon(Icons.search,
                                             color: grey9B9B, size: 20),
@@ -131,12 +359,12 @@ class DriverToggle extends StatelessWidget {
                                           borderSide: BorderSide.none,
                                         ),
                                       ),
-                                      onChanged: (value){
+                                      onChanged: (value) {
                                         bmPro.searchDriver(value);
                                       },
                                     ),
                                   );
-                                }
+                                },
                               ),
                             ),
                           ],
@@ -176,16 +404,15 @@ class DriverToggle extends StatelessWidget {
     );
   }
 
-  Widget _buildToggleButton(BuildContext context, int index, String text, String regionId,{int? count}) {
+  Widget _buildToggleButton(BuildContext context, int index, String text, String regionId, {int? count}) {
     final branchController = Provider.of<BranchProvider>(context);
     final isSelected = branchController.selectedDriverBmIndex == index;
 
     return GestureDetector(
       onTap: () {
-        BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
-        // branchProvider.driverSearchController.clear();
+        BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context, listen: false);
         branchController.updateSelectedDriverBmIndex(index);
-        switch(index){
+        switch (index) {
           case 0:
             branchProvider.getDriversForBm(regionId, statusType: "ACTIVE");
             break;

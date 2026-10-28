@@ -59,17 +59,33 @@ class _HomeScreenForStoreManagerWebState
     print('🏠 [HOME] didChangeDependencies() called | time: ${DateTime.now()}');
   }
 
+  String? get _effectiveRegionId {
+    if (widget.regionId != null && widget.regionId!.isNotEmpty) {
+      return widget.regionId;
+    }
+    try {
+      final otherProvider =
+          Provider.of<StoreManagerWebProvider>(context, listen: false);
+      if (otherProvider.currentStaffDetails?.staffRegionId != null &&
+          otherProvider.currentStaffDetails!.staffRegionId.isNotEmpty) {
+        return otherProvider.currentStaffDetails!.staffRegionId;
+      }
+    } catch (_) {}
+    return widget.regionId;
+  }
+
   Widget _getSectionByIndex(int index) {
     final stopwatch = Stopwatch()..start();
+    final effectiveRegion = _effectiveRegionId;
     print(
-        '🟡 [_getSectionByIndex] START — index: $index | time: ${DateTime.now()}');
+        '🟡 [_getSectionByIndex] START — index: $index | effectiveRegion: $effectiveRegion | time: ${DateTime.now()}');
 
     Widget result;
     switch (index) {
       case 0:
         print(
-            '🟡 [_getSectionByIndex] Building RouteStoreweb | regionId: ${widget.regionId} | time: ${DateTime.now()}');
-        result = RouteStoreweb(regionId: widget.regionId);
+            '🟡 [_getSectionByIndex] Building RouteStoreweb | regionId: $effectiveRegion | time: ${DateTime.now()}');
+        result = RouteStoreweb(regionId: effectiveRegion);
         break;
       case 1:
         print(
@@ -113,13 +129,13 @@ class _HomeScreenForStoreManagerWebState
         break;
       case 9:
         print(
-            '🟡 [_getSectionByIndex] Building dashBoardScreenManager | regionId: ${widget.regionId} | time: ${DateTime.now()}');
-        result = dashBoardScreenManager(regionId: widget.regionId ?? '');
+            '🟡 [_getSectionByIndex] Building dashBoardScreenManager | regionId: $effectiveRegion | time: ${DateTime.now()}');
+        result = dashBoardScreenManager(regionId: effectiveRegion ?? '');
         break;
       case 10:
         print(
-            '🟡 [_getSectionByIndex] Building CouponTransferScreen | regionId: ${widget.regionId} | time: ${DateTime.now()}');
-        result = CouponTransferScreen(regionId: widget.regionId ?? '');
+            '🟡 [_getSectionByIndex] Building CouponTransferScreen | regionId: $effectiveRegion | time: ${DateTime.now()}');
+        result = CouponTransferScreen(regionId: effectiveRegion ?? '');
         break;
       case 11:
         print(
@@ -145,8 +161,9 @@ class _HomeScreenForStoreManagerWebState
 
   @override
   Widget build(BuildContext context) {
+    final effectiveRegion = _effectiveRegionId;
     print(
-        '🏠 [HOME build] START | regionId: ${widget.regionId} | routeId: ${widget.routeId} | time: ${DateTime.now()}');
+        '🏠 [HOME build] START | regionId: ${widget.regionId} | effectiveRegion: $effectiveRegion | routeId: ${widget.routeId} | time: ${DateTime.now()}');
 
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForStoreManager>(context);
@@ -166,7 +183,7 @@ class _HomeScreenForStoreManagerWebState
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Sidebar(regionId: widget.regionId),
+            Sidebar(regionId: effectiveRegion),
             sizedBoxWT10,
             Expanded(
               child: _buildContent(sidebarProvider, otherProvider),
@@ -208,7 +225,7 @@ class _HomeScreenForStoreManagerWebState
               '🏠 [_buildContent] → DailyClosingPageSecond | time: ${DateTime.now()}');
           result = DailyClosingPageSecond(
             executive: sidebarProvider.isExecutiveClosing,
-            regionId: widget.regionId,
+            regionId: _effectiveRegionId,
             routeID: widget.routeId,
             executiveName: sidebarProvider.selectedExecutiveName,
             routenumber: sidebarProvider.routeNo,
@@ -218,7 +235,7 @@ class _HomeScreenForStoreManagerWebState
               '🏠 [_buildContent] → DailyClosingPageStoreManagerWeb | routeId: ${sidebarProvider.routeId} | time: ${DateTime.now()}');
           result = DailyClosingPageStoreManagerWeb(
             executive: sidebarProvider.isExecutiveClosing,
-            regionId: widget.regionId,
+            regionId: _effectiveRegionId,
             routeID: sidebarProvider.routeId,
             executiveName: sidebarProvider.selectedExecutiveName,
             routenumber: sidebarProvider.routeNo,

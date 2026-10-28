@@ -8,6 +8,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
@@ -17,9 +18,323 @@ import '../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../Branch Controller/salesProvider.dart';
 import '../Sales Men/models/NewCustomerModel.dart';
 
-class NewCustomerScreen extends StatelessWidget {
-  String from;
-  NewCustomerScreen({super.key, required this.from});
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class NewCustomerScreen extends StatefulWidget {
+  final String from;
+  final String? regionId;
+  final String? regionName;
+  const NewCustomerScreen({super.key, required this.from, this.regionId, this.regionName});
+
+  @override
+  State<NewCustomerScreen> createState() => _NewCustomerScreenState();
+}
+
+class _NewCustomerScreenState extends State<NewCustomerScreen> {
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  List<String> _assignedRegionNames = [];
+  List<String> _assignedRegionIds = [];
+  String _selectedRegionId = '';
+  String _selectedRegionName = '';
+  bool _isLoadingRegions = true;
+  bool _hasAppliedFilters = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAssignedRegions();
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final position = details.globalPosition;
+    showMenu<int>(
+      context: context,
+      color: Colors.white,
+      surfaceTintColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        position.dy - 160,
+        position.dx + 1,
+        position.dy,
+      ),
+      items: [25, 50, 100, 200].map((int value) {
+        return PopupMenuItem<int>(
+          value: value,
+          height: 36,
+          child: Text(
+            '$value',
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight:
+                  rowsPerPage == value ? FontWeight.w600 : FontWeight.w400,
+              color: rowsPerPage == value ? blue3F9D : cl000000,
+            ),
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        final salesPro =
+            Provider.of<BranchManagerSalesProvider>(context, listen: false);
+        salesPro.limit = rowsPerPage;
+        salesPro.gmLimit = rowsPerPage;
+        _fetchDataForSelectedRegion(page: 0);
+      }
+    });
+  }
+
+  Widget _buildPaginationRow(BranchManagerSalesProvider salesPro) {
+    final totalCount = salesPro.customerDocCount > 0
+        ? salesPro.customerDocCount
+        : salesPro.filterBranchWiseNewCustomersList.length;
+    final int totalPages = totalCount > 0 ? (totalCount / rowsPerPage).ceil() : 1;
+    final int currentPg = salesPro.customerDocCount > 0
+        ? (salesPro.customerCurrentPageIndex + 1).clamp(1, totalPages)
+        : currentPage.clamp(1, totalPages);
+
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        if (salesPro.loaderBool) return;
+        setState(() {
+          currentPage = page;
+        });
+        salesPro.fetchCustomersReportsAtPage(
+            page - 1, widget.from, salesPro.routeNoSelected);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = widget.regionName ?? prefs.getString('region') ?? '';
+      final singleId = widget.regionId ?? prefs.getString('regionId') ?? '';
+      if (singleRegion.isNotEmpty) {
+        names = [singleRegion];
+        ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching regions in NewCustomerScreen: $e");
+      }
+    }
+
+    String initialId = widget.regionId ?? prefs.getString('regionId') ?? '';
+    String initialName = widget.regionName ?? prefs.getString('region') ?? '';
+
+    if (initialId.isEmpty && ids.isNotEmpty) {
+      initialId = ids.first;
+      initialName = names.isNotEmpty ? names.first : '';
+    } else if (initialName.isEmpty && names.isNotEmpty) {
+      int idx = ids.indexOf(initialId);
+      if (idx != -1 && idx < names.length) {
+        initialName = names[idx];
+      } else {
+        initialName = names.first;
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _assignedRegionNames = names;
+        _assignedRegionIds = ids;
+        _selectedRegionId = initialId;
+        _selectedRegionName = initialName;
+        _isLoadingRegions = false;
+      });
+
+      // Load routes for the dropdown and fetch customer records
+      final bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+      bmSalesProvider.fetchRoutesByRegion(regionName: _selectedRegionName, regionId: _selectedRegionId);
+      _fetchDataForSelectedRegion(page: 0);
+    }
+  }
+
+  void _fetchDataForSelectedRegion({int page = 0}) {
+    final bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    bmSalesProvider.limit = rowsPerPage;
+    bmSalesProvider.gmLimit = rowsPerPage;
+    if (page == 0) {
+      bmSalesProvider.fetchRoutesByRegion(regionName: _selectedRegionName, regionId: _selectedRegionId);
+      bmSalesProvider.getBranchAllNewCustomers(
+        widget.from,
+        bmSalesProvider.routeNoSelected,
+        regionId: _selectedRegionId,
+        regionName: _selectedRegionName,
+      );
+    } else {
+      bmSalesProvider.fetchCustomersReportsAtPage(page, widget.from, bmSalesProvider.routeNoSelected);
+    }
+  }
+
+  void _onRegionSelected(String id, String name) {
+    setState(() {
+      _selectedRegionId = id;
+      _selectedRegionName = name;
+      currentPage = 1;
+    });
+    final bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    // Reset route filters when switching regions
+    bmSalesProvider.routeNoSelected = '';
+    bmSalesProvider.selectedActivityRoutee = null;
+    bmSalesProvider.selectedActivityRoute.value = null;
+    bmSalesProvider.fetchRoutesByRegion(regionName: name, regionId: id);
+    _fetchDataForSelectedRegion(page: 0);
+  }
+
+  Widget _buildRegionDropdown() {
+    if (_isLoadingRegions) {
+      return Container(
+        height: 48,
+        width: 170,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.grey.withOpacity(0.34)),
+        ),
+        child: const Center(
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+
+    if (_assignedRegionIds.isEmpty) {
+      return const SizedBox();
+    }
+
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.withOpacity(0.34)),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          dropdownColor: Colors.white,
+          value: _assignedRegionIds.contains(_selectedRegionId)
+              ? _selectedRegionId
+              : (_assignedRegionIds.isNotEmpty ? _assignedRegionIds.first : null),
+          icon: const Icon(Icons.arrow_drop_down, color: Colors.black87),
+          elevation: 2,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: Colors.black87,
+          ),
+          onChanged: (String? newId) {
+            if (newId != null && newId != _selectedRegionId) {
+              int index = _assignedRegionIds.indexOf(newId);
+              String newName = (index != -1 && index < _assignedRegionNames.length)
+                  ? _assignedRegionNames[index]
+                  : '';
+              _onRegionSelected(newId, newName);
+            }
+          },
+          items: List.generate(_assignedRegionIds.length, (index) {
+            final id = _assignedRegionIds[index];
+            final name = index < _assignedRegionNames.length
+                ? _assignedRegionNames[index]
+                : id;
+            return DropdownMenuItem<String>(
+              value: id,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.location_on_outlined, size: 16, color: blue3F9D),
+                  const SizedBox(width: 6),
+                  Text(
+                    name,
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
   List<String> generateRoutes() {
     return List.generate(
       55,
@@ -28,16 +343,19 @@ class NewCustomerScreen extends StatelessWidget {
   }
 
   List<String> allColumns = [
-    'SL',
+    'Sl No',
+    'Region',
     'Route',
-    'Customer',
-    'Joined Date',
-    'Sales Executive',
+    'Join Date',
+    'Customer Category',
+    'Added By Type',
+    'Added By Staff',
+    'Customer Name',
     'Initial Bottles',
     'DSR Bottles',
     'This Week',
     'Last Week',
-    '2nd Last week'
+    '2nd Last Week'
   ];
   List<List<String>> allRows = [
     [
@@ -140,12 +458,12 @@ class NewCustomerScreen extends StatelessWidget {
                   );
 
                   if ([
-                    'Joined Date',
+                    'Join Date',
                     'Initial Bottles',
                     'DSR Bottles',
                     'This Week',
                     'Last Week',
-                    '2nd Last week'
+                    '2nd Last Week'
                   ].contains(column)) {
                     label = Row(
                       mainAxisSize: MainAxisSize.min,
@@ -170,10 +488,13 @@ class NewCustomerScreen extends StatelessWidget {
                   final customer = customerList[index];
                   final List<String> rowData = [
                     customer.slNo.toString(),
+                    customer.region,
                     customer.rountNo,
-                    customer.name,
                     _formatDate(customer.joinDate),
+                    customer.customerCategory,
+                    customer.addedByType,
                     customer.addedExcecutive,
+                    customer.name,
                     customer.intialBottles.toString(),
                     customer.dsrBottles.toString(),
                     customer.thisWeek,
@@ -221,7 +542,7 @@ class NewCustomerScreen extends StatelessWidget {
       'DSR Bottles',
       'This Week',
       'Last Week',
-      '2nd Last week'
+      '2nd Last Week'
     ];
     if (columnIndex < columns.length) {
       return alignedColumns.contains(columns[columnIndex]);
@@ -477,7 +798,7 @@ class NewCustomerScreen extends StatelessWidget {
                               return Row(
                                 children: [
                                   Visibility(
-                                      visible: from == 'ROUTE',
+                                      visible: widget.from == 'ROUTE',
                                       child: IconButton(
                                           onPressed: () {
                                             finish(context);
@@ -485,7 +806,12 @@ class NewCustomerScreen extends StatelessWidget {
                                           icon: const Icon(
                                               Icons.arrow_back_ios))),
                                   Visibility(
-                                    visible: from != 'ROUTE',
+                                    visible: widget.from != 'ROUTE',
+                                    child: _buildRegionDropdown(),
+                                  ),
+                                  if (widget.from != 'ROUTE') const SizedBox(width: 12.0),
+                                  Visibility(
+                                    visible: widget.from != 'ROUTE',
                                     child: Expanded(
                                       child: buildDropdownField(
                                         ' Route',
@@ -575,23 +901,19 @@ class NewCustomerScreen extends StatelessWidget {
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(30)),
                               ),
-                              onPressed: () {
-                                if (valuee.selectedFromDate != null ||
-                                    valuee.selectedToDate != null ||
-                                    valuee.selectedActivityRoutee != null ||
-                                    valuee.filterSelectedCategory != null) {
-                                  valuee.getBranchAllNewCustomers(
-                                      from, valuee.routeNoSelected);
-                                } else {
-                                  ScaffoldMessenger.of(context)
-                                      .showSnackBar(const SnackBar(
-                                    content: Center(
-                                        child: Text(
-                                            'Please select Filter Options')),
-                                    backgroundColor: Colors.black,
-                                  ));
-                                }
-                              },
+                              onPressed: valuee.loaderBool
+                                  ? null
+                                  : () {
+                                      setState(() {
+                                        _hasAppliedFilters = true;
+                                        currentPage = 1;
+                                      });
+                                      valuee.limit = rowsPerPage;
+                                      valuee.getBranchAllNewCustomers(
+                                          widget.from, valuee.routeNoSelected,
+                                          regionId: _selectedRegionId,
+                                          regionName: _selectedRegionName);
+                                    },
                               child: Container(
                                 width: 80,
                                 height: 40,
@@ -599,17 +921,12 @@ class NewCustomerScreen extends StatelessWidget {
                                   color: blue3F9D,
                                   borderRadius: BorderRadius.circular(28),
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    // const Icon(Icons.search, color: whiteFFFF,size: 15, ),
-                                    // sizedBoxWT5,
-                                    Text_Widget(
-                                        text: "Apply",
-                                        fontSize: width / 118,
-                                        fontweight: wt500,
-                                        color: Colors.white),
-                                  ],
+                                child: Center(
+                                  child: Text_Widget(
+                                      text: "Apply",
+                                      fontSize: width / 118,
+                                      fontweight: wt500,
+                                      color: Colors.white),
                                 ),
                               ),
                             );
@@ -619,17 +936,21 @@ class NewCustomerScreen extends StatelessWidget {
                           ),
                           InkWell(
                             onTap: () {
+                              setState(() {
+                                _hasAppliedFilters = false;
+                                currentPage = 1;
+                              });
                               BranchManagerSalesProvider bmSalesProvider =
                                   Provider.of<BranchManagerSalesProvider>(
                                       context,
                                       listen: false);
-                              bmSalesProvider.clearFilterNewCustomers(from);
+                              bmSalesProvider.limit = rowsPerPage;
+                              bmSalesProvider.clearFilterNewCustomers(widget.from);
+                              _fetchDataForSelectedRegion(page: 0);
                             },
                             child: Container(
-                              // margin: EdgeInsets.only(top: 10),
                               width: 35,
                               height: 35,
-                              // padding: EdgeInsets.all(5),
                               decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: blue3F9D,
@@ -651,9 +972,15 @@ class NewCustomerScreen extends StatelessWidget {
                                     ? null
                                     : () {
                                         val.exportNewCustomersToExcel(
+                                          context: context,
                                           screenType: 'BM',
-                                          from: from,
-                                          routeNo: val.routeNoSelected,
+                                          from: widget.from,
+                                          routeNo: val.selectedActivityRoutee ?? val.routeNoSelected,
+                                          region: _selectedRegionName,
+                                          regionId: _selectedRegionId,
+                                          staffType: val.filterSelectedCategory,
+                                          fromDate: val.selectedFromDate,
+                                          toDate: val.selectedToDate,
                                         );
                                       },
                                 child: Container(
@@ -690,8 +1017,7 @@ class NewCustomerScreen extends StatelessWidget {
                       Expanded(
                         child: Consumer<BranchManagerSalesProvider>(
                           builder: (context, va, child) {
-                            if (va.loaderBool &&
-                                va.filterBranchWiseNewCustomersList.isEmpty) {
+                            if (va.loaderBool) {
                               return const Center(
                                   child: CircularProgressIndicator());
                             }
@@ -711,7 +1037,7 @@ class NewCustomerScreen extends StatelessWidget {
                                     if (!va.isLoadingMoreCustomers &&
                                         va.hasMoreCustomers) {
                                       va.loadMoreCustomersGM(
-                                          from,
+                                          widget.from,
                                           va.routeNoSelected,
                                           va.regionIdpassed);
                                     }
@@ -752,161 +1078,9 @@ class NewCustomerScreen extends StatelessWidget {
                         ),
                       ),
                       sizedBoxHT20,
-                      // Pagination (removed for infinite scroll)
-                      // Padding(
-                      //   padding: const EdgeInsets.all(16),
-                      //   child:  Consumer<BranchManagerSalesProvider>(
-                      //       builder: (contextww,value,child) {
-                      //       return _buildPagination(context,value);
-                      //     }
-                      //   ),
-                      // ),
                       Consumer<BranchManagerSalesProvider>(
                         builder: (context45, va, _) {
-                          if (va.customerDocCount <= 0) {
-                            return const SizedBox();
-                          }
-                          int totalPages =
-                              (va.customerDocCount / va.limit).ceil();
-                          int startPage = (va.customerCurrentPageIndex - 4)
-                              .clamp(1, totalPages);
-                          int endPage =
-                              (startPage + 9).clamp(startPage, totalPages);
-
-                          return Container(
-                            height: height / 17,
-                            padding: EdgeInsets.only(left: width / 185),
-                            decoration: BoxDecoration(
-                              color: clFFFFFF,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  offset: const Offset(0, -4),
-                                  blurRadius: 10,
-                                  spreadRadius: 2,
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                SizedBox(width: width / 10),
-                                Row(
-                                  children: [
-                                    SizedBox(
-                                      height: width / 50,
-                                      width: width / 50,
-                                      child: ElevatedButton(
-                                        onPressed: va.loaderBool ||
-                                                va.customerCurrentPageIndex <= 0
-                                            ? null
-                                            : () =>
-                                                va.fetchCustomersReportsAtPage(
-                                                    va.customerCurrentPageIndex -
-                                                        1,
-                                                    from,
-                                                    va.routeNoSelected),
-                                        style: ElevatedButton.styleFrom(
-                                            padding: EdgeInsets.zero),
-                                        child: Icon(
-                                          Icons.arrow_back_ios_new_rounded,
-                                          color: cl000000,
-                                          size: width / 142.51,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    if (va.loaderBool)
-                                      const Padding(
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal: 20),
-                                        child: SizedBox(
-                                          width: 25,
-                                          height: 25,
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                      )
-                                    else
-                                      Row(
-                                        children: [
-                                          for (int i = startPage;
-                                              i <= endPage;
-                                              i++)
-                                            InkWell(
-                                              onTap: () => va
-                                                  .fetchCustomersReportsAtPage(
-                                                      i - 1,
-                                                      from,
-                                                      va.routeNoSelected),
-                                              child: Container(
-                                                margin: EdgeInsets.symmetric(
-                                                    horizontal: width / 350),
-                                                padding:
-                                                    EdgeInsets.all(width / 220),
-                                                decoration: BoxDecoration(
-                                                  border: Border.all(
-                                                    strokeAlign: 0.5,
-                                                    color:
-                                                        va.customerCurrentPageIndex +
-                                                                    1 ==
-                                                                i
-                                                            ? grey9B9B
-                                                            : Colors
-                                                                .transparent,
-                                                    width: 0.5,
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          5.0),
-                                                ),
-                                                child: Text(
-                                                  '$i',
-                                                  style: TextStyle(
-                                                    color:
-                                                        va.customerCurrentPageIndex +
-                                                                    1 ==
-                                                                i
-                                                            ? cl000000
-                                                            : grey9B9B,
-                                                    fontSize: width / 125,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    const SizedBox(width: 10),
-                                    SizedBox(
-                                      height: width / 50,
-                                      width: width / 50,
-                                      child: ElevatedButton(
-                                        onPressed: va.loaderBool ||
-                                                (va.customerCurrentPageIndex +
-                                                        1) >=
-                                                    totalPages
-                                            ? null
-                                            : () =>
-                                                va.fetchCustomersReportsAtPage(
-                                                    va.customerCurrentPageIndex +
-                                                        1,
-                                                    from,
-                                                    va.routeNoSelected),
-                                        style: ElevatedButton.styleFrom(
-                                            padding: EdgeInsets.zero),
-                                        child: Icon(
-                                          Icons.arrow_forward_ios_rounded,
-                                          color: cl000000,
-                                          size: width / 142.51,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(width: width / 10),
-                              ],
-                            ),
-                          );
+                          return _buildPaginationRow(va);
                         },
                       )
                     ],
@@ -923,9 +1097,109 @@ class NewCustomerScreen extends StatelessWidget {
   }
 }
 
-class NewCustomerScreenGM extends StatelessWidget {
-  String from;
-  NewCustomerScreenGM({super.key, required this.from});
+class NewCustomerScreenGM extends StatefulWidget {
+  final String from;
+  const NewCustomerScreenGM({super.key, required this.from});
+
+  @override
+  State<NewCustomerScreenGM> createState() => _NewCustomerScreenGMState();
+}
+
+class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
+  String get from => widget.from;
+  int currentPage = 1;
+  int rowsPerPage = 50;
+  bool _hasAppliedFilters = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final salesPro =
+          Provider.of<BranchManagerSalesProvider>(context, listen: false);
+      salesPro.limit = rowsPerPage;
+      salesPro.gmLimit = rowsPerPage;
+      salesPro.getBranchAllNewCustomersGM(
+          widget.from, salesPro.routeNoSelected, salesPro.regionIdpassed);
+    });
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final position = details.globalPosition;
+    showMenu<int>(
+      context: context,
+      color: Colors.white,
+      surfaceTintColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        position.dy - 160,
+        position.dx + 1,
+        position.dy,
+      ),
+      items: [25, 50, 100, 200].map((int value) {
+        return PopupMenuItem<int>(
+          value: value,
+          height: 36,
+          child: Text(
+            '$value',
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight:
+                  rowsPerPage == value ? FontWeight.w600 : FontWeight.w400,
+              color: rowsPerPage == value ? blue3F9D : cl000000,
+            ),
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        final salesPro =
+            Provider.of<BranchManagerSalesProvider>(context, listen: false);
+        salesPro.limit = rowsPerPage;
+        salesPro.gmLimit = rowsPerPage;
+        salesPro.getBranchAllNewCustomersGM(
+            widget.from, salesPro.routeNoSelected, salesPro.regionIdpassed);
+      }
+    });
+  }
+
+  Widget _buildPaginationRow(BranchManagerSalesProvider salesPro) {
+    final totalCount = salesPro.customerDocCount > 0
+        ? salesPro.customerDocCount
+        : salesPro.filterBranchWiseNewCustomersList.length;
+    final int totalPages = totalCount > 0 ? (totalCount / rowsPerPage).ceil() : 1;
+    final int currentPg = salesPro.customerDocCount > 0
+        ? (salesPro.customerCurrentPageIndex + 1).clamp(1, totalPages)
+        : currentPage.clamp(1, totalPages);
+
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        if (salesPro.loaderBool) return;
+        setState(() {
+          currentPage = page;
+        });
+        salesPro.fetchCustomersReportsAtPageGM(
+            page - 1,
+            widget.from,
+            salesPro.routeNoSelected,
+            salesPro.regionIdpassed);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
+
   List<String> generateRoutes() {
     return List.generate(
       55,
@@ -934,72 +1208,21 @@ class NewCustomerScreenGM extends StatelessWidget {
   }
 
   List<String> allColumns = [
-    'SL',
+    'Sl No',
+    'Region',
     'Route',
-    'Customer',
-    'Joined Date',
-    'Sales Executive',
+    'Join Date',
+    'Customer Category',
+    'Added By Type',
+    'Added By Staff',
+    'Customer Name',
     'Initial Bottles',
     'DSR Bottles',
     'This Week',
     'Last Week',
-    '2nd Last week'
+    '2nd Last Week',
   ];
-  List<List<String>> allRows = [
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2',
-    ],
-    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2'
-    ],
-    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2'
-    ],
-    [
-      '109',
-      'Faris KP',
-      '08/12/2024/',
-      'Muhammed RC',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2',
-    ],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-  ];
+
 
   Widget _buildDataTable(List<String> columns,
       List<NewCustomerModel> customerList, BuildContext context) {
@@ -1046,12 +1269,12 @@ class NewCustomerScreenGM extends StatelessWidget {
                   );
 
                   if ([
-                    'Joined Date',
+                    'Join Date',
                     'Initial Bottles',
                     'DSR Bottles',
                     'This Week',
                     'Last Week',
-                    '2nd Last week'
+                    '2nd Last Week'
                   ].contains(column)) {
                     label = Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1076,10 +1299,13 @@ class NewCustomerScreenGM extends StatelessWidget {
                   final customer = customerList[index];
                   final List<String> rowData = [
                     customer.slNo.toString(),
+                    customer.region,
                     customer.rountNo,
-                    customer.name,
                     _formatDate(customer.joinDate),
+                    customer.customerCategory,
+                    customer.addedByType,
                     customer.addedExcecutive,
+                    customer.name,
                     customer.intialBottles.toString(),
                     customer.dsrBottles.toString(),
                     customer.thisWeek,
@@ -1127,7 +1353,7 @@ class NewCustomerScreenGM extends StatelessWidget {
       'DSR Bottles',
       'This Week',
       'Last Week',
-      '2nd Last week'
+      '2nd Last Week'
     ];
     if (columnIndex < columns.length) {
       return alignedColumns.contains(columns[columnIndex]);
@@ -1482,23 +1708,16 @@ class NewCustomerScreenGM extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(30)),
                               ),
                               onPressed: () {
-                                if (valuee.selectedFromDate != null ||
-                                    valuee.selectedToDate != null ||
-                                    valuee.selectedActivityRoutee != null ||
-                                    valuee.filterSelectedCategory != null) {
-                                  valuee.getBranchAllNewCustomersGM(
-                                      from,
-                                      valuee.routeNoSelected,
-                                      valuee.regionIdpassed);
-                                } else {
-                                  ScaffoldMessenger.of(context)
-                                      .showSnackBar(const SnackBar(
-                                    content: Center(
-                                        child: Text(
-                                            'Please select Filter Options')),
-                                    backgroundColor: Colors.black,
-                                  ));
-                                }
+                                setState(() {
+                                  _hasAppliedFilters = true;
+                                  currentPage = 1;
+                                });
+                                valuee.limit = rowsPerPage;
+                                valuee.gmLimit = rowsPerPage;
+                                valuee.getBranchAllNewCustomersGM(
+                                    from,
+                                    valuee.routeNoSelected,
+                                    valuee.regionIdpassed);
                               },
                               child: Container(
                                 width: 80,
@@ -1527,11 +1746,16 @@ class NewCustomerScreenGM extends StatelessWidget {
                           ),
                           InkWell(
                             onTap: () {
+                              setState(() {
+                                currentPage = 1;
+                              });
                               BranchManagerSalesProvider bmSalesProvider =
                                   Provider.of<BranchManagerSalesProvider>(
                                       context,
                                       listen: false);
-                              bmSalesProvider.clearFilterNewCustomersGM(from);
+                              bmSalesProvider.limit = rowsPerPage;
+                              bmSalesProvider.gmLimit = rowsPerPage;
+                              bmSalesProvider.clearFilterNewCustomersGM(from, fetchAfterClear: true);
                             },
                             child: Container(
                               // margin: EdgeInsets.only(top: 10),
@@ -1559,10 +1783,14 @@ class NewCustomerScreenGM extends StatelessWidget {
                                     ? null
                                     : () {
                                         val.exportNewCustomersToExcel(
+                                          context: context,
                                           screenType: 'GM',
                                           from: from,
-                                          routeNo: val.routeNoSelected,
+                                          routeNo: val.selectedActivityRoutee ?? val.routeNoSelected,
                                           regionId: val.regionIdpassed,
+                                          staffType: val.filterSelectedCategory,
+                                          fromDate: val.selectedFromDate,
+                                          toDate: val.selectedToDate,
                                         );
                                       },
                                 child: Container(
@@ -1623,156 +1851,9 @@ class NewCustomerScreenGM extends StatelessWidget {
                       //       return _buildPagination(context,value);
                       //     }
                       //   ),
-                      // ),
                       Consumer<BranchManagerSalesProvider>(
                         builder: (context45, va, _) {
-                          if (va.customerDocCount <= 0) {
-                            return const SizedBox();
-                          }
-                          int totalPages =
-                              (va.customerDocCount / va.limit).ceil();
-                          int startPage = (va.customerCurrentPageIndex - 4)
-                              .clamp(1, totalPages);
-                          int endPage =
-                              (startPage + 9).clamp(startPage, totalPages);
-
-                          return Container(
-                            height: height / 17,
-                            padding: EdgeInsets.only(left: width / 185),
-                            decoration: BoxDecoration(
-                              color: clFFFFFF,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  offset: const Offset(0, -4),
-                                  blurRadius: 10,
-                                  spreadRadius: 2,
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                SizedBox(width: width / 10),
-                                Row(
-                                  children: [
-                                    SizedBox(
-                                      height: width / 50,
-                                      width: width / 50,
-                                      child: ElevatedButton(
-                                        onPressed: va.loaderBool ||
-                                                va.customerCurrentPageIndex <= 0
-                                            ? null
-                                            : () => va
-                                                .fetchCustomersReportsAtPageGM(
-                                                    va.customerCurrentPageIndex -
-                                                        1,
-                                                    from,
-                                                    va.routeNoSelected,
-                                                    va.regionIdpassed),
-                                        style: ElevatedButton.styleFrom(
-                                            padding: EdgeInsets.zero),
-                                        child: Icon(
-                                          Icons.arrow_back_ios_new_rounded,
-                                          color: cl000000,
-                                          size: width / 142.51,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    if (va.loaderBool)
-                                      const Padding(
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal: 20),
-                                        child: SizedBox(
-                                          width: 25,
-                                          height: 25,
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                      )
-                                    else
-                                      Row(
-                                        children: [
-                                          for (int i = startPage;
-                                              i <= endPage;
-                                              i++)
-                                            InkWell(
-                                              onTap: () => va
-                                                  .fetchCustomersReportsAtPageGM(
-                                                      i - 1,
-                                                      from,
-                                                      va.routeNoSelected,
-                                                      va.regionIdpassed),
-                                              child: Container(
-                                                margin: EdgeInsets.symmetric(
-                                                    horizontal: width / 350),
-                                                padding:
-                                                    EdgeInsets.all(width / 220),
-                                                decoration: BoxDecoration(
-                                                  border: Border.all(
-                                                    strokeAlign: 0.5,
-                                                    color:
-                                                        va.customerCurrentPageIndex +
-                                                                    1 ==
-                                                                i
-                                                            ? grey9B9B
-                                                            : Colors
-                                                                .transparent,
-                                                    width: 0.5,
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          5.0),
-                                                ),
-                                                child: Text(
-                                                  '$i',
-                                                  style: TextStyle(
-                                                    color:
-                                                        va.customerCurrentPageIndex +
-                                                                    1 ==
-                                                                i
-                                                            ? cl000000
-                                                            : grey9B9B,
-                                                    fontSize: width / 125,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    const SizedBox(width: 10),
-                                    SizedBox(
-                                      height: width / 50,
-                                      width: width / 50,
-                                      child: ElevatedButton(
-                                        onPressed: va.loaderBool ||
-                                                (va.customerCurrentPageIndex +
-                                                        1) >=
-                                                    totalPages
-                                            ? null
-                                            : () => va
-                                                .fetchCustomersReportsAtPageGM(
-                                                    va.customerCurrentPageIndex +
-                                                        1,
-                                                    from,
-                                                    va.routeNoSelected,
-                                                    va.regionIdpassed),
-                                        style: ElevatedButton.styleFrom(
-                                            padding: EdgeInsets.zero),
-                                        child: Icon(
-                                          Icons.arrow_forward_ios_rounded,
-                                          color: cl000000,
-                                          size: width / 142.51,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(width: width / 10),
-                              ],
-                            ),
-                          );
+                          return _buildPaginationRow(va);
                         },
                       )
                     ],
@@ -1801,16 +1882,19 @@ class NewCustomerScreenGMHome extends StatelessWidget {
   }
 
   List<String> allColumns = [
-    'SL',
+    'Sl No',
+    'Region',
     'Route',
-    'Customer',
-    'Joined Date',
-    'Sales Executive',
+    'Join Date',
+    'Customer Category',
+    'Added By Type',
+    'Added By Staff',
+    'Customer Name',
     'Initial Bottles',
     'DSR Bottles',
     'This Week',
     'Last Week',
-    '2nd Last week'
+    '2nd Last Week'
   ];
   List<List<String>> allRows = [
     [
@@ -1913,12 +1997,12 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                   );
 
                   if ([
-                    'Joined Date',
+                    'Join Date',
                     'Initial Bottles',
                     'DSR Bottles',
                     'This Week',
                     'Last Week',
-                    '2nd Last week'
+                    '2nd Last Week'
                   ].contains(column)) {
                     label = Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1943,10 +2027,13 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                   final customer = customerList[index];
                   final List<String> rowData = [
                     customer.slNo.toString(),
+                    customer.region,
                     customer.rountNo,
-                    customer.name,
                     _formatDate(customer.joinDate),
+                    customer.customerCategory,
+                    customer.addedByType,
                     customer.addedExcecutive,
+                    customer.name,
                     customer.intialBottles.toString(),
                     customer.dsrBottles.toString(),
                     customer.thisWeek,
@@ -1994,7 +2081,7 @@ class NewCustomerScreenGMHome extends StatelessWidget {
       'DSR Bottles',
       'This Week',
       'Last Week',
-      '2nd Last week'
+      '2nd Last Week'
     ];
     if (columnIndex < columns.length) {
       return alignedColumns.contains(columns[columnIndex]);
@@ -2767,9 +2854,14 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                                         ? null
                                         : () {
                                             val.exportNewCustomersToExcel(
+                                              context: context,
                                               screenType: 'GM_HOME',
                                               from: from,
-                                              routeNo: val.routeNoSelected,
+                                              routeNo: val.selectedActivityRoutee ?? val.routeNoSelected,
+                                              regionId: val.regionIdpassed,
+                                              staffType: val.filterSelectedCategory,
+                                              fromDate: val.selectedFromDate,
+                                              toDate: val.selectedToDate,
                                             );
                                           },
                                     child: Container(
