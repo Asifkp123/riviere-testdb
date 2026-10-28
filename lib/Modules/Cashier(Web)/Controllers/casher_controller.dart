@@ -24404,13 +24404,18 @@ class CashierProvider with ChangeNotifier {
         cashierPrevSnap.docs.first.data()['COUPONS'] is Map)
         ? cashierPrevSnap.docs.first.data()['COUPONS'] as Map
         : {};
-    // CHANGED (cashier): previous doc full data (header + pending to copy)
+    // previous doc full data (header + pending to copy)
     final Map<String, dynamic> cashierPrevData = cashierPrevSnap.docs.isNotEmpty
         ? Map<String, dynamic>.from(cashierPrevSnap.docs.first.data())
         : {};
     final Map cashierPrevPending = cashierPrevData['PENDING_COUPONS'] is Map
         ? cashierPrevData['PENDING_COUPONS'] as Map
         : {};
+    // LAST doc ref. used as target when today's doc is missing
+    final DocumentReference<Map<String, dynamic>>? cashierLastRef =
+    cashierPrevSnap.docs.isNotEmpty
+        ? cashierPrevSnap.docs.first.reference
+        : null;
 
     // ---- STAFF: latest previous day doc ----
     final staffPrevSnap = await db
@@ -24442,7 +24447,16 @@ class CashierProvider with ChangeNotifier {
     try {
       await db.runTransaction((tx) async {
         // all reads first
-        final cashierSnap = await tx.get(cashierTodayRef);
+        final cashierTodaySnap = await tx.get(cashierTodayRef);
+
+        // today's doc missing + last doc exists
+        // -> LAST doc is the target (update inside it, NO new doc)
+        final bool useLast = !cashierTodaySnap.exists && cashierLastRef != null;
+        final DocumentReference<Map<String, dynamic>> cashierRef =
+        useLast ? cashierLastRef! : cashierTodayRef;
+        final DocumentSnapshot<Map<String, dynamic>> cashierSnap =
+        useLast ? await tx.get(cashierRef) : cashierTodaySnap;
+
         final staffSnap = await tx.get(staffTodayRef);
 
         final Map cashierTodayCoupons =
@@ -24458,7 +24472,8 @@ class CashierProvider with ChangeNotifier {
         (staffSnap.exists && staffSnap.data()?['PENDING_COUPONS'] is Map)
             ? staffSnap.data()!['PENDING_COUPONS'] as Map
             : {};
-        print('>>> C2S cashierDoc exists=${cashierSnap.exists} '
+        print('>>> C2S cashierDoc=${cashierRef.id} useLast=$useLast '
+            'exists=${cashierSnap.exists} '
             'staffDoc exists=${staffSnap.exists}');
 
         // ===== CASHIER: current = yesterday + loaded - sent + unloaded =====
@@ -24504,7 +24519,9 @@ class CashierProvider with ChangeNotifier {
           };
         });
 
-        // ===== STAFF (no sent): current = yesterday + loaded - unloaded - sale =====
+        // ===== STAFF: current = loaded - unloaded - sale =====
+        // CHANGED: loaded / unloaded / sale are CUMULATIVE.
+        // coupon new in today's doc -> start from previous doc's values.
         final Map<String, dynamic> staffCouponsMap = {};
         agg.forEach((id, e) {
           final int q = e['qty'] as int;
@@ -24521,22 +24538,20 @@ class CashierProvider with ChangeNotifier {
               ? n(tm['yesterday_current'])
               : yC;
 
-          final int loaded = n(tm['loaded']) + (isUnloading ? 0 : q);
-          final int unloaded = n(tm['unloaded']) + (isUnloading ? q : 0);
-          final int sale = n(tm['sale']); // today's sale only (calculation)
+          // CHANGED: base = today's own entry, else previous doc's entry
+          final Map baseMap = inToday ? tm : ym;
+          final int loaded = n(baseMap['loaded']) + (isUnloading ? 0 : q);
+          final int unloaded = n(baseMap['unloaded']) + (isUnloading ? q : 0);
+          final int sale = n(baseMap['sale']);
 
-          final int current = yesterdayCurrent + loaded - unloaded - sale;
+          // CHANGED: no yesterday_current here (loaded already includes it)
+          final int current = loaded - unloaded - sale;
           final int todayCurrent = (inToday && tm.containsKey('today_current'))
               ? n(tm['today_current'])
               : current;
 
-          // new coupon entry in today's doc -> copy previous sale count
-          // (copy only, NOT used in current calculation above)
-          final int saleToSave = inToday ? sale : n(ym['sale']);
-
           print('>>> C2S [STAFF $staffId] coupon=$id inToday=$inToday '
-              'current = $yesterdayCurrent + $loaded - $unloaded - $sale = $current '
-              'saleSaved=$saleToSave');
+              'current = $loaded - $unloaded - $sale = $current');
 
           staffCouponsMap[id] = {
             'couponId': e['couponId'],
@@ -24544,7 +24559,7 @@ class CashierProvider with ChangeNotifier {
             'ITEM_CODE': e['ITEM_CODE'],
             'loaded': loaded,
             'unloaded': unloaded,
-            'sale': saleToSave,
+            'sale': sale, // CHANGED
             'current': current,
             'today_current': todayCurrent,
             'yesterday_current': yesterdayCurrent,
@@ -24577,7 +24592,7 @@ class CashierProvider with ChangeNotifier {
           };
         });
 
-        print('>>> C2S WRITE cashier -> $cashierTodayDocId : '
+        print('>>> C2S WRITE cashier -> ${cashierRef.id} : '
             '${cashierCouponsMap.map((k, v) => MapEntry(k, "cur=${v['current']} sent=${v['sent']}"))}');
         print('>>> C2S WRITE staff   -> $staffTodayDocId : '
             '${staffCouponsMap.map((k, v) => MapEntry(k, "cur=${v['current']} loaded=${v['loaded']} sale=${v['sale']}"))}');
@@ -24590,11 +24605,11 @@ class CashierProvider with ChangeNotifier {
         final Map<String, dynamic> cashierPendingUpdate = {};
         cashierCouponsMap.forEach((id, v) {
           if (cashierPendingOld[id] is Map) {
-            // already in today's doc -> only stock = current
+            // already in the doc -> only stock = current
             cashierPendingUpdate[id] = {'stock': v['current']};
           } else if (cashierPrevPending[id] is Map) {
-            // CHANGED (cashier): new in today's doc -> copy previous pending
-            // entry (couponId, name, ITEM_CODE, status), stock = current
+            // new in the doc -> copy previous pending entry
+            // (couponId, name, ITEM_CODE, status), stock = current
             final Map<String, dynamic> copy =
             Map<String, dynamic>.from(cashierPrevPending[id] as Map);
             copy['stock'] = v['current'];
@@ -24604,8 +24619,7 @@ class CashierProvider with ChangeNotifier {
           }
         });
 
-        // CHANGED (cashier): new doc -> copy header fields from previous doc
-        // (everything except COUPONS / PENDING_COUPONS / STOCK_DATE)
+        // brand new doc only (no today doc, no last doc) -> header copy
         final Map<String, dynamic> cashierHeader = {};
         if (!cashierSnap.exists) {
           cashierPrevData.forEach((k, v) {
@@ -24618,13 +24632,14 @@ class CashierProvider with ChangeNotifier {
         }
 
         tx.set(
-          cashierTodayRef,
+          cashierRef, // today's doc OR last doc
           {
-            ...cashierHeader, // CHANGED (cashier)
+            ...cashierHeader,
             'COUPONS': cashierCouponsMap,
             if (cashierPendingUpdate.isNotEmpty)
               'PENDING_COUPONS': cashierPendingUpdate,
-            'STOCK_DATE': today,
+            // last doc keeps its own STOCK_DATE
+            if (!useLast) 'STOCK_DATE': today,
           },
           SetOptions(merge: true),
         );
@@ -24657,7 +24672,7 @@ class CashierProvider with ChangeNotifier {
       rethrow;
     }
 
-    print('>>> C2S DONE cashier=$cashierTodayDocId staff=$staffTodayDocId');
+    print('>>> C2S DONE staff=$staffTodayDocId');
   }
 
   Future<Set<String>> _alreadyApprovedCouponIds(String personId) async {

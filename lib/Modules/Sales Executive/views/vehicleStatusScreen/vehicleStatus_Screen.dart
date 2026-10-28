@@ -1251,7 +1251,7 @@ class VehicleStatusScreen extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 10),
                                                 Text(
-                                                  'Leafs: ${coupon.leafCount}',
+                                                  'Leafs: ${coupon.stock}',
                                                   style: TextStyle(
                                                     fontSize: 11,
                                                     color: Colors.grey.shade600,

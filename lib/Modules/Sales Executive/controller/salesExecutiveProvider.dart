@@ -9211,8 +9211,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       // final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
-      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-test");
-      // final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-bigquery");
+      // final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-test");
+      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-bigquery");
       log("STOCK URL >>> $url");                         // ADD
       log("CALLED FROM >>> ${StackTrace.current}");
       print("STOCK URL >>> $url");
@@ -28409,7 +28409,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         final bool isUnloadTransfer = transfer.type == 'UNLOADING';
         final Map<String, dynamic> updates = {};
         pending.forEach((id, p) {
-          if (p is Map && (p['status'] == 'Pending' || isUnloadTransfer)) {
+          final String st = p is Map ? (p['status'] ?? '').toString() : '';
+          if (p is Map && (st == 'Pending' || st == 'Approved' || isUnloadTransfer)) {
             final dynamic c = coupons[id];
             final int cur = c is Map ? n(c['current']) : 0;
             print('>>> SM-APPROVE coupon=$id stock=$cur');
@@ -28545,6 +28546,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error: ${e.toString()}')),
         );
+      }
+    } finally {
+      if (context.mounted) {
+        Navigator.of(context).pop(); // loader close
       }
     }
   }
@@ -28777,7 +28782,20 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     // same day docs written at transfer time
-    final cashierRef = db.collection('COUPON_STOCKS').doc('${cashierId}_$date');
+    DocumentReference<Map<String, dynamic>> cashierRef =
+    db.collection('COUPON_STOCKS').doc('${cashierId}_$date');
+    if (!(await cashierRef.get()).exists) {
+      final lastSnap = await db
+          .collection('COUPON_STOCKS')
+          .where(FieldPath.documentId, isGreaterThan: '${cashierId}_')
+          .where(FieldPath.documentId, isLessThan: cashierRef.id)
+          .orderBy(FieldPath.documentId, descending: true)
+          .limit(1)
+          .get();
+      if (lastSnap.docs.isNotEmpty) {
+        cashierRef = lastSnap.docs.first.reference;
+      }
+    }
     final staffRef = db.collection('COUPON_STOCKS').doc('${staffId}_$date');
     print('C2S REJECT REVERT transfer=$transferId cashierDoc=${cashierRef.id} '
         'staffDoc=${staffRef.id} isUnloading=$isUnloading');
