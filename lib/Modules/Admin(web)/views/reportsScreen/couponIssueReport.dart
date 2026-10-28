@@ -469,30 +469,40 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
               Expanded(
                 child: Container(
                   color: clFFFFFF,
-                  child: _buildDataTable(
-                    headingsForCustomerConsumption,
-                    convertCustomerReportToRowsWithGroup(
-                        adminPro.filterCouponIssueReportList),
-                    context,
+                  child: Stack(
+                    children: [
+                      if (adminPro.filterCouponIssueReportList.isNotEmpty ||
+                          !adminPro.isLoadingCouponIssueReport)
+                        _buildDataTable(
+                          headingsForCustomerConsumption,
+                          convertCustomerReportToRowsWithGroup(
+                              adminPro.filterCouponIssueReportList),
+                          context,
+                        ),
+                      if (adminPro.isLoadingCouponIssueReport)
+                        Container(
+                          color: adminPro.filterCouponIssueReportList.isEmpty
+                              ? clFFFFFF
+                              : clFFFFFF.withOpacity(0.65),
+                          child: const Center(
+                            child: CircularProgressIndicator(
+                              color: blue3F9D,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
 
               Consumer<AdminProvider>(builder: (context, va, child) {
                 return Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: va.isLoadingCouponIssueReport
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(blue0DED),
-                          ),
-                        )
-                      : PaginationCiWidget(
-                          onPageChanged: (page) => _fetchData(page: page),
-                        ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  child: Center(
+                    child: PaginationCiWidget(
+                      onPageChanged: (page) => _fetchData(page: page),
+                    ),
+                  ),
                 );
               }),
             ],
@@ -526,36 +536,46 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
       );
     }
 
-    final double horizontalMargin = 12.0;
-    final double columnSpacing = 20.0;
+    const double horizontalMargin = 8.0;
+    const double columnSpacing = 8.0;
 
-    final List<double> colWidths = [];
+    // Compact base widths (total base = 890px)
+    final List<double> baseColWidths = [];
     for (var col in columns) {
-      if (col == 'SL')
-        colWidths.add(60);
-      else if (col == 'Region' || col == 'Added Date')
-        colWidths.add(100);
-      else if (col == 'Transfer Staff Type')
-        colWidths.add(150);
-      else if (col == 'Transfer Staff Name' || col == 'Accepted Staff Name')
-        colWidths.add(180);
-      else if (col == 'Issued Coupon Book' ||
-          col == 'Issued Coupon Count' ||
-          col == 'Accepted Staff Type')
-        colWidths.add(180);
-      else
-        colWidths.add(120);
+      if (col == 'SL') {
+        baseColWidths.add(40);
+      } else if (col == 'Region' || col == 'Added Date') {
+        baseColWidths.add(85);
+      } else if (col == 'Transfer Staff Type' || col == 'Accepted Staff Type') {
+        baseColWidths.add(105);
+      } else if (col == 'Transfer Staff Name' || col == 'Accepted Staff Name') {
+        baseColWidths.add(115);
+      } else if (col == 'Issued Coupon Book') {
+        baseColWidths.add(105);
+      } else if (col == 'Issued Coupon Count') {
+        baseColWidths.add(135);
+      } else {
+        baseColWidths.add(100);
+      }
     }
 
-    double totalWidth = horizontalMargin * 2 +
-        colWidths.fold(0.0, (a, b) => a + b) +
-        ((columns.length - 1) * columnSpacing);
+    final double baseColSum = baseColWidths.fold(0.0, (a, b) => a + b);
+    final double spacingTotal =
+        (horizontalMargin * 2) + ((columns.length - 1) * columnSpacing);
+    final double minTableWidth = baseColSum + spacingTotal;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        double tableWidth = totalWidth > constraints.maxWidth - 32
-            ? totalWidth
-            : constraints.maxWidth - 32;
+        final double availableWidth = constraints.maxWidth;
+        final bool shouldExpand = availableWidth > minTableWidth;
+        final double tableWidth = shouldExpand ? availableWidth : minTableWidth;
+
+        final double scale = shouldExpand
+            ? (availableWidth - spacingTotal) / baseColSum
+            : 1.0;
+
+        final List<double> colWidths =
+            baseColWidths.map((w) => w * scale).toList();
 
         return SizedBox(
           width: double.infinity,
@@ -567,7 +587,7 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    height: 50,
+                    height: 46,
                     decoration: const BoxDecoration(
                       color: blueF3FF,
                       border: Border(
@@ -603,8 +623,10 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
                             style: GoogleFonts.poppins(
                               color: black1111,
                               fontWeight: FontWeight.w600,
-                              fontSize: 14,
+                              fontSize: 13,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         );
                       }),
@@ -613,7 +635,7 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
                   Expanded(
                     child: ListView.builder(
                       itemCount: rows.length,
-                      itemExtent: 50,
+                      itemExtent: 52,
                       itemBuilder: (context, index) {
                         final rowData = rows[index]["row"] as List<String>;
                         final groupIndex = rows[index]["groupIndex"] as int;
@@ -662,9 +684,9 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
                                   style: GoogleFonts.poppins(
                                     color: black1111,
                                     fontWeight: FontWeight.w400,
-                                    fontSize: 15,
+                                    fontSize: 13,
                                   ),
-                                  maxLines: 1,
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               );
@@ -712,7 +734,7 @@ List<Map<String, dynamic>> convertCustomerReportToRowsWithGroup(
       });
     } else {
       String couponNames = report.coupons.map((c) => c.couponName).join(', ');
-      String couponCounts = report.coupons.map((c) => c.quantity.toString()).join(', ');
+      String couponCounts = report.coupons.map((c) => c.countDisplay).join(', ');
 
       finalRows.add({
         "groupIndex": reportIndex,

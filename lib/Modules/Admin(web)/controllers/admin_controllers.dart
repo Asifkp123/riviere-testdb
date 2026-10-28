@@ -58834,10 +58834,10 @@ $st
         html.Url.revokeObjectUrl(url);
       } else {}
 
-      print("✅ Coupon Issue Excel downloaded");
     } catch (e, st) {
       print("❌ Excel export API error: $e\n$st");
       try {
+        _isDownloadingCouponIssueExcel = false;
         await downloadFilteredCouponIssueReportAsExcel();
       } catch (clientErr) {
         print("❌ Client-side Excel export also failed: $clientErr");
@@ -58872,18 +58872,6 @@ $st
       sheetObject.appendRow(['Coupon Issue Report']);
       sheetObject.appendRow([]);
 
-      // Find all unique coupon names in the exported list
-      final Set<String> uniqueCoupons = {};
-      for (var report in exportList) {
-        for (var c in report.coupons) {
-          final trimmed = c.couponName.trim();
-          if (trimmed.isNotEmpty) {
-            uniqueCoupons.add(trimmed);
-          }
-        }
-      }
-      final sortedCouponsList = uniqueCoupons.toList()..sort();
-
       final headers = [
         'SL',
         'Added Date',
@@ -58892,7 +58880,8 @@ $st
         'Transfer Staff Name',
         'Accepted Staff Name',
         'Accepted Staff Type',
-        ...sortedCouponsList,
+        'Issued Coupon Book',
+        'Issued Coupon Count',
       ];
 
       final CellStyle headerStyle = CellStyle(
@@ -58918,6 +58907,13 @@ $st
             ? DateFormat('dd-MM-yyyy').format(report.transferDate!)
             : '-';
 
+        String couponNames = report.coupons.isEmpty
+            ? '-'
+            : report.coupons.map((c) => c.couponName).join(', ');
+        String couponCounts = report.coupons.isEmpty
+            ? '-'
+            : report.coupons.map((c) => c.countDisplay).join(', ');
+
         final List<dynamic> rowData = [
           serialNumber,
           formattedDate,
@@ -58926,24 +58922,17 @@ $st
           report.transferStaffName,
           report.staff,
           report.staffType,
+          couponNames,
+          couponCounts,
         ];
-
-        for (var couponName in sortedCouponsList) {
-          int count = 0;
-          for (var c in report.coupons) {
-            if (c.couponName.trim().toLowerCase() == couponName.toLowerCase()) {
-              count += c.quantity;
-            }
-          }
-          rowData.add(count);
-        }
 
         sheetObject.appendRow(rowData);
         serialNumber++;
       }
 
-      for (int i = 0; i < headers.length; i++) {
-        sheetObject.setColWidth(i, 20);
+      final colWidths = [8.0, 15.0, 16.0, 22.0, 25.0, 25.0, 22.0, 25.0, 35.0];
+      for (int i = 0; i < colWidths.length; i++) {
+        sheetObject.setColWidth(i, colWidths[i]);
       }
 
       if (kIsWeb) {

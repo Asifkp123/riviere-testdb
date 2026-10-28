@@ -456,6 +456,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                             physics: const NeverScrollableScrollPhysics(),
                             itemBuilder: (BuildContext context52, int index) {
                               var myTicketModelSm = ticketsToShow[index];
+                              print(myTicketModelSm.docId);
+                              print("myTicketModelSm.docId");
                               return InkWell(
                                 onTap: () async {
                                   if (myTicketModelSm.acknowledgmentStatus !=
