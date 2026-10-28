@@ -355,16 +355,41 @@
 /// new code  ............
 
 
-const {
-  handleDocumentWrite,
-  resolveExportConfig,
-  toTrackerConfig,
-} = require("@firebase-function-kits/firestore-bigquery-export/lib");
-const {
-  FirestoreBigQueryEventHistoryTracker,
-} = require("@firebaseextensions/firestore-bigquery-change-tracker");
+/// new code  ............
+
 const {onDocumentWritten} = require("firebase-functions/v2/firestore");
 const {initializeApp, getApps} = require("firebase-admin/app");
+
+// ===== MERGED FROM FRIEND'S CODE: lazy loading =====
+let exportLib;
+let trackerLib;
+
+/**
+ * Lazy loads the Firebase Function Kit export library.
+ * @return {object} Library exports.
+ */
+function getExportLib() {
+  if (!exportLib) {
+    exportLib = require(
+        "@firebase-function-kits/firestore-bigquery-export/lib",
+    );
+  }
+  return exportLib;
+}
+
+/**
+ * Lazy loads the BigQuery event history tracker library.
+ * @return {object} Library exports.
+ */
+function getTrackerLib() {
+  if (!trackerLib) {
+    trackerLib = require(
+        "@firebaseextensions/firestore-bigquery-change-tracker",
+    );
+  }
+  return trackerLib;
+}
+// ===== END MERGED =====
 
 /**
  * Factory function to create a Firestore -> BigQuery sync trigger.
@@ -378,9 +403,9 @@ const {initializeApp, getApps} = require("firebase-admin/app");
  *     (defaults to us-west1).
  * @param {string} [options.viewType] View type ("view", etc.).
  * @param {object} [options.partitioning] Partition config
- *     (defaults to no partitioning).
+ *     (defaults to DAY on timestamp).
  * @param {Array|null} [options.clustering] Cluster fields
- *     (defaults to null).
+ *     (defaults to ["document_id"]).
  * @return {Function} Configured Cloud Function trigger.
  */
 function createBigQuerySyncTrigger({
@@ -389,8 +414,13 @@ function createBigQuerySyncTrigger({
   tableId,
   region = process.env.DATABASE_REGION || "us-west1",
   viewType = "view",
-  partitioning = {granularity: "NONE"},
-  clustering = null,
+  // ===== MERGED FROM FRIEND'S CODE: default partitioning/clustering =====
+  partitioning = {
+    granularity: "DAY",
+    bigqueryColumnName: "timestamp",
+  },
+  clustering = ["document_id"],
+  // ===== END MERGED =====
 }) {
   let ctx;
 
@@ -405,6 +435,11 @@ function createBigQuerySyncTrigger({
     if (getApps().length === 0) {
       initializeApp();
     }
+    // ===== MERGED FROM FRIEND'S CODE: lazy loaded libs =====
+    const {resolveExportConfig, toTrackerConfig} = getExportLib();
+    const {FirestoreBigQueryEventHistoryTracker} = getTrackerLib();
+    // ===== END MERGED =====
+
     const config = resolveExportConfig({
       collectionPath,
       datasetId,
@@ -466,6 +501,9 @@ function createBigQuerySyncTrigger({
         );
 
         try {
+          // ===== MERGED FROM FRIEND'S CODE: lazy loaded handler =====
+          const {handleDocumentWrite} = getExportLib();
+          // ===== END MERGED =====
           const result = await handleDocumentWrite(event, getContext());
           const durationMs = Date.now() - startTime;
           console.log(
