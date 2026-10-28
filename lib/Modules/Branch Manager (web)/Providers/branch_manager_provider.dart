@@ -4453,6 +4453,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool isInitial = false,
+    String? regionId,
   }) async {
     try {
       isLoadingInventoryReports = true;
@@ -4471,7 +4472,9 @@ class BranchManagerProvider extends ChangeNotifier {
         allInventoryRowsMaster.clear();
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+        String staffRegionId = (regionId != null && regionId.isNotEmpty)
+            ? regionId
+            : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
         DateTime now = DateTime.now();
 
         DateTime queryFrom = fromDate != null
@@ -4954,6 +4957,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool isRefresh = false,
+    String? regionId,
   }) async {
     try {
       isLoadingRouteReports = true;
@@ -4972,7 +4976,9 @@ class BranchManagerProvider extends ChangeNotifier {
         allRouteRowsMaster.clear();
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+        String staffRegionId = (regionId != null && regionId.isNotEmpty)
+            ? regionId
+            : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
 
         final firstDate =
             "${fromDate?.year ?? DateTime.now().year}-${(fromDate?.month ?? DateTime.now().month).toString().padLeft(2, '0')}-${(fromDate?.day ?? DateTime.now().day).toString().padLeft(2, '0')} 00:00:00";
@@ -5196,6 +5202,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool isInitial = false,
+    String? regionId,
   }) async {
     try {
       isLoadingExecutiveReports = true;
@@ -5214,7 +5221,9 @@ class BranchManagerProvider extends ChangeNotifier {
         allExecutiveRowsMaster.clear();
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+        String staffRegionId = (regionId != null && regionId.isNotEmpty)
+            ? regionId
+            : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
         DateTime now = DateTime.now();
 
         DateTime queryFrom = fromDate != null
@@ -5456,6 +5465,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? regionName,
+    String? regionId,
     int? page,
     int? limit,
     bool isInitial = false,
@@ -5481,7 +5491,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
       String staffRegion = (regionName != null && regionName.isNotEmpty)
           ? regionName
           : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
@@ -6125,6 +6137,7 @@ class BranchManagerProvider extends ChangeNotifier {
   int itemsPerPage = 20;
   Future<void> calculateTotalPagesWareHouseReports({
     String? regionName,
+    String? regionId,
     int? limit,
     DateTime? fromDate,
     DateTime? toDate,
@@ -6146,7 +6159,9 @@ class BranchManagerProvider extends ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
       String staffRegion = (regionName != null && regionName.isNotEmpty)
           ? regionName
           : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
@@ -6245,6 +6260,7 @@ class BranchManagerProvider extends ChangeNotifier {
     String? route,
     String? productId,
     int? limit,
+    String? regionId,
   }) async {
     final effectiveLimit = limit ?? pageSizeRoute;
     pageSizeRoute = effectiveLimit;
@@ -6259,7 +6275,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
 
       final firstDate =
           "${fromDate?.year}-${fromDate?.month.toString().padLeft(2, '0')}-${fromDate?.day.toString().padLeft(2, '0')} 00:00:00";
@@ -6358,6 +6376,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     int? limit,
+    String? regionId,
   }) async {
     final effectiveLimit = limit ?? pageSizeExecutive;
     pageSizeExecutive = effectiveLimit;
@@ -6372,7 +6391,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
       DateTime now = DateTime.now();
 
       DateTime queryFrom = fromDate != null
@@ -6569,13 +6590,15 @@ class BranchManagerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchSalesExecutives() async {
+  Future<void> fetchSalesExecutives({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesExecutives',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId').toString();
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
       _isLoading = true;
       notifyListeners();
 
@@ -7139,13 +7162,15 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   List<RouteClassBm> routeListBm = [];
-  Future<void> fetchRoutesBm() async {
+  Future<void> fetchRoutesBm({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRoutesBm',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId').toString();
+      String regionID = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
       isLoadingRoutes = true;
       selectedRouteFilter = 'ALL';
       notifyListeners();
@@ -7338,13 +7363,15 @@ class BranchManagerProvider extends ChangeNotifier {
 
   List<ExecutiveClassBm> executiveListBm = [];
   List<ExecutiveClassBm> filteredExecutives = [];
-  Future<void> fetchExecutivesBm() async {
+  Future<void> fetchExecutivesBm({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchExecutivesBm',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId').toString();
+      String regionID = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
 
       isLoadingExecutives = true;
       selectedExecutiveFilter = 'ALL';
@@ -16251,7 +16278,7 @@ class BranchManagerProvider extends ChangeNotifier {
   double _inventoryExcelProgress = 0.0;
   double get inventoryExcelProgress => _inventoryExcelProgress;
 
-  Future<void> downloadInventoryReportExcel([BuildContext? context]) async {
+  Future<void> downloadInventoryReportExcel([BuildContext? context, String? regionId]) async {
     if (_isDownloadingInventoryExcel) return;
     _isDownloadingInventoryExcel = true;
     _inventoryExcelProgress = 0.0;
@@ -16259,9 +16286,11 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ??
-          prefs.getString('staffRegionId') ??
-          '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ??
+              prefs.getString('staffRegionId') ??
+              '');
 
       final filter = selectedFilter;
       DateTime fromDate;

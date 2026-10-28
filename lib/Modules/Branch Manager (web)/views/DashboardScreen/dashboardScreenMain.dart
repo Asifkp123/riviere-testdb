@@ -347,9 +347,18 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       CorporateCustomersScreenBm(
         regionId: widget.regionId,
       ),
-      CurrentStatusScreenBm(), //25
-      BranchRouteScreenBm(),
-      BMInventoryReportScreen(),
+      CurrentStatusScreenBm(
+        regionId: widget.regionId,
+        regionName: widget.regionName,
+      ), //25
+      BranchRouteScreenBm(
+        regionId: widget.regionId,
+        regionName: widget.regionName,
+      ),
+      BMInventoryReportScreen(
+        regionId: widget.regionId,
+        regionName: widget.regionName,
+      ),
       // StoreOperatorsScreenBranch(), //27
       const SizedBox(), //27
       PriceRequestScreenBM( //28
@@ -625,6 +634,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showRouteWiseStorageStatus == true)
             return CurrentStatusScreenBm(
               from: "route",
+              regionId: widget.regionId,
+              regionName: widget.regionName,
             );
           return sections[24];
 

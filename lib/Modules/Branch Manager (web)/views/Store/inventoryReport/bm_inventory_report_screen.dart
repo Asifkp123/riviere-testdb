@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
@@ -13,7 +15,9 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_s
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 
 class BMInventoryReportScreen extends StatefulWidget {
-  const BMInventoryReportScreen({super.key});
+  final String? regionId;
+  final String? regionName;
+  const BMInventoryReportScreen({super.key, this.regionId, this.regionName});
 
   @override
   State<BMInventoryReportScreen> createState() => _BMInventoryReportScreenState();
@@ -22,6 +26,12 @@ class BMInventoryReportScreen extends StatefulWidget {
 class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
   final ScrollController _scrollController = ScrollController();
   int rowsPerPage = 50;
+
+  List<String> _assignedRegionNames = [];
+  List<String> _assignedRegionIds = [];
+  String _selectedRegionId = '';
+  String _selectedRegionName = '';
+  bool _isLoadingRegions = true;
 
   @override
   void initState() {
@@ -37,16 +47,124 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
       provider.currentPageExecutive = 1;
       provider.currentPageWareHouse = 1;
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String regionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? "";
-      String regionName = prefs.getString('region') ?? prefs.getString('staffRegion') ?? "";
-      if (regionId.isNotEmpty) {
-        provider.getRoutes(regionId);
+      await _loadAssignedRegions();
+    });
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = widget.regionName ?? prefs.getString('region') ?? '';
+      final singleId = widget.regionId ?? prefs.getString('regionId') ?? '';
+      if (singleRegion.isNotEmpty) {
+        names = [singleRegion];
+        ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching regions in BMInventoryReportScreen: $e");
+      }
+    }
+
+    String initialId = widget.regionId ?? prefs.getString('regionId') ?? '';
+    String initialName = widget.regionName ?? prefs.getString('region') ?? '';
+
+    if (initialId.isEmpty && ids.isNotEmpty) {
+      initialId = ids.first;
+      initialName = names.isNotEmpty ? names.first : '';
+    } else if (initialName.isEmpty && names.isNotEmpty) {
+      int idx = ids.indexOf(initialId);
+      if (idx != -1 && idx < names.length) {
+        initialName = names[idx];
+      } else {
+        initialName = names.first;
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _assignedRegionNames = names;
+        _assignedRegionIds = ids;
+        _selectedRegionId = initialId;
+        _selectedRegionName = initialName;
+        _isLoadingRegions = false;
+      });
+
+      final provider = Provider.of<BranchManagerProvider>(context, listen: false);
+      if (initialId.isNotEmpty) {
+        provider.getRoutes(initialId);
+        provider.fetchSalesExecutives(regionId: initialId);
       }
       provider.getAllProductsForCurrentReport(
-        regionId: regionId.isNotEmpty ? regionId : null,
-        regionName: regionName.isNotEmpty ? regionName : null,
+        regionId: initialId.isNotEmpty ? initialId : null,
+        regionName: initialName.isNotEmpty ? initialName : null,
       );
+      _fetchCurrentReport();
+    }
+  }
+
+  void _fetchCurrentReport() {
+    final provider = Provider.of<BranchManagerProvider>(context, listen: false);
+    final filter = provider.selectedFilter;
+
+    if (filter == 'Inventory In') {
+      provider.currentPage = 1;
       provider.calculateTotalPagesInventory('Inventory In',
         limit: rowsPerPage,
         productId: provider.selectedProductInventoryIn,
@@ -61,8 +179,185 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
         fromDate: provider.fromDateCurrentReportInventoryIn,
         toDate: provider.toDateCurrentReportInventoryIn,
         isInitial: true,
+        regionId: _selectedRegionId,
       );
+    } else if (filter == 'Inventory Out') {
+      provider.currentPage = 1;
+      provider.calculateTotalPagesInventory('OUT',
+        limit: rowsPerPage,
+        productId: provider.selectedProductInventoryOut,
+        fromDate: provider.fromDateCurrentReportInventoryOut,
+        toDate: provider.toDateCurrentReportInventoryOut,
+      );
+      provider.getInventoryInOutReports(
+        "OUT",
+        page: 1,
+        limit: rowsPerPage,
+        productId: provider.selectedProductInventoryOut,
+        fromDate: provider.fromDateCurrentReportInventoryOut,
+        toDate: provider.toDateCurrentReportInventoryOut,
+        isInitial: true,
+        regionId: _selectedRegionId,
+      );
+    } else if (filter == 'Route') {
+      provider.currentPageRoute = 1;
+      provider.calculateTotalPagesRouteReports(
+        limit: rowsPerPage,
+        productId: provider.selectedRouteProduct,
+        route: provider.selectedRoute,
+        fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
+        toDate: provider.toDateCurrentReportRoute ?? DateTime.now(),
+        regionId: _selectedRegionId,
+      );
+      provider.getRouteTransferReports(
+        isRefresh: true,
+        page: 1,
+        limit: rowsPerPage,
+        productId: provider.selectedRouteProduct,
+        route: provider.selectedRoute,
+        fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
+        toDate: provider.toDateCurrentReportRoute ?? DateTime.now(),
+        regionId: _selectedRegionId,
+      );
+    } else if (filter == 'SalesExecutive') {
+      provider.currentPageExecutive = 1;
+      provider.calculateTotalPagesExecutiveReports(
+        limit: rowsPerPage,
+        productId: provider.selectedSalesExecutiveProduct,
+        executive: provider.selectedExecutiveForCurrentReport,
+        fromDate: provider.fromDateExecutiveReport,
+        toDate: provider.toDateExecutiveReport,
+        regionId: _selectedRegionId,
+      );
+      provider.getExecutiveTransferReports(
+        page: 1,
+        limit: rowsPerPage,
+        isInitial: true,
+        executive: provider.selectedExecutiveForCurrentReport,
+        productId: provider.selectedSalesExecutiveProduct,
+        fromDate: provider.fromDateExecutiveReport,
+        toDate: provider.toDateExecutiveReport,
+        regionId: _selectedRegionId,
+      );
+    } else if (filter == 'Warehouse') {
+      provider.currentPageWareHouse = 1;
+      provider.calculateTotalPagesWareHouseReports(
+        limit: rowsPerPage,
+        regionId: _selectedRegionId,
+        regionName: _selectedRegionName,
+      );
+      provider.getWareHouseTransferReports(
+        page: 1,
+        limit: rowsPerPage,
+        productId: provider.selectedWarehouseProduct,
+        fromDate: provider.fromDateCurrentReportWareHouse,
+        toDate: provider.toDateCurrentReportWareHouse,
+        isInitial: true,
+        regionId: _selectedRegionId,
+        regionName: _selectedRegionName,
+      );
+    }
+  }
+
+  void _onRegionSelected(String id, String name) {
+    setState(() {
+      _selectedRegionId = id;
+      _selectedRegionName = name;
     });
+    final provider = Provider.of<BranchManagerProvider>(context, listen: false);
+    if (id.isNotEmpty) {
+      provider.getRoutes(id);
+      provider.fetchSalesExecutives(regionId: id);
+    }
+    provider.getAllProductsForCurrentReport(
+      regionId: id.isNotEmpty ? id : null,
+      regionName: name.isNotEmpty ? name : null,
+    );
+    provider.selectType('');
+    _fetchCurrentReport();
+  }
+
+  Widget _buildRegionDropdown() {
+    if (_isLoadingRegions) {
+      return Container(
+        height: 50,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Colors.grey.shade300),
+        ),
+        child: const Center(
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+
+    if (_assignedRegionIds.isEmpty) {
+      return const SizedBox();
+    }
+
+    return Container(
+      height: 50,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          dropdownColor: Colors.white,
+          value: _assignedRegionIds.contains(_selectedRegionId)
+              ? _selectedRegionId
+              : (_assignedRegionIds.isNotEmpty ? _assignedRegionIds.first : null),
+          icon: const Icon(Icons.arrow_drop_down, color: Colors.black87),
+          elevation: 2,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: Colors.black87,
+          ),
+          onChanged: (String? newId) {
+            if (newId != null && newId != _selectedRegionId) {
+              int index = _assignedRegionIds.indexOf(newId);
+              String newName = (index != -1 && index < _assignedRegionNames.length)
+                  ? _assignedRegionNames[index]
+                  : '';
+              _onRegionSelected(newId, newName);
+            }
+          },
+          items: List.generate(_assignedRegionIds.length, (index) {
+            final id = _assignedRegionIds[index];
+            final name = index < _assignedRegionNames.length
+                ? _assignedRegionNames[index]
+                : id;
+            return DropdownMenuItem<String>(
+              value: id,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.location_on_outlined, size: 16, color: blue3F9D),
+                  const SizedBox(width: 6),
+                  Text(
+                    name,
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ),
+      ),
+    );
   }
 
   @override
@@ -122,91 +417,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
   void _changeRowsPerPage(int newRows) {
     final provider = Provider.of<BranchManagerProvider>(context, listen: false);
     provider.setReportRowsPerPage(newRows);
-    final filter = provider.selectedFilter;
-    if (filter == 'Inventory In') {
-      provider.currentPage = 1;
-      provider.calculateTotalPagesInventory(
-        'Inventory In',
-        limit: newRows,
-        productId: provider.selectedProductInventoryIn,
-        fromDate: provider.fromDateCurrentReportInventoryIn,
-        toDate: provider.toDateCurrentReportInventoryIn,
-      );
-      provider.getInventoryInOutReports(
-        "Inventory In",
-        page: 1,
-        limit: newRows,
-        productId: provider.selectedProductInventoryIn,
-        fromDate: provider.fromDateCurrentReportInventoryIn,
-        toDate: provider.toDateCurrentReportInventoryIn,
-        isInitial: true,
-      );
-    } else if (filter == 'Inventory Out') {
-      provider.currentPage = 1;
-      provider.calculateTotalPagesInventory(
-        'OUT',
-        limit: newRows,
-        productId: provider.selectedProductInventoryOut,
-        fromDate: provider.fromDateCurrentReportInventoryOut,
-        toDate: provider.toDateCurrentReportInventoryOut,
-      );
-      provider.getInventoryInOutReports(
-        "OUT",
-        page: 1,
-        limit: newRows,
-        productId: provider.selectedProductInventoryOut,
-        fromDate: provider.fromDateCurrentReportInventoryOut,
-        toDate: provider.toDateCurrentReportInventoryOut,
-        isInitial: true,
-      );
-    } else if (filter == 'Route') {
-      provider.currentPageRoute = 1;
-      provider.calculateTotalPagesRouteReports(
-        limit: newRows,
-        productId: provider.selectedRouteProduct,
-        route: provider.selectedRoute,
-        fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
-        toDate: provider.toDateCurrentReportRoute ?? DateTime.now(),
-      );
-      provider.getRouteTransferReports(
-        isRefresh: true,
-        page: 1,
-        limit: newRows,
-        productId: provider.selectedRouteProduct,
-        route: provider.selectedRoute,
-        fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
-        toDate: provider.toDateCurrentReportRoute ?? DateTime.now(),
-      );
-    } else if (filter == 'SalesExecutive') {
-      provider.currentPageExecutive = 1;
-      provider.calculateTotalPagesExecutiveReports(
-        limit: newRows,
-        productId: provider.selectedSalesExecutiveProduct,
-        executive: provider.selectedExecutiveForCurrentReport,
-        fromDate: provider.fromDateExecutiveReport,
-        toDate: provider.toDateExecutiveReport,
-      );
-      provider.getExecutiveTransferReports(
-        page: 1,
-        limit: newRows,
-        isInitial: true,
-        executive: provider.selectedExecutiveForCurrentReport,
-        productId: provider.selectedSalesExecutiveProduct,
-        fromDate: provider.fromDateExecutiveReport,
-        toDate: provider.toDateExecutiveReport,
-      );
-    } else if (filter == 'Warehouse') {
-      provider.currentPageWareHouse = 1;
-      provider.calculateTotalPagesWareHouseReports(limit: newRows);
-      provider.getWareHouseTransferReports(
-        page: 1,
-        limit: newRows,
-        productId: provider.selectedWarehouseProduct,
-        fromDate: provider.fromDateCurrentReportWareHouse,
-        toDate: provider.toDateCurrentReportWareHouse,
-        isInitial: true,
-      );
-    }
+    _fetchCurrentReport();
   }
 
   List<String> allColumns = [
@@ -653,54 +864,8 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                                 value.clearDropdownSelection();
                                 value.clearDateBm();
 
-                                switch (index) {
-                                  case 0: // Inventory In
-                                    value.currentPage = 1;
-                                    value.calculateTotalPagesInventory('Inventory In', limit: rowsPerPage);
-                                    value.getInventoryInOutReports("Inventory In", page: 1, limit: rowsPerPage, isInitial: true);
-                                    break;
-                                  case 1: // Inventory Out
-                                    value.currentPage = 1;
-                                    value.calculateTotalPagesInventory('OUT', limit: rowsPerPage);
-                                    value.getInventoryInOutReports("OUT", page: 1, limit: rowsPerPage, isInitial: true);
-                                    break;
-                                  case 2: // Route
-                                    value.currentPageRoute = 1;
-                                    value.calculateTotalPagesRouteReports(
-                                      limit: rowsPerPage,
-                                      fromDate: value.fromDateCurrentReportRoute ?? DateTime.now(),
-                                      toDate: value.toDateCurrentReportRoute ?? DateTime.now(),
-                                    );
-                                    value.getRouteTransferReports(
-                                      isRefresh: true,
-                                      page: 1,
-                                      limit: rowsPerPage,
-                                      fromDate: value.fromDateCurrentReportRoute ?? DateTime.now(),
-                                      toDate: value.toDateCurrentReportRoute ?? DateTime.now(),
-                                    );
-                                    break;
-                                  case 3: // SalesExecutive
-                                    value.currentPageExecutive = 1;
-                                    value.calculateTotalPagesExecutiveReports(
-                                      limit: rowsPerPage,
-                                      executive: value.selectedExecutiveForCurrentReport,
-                                      fromDate: value.fromDateExecutiveReport,
-                                      toDate: value.toDateExecutiveReport,
-                                    );
-                                    value.getExecutiveTransferReports(
-                                      page: 1,
-                                      limit: rowsPerPage,
-                                      isInitial: true,
-                                    );
-                                    break;
-                                  case 4: // Warehouse
-                                    value.currentPageWareHouse = 1;
-                                    value.calculateTotalPagesWareHouseReports(limit: rowsPerPage);
-                                    value.getWareHouseTransferReports(page: 1, limit: rowsPerPage, isInitial: true);
-                                    break;
-                                }
-
                                 filterProvider.setSelectedFilter(filter);
+                                _fetchCurrentReport();
                               },
                               child: Container(
                                 padding: const EdgeInsets.only(top: 8, bottom: 8, left: 16, right: 16),
@@ -758,10 +923,15 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
+                            _buildRegionDropdown(),
+                            sizedBoxWT10,
                             if (filterProvider.selectedFilter == 'Route') ...[
-                              const SizedBox(
+                              SizedBox(
                                 width: 164,
-                                child: RouteSelectionWidget(width: 800),
+                                child: RouteSelectionWidget(
+                                  width: 800,
+                                  regionId: _selectedRegionId,
+                                ),
                               ),
                               sizedBoxWT10,
                             ],
@@ -782,94 +952,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                             sizedBoxWT10,
                             InkWell(
                               onTap: () async {
-                                final provider = Provider.of<BranchManagerProvider>(context, listen: false);
-                                final filter = provider.selectedFilter;
-
-                                if (filter == 'Inventory In') {
-                                  provider.currentPage = 1;
-                                  provider.calculateTotalPagesInventory('Inventory In',
-                                    limit: rowsPerPage,
-                                    productId: provider.selectedProductInventoryIn,
-                                    fromDate: provider.fromDateCurrentReportInventoryIn,
-                                    toDate: provider.toDateCurrentReportInventoryIn,
-                                  );
-                                  await provider.getInventoryInOutReports(
-                                    "Inventory In",
-                                    page: 1,
-                                    limit: rowsPerPage,
-                                    productId: provider.selectedProductInventoryIn,
-                                    fromDate: provider.fromDateCurrentReportInventoryIn,
-                                    toDate: provider.toDateCurrentReportInventoryIn,
-                                    isInitial: true,
-                                  );
-                                } else if (filter == 'Inventory Out') {
-                                  provider.currentPage = 1;
-                                  provider.calculateTotalPagesInventory('OUT',
-                                    limit: rowsPerPage,
-                                    productId: provider.selectedProductInventoryOut,
-                                    fromDate: provider.fromDateCurrentReportInventoryOut,
-                                    toDate: provider.toDateCurrentReportInventoryOut,
-                                  );
-                                  await provider.getInventoryInOutReports(
-                                    "OUT",
-                                    page: 1,
-                                    limit: rowsPerPage,
-                                    productId: provider.selectedProductInventoryOut,
-                                    fromDate: provider.fromDateCurrentReportInventoryOut,
-                                    toDate: provider.toDateCurrentReportInventoryOut,
-                                    isInitial: true,
-                                  );
-                                } else if (filter == 'Route') {
-                                  provider.currentPageRoute = 1;
-                                  provider.calculateTotalPagesRouteReports(
-                                    limit: rowsPerPage,
-                                    productId: provider.selectedRouteProduct,
-                                    route: provider.selectedRoute,
-                                    fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
-                                    toDate: provider.toDateCurrentReportRoute ?? DateTime.now(),
-                                  );
-                                  await provider.getRouteTransferReports(
-                                    isRefresh: true,
-                                    page: 1,
-                                    limit: rowsPerPage,
-                                    productId: provider.selectedRouteProduct,
-                                    route: provider.selectedRoute,
-                                    fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
-                                    toDate: provider.toDateCurrentReportRoute ?? DateTime.now(),
-                                  );
-                                  if (provider.selectedRoute.isNotEmpty) {
-                                    provider.routeWiseFilterStoreTrasnferData(provider.selectedRoute);
-                                  }
-                                } else if (filter == 'SalesExecutive') {
-                                  provider.currentPageExecutive = 1;
-                                  provider.calculateTotalPagesExecutiveReports(
-                                    limit: rowsPerPage,
-                                    productId: provider.selectedSalesExecutiveProduct,
-                                    executive: provider.selectedExecutiveForCurrentReport,
-                                    fromDate: provider.fromDateExecutiveReport,
-                                    toDate: provider.toDateExecutiveReport,
-                                  );
-                                  await provider.getExecutiveTransferReports(
-                                    page: 1,
-                                    limit: rowsPerPage,
-                                    isInitial: true,
-                                    executive: provider.selectedExecutiveForCurrentReport,
-                                    productId: provider.selectedSalesExecutiveProduct,
-                                    fromDate: provider.fromDateExecutiveReport,
-                                    toDate: provider.toDateExecutiveReport,
-                                  );
-                                } else if (filter == 'Warehouse') {
-                                  provider.currentPageWareHouse = 1;
-                                  provider.calculateTotalPagesWareHouseReports(limit: rowsPerPage);
-                                  await provider.getWareHouseTransferReports(
-                                    page: 1,
-                                    limit: rowsPerPage,
-                                    productId: provider.selectedWarehouseProduct,
-                                    fromDate: provider.fromDateCurrentReportWareHouse,
-                                    toDate: provider.toDateCurrentReportWareHouse,
-                                    isInitial: true,
-                                  );
-                                }
+                                _fetchCurrentReport();
                               },
                               child: Container(
                                 height: 50,
@@ -920,7 +1003,13 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                                 productProvider.setSelectedFilter('Inventory In');
                                 productProvider.currentPage = 1;
                                 productProvider.calculateTotalPagesInventory('Inventory In', limit: rowsPerPage);
-                                productProvider.getInventoryInOutReports("Inventory In", page: 1, limit: rowsPerPage, isInitial: true);
+                                productProvider.getInventoryInOutReports(
+                                  "Inventory In",
+                                  page: 1,
+                                  limit: rowsPerPage,
+                                  isInitial: true,
+                                  regionId: _selectedRegionId,
+                                );
                               },
                               child: Container(
                                 width: 50,
@@ -944,7 +1033,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                                   isLoading: bmPro.isDownloadingInventoryExcel,
                                   progress: bmPro.inventoryExcelProgress,
                                   onTap: () {
-                                    bmPro.downloadInventoryReportExcel(context);
+                                    bmPro.downloadInventoryReportExcel(context, _selectedRegionId);
                                   },
                                 );
                               },
@@ -1025,7 +1114,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
             );
 
             String? startError;
-            String? endError;
+            String? endError; 
 
             return StatefulBuilder(
               builder: (context, setDialogState) {
@@ -1690,8 +1779,9 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
 
 class RouteSelectionWidget extends StatefulWidget {
   final double width;
+  final String? regionId;
 
-  const RouteSelectionWidget({super.key, required this.width});
+  const RouteSelectionWidget({super.key, required this.width, this.regionId});
 
   @override
   State<RouteSelectionWidget> createState() => _RouteSelectionWidgetState();
@@ -1705,16 +1795,28 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!_routesLoaded) {
-        final provider = Provider.of<BranchManagerProvider>(context, listen: false);
+      final provider = Provider.of<BranchManagerProvider>(context, listen: false);
+      String regId = (widget.regionId != null && widget.regionId!.isNotEmpty)
+          ? widget.regionId!
+          : '';
+      if (regId.isEmpty) {
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        String regionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? "";
-        if (regionId.isNotEmpty) {
-          provider.getRoutes(regionId);
-          _routesLoaded = true;
-        }
+        regId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? "";
+      }
+      if (regId.isNotEmpty) {
+        provider.getRoutes(regId);
+        _routesLoaded = true;
       }
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant RouteSelectionWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.regionId != oldWidget.regionId && widget.regionId != null && widget.regionId!.isNotEmpty) {
+      final provider = Provider.of<BranchManagerProvider>(context, listen: false);
+      provider.getRoutes(widget.regionId!);
+    }
   }
 
   @override
