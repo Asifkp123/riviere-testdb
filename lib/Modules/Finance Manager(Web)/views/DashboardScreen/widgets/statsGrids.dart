@@ -598,7 +598,7 @@ class _StatsGridState extends State<StatsGrid> {
                               context);
                         }
                         else {
-                          print("fmm ");
+                          print("fmm msdjvguaehfgbvaejkfb  ");
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider

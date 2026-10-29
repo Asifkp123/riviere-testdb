@@ -395,16 +395,12 @@ class _TotalSalesAmountForCashierState
   }
 
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
-    print(row);
     final isTotal = row["name"] == "Total";
     final isFOC = row["name"] == "FOC Bottles";
     final isMFOC = row["name"] == "M-FOC Bottles";
     final bool isPetBottleFOC = row['isFocItem'] == true;
     final bool hasDetails = (row['details'] ?? []).isNotEmpty;
     final bool isExpanded = expandedItems.contains(index);
-    print(
-        "ROW = ${row['name']} → details count = ${(row['details'] ?? []).length}");
-    print("ROW FULL DATA = ${row}");
 
     return Column(
       children: [
@@ -610,7 +606,6 @@ class _TotalSalesAmountForCashierState
 
           // DETAILS LIST
           ...details.asMap().entries.map((entry) {
-            print("ENTRYssss = ${entry.value}");
             int index = entry.key + 1;
             var d = entry.value;
 

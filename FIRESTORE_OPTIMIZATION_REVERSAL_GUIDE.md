@@ -1911,6 +1911,105 @@
 
 ---
 
+### 8. [`financeManagerMainProvider.dart`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/riviere/lib/Modules/Finance%20Manager%28Web%29/Controllers/financeManagerMainProvider.dart) & Backend BigQuery Handlers
+
+#### A. `fetchAllSalesCountAndAmountsBigQuery` & `fetchAllSalesCountAndAmountsRegionWiseBigQuery`
+* **File Lines**:
+  - Backend Global: [`fetchAllSalesCountAndAmountsBigQuery.js`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/rivierabackend/src/finance_manager/fetchAllSalesCountAndAmountsBigQuery.js)
+  - Backend Region: [`fetchAllSalesCountAndAmountsRegionWiseBigQuery.js`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/rivierabackend/src/finance_manager/fetchAllSalesCountAndAmountsRegionWiseBigQuery.js)
+  - Frontend: [`financeManagerMainProvider.dart:L6980, L7601`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/riviere/lib/Modules/Finance%20Manager%28Web%29/Controllers/financeManagerMainProvider.dart#L6980)
+* **What was changed**:
+  1. Replaced full-table scan on `STAFF_DETAILS_raw_changelog` (which scanned 3.73 GB per query) with parallel Firestore metadata count (`db.collection('STAFF_DETAILS').where('STAFF_JOB_ROLE', 'in', [...]).count().get()`) with a 10-minute cache and `clearStaffCountCache()`.
+  2. Aggregated Service Agreements (`SERVICE_AGREEMENTS_raw_changelog`) in BigQuery SQL directly via `ServiceAgg` instead of downloading 4,300+ document objects over the wire to Node.js for client-side iteration.
+  3. Added an in-memory 60s LRU cache on the backend for both global and region-wise sales endpoints to deliver 0ms / 0 MB instantaneous responses on repeat queries.
+  4. On Flutter frontend: removed premature `notifyListeners()` at start of fetching which froze the UI before network dispatch, added 60-second timeouts, and switched to `safeNotifyListeners()` in `finally`.
+* **Impact**:
+  - BigQuery data scanned dropped from **4,833 MB down to ~270 - 314 MB** (93.5% reduction).
+  - Slot time dropped from 1,342,412 ms down to ~65,000 ms (20x reduction).
+  - Execution time dropped from 15.5s down to 5.7s - 7.8s (and 0ms on cache hit).
+  - 100% exact parity on all 34 output variables with zero logic divergence.
+* **How to Revert**:
+  - In `fetchAllSalesCountAndAmountsRegionWiseBigQuery.js` and `fetchAllSalesCountAndAmountsBigQuery.js`, re-include `StaffLatest` CTE querying `STAFF_DETAILS_raw_changelog` and re-iterate `ServiceList` rows in Node.js instead of `ServiceAgg`.
+  - In `financeManagerMainProvider.dart`, re-add `notifyListeners();` immediately after `isFetchingSalesReport = true;`.
+
+---
+
+### 15. [`fetchTotalProductsFromTotalSalesForHCBigQuery.js`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/rivierabackend/src/finance_manager/fetchTotalProductsFromTotalSalesForHCBigQuery.js) & [`financeManagerMainProvider.dart`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/riviere/lib/Modules/Finance%20Manager%28Web%29/Controllers/financeManagerMainProvider.dart)
+
+#### A. `fetchTotalProductsFromTotalSalesForHCBigQuery` - BigQuery Parallel In-Database Aggregation & Live View
+* **Files Modified**:
+  - Backend: `src/finance_manager/fetchTotalProductsFromTotalSalesForHCBigQuery.js`
+  - Frontend: `lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`
+* **What was changed**:
+  1. Backend replaced unpartitioned `BILLS_raw_changelog` with partitioned `bills_search_live` view.
+  2. Implemented parallel BigQuery JS UDF `process_bill_products` to parse and extract bill product lines across BigQuery worker slots instead of transferring 24,000+ raw JSON documents to Node.js.
+  3. Pre-aggregated buckets in BigQuery (`GROUP BY it.name, it.category, it.unitPrice, it.couponName, it.isFocItem`), reducing network transmission payload from ~50 MB to ~5 KB.
+  4. In Flutter, removed premature `notifyListeners()` on clear, added 60-second HTTP timeout, safe num parsing, and `safeNotifyListeners()`.
+* **Impact**:
+  - Execution time dropped from **43.1s down to ~6.0s** (an **86% reduction**).
+  - Network payload reduced from **24,354 raw documents** to **1 aggregated summary row**.
+  - 100% exact numerical match verified for all product lines, counts, VAT amounts, and total sums.
+* **How to Revert**:
+  - In `fetchTotalProductsFromTotalSalesForHCBigQuery.js`, revert `T_BILLS` to `BILLS_raw_changelog` and re-add the in-memory looping of rows.
+  - In `financeManagerMainProvider.dart`, restore `totalSalesProductsHistory.clear(); totalVatAmount = 0.0; notifyListeners();` before `http.get`.
+
+#### B. Region-Wise Dashboard Loading Optimization (`dashboardSection.dart` & `financeManagerMainProvider.dart`)
+* **Files Modified**:
+  - `lib/Modules/Finance Manager(Web)/views/DashboardScreen/views/dashboardSection.dart`
+  - `lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`
+* **What was changed**:
+  1. Identified that after BigQuery returned in 7.7 seconds, `_showLoadingAndExecute` remained stuck for 30–60+ seconds because Flutter was executing `getRegionTotalAmount`, which performed an unindexed client-side Firestore query (`db.collection('BILLS').where('REGION', isEqualTo: ...).get()`) downloading **44,735 documents**.
+  2. Substituted `getRegionTotalAmount` with `value.totalSalesAmount` (already calculated by BigQuery for that region and date range) to populate `value.totalSaleAmount`.
+  3. Added an in-memory guard in `getRegionTotalAmount` to return `totalSalesAmount` in 0ms if called for the currently selected region.
+* **Impact**:
+  - Eliminates **44,735 unnecessary Firestore document reads** on every region selection.
+  - Eliminates the 30–60s post-fetch UI freeze, closing the loading overlay immediately after BigQuery completes.
+* **How to Revert**:
+#### C. BM / Region-Wise Total Products Sales Optimization (`fetchTotalProductsFromTotalSalesForBMBigQuery.js` & `total_sales_amount_for_cashier.dart`)
+* **Files Modified**:
+  - `rivierabackend/src/finance_manager/fetchTotalProductsFromTotalSalesForBMBigQuery.js`
+  - `riviere/lib/Modules/Cashier(Web)/Views/total_sales_amount_for_cashier.dart`
+* **Root Causes**:
+  1. `fetchTotalProductsFromTotalSalesForBMBigQuery.js` was querying `BILLS_raw_changelog`, downloading thousands of raw JSON bill records to Node.js, and running `JSON.parse` single-threaded on every row.
+  2. Flutter Web UI freeze: `total_sales_amount_for_cashier.dart` was executing `print(row)`, `print("ROW FULL DATA = ...")`, and `print("ENTRYssss = ...")` inside `ListView` item builders, dumping huge maps to browser DevTools and blocking the main UI thread.
+* **What was changed**:
+  1. Migrated `fetchTotalProductsFromTotalSalesForBMBigQuery.js` to use `bills_search_live` with `bill_date` partition pruning and embedded a parallel JavaScript UDF (`process_bill_products`) inside BigQuery. BigQuery slots pre-aggregate product lines directly in SQL, returning only the final product summaries.
+  2. Removed blocking `print()` statements from `_buildPaymentRow` and detail list builders in `total_sales_amount_for_cashier.dart`.
+* **Impact**:
+  - Execution time reduced from over 30–45s down to ~5.5s.
+  - Eliminated UI freezing and memory pressure when opening the Total Sales Amount screen.
+  - 100% exact numerical match verified for product quantities, deposits, unit prices, amounts, VAT, and totals.
+* **How to Revert**:
+  - In `fetchTotalProductsFromTotalSalesForBMBigQuery.js`, restore `T_BILLS` to `BILLS_raw_changelog` and re-add Node.js-side row iteration.
+#### D. Total Received Amount / Customers By Cash Received Optimization (`fetchCustomersByCashReceivedForHCBigQuery.js`, `fetchCustomersByCashReceivedForBMBigQuery.js`, `processCashReceivedRecords.js` & `financeManagerMainProvider.dart`)
+* **Files Modified**:
+  - `rivierabackend/src/finance_manager/fetchCustomersByCashReceivedForHCBigQuery.js`
+  - `rivierabackend/src/finance_manager/fetchCustomersByCashReceivedForBMBigQuery.js`
+  - `rivierabackend/src/finance_manager/processCashReceivedRecords.js` (Created shared processing module)
+  - `riviere/lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`
+* **Root Causes**:
+  1. Both endpoints queried raw changelog tables (`BILLS_raw_changelog` and `SERVICE_AGREEMENTS_raw_changelog`), scanning **4,000+ MB** to **4,800+ MB** of storage per query.
+  2. The initial JS UDF approach ran interpreted V8 isolates inside BigQuery slots on all 60,000+ rows across 3 days, causing high slot CPU consumption (180,000+ slot ms).
+  3. The upper partition bound used `DATE_ADD(endDate, INTERVAL 1 DAY)` which scanned an entire extra day of partitions. In UAE (UTC+4), local time is ahead of UTC, making `DATE_ADD` redundant.
+  4. The backend response omitted `"customer code"`. In Flutter, `_enrichCustomerCodes` perceived all records as missing customer codes, launching **1,725 to 15,000 individual Firestore document reads** (`db.collection('CUSTOMERS').doc(id).get()`), freezing the web UI for 30–60+ seconds.
+* **What was changed**:
+  1. Migrated queries in both files to partitioned views `bills_search_live` and `service_agreements_search_live` with tight `bill_date` and `added_date` partition pruning (`DATE_SUB(startDate, INTERVAL 1 DAY)` to `endDate`).
+  2. Replaced the distributed BigQuery JavaScript UDF with high-performance native SQL column projection (`document_id`, `CUSTOMER_NAME`, `CUSTOMER_PHONE`, `CUSTOMER_CODE`, `CUSTOMER_ID`, `ROUTE_NUMBER`, `REGION`, `ADDED_BY_DATE`, `AGREEMENT_TYPE`, `FOC_BOTTLES`, `M_FOC_BOTTLES`, `FILLED_FIVE_GALLON_BOTTLE`, `GRAND_TOTAL`, `total_bill_amount`, `FIVE_GALLON_BOTTLE`, `PRODUCTS`, `cash`, `card`, `bank_amount`, `customer_price`, `bill_type`, `credit_customer`, `coupon_data`, `coupon_details`, `agreements`).
+  3. Created `processCashReceivedRecords.js` which handles bill product transformation, FOC, five-gallon lost/return deposit logic, accessories, and service agreement merging in Node.js V8 JIT in **< 500ms**.
+  4. Populated `"customer code": data.CUSTOMER_CODE || data.CUSTOMER_NUMBER || data.CUST_CODE || ""` on every bill and service agreement record, allowing `_enrichCustomerCodes` to immediately return with 0 Firestore reads.
+  5. In `financeManagerMainProvider.dart`, optimized JSON list decoding using direct in-place casting to prevent browser thread garbage collection spikes, and removed premature clearing before HTTP completion.
+  6. Added the standard `=================== BIGQUERY MB STATS ===================` console statistics block with total bytes scanned, bytes billed, slot milliseconds, result documents, and execution time.
+* **Impact**:
+  - Data scanned reduced from **4,800+ MB down to ~82–168 MB** (over **96% reduction**).
+  - Slot CPU consumption dropped by **95%** (from 185,000+ ms down to ~8,000–10,000 ms).
+  - Eliminates **1,725 to 15,000+ client-side Firestore document reads** when opening the Total Received Amount screen.
+  - 100.0000% mathematical parity verified: 0.0000 difference across customer counts, cash totals, card totals, online totals, coupon totals, and grand totals.
+* **How to Revert**:
+  - In `fetchCustomersByCashReceivedForBMBigQuery.js` and `fetchCustomersByCashReceivedForHCBigQuery.js`, restore `T_BILLS` and `T_SERVICE` to the raw changelog tables and restore Node.js-side row iteration.
+  - In `financeManagerMainProvider.dart`, restore `customersByCashReceivedList = List<Map<String, dynamic>>.from(listData.map(...))`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
