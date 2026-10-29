@@ -11,6 +11,7 @@ import 'new_enquiry_details_for_bm.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
@@ -610,8 +611,17 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(14.0),
-        child: Column(
-          children: [
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          padding: const EdgeInsets.all(16.0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: whiteEBEB),
+          ),
+          child: Column(
+            children: [
             // FILTERS ROW
             Consumer<SalesManagerMainProvider>(
               builder: (context, salesPro, child) {
@@ -1017,7 +1027,8 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                 ],
               ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
