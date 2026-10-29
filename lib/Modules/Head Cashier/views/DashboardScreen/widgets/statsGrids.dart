@@ -20,22 +20,35 @@ class StatsGridForHeadCashier extends StatelessWidget {
 
   Future<void> _showLoadingAndExecute(
       BuildContext context, Future<void> Function() action) async {
+    bool isDialogOpen = true;
     showDialog(
       context: context,
       barrierDismissible: false,
+      useRootNavigator: true,
       builder: (_) {
         return Center(
           child: Image.asset(  'assets/loading-ezgif.com-gif-to-webp-converter.webp',),
         );
       },
-    );
+    ).then((_) {
+      isDialogOpen = false;
+    });
+
+    // Yield control to let dialog mount and paint smoothly before heavy tasks
+    await Future.delayed(const Duration(milliseconds: 100));
+
+    final stopwatch = Stopwatch()..start();
+    print("⏳ [HC_STATS_GRID] Action started in _showLoadingAndExecute...");
     try {
       await action();
-    } catch (e) {
-      print("Error during fetch operation: $e");
+      print("⏱️ [HC_STATS_GRID] Action finished successfully in ${stopwatch.elapsedMilliseconds}ms");
+    } catch (e, stackTrace) {
+      print("❌ [HC_STATS_GRID] Error during fetch operation after ${stopwatch.elapsedMilliseconds}ms: $e");
+      print(stackTrace);
     } finally {
-      if (context.mounted) {
-        Navigator.of(context).pop();
+      if (isDialogOpen && context.mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+        isDialogOpen = false;
       }
     }
   }

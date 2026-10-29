@@ -353,10 +353,14 @@ class _StatsGridState extends State<StatsGrid> {
     // Yield control to let dialog mount and paint smoothly before heavy tasks
     await Future.delayed(const Duration(milliseconds: 100));
 
+    final stopwatch = Stopwatch()..start();
+    print("⏳ [STATS_GRID] Action started in _showLoadingAndExecute...");
     try {
       await action();
-    } catch (e) {
-      print("Error during fetch operation: $e");
+      print("⏱️ [STATS_GRID] Action finished successfully in ${stopwatch.elapsedMilliseconds}ms");
+    } catch (e, stackTrace) {
+      print("❌ [STATS_GRID] Error during fetch operation after ${stopwatch.elapsedMilliseconds}ms: $e");
+      print(stackTrace);
     } finally {
       if (isDialogOpen && context.mounted) {
         Navigator.of(context, rootNavigator: true).pop();
