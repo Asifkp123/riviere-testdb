@@ -3,6 +3,7 @@ import 'package:riviere/Services/firestore_logger.dart';
 
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -13937,7 +13938,10 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   bool isEnquiryLoading = false;
+  bool isBackendServerNotFound = false;
+  String? backendServerErrorMessage;
   String selectedEnquiryRegionId = '';
+  String selectedEnquiryRegionName = '';
 
   /// Holds the selected Route or Staff for the Enquiries Tab filtering
   String selectedNewEnquiryRoute = '';
@@ -14429,16 +14433,139 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  DateTime _parseAnyDate(dynamic val) {
+    if (val == null) return DateTime.now();
+    if (val is Timestamp) return val.toDate();
+    if (val is DateTime) return val;
+    if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
+    if (val is Map && val['_seconds'] != null) {
+      return DateTime.fromMillisecondsSinceEpoch(
+          (val['_seconds'] as num).toInt() * 1000);
+    }
+    if (val is String) {
+      final parsed = DateTime.tryParse(val);
+      if (parsed != null) return parsed;
+      final ms = int.tryParse(val);
+      if (ms != null) return DateTime.fromMillisecondsSinceEpoch(ms);
+    }
+    return DateTime.now();
+  }
+
+  EnquiryModel _mapToEnquiryModel(Map<String, dynamic> map) {
+    String docId = (map["id"] ?? map["document_id"] ?? map["ENQUIRY_ID"] ?? "").toString();
+
+    String customerPhone = "";
+    if (map["CUSTOMER_PHONE"] is String) {
+      customerPhone = map["CUSTOMER_PHONE"] ?? "";
+    } else if (map["CUSTOMER_PHONE"] is List) {
+      customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
+          ? (map["CUSTOMER_PHONE"] as List).first.toString()
+          : "";
+    } else if (map["CUSTOMER_PHONE"] != null) {
+      customerPhone = map["CUSTOMER_PHONE"].toString();
+    }
+
+    List<String> deliveryDays = [];
+    if (map["DELIVERY_DAY"] != null) {
+      if (map["DELIVERY_DAY"] is List) {
+        deliveryDays = (map["DELIVERY_DAY"] as List)
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      } else if (map["DELIVERY_DAY"] is String) {
+        deliveryDays = (map["DELIVERY_DAY"] as String)
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      }
+    }
+
+    return EnquiryModel(
+      docId,
+      (map["CUSTOMER_CATEGORY"] ?? map["customerType"] ?? "").toString(),
+      (map["BUILDING_NAME"] ?? "").toString(),
+      (map["BUILDING_ID"] ?? "").toString(),
+      _parseToInt(map["SORT_NUMBER"]),
+      (map["CUSTOMER_NAME"] ?? "").toString(),
+      customerPhone,
+      (map["CUSTOMER_ID"] ?? "").toString(),
+      (map["ROUTE_NUMBER"] ?? map["ROUTE"] ?? map["route"] ?? "").toString(),
+      (map["BUILDING_NUMBER"] ?? "").toString(),
+      (map["BUILDING_LOCATION"] ?? "").toString(),
+      (map["DND_STATUS"] ?? "").toString(),
+      (map["RECENTLY_ADDED"] ?? "").toString(),
+      (map["VACATION_STATUS"] ?? "").toString(),
+      (map["ENQUIRY_STATUS"] ?? "").toString(),
+      (map["FOLLOWUP_STATUS"] ?? map["FOLLOW_UP_STATUS"] ?? "").toString(),
+      (map["ROOM_NUMBER"] ?? "").toString(),
+      (map["FLOOR"] ?? "").toString(),
+      _parseToInt(map["REQUIRED_BOTTLES"]),
+      _parseToInt(map["DSR_BOTTLES"]),
+      _parseToDouble(map["CUSTOMER_PRICE"]),
+      _parseAnyDate(map["ENQUIRY_DATE"]),
+      _parseAnyDate(map["FOLLOW_UP_DATE"]),
+      _parseAnyDate(map["FOLLOWUP_STATUS_DATE"] ?? map["FOLLOWED_UP_DATE"]),
+      (map["WHATSAPP_NUMBER"] ?? "").toString(),
+      deliveryDays,
+      (map["EMAIL_ID"] ?? map["EMAIL"] ?? "").toString(),
+      (map["LOCATION"] ?? "").toString(),
+      (map["STREET_NAME"] ?? map["STREET"] ?? "").toString(),
+      (map["MAIN_ROAD"] ?? map["ROAD"] ?? "").toString(),
+      (map["ADDED_BY_NAME"] ?? map["ADDED_BY"] ?? map["salesExecutive"] ?? "").toString(),
+      "",
+      _parseToDouble(map["LATITUDE"] ?? map["CUSTOMER_LAT"]),
+      _parseToDouble(map["LONGITUDE"] ?? map["CUSTOMER_LONG"]),
+      (map["ADDED_ADMIN_TYPE"] ?? map["ADDED_TYPE"] ?? map["staff"] ?? "").toString(),
+      (map["REGION"] ?? map["region"] ?? "").toString(),
+      (map["LAND_MARK"] ?? map["LANDMARK"] ?? "").toString(),
+      (map["ADDED_BY_NAME"] ?? map["ADDED_BY"] ?? "").toString(),
+      (map["REMARKS"] ?? map["REMARK"] ?? "").toString(),
+      (map["CUSTOMER_COMMON_REMARK"] ?? "").toString(),
+      (map["SECTION"] ?? "").toString(),
+      (map["CREDIT_LIMIT"] ?? "").toString(),
+      (map["PAYMENT_MODE"] ?? "").toString(),
+      (map["PAYMENT_TERM"] ?? "").toString(),
+      (map["CURRENT_SUPPLIER"] ?? "").toString(),
+      (map["ORDER_STATUS"] ?? "").toString(),
+      (map["PET_BOTTLE_CUSTOMER"] ?? "").toString(),
+      (map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "").toString(),
+      customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
+    );
+  }
+
   Future<void> fetchEnquiriesPaginated(
     String regionId, {
+    String? regionName,
     bool isRefresh = true,
+    BuildContext? context,
   }) async {
+    selectedEnquiryRegionId = regionId;
+    if (regionName != null && regionName.isNotEmpty) {
+      selectedEnquiryRegionName = regionName;
+    }
     if (isRefresh) {
       enquiryCurrentPage = 1;
       enquiryPageLastDocs.clear();
-      await calculateTotalEnquiryPages(regionId);
     }
-    await fetchEnquiryPage(enquiryCurrentPage, regionId);
+    await fetchEnquiryPage(
+      enquiryCurrentPage,
+      regionId,
+      regionName: regionName,
+      context: context,
+    );
+  }
+
+  Future<void> refreshBmViewCustomers([
+    String? type,
+    BuildContext? context,
+  ]) async {
+    await fetchEnquiriesPaginated(
+      selectedEnquiryRegionId,
+      regionName: selectedEnquiryRegionName,
+      isRefresh: true,
+      context: context,
+    );
   }
 
   Future<void> calculateTotalEnquiryPages(String regionId) async {
@@ -14519,12 +14646,168 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchEnquiryPage(int page, String regionId) async {
+  Future<void> fetchEnquiryPage(int page, String regionId, {String? regionName, BuildContext? context}) async {
     isEnquiryLoading = true;
+    isBackendServerNotFound = false;
+    backendServerErrorMessage = null;
     notifyListeners();
 
+    if (regionId.isNotEmpty) {
+      selectedEnquiryRegionId = regionId;
+    }
+    if (regionName != null && regionName.isNotEmpty) {
+      selectedEnquiryRegionName = regionName;
+    }
+
+    try {
+      enquiryCurrentPage = page;
+
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'currentPage': page.toString(),
+        'limit': enquiryLimit.toString(),
+        'pageSize': enquiryLimit.toString(),
+      };
+
+      if (regionId.isNotEmpty && regionId != 'all' && regionId != 'All') {
+        queryParams['regionId'] = regionId;
+      }
+
+      String effRegionName = selectedEnquiryRegionName.trim();
+      if (effRegionName.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        effRegionName = prefs.getString('region') ?? '';
+      }
+      if (effRegionName.isNotEmpty && effRegionName != 'All' && effRegionName != 'Region') {
+        queryParams['region'] = effRegionName;
+        queryParams['regionQuery'] = effRegionName;
+        queryParams['regionName'] = effRegionName;
+      }
+
+      final effRoute = selectedNewEnquiryRoute.trim();
+      if (effRoute.isNotEmpty && effRoute != 'All' && effRoute != 'Route') {
+        queryParams['route'] = effRoute;
+        queryParams['routeQuery'] = effRoute;
+        queryParams['routeNumber'] = effRoute;
+      }
+
+      if (selectedNewEnquiryExecutiveId.isNotEmpty && selectedNewEnquiryExecutiveId != 'All') {
+        queryParams['executiveId'] = selectedNewEnquiryExecutiveId;
+        queryParams['staffId'] = selectedNewEnquiryExecutiveId;
+      }
+
+      if (_selectedEnquiriesType.isNotEmpty && _selectedEnquiriesType != 'All') {
+        queryParams['enquiryType'] = _selectedEnquiriesType;
+        queryParams['status'] = _selectedEnquiriesType;
+      }
+
+      if (enquirySelectedFromDate != null && enquirySelectedToDate != null) {
+        queryParams['startDate'] =
+            "${enquirySelectedFromDate!.year}-${enquirySelectedFromDate!.month.toString().padLeft(2, '0')}-${enquirySelectedFromDate!.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${enquirySelectedToDate!.year}-${enquirySelectedToDate!.month.toString().padLeft(2, '0')}-${enquirySelectedToDate!.day.toString().padLeft(2, '0')}";
+        queryParams['fromDate'] = enquirySelectedFromDate!.toIso8601String();
+        queryParams['toDate'] = enquirySelectedToDate!.toIso8601String();
+      } else if (enquirySelectedFromDate != null) {
+        queryParams['startDate'] =
+            "${enquirySelectedFromDate!.year}-${enquirySelectedFromDate!.month.toString().padLeft(2, '0')}-${enquirySelectedFromDate!.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] = queryParams['startDate']!;
+      }
+
+      final primaryUri = Uri.parse('$backendUrl/api/branch-manager/new-enquiries-bigquery')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/admin/new-enquiries-bigquery')
+          .replace(queryParameters: queryParams);
+
+      http.Response? response;
+      try {
+        response = await http.get(primaryUri).timeout(const Duration(seconds: 25));
+        if (response.statusCode != 200) {
+          debugPrint("⚠️ Primary enquiries BQ endpoint returned ${response.statusCode}, trying admin endpoint");
+          response = await http.get(fallbackUri).timeout(const Duration(seconds: 25));
+        }
+      } catch (netErr) {
+        debugPrint("⚠️ Primary enquiries BQ endpoint error: $netErr, trying fallback endpoint");
+        try {
+          response = await http.get(fallbackUri).timeout(const Duration(seconds: 25));
+        } catch (netErrFallback) {
+          debugPrint("⚠️ Admin enquiries BQ endpoint error: $netErrFallback");
+        }
+      }
+
+      if (response != null && response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          final int totalCount = jsonResponse['totalCount'] ?? jsonResponse['total'] ?? listData.length;
+          final int totalPgs = jsonResponse['totalPages'] ??
+              ((totalCount / enquiryLimit).ceil().clamp(1, 1 << 31));
+
+          enquiryTotalDocs = totalCount;
+          enquiryTotalPages = totalPgs;
+          enquiryCurrentPage = page;
+
+          List<EnquiryModel> tempEnquiryList = [];
+          for (var item in listData) {
+            if (item is Map) {
+              final map = Map<String, dynamic>.from(item);
+              tempEnquiryList.add(_mapToEnquiryModel(map));
+            }
+          }
+
+          enquirySM.clear();
+          enquirySM.addAll(tempEnquiryList);
+          filteredEnquirySM = List.from(enquirySM);
+          isBackendServerNotFound = false;
+          backendServerErrorMessage = null;
+          return;
+        }
+      }
+
+      isBackendServerNotFound = true;
+      backendServerErrorMessage = (response != null && response.statusCode != 200)
+          ? (response.statusCode == 404
+              ? "Backend server not found"
+              : "Backend server error (Status: ${response.statusCode})")
+          : "Backend server not found";
+
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Backend server not found"),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
+      enquirySM.clear();
+      filteredEnquirySM.clear();
+      enquiryTotalDocs = 0;
+    } catch (e, st) {
+      debugPrint("Error fetching enquiry page: $e\n$st");
+      isBackendServerNotFound = true;
+      backendServerErrorMessage = "Backend server not found";
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Backend server not found"),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
+      enquirySM.clear();
+      filteredEnquirySM.clear();
+      enquiryTotalDocs = 0;
+    } finally {
+      isEnquiryLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _fetchEnquiryPageFirestoreFallback(int page, String regionId) async {
     final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchEnquiryPage',
+      functionName: 'fetchEnquiryPageFirestoreFallback',
     );
     try {
       enquiryCurrentPage = page;
@@ -14661,71 +14944,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       for (var doc in querySnapshot.docs) {
         var map = doc.data();
-        String customerPhone = "";
-        if (map["CUSTOMER_PHONE"] is String) {
-          customerPhone = map["CUSTOMER_PHONE"] ?? "";
-        } else if (map["CUSTOMER_PHONE"] is List) {
-          customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
-              ? (map["CUSTOMER_PHONE"] as List).first.toString()
-              : "";
-        }
-
-        tempEnquiryList.add(
-          EnquiryModel(
-            doc.id,
-            map["CUSTOMER_CATEGORY"] ?? "",
-            map["BUILDING_NAME"] ?? "",
-            map["BUILDING_ID"] ?? "",
-            _parseToInt(map["SORT_NUMBER"]),
-            map["CUSTOMER_NAME"] ?? "",
-            customerPhone,
-            map["CUSTOMER_ID"] ?? "",
-            map["ROUTE_NUMBER"] ?? "",
-            map["BUILDING_NUMBER"] ?? "",
-            map["BUILDING_LOCATION"] ?? "",
-            map["DND_STATUS"] ?? "",
-            map["RECENTLY_ADDED"] ?? "",
-            map["VACATION_STATUS"] ?? "",
-            map["ENQUIRY_STATUS"] ?? "",
-            map["FOLLOWUP_STATUS"] ?? "",
-            map["ROOM_NUMBER"] ?? "",
-            map["FLOOR"] ?? "",
-            _parseToInt(map["REQUIRED_BOTTLES"]),
-            _parseToInt(map["DSR_BOTTLES"]),
-            _parseToDouble(map["CUSTOMER_PRICE"]),
-            (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-            (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-            (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ??
-                DateTime.now(),
-            map["WHATSAPP_NUMBER"] ?? "",
-            map["DELIVERY_DAY"] != null
-                ? List<String>.from(map["DELIVERY_DAY"])
-                : [],
-            map["EMAIL_ID"] ?? "",
-            map["LOCATION"] ?? "",
-            map["STREET_NAME"] ?? "",
-            map["MAIN_ROAD"] ?? "",
-            map["ADDED_BY_NAME"] ?? "",
-            "",
-            _parseToDouble(map["LATITUDE"]),
-            _parseToDouble(map["LONGITUDE"]),
-            map["ADDED_ADMIN_TYPE"] ?? "",
-            map["REGION"] ?? "",
-            map["LAND_MARK"] ?? "",
-            map["ADDED_BY_NAME"] ?? "",
-            map["REMARKS"] ?? "",
-            map["CUSTOMER_COMMON_REMARK"] ?? "",
-            map["SECTION"] ?? "",
-            map["CREDIT_LIMIT"] ?? "",
-            map["PAYMENT_MODE"] ?? "",
-            map["PAYMENT_TERM"] ?? "",
-            map["CURRENT_SUPPLIER"] ?? "",
-            map["ORDER_STATUS"] ?? "",
-            map["PET_BOTTLE_CUSTOMER"] ?? "",
-            map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
-            customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
-          ),
-        );
+        map["id"] = doc.id;
+        tempEnquiryList.add(_mapToEnquiryModel(map));
       }
 
       enquirySM.clear();
@@ -14741,41 +14961,46 @@ class SalesManagerMainProvider with ChangeNotifier {
         }
       }
     } catch (e) {
-      debugPrint("Error fetching enquiry page: $e");
+      debugPrint("Error fetching enquiry page from Firestore: $e");
     } finally {
       session.end();
-      isEnquiryLoading = false;
-      notifyListeners();
     }
   }
 
   void filterEnquiriesByRoutePaginated(
-      RouteOrExecutiveModel? suggestion, String regionId) {
+      RouteOrExecutiveModel? suggestion, String regionId, {String? regionName}) {
     if (suggestion == null) {
       selectedNewEnquiryRoute = '';
+      selectedNewEnquiryExecutiveId = '';
     } else {
-      selectedNewEnquiryRoute = suggestion.displayName;
+      if (suggestion.type == "route") {
+        selectedNewEnquiryRoute = suggestion.displayName;
+        selectedNewEnquiryExecutiveId = '';
+      } else {
+        selectedNewEnquiryExecutiveId = suggestion.id;
+        selectedNewEnquiryRoute = '';
+      }
     }
     notifyListeners();
-    fetchEnquiriesPaginated(regionId, isRefresh: true);
+    fetchEnquiriesPaginated(regionId, regionName: regionName, isRefresh: true);
   }
 
   void setEnquiryFilterDateRange(
-      DateTime? start, DateTime? end, String regionId) {
+      DateTime? start, DateTime? end, String regionId, {String? regionName}) {
     enquirySelectedFromDate = start;
     enquirySelectedToDate = end;
     notifyListeners();
-    fetchEnquiriesPaginated(regionId, isRefresh: true);
+    fetchEnquiriesPaginated(regionId, regionName: regionName, isRefresh: true);
   }
 
-  void clearEnquiryFilters(String regionId) {
+  void clearEnquiryFilters(String regionId, {String? regionName}) {
     enquirySelectedFromDate = null;
     enquirySelectedToDate = null;
     selectedNewEnquiryRoute = '';
     selectedNewEnquiryExecutiveId = '';
     selectedNewEnquiryFilterName = '';
     notifyListeners();
-    fetchEnquiriesPaginated(regionId, isRefresh: true);
+    fetchEnquiriesPaginated(regionId, regionName: regionName, isRefresh: true);
   }
 
   bool isExportingEnquiriesExcel = false;

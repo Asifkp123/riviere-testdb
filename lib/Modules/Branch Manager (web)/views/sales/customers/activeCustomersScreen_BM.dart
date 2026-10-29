@@ -128,21 +128,6 @@ class ActiveCustomersScreenGM extends StatelessWidget {
 
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, value, child) {
-        if (value.isBackendServerNotFound) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).hideCurrentSnackBar();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Backend server not found'),
-                  backgroundColor: Colors.red,
-                  duration: Duration(seconds: 4),
-                ),
-              );
-            }
-          });
-        }
-
         return Column(
           children: [
             Padding(
