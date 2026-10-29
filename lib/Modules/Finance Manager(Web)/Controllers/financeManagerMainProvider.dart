@@ -13561,7 +13561,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         "🔥 [FM Telemetry] fetchCustomersByPaymentType started (paymentType=$fromWhere)");
     try {
       customersByPaymentTypeList.clear();
-      notifyListeners();
+      // Do not notifyListeners() here to avoid premature dashboard rebuilding while dialog mounts
 
       // Format dates to YYYY-MM-DD
       final startDateStr =
@@ -13580,37 +13580,49 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
-          customersByPaymentTypeList =
-              List<Map<String, dynamic>>.from(listData.map((item) {
-            final m = Map<String, dynamic>.from(item);
-            m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
+          final List<Map<String, dynamic>> processed = [];
+          for (var i = 0; i < listData.length; i++) {
+            final raw = listData[i];
+            final m = raw is Map<String, dynamic>
+                ? raw
+                : Map<String, dynamic>.from(raw as Map);
+            m['customer code'] =
+                m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
             m['REFERENCE_CODE'] = (m['REFERENCE_CODE'] ??
-                        m['reference_code'] ??
-                        m['referenceCode'] ??
-                        m['PAYMENT_REFERENCE'] ??
-                        m['REFERENCE_NO'] ??
-                        m['REF_CODE'] ??
-                        '')
+                    m['reference_code'] ??
+                    m['referenceCode'] ??
+                    m['PAYMENT_REFERENCE'] ??
+                    m['REFERENCE_NO'] ??
+                    m['REF_CODE'] ??
+                    '')
+                .toString()
+                .trim();
+            m['paymentStatus'] = (m['paymentStatus'] ??
+                    m['PAYMENT_LINK_STATUS'] ??
+                    m['BANK_TRANSFER_STATUS'] ??
+                    m['PAYMENT_STATUS'] ??
+                    m['status'] ??
+                    '')
+                .toString()
+                .trim();
+            m['PAYMENT_LINK_STATUS'] =
+                (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '')
                     .toString()
                     .trim();
-                m['paymentStatus'] = (m['PAYMENT_LINK_STATUS'] ??
-                        m['BANK_TRANSFER_STATUS'] ??
-                        m['paymentStatus'] ??
-                        m['PAYMENT_STATUS'] ??
-                        m['status'] ??
-                        '')
+            m['BANK_TRANSFER_STATUS'] =
+                (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '')
                     .toString()
                     .trim();
-                m['PAYMENT_LINK_STATUS'] = (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '').toString().trim();
-                m['BANK_TRANSFER_STATUS'] = (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '').toString().trim();
-                m['paymentMethod'] = (m['paymentMethod'] ??
-                        m['payment_method'] ??
-                        (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
-                        (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
-                        '')
-                    .toString()
-                    .trim();return m;
-          }));
+            m['paymentMethod'] = (m['paymentMethod'] ??
+                    m['payment_method'] ??
+                    (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
+                    (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
+                    '')
+                .toString()
+                .trim();
+            processed.add(m);
+          }
+          customersByPaymentTypeList = processed;
           await _enrichCustomerCodes(customersByPaymentTypeList);
           print(
               "✅ [FM Telemetry] fetchCustomersByPaymentType completed: ${customersByPaymentTypeList.length} items");
@@ -14442,7 +14454,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //   } catch (e, stackTrace) {
   //     session.trackError(e.toString(), stackTrace);
   //     print(
-  //         "❌ [FM Telemetry] Exception while fetching region-wise customers by payment type report: $e");
+  //         
+  //"❌ [FM Telemetry] Exception while fetching region-wise customers by payment type report: $e");
   //     print(stackTrace);
   //   } finally {
   //     session.end();
@@ -14459,7 +14472,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         "🔥 [FM Telemetry] fetchCustomersByPaymentTypeForBM started (fromWhere=$fromWhere, regionId=$regionId)");
     try {
       customersByPaymentTypeList.clear();
-      notifyListeners();
+      // Do not notifyListeners() here to avoid premature dashboard rebuilding while dialog mounts
 
       // Format dates to YYYY-MM-DD
       final startDateStr =
@@ -14480,37 +14493,49 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
-          customersByPaymentTypeList =
-              List<Map<String, dynamic>>.from(listData.map((item) {
-            final m = Map<String, dynamic>.from(item);
-            m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
+          final List<Map<String, dynamic>> processed = [];
+          for (var i = 0; i < listData.length; i++) {
+            final raw = listData[i];
+            final m = raw is Map<String, dynamic>
+                ? raw
+                : Map<String, dynamic>.from(raw as Map);
+            m['customer code'] =
+                m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
             m['REFERENCE_CODE'] = (m['REFERENCE_CODE'] ??
-                        m['reference_code'] ??
-                        m['referenceCode'] ??
-                        m['PAYMENT_REFERENCE'] ??
-                        m['REFERENCE_NO'] ??
-                        m['REF_CODE'] ??
-                        '')
+                    m['reference_code'] ??
+                    m['referenceCode'] ??
+                    m['PAYMENT_REFERENCE'] ??
+                    m['REFERENCE_NO'] ??
+                    m['REF_CODE'] ??
+                    '')
+                .toString()
+                .trim();
+            m['paymentStatus'] = (m['paymentStatus'] ??
+                    m['PAYMENT_LINK_STATUS'] ??
+                    m['BANK_TRANSFER_STATUS'] ??
+                    m['PAYMENT_STATUS'] ??
+                    m['status'] ??
+                    '')
+                .toString()
+                .trim();
+            m['PAYMENT_LINK_STATUS'] =
+                (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '')
                     .toString()
                     .trim();
-                m['paymentStatus'] = (m['PAYMENT_LINK_STATUS'] ??
-                        m['BANK_TRANSFER_STATUS'] ??
-                        m['paymentStatus'] ??
-                        m['PAYMENT_STATUS'] ??
-                        m['status'] ??
-                        '')
+            m['BANK_TRANSFER_STATUS'] =
+                (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '')
                     .toString()
                     .trim();
-                m['PAYMENT_LINK_STATUS'] = (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '').toString().trim();
-                m['BANK_TRANSFER_STATUS'] = (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '').toString().trim();
-                m['paymentMethod'] = (m['paymentMethod'] ??
-                        m['payment_method'] ??
-                        (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
-                        (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
-                        '')
-                    .toString()
-                    .trim();return m;
-          }));
+            m['paymentMethod'] = (m['paymentMethod'] ??
+                    m['payment_method'] ??
+                    (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
+                    (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
+                    '')
+                .toString()
+                .trim();
+            processed.add(m);
+          }
+          customersByPaymentTypeList = processed;
           await _enrichCustomerCodes(customersByPaymentTypeList);
           print(
               "✅ [FM Telemetry] fetchCustomersByPaymentTypeForBM completed: ${customersByPaymentTypeList.length} items");
