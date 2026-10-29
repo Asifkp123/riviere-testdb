@@ -363,10 +363,18 @@ class AuthProviderForStoreManager with ChangeNotifier {
               setRouteListLoader(false);
 
               if (context.mounted) {
+                final staff = storeManagerProvider.currentStaffDetails;
+                final regionId = staff?.staffRegionId ?? prefs.getString('staffRegionId');
+                final routeList = staff?.staffRouteId ?? prefs.getStringList('staffRouteId');
+                final routeId = (routeList != null && routeList.isNotEmpty) ? routeList.first : null;
+
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
-                      builder: (context) => HomeScreenForStoreManagerWeb()),
+                      builder: (context) => HomeScreenForStoreManagerWeb(
+                        regionId: regionId,
+                        routeId: routeId,
+                      )),
                 );
               }
             } else {
@@ -445,10 +453,18 @@ class AuthProviderForStoreManager with ChangeNotifier {
               setRouteListLoader(false);
 
               if (context.mounted) {
+                final staff = storeManagerProvider.currentStaffDetails;
+                final regionId = staff?.staffRegionId ?? prefs.getString('staffRegionId');
+                final routeList = staff?.staffRouteId ?? prefs.getStringList('staffRouteId');
+                final routeId = (routeList != null && routeList.isNotEmpty) ? routeList.first : null;
+
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
-                      builder: (context) => HomeScreenForStoreManagerWeb()),
+                      builder: (context) => HomeScreenForStoreManagerWeb(
+                        regionId: regionId,
+                        routeId: routeId,
+                      )),
                 );
               }
             } else {

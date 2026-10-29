@@ -1595,6 +1595,7 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> updateData = {
         "CALLED_STATUS": "Rescheduled",
         "CALL_TYPE_STATUS": "RESCHEDULED",
+        "COMPLAINT_STATUS": "Rescheduled",
         "ORDER_STATUS": "Rescheduled",
         "PHONE_ORDER_STATUS": "Rescheduled",
         "STATUS": "Rescheduled",
@@ -1632,6 +1633,9 @@ class SalesManProvider extends ChangeNotifier {
       batch.set(db.collection('CUSTOMER_COMPLAINTS').doc(docId), updateData,
           SetOptions(merge: true));
       session.trackWrite('CUSTOMER_COMPLAINTS', 'doc');
+      batch.set(db.collection('TICKETS').doc(docId), updateData,
+          SetOptions(merge: true));
+      session.trackWrite('TICKETS', 'doc');
 
       // Also update SERVICE_REQUEST if it exists
       batch.set(
@@ -11989,6 +11993,14 @@ class SalesManProvider extends ChangeNotifier {
       "ACTIVE_ACCESSORIES": cancelProductsMap,
     });
     session.trackUpdate('CUSTOMERS', 'doc');
+    final refData = await _getCustomerReferralData(
+      customerData.customerId,
+      customerData: customerData,
+      salesMap: salesMap,
+    );
+    cancelAgreementMap["REFERAL_BY_NAME"] = refData["REFERAL_BY_NAME"] ?? "";
+    cancelAgreementMap["REFERAL_BY_STAFF_TYPE"] = refData["REFERAL_BY_STAFF_TYPE"] ?? "";
+
     await db
         .collection("SERVICE_AGREEMENTS")
         .doc("Cl$key")
@@ -12170,6 +12182,14 @@ class SalesManProvider extends ChangeNotifier {
 
       final updatedDoc = await customerRef.get();
       session.trackRead('CUSTOMERS', 'query', 1);
+
+      final refData = await _getCustomerReferralData(
+        customerData.customerId,
+        customerData: customerData,
+        salesMap: salesMap,
+      );
+      cancelAgreementMap["REFERAL_BY_NAME"] = refData["REFERAL_BY_NAME"] ?? "";
+      cancelAgreementMap["REFERAL_BY_STAFF_TYPE"] = refData["REFERAL_BY_STAFF_TYPE"] ?? "";
 
       await db
           .collection("SERVICE_AGREEMENTS")
@@ -12879,6 +12899,66 @@ class SalesManProvider extends ChangeNotifier {
     session.end();
   }
 
+  Future<Map<String, String>> _getCustomerReferralData(
+    String customerId, {
+    CustomerDetailsModel? customerData,
+    Map<String, dynamic>? salesMap,
+  }) async {
+    String refName = "";
+    String refStaffType = "";
+
+    // 1. Check if salesMap already has them
+    if (salesMap != null) {
+      refName = (salesMap["REFERAL_BY_NAME"] ?? "").toString().trim();
+      refStaffType = (salesMap["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
+    }
+
+    // 2. Check customerData model if available
+    if (customerData != null) {
+      if (refName.isEmpty) {
+        refName = customerData.referralByName.trim();
+        if (refName.isEmpty) {
+          refName = customerData.addedByName.trim();
+        }
+      }
+      if (refStaffType.isEmpty) {
+        refStaffType = customerData.referralByStaffType.trim();
+        if (refStaffType.isEmpty) {
+          refStaffType = (customerData.addedByType ?? "").trim();
+        }
+      }
+    }
+
+    // 3. Fallback: fetch directly from CUSTOMERS collection
+    if ((refName.isEmpty || refStaffType.isEmpty) && customerId.isNotEmpty) {
+      try {
+        final doc = await db.collection("CUSTOMERS").doc(customerId).get();
+        if (doc.exists) {
+          final data = doc.data() ?? {};
+          if (refName.isEmpty) {
+            refName = (data["REFERAL_BY_NAME"] ?? "").toString().trim();
+            if (refName.isEmpty) {
+              refName = (data["ADDED_BY_NAME"] ?? "").toString().trim();
+            }
+          }
+          if (refStaffType.isEmpty) {
+            refStaffType = (data["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
+            if (refStaffType.isEmpty) {
+              refStaffType = (data["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching referral data from CUSTOMERS for $customerId: $e");
+      }
+    }
+
+    return {
+      "REFERAL_BY_NAME": refName,
+      "REFERAL_BY_STAFF_TYPE": refStaffType,
+    };
+  }
+
   Future<void> createAgreement(
       Map<String, dynamic> salesMap,
       Map<String, dynamic> agreementMap,
@@ -13187,6 +13267,14 @@ class SalesManProvider extends ChangeNotifier {
         {...expandedFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap},
         SetOptions(merge: true));
     session.trackWrite('CUSTOMERS', 'doc', 1);
+    final refData = await _getCustomerReferralData(
+      customerData.customerId,
+      customerData: customerData,
+      salesMap: salesMap,
+    );
+    agreementMap["REFERAL_BY_NAME"] = refData["REFERAL_BY_NAME"] ?? "";
+    agreementMap["REFERAL_BY_STAFF_TYPE"] = refData["REFERAL_BY_STAFF_TYPE"] ?? "";
+
     await db
         .collection("SERVICE_AGREEMENTS")
         .doc("$prefix$key")
@@ -13328,6 +13416,14 @@ class SalesManProvider extends ChangeNotifier {
         {...expandedFiveGallonMap, "ACTIVE_ACCESSORIES": lostProductsMap},
         SetOptions(merge: true));
     session.trackWrite('CUSTOMERS', 'doc');
+
+    final refData = await _getCustomerReferralData(
+      customerData.customerId,
+      customerData: customerData,
+      salesMap: salesMap,
+    );
+    lostAgreementMap["REFERAL_BY_NAME"] = refData["REFERAL_BY_NAME"] ?? "";
+    lostAgreementMap["REFERAL_BY_STAFF_TYPE"] = refData["REFERAL_BY_STAFF_TYPE"] ?? "";
 
     await db
         .collection("SERVICE_AGREEMENTS")

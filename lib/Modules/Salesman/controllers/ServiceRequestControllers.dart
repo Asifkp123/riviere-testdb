@@ -1607,6 +1607,17 @@ class Servicerequestcontrollers extends ChangeNotifier {
     if (customerData.containsKey("PRODUCTS")) {
       serviceAgreementMap["PRODUCTS"] = customerData["PRODUCTS"] ?? {};
     }
+    String refName = (customerData["REFERAL_BY_NAME"] ?? "").toString().trim();
+    if (refName.isEmpty) {
+      refName = (customerData["ADDED_BY_NAME"] ?? "").toString().trim();
+    }
+    String refStaffType = (customerData["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
+    if (refStaffType.isEmpty) {
+      refStaffType = (customerData["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
+    }
+    serviceAgreementMap["REFERAL_BY_NAME"] = refName;
+    serviceAgreementMap["REFERAL_BY_STAFF_TYPE"] = refStaffType;
+
     print('customerId is snackbar $customerId');
     await db
         .collection("SERVICE_AGREEMENTS")
@@ -1712,6 +1723,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
     if (customerData.containsKey("PRODUCTS")) {
       serviceAgreementMap["PRODUCTS"] = customerData["PRODUCTS"] ?? {};
     }
+    String returnRefName = (customerData["REFERAL_BY_NAME"] ?? "").toString().trim();
+    if (returnRefName.isEmpty) {
+      returnRefName = (customerData["ADDED_BY_NAME"] ?? "").toString().trim();
+    }
+    String returnRefStaffType = (customerData["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
+    if (returnRefStaffType.isEmpty) {
+      returnRefStaffType = (customerData["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
+    }
+    serviceAgreementMap["REFERAL_BY_NAME"] = returnRefName;
+    serviceAgreementMap["REFERAL_BY_STAFF_TYPE"] = returnRefStaffType;
 
     print('customerId is snackbar $customerId');
     try {

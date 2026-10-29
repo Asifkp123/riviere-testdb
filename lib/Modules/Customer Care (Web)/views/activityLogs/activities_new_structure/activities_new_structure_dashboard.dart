@@ -2586,38 +2586,84 @@ class TaskListItem extends StatelessWidget {
                       ),
                   ],
                 ),
-                const SizedBox(width: 16),
-
-                // Time
-                // SvgPicture.asset(
-                //   'assets/web/icons/timeHalfPassIcon.svg',
-                //   width: 16,
-                // ),
-                // const SizedBox(width: 4),
-                // Text(
-                //   task.time,
-                //   style: GoogleFonts.poppins(
-                //     color: Colors.grey[600],
-                //     fontWeight: FontWeight.w400,
-                //     fontSize: 13,
-                //   ),
-                // ),
-
-                // Delivery Time if present
-                if (task.deliveryTime != "-" &&
-                    task.deliveryTime.isNotEmpty) ...[
-                  const SizedBox(width: 16),
-                  Icon(Icons.access_time_outlined,
-                      size: 16, color: Colors.grey[600]),
-                  const SizedBox(width: 4),
-                  Text(
-                    task.deliveryTime,
-                    style: GoogleFonts.poppins(
-                      color: Colors.grey[600],
-                      fontWeight: FontWeight.w400,
-                      fontSize: 13,
-                    ),
+                if (task.callType.trim().toUpperCase() == 'PHONEORDER' ||
+                    task.callType.trim().toUpperCase() == 'PHONE_ORDER' ||
+                    task.callType.trim().toUpperCase() == 'PHONE ORDER' ||
+                    task.callType.trim().toUpperCase() == 'PHONEORDERS' ||
+                    task.callType.trim().toUpperCase() == 'PHONE_ORDERS') ...[
+                  Builder(
+                    builder: (context) {
+                      final expDel = getPhoneOrderExpectedDelivery(task);
+                      if (expDel.isNotEmpty && expDel != "-") {
+                        return Padding(
+                          padding: const EdgeInsets.only(left: 16),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.schedule_outlined,
+                                  size: 16, color: Colors.grey[600]),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Expected: $expDel',
+                                style: GoogleFonts.poppins(
+                                  color: Colors.grey[600],
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
                   ),
+                  Builder(
+                    builder: (context) {
+                      final delTime = getPhoneOrderDeliveryTime(task);
+                      if (delTime.isNotEmpty && delTime != "-") {
+                        return Padding(
+                          padding: const EdgeInsets.only(left: 16),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.access_time_outlined,
+                                  size: 16, color: Colors.grey[600]),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Delivery: $delTime',
+                                style: GoogleFonts.poppins(
+                                  color: Colors.grey[600],
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ] else ...[
+                  const SizedBox(width: 16),
+
+                  // Delivery Time if present
+                  if (task.deliveryTime != "-" &&
+                      task.deliveryTime.isNotEmpty) ...[
+                    const SizedBox(width: 16),
+                    Icon(Icons.access_time_outlined,
+                        size: 16, color: Colors.grey[600]),
+                    const SizedBox(width: 4),
+                    Text(
+                      task.deliveryTime,
+                      style: GoogleFonts.poppins(
+                        color: Colors.grey[600],
+                        fontWeight: FontWeight.w400,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
                 ],
               ],
             ),
@@ -2835,6 +2881,72 @@ String formatUAEActivityTime(dynamic rawVal) {
   if (str.isEmpty || str == '-' || str == 'null' || str == 'N/A') return "-";
   String formatted = ActivityModel.formatToUAEFormattedTime(rawVal);
   return formatted != "-" ? formatted : str;
+}
+
+String getPhoneOrderExpectedDelivery(ActivityModel activity) {
+  if (activity.expectedDelivery.isNotEmpty &&
+      activity.expectedDelivery != "-" &&
+      activity.expectedDelivery != "null" &&
+      activity.expectedDelivery != "N/A") {
+    return activity.expectedDelivery.trim();
+  } else if (activity.phoneOrderDeliveryTime.isNotEmpty &&
+      activity.phoneOrderDeliveryTime != "-" &&
+      activity.phoneOrderDeliveryTime != "null" &&
+      activity.phoneOrderDeliveryTime != "N/A") {
+    return activity.phoneOrderDeliveryTime.trim();
+  }
+
+  return "-";
+}
+
+String getPhoneOrderDeliveryTime(ActivityModel activity) {
+  String timeToFormat = "";
+  if (activity.completedByDate.isNotEmpty &&
+      activity.completedByDate != "-" &&
+      activity.completedByDate != "null" &&
+      activity.completedByDate != "N/A") {
+    timeToFormat = activity.completedByDate;
+  } else if (activity.statusActionDateTime.isNotEmpty &&
+      activity.statusActionDateTime != "-" &&
+      activity.statusActionDateTime != "null" &&
+      activity.statusActionDateTime != "N/A" &&
+      (activity.phoneOrderDeliveryStatus.trim().toUpperCase() == 'DELIVERED' ||
+          activity.phoneOrderDeliveryStatus.trim().toUpperCase() == 'COMPLETED')) {
+    timeToFormat = activity.statusActionDateTime;
+  }
+
+  if (timeToFormat.isEmpty ||
+      timeToFormat == "-" ||
+      timeToFormat == "null" ||
+      timeToFormat == "N/A") {
+    return "-";
+  }
+
+  String trimmed = timeToFormat.trim();
+  if (RegExp(r'^\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)$').hasMatch(trimmed)) {
+    return trimmed;
+  }
+
+  try {
+    DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(trimmed);
+    return DateFormat('hh:mm a').format(parsedTime);
+  } catch (_) {}
+
+  DateTime? parsed = DateTime.tryParse(trimmed);
+  if (parsed != null) {
+    DateTime uaeDateTime = parsed.toUtc().add(const Duration(hours: 4));
+    return DateFormat('hh:mm a').format(uaeDateTime);
+  }
+  try {
+    DateTime parsedSimple = DateFormat('HH:mm:ss').parse(trimmed);
+    return DateFormat('hh:mm a').format(parsedSimple);
+  } catch (_) {}
+  try {
+    DateTime parsedHourMin = DateFormat('HH:mm').parse(trimmed);
+    return DateFormat('hh:mm a').format(parsedHourMin);
+  } catch (_) {}
+
+  return trimmed;
 }
 
 String getActivityType(String type) {
@@ -4328,6 +4440,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                     activity.phoneOrderDeliveryDate)),
                             const SizedBox(height: 16),
                             _buildDetailItem(
+                                'Expected Delivery',
+                                _getPhoneOrderExpectedDelivery(activity)),
+                            const SizedBox(height: 16),
+                            _buildDetailItem(
                                 'Delivery Time', _getPhoneOrderDeliveryTime(activity)),
                             const SizedBox(height: 16),
                             _buildDetailItem('Urgent Order',
@@ -4833,47 +4949,14 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     }
   }
 
-  // Helper method to format/fallback delivery time for phone orders
+  // Helper method to format expected delivery (DELIVERY_TIME) for phone orders
+  String _getPhoneOrderExpectedDelivery(ActivityModel activity) {
+    return getPhoneOrderExpectedDelivery(activity);
+  }
+
+  // Helper method to format delivery time (COMPLETED_BY_DATE with UAE time conversion) for phone orders
   String _getPhoneOrderDeliveryTime(ActivityModel activity) {
-    String timeToFormat = "";
-    if (activity.deliveryTime.isNotEmpty &&
-        activity.deliveryTime != "-" &&
-        activity.deliveryTime != "null" &&
-        activity.deliveryTime != "N/A") {
-      timeToFormat = activity.deliveryTime;
-    } else if (activity.phoneOrderDeliveryTime.isNotEmpty &&
-        activity.phoneOrderDeliveryTime != "-" &&
-        activity.phoneOrderDeliveryTime != "null" &&
-        activity.phoneOrderDeliveryTime != "N/A") {
-      timeToFormat = activity.phoneOrderDeliveryTime;
-    } else if (activity.time.isNotEmpty &&
-        activity.time != "-" &&
-        activity.time != "null" &&
-        activity.time != "N/A") {
-      timeToFormat = activity.time;
-    }
-
-    if (timeToFormat.isEmpty) return "-";
-
-    String trimmed = timeToFormat.trim();
-    DateTime? parsed = DateTime.tryParse(trimmed);
-    if (parsed != null) {
-      return DateFormat('hh:mm a').format(parsed);
-    }
-    try {
-      DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(trimmed);
-      return DateFormat('hh:mm a').format(parsedTime);
-    } catch (_) {}
-    try {
-      DateTime parsedSimple = DateFormat('HH:mm:ss').parse(trimmed);
-      return DateFormat('hh:mm a').format(parsedSimple);
-    } catch (_) {}
-    try {
-      DateTime parsedHourMin = DateFormat('HH:mm').parse(trimmed);
-      return DateFormat('hh:mm a').format(parsedHourMin);
-    } catch (_) {}
-
-    return trimmed;
+    return getPhoneOrderDeliveryTime(activity);
   }
 
   Widget _buildTicketDetailsCard(ActivityModel activity, BuildContext context) {

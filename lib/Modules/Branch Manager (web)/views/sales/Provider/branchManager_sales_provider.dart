@@ -1,6 +1,6 @@
 import 'package:riviere/Services/firestore_logger.dart';
+import 'dart:convert';
 import 'dart:typed_data';
-import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/foundation.dart';
@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:excel/excel.dart' as excelLib;
 import 'package:universal_html/html.dart' as html;
 import 'package:share_plus/share_plus.dart';
+import 'package:http/http.dart' as http;
+import 'package:riviere/utils/api_urls.dart';
 
 import '../../../../../Models/productModel.dart';
 import '../../../Branch Controller/branchProvider.dart';
@@ -95,7 +97,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }
 
   bool loaderBool = false;
-  Future<void> fetchBranchWiseSalesMan(String status) async {
+  Future<void> fetchBranchWiseSalesMan(String status, {String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBranchWiseSalesMan',
     );
@@ -109,7 +111,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     loaderBool = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionID = prefs.getString('regionId').toString();
+    String regionID = (regionId != null && regionId.isNotEmpty)
+        ? regionId
+        : prefs.getString('regionId').toString();
     String region = prefs.getString('region').toString();
 
     final querySnapshot = await db
@@ -704,225 +708,222 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }
 
   bool isExportingExcel = false;
+  double _customerExcelProgress = 0.0;
+  double get customerExcelProgress => _customerExcelProgress;
 
-  Future<void> exportNewCustomersToExcel({
-    required String screenType, // 'BM', 'GM', or 'GM_HOME'
-    required String from,
-    required String routeNo,
+  /// Download New Customers Report as Excel following downloadExcelPriceReport pattern
+  Future<void> exportNewCustomersExcel({
+    BuildContext? context,
+    String? region,
     String? regionId,
+    String? routeNo,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? from,
+    String? screenType,
   }) async {
-    isExportingExcel = true;
-    notifyListeners();
+    if (isExportingExcel) return;
 
     try {
-      String resolvedRegionID = '';
-      if (screenType == 'BM') {
+      isExportingExcel = true;
+      _customerExcelProgress = 0.0;
+      notifyListeners();
+
+      String effRegion = (region ?? selectedRegionIdForCustomer).trim();
+      String effRegionId = (regionId ?? '').trim();
+
+      if ((effRegion.isEmpty || effRegion == 'Region' || effRegion == 'All') &&
+          (effRegionId.isEmpty || effRegionId == 'all')) {
         final prefs = await SharedPreferences.getInstance();
-        resolvedRegionID = prefs.getString('regionId') ?? '';
-      } else if (screenType == 'GM') {
-        resolvedRegionID = regionId ?? regionIdpassed;
+        final storedRegion = prefs.getString('region');
+        final storedRegionId = prefs.getString('regionId');
+        if (storedRegionId != null && storedRegionId.trim().isNotEmpty && storedRegionId != 'all') {
+          effRegionId = storedRegionId.trim();
+        }
+        if (storedRegion != null && storedRegion.trim().isNotEmpty && storedRegion != 'All' && storedRegion != 'Region') {
+          effRegion = storedRegion.trim();
+        }
       }
 
-      Query query;
-      if (screenType == 'GM_HOME') {
-        query = _baseCustomerQueryGMHome(from, routeNo);
-      } else {
-        query = _baseCustomerQuery(resolvedRegionID, from, routeNo);
+      final Map<String, String> queryParams = {};
+
+      if (effRegionId.isNotEmpty && effRegionId != 'all') {
+        queryParams['regionId'] = effRegionId;
+      }
+      if (effRegion.isNotEmpty && effRegion != 'All' && effRegion != 'Region') {
+        queryParams['region'] = effRegion;
+        queryParams['regionName'] = effRegion;
       }
 
-      // Sort by ADDED_DATE exactly as getBranchAllNewCustomers does
-      query = query.orderBy('ADDED_DATE', descending: true);
+      final effRoute = (routeNo ?? selectedActivityRoutee ?? routeNoSelected).trim();
+      if (effRoute.isNotEmpty && effRoute != 'All' && effRoute != 'Route') {
+        queryParams['route'] = effRoute;
+        queryParams['routeNumber'] = effRoute;
+      }
 
-      final snap = await query.get();
+      final effStaffType = (staffType ?? filterSelectedCategory ?? '').trim();
+      if (effStaffType.isNotEmpty && effStaffType != 'All' && effStaffType != 'Select Added Type') {
+        queryParams['staffType'] = effStaffType;
+        queryParams['addedAdminType'] = effStaffType;
+      }
 
-      if (snap.docs.isEmpty) {
-        isExportingExcel = false;
-        notifyListeners();
+      final effFrom = fromDate ?? _selectedFromDate;
+      final effTo = toDate ?? _selectedToDate;
+      if (effFrom != null) {
+        queryParams['fromDate'] = effFrom.toIso8601String();
+        queryParams['startDate'] =
+            "${effFrom.year}-${effFrom.month.toString().padLeft(2, '0')}-${effFrom.day.toString().padLeft(2, '0')}";
+      }
+      if (effTo != null) {
+        queryParams['toDate'] = DateTime(effTo.year, effTo.month, effTo.day, 23, 59, 59).toIso8601String();
+        queryParams['endDate'] =
+            "${effTo.year}-${effTo.month.toString().padLeft(2, '0')}-${effTo.day.toString().padLeft(2, '0')}";
+      }
+
+      if (from != null && from.trim().isNotEmpty) {
+        queryParams['from'] = from.trim();
+      }
+      if (screenType != null && screenType.trim().isNotEmpty) {
+        queryParams['screenType'] = screenType.trim();
+      }
+
+      final bigQueryUri = Uri.parse('$backendUrl/api/branch-manager/new-customers-bigquery/excel')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/branch-manager/new-customers/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      final client = http.Client();
+      http.Request request = http.Request('GET', bigQueryUri);
+      http.StreamedResponse streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        debugPrint("⚠️ BigQuery excel endpoint returned ${streamedResponse.statusCode}, falling back to $fallbackUri");
+        request = http.Request('GET', fallbackUri);
+        streamedResponse = await client.send(request);
+      }
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg = 'BM New Customers report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Backend server is not reachable. Please check"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        client.close();
         return;
       }
 
-      final docs = snap.docs;
-      
-      DateTime now = DateTime.now().toUtc();
-      DateTime lastSunday(DateTime date) =>
-          date.subtract(Duration(days: date.weekday % 7));
-      DateTime weekSaturday(DateTime sunday) => sunday.add(Duration(
-          days: 6, hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
 
-      DateTime thisWeekStart = lastSunday(now);
-      DateTime thisWeekEnd = weekSaturday(thisWeekStart);
-      DateTime lastWeekStart = thisWeekStart.subtract(Duration(days: 7));
-      DateTime lastWeekEnd = weekSaturday(lastWeekStart);
-      DateTime secondLastWeekStart = lastWeekStart.subtract(Duration(days: 7));
-      DateTime secondLastWeekEnd = weekSaturday(secondLastWeekStart);
-
-      List<String> customerIds = docs
-          .map((doc) =>
-              (doc.data() as Map<String, dynamic>)['CUSTOMER_ID'] as String? ??
-              '')
-          .where((id) => id.isNotEmpty)
-          .cast<String>()
-          .toList();
-
-      final billsByCustomer = <String, Map<String, int>>{};
-      if (customerIds.isNotEmpty) {
-        const batchSize = 30;
-        for (int i = 0; i < customerIds.length; i += batchSize) {
-          final batch = customerIds.sublist(
-              i,
-              (i + batchSize) > customerIds.length
-                  ? customerIds.length
-                  : i + batchSize);
-
-          final allBillsSnap = await db
-              .collection('BILLS')
-              .where('CUSTOMER_ID', whereIn: batch)
-              .where('ADDED_BY_DATE',
-                  isGreaterThanOrEqualTo:
-                      Timestamp.fromDate(secondLastWeekStart.toUtc()))
-              .where('ADDED_BY_DATE',
-                  isLessThanOrEqualTo: Timestamp.fromDate(thisWeekEnd.toUtc()))
-              .get();
-
-          for (var doc in allBillsSnap.docs) {
-            final billData = doc.data() as Map<String, dynamic>;
-            final customerId = billData['CUSTOMER_ID'] ?? '';
-            final addedDate = (billData['ADDED_BY_DATE'] as Timestamp).toDate();
-            final bottles = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-
-            if (customerId.isNotEmpty) {
-              billsByCustomer.putIfAbsent(
-                  customerId, () => {'week1': 0, 'week2': 0, 'week3': 0});
-
-              if (addedDate.isAfter(thisWeekStart) &&
-                  addedDate.isBefore(thisWeekEnd)) {
-                billsByCustomer[customerId]!['week1'] =
-                    (billsByCustomer[customerId]!['week1'] ?? 0) + bottles;
-              } else if (addedDate.isAfter(lastWeekStart) &&
-                  addedDate.isBefore(lastWeekEnd)) {
-                billsByCustomer[customerId]!['week2'] =
-                    (billsByCustomer[customerId]!['week2'] ?? 0) + bottles;
-              } else if (addedDate.isAfter(secondLastWeekStart) &&
-                  addedDate.isBefore(secondLastWeekEnd)) {
-                billsByCustomer[customerId]!['week3'] =
-                    (billsByCustomer[customerId]!['week3'] ?? 0) + bottles;
-              }
-            }
-          }
-        }
-      }
-
-      List<NewCustomerModel> exportCustomerList = [];
-      for (int i = 0; i < docs.length; i++) {
-        var doc = docs[i];
-        final data = doc.data() as Map<String, dynamic>;
-        final customerId = data['CUSTOMER_ID'] ?? '';
-        final weekData =
-            billsByCustomer[customerId] ?? {'week1': 0, 'week2': 0, 'week3': 0};
-
-        exportCustomerList.add(
-          NewCustomerModel(
-            i + 1,
-            customerId,
-            data['CUSTOMER_NAME'] ?? '',
-            data['ROUTE_NUMBER'] ?? '',
-            (data['ADDED_DATE'] != null)
-                ? (data['ADDED_DATE'] as Timestamp).toDate()
-                : DateTime.now(),
-            data['ADDED_BY_NAME'] ?? '',
-            (data['FIVE_GALLON_BOTTLE'] != null
-                    ? (data['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0)
-                    : 0)
-                .toInt(),
-            (data['DSR_BOTTLES'] ?? 0).toInt(),
-            weekData['week1'].toString(),
-            weekData['week2'].toString(),
-            weekData['week3'].toString(),
-          ),
-        );
-      }
-
-      final excel = excelLib.Excel.createExcel();
-      final excelLib.Sheet sheet = excel['Sheet1'];
-
-      final headers = [
-        'SL',
-        'Route',
-        'Customer',
-        'Joined Date',
-        'Sales Executive',
-        'Initial Bottles',
-        'DSR Bottles',
-        'This Week',
-        'Last Week',
-        '2nd Last week'
-      ];
-
-      List<dynamic> headerRow = headers;
-      sheet.appendRow(headerRow);
-
-      for (int i = 0; i < headers.length; i++) {
-        var cell = sheet.cell(
-          excelLib.CellIndex.indexByColumnRow(
-            columnIndex: i,
-            rowIndex: 0,
-          ),
-        );
-        cell.cellStyle = excelLib.CellStyle(
-          bold: true,
-          horizontalAlign: excelLib.HorizontalAlign.Center,
-        );
-      }
-
-      for (final customer in exportCustomerList) {
-        final row = [
-          customer.slNo,
-          customer.rountNo,
-          customer.name,
-          "${customer.joinDate.day}/${customer.joinDate.month}/${customer.joinDate.year}",
-          customer.addedExcecutive,
-          customer.intialBottles,
-          customer.dsrBottles,
-          int.tryParse(customer.thisWeek) ?? 0,
-          int.tryParse(customer.lastWeek) ?? 0,
-          int.tryParse(customer.secondLastWeek) ?? 0,
-        ];
-        sheet.appendRow(row);
-      }
-
-      for (int i = 0; i < headers.length; i++) {
-        sheet.setColWidth(i, 18);
-      }
-
-      final bytes = excel.encode();
-      if (bytes != null) {
-        final String fileName =
-            "New_Customers_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx";
-        final String mimeType =
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-
-        if (kIsWeb) {
-          final blob = html.Blob([bytes], mimeType);
-          final url = html.Url.createObjectUrlFromBlob(blob);
-          final anchor = html.AnchorElement(href: url)
-            ..setAttribute("download", fileName)
-            ..click();
-          html.Url.revokeObjectUrl(url);
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _customerExcelProgress = (receivedBytes / totalBytes) * 100;
         } else {
-          final XFile xFile = XFile.fromData(
-            Uint8List.fromList(bytes),
-            name: fileName,
-            mimeType: mimeType,
-          );
-          await Share.shareXFiles([xFile]);
+          _customerExcelProgress = (receivedBytes / (receivedBytes + 5000)) * 100;
         }
+        notifyListeners();
+      }
+      client.close();
+
+      final bytes = Uint8List.fromList(bytesList);
+      if (bytes.isEmpty) {
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("No customer data found for selected filters."),
+              backgroundColor: Colors.orange,
+            ),
+          );
+        }
+        return;
+      }
+
+      final dateStr = DateFormat('dd-MM-yyyy').format(DateTime.now());
+      String fileName = "new_customers_report_$dateStr.xlsx";
+
+      final contentDisposition = streamedResponse.headers['content-disposition'];
+      if (contentDisposition != null) {
+        final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+        if (match != null && match.group(1) != null) {
+          fileName = match.group(1)!;
+        }
+      }
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Excel report downloaded successfully"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      } else {
+        final XFile xFile = XFile.fromData(
+          bytes,
+          name: fileName,
+          mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        await Share.shareXFiles([xFile]);
       }
     } catch (e) {
-      debugPrint("🔥 Excel Export Error: $e");
+      debugPrint('exportNewCustomersExcel error: $e');
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     } finally {
       isExportingExcel = false;
       notifyListeners();
     }
+  }
+
+  // Backward compatibility alias for newCustomerScreen.dart
+  Future<void> exportNewCustomersToExcel({
+    required String screenType,
+    required String from,
+    required String routeNo,
+    String? region,
+    String? regionId,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    BuildContext? context,
+  }) async {
+    await exportNewCustomersExcel(
+      context: context,
+      screenType: screenType,
+      from: from,
+      routeNo: routeNo,
+      region: region,
+      regionId: regionId,
+      staffType: staffType,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
   }
 
   List<NewCustomerModel> branchWiseNewCustomersList = [];
@@ -938,51 +939,165 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
   bool isFetchingPage = false;
   bool isProcessingCustomers = false;
+  String? selectedBmCustomerRegionId;
+  String? selectedBmCustomerRegionName;
 
-  Future<void> getBranchAllNewCustomers(String from, String routeNo) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'getBranchAllNewCustomers',
-    );
-    customerPages.clear();
-    customerLastDocument = null;
-    customerCurrentPageIndex = 0;
-    branchWiseNewCustomersList.clear();
-    filterBranchWiseNewCustomersList.clear();
+  bool isBackendServerNotFound = false;
+  String? backendServerErrorMessage;
+
+  Future<void> fetchNewCustomersBigQuery({
+    BuildContext? context,
+    required String from,
+    String? routeNo,
+    String? regionId,
+    String? regionName,
+    int page = 0,
+    int? pageSize,
+  }) async {
     isFetchingPage = true;
     loaderBool = true;
+    isBackendServerNotFound = false;
+    backendServerErrorMessage = null;
     notifyListeners();
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId') ?? '';
+      String regId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : ((selectedBmCustomerRegionId != null && selectedBmCustomerRegionId!.isNotEmpty)
+              ? selectedBmCustomerRegionId!
+              : (prefs.getString('regionId') ?? ''));
 
-      Query query = _baseCustomerQuery(regionID, from, routeNo);
+      String regName = (regionName != null && regionName.isNotEmpty)
+          ? regionName
+          : ((selectedBmCustomerRegionName != null && selectedBmCustomerRegionName!.isNotEmpty)
+              ? selectedBmCustomerRegionName!
+              : (prefs.getString('region') ?? ''));
 
-      // 🔢 Count
-      final countSnap = await query.count().get();
-      session.trackRead('QUERY', 'query', 1);
-      customerDocCount = countSnap.count ?? 0;
+      final uri = Uri.parse('$backendUrl/api/branch-manager/new-customers-bigquery');
 
-      // 📥 First page
-      final snap = await query
-          .orderBy('ADDED_DATE', descending: true)
-          .limit(limit)
-          .get();
-      session.trackRead('QUERY', 'query', snap.docs.length);
+      final effRoute = (routeNo != null && routeNo.isNotEmpty)
+          ? routeNo
+          : (selectedActivityRoutee ?? '');
 
-      if (snap.docs.isNotEmpty) {
-        customerPages.add(snap.docs);
-        customerLastDocument = snap.docs.last;
-        await _processCustomers(snap.docs);
+      final effStaffType = (filterSelectedCategory ?? '').trim();
+
+      String? fromDateStr;
+      String? toDateStr;
+      if (_selectedFromDate != null) {
+        fromDateStr = "${_selectedFromDate!.year}-${_selectedFromDate!.month.toString().padLeft(2, '0')}-${_selectedFromDate!.day.toString().padLeft(2, '0')}";
       }
-    } catch (e) {
-      debugPrint("🔥 Initial fetch error: $e");
-    }
+      if (_selectedToDate != null) {
+        toDateStr = "${_selectedToDate!.year}-${_selectedToDate!.month.toString().padLeft(2, '0')}-${_selectedToDate!.day.toString().padLeft(2, '0')}";
+      }
 
-    isFetchingPage = false;
-    loaderBool = false;
-    notifyListeners();
-    session.end();
+      final pageLimit = pageSize ?? limit;
+
+      final body = {
+        'regionId': regId,
+        'region': regName,
+        'route': effRoute,
+        'staffType': effStaffType,
+        'startDate': fromDateStr,
+        'endDate': toDateStr,
+        'page': page,
+        'pageSize': pageLimit,
+      };
+
+      http.Response response;
+      try {
+        response = await http.post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        ).timeout(const Duration(seconds: 30));
+      } catch (netErr) {
+        isBackendServerNotFound = true;
+        backendServerErrorMessage = "Backend server not reachable";
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Backend server is not reachable. Please check"),
+              backgroundColor: Colors.red,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+        branchWiseNewCustomersList.clear();
+        filterBranchWiseNewCustomersList.clear();
+        customerDocCount = 0;
+        loaderBool = false;
+        isFetchingPage = false;
+        notifyListeners();
+        return;
+      }
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        final List<dynamic> rows = decoded['data'] ?? [];
+        final int totalCount = decoded['total'] ?? decoded['totalCount'] ?? 0;
+
+        customerDocCount = totalCount;
+        customerCurrentPageIndex = page;
+
+        branchWiseNewCustomersList.clear();
+        for (int i = 0; i < rows.length; i++) {
+          final r = rows[i] as Map<String, dynamic>;
+          branchWiseNewCustomersList.add(
+            NewCustomerModel(
+              (r['slNo'] is int) ? r['slNo'] : (page * pageLimit + i + 1),
+              r['customerID']?.toString() ?? '',
+              r['name']?.toString() ?? '-',
+              r['route']?.toString() ?? '-',
+              _parseJoinDate(r['joinDate']),
+              r['addedByStaff']?.toString() ?? '-',
+              int.tryParse(r['initialBottles'].toString()) ?? 0,
+              int.tryParse(r['dsrBottles'].toString()) ?? 0,
+              r['thisWeek']?.toString() ?? '0',
+              r['lastWeek']?.toString() ?? '0',
+              r['secondLastWeek']?.toString() ?? '0',
+              r['region']?.toString() ?? '-',
+              r['customerCategory']?.toString() ?? '-',
+              r['customerType']?.toString() ?? '-',
+              r['addedByType']?.toString() ?? '-',
+            ),
+          );
+        }
+
+        filterBranchWiseNewCustomersList = List.from(branchWiseNewCustomersList);
+      } else {
+        debugPrint("❌ Failed to fetch BigQuery new customers: ${response.statusCode} ${response.body}");
+        branchWiseNewCustomersList.clear();
+        filterBranchWiseNewCustomersList.clear();
+        customerDocCount = 0;
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in fetchNewCustomersBigQuery: $e\n$st");
+      branchWiseNewCustomersList.clear();
+      filterBranchWiseNewCustomersList.clear();
+      customerDocCount = 0;
+    } finally {
+      loaderBool = false;
+      isFetchingPage = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> getBranchAllNewCustomers(String from, String routeNo, {String? regionId, String? regionName}) async {
+    if (regionId != null && regionId.isNotEmpty) {
+      selectedBmCustomerRegionId = regionId;
+    }
+    if (regionName != null && regionName.isNotEmpty) {
+      selectedBmCustomerRegionName = regionName;
+    }
+    await fetchNewCustomersBigQuery(
+      from: from,
+      routeNo: routeNo,
+      regionId: regionId,
+      regionName: regionName,
+      page: 0,
+      pageSize: limit,
+    );
   }
 
   int gmLimit = 30; // Limit for GM screen infinite scroll
@@ -991,53 +1106,13 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
   Future<void> getBranchAllNewCustomersGM(
       String from, String routeNo, String regionID) async {
-    customerPages.clear();
-    customerLastDocument = null;
-    customerCurrentPageIndex = 0;
-    branchWiseNewCustomersList.clear();
-    filterBranchWiseNewCustomersList.clear();
-    isFetchingPage = true;
-    loaderBool = true;
-    isLoadingMoreCustomers = false;
-    hasMoreCustomers = true;
-    notifyListeners();
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'getBranchAllNewCustomersGM',
+    await fetchNewCustomersBigQuery(
+      from: from,
+      routeNo: routeNo,
+      regionId: regionID,
+      page: 0,
+      pageSize: gmLimit,
     );
-
-    try {
-      Query query = _baseCustomerQuery(regionID, from, routeNo);
-
-      final countSnap = await query.count().get();
-      session.trackRead('QUERY', 'query', 1);
-      customerDocCount = countSnap.count ?? 0;
-      final snap = await query
-          .orderBy('ADDED_DATE', descending: true)
-          .limit(gmLimit)
-          .get();
-      session.trackRead('QUERY', 'query', snap.docs.length);
-
-      if (snap.docs.isNotEmpty) {
-        customerPages.add(snap.docs);
-        customerLastDocument = snap.docs.last;
-        if (snap.docs.length < gmLimit) {
-          hasMoreCustomers = false;
-        }
-        await _processCustomers(snap.docs);
-      } else {
-        hasMoreCustomers = false;
-      }
-    } catch (e) {
-      debugPrint("Initial fetch error: $e");
-      hasMoreCustomers = false;
-    } finally {
-      session.end();
-    }
-
-    isFetchingPage = false;
-    loaderBool = false;
-    isLoadingMoreCustomers = false;
-    notifyListeners();
   }
 
   Future<void> loadMoreCustomersGM(
@@ -1197,77 +1272,35 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
   Future<void> fetchCustomersReportsAtPage(
       int pageIndex, String from, String routeNo) async {
-    if (pageIndex < 0 || pageIndex >= (customerDocCount / limit).ceil()) return;
-
-    customerCurrentPageIndex = pageIndex;
-
-    // ✅ Already fetched → just show
-    if (pageIndex < customerPages.length) {
-      await _processCustomers(customerPages[pageIndex]);
-      notifyListeners();
-      return;
-    }
-
-    // 🚀 Fetch required pages sequentially
-    for (int i = customerPages.length; i <= pageIndex; i++) {
-      await _fetchNextPage(from, routeNo);
-    }
-
-    if (pageIndex < customerPages.length) {
-      await _processCustomers(customerPages[pageIndex]);
-    }
-
-    notifyListeners();
+    await fetchNewCustomersBigQuery(
+      from: from,
+      routeNo: routeNo,
+      regionId: selectedBmCustomerRegionId,
+      regionName: selectedBmCustomerRegionName,
+      page: pageIndex,
+      pageSize: limit,
+    );
   }
 
   Future<void> fetchCustomersReportsAtPageGM(
       int pageIndex, String from, String routeNo, String regionId) async {
-    if (pageIndex < 0 || pageIndex >= (customerDocCount / limit).ceil()) return;
-
-    customerCurrentPageIndex = pageIndex;
-
-    // ✅ Already fetched → just show
-    if (pageIndex < customerPages.length) {
-      await _processCustomers(customerPages[pageIndex]);
-      notifyListeners();
-      return;
-    }
-
-    // 🚀 Fetch required pages sequentially
-    for (int i = customerPages.length; i <= pageIndex; i++) {
-      await _fetchNextPageGM(from, routeNo, regionId);
-    }
-
-    if (pageIndex < customerPages.length) {
-      await _processCustomers(customerPages[pageIndex]);
-    }
-
-    notifyListeners();
+    await fetchNewCustomersBigQuery(
+      from: from,
+      routeNo: routeNo,
+      regionId: regionId,
+      page: pageIndex,
+      pageSize: gmLimit,
+    );
   }
 
   Future<void> fetchCustomersReportsAtPageGMHome(
       int pageIndex, String from, String routeNo) async {
-    if (pageIndex < 0 || pageIndex >= (customerDocCount / limit).ceil()) return;
-
-    customerCurrentPageIndex = pageIndex;
-
-    // ✅ Already fetched → just show
-    if (pageIndex < customerPages.length) {
-      await _processCustomers(customerPages[pageIndex]);
-      notifyListeners();
-      return;
-    }
-
-    // 🚀 Fetch required pages sequentially
-    for (int i = customerPages.length; i <= pageIndex; i++) {
-      await _fetchNextPageGMHome(from, routeNo);
-    }
-
-    if (pageIndex < customerPages.length) {
-      await _processCustomers(customerPages[pageIndex]);
-    }
-
-    notifyListeners();
+    await fetchNewCustomersBigQuery(
+      from: from,
+      routeNo: routeNo,
+      page: pageIndex,
+      pageSize: limit,
+    );
   }
 
   Future<void> _fetchNextPage(String from, String routeNo) async {
@@ -1375,6 +1408,40 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<String> _resolveAddedTypeRoles(String selectedType) {
+    final cat = selectedType.trim().toLowerCase();
+    if (cat == 'salesman' || cat == 'sale man' || cat == 'sales man') {
+      return [
+        'SALESMAN',
+        'salesman',
+        'Salesman',
+        'Sales Man',
+        'sales man',
+        'SALES MAN',
+      ];
+    } else if (cat == 'sales executive') {
+      return [
+        'SALES EXECUTIVE',
+        'Sales Executive',
+        'sales executive',
+      ];
+    } else if (cat == 'Sales Manager') {
+      return [
+        'SalesManager',
+        'Sales Manager',
+        'sales manager',
+        'SALES MANAGER',
+      ];
+    } else if (cat == 'driver') {
+      return [
+        'DRIVER',
+        'Driver',
+        'driver',
+      ];
+    }
+    return [selectedType];
+  }
+
   Query _baseCustomerQuery(String regionID, String from, String routeNo) {
     Query query = db
         .collection('CUSTOMERS')
@@ -1389,8 +1456,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     }
 
     if (filterSelectedCategory != null && filterSelectedCategory!.isNotEmpty) {
-      query =
-          query.where('ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
+      final roles = _resolveAddedTypeRoles(filterSelectedCategory!);
+      query = query.where('ADDED_ADMIN_TYPE', whereIn: roles);
     }
 
     if (_selectedFromDate != null && _selectedToDate == null) {
@@ -1439,8 +1506,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     }
 
     if (filterSelectedCategory != null && filterSelectedCategory!.isNotEmpty) {
-      query =
-          query.where('ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
+      final roles = _resolveAddedTypeRoles(filterSelectedCategory!);
+      query = query.where('ADDED_ADMIN_TYPE', whereIn: roles);
     }
 
     if (_selectedFromDate != null && _selectedToDate == null) {
@@ -1563,7 +1630,54 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   //     notifyListeners();
   //     print("🔥 Error fetching first page: $e");
   //   }
-  // }
+  DateTime? _parseJoinDate(dynamic rawDate) {
+    if (rawDate == null) return null;
+    if (rawDate is Timestamp) return rawDate.toDate();
+    if (rawDate is DateTime) return rawDate;
+    if (rawDate is int) return DateTime.fromMillisecondsSinceEpoch(rawDate);
+    if (rawDate is String && rawDate.trim().isNotEmpty) {
+      try {
+        return DateTime.parse(rawDate.trim());
+      } catch (_) {
+        final parts = rawDate.trim().split(RegExp(r'[/.-]'));
+        if (parts.length == 3) {
+          if (parts[0].length == 4) {
+            return DateTime(
+                int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+          } else {
+            return DateTime(
+                int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  String _extractCustomerType(Map<String, dynamic> data) {
+    final productsRaw = data['PRODUCTS'];
+    if (productsRaw is Map) {
+      if (productsRaw['500ml (24 Pcs)'] is Map) {
+        final cat =
+            productsRaw['500ml (24 Pcs)']['CATEGORY']?.toString().trim();
+        if (cat != null && cat.isNotEmpty) return cat;
+      }
+      for (var entry in productsRaw.entries) {
+        if (entry.key.toString().toLowerCase().contains('500ml') &&
+            entry.value is Map) {
+          final cat = entry.value['CATEGORY']?.toString().trim();
+          if (cat != null && cat.isNotEmpty) return cat;
+        }
+      }
+      for (var val in productsRaw.values) {
+        if (val is Map) {
+          final cat = val['CATEGORY']?.toString().trim();
+          if (cat != null && cat.isNotEmpty) return cat;
+        }
+      }
+    }
+    return '-';
+  }
 
   Future<void> _appendCustomers(List<DocumentSnapshot> docs) async {
     final session = FirestoreLogger.I.startSession(
@@ -1661,12 +1775,19 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           NewCustomerModel(
             startSerialNumber + i,
             customerId,
-            data['CUSTOMER_NAME'] ?? '',
-            data['ROUTE_NUMBER'] ?? '',
-            (data['ADDED_DATE'] != null)
-                ? (data['ADDED_DATE'] as Timestamp).toDate()
-                : DateTime.now(),
-            data['ADDED_BY_NAME'] ?? '',
+            data['CUSTOMER_NAME']?.toString().trim().isNotEmpty == true
+                ? data['CUSTOMER_NAME'].toString().trim()
+                : '-',
+            data['ROUTE_NUMBER']?.toString().trim().isNotEmpty == true
+                ? data['ROUTE_NUMBER'].toString().trim()
+                : '-',
+            _parseJoinDate(data['joinedDate'] ??
+                data['CUSTOMER_JOINED_DATE'] ??
+                data['JOINED_DATE'] ??
+                data['ADDED_DATE']),
+            data['ADDED_BY_NAME']?.toString().trim().isNotEmpty == true
+                ? data['ADDED_BY_NAME'].toString().trim()
+                : '-',
             (data['FIVE_GALLON_BOTTLE'] != null
                     ? (data['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0)
                     : 0)
@@ -1675,6 +1796,18 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             weekData['week1'].toString(),
             weekData['week2'].toString(),
             weekData['week3'].toString(),
+            data['REGION']?.toString().trim().isNotEmpty == true
+                ? data['REGION'].toString().trim()
+                : (data['REGION_NAME']?.toString().trim().isNotEmpty == true
+                    ? data['REGION_NAME'].toString().trim()
+                    : '-'),
+            data['CUSTOMER_CATEGORY']?.toString().trim().isNotEmpty == true
+                ? data['CUSTOMER_CATEGORY'].toString().trim()
+                : '-',
+            _extractCustomerType(data),
+            data['ADDED_ADMIN_TYPE']?.toString().trim().isNotEmpty == true
+                ? data['ADDED_ADMIN_TYPE'].toString().trim()
+                : '-',
           ),
         );
       }
@@ -1802,12 +1935,19 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           NewCustomerModel(
             startSerialNumber + i,
             customerId,
-            data['CUSTOMER_NAME'] ?? '',
-            data['ROUTE_NUMBER'] ?? '',
-            (data['ADDED_DATE'] != null)
-                ? (data['ADDED_DATE'] as Timestamp).toDate()
-                : DateTime.now(),
-            data['ADDED_BY_NAME'] ?? '',
+            data['CUSTOMER_NAME']?.toString().trim().isNotEmpty == true
+                ? data['CUSTOMER_NAME'].toString().trim()
+                : '-',
+            data['ROUTE_NUMBER']?.toString().trim().isNotEmpty == true
+                ? data['ROUTE_NUMBER'].toString().trim()
+                : '-',
+            _parseJoinDate(data['joinedDate'] ??
+                data['CUSTOMER_JOINED_DATE'] ??
+                data['JOINED_DATE'] ??
+                data['ADDED_DATE']),
+            data['ADDED_BY_NAME']?.toString().trim().isNotEmpty == true
+                ? data['ADDED_BY_NAME'].toString().trim()
+                : '-',
             (data['FIVE_GALLON_BOTTLE'] != null
                     ? (data['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0)
                     : 0)
@@ -1816,6 +1956,18 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             weekData['week1'].toString(),
             weekData['week2'].toString(),
             weekData['week3'].toString(),
+            data['REGION']?.toString().trim().isNotEmpty == true
+                ? data['REGION'].toString().trim()
+                : (data['REGION_NAME']?.toString().trim().isNotEmpty == true
+                    ? data['REGION_NAME'].toString().trim()
+                    : '-'),
+            data['CUSTOMER_CATEGORY']?.toString().trim().isNotEmpty == true
+                ? data['CUSTOMER_CATEGORY'].toString().trim()
+                : '-',
+            _extractCustomerType(data),
+            data['ADDED_ADMIN_TYPE']?.toString().trim().isNotEmpty == true
+                ? data['ADDED_ADMIN_TYPE'].toString().trim()
+                : '-',
           ),
         );
       }
@@ -1982,38 +2134,49 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   //   }
   // }
 
-  clearFilterNewCustomers(String from) {
+  clearFilterNewCustomers(String from, {bool fetchAfterClear = false}) {
     filterSelectedCategory = null;
     selectedAddedType.value = null;
     selectedActivityRoutee = null;
     selectedActivityRoute.value = null;
     _selectedToDate = null;
     _selectedFromDate = null;
-    if (from == 'ROUTE') {
-      print('dhfhjbfhjdfh');
-      getBranchAllNewCustomers(from, routeNoSelected);
-    } else {
-      getBranchAllNewCustomers('', '');
+    branchWiseNewCustomersList.clear();
+    filterBranchWiseNewCustomersList.clear();
+    customerDocCount = 0;
+    customerCurrentPageIndex = 0;
+    if (fetchAfterClear) {
+      if (from == 'ROUTE') {
+        getBranchAllNewCustomers(from, routeNoSelected);
+      } else {
+        getBranchAllNewCustomers('', '');
+      }
     }
     notifyListeners();
   }
 
-  clearFilterNewCustomersGM(String from) {
+  clearFilterNewCustomersGM(String from, {bool fetchAfterClear = false}) {
     filterSelectedCategory = null;
     selectedAddedType.value = null;
     selectedActivityRoutee = null;
     selectedActivityRoute.value = null;
     _selectedToDate = null;
     _selectedFromDate = null;
-    if (from == 'ROUTE') {
-      getBranchAllNewCustomersGM(from, routeNoSelected, regionIdpassed);
-    } else {
-      getBranchAllNewCustomers('', '');
+    branchWiseNewCustomersList.clear();
+    filterBranchWiseNewCustomersList.clear();
+    customerDocCount = 0;
+    customerCurrentPageIndex = 0;
+    if (fetchAfterClear) {
+      if (from == 'ROUTE') {
+        getBranchAllNewCustomersGM(from, routeNoSelected, regionIdpassed);
+      } else {
+        getBranchAllNewCustomers('', '');
+      }
     }
     notifyListeners();
   }
 
-  clearFilterNewCustomersGMHome(String from) {
+  clearFilterNewCustomersGMHome(String from, {bool fetchAfterClear = false}) {
     filterSelectedCategory = null;
     selectedAddedType.value = null;
     selectedActivityRoutee = null;
@@ -2022,15 +2185,21 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     _selectedFromDate = null;
     selectedRegionNameForCustomer = "All Regions";
     selectedRegionIdForCustomer = "all";
-    if (from == 'ROUTE') {
-      fetchRoutesByRegionGMHome(regionId: routeNoSelected);
-      getBranchAllNewCustomersGMHome(
-        from,
-        routeNoSelected,
-      );
-    } else {
-      fetchRoutesByRegionGMHome();
-      getBranchAllNewCustomersGMHome('', '');
+    branchWiseNewCustomersList.clear();
+    filterBranchWiseNewCustomersList.clear();
+    customerDocCount = 0;
+    customerCurrentPageIndex = 0;
+    if (fetchAfterClear) {
+      if (from == 'ROUTE') {
+        fetchRoutesByRegionGMHome(regionId: routeNoSelected);
+        getBranchAllNewCustomersGMHome(
+          from,
+          routeNoSelected,
+        );
+      } else {
+        fetchRoutesByRegionGMHome();
+        getBranchAllNewCustomersGMHome('', '');
+      }
     }
     notifyListeners();
   }
@@ -2043,35 +2212,50 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   ValueNotifier<String?> selectedAddedType = ValueNotifier<String?>(null);
   String? filterSelectedCategory;
 
-  Future<void> fetchRoutesByRegion() async {
+  Future<void> fetchRoutesByRegion({String? regionName, String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRoutesByRegion',
     );
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionName = prefs.getString('region').toString();
-    if (regionName.isEmpty) {
-      print("No region selected, no routes to display");
-      return;
-    }
+    String effectiveRegionName = (regionName != null && regionName.isNotEmpty)
+        ? regionName
+        : (prefs.getString('region')?.toString() ?? '');
+    String effectiveRegionId = (regionId != null && regionId.isNotEmpty)
+        ? regionId
+        : (prefs.getString('regionId')?.toString() ?? '');
+
     try {
-      final querySnapshot = await db
-          .collection("ROUTES")
-          .where("REGION_NAME", isEqualTo: regionName)
-          .get();
+      Query query = db.collection("ROUTES");
+      if (effectiveRegionId.isNotEmpty) {
+        query = query.where("REGION_ID", isEqualTo: effectiveRegionId);
+      } else if (effectiveRegionName.isNotEmpty) {
+        query = query.where("REGION_NAME", isEqualTo: effectiveRegionName);
+      } else {
+        print("No region selected, no routes to display");
+        return;
+      }
+      final querySnapshot = await query.get();
       session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
 
       routeList.clear();
-      for (var doc in querySnapshot.docs) {
-        String routeNo = doc.data()["ROUTE_NO"];
-        routeList.add(routeNo);
-      }
+     for (var doc in querySnapshot.docs) {
+     final data = doc.data();
 
-      print("Routes for region $regionName: $routeList");
+     if (data is Map<String, dynamic>) {
+       String routeNo = data["ROUTE_NO"]?.toString() ?? '';
+
+       if (routeNo.isNotEmpty) {
+      routeList.add(routeNo);
+    }
+  }
+}
+
+      print("Routes for region $effectiveRegionName / $effectiveRegionId: $routeList");
       // Reset the selected route to avoid inconsistencies
       selectedActivityRoute.value = null;
       notifyListeners(); // Update the UI
     } catch (e) {
-      print("Error fetching routes for region $regionName: $e");
+      print("Error fetching routes for region $effectiveRegionName: $e");
     } finally {
       session.end();
     }
@@ -2174,7 +2358,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }
 
   bool excecutiveLoader = false;
-  Future<void> getRegionWiseExcecutives(String status) async {
+  Future<void> getRegionWiseExcecutives(String status, {String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRegionWiseExcecutives',
     );
@@ -2188,7 +2372,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     excecutiveLoader = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionID = prefs.getString('regionId') ?? prefs.getString('regionID') ?? '';
+    String regionID = (regionId != null && regionId.isNotEmpty)
+        ? regionId
+        : (prefs.getString('regionId') ?? prefs.getString('regionID') ?? '');
     try {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
@@ -2624,7 +2810,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   List<RouteDataModel> branchRoutesList = [];
   List<RouteDataModel> filterBranchRoutesList = [];
   bool regionLoader = false;
-  Future<void> fetchRegionWiseAll() async {
+  Future<void> fetchRegionWiseAll({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRegionWiseAll',
     );
@@ -2633,7 +2819,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     filterBranchRoutesList.clear();
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionID = prefs.getString('regionId') ?? '';
+    String regionID = (regionId != null && regionId.isNotEmpty)
+        ? regionId
+        : (prefs.getString('regionId') ?? '');
     if (regionID.isEmpty) {
       print("No region selected, no routes to display");
       return;

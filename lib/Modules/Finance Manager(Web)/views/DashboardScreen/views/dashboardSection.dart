@@ -314,35 +314,116 @@ import '../../../Controllers/financeManagerMainProvider.dart';
 import '../../../Controllers/finance_manager_controllers.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/model/modelClass.dart';
 
-class Dashboardsection extends StatelessWidget {
+class Dashboardsection extends StatefulWidget {
   const Dashboardsection({super.key});
+
+  @override
+  State<Dashboardsection> createState() => _DashboardsectionState();
+}
+
+class _DashboardsectionState extends State<Dashboardsection> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final finProvider =
+          Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+      final dateProvider =
+          Provider.of<DashboardScreenProvider>(context, listen: false);
+      if (finProvider.regionTotalAmounts.isEmpty) {
+        final start = dateProvider.startCreditHeadDate ?? DateTime.now();
+        final end = dateProvider.endCreditHeadDate ?? start;
+        final startOfDay = DateTime(start.year, start.month, start.day);
+        final endOfDay =
+            DateTime(end.year, end.month, end.day, 23, 59, 59);
+        finProvider.fetchAllRegionsTotalAmounts(startOfDay, endDate: endOfDay);
+      }
+    });
+  }
+
+  Future<void> _showLoadingAndExecute(
+      BuildContext context, Future<void> Function() action) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) {
+        return Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.12),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    const SizedBox(
+                      width: 60,
+                      height: 60,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 3,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.indigo),
+                      ),
+                    ),
+                    Image.asset(
+                      'assets/loading-ezgif.com-gif-to-webp-converter.webp',
+                      width: 42,
+                      height: 42,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  "Fetching Sales Data...",
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  "Please wait while data is processing",
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    // Yield control to let dialog mount and paint smoothly before heavy tasks
+    await Future.delayed(const Duration(milliseconds: 100));
+
+    try {
+      await action();
+    } catch (e) {
+      debugPrint("Error during fetch operation: $e");
+    } finally {
+      if (context.mounted) {
+        Navigator.of(context).pop();
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final dateProvider = Provider.of<DashboardScreenProvider>(context);
     final value = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
-
-    Future<void> _showLoadingAndExecute(
-        BuildContext context, Future<void> Function() action) async {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) {
-          return Center(
-            child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp'),
-          );
-        },
-      );
-      try {
-        await action();
-      } catch (e) {
-        print("Error during fetch operation: $e");
-      } finally {
-        if (context.mounted) {
-          Navigator.of(context).pop();
-        }
-      }
-    }
 
     // Future<void> _showDatePicker(bool isAllRegion) async {
     //   dynamic pickedValue;
@@ -689,10 +770,10 @@ class Dashboardsection extends StatelessWidget {
 
                           Navigator.pop(dialogContext);
 
-                          dateProvider.startCreditHeadDate = start;
-                          dateProvider.endCreditHeadDate = end;
-                          dateProvider.filterStartDate = start;
-                          dateProvider.filterEndDate = end;
+                          dateProvider.setCreditHeadDateRange(
+                            start: start,
+                            end: end,
+                          );
                         } catch (e) {
                           debugPrint("Invalid date format entered");
                         }
@@ -708,10 +789,10 @@ class Dashboardsection extends StatelessWidget {
                           if (selectedStart != null && selectedEnd != null) {
                             Navigator.pop(dialogContext);
 
-                            dateProvider.startCreditHeadDate = selectedStart;
-                            dateProvider.endCreditHeadDate = selectedEnd;
-                            dateProvider.filterStartDate = selectedStart;
-                            dateProvider.filterEndDate = selectedEnd;
+                            dateProvider.setCreditHeadDateRange(
+                              start: selectedStart,
+                              end: selectedEnd,
+                            );
                           }
                         } else {
                           Navigator.pop(dialogContext);
@@ -802,10 +883,16 @@ class Dashboardsection extends StatelessWidget {
                     await _showLoadingAndExecute(context, () async {
                       if (value.selectedRegionId == null ||
                           value.selectedRegionId == "All") {
-                        await value.fetchAllSalesCountAndAmounts(
-                          startOfDay,
-                          endOfDay,
-                        );
+                        await Future.wait([
+                          value.fetchAllSalesCountAndAmounts(
+                            startOfDay,
+                            endOfDay,
+                          ),
+                          value.fetchAllRegionsTotalAmounts(
+                            startOfDay,
+                            endDate: endOfDay,
+                          ),
+                        ]);
                       } else {
                         await value.fetchAllSalesCountAndAmountsRegionWise(
                           startOfDay,
@@ -847,12 +934,7 @@ class Dashboardsection extends StatelessWidget {
                 const SizedBox(width: 12),
                 InkWell(
                   onTap: () async {
-                    dateProvider.startCreditHeadDate = null;
-                    dateProvider.endCreditHeadDate = null;
-                    dateProvider.filterStartDate = null;
-                    dateProvider.filterEndDate = null;
-                    dateProvider.selectedMonthDate = null;
-                    dateProvider.updateDate(DateTime.now());
+                    dateProvider.resetCreditHeadDates();
 
                     await value.setSelectedRegion("All", "All");
                     Provider.of<FinanceManagerProvider>(context, listen: false).resetTabToAll();
@@ -862,7 +944,10 @@ class Dashboardsection extends StatelessWidget {
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
                     await _showLoadingAndExecute(context, () async {
-                      await value.fetchAllSalesCountAndAmounts(firstDate, endDate);
+                      await Future.wait([
+                        value.fetchAllSalesCountAndAmounts(firstDate, endDate),
+                        value.fetchAllRegionsTotalAmounts(firstDate, endDate: endDate),
+                      ]);
                     });
                   },
                   child: Container(
@@ -894,7 +979,7 @@ class Dashboardsection extends StatelessWidget {
         const SizedBox(height: 16),
             Consumer<FinanaceManagerMainProvider>(
               builder: (context, value1, child) {
-                if (value1.isRegionsLoading) {
+                if (value1.isRegionsLoading) {  
                   return Center(
                     child: CircularProgressIndicator(
                       // strokeWidth: 3.0,
@@ -932,10 +1017,16 @@ class Dashboardsection extends StatelessWidget {
 
                             await _showLoadingAndExecute(context, () async {
                               if (regionId == "All") {
-                                await value1.fetchAllSalesCountAndAmounts(
-                                  firstDate,
-                                  endDate,
-                                );
+                                await Future.wait([
+                                  value1.fetchAllSalesCountAndAmounts(
+                                    firstDate,
+                                    endDate,
+                                  ),
+                                  value1.fetchAllRegionsTotalAmounts(
+                                    firstDate,
+                                    endDate: endDate,
+                                  ),
+                                ]);
                               } else {
                                 await value1.fetchAllSalesCountAndAmountsRegionWise(
                                   firstDate,
@@ -1050,17 +1141,17 @@ class Dashboardsection extends StatelessWidget {
               },
             ),
             const SizedBox(height: 16),
-            Consumer<DashboardScreenProvider>(
-                builder: (context2, value23, child) {
-                  return Consumer<FinanaceManagerMainProvider>(
-                    builder: (context, provider, child) {
-                      if (provider.isRegionsLoading) {
-                        return CircularProgressIndicator();
-                      }
-                      return (value.selectedRegionName == null || value.selectedRegionName == 'All') ?
-                      GridView.builder(
+            Consumer<FinanaceManagerMainProvider>(
+              builder: (context, provider, child) {
+                if (provider.isRegionsLoading || (provider.isRegionAmountsLoading && provider.regionTotalAmounts.isEmpty)) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+                return (provider.selectedRegionName == null || provider.selectedRegionName == 'All')
+                    ? GridView.builder(
                         shrinkWrap: true,
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 5,
                             mainAxisExtent: 85,
                             crossAxisSpacing: 16,
@@ -1068,33 +1159,20 @@ class Dashboardsection extends StatelessWidget {
                         itemCount: provider.regionsListForFM.length,
                         itemBuilder: (context, index) {
                           final region = provider.regionsListForFM[index];
-
-                          return FutureBuilder<double>(
-                            future: provider.getRegionTotalAmount(
-                              region.regionName,
-                              value23.startCreditHeadDate ?? DateTime.now(),
-                              endDate: value23.endCreditHeadDate,
-                            ),
-                            builder: (context, snapshot) {
-                              double amount = snapshot.data ?? 0.0;
-                              return AmountCard(
-                                title: region.regionName,
-                                amount: 'AED ${amount.toStringAsFixed(4)}',
-                              );
-                            },
+                          final amount = provider.regionTotalAmounts[region.regionName] ?? 0.0;
+                          return AmountCard(
+                            title: region.regionName,
+                            amount: 'AED ${amount.toStringAsFixed(4)}',
                           );
                         },
-                      ) :
-
-                      Container(
+                      )
+                    : Container(
                         child: AmountCard(
-                          title: value.selectedRegionName!,
+                          title: provider.selectedRegionName!,
                           amount: 'AED ${provider.totalSaleAmount?.toStringAsFixed(4) ?? "0.00"}',
                         ),
                       );
-                    },
-                  );
-                }
+              },
             ),
             const SizedBox(height: 16),
             Consumer<FinanaceManagerMainProvider>(
@@ -1130,14 +1208,71 @@ class DashboardsectionGM extends StatelessWidget {
         barrierDismissible: false,
         builder: (_) {
           return Center(
-            child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp'),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.12),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      const SizedBox(
+                        width: 60,
+                        height: 60,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 3,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.indigo),
+                        ),
+                      ),
+                      Image.asset(
+                        'assets/loading-ezgif.com-gif-to-webp-converter.webp',
+                        width: 42,
+                        height: 42,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    "Fetching Sales Data...",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    "Please wait while data is processing",
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           );
         },
       );
+
+      // Yield control to let dialog mount and paint smoothly before heavy tasks
+      await Future.delayed(const Duration(milliseconds: 100));
+
       try {
         await action();
       } catch (e) {
-        print("Error during fetch operation: $e");
+        debugPrint("Error during fetch operation: $e");
       } finally {
         if (context.mounted) {
           Navigator.of(context).pop();
@@ -1201,7 +1336,10 @@ class DashboardsectionGM extends StatelessWidget {
                       await _showLoadingAndExecute(context, () async {
                         if (financeProvider.selectedRegionId == null ||
                             financeProvider.selectedRegionId == "All") {
-                          await financeProvider.fetchAllSalesCountAndAmounts(pickedDate, endOfDay);
+                          await Future.wait([
+                            financeProvider.fetchAllSalesCountAndAmounts(pickedDate, endOfDay),
+                            financeProvider.fetchAllRegionsTotalAmounts(pickedDate, endDate: endOfDay),
+                          ]);
                         } else {
                           await financeProvider.fetchAllSalesCountAndAmountsRegionWise(
                             pickedDate,
@@ -1290,9 +1428,14 @@ class DashboardsectionGM extends StatelessWidget {
                           
                           await _showLoadingAndExecute(context, () async {
                             if (regionId == "All") {
-                              await value1.fetchAllSalesCountAndAmounts(
-                                  firstDate, endDate
-                              );
+                              await Future.wait([
+                                value1.fetchAllSalesCountAndAmounts(
+                                    firstDate, endDate
+                                ),
+                                value1.fetchAllRegionsTotalAmounts(
+                                    firstDate, endDate: endDate
+                                ),
+                              ]);
                             } else {
                               await value1.fetchAllSalesCountAndAmountsRegionWise(
                                   firstDate, endDate, regionId
@@ -1401,17 +1544,17 @@ class DashboardsectionGM extends StatelessWidget {
               },
             ),
             const SizedBox(height: 16),
-            Consumer<DashboardScreenProvider>(
-                builder: (context2, value23, child) {
-                  return Consumer<FinanaceManagerMainProvider>(
-                    builder: (context, provider, child) {
-                      if (provider.isRegionsLoading) {
-                        return CircularProgressIndicator();
-                      }
-                      return (value.selectedRegionName == null || value.selectedRegionName == 'All') ?
-                      GridView.builder(
+            Consumer<FinanaceManagerMainProvider>(
+              builder: (context, provider, child) {
+                if (provider.isRegionsLoading || (provider.isRegionAmountsLoading && provider.regionTotalAmounts.isEmpty)) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+                return (provider.selectedRegionName == null || provider.selectedRegionName == 'All')
+                    ? GridView.builder(
                         shrinkWrap: true,
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 5,
                             mainAxisExtent: 85,
                             crossAxisSpacing: 16,
@@ -1419,29 +1562,20 @@ class DashboardsectionGM extends StatelessWidget {
                         itemCount: provider.regionsListForFM.length,
                         itemBuilder: (context, index) {
                           final region = provider.regionsListForFM[index];
-
-                          return FutureBuilder<double>(
-                            future: provider.getRegionTotalAmount(region.regionName, value23.selectedDate),
-                            builder: (context, snapshot) {
-                              double amount = snapshot.data ?? 0.0;
-                              return AmountCard(
-                                title: region.regionName,
-                                amount: 'AED ${amount.toStringAsFixed(2)}',
-                              );
-                            },
+                          final amount = provider.regionTotalAmounts[region.regionName] ?? 0.0;
+                          return AmountCard(
+                            title: region.regionName,
+                            amount: 'AED ${amount.toStringAsFixed(2)}',
                           );
                         },
-                      ) :
-
-                      Container(
+                      )
+                    : Container(
                         child: AmountCard(
-                          title: value.selectedRegionName!,
+                          title: provider.selectedRegionName!,
                           amount: 'AED ${provider.totalSaleAmount?.toStringAsFixed(2) ?? "0.00"}',
                         ),
                       );
-                    },
-                  );
-                }
+              },
             ),
             const SizedBox(height: 16),
             Consumer<FinanaceManagerMainProvider>(

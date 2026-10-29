@@ -306,7 +306,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
           firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-      await fetchAllSalesCountAndAmounts(firstDate, endDate);
+      await Future.wait([
+        fetchAllSalesCountAndAmounts(firstDate, endDate),
+        fetchAllRegionsTotalAmounts(firstDate, endDate: endDate),
+      ]);
       await fetchSettlementsForRoute();
       await fetchCorporateCustomer();
       print(
@@ -413,10 +416,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       double totalAmount = 0.0;
       for (var doc in snapshot.docs) {
-        // totalAmount += (doc.data() as Map<String, dynamic>)['TOTAL_SALES_AMOUNT'] ?? 0.0;
-        totalAmount +=
-            (doc.data() as Map<String, dynamic>)['SALES_AMOUNT_TOTAL_ONLY'] ??
-                0.0;
+        final data = doc.data() as Map<String, dynamic>?;
+        if (data != null) {
+          final val = data['SALES_AMOUNT_TOTAL_ONLY'];
+          if (val is num) {
+            totalAmount += val.toDouble();
+          }
+        }
       }
       print("✅ [FM Telemetry] getRegionTotalAmount completed: $totalAmount");
       return totalAmount;
@@ -426,6 +432,39 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       return 0.0;
     } finally {
       session.end();
+    }
+  }
+
+  Map<String, double> regionTotalAmounts = {};
+  bool isRegionAmountsLoading = false;
+
+  Future<void> fetchAllRegionsTotalAmounts(
+    DateTime startDate, {
+    DateTime? endDate,
+  }) async {
+    isRegionAmountsLoading = true;
+    notifyListeners();
+    try {
+      if (regionsListForFM.isEmpty) {
+        await fetchRegions();
+      }
+
+      final futures = regionsListForFM.map((region) async {
+        final amount = await getRegionTotalAmount(
+          region.regionName,
+          startDate,
+          endDate: endDate,
+        );
+        return MapEntry(region.regionName, amount);
+      });
+
+      final results = await Future.wait(futures);
+      regionTotalAmounts = Map.fromEntries(results);
+    } catch (e) {
+      print("❌ [FM Telemetry] Error in fetchAllRegionsTotalAmounts: $e");
+    } finally {
+      isRegionAmountsLoading = false;
+      notifyListeners();
     }
   }
 
@@ -8529,6 +8568,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           totalSalesByOnlineAmount =
               (data['totalSalesByOnlineAmount'] ?? 0.0).toDouble();
           totalCountByOnline = (data['totalCountByOnline'] ?? 0).toInt();
+
+          // In the backend API (/api/branch-manager/sales-count-and-amounts-by-region),
+          // totalLostAmount is added to totalSalesByCashAmount. However, in BILLS,
+          // bottle lost sales already have CASH populated with the paid amount,
+          // causing the lost bottle price to be doubled (+20 becomes +40).
+          // We adjust totalSalesByCashAmount and salesByCreditInfo back to their true values.
+          if (totalLostAmount > 0) {
+            totalSalesByCashAmount = totalSalesByCashAmount - totalLostAmount;
+            if (salesByCreditInfo != null && salesByCreditInfo! < 0) {
+              salesByCreditInfo = salesByCreditInfo! + totalLostAmount;
+            }
+          }
         } else {
           throw Exception(jsonResponse['message'] ??
               'Failed to fetch regional sales count and amounts');
@@ -13533,7 +13584,32 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               List<Map<String, dynamic>>.from(listData.map((item) {
             final m = Map<String, dynamic>.from(item);
             m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
-            return m;
+            m['REFERENCE_CODE'] = (m['REFERENCE_CODE'] ??
+                        m['reference_code'] ??
+                        m['referenceCode'] ??
+                        m['PAYMENT_REFERENCE'] ??
+                        m['REFERENCE_NO'] ??
+                        m['REF_CODE'] ??
+                        '')
+                    .toString()
+                    .trim();
+                m['paymentStatus'] = (m['PAYMENT_LINK_STATUS'] ??
+                        m['BANK_TRANSFER_STATUS'] ??
+                        m['paymentStatus'] ??
+                        m['PAYMENT_STATUS'] ??
+                        m['status'] ??
+                        '')
+                    .toString()
+                    .trim();
+                m['PAYMENT_LINK_STATUS'] = (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '').toString().trim();
+                m['BANK_TRANSFER_STATUS'] = (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '').toString().trim();
+                m['paymentMethod'] = (m['paymentMethod'] ??
+                        m['payment_method'] ??
+                        (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
+                        (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
+                        '')
+                    .toString()
+                    .trim();return m;
           }));
           await _enrichCustomerCodes(customersByPaymentTypeList);
           print(
@@ -14408,7 +14484,32 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               List<Map<String, dynamic>>.from(listData.map((item) {
             final m = Map<String, dynamic>.from(item);
             m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
-            return m;
+            m['REFERENCE_CODE'] = (m['REFERENCE_CODE'] ??
+                        m['reference_code'] ??
+                        m['referenceCode'] ??
+                        m['PAYMENT_REFERENCE'] ??
+                        m['REFERENCE_NO'] ??
+                        m['REF_CODE'] ??
+                        '')
+                    .toString()
+                    .trim();
+                m['paymentStatus'] = (m['PAYMENT_LINK_STATUS'] ??
+                        m['BANK_TRANSFER_STATUS'] ??
+                        m['paymentStatus'] ??
+                        m['PAYMENT_STATUS'] ??
+                        m['status'] ??
+                        '')
+                    .toString()
+                    .trim();
+                m['PAYMENT_LINK_STATUS'] = (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '').toString().trim();
+                m['BANK_TRANSFER_STATUS'] = (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '').toString().trim();
+                m['paymentMethod'] = (m['paymentMethod'] ??
+                        m['payment_method'] ??
+                        (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
+                        (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
+                        '')
+                    .toString()
+                    .trim();return m;
           }));
           await _enrichCustomerCodes(customersByPaymentTypeList);
           print(

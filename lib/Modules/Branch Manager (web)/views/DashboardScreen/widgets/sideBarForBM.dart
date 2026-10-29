@@ -601,6 +601,40 @@ class _SidebarForBMState extends State<SidebarForBM> {
               // ),
             ],
           ),
+          InkWell(
+            onTap: () {
+              sidebarProvider.setSelectedIndex(28);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              width: 250,
+              height: 50,
+              color: sidebarProvider.selectedIndex == 28
+                  ? blue3F9D
+                  : whiteFFFF,
+              child: Row(
+                children: [
+                  Image.asset(
+                    'assets/web/icons/price.png',
+                    scale: 4,
+                    color: sidebarProvider.selectedIndex == 28
+                        ? whiteFFFF
+                        : grey5454,
+                  ),
+                  const SizedBox(width: 8),
+                  Text_Widget(
+                    text: 'Price Request',
+                    fontSize: 16,
+                    fontweight: wt500,
+                    color: sidebarProvider.selectedIndex == 28
+                        ? Colors.white
+                        : grey5454,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          sizedBoxHT15,
           Padding(
             padding: const EdgeInsets.only(left: 15.0),
             child: Consumer<BMProfileProvider>(

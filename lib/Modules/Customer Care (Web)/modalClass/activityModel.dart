@@ -165,6 +165,8 @@ class ActivityModel {
   String ticketId = "";
   // String phoneOrderId = "";
   String serviceRequestId = "";
+  String expectedDelivery = "-";
+  String completedByDate = "-";
   ActivityModel(
       this.sl,
       this.id,
@@ -1007,30 +1009,7 @@ class ActivityModel {
       } else if (rawPhoneDelTime is DateTime) {
         phoneOrderDeliveryTime = DateFormat('hh:mm a').format(rawPhoneDelTime);
       } else if (rawPhoneDelTime is String) {
-        String rawStr = rawPhoneDelTime.trim();
-        if (rawStr.isNotEmpty && rawStr != "-" && rawStr != "null" && rawStr != "N/A") {
-          DateTime? parsed = DateTime.tryParse(rawStr);
-          if (parsed != null) {
-            phoneOrderDeliveryTime = DateFormat('hh:mm a').format(parsed);
-          } else {
-            try {
-              DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(rawStr);
-              phoneOrderDeliveryTime = DateFormat('hh:mm a').format(parsedTime);
-            } catch (_) {
-              try {
-                DateTime parsedSimple = DateFormat('HH:mm:ss').parse(rawStr);
-                phoneOrderDeliveryTime = DateFormat('hh:mm a').format(parsedSimple);
-              } catch (_) {
-                try {
-                  DateTime parsedHM = DateFormat('HH:mm').parse(rawStr);
-                  phoneOrderDeliveryTime = DateFormat('hh:mm a').format(parsedHM);
-                } catch (_) {
-                  phoneOrderDeliveryTime = rawStr;
-                }
-              }
-            }
-          }
-        }
+        phoneOrderDeliveryTime = rawPhoneDelTime.trim();
       }
     }
 
@@ -1756,6 +1735,33 @@ class ActivityModel {
     activity.ticketId = (map["TICKET_ID"] ?? "").toString().trim();
     activity.phoneOrderId = (map["PHONE_ORDER_ID"] ?? map["ORDER_ID"] ?? docId ?? "").toString().trim();
     activity.serviceRequestId = (map["SERVICE_REQUEST_ID"] ?? "").toString().trim();
+    final rawExpected = map["DELIVERY_TIME"] ??
+        map["PHONE_ORDER_DELIVERY_TIME"] ??
+        map["DELIVERY_TIME_SLOT"] ??
+        map["TIME_SLOT"] ??
+        map["DELIVERY_SLOT"] ??
+        map["PREFERED_DELIVERY_TIME"] ??
+        map["PREFERRED_DELIVERY_TIME"] ??
+        map["PREFERED_TIME"] ??
+        map["PREFERRED_TIME"] ??
+        map["SLOT"];
+    if (rawExpected != null &&
+        rawExpected.toString().trim().isNotEmpty &&
+        rawExpected.toString().trim() != "-" &&
+        rawExpected.toString().trim() != "null" &&
+        rawExpected.toString().trim() != "N/A") {
+      final rawExpectedStr = rawExpected.toString().trim();
+      activity.expectedDelivery = rawExpectedStr;
+      if (isPhoneOrder) {
+        activity.phoneOrderDeliveryTime = rawExpectedStr;
+      }
+    }
+    final rawCompleted = map["COMPLETED_BY_DATE"] ?? map["TASK_COMPLETED_BY_DATE"];
+    if (rawCompleted != null) {
+      String uaeComp = formatToUAEFormattedTime(
+          rawCompleted, map["DELIVERY_DATE"] ?? map["DATE"]);
+      activity.completedByDate = uaeComp != "-" ? uaeComp : rawCompleted.toString().trim();
+    }
     activity.rescheduledReason = (map["RESCHEDULED_REMARK"] ??
         map["RESCHEDULED_MESSAGE"] ??
         map["RESCHEDULE_REASON"] ??

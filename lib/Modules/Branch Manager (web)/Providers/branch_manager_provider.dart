@@ -21,6 +21,7 @@ import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:pdf/pdf.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Models/WaterPriceRequestModel.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Models/PriceRequestModelBM.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:universal_html/html.dart' as html;
@@ -2041,6 +2042,307 @@ class BranchManagerProvider extends ChangeNotifier {
       notifyListeners(); // Update the UI
     } catch (e) {
       print("Error fetching routes for region $regionName: $e");
+    }
+  }
+
+  // ── BM Region & Route Filter Methods ──
+  List<Map<String, String>> bmAssignedRegions = [];
+  String? selectedBmRegionName;
+  String? selectedBmRegionId;
+  List<String> bmRoutesList = [];
+  String? selectedBmRoute;
+  bool isLoadingBmRoutes = false;
+
+  void setAssignedRegions(List<String> names, List<String> ids) {
+    bmAssignedRegions = [];
+    for (int i = 0; i < names.length; i++) {
+      bmAssignedRegions.add({
+        'name': names[i],
+        'id': i < ids.length ? ids[i] : '',
+      });
+    }
+    selectedBmRegionName = null;
+    selectedBmRegionId = null;
+    selectedBmRoute = null;
+    notifyListeners();
+  }
+
+  Future<void> initBmRegionAndRoutes(
+      {String? initialRegionName, String? initialRegionId}) async {
+    if (bmAssignedRegions.isEmpty) {
+      final prefs = await SharedPreferences.getInstance();
+      List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+      List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+      if (names.isEmpty) {
+        final singleName = prefs.getString('region') ?? '';
+        final singleId = prefs.getString('regionId') ?? '';
+        if (singleName.isNotEmpty) {
+          names = [singleName];
+          ids = [singleId];
+        }
+      }
+      bmAssignedRegions = [];
+      for (int i = 0; i < names.length; i++) {
+        bmAssignedRegions.add({
+          'name': names[i],
+          'id': i < ids.length ? ids[i] : '',
+        });
+      }
+    }
+
+    if (initialRegionName != null &&
+        initialRegionName.isNotEmpty &&
+        initialRegionName != 'All Regions') {
+      selectedBmRegionName = initialRegionName;
+      selectedBmRegionId = initialRegionId;
+    } else {
+      selectedBmRegionName = null;
+      selectedBmRegionId = null;
+    }
+
+    selectedBmRoute = null;
+    notifyListeners();
+
+    if (selectedBmRegionName != null && selectedBmRegionName!.isNotEmpty) {
+      await fetchBmRoutesForRegion(selectedBmRegionName!,
+          regionId: selectedBmRegionId);
+    } else {
+      bmRoutesList = [];
+      notifyListeners();
+    }
+  }
+
+  void setSelectedBmRegion(String? regionName) {
+    if (regionName == null || regionName == 'All Regions') {
+      selectedBmRegionName = null;
+      selectedBmRegionId = null;
+      selectedBmRoute = null;
+      bmRoutesList = [];
+      notifyListeners();
+      return;
+    }
+    if (regionName == selectedBmRegionName) return;
+    final match = bmAssignedRegions.firstWhere(
+      (r) => r['name'] == regionName,
+      orElse: () => {'name': regionName, 'id': ''},
+    );
+    selectedBmRegionName = match['name'];
+    selectedBmRegionId = match['id'];
+    selectedBmRoute = null;
+    notifyListeners();
+    if (selectedBmRegionName != null && selectedBmRegionName!.isNotEmpty) {
+      fetchBmRoutesForRegion(selectedBmRegionName!,
+          regionId: selectedBmRegionId);
+    }
+  }
+
+  void setSelectedBmRoute(String? route) {
+    selectedBmRoute = (route == 'All Routes') ? null : route;
+    notifyListeners();
+  }
+
+  // ── BM Price Request Tab State ──
+  String bmPriceRequestStatus = 'Pending';
+  List<PriceRequestItem> bmPriceRequests = [];
+
+  void setBmPriceRequestStatus(String status) {
+    bmPriceRequestStatus = status;
+    notifyListeners();
+  }
+
+  void updateBmPriceRequestStatus(String id, String newStatus) {
+    final index = bmPriceRequests.indexWhere((e) => e.id == id);
+    if (index != -1) {
+      bmPriceRequests[index].status = newStatus;
+      notifyListeners();
+    }
+  }
+
+  void loadBmPriceRequests() {
+    bmPriceRequests = [
+      PriceRequestItem(
+        id: 'PR-1001',
+        customerName: 'Mohammed Al Hashemi',
+        customerCode: 'CUST-10492',
+        customerId: 'ID: #883921',
+        phone: '+971 50 847 3829',
+        location: 'Al Barsha South',
+        buildingName: 'Marina Heights',
+        buildingNumber: 'Building 42',
+        floor: 'Floor: 04',
+        room: 'Room: 402',
+        date: '26/10/2026',
+        staffName: 'Rahul Sharma (Salesman)',
+        status: 'Pending',
+        route: 'Route 101',
+        products: [
+          PriceRequestProduct(name: '5 Gallon Water Bottle', amount: '7.50'),
+          PriceRequestProduct(name: '200ml Pet Bottle Carton', amount: '12.00'),
+        ],
+      ),
+      PriceRequestItem(
+        id: 'PR-1002',
+        customerName: 'Fatima Noor Trading LLC',
+        customerCode: 'CUST-08472',
+        customerId: 'ID: #748291',
+        phone: '+971 52 918 2736',
+        location: 'Deira, Dubai',
+        buildingName: 'City Centre Tower',
+        buildingNumber: 'Building 12',
+        floor: 'Floor: 02',
+        room: 'Room: 205',
+        date: '25/10/2026',
+        staffName: 'Ahmed Tariq (Salesman)',
+        status: 'Pending',
+        route: 'Route 102',
+        products: [
+          PriceRequestProduct(name: '5 Gallon Water Bottle', amount: '8.00'),
+        ],
+      ),
+      PriceRequestItem(
+        id: 'PR-1003',
+        customerName: 'Rashid Salim Al Kaabi',
+        customerCode: 'CUST-11930',
+        customerId: 'ID: #903812',
+        phone: '+971 55 647 8291',
+        location: 'Al Nahda 2',
+        buildingName: 'Al Ameer Residence',
+        buildingNumber: 'Building 08',
+        floor: 'Floor: 07',
+        room: 'Room: 710',
+        date: '24/10/2026',
+        staffName: 'Santhosh Kumar (Salesman)',
+        status: 'Pending',
+        route: 'Route 103',
+        products: [
+          PriceRequestProduct(name: '5 Gallon Water Bottle', amount: '7.00'),
+          PriceRequestProduct(name: '500ml Pet Bottle Carton', amount: '14.50'),
+        ],
+      ),
+      PriceRequestItem(
+        id: 'PR-1004',
+        customerName: 'Khalid Bin Waleed',
+        customerCode: 'CUST-07231',
+        customerId: 'ID: #629104',
+        phone: '+971 54 382 9102',
+        location: 'Jumeirah Village Circle',
+        buildingName: 'Silver Park',
+        buildingNumber: 'Building 19',
+        floor: 'Floor: 01',
+        room: 'Room: 104',
+        date: '23/10/2026',
+        staffName: 'Rahul Sharma (Salesman)',
+        status: 'Approved',
+        route: 'Route 101',
+        products: [
+          PriceRequestProduct(name: '5 Gallon Water Bottle', amount: '8.50'),
+        ],
+      ),
+      PriceRequestItem(
+        id: 'PR-1005',
+        customerName: 'Al Amal Grocery',
+        customerCode: 'CUST-05391',
+        customerId: 'ID: #491028',
+        phone: '+971 56 192 8374',
+        location: 'Bur Dubai',
+        buildingName: 'Al Souq Building',
+        buildingNumber: 'Building 03',
+        floor: 'Floor: Ground',
+        room: 'Shop: 02',
+        date: '22/10/2026',
+        staffName: 'Imran Khan (Salesman)',
+        status: 'Rejected',
+        route: 'Route 104',
+        products: [
+          PriceRequestProduct(name: '5 Gallon Water Bottle', amount: '5.00'),
+        ],
+      ),
+    ];
+    notifyListeners();
+  }
+
+  List<PriceRequestItem> get filteredBmPriceRequests {
+    return bmPriceRequests.where((item) {
+      if (item.status.toLowerCase() != bmPriceRequestStatus.toLowerCase()) {
+        return false;
+      }
+      if (selectedBmRegionName != null &&
+          selectedBmRegionName!.isNotEmpty &&
+          selectedBmRegionName != 'All Regions') {
+        if (item.region != null &&
+            item.region!.isNotEmpty &&
+            item.region!.toLowerCase() != selectedBmRegionName!.toLowerCase()) {
+          return false;
+        }
+      }
+      if (selectedBmRoute != null &&
+          selectedBmRoute!.isNotEmpty &&
+          selectedBmRoute != 'All Routes') {
+        if (item.route == null ||
+            item.route!.toLowerCase() != selectedBmRoute!.toLowerCase()) {
+          return false;
+        }
+      }
+      return true;
+    }).toList();
+  }
+
+  Future<void> refreshBmFilters({String? initialRegionName, String? initialRegionId}) async {
+    selectedBmRegionName = null;
+    selectedBmRegionId = null;
+    selectedBmRoute = null;
+    bmRoutesList = [];
+    loadBmPriceRequests();
+    notifyListeners();
+  }
+
+  Future<void> fetchBmRoutesForRegion(String regionName,
+      {String? regionId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBmRoutesForRegion',
+    );
+    isLoadingBmRoutes = true;
+    bmRoutesList = [];
+    selectedBmRoute = null;
+    notifyListeners();
+
+    try {
+      QuerySnapshot querySnapshot;
+      if (regionId != null && regionId.isNotEmpty) {
+        querySnapshot = await db
+            .collection("ROUTES")
+            .where("REGION_ID", isEqualTo: regionId)
+            .get();
+        if (querySnapshot.docs.isEmpty && regionName.isNotEmpty) {
+          querySnapshot = await db
+              .collection("ROUTES")
+              .where("REGION_NAME", isEqualTo: regionName)
+              .get();
+        }
+      } else {
+        querySnapshot = await db
+            .collection("ROUTES")
+            .where("REGION_NAME", isEqualTo: regionName)
+            .get();
+      }
+      session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
+
+      List<String> routes = [];
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final routeNo = data["ROUTE_NO"]?.toString() ?? '';
+        if (routeNo.isNotEmpty && !routes.contains(routeNo)) {
+          routes.add(routeNo);
+        }
+      }
+      routes.sort((a, b) => a.compareTo(b));
+      bmRoutesList = routes;
+    } catch (e) {
+      print("Error fetching routes for region $regionName: $e");
+    } finally {
+      isLoadingBmRoutes = false;
+      session.end();
+      notifyListeners();
     }
   }
 
@@ -4151,6 +4453,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool isInitial = false,
+    String? regionId,
   }) async {
     try {
       isLoadingInventoryReports = true;
@@ -4169,7 +4472,9 @@ class BranchManagerProvider extends ChangeNotifier {
         allInventoryRowsMaster.clear();
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+        String staffRegionId = (regionId != null && regionId.isNotEmpty)
+            ? regionId
+            : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
         DateTime now = DateTime.now();
 
         DateTime queryFrom = fromDate != null
@@ -4652,6 +4957,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool isRefresh = false,
+    String? regionId,
   }) async {
     try {
       isLoadingRouteReports = true;
@@ -4670,7 +4976,9 @@ class BranchManagerProvider extends ChangeNotifier {
         allRouteRowsMaster.clear();
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+        String staffRegionId = (regionId != null && regionId.isNotEmpty)
+            ? regionId
+            : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
 
         final firstDate =
             "${fromDate?.year ?? DateTime.now().year}-${(fromDate?.month ?? DateTime.now().month).toString().padLeft(2, '0')}-${(fromDate?.day ?? DateTime.now().day).toString().padLeft(2, '0')} 00:00:00";
@@ -4894,6 +5202,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool isInitial = false,
+    String? regionId,
   }) async {
     try {
       isLoadingExecutiveReports = true;
@@ -4912,7 +5221,9 @@ class BranchManagerProvider extends ChangeNotifier {
         allExecutiveRowsMaster.clear();
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+        String staffRegionId = (regionId != null && regionId.isNotEmpty)
+            ? regionId
+            : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
         DateTime now = DateTime.now();
 
         DateTime queryFrom = fromDate != null
@@ -5154,6 +5465,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? regionName,
+    String? regionId,
     int? page,
     int? limit,
     bool isInitial = false,
@@ -5179,6 +5491,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
       String staffRegion = (regionName != null && regionName.isNotEmpty)
           ? regionName
           : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
@@ -5190,7 +5505,7 @@ class BranchManagerProvider extends ChangeNotifier {
         String productName = '';
         try {
           final selectedProduct = allProducts.firstWhere(
-            (product) => product.productId == productId,
+                (product) => product.productId == productId,
           );
           productName = selectedProduct.productName.toLowerCase();
         } catch (e) {
@@ -5204,37 +5519,38 @@ class BranchManagerProvider extends ChangeNotifier {
         isFilledBottle = productName.contains("filled");
         isEmptyBottle = productName.contains("empty");
       }
+
       DateTime day = DateTime.now();
-      DateTime queryFromDate;
-      DateTime queryToDate;
+      final effectiveFromDate = fromDate ?? fromDateCurrentReportWareHouse;
+      final effectiveToDate = toDate ?? toDateCurrentReportWareHouse;
 
-      if (fromDate != null) {
-        queryFromDate = DateTime(fromDate.year, fromDate.month, fromDate.day);
-      } else {
-        queryFromDate = DateTime(day.year, day.month, day.day);
-      }
+      // Firestore stores ADDED_DATE as String ('yyyy-MM-dd HH:mm:ss')
+      String firstDateStr = effectiveFromDate != null
+          ? DateFormat('yyyy-MM-dd 00:00:00').format(effectiveFromDate)
+          : DateFormat('yyyy-MM-dd 00:00:00').format(day);
 
-      if (toDate != null) {
-        queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-      } else if (fromDate == null) {
-        queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
-      } else {
-        return [];
-      }
-      
-      debugPrint("   - REGION_NAME (staffRegion): $staffRegion");
+      String endDateStr = effectiveToDate != null
+          ? DateFormat('yyyy-MM-dd 23:59:59').format(effectiveToDate)
+          : DateFormat('yyyy-MM-dd 23:59:59').format(day);
+
+      debugPrint("   - REGION_NAME (staffRegion): $staffRegion, staffRegionId: $staffRegionId");
 
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
-          .where("TYPE", isEqualTo: 'wareHouse')
-          .where('REGION_NAME', isEqualTo: staffRegion);
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDateStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDateStr)
+          .where("TYPE", isEqualTo: 'wareHouse');
+
+      if (staffRegionId.isNotEmpty && staffRegionId != 'null') {
+        query = query.where('PARTICIPANTS', arrayContains: staffRegionId);
+      } else if (staffRegion.isNotEmpty) {
+        query = query.where('REGION_NAME', isEqualTo: staffRegion);
+      }
 
       QuerySnapshot stockTransferSnapshot = await query.get();
-      
+
       List combinedDocs = stockTransferSnapshot.docs;
       List<List<String>> wareHouseRowList = [];
       int docIndex = 0;
@@ -5246,16 +5562,18 @@ class BranchManagerProvider extends ChangeNotifier {
         DateTime addedDate = data['ADDED_DATE'] is Timestamp
             ? (data['ADDED_DATE'] as Timestamp).toDate()
             : DateTime.tryParse(data['ADDED_DATE']?.toString() ??
-                    DateTime.now().toString()) ??
-                DateTime.now();
+            DateTime.now().toString()) ??
+            DateTime.now();
 
-        if (fromDate != null && addedDate.isBefore(fromDate)) {
-          continue;
+        if (effectiveFromDate != null) {
+          DateTime startDate = DateTime(effectiveFromDate.year, effectiveFromDate.month, effectiveFromDate.day, 0, 0, 0);
+          if (addedDate.isBefore(startDate)) {
+            continue;
+          }
         }
 
-        if (toDate != null) {
-          DateTime endDate =
-              DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        if (effectiveToDate != null) {
+          DateTime endDate = DateTime(effectiveToDate.year, effectiveToDate.month, effectiveToDate.day, 23, 59, 59);
           if (addedDate.isAfter(endDate)) {
             continue;
           }
@@ -5398,6 +5716,7 @@ class BranchManagerProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
 
   void jumpToWareHousePage(int page, {int? limit}) {
     final effectiveLimit = limit ?? itemsPerPage;
@@ -5816,7 +6135,13 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
   int itemsPerPage = 20;
-  Future<void> calculateTotalPagesWareHouseReports({String? regionName, int? limit}) async {
+  Future<void> calculateTotalPagesWareHouseReports({
+    String? regionName,
+    String? regionId,
+    int? limit,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     final effectiveLimit = limit ?? itemsPerPage;
     itemsPerPage = effectiveLimit;
 
@@ -5833,21 +6158,39 @@ class BranchManagerProvider extends ChangeNotifier {
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
       String staffRegion = (regionName != null && regionName.isNotEmpty)
           ? regionName
           : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
+
+      final effectiveFromDate = fromDate ?? fromDateCurrentReportWareHouse;
+      final effectiveToDate = toDate ?? toDateCurrentReportWareHouse;
+
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      String firstDateStr = effectiveFromDate != null
+          ? DateFormat('yyyy-MM-dd 00:00:00').format(effectiveFromDate)
+          : DateFormat('yyyy-MM-dd 00:00:00').format(day);
+
+      String endDateStr = effectiveToDate != null
+          ? DateFormat('yyyy-MM-dd 23:59:59').format(effectiveToDate)
+          : DateFormat('yyyy-MM-dd 23:59:59').format(day);
+
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
-          .where('ADDED_BY_TYPE', isEqualTo: 'Store Manager')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
-          .where('TYPE', isEqualTo: 'wareHouse')
-          .where('REGION_NAME', isEqualTo: staffRegion);
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDateStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDateStr)
+          .where("TYPE", isEqualTo: 'wareHouse');
+
+      if (staffRegionId.isNotEmpty && staffRegionId != 'null') {
+        query = query.where('PARTICIPANTS', arrayContains: staffRegionId);
+      } else if (staffRegion.isNotEmpty) {
+        query = query.where('REGION_NAME', isEqualTo: staffRegion);
+      }
 
       AggregateQuerySnapshot countSnapshot = await query.count().get();
       session.trackRead('STOCK_TRANSFER', 'query', 1);
@@ -5866,6 +6209,7 @@ class BranchManagerProvider extends ChangeNotifier {
       session.end();
     }
   }
+
 
   Future<void> goToPreviousPage() async {
     if (currentPage > 1) {
@@ -5916,6 +6260,7 @@ class BranchManagerProvider extends ChangeNotifier {
     String? route,
     String? productId,
     int? limit,
+    String? regionId,
   }) async {
     final effectiveLimit = limit ?? pageSizeRoute;
     pageSizeRoute = effectiveLimit;
@@ -5930,7 +6275,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
 
       final firstDate =
           "${fromDate?.year}-${fromDate?.month.toString().padLeft(2, '0')}-${fromDate?.day.toString().padLeft(2, '0')} 00:00:00";
@@ -6029,6 +6376,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     int? limit,
+    String? regionId,
   }) async {
     final effectiveLimit = limit ?? pageSizeExecutive;
     pageSizeExecutive = effectiveLimit;
@@ -6043,7 +6391,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
       DateTime now = DateTime.now();
 
       DateTime queryFrom = fromDate != null
@@ -6240,13 +6590,15 @@ class BranchManagerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchSalesExecutives() async {
+  Future<void> fetchSalesExecutives({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesExecutives',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId').toString();
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
       _isLoading = true;
       notifyListeners();
 
@@ -6410,6 +6762,91 @@ class BranchManagerProvider extends ChangeNotifier {
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
           Map<String, dynamic> productMap = doc.data();
+          String productName = (productMap['PRODUCT_NAME'] ?? productMap['NAME'] ?? '').toString();
+          String categoryName = (productMap['PRODUCT_CATEGORY_NAME'] ?? productMap['PRODUCT_CATEGORY'] ?? '').toString();
+
+          bool isFiveGallon = productName.toLowerCase().contains('five gallon') ||
+              productName.toLowerCase().contains('5 gallon') ||
+              categoryName.toLowerCase().contains('five gallon');
+
+          // Parse regional prices
+          Map<String, RegionPrice> regionalPrices = {};
+          var priceMapRaw = productMap['PRODUCT_PRICE'] ?? productMap['REGIONAL_PRICES'];
+          if (priceMapRaw is Map) {
+            for (var entry in priceMapRaw.entries) {
+              if (entry.value is Map) {
+                var v = entry.value as Map;
+                regionalPrices[entry.key.toString()] = RegionPrice(
+                  price: (v['PRICE'] ?? v['price'] ?? 0.0) is num
+                      ? (v['PRICE'] ?? v['price']).toDouble()
+                      : double.tryParse((v['PRICE'] ?? v['price'])?.toString() ?? '0') ?? 0.0,
+                  offerPrice: (v['OFFER_PRICE'] ?? v['offerPrice'] ?? 0.0) is num
+                      ? (v['OFFER_PRICE'] ?? v['offerPrice']).toDouble()
+                      : double.tryParse((v['OFFER_PRICE'] ?? v['offerPrice'])?.toString() ?? '0') ?? 0.0,
+                  offPrice: (v['OFF_PRICE'] ?? v['offPrice'] ?? 0.0) is num
+                      ? (v['OFF_PRICE'] ?? v['offPrice']).toDouble()
+                      : double.tryParse((v['OFF_PRICE'] ?? v['offPrice'])?.toString() ?? '0') ?? 0.0,
+                );
+              }
+            }
+          }
+
+          // Filter by region for BM
+          if (staffRegion.isNotEmpty || staffRegionId.isNotEmpty) {
+            // Check direct doc-level region if present
+            String docRegion = (productMap['REGION'] ?? productMap['REGION_NAME'] ?? '').toString().trim();
+            String docRegionId = (productMap['REGION_ID'] ?? '').toString().trim();
+            if (docRegionId.isNotEmpty && staffRegionId.isNotEmpty && docRegionId != staffRegionId) {
+              continue;
+            }
+            if (docRegion.isNotEmpty && staffRegion.isNotEmpty && docRegion.toLowerCase() != staffRegion.toLowerCase()) {
+              continue;
+            }
+
+            // Check regional prices map
+            if (priceMapRaw is Map && priceMapRaw.isNotEmpty) {
+              dynamic matchedRegionPriceData;
+              for (var entry in priceMapRaw.entries) {
+                final k = entry.key.toString().trim().toLowerCase();
+                if ((staffRegion.isNotEmpty && k == staffRegion.trim().toLowerCase()) ||
+                    (staffRegionId.isNotEmpty && k == staffRegionId.trim().toLowerCase())) {
+                  matchedRegionPriceData = entry.value;
+                  break;
+                }
+              }
+
+              if (!isFiveGallon && matchedRegionPriceData == null) {
+                continue;
+              }
+
+              if (matchedRegionPriceData != null && matchedRegionPriceData is Map) {
+                num? p = num.tryParse((matchedRegionPriceData['PRICE'] ?? matchedRegionPriceData['price'])?.toString() ?? '');
+                num? op = num.tryParse((matchedRegionPriceData['OFFER_PRICE'] ?? matchedRegionPriceData['offerPrice'])?.toString() ?? '');
+                num? offp = num.tryParse((matchedRegionPriceData['OFF_PRICE'] ?? matchedRegionPriceData['offPrice'])?.toString() ?? '');
+                var dep = matchedRegionPriceData['DEPOSIT_PRICES'];
+                bool hasValidPrice = (p != null && p > 0) ||
+                    (op != null && op > 0) ||
+                    (offp != null && offp > 0) ||
+                    (dep is List && dep.isNotEmpty);
+
+                bool hasPriceInOtherRegions = false;
+                for (var v in priceMapRaw.values) {
+                  if (v is Map) {
+                    num? oPrice = num.tryParse((v['PRICE'] ?? v['price'])?.toString() ?? '');
+                    if (oPrice != null && oPrice > 0) {
+                      hasPriceInOtherRegions = true;
+                      break;
+                    }
+                  }
+                }
+
+                if (!isFiveGallon && !hasValidPrice && hasPriceInOtherRegions) {
+                  continue;
+                }
+              }
+            }
+          }
+
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
             productMap["DOC_ID"] ?? "",
@@ -6423,7 +6860,7 @@ class BranchManagerProvider extends ChangeNotifier {
             productMap['ADDED_TIME'] != null
                 ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                 : DateTime.now(),
-            {},
+            regionalPrices,
             productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '',
           );
 
@@ -6453,6 +6890,9 @@ class BranchManagerProvider extends ChangeNotifier {
           String couponRegionId = (couponMap['REGION_ID'] ?? '').toString().trim();
 
           if (staffRegionId.isNotEmpty && couponRegionId.isNotEmpty && couponRegionId != staffRegionId) {
+            continue;
+          }
+          if (staffRegion.isNotEmpty && couponRegion.isNotEmpty && couponRegion.toLowerCase() != staffRegion.toLowerCase()) {
             continue;
           }
 
@@ -6810,13 +7250,15 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   List<RouteClassBm> routeListBm = [];
-  Future<void> fetchRoutesBm() async {
+  Future<void> fetchRoutesBm({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRoutesBm',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId').toString();
+      String regionID = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
       isLoadingRoutes = true;
       selectedRouteFilter = 'ALL';
       notifyListeners();
@@ -7009,13 +7451,15 @@ class BranchManagerProvider extends ChangeNotifier {
 
   List<ExecutiveClassBm> executiveListBm = [];
   List<ExecutiveClassBm> filteredExecutives = [];
-  Future<void> fetchExecutivesBm() async {
+  Future<void> fetchExecutivesBm({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchExecutivesBm',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId').toString();
+      String regionID = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
 
       isLoadingExecutives = true;
       selectedExecutiveFilter = 'ALL';
@@ -8130,8 +8574,10 @@ class BranchManagerProvider extends ChangeNotifier {
           productList,
           addedDate,
         );
-        missingProductsList.add(model);
-        setInitialQuantities(model);
+        if (!missingProductsList.any((m) => m.docId == doc.id)) {
+          missingProductsList.add(model);
+          setInitialQuantities(model);
+        }
       }
       isLoadingMissing = false;
       notifyListeners();
@@ -8247,8 +8693,10 @@ class BranchManagerProvider extends ChangeNotifier {
           productList,
           addedDate,
         );
-        missingProductsList.add(model);
-        setInitialQuantities(model);
+        if (!missingProductsList.any((m) => m.docId == doc.id)) {
+          missingProductsList.add(model);
+          setInitialQuantities(model);
+        }
       }
       isLoadingMissing = false;
       notifyListeners();
@@ -8372,8 +8820,10 @@ class BranchManagerProvider extends ChangeNotifier {
           productList,
           addedDate,
         );
-        missingProductsList.add(model);
-        setInitialQuantities(model);
+        if (!missingProductsList.any((m) => m.docId == doc.id)) {
+          missingProductsList.add(model);
+          setInitialQuantities(model);
+        }
       }
       isLoadingMissing = false;
       notifyListeners();
@@ -8385,7 +8835,7 @@ class BranchManagerProvider extends ChangeNotifier {
       session.end();
     }
   }
-
+ // 
   Future<void> fetchExcessProducts(DateTime startDate, DateTime endDate,
       String routeId, String routeNumber) async {
         final session = FirestoreLogger.I.startSession(
@@ -8448,18 +8898,20 @@ class BranchManagerProvider extends ChangeNotifier {
           }
         }
 
-        excessProductsList.add(
-          MissingAndExcessModel(
-            data["ADDED_BY_NAME"] ?? "",
-            doc.id,
-            docRouteNumber,
-            data["ORDER_STATUS"] ?? "",
-            data["TYPE"] ?? "",
-            data["APPROVAL_STATUS"] ?? "",
-            productList,
-            addedDate,
-          ),
-        );
+        if (!excessProductsList.any((m) => m.docId == doc.id)) {
+          excessProductsList.add(
+            MissingAndExcessModel(
+              data["ADDED_BY_NAME"] ?? "",
+              doc.id,
+              docRouteNumber,
+              data["ORDER_STATUS"] ?? "",
+              data["TYPE"] ?? "",
+              data["APPROVAL_STATUS"] ?? "",
+              productList,
+              addedDate,
+            ),
+          );
+        }
       }
 
       isLoadingExcess = false;
@@ -8534,18 +8986,20 @@ class BranchManagerProvider extends ChangeNotifier {
           }
         }
 
-        excessProductsList.add(
-          MissingAndExcessModel(
-            data["ADDED_BY_NAME"] ?? "",
-            doc.id,
-            docRouteNumber,
-            data["ORDER_STATUS"] ?? "",
-            data["TYPE"] ?? "",
-            data["APPROVAL_STATUS"] ?? "",
-            productList,
-            addedDate,
-          ),
-        );
+        if (!excessProductsList.any((m) => m.docId == doc.id)) {
+          excessProductsList.add(
+            MissingAndExcessModel(
+              data["ADDED_BY_NAME"] ?? "",
+              doc.id,
+              docRouteNumber,
+              data["ORDER_STATUS"] ?? "",
+              data["TYPE"] ?? "",
+              data["APPROVAL_STATUS"] ?? "",
+              productList,
+              addedDate,
+            ),
+          );
+        }
       }
 
       isLoadingExcess = false;
@@ -8621,18 +9075,20 @@ class BranchManagerProvider extends ChangeNotifier {
           }
         }
 
-        excessProductsList.add(
-          MissingAndExcessModel(
-            data["ADDED_BY_NAME"] ?? "",
-            doc.id,
-            docRouteNumber,
-            data["ORDER_STATUS"] ?? "",
-            data["TYPE"] ?? "",
-            data["APPROVAL_STATUS"] ?? "",
-            productList,
-            addedDate,
-          ),
-        );
+        if (!excessProductsList.any((m) => m.docId == doc.id)) {
+          excessProductsList.add(
+            MissingAndExcessModel(
+              data["ADDED_BY_NAME"] ?? "",
+              doc.id,
+              docRouteNumber,
+              data["ORDER_STATUS"] ?? "",
+              data["TYPE"] ?? "",
+              data["APPROVAL_STATUS"] ?? "",
+              productList,
+              addedDate,
+            ),
+          );
+        }
       }
 
       isLoadingExcess = false;
@@ -8900,42 +9356,99 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchRoutesForMissing() async {
+  Future<void> fetchRoutesForMissing({String? regionId, String? regionName}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRoutesForMissing',
     );
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionId = prefs.getString('regionId').toString();
+    String targetRegionId = (regionId != null && regionId.isNotEmpty) ? regionId.trim() : '';
+    if (targetRegionId.isEmpty) {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      targetRegionId = prefs.getString('regionId')?.toString().trim() ?? '';
+    }
+    String targetRegionName = (regionName != null && regionName.isNotEmpty) ? regionName.trim() : '';
+    if (targetRegionName.isEmpty) {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      targetRegionName = prefs.getString('region')?.toString().trim() ?? '';
+    }
     salesManagerRoutes.clear();
     try {
-      salesManagerRoutes.add(RoutesForSalesManagerModel(
-        "",
-        "All",
-        "",
-        '',
-      ));
-      final routesSnapshot = await db
-          .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
-          .get();
-          session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
-      if (routesSnapshot.docs.isNotEmpty) {
+      QuerySnapshot? routesSnapshot;
+      if (targetRegionId.isNotEmpty) {
+        routesSnapshot = await db
+            .collection('ROUTES')
+            .where('REGION_ID', isEqualTo: targetRegionId)
+            .get();
+        session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+
+        if (routesSnapshot.docs.isEmpty) {
+          final intVal = int.tryParse(targetRegionId);
+          if (intVal != null) {
+            routesSnapshot = await db
+                .collection('ROUTES')
+                .where('REGION_ID', isEqualTo: intVal)
+                .get();
+            session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+          }
+        }
+      }
+
+      // If no routes found by REGION_ID, try by REGION_NAME
+      if ((routesSnapshot == null || routesSnapshot.docs.isEmpty) && targetRegionName.isNotEmpty) {
+        routesSnapshot = await db
+            .collection('ROUTES')
+            .where('REGION_NAME', isEqualTo: targetRegionName)
+            .get();
+        session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+      }
+
+      // Fallback: If targetRegionId itself was a region name
+      if ((routesSnapshot == null || routesSnapshot.docs.isEmpty) && targetRegionId.isNotEmpty) {
+        routesSnapshot = await db
+            .collection('ROUTES')
+            .where('REGION_NAME', isEqualTo: targetRegionId)
+            .get();
+        session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+      }
+
+      // Fallback: REGION field
+      if ((routesSnapshot == null || routesSnapshot.docs.isEmpty) && targetRegionName.isNotEmpty) {
+        routesSnapshot = await db
+            .collection('ROUTES')
+            .where('REGION', isEqualTo: targetRegionName)
+            .get();
+        session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+      }
+      if ((routesSnapshot == null || routesSnapshot.docs.isEmpty) && targetRegionId.isNotEmpty) {
+        routesSnapshot = await db
+            .collection('ROUTES')
+            .where('REGION', isEqualTo: targetRegionId)
+            .get();
+        session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+      }
+
+      if (routesSnapshot != null && routesSnapshot.docs.isNotEmpty) {
         for (final doc in routesSnapshot.docs) {
-          final data = doc.data();
+          final data = doc.data() as Map<String, dynamic>;
           final routeId = data["ROUTE_ID"] ?? "";
           final routeName = data["ROUTE_NO"] ?? "";
-          final regionName = data["REGION_NAME"] ?? "";
+          final rName = data["REGION_NAME"] ?? data["REGION"] ?? targetRegionName;
+          final rId = data["REGION_ID"] ?? targetRegionId;
 
-          // Add the route to the list
-          salesManagerRoutes.add(RoutesForSalesManagerModel(
-            routeId,
-            routeName,
-            regionName,
-            regionId,
-          ));
+          // Add the route to the list if not already present and not 'all'
+          if (routeName.toString().trim().isNotEmpty &&
+              routeName.toString().trim().toLowerCase() != 'all' &&
+              !salesManagerRoutes.any((r) => r.routeName == routeName)) {
+            salesManagerRoutes.add(RoutesForSalesManagerModel(
+              routeId,
+              routeName,
+              rName,
+              rId.toString(),
+            ));
+          }
         }
-        notifyListeners();
+        salesManagerRoutes.sort((a, b) => a.routeName.compareTo(b.routeName));
       }
+      notifyListeners();
     } catch (e) {
       notifyListeners();
     } finally {
@@ -8943,40 +9456,42 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchRoutesForMissingGmHome() async {
+  Future<void> fetchRoutesForMissingGmHome({String? regionId, String? regionName}) async {
+    if ((regionId != null && regionId.isNotEmpty && regionId != "all" && regionId != "All") ||
+        (regionName != null && regionName.isNotEmpty && regionName != "all" && regionName != "All")) {
+      await fetchRoutesForMissing(regionId: regionId, regionName: regionName);
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRoutesForMissingGmHome',
     );
     salesManagerRoutes.clear();
     try {
-      salesManagerRoutes.add(RoutesForSalesManagerModel(
-        "",
-        "All",
-        "",
-        '',
-      ));
       final routesSnapshot = await db
           .collection('ROUTES')
-          // .where('REGION_ID', isEqualTo: regionId)
           .get();
-          session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
+      session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
       if (routesSnapshot.docs.isNotEmpty) {
         for (final doc in routesSnapshot.docs) {
           final data = doc.data();
           final routeId = data["ROUTE_ID"] ?? "";
           final routeName = data["ROUTE_NO"] ?? "";
-          final regionName = data["REGION_NAME"] ?? "";
+          final rName = data["REGION_NAME"] ?? "";
+          final rId = data["REGION_ID"] ?? "";
 
-          // Add the route to the list
-          salesManagerRoutes.add(RoutesForSalesManagerModel(
-            routeId,
-            routeName,
-            regionName,
-            "regionId",
-          ));
+          // Add the route to the list if not duplicate and not all
+          if (routeName.toString().toLowerCase() != 'all' &&
+              !salesManagerRoutes.any((r) => r.routeName == routeName)) {
+            salesManagerRoutes.add(RoutesForSalesManagerModel(
+              routeId,
+              routeName,
+              rName,
+              rId.toString(),
+            ));
+          }
         }
-        notifyListeners();
       }
+      notifyListeners();
     } catch (e) {
       notifyListeners();
     } finally {
@@ -8984,47 +9499,8 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchRoutesForMissingForAdmin(String regionId) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchRoutesForMissingForAdmin',
-    );
-    // SharedPreferences prefs = await SharedPreferences.getInstance();
-    // String regionId = prefs.getString('regionId').toString();
-    salesManagerRoutes.clear();
-    try {
-      salesManagerRoutes.add(RoutesForSalesManagerModel(
-        "",
-        "All",
-        "",
-        '',
-      ));
-      final routesSnapshot = await db
-          .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
-          .get();
-          session.trackRead('ROUTES', 'query', routesSnapshot.docs.length);
-      if (routesSnapshot.docs.isNotEmpty) {
-        for (final doc in routesSnapshot.docs) {
-          final data = doc.data();
-          final routeId = data["ROUTE_ID"] ?? "";
-          final routeName = data["ROUTE_NO"] ?? "";
-          final regionName = data["REGION_NAME"] ?? "";
-
-          // Add the route to the list
-          salesManagerRoutes.add(RoutesForSalesManagerModel(
-            routeId,
-            routeName,
-            regionName,
-            regionId,
-          ));
-        }
-        notifyListeners();
-      }
-    } catch (e) {
-      notifyListeners();
-    } finally {
-      session.end();
-    }
+  Future<void> fetchRoutesForMissingForAdmin(String regionId, {String? regionName}) async {
+    await fetchRoutesForMissing(regionId: regionId, regionName: regionName);
   }
 
   Map<String, int> initialQuantities = {};
@@ -15890,7 +16366,7 @@ class BranchManagerProvider extends ChangeNotifier {
   double _inventoryExcelProgress = 0.0;
   double get inventoryExcelProgress => _inventoryExcelProgress;
 
-  Future<void> downloadInventoryReportExcel([BuildContext? context]) async {
+  Future<void> downloadInventoryReportExcel([BuildContext? context, String? regionId]) async {
     if (_isDownloadingInventoryExcel) return;
     _isDownloadingInventoryExcel = true;
     _inventoryExcelProgress = 0.0;
@@ -15898,9 +16374,11 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ??
-          prefs.getString('staffRegionId') ??
-          '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ??
+              prefs.getString('staffRegionId') ??
+              '');
 
       final filter = selectedFilter;
       DateTime fromDate;

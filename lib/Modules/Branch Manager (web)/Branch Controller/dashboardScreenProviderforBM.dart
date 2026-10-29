@@ -357,11 +357,14 @@ class DashboardScreenProviderForBM with ChangeNotifier {
     notifyListeners();
   }
 String? fromShortage;
-  void showMissingAdjustmentScreen(String regionId,String routeId,String from) {
+  void showMissingAdjustmentScreen(String regionId,String routeId,String from, [String? regionName]) {
     showMissingAdjustment = true;
     selectedRegionId = regionId;
     selectedRouteId = routeId;
     fromShortage = from;
+    if (regionName != null && regionName.isNotEmpty) {
+      selectedRegionName = regionName;
+    }
     notifyListeners();
   }
   void backMissing() {
@@ -383,9 +386,23 @@ void backAgreement() {
     notifyListeners();
   }
 
-  void showNewCustomerScreen(BranchManagerSalesProvider bmSalesProvider) {
-    bmSalesProvider.clearFilterNewCustomers('');
-    // bmSalesProvider.getBranchAllNewCustomers('', '');
+  void showNewCustomerScreen(BranchManagerSalesProvider bmSalesProvider, {String? regionId, String? regionName}) {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day);
+    final end = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    bmSalesProvider.filterSelectedCategory = null;
+    bmSalesProvider.selectedAddedType.value = null;
+    bmSalesProvider.selectedActivityRoutee = null;
+    bmSalesProvider.selectedActivityRoute.value = null;
+    bmSalesProvider.setDateRange(start, end);
+
+    if (regionId != null && regionId.isNotEmpty) {
+      selectedRegionId = regionId;
+    }
+    if (regionName != null && regionName.isNotEmpty) {
+      selectedRegionName = regionName;
+    }
     showNewCustomer = true;
     notifyListeners();
   }

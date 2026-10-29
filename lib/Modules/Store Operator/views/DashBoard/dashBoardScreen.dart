@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/views/DashBoard/routeTable.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -27,12 +28,32 @@ import '../DamageReport/DamageReportScreenForStoreOperator.dart';
 
 
 class dashBoardScreen extends StatelessWidget {
-  dashBoardScreen({super.key});
+  String regionId;
+  dashBoardScreen({super.key,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
+    String effectiveRegion = regionId;
+    if (effectiveRegion.isEmpty) {
+      try {
+        final db = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+        if (db.currentStaffDetails?.staffRegionId != null &&
+            db.currentStaffDetails!.staffRegionId.isNotEmpty) {
+          effectiveRegion = db.currentStaffDetails!.staffRegionId;
+        }
+      } catch (_) {}
+      if (effectiveRegion.isEmpty) {
+        try {
+          final sm = Provider.of<StoreManagerWebProvider>(context, listen: false);
+          if (sm.currentStaffDetails?.staffRegionId != null &&
+              sm.currentStaffDetails!.staffRegionId.isNotEmpty) {
+            effectiveRegion = sm.currentStaffDetails!.staffRegionId;
+          }
+        } catch (_) {}
+      }
+    }
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1, value1, child) {
           int totalDamage = value1.totalFilledDamaged.toInt();
@@ -66,7 +87,7 @@ class dashBoardScreen extends StatelessWidget {
                                   builder: (context,value,salesManagerProvider,child) {
                                     return InkWell(
                                       onTap: () async{
-                                    callNext(RouteStatsTablePage(), context);
+                                    callNext(RouteStatsTablePage(regionId: effectiveRegion,), context);
                                       },
                                       child: Container(
                                         width: width / 2.25,
@@ -116,7 +137,7 @@ class dashBoardScreen extends StatelessWidget {
                                   builder: (context32,salesManagerPro,smPro,child) {
                                     return InkWell(
                                       onTap: () {
-                                        callNext(RouteStatsTablePage(), context);
+                                        callNext(RouteStatsTablePage(regionId: effectiveRegion,), context);
                                       },
                                       child: Container(
                                         width: width / 2.25,
@@ -169,7 +190,7 @@ class dashBoardScreen extends StatelessWidget {
                                   builder: (context,value,salesManagerProvider,child) {
                                     return InkWell(
                                       onTap: () async{
-                                        callNext(RouteStatsTablePage(), context);
+                                        callNext(RouteStatsTablePage(regionId: effectiveRegion,), context);
                                       },
                                       child: Container(
                                         width: width / 2.25,
@@ -219,7 +240,7 @@ class dashBoardScreen extends StatelessWidget {
                                   builder: (context32,salesManagerPro,smPro,child) {
                                     return InkWell(
                                       onTap: () {
-                                        callNext(RouteStatsTablePage(), context);
+                                        callNext(RouteStatsTablePage(regionId: effectiveRegion,), context);
                                       },
                                       child: Container(
                                         width: width / 2.25,
@@ -272,7 +293,7 @@ class dashBoardScreen extends StatelessWidget {
                                   builder: (context32,salesManagerPro,smPro,child) {
                                     return InkWell(
                                       onTap: () {
-                                        callNext(RouteStatsTablePage(), context);
+                                        callNext(RouteStatsTablePage(regionId: effectiveRegion,), context);
                                       },
                                       child: Container(
                                         width: width / 2.25,
@@ -594,16 +615,57 @@ class dashBoardScreen extends StatelessWidget {
     );
   }
 }
-class dashBoardScreenManager extends StatelessWidget {
+class dashBoardScreenManager extends StatefulWidget {
   final String regionId;
   const dashBoardScreenManager({
     super.key,
     required this.regionId
   });
+
+  @override
+  State<dashBoardScreenManager> createState() => _dashBoardScreenManagerState();
+}
+
+class _dashBoardScreenManagerState extends State<dashBoardScreenManager> {
+  String _getEffectiveRegionId(BuildContext context) {
+    if (widget.regionId.isNotEmpty) {
+      return widget.regionId;
+    }
+    try {
+      final storeManagerProvider =
+          Provider.of<StoreManagerWebProvider>(context, listen: false);
+      if (storeManagerProvider.currentStaffDetails?.staffRegionId != null &&
+          storeManagerProvider.currentStaffDetails!.staffRegionId.isNotEmpty) {
+        return storeManagerProvider.currentStaffDetails!.staffRegionId;
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      String effectiveRegion = _getEffectiveRegionId(context);
+      if (effectiveRegion.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        effectiveRegion = prefs.getString('staffRegionId') ??
+            prefs.getString('operatorRegionId') ??
+            '';
+      }
+      if (effectiveRegion.isNotEmpty && mounted) {
+        final dbProvider =
+            Provider.of<DbProviderForStoreOperator>(context, listen: false);
+        dbProvider.fetchDashboardDataStoreManager(effectiveRegion);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
+    final effectiveRegion = _getEffectiveRegionId(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body:
@@ -615,9 +677,23 @@ class dashBoardScreenManager extends StatelessWidget {
             return  value1.isDashLoading?
             Center(child: CircularProgressIndicator(),):Scaffold(
               backgroundColor: whiteF4F4,
-              body: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                child: SingleChildScrollView(
+              body: RefreshIndicator(
+                onRefresh: () async {
+                  String targetRegion = effectiveRegion;
+                  if (targetRegion.isEmpty) {
+                    final prefs = await SharedPreferences.getInstance();
+                    targetRegion = prefs.getString('staffRegionId') ??
+                        prefs.getString('operatorRegionId') ??
+                        '';
+                  }
+                  if (targetRegion.isNotEmpty) {
+                    await value1.fetchDashboardDataStoreManager(targetRegion);
+                  }
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child:
@@ -635,7 +711,7 @@ class dashBoardScreenManager extends StatelessWidget {
                                     return InkWell(
                                       onTap: () async{
 
-                                    callNext(RouteStatsTablePageManager(regionId: regionId,), context);
+                                    callNext(RouteStatsTablePageManager(regionId: effectiveRegion,), context);
 
                                       },
                                       child: Container(
@@ -686,7 +762,7 @@ class dashBoardScreenManager extends StatelessWidget {
                                   builder: (context32,salesManagerPro,smPro,child) {
                                     return InkWell(
                                       onTap: () {
-                                        callNext(RouteStatsTablePageManager(regionId: regionId,), context);
+                                        callNext(RouteStatsTablePageManager(regionId: effectiveRegion,), context);
                                       },
                                       child: Container(
                                         width: width / 2.25,
@@ -739,7 +815,7 @@ class dashBoardScreenManager extends StatelessWidget {
                                   builder: (context,value,salesManagerProvider,child) {
                                     return InkWell(
                                       onTap: () async{
-                                        callNext(RouteStatsTablePage(), context);
+                                        callNext(RouteStatsTablePage(regionId: effectiveRegion,), context);
                                       },
                                       child: Container(
                                         width: width / 2.25,
@@ -789,7 +865,7 @@ class dashBoardScreenManager extends StatelessWidget {
                                   builder: (context32,salesManagerPro,smPro,child) {
                                     return InkWell(
                                       onTap: () {
-                                        callNext(RouteStatsTablePage(), context);
+                                        callNext(RouteStatsTablePage(regionId: effectiveRegion,), context);
                                       },
                                       child: Container(
                                         width: width / 2.25,
@@ -840,7 +916,7 @@ class dashBoardScreenManager extends StatelessWidget {
                             builder: (context32,salesManagerPro,smPro,child) {
                               return InkWell(
                                 onTap: () {
-                                  callNext(RouteStatsTablePageManager(regionId: regionId,), context);
+                                  callNext(RouteStatsTablePageManager(regionId: effectiveRegion,), context);
                                 },
                                 child: Container(
                                   width: width / 2.25,
@@ -888,8 +964,9 @@ class dashBoardScreenManager extends StatelessWidget {
                   ),
                 ),
               ),
-            );
-          }),
+            ),
+          );
+        }),
     );
   }
 
