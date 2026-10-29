@@ -1338,19 +1338,30 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                       })
                                     : Consumer<SalesManagerHomeScreenProvider>(
                                         builder: (context222, value, _) {
+                                          final String callTypeLower = customerData.callType.trim().toLowerCase();
+                                          final String mainIssueLower = (customerData.mainIssue ?? '').trim().toLowerCase();
+                                          final String subIssueLower = (customerData.subIssue ?? '').trim().toLowerCase();
+                                          final bool isQuality = callTypeLower == 'quality' ||
+                                              mainIssueLower == 'quality' ||
+                                              subIssueLower == 'water quality' ||
+                                              subIssueLower == 'bottle quality';
+
+                                          final bool isQualityOrReplacement = customerData.callType == 'Replacement' || isQuality;
+
                                           final bool isCustomerCareOrCustomer =
-                                              customerData.addedBy?.any((e) =>
+                                              (customerData.addedBy?.any((e) =>
                                                       e.toLowerCase() ==
                                                           'customer care' ||
                                                       e.toLowerCase() ==
                                                           'customer') ??
-                                                  false;
+                                                  false) ||
+                                              customerData.addedAdminType.toLowerCase() == 'customer care' ||
+                                              customerData.addedByName.toLowerCase().contains('customer care') ||
+                                              customerData.addedByName.toLowerCase().contains('customercare') ||
+                                              (customerData.forwardedByName?.toLowerCase().contains('customercare') ?? false);
 
                                           final bool showAssign =
-                                              (customerData.callType ==
-                                                          'Replacement' ||
-                                                      customerData.callType ==
-                                                          'Quality') &&
+                                              isQualityOrReplacement &&
                                                   isCustomerCareOrCustomer;
                                           return Container(
                                             margin: const EdgeInsets.all(16),
@@ -1507,8 +1518,9 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                                               taskId:
                                                                   customerData
                                                                       .id,
-                                                              callType:
-                                                                  customerData
+                                                              callType: isQuality
+                                                                  ? 'Quality'
+                                                                  : customerData
                                                                       .callType,
                                                               shiftedRegionId:
                                                                   customerData

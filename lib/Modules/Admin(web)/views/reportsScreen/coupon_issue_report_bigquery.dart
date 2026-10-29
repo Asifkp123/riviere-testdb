@@ -401,7 +401,10 @@ class _CouponIssueReportBigQueryScreenState
           _totalDocCount = total;
           _totalPages = (total / _pageSize).ceil().clamp(1, 1 << 31);
           _reportList = fetched;
-          _dataSourceInfo = 'BigQuery (Partitioned & Clustered Scan)';
+          final scanned = body['scannedMB'];
+          _dataSourceInfo = scanned != null
+              ? 'BigQuery (Partitioned Scan: $scanned MB)'
+              : 'BigQuery (Partitioned & Clustered Scan)';
           _applyLocalSearchFilter();
         });
       } else {

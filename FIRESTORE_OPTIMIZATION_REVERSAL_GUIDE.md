@@ -1937,6 +1937,19 @@
   - In `financeManagerMainProvider.dart`, remove `regionTotalAmounts` and `fetchAllRegionsTotalAmounts`.
   - In `dashboardScreenController.dart`, remove `setCreditHeadDateRange` and `resetCreditHeadDates`.
 
+
+#### B. Assigned Tasks Call Type Enforcement (`salesManProvider.dart`, `serviceRequestListScreen.dart`)
+* **Files**:
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart`
+  - `lib/Modules/Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart`
+* **What was changed**:
+  - In `fetchAssignedPendingTasks` and `fetchCompletedAssignedTasks`, added in-memory validation `if (data['CALL_TYPE'] == null || !allowedCallTypes.contains(data['CALL_TYPE'].toString())) continue;`.
+  - In `serviceRequestListScreen.dart`, added a safety filter to ensure `PHONEORDER` is omitted from `ticketsToShow`.
+  - **Reason**: When phone orders are rejected by the salesman, they get `CALL_TYPE_STATUS: 'REASSIGN'`. The fallback dual-field query `.where('CALL_TYPE_STATUS', isEqualTo: 'REASSIGN')` pulled these documents into `ticketPendingTasks` because it lacked in-memory call type checking, causing phone orders to display as unclickable/broken cards in the salesman's Assigned Tasks view.
+* **How to Revert**:
+  - In `salesManProvider.dart`, remove the `!allowedCallTypes.contains(data['CALL_TYPE'].toString())` checks in `fetchAssignedPendingTasks` and `fetchCompletedAssignedTasks`.
+  - In `serviceRequestListScreen.dart`, revert `ticketsToShow` back to `sPro.ticketPendingTasks`.
+
 ---
 
 ### 16. Branch Manager Settlement Report: Excel Export Empty Data Fix & Client-Side Fallback

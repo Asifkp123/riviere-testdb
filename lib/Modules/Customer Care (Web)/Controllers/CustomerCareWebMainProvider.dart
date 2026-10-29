@@ -26850,12 +26850,8 @@ pageSize        : $pageSize
   }
 
   void _checkAndResetRaiseTicketRouteSelection() {
-    final bool isBottleQuality =
-        (_chosenComplaint?.trim().toLowerCase() == 'bottle quality') ||
-        (_selectedSubOption?.trim().toLowerCase() == 'bottle quality');
     final bool isRouteAllowed = _chosenComplaint == 'Other' ||
-        _chosenComplaint == 'Replacement' ||
-        isBottleQuality;
+        _chosenComplaint == 'Replacement';
 
     if (!isRouteAllowed) {
       for (var role in fetchRaiseTicketJobRolesList) {

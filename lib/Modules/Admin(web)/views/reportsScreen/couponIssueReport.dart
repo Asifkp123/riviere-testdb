@@ -342,6 +342,27 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
                       fontSize: 18,
                       fontweight: wt500,
                     ),
+                    // if (adminPro.couponIssueScannedMB != null &&
+                    //     adminPro.couponIssueScannedMB!.isNotEmpty) ...[
+                    //   const SizedBox(width: 12),
+                    //   Container(
+                    //     padding: const EdgeInsets.symmetric(
+                    //         horizontal: 10, vertical: 4),
+                    //     decoration: BoxDecoration(
+                    //       color: const Color(0xFFE8F6FC),
+                    //       borderRadius: BorderRadius.circular(6),
+                    //       border: Border.all(color: const Color(0xFFBCE1F5)),
+                    //     ),
+                    //     child: Text(
+                    //       'BigQuery Scan: ${adminPro.couponIssueScannedMB} MB',
+                    //       style: GoogleFonts.poppins(
+                    //         fontSize: 12,
+                    //         fontWeight: FontWeight.w600,
+                    //         color: const Color(0xFF0077B6),
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ],
                   ],
                 ),
               ),

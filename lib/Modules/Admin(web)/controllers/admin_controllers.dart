@@ -56990,6 +56990,7 @@ $st
   int couponIssueReportDocCount = 0;
 
   bool isLoadingCouponIssueReport = false;
+  String? couponIssueScannedMB;
 
   TextEditingController couponIssueReportSearchQuery = TextEditingController();
 
@@ -57132,6 +57133,58 @@ $st
     DateTime? toDate,
     int page = 0,
   }) async {
+    // Try fast BigQuery engine first (supports date partitioning, clustering, and live MB scanned)
+    try {
+      final Map<String, String> queryParams = {
+        'page': page.toString(),
+        'pageSize': couponIssueReportPageSize.toString(),
+      };
+      if (regionQuery != null && regionQuery != 'Region' && regionQuery != 'All') {
+        queryParams['region'] = regionQuery;
+      }
+      if (staffType != null && staffType != 'Staff Type' && staffType != 'All') {
+        queryParams['staffType'] = staffType;
+      }
+      if (staffQuery != null && staffQuery != 'Staff' && staffQuery != 'All') {
+        queryParams['staff'] = staffQuery;
+      }
+      if (selectedCouponNameForReport != 'Coupon Name' && selectedCouponNameForReport.isNotEmpty) {
+        queryParams['couponName'] = selectedCouponNameForReport;
+      }
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['search'] = queryText.trim();
+      }
+      if (fromDate != null) {
+        queryParams['startDate'] = DateFormat('yyyy-MM-dd').format(fromDate);
+      }
+      if (toDate != null) {
+        queryParams['endDate'] = DateFormat('yyyy-MM-dd').format(toDate);
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/coupon-issue-report-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body);
+        final List<dynamic> items = body['data'] ?? [];
+        final int total = body['totalCount'] ?? items.length;
+        couponIssueReportDocCount = total;
+        couponIssueReportTotalPages = body['totalPages'] ??
+            ((total / couponIssueReportPageSize).ceil().clamp(1, 1 << 31));
+        couponIssueScannedMB = body['scannedMB']?.toString();
+
+        final results = items.map((item) {
+          return CouponIssueReportModel.fromMap(Map<String, dynamic>.from(item));
+        }).toList();
+
+        return results;
+      }
+    } catch (bqErr) {
+      print("⚠️ BigQuery coupon issue query offline/fallback: $bqErr");
+      couponIssueScannedMB = null;
+    }
+
     final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
 
     if (hasQueryText) {
@@ -58985,6 +59038,7 @@ $st
     couponIssueReportTotalPages = 0;
     couponIssueReportDocCount = 0;
     isLoadingCouponIssueReport = false;
+    couponIssueScannedMB = null;
     notifyListeners();
   }
 

@@ -428,7 +428,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     t.callType == "LostAdjustment" ||
                     t.callType == "LostAgreement");
 
-                final ticketsToShow = hasLostCases
+                final ticketsToShow = (hasLostCases
                     ? sPro.ticketPendingTasks
                         .fold<Map<String, TicketModelSm>>({}, (map, item) {
                           if (item.callType == "LostAdjustment" ||
@@ -443,9 +443,11 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                         })
                         .values
                         .toList()
-                    : sPro.ticketPendingTasks;
+                    : sPro.ticketPendingTasks)
+                    .where((t) => t.callType != "PHONEORDER")
+                    .toList();
 
-                return sPro.ticketPendingTasks.isNotEmpty
+                return ticketsToShow.isNotEmpty
                     ? Padding(
                         padding: const EdgeInsets.only(top: 10),
                         child: ListView.builder(

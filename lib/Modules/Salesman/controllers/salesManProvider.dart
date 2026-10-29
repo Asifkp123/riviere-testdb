@@ -153,6 +153,24 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  static const List<String> allowedAssignedTaskCallTypes = [
+    "TICKET",
+    "SHIFT_LOCATION",
+    "OTHERCALL",
+    "PRODUCT RETURN",
+    "Replacement",
+    "LostAdjustment",
+    "CancelAgreement",
+    "LostAgreement",
+    "NEW CUSTOMER",
+    "NEW_CONNECTION",
+    "ENQUIRY",
+    "Quality",
+    "Other",
+    "EXISTING CUSTOMER",
+    "EXISTING_CUSTOMER"
+  ];
+
   FocusNode fiveGallonFocusNode = FocusNode();
   final FocusNode couponAmountFocusNode = FocusNode();
   int _parseToInt(dynamic value) {
@@ -19834,23 +19852,7 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     try {
-      final List<String> allowedCallTypes = [
-        "TICKET",
-        "SHIFT_LOCATION",
-        "OTHERCALL",
-        "PRODUCT RETURN",
-        "Replacement",
-        "LostAdjustment",
-        "CancelAgreement",
-        "LostAgreement",
-        "NEW CUSTOMER",
-        "NEW_CONNECTION",
-        "ENQUIRY",
-        "Quality",
-        "Other",
-        "EXISTING CUSTOMER",
-        "EXISTING_CUSTOMER"
-      ];
+      final List<String> allowedCallTypes = allowedAssignedTaskCallTypes;
 
       Future<QuerySnapshot<Map<String, dynamic>>?> safeQuery(
           Query<Map<String, dynamic>> q) async {
@@ -20046,6 +20048,12 @@ class SalesManProvider extends ChangeNotifier {
         // Skip tasks rejected by route that haven't been reassigned by Customer Care
         if (data['ACKNOWLEDGMENT_STATUS']?.toString().toUpperCase() == 'REJECTED' &&
             data['CALL_TYPE_STATUS']?.toString().toUpperCase() != 'REASSIGN') {
+          continue;
+        }
+
+        // Exclude call types not supported in assigned tasks (e.g. PHONEORDER)
+        if (data['CALL_TYPE'] == null ||
+            !allowedAssignedTaskCallTypes.contains(data['CALL_TYPE'].toString())) {
           continue;
         }
 
@@ -20655,6 +20663,12 @@ class SalesManProvider extends ChangeNotifier {
             data['REGION_ID'].toString().isNotEmpty &&
             data['REGION_ID'].toString() != regionId &&
             data['SHIFTED_REGION_ID']?.toString() != regionId) {
+          continue;
+        }
+
+        // Exclude call types not supported in assigned tasks (e.g. PHONEORDER)
+        if (data['CALL_TYPE'] == null ||
+            !allowedAssignedTaskCallTypes.contains(data['CALL_TYPE'].toString())) {
           continue;
         }
 
