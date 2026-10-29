@@ -900,13 +900,8 @@ class _DashboardsectionState extends State<Dashboardsection> {
                           value.selectedRegionId!,
                         );
 
-                        double selectedRegionAmount = await value.getRegionTotalAmount(
-                          value.selectedRegionName!,
-                          startOfDay,
-                          endDate: end,
-                        );
-                        value.totalSaleAmount = selectedRegionAmount;
-                        value.notifyListeners();
+                        value.totalSaleAmount = value.totalSalesAmount;
+                        value.safeNotifyListeners();
                       }
                     });
                   },
@@ -1039,14 +1034,7 @@ class _DashboardsectionState extends State<Dashboardsection> {
                                   regionId,
                                 );
 
-                                double selectedRegionAmount =
-                                await value1.getRegionTotalAmount(
-                                  selectedRegion,
-                                  firstDate,
-                                  endDate: endDate,
-                                );
-
-                                value1.totalSaleAmount = selectedRegionAmount;
+                                value1.totalSaleAmount = value1.totalSalesAmount;
                                 value1.safeNotifyListeners();
                               }
                             });
@@ -1452,11 +1440,8 @@ class DashboardsectionGM extends StatelessWidget {
                               await value1.fetchAllSalesCountAndAmountsRegionWise(
                                   firstDate, endDate, regionId
                               );
-                              double selectedRegionAmount =
-                              await value1.getRegionTotalAmount(selectedRegion, firstDate);
-
-                              value1.totalSaleAmount = selectedRegionAmount;
-                              value1.notifyListeners();
+                              value1.totalSaleAmount = value1.totalSalesAmount;
+                              value1.safeNotifyListeners();
                             }
                           });
                           print("Selected Region: $selectedRegion, ID: $regionId");

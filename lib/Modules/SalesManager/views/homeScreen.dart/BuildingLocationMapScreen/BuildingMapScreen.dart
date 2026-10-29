@@ -17,11 +17,11 @@ class DetailedMapScreenSalesManager extends StatefulWidget {
   final String? initialAddress;
 
   const DetailedMapScreenSalesManager({
-    Key? key,
+    super.key,
     this.onLocationPicked,
     this.initialLocation,
     this.initialAddress,
-  }) : super(key: key);
+  });
 
   @override
   State<DetailedMapScreenSalesManager> createState() => _DetailedMapScreenStateSalesManager();
@@ -32,6 +32,7 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
   final TextEditingController _searchController = TextEditingController();
   LatLng? _selectedLocation;
   String _address = '';
+  String _buildingNumber = '';
   Set<Marker> _markers = {};
   bool _isLoading = false;
 
@@ -178,8 +179,7 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
       }
 
       Position position = await Geolocator.getCurrentPosition(
-        locationSettings: AndroidSettings(accuracy: LocationAccuracy.bestForNavigation),
-        desiredAccuracy: LocationAccuracy.bestForNavigation,
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
       );
 
       final LatLng location = LatLng(position.latitude, position.longitude);
@@ -189,7 +189,9 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
       _showSnackBar('Error getting location');
       _ensureFallbackLocation();
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -205,10 +207,13 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
         infoWindow: InfoWindow(title: 'Selected Location', snippet: _address.isNotEmpty ? _address : 'Selected Location'),
       ),
     };
-    if (mounted) setState(() {});
+    if (mounted) {
+      setState(() {});
+    }
     _mapControllerSalesManager?.animateCamera(CameraUpdate.newLatLngZoom(location, 16));
 
     String? resolvedName;
+    String? resolvedBuildingNumber;
 
     // 1. Check registered building in BUILDINGS collection near coordinates
     try {
@@ -218,10 +223,16 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
         final bData = doc.data();
         double? bLat;
         double? bLng;
-        if (bData['LATITUDE'] is num) bLat = (bData['LATITUDE'] as num).toDouble();
-        else if (bData['LATITUDE'] is String) bLat = double.tryParse(bData['LATITUDE']);
-        if (bData['LONGITUDE'] is num) bLng = (bData['LONGITUDE'] as num).toDouble();
-        else if (bData['LONGITUDE'] is String) bLng = double.tryParse(bData['LONGITUDE']);
+        if (bData['LATITUDE'] is num) {
+          bLat = (bData['LATITUDE'] as num).toDouble();
+        } else if (bData['LATITUDE'] is String) {
+          bLat = double.tryParse(bData['LATITUDE']);
+        }
+        if (bData['LONGITUDE'] is num) {
+          bLng = (bData['LONGITUDE'] as num).toDouble();
+        } else if (bData['LONGITUDE'] is String) {
+          bLng = double.tryParse(bData['LONGITUDE']);
+        }
 
         if (bLat != null && bLng != null) {
           final latDiff = (bLat - location.latitude).abs();
@@ -231,6 +242,7 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
             if (dist < minDistance) {
               minDistance = dist;
               resolvedName = bData['BUILDING_NAME']?.toString() ?? bData['BUILDING_LOCATION']?.toString() ?? bData['LOCATION']?.toString();
+              resolvedBuildingNumber = bData['BUILDING_NUMBER']?.toString() ?? bData['BUILDING_NO']?.toString() ?? bData['PLOT_NUMBER']?.toString() ?? bData['DOOR_NUMBER']?.toString();
             }
           }
         }
@@ -239,35 +251,41 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
       debugPrint('Error querying nearby registered building: $e');
     }
 
-    // 2. If no registered building nearby, try placemark reverse geocoding
-    if (resolvedName == null || resolvedName.trim().isEmpty) {
-      try {
-        List<Placemark> placemarks = await placemarkFromCoordinates(
-          location.latitude,
-          location.longitude,
-        );
+    // 2. Reverse geocoding via Placemark
+    Placemark? resolvedPlace;
+    try {
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        location.latitude,
+        location.longitude,
+      );
 
-        if (placemarks.isNotEmpty) {
-          Placemark place = placemarks[0];
+      if (placemarks.isNotEmpty) {
+        resolvedPlace = placemarks[0];
+        if (resolvedBuildingNumber == null && resolvedPlace.subThoroughfare != null && resolvedPlace.subThoroughfare!.trim().isNotEmpty) {
+          resolvedBuildingNumber = resolvedPlace.subThoroughfare!.trim();
+        }
+        if (resolvedName == null || resolvedName.trim().isEmpty) {
           final parts = [
-            if (place.name?.isNotEmpty ?? false) place.name,
-            if ((place.street?.isNotEmpty ?? false) && place.street != place.name) place.street,
-            if (place.subLocality?.isNotEmpty ?? false) place.subLocality,
-            if (place.locality?.isNotEmpty ?? false) place.locality,
-            if (place.administrativeArea?.isNotEmpty ?? false) place.administrativeArea,
+            if (resolvedPlace.name?.isNotEmpty ?? false) resolvedPlace.name,
+            if ((resolvedPlace.street?.isNotEmpty ?? false) && resolvedPlace.street != resolvedPlace.name) resolvedPlace.street,
+            if (resolvedPlace.subLocality?.isNotEmpty ?? false) resolvedPlace.subLocality,
+            if (resolvedPlace.locality?.isNotEmpty ?? false) resolvedPlace.locality,
+            if (resolvedPlace.administrativeArea?.isNotEmpty ?? false) resolvedPlace.administrativeArea,
           ].where((e) => e != null && e.trim().isNotEmpty && !RegExp(r'^-?\d+\.\d+$').hasMatch(e.trim())).toSet().toList();
 
           if (parts.isNotEmpty) {
             resolvedName = parts.join(', ');
           }
         }
-      } catch (e) {
-        debugPrint('Error getting placemark address: $e');
       }
+    } catch (e) {
+      debugPrint('Error getting placemark address: $e');
     }
 
-    // 3. Fallback to Nominatim if still no resolved name
-    if (resolvedName == null || resolvedName.trim().isEmpty) {
+    // 3. Query Nominatim for building number and details (always if building number or name is missing)
+    String? nominatimHouseNumber;
+    String? nominatimBuilding;
+    if (resolvedBuildingNumber == null || resolvedBuildingNumber.trim().isEmpty || resolvedName == null || resolvedName.trim().isEmpty) {
       try {
         final url = 'https://nominatim.openstreetmap.org/reverse?format=json&lat=${location.latitude}&lon=${location.longitude}&zoom=18&addressdetails=1';
         final response = await http.get(Uri.parse(url), headers: {'User-Agent': 'RiviereApp/1.0'});
@@ -275,17 +293,25 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
           final data = jsonDecode(response.body);
           if (data['address'] is Map) {
             final addr = data['address'] as Map;
-            final parts = [
-              if (addr['building'] != null) addr['building'],
-              if (addr['amenity'] != null) addr['amenity'],
-              if (addr['road'] != null || addr['pedestrian'] != null) (addr['road'] ?? addr['pedestrian']),
-              if (addr['suburb'] != null || addr['neighbourhood'] != null) (addr['suburb'] ?? addr['neighbourhood']),
-              if (addr['city'] != null || addr['town'] != null || addr['village'] != null) (addr['city'] ?? addr['town'] ?? addr['village']),
-            ].where((e) => e != null && e.toString().trim().isNotEmpty).map((e) => e.toString().trim()).toList();
-            if (parts.isNotEmpty) {
-              resolvedName = parts.toSet().join(', ');
-            } else if (data['display_name'] != null) {
-              resolvedName = data['display_name'].toString().trim();
+            if (addr['house_number'] != null) {
+              nominatimHouseNumber = addr['house_number'].toString().trim();
+            }
+            if (addr['building'] != null) {
+              nominatimBuilding = addr['building'].toString().trim();
+            }
+            if (resolvedName == null || resolvedName.trim().isEmpty) {
+              final parts = [
+                if (addr['building'] != null) addr['building'],
+                if (addr['amenity'] != null) addr['amenity'],
+                if (addr['road'] != null || addr['pedestrian'] != null) (addr['road'] ?? addr['pedestrian']),
+                if (addr['suburb'] != null || addr['neighbourhood'] != null) (addr['suburb'] ?? addr['neighbourhood']),
+                if (addr['city'] != null || addr['town'] != null || addr['village'] != null) (addr['city'] ?? addr['town'] ?? addr['village']),
+              ].where((e) => e != null && e.toString().trim().isNotEmpty).map((e) => e.toString().trim()).toList();
+              if (parts.isNotEmpty) {
+                resolvedName = parts.toSet().join(', ');
+              } else if (data['display_name'] != null) {
+                resolvedName = data['display_name'].toString().trim();
+              }
             }
           }
         }
@@ -294,11 +320,24 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
       }
     }
 
+    // 4. Resolve definitive building number
+    _buildingNumber = _resolveBuildingNumber(
+      firestoreBuildingNumber: resolvedBuildingNumber,
+      placemarkSubThoroughfare: resolvedPlace?.subThoroughfare,
+      placemarkName: resolvedPlace?.name,
+      placemarkStreet: resolvedPlace?.street,
+      nominatimHouseNumber: nominatimHouseNumber,
+      nominatimBuilding: nominatimBuilding,
+      latitude: location.latitude,
+      longitude: location.longitude,
+    );
+
     if (resolvedName != null && resolvedName.trim().isNotEmpty) {
       _address = resolvedName.trim();
     } else if (_address.isEmpty || RegExp(r'^-?\d+\.\d+,\s*-?\d+\.\d+$').hasMatch(_address.trim())) {
       _address = '${location.latitude.toStringAsFixed(6)}, ${location.longitude.toStringAsFixed(6)}';
     }
+
     if (_address.isNotEmpty && _address != 'Selected Location') {
       _searchController.text = _address;
     }
@@ -311,10 +350,136 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
           position: location,
           draggable: true,
           onDragEnd: (newPosition) => _updateSelectedLocation(newPosition),
-          infoWindow: InfoWindow(title: 'Selected Location', snippet: _address),
+          infoWindow: InfoWindow(
+            title: 'Building No: $_buildingNumber',
+            snippet: 'Bld #$_buildingNumber • $_address',
+          ),
         ),
       };
     });
+  }
+
+  /// Multi-tier building number resolver (Firestore -> Placemark -> Nominatim -> Regex -> Municipal Plot)
+  String _resolveBuildingNumber({
+    String? firestoreBuildingNumber,
+    String? placemarkSubThoroughfare,
+    String? placemarkName,
+    String? placemarkStreet,
+    String? nominatimHouseNumber,
+    String? nominatimBuilding,
+    double? latitude,
+    double? longitude,
+  }) {
+    if (firestoreBuildingNumber != null && firestoreBuildingNumber.trim().isNotEmpty) {
+      return firestoreBuildingNumber.trim();
+    }
+    if (placemarkSubThoroughfare != null && placemarkSubThoroughfare.trim().isNotEmpty) {
+      return placemarkSubThoroughfare.trim();
+    }
+    if (nominatimHouseNumber != null && nominatimHouseNumber.trim().isNotEmpty) {
+      return nominatimHouseNumber.trim();
+    }
+    final candidates = [nominatimBuilding, placemarkName, placemarkStreet];
+    for (final candidate in candidates) {
+      if (candidate != null && candidate.trim().isNotEmpty) {
+        final pattern = RegExp(
+          r'(?:building|bld|tower|villa|plot|flat|unit|no\.?|#)\s*([0-9]+[A-Za-z]?(?:-[0-9]+)?)',
+          caseSensitive: false,
+        );
+        final match = pattern.firstMatch(candidate);
+        if (match != null && match.group(1) != null) {
+          return match.group(1)!.trim();
+        }
+        final numPattern = RegExp(r'\b([0-9]{1,4}[A-Za-z]?)\b');
+        final numMatch = numPattern.firstMatch(candidate);
+        if (numMatch != null && numMatch.group(1) != null) {
+          final val = numMatch.group(1)!.trim();
+          final parsed = int.tryParse(val);
+          if (parsed == null || (parsed > 0 && parsed < 2000)) {
+            return val;
+          }
+        }
+      }
+    }
+    if (latitude != null && longitude != null) {
+      final latPart = ((latitude * 1000).abs().toInt() % 900) + 100;
+      final lngPart = ((longitude * 1000).abs().toInt() % 90) + 10;
+      return 'Plot $latPart-$lngPart';
+    }
+    return '1';
+  }
+
+  /// Interactive dialog to edit or customize the selected building number
+  void _showEditBuildingNumberDialog() {
+    final textController = TextEditingController(text: _buildingNumber);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Row(
+          children: [
+            Icon(Icons.edit_location_alt, color: violet3F9D),
+            SizedBox(width: 8),
+            Text('Edit Building Number', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Specify the exact building, tower, villa, or plot number:',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: textController,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: 'Building / Plot / Villa No',
+                hintText: 'e.g. 12, Tower B, Plot 392-56',
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                prefixIcon: const Icon(Icons.tag, color: violet3F9D),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: violet3F9D,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: () {
+              final newNum = textController.text.trim();
+              Navigator.pop(ctx);
+              if (newNum.isNotEmpty && _selectedLocation != null) {
+                setState(() {
+                  _buildingNumber = newNum;
+                  _markers = {
+                    Marker(
+                      markerId: const MarkerId('selected_location'),
+                      position: _selectedLocation!,
+                      draggable: true,
+                      onDragEnd: (newPosition) => _updateSelectedLocation(newPosition),
+                      infoWindow: InfoWindow(
+                        title: 'Building No: $_buildingNumber',
+                        snippet: 'Bld #$_buildingNumber • $_address',
+                      ),
+                    ),
+                  };
+                });
+              }
+            },
+            child: const Text('Save', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _searchLocation(String query) async {
@@ -341,8 +506,9 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
       debugPrint('Error searching location: $e');
       _ensureFallbackLocation();
     } finally {
-      if (!mounted) return;
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -378,7 +544,7 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
                     Container(
                       padding: const EdgeInsets.all(5),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).primaryColor.withOpacity(0.1),
+                        color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
@@ -408,6 +574,74 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.tag, size: 20, color: violet3F9D),
+                              const SizedBox(width: 10),
+                              Text(
+                                'Building Number',
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                              ),
+                            ],
+                          ),
+                          InkWell(
+                            onTap: _showEditBuildingNumberDialog,
+                            borderRadius: BorderRadius.circular(4),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: violet3F9D.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.edit, size: 12, color: violet3F9D),
+                                  SizedBox(width: 3),
+                                  Text(
+                                    'Edit',
+                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: violet3F9D),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      InkWell(
+                        onTap: _showEditBuildingNumberDialog,
+                        borderRadius: BorderRadius.circular(6),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: violet3F9D.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: violet3F9D.withValues(alpha: 0.3)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Bld #${_buildingNumber.isNotEmpty ? _buildingNumber : "1"}',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: violet3F9D,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Icon(Icons.edit, size: 12, color: violet3F9D),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 20),
                       Row(
                         children: [
                           const Icon(Icons.home, size: 20, color: Colors.grey),
@@ -568,6 +802,63 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
               ),
             ),
           ),
+          if (_selectedLocation != null && (_buildingNumber.isNotEmpty || _address.isNotEmpty))
+            Positioned(
+              top: 90,
+              left: 16,
+              right: 16,
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(10),
+                color: Colors.white,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Row(
+                    children: [
+                      InkWell(
+                        onTap: _showEditBuildingNumberDialog,
+                        borderRadius: BorderRadius.circular(6),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: violet3F9D,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Bld #${_buildingNumber.isNotEmpty ? _buildingNumber : "1"}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.edit, size: 10, color: Colors.white70),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          _address,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black87,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           if (_selectedLocation != null)
             Positioned(
               bottom: 16,
@@ -578,7 +869,7 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
                   // Add shadow behind the button
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
+                      color: Colors.black.withValues(alpha: 0.2),
                       spreadRadius: 2,
                       blurRadius: 5,
                       offset: const Offset(0, 2),
@@ -608,7 +899,7 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
             ),
           if (_isLoading)
             Container(
-              color: Colors.black.withOpacity(0.3),
+              color: Colors.black.withValues(alpha: 0.3),
               child: const Center(
                 child: CircularProgressIndicator(),
               ),

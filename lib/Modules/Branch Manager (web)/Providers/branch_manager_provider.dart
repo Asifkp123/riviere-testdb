@@ -4453,6 +4453,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool isInitial = false,
+    String? regionId,
   }) async {
     try {
       isLoadingInventoryReports = true;
@@ -4471,7 +4472,9 @@ class BranchManagerProvider extends ChangeNotifier {
         allInventoryRowsMaster.clear();
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+        String staffRegionId = (regionId != null && regionId.isNotEmpty)
+            ? regionId
+            : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
         DateTime now = DateTime.now();
 
         DateTime queryFrom = fromDate != null
@@ -4954,6 +4957,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool isRefresh = false,
+    String? regionId,
   }) async {
     try {
       isLoadingRouteReports = true;
@@ -4972,7 +4976,9 @@ class BranchManagerProvider extends ChangeNotifier {
         allRouteRowsMaster.clear();
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+        String staffRegionId = (regionId != null && regionId.isNotEmpty)
+            ? regionId
+            : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
 
         final firstDate =
             "${fromDate?.year ?? DateTime.now().year}-${(fromDate?.month ?? DateTime.now().month).toString().padLeft(2, '0')}-${(fromDate?.day ?? DateTime.now().day).toString().padLeft(2, '0')} 00:00:00";
@@ -5196,6 +5202,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool isInitial = false,
+    String? regionId,
   }) async {
     try {
       isLoadingExecutiveReports = true;
@@ -5214,7 +5221,9 @@ class BranchManagerProvider extends ChangeNotifier {
         allExecutiveRowsMaster.clear();
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+        String staffRegionId = (regionId != null && regionId.isNotEmpty)
+            ? regionId
+            : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
         DateTime now = DateTime.now();
 
         DateTime queryFrom = fromDate != null
@@ -5456,6 +5465,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? regionName,
+    String? regionId,
     int? page,
     int? limit,
     bool isInitial = false,
@@ -5481,7 +5491,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
       String staffRegion = (regionName != null && regionName.isNotEmpty)
           ? regionName
           : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
@@ -6125,6 +6137,7 @@ class BranchManagerProvider extends ChangeNotifier {
   int itemsPerPage = 20;
   Future<void> calculateTotalPagesWareHouseReports({
     String? regionName,
+    String? regionId,
     int? limit,
     DateTime? fromDate,
     DateTime? toDate,
@@ -6146,7 +6159,9 @@ class BranchManagerProvider extends ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
       String staffRegion = (regionName != null && regionName.isNotEmpty)
           ? regionName
           : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
@@ -6245,6 +6260,7 @@ class BranchManagerProvider extends ChangeNotifier {
     String? route,
     String? productId,
     int? limit,
+    String? regionId,
   }) async {
     final effectiveLimit = limit ?? pageSizeRoute;
     pageSizeRoute = effectiveLimit;
@@ -6259,7 +6275,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
 
       final firstDate =
           "${fromDate?.year}-${fromDate?.month.toString().padLeft(2, '0')}-${fromDate?.day.toString().padLeft(2, '0')} 00:00:00";
@@ -6358,6 +6376,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     int? limit,
+    String? regionId,
   }) async {
     final effectiveLimit = limit ?? pageSizeExecutive;
     pageSizeExecutive = effectiveLimit;
@@ -6372,7 +6391,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
       DateTime now = DateTime.now();
 
       DateTime queryFrom = fromDate != null
@@ -6569,13 +6590,15 @@ class BranchManagerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchSalesExecutives() async {
+  Future<void> fetchSalesExecutives({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesExecutives',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId').toString();
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
       _isLoading = true;
       notifyListeners();
 
@@ -6739,6 +6762,91 @@ class BranchManagerProvider extends ChangeNotifier {
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
           Map<String, dynamic> productMap = doc.data();
+          String productName = (productMap['PRODUCT_NAME'] ?? productMap['NAME'] ?? '').toString();
+          String categoryName = (productMap['PRODUCT_CATEGORY_NAME'] ?? productMap['PRODUCT_CATEGORY'] ?? '').toString();
+
+          bool isFiveGallon = productName.toLowerCase().contains('five gallon') ||
+              productName.toLowerCase().contains('5 gallon') ||
+              categoryName.toLowerCase().contains('five gallon');
+
+          // Parse regional prices
+          Map<String, RegionPrice> regionalPrices = {};
+          var priceMapRaw = productMap['PRODUCT_PRICE'] ?? productMap['REGIONAL_PRICES'];
+          if (priceMapRaw is Map) {
+            for (var entry in priceMapRaw.entries) {
+              if (entry.value is Map) {
+                var v = entry.value as Map;
+                regionalPrices[entry.key.toString()] = RegionPrice(
+                  price: (v['PRICE'] ?? v['price'] ?? 0.0) is num
+                      ? (v['PRICE'] ?? v['price']).toDouble()
+                      : double.tryParse((v['PRICE'] ?? v['price'])?.toString() ?? '0') ?? 0.0,
+                  offerPrice: (v['OFFER_PRICE'] ?? v['offerPrice'] ?? 0.0) is num
+                      ? (v['OFFER_PRICE'] ?? v['offerPrice']).toDouble()
+                      : double.tryParse((v['OFFER_PRICE'] ?? v['offerPrice'])?.toString() ?? '0') ?? 0.0,
+                  offPrice: (v['OFF_PRICE'] ?? v['offPrice'] ?? 0.0) is num
+                      ? (v['OFF_PRICE'] ?? v['offPrice']).toDouble()
+                      : double.tryParse((v['OFF_PRICE'] ?? v['offPrice'])?.toString() ?? '0') ?? 0.0,
+                );
+              }
+            }
+          }
+
+          // Filter by region for BM
+          if (staffRegion.isNotEmpty || staffRegionId.isNotEmpty) {
+            // Check direct doc-level region if present
+            String docRegion = (productMap['REGION'] ?? productMap['REGION_NAME'] ?? '').toString().trim();
+            String docRegionId = (productMap['REGION_ID'] ?? '').toString().trim();
+            if (docRegionId.isNotEmpty && staffRegionId.isNotEmpty && docRegionId != staffRegionId) {
+              continue;
+            }
+            if (docRegion.isNotEmpty && staffRegion.isNotEmpty && docRegion.toLowerCase() != staffRegion.toLowerCase()) {
+              continue;
+            }
+
+            // Check regional prices map
+            if (priceMapRaw is Map && priceMapRaw.isNotEmpty) {
+              dynamic matchedRegionPriceData;
+              for (var entry in priceMapRaw.entries) {
+                final k = entry.key.toString().trim().toLowerCase();
+                if ((staffRegion.isNotEmpty && k == staffRegion.trim().toLowerCase()) ||
+                    (staffRegionId.isNotEmpty && k == staffRegionId.trim().toLowerCase())) {
+                  matchedRegionPriceData = entry.value;
+                  break;
+                }
+              }
+
+              if (!isFiveGallon && matchedRegionPriceData == null) {
+                continue;
+              }
+
+              if (matchedRegionPriceData != null && matchedRegionPriceData is Map) {
+                num? p = num.tryParse((matchedRegionPriceData['PRICE'] ?? matchedRegionPriceData['price'])?.toString() ?? '');
+                num? op = num.tryParse((matchedRegionPriceData['OFFER_PRICE'] ?? matchedRegionPriceData['offerPrice'])?.toString() ?? '');
+                num? offp = num.tryParse((matchedRegionPriceData['OFF_PRICE'] ?? matchedRegionPriceData['offPrice'])?.toString() ?? '');
+                var dep = matchedRegionPriceData['DEPOSIT_PRICES'];
+                bool hasValidPrice = (p != null && p > 0) ||
+                    (op != null && op > 0) ||
+                    (offp != null && offp > 0) ||
+                    (dep is List && dep.isNotEmpty);
+
+                bool hasPriceInOtherRegions = false;
+                for (var v in priceMapRaw.values) {
+                  if (v is Map) {
+                    num? oPrice = num.tryParse((v['PRICE'] ?? v['price'])?.toString() ?? '');
+                    if (oPrice != null && oPrice > 0) {
+                      hasPriceInOtherRegions = true;
+                      break;
+                    }
+                  }
+                }
+
+                if (!isFiveGallon && !hasValidPrice && hasPriceInOtherRegions) {
+                  continue;
+                }
+              }
+            }
+          }
+
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
             productMap["DOC_ID"] ?? "",
@@ -6752,7 +6860,7 @@ class BranchManagerProvider extends ChangeNotifier {
             productMap['ADDED_TIME'] != null
                 ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                 : DateTime.now(),
-            {},
+            regionalPrices,
             productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '',
           );
 
@@ -6782,6 +6890,9 @@ class BranchManagerProvider extends ChangeNotifier {
           String couponRegionId = (couponMap['REGION_ID'] ?? '').toString().trim();
 
           if (staffRegionId.isNotEmpty && couponRegionId.isNotEmpty && couponRegionId != staffRegionId) {
+            continue;
+          }
+          if (staffRegion.isNotEmpty && couponRegion.isNotEmpty && couponRegion.toLowerCase() != staffRegion.toLowerCase()) {
             continue;
           }
 
@@ -7139,13 +7250,15 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   List<RouteClassBm> routeListBm = [];
-  Future<void> fetchRoutesBm() async {
+  Future<void> fetchRoutesBm({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRoutesBm',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId').toString();
+      String regionID = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
       isLoadingRoutes = true;
       selectedRouteFilter = 'ALL';
       notifyListeners();
@@ -7338,13 +7451,15 @@ class BranchManagerProvider extends ChangeNotifier {
 
   List<ExecutiveClassBm> executiveListBm = [];
   List<ExecutiveClassBm> filteredExecutives = [];
-  Future<void> fetchExecutivesBm() async {
+  Future<void> fetchExecutivesBm({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchExecutivesBm',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId').toString();
+      String regionID = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
 
       isLoadingExecutives = true;
       selectedExecutiveFilter = 'ALL';
@@ -16251,7 +16366,7 @@ class BranchManagerProvider extends ChangeNotifier {
   double _inventoryExcelProgress = 0.0;
   double get inventoryExcelProgress => _inventoryExcelProgress;
 
-  Future<void> downloadInventoryReportExcel([BuildContext? context]) async {
+  Future<void> downloadInventoryReportExcel([BuildContext? context, String? regionId]) async {
     if (_isDownloadingInventoryExcel) return;
     _isDownloadingInventoryExcel = true;
     _inventoryExcelProgress = 0.0;
@@ -16259,9 +16374,11 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ??
-          prefs.getString('staffRegionId') ??
-          '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ??
+              prefs.getString('staffRegionId') ??
+              '');
 
       final filter = selectedFilter;
       DateTime fromDate;

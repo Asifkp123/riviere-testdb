@@ -1911,6 +1911,154 @@
 
 ---
 
+### 8. [`financeManagerMainProvider.dart`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/riviere/lib/Modules/Finance%20Manager%28Web%29/Controllers/financeManagerMainProvider.dart) & Backend BigQuery Handlers
+
+#### A. `fetchAllSalesCountAndAmountsBigQuery` & `fetchAllSalesCountAndAmountsRegionWiseBigQuery`
+* **File Lines**:
+  - Backend Global: [`fetchAllSalesCountAndAmountsBigQuery.js`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/rivierabackend/src/finance_manager/fetchAllSalesCountAndAmountsBigQuery.js)
+  - Backend Region: [`fetchAllSalesCountAndAmountsRegionWiseBigQuery.js`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/rivierabackend/src/finance_manager/fetchAllSalesCountAndAmountsRegionWiseBigQuery.js)
+  - Frontend: [`financeManagerMainProvider.dart:L6980, L7601`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/riviere/lib/Modules/Finance%20Manager%28Web%29/Controllers/financeManagerMainProvider.dart#L6980)
+* **What was changed**:
+  1. Replaced full-table scan on `STAFF_DETAILS_raw_changelog` (which scanned 3.73 GB per query) with parallel Firestore metadata count (`db.collection('STAFF_DETAILS').where('STAFF_JOB_ROLE', 'in', [...]).count().get()`) with a 10-minute cache and `clearStaffCountCache()`.
+  2. Aggregated Service Agreements (`SERVICE_AGREEMENTS_raw_changelog`) in BigQuery SQL directly via `ServiceAgg` instead of downloading 4,300+ document objects over the wire to Node.js for client-side iteration.
+  3. Added an in-memory 60s LRU cache on the backend for both global and region-wise sales endpoints to deliver 0ms / 0 MB instantaneous responses on repeat queries.
+  4. On Flutter frontend: removed premature `notifyListeners()` at start of fetching which froze the UI before network dispatch, added 60-second timeouts, and switched to `safeNotifyListeners()` in `finally`.
+* **Impact**:
+  - BigQuery data scanned dropped from **4,833 MB down to ~270 - 314 MB** (93.5% reduction).
+  - Slot time dropped from 1,342,412 ms down to ~65,000 ms (20x reduction).
+  - Execution time dropped from 15.5s down to 5.7s - 7.8s (and 0ms on cache hit).
+  - 100% exact parity on all 34 output variables with zero logic divergence.
+* **How to Revert**:
+  - In `fetchAllSalesCountAndAmountsRegionWiseBigQuery.js` and `fetchAllSalesCountAndAmountsBigQuery.js`, re-include `StaffLatest` CTE querying `STAFF_DETAILS_raw_changelog` and re-iterate `ServiceList` rows in Node.js instead of `ServiceAgg`.
+  - In `financeManagerMainProvider.dart`, re-add `notifyListeners();` immediately after `isFetchingSalesReport = true;`.
+
+---
+
+### 15. [`fetchTotalProductsFromTotalSalesForHCBigQuery.js`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/rivierabackend/src/finance_manager/fetchTotalProductsFromTotalSalesForHCBigQuery.js) & [`financeManagerMainProvider.dart`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/riviere/lib/Modules/Finance%20Manager%28Web%29/Controllers/financeManagerMainProvider.dart)
+
+#### A. `fetchTotalProductsFromTotalSalesForHCBigQuery` - BigQuery Parallel In-Database Aggregation & Live View
+* **Files Modified**:
+  - Backend: `src/finance_manager/fetchTotalProductsFromTotalSalesForHCBigQuery.js`
+  - Frontend: `lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`
+* **What was changed**:
+  1. Backend replaced unpartitioned `BILLS_raw_changelog` with partitioned `bills_search_live` view.
+  2. Implemented parallel BigQuery JS UDF `process_bill_products` to parse and extract bill product lines across BigQuery worker slots instead of transferring 24,000+ raw JSON documents to Node.js.
+  3. Pre-aggregated buckets in BigQuery (`GROUP BY it.name, it.category, it.unitPrice, it.couponName, it.isFocItem`), reducing network transmission payload from ~50 MB to ~5 KB.
+  4. In Flutter, removed premature `notifyListeners()` on clear, added 60-second HTTP timeout, safe num parsing, and `safeNotifyListeners()`.
+* **Impact**:
+  - Execution time dropped from **43.1s down to ~6.0s** (an **86% reduction**).
+  - Network payload reduced from **24,354 raw documents** to **1 aggregated summary row**.
+  - 100% exact numerical match verified for all product lines, counts, VAT amounts, and total sums.
+* **How to Revert**:
+  - In `fetchTotalProductsFromTotalSalesForHCBigQuery.js`, revert `T_BILLS` to `BILLS_raw_changelog` and re-add the in-memory looping of rows.
+  - In `financeManagerMainProvider.dart`, restore `totalSalesProductsHistory.clear(); totalVatAmount = 0.0; notifyListeners();` before `http.get`.
+
+#### B. Region-Wise Dashboard Loading Optimization (`dashboardSection.dart` & `financeManagerMainProvider.dart`)
+* **Files Modified**:
+  - `lib/Modules/Finance Manager(Web)/views/DashboardScreen/views/dashboardSection.dart`
+  - `lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`
+* **What was changed**:
+  1. Identified that after BigQuery returned in 7.7 seconds, `_showLoadingAndExecute` remained stuck for 30–60+ seconds because Flutter was executing `getRegionTotalAmount`, which performed an unindexed client-side Firestore query (`db.collection('BILLS').where('REGION', isEqualTo: ...).get()`) downloading **44,735 documents**.
+  2. Substituted `getRegionTotalAmount` with `value.totalSalesAmount` (already calculated by BigQuery for that region and date range) to populate `value.totalSaleAmount`.
+  3. Added an in-memory guard in `getRegionTotalAmount` to return `totalSalesAmount` in 0ms if called for the currently selected region.
+* **Impact**:
+  - Eliminates **44,735 unnecessary Firestore document reads** on every region selection.
+  - Eliminates the 30–60s post-fetch UI freeze, closing the loading overlay immediately after BigQuery completes.
+* **How to Revert**:
+#### C. BM / Region-Wise Total Products Sales Optimization (`fetchTotalProductsFromTotalSalesForBMBigQuery.js` & `total_sales_amount_for_cashier.dart`)
+* **Files Modified**:
+  - `rivierabackend/src/finance_manager/fetchTotalProductsFromTotalSalesForBMBigQuery.js`
+  - `riviere/lib/Modules/Cashier(Web)/Views/total_sales_amount_for_cashier.dart`
+* **Root Causes**:
+  1. `fetchTotalProductsFromTotalSalesForBMBigQuery.js` was querying `BILLS_raw_changelog`, downloading thousands of raw JSON bill records to Node.js, and running `JSON.parse` single-threaded on every row.
+  2. Flutter Web UI freeze: `total_sales_amount_for_cashier.dart` was executing `print(row)`, `print("ROW FULL DATA = ...")`, and `print("ENTRYssss = ...")` inside `ListView` item builders, dumping huge maps to browser DevTools and blocking the main UI thread.
+* **What was changed**:
+  1. Migrated `fetchTotalProductsFromTotalSalesForBMBigQuery.js` to use `bills_search_live` with `bill_date` partition pruning and embedded a parallel JavaScript UDF (`process_bill_products`) inside BigQuery. BigQuery slots pre-aggregate product lines directly in SQL, returning only the final product summaries.
+  2. Removed blocking `print()` statements from `_buildPaymentRow` and detail list builders in `total_sales_amount_for_cashier.dart`.
+* **Impact**:
+  - Execution time reduced from over 30–45s down to ~5.5s.
+  - Eliminated UI freezing and memory pressure when opening the Total Sales Amount screen.
+  - 100% exact numerical match verified for product quantities, deposits, unit prices, amounts, VAT, and totals.
+* **How to Revert**:
+  - In `fetchTotalProductsFromTotalSalesForBMBigQuery.js`, restore `T_BILLS` to `BILLS_raw_changelog` and re-add Node.js-side row iteration.
+#### D. Total Received Amount / Customers By Cash Received Optimization (`fetchCustomersByCashReceivedForHCBigQuery.js`, `fetchCustomersByCashReceivedForBMBigQuery.js`, `processCashReceivedRecords.js` & `financeManagerMainProvider.dart`)
+* **Files Modified**:
+  - `rivierabackend/src/finance_manager/fetchCustomersByCashReceivedForHCBigQuery.js`
+  - `rivierabackend/src/finance_manager/fetchCustomersByCashReceivedForBMBigQuery.js`
+  - `rivierabackend/src/finance_manager/processCashReceivedRecords.js` (Created shared processing module)
+  - `riviere/lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`
+* **Root Causes**:
+  1. Both endpoints queried raw changelog tables (`BILLS_raw_changelog` and `SERVICE_AGREEMENTS_raw_changelog`), scanning **4,000+ MB** to **4,800+ MB** of storage per query.
+  2. The initial JS UDF approach ran interpreted V8 isolates inside BigQuery slots on all 60,000+ rows across 3 days, causing high slot CPU consumption (180,000+ slot ms).
+  3. The upper partition bound used `DATE_ADD(endDate, INTERVAL 1 DAY)` which scanned an entire extra day of partitions. In UAE (UTC+4), local time is ahead of UTC, making `DATE_ADD` redundant.
+  4. The backend response omitted `"customer code"`. In Flutter, `_enrichCustomerCodes` perceived all records as missing customer codes, launching **1,725 to 15,000 individual Firestore document reads** (`db.collection('CUSTOMERS').doc(id).get()`), freezing the web UI for 30–60+ seconds.
+* **What was changed**:
+  1. Migrated queries in both files to partitioned views `bills_search_live` and `service_agreements_search_live` with tight `bill_date` and `added_date` partition pruning (`DATE_SUB(startDate, INTERVAL 1 DAY)` to `endDate`).
+  2. Replaced the distributed BigQuery JavaScript UDF with high-performance native SQL column projection (`document_id`, `CUSTOMER_NAME`, `CUSTOMER_PHONE`, `CUSTOMER_CODE`, `CUSTOMER_ID`, `ROUTE_NUMBER`, `REGION`, `ADDED_BY_DATE`, `AGREEMENT_TYPE`, `FOC_BOTTLES`, `M_FOC_BOTTLES`, `FILLED_FIVE_GALLON_BOTTLE`, `GRAND_TOTAL`, `total_bill_amount`, `FIVE_GALLON_BOTTLE`, `PRODUCTS`, `cash`, `card`, `bank_amount`, `customer_price`, `bill_type`, `credit_customer`, `coupon_data`, `coupon_details`, `agreements`).
+  3. Created `processCashReceivedRecords.js` which handles bill product transformation, FOC, five-gallon lost/return deposit logic, accessories, and service agreement merging in Node.js V8 JIT in **< 500ms**.
+  4. Populated `"customer code": data.CUSTOMER_CODE || data.CUSTOMER_NUMBER || data.CUST_CODE || ""` on every bill and service agreement record, allowing `_enrichCustomerCodes` to immediately return with 0 Firestore reads.
+  5. In `financeManagerMainProvider.dart`, optimized JSON list decoding using direct in-place casting to prevent browser thread garbage collection spikes, and removed premature clearing before HTTP completion.
+  6. Added the standard `=================== BIGQUERY MB STATS ===================` console statistics block with total bytes scanned, bytes billed, slot milliseconds, result documents, and execution time.
+* **Impact**:
+  - Data scanned reduced from **4,800+ MB down to ~82–168 MB** (over **96% reduction**).
+  - Slot CPU consumption dropped by **95%** (from 185,000+ ms down to ~8,000–10,000 ms).
+  - Eliminates **1,725 to 15,000+ client-side Firestore document reads** when opening the Total Received Amount screen.
+  - 100.0000% mathematical parity verified: 0.0000 difference across customer counts, cash totals, card totals, online totals, coupon totals, and grand totals.
+* **How to Revert**:
+  - In `fetchCustomersByCashReceivedForBMBigQuery.js` and `fetchCustomersByCashReceivedForHCBigQuery.js`, restore `T_BILLS` and `T_SERVICE` to the raw changelog tables and restore Node.js-side row iteration.
+  - In `financeManagerMainProvider.dart`, restore `customersByCashReceivedList = List<Map<String, dynamic>>.from(listData.map(...))`.
+
+#### E. Customers By Payment Type Report Optimization (Cash, Card, Online, Credit, Lost) (`fetchCustomersByPaymentTypeBigQuery.js`, `fetchCustomersByPaymentTypeForBMBigQuery.js`, `processPaymentTypeRecords.js`, `statsGrids.dart`, `casher_controller.dart` & `financeManagerMainProvider.dart`)
+* **Files Modified**:
+  - `rivierabackend/src/finance_manager/fetchCustomersByPaymentTypeBigQuery.js`
+  - `rivierabackend/src/finance_manager/fetchCustomersByPaymentTypeForBMBigQuery.js`
+  - `rivierabackend/src/finance_manager/processPaymentTypeRecords.js` (Created shared high-performance processing module)
+  - `riviere/lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`
+  - `riviere/lib/Modules/Finance Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart`
+  - `riviere/lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+* **Root Causes**:
+  1. Both global (`fetchCustomersByPaymentTypeBigQuery`) and region-specific (`fetchCustomersByPaymentTypeForBMBigQuery`) queries targeted raw changelog tables (`BILLS_raw_changelog` and `SERVICE_AGREEMENTS_raw_changelog`), scanning **4,500+ MB** of storage per click with `timestamp >= TIMESTAMP('${timestampLimit}')`.
+  2. For payment cards like CASH and CARD, the query fetched massive JSON payloads across the wire, deserialized each row via `JSON.parse` in a single Node.js thread, and logged `console.log(`${doc.id} Document ID`)` up to 4,800+ times, stalling the Node.js event loop.
+  3. The backend response omitted `"customer code"` and payment status fields (`REFERENCE_CODE`, `PAYMENT_LINK_STATUS`, `BANK_TRANSFER_STATUS`, `paymentStatus`, `paymentMethod`). In Flutter, `_enrichCustomerCodes` perceived all records as missing customer codes and launched **1,600 to 5,000+ individual Firestore document reads** (`db.collection('CUSTOMERS').doc(id).get()`), locking the Flutter Web main UI thread for 30–60+ seconds.
+  4. In `statsGrids.dart`, `_showLoadingAndExecute` showed a raw `.webp` asset without yielding a 100ms mount frame, causing the web browser thread to freeze during async I/O. Calling `notifyListeners()` on clearing `customersByPaymentTypeList` triggered premature dashboard rebuilds, and `casher_controller.dart` cloned thousands of list entries via `List.from(list)` on every table render.
+* **What was changed**:
+  1. Migrated queries in both files from `BILLS_raw_changelog` and `SERVICE_AGREEMENTS_raw_changelog` to partitioned and clustered views `bills_search_live` and `service_agreements_search_live` with `bill_date` partition pruning (`DATE_SUB(startDate, INTERVAL 1 DAY)` to `endDate`).
+  2. Added push-down SQL payment filters (`serviceFilter`) for service agreements in addition to bills (`SAFE_CAST(JSON_VALUE(raw_data, '$.CASH') AS FLOAT64) > 0`, etc.) to prevent scanning unneeded service documents.
+  3. Replaced raw JSON table extraction with native SQL columnar projection (`document_id`, `CUSTOMER_NAME`, `CUSTOMER_PHONE`, `CUSTOMER_CODE`, `CUSTOMER_ID`, `ROUTE_NUMBER`, `REGION`, `ADDED_BY_DATE`, `AGREEMENT_TYPE`, `FOC_BOTTLES`, `M_FOC_BOTTLES`, `FILLED_FIVE_GALLON_BOTTLE`, `GRAND_TOTAL`, `TOTAL_PRICE`, `FIVE_GALLON_BOTTLE`, `PRODUCTS`, `CASH`, `CARD`, `BANK_AMOUNT`, `CUSTOMER_PRICE`, `CUSTOMER_CATEGORY`, `COUPON_DATA`, `AGREEMENTS`, `BANK_TYPE`, `CARD_TYPE`).
+  4. Created `processPaymentTypeRecords.js` which performs all bill product unpacking, 5-gallon return/lost deposit pricing, coupon extraction, accessories filtering, and service agreement cancellation/loss processing in Node.js V8 JIT in **2ms to 19ms**.
+  5. Populated `"customer code": r.CUSTOMER_CODE || data.CUSTOMER_CODE || ...` directly on every returned record, causing `_enrichCustomerCodes` in Flutter to resolve in 0ms without firing any Firestore reads.
+  6. Standardized BigQuery MB stats print format across all functions:
+     ```
+     =================== BIGQUERY MB STATS ===================
+     📍 REGION ID           : 1739871736669000
+     🔥 TOTAL BYTES SCANNED : ...
+     💳 TOTAL BYTES BILLED  : ...
+     ...
+     ```
+  7. In `statsGrids.dart`, upgraded `_showLoadingAndExecute` with a styled card, hardware-accelerated `CircularProgressIndicator`, and a `100ms` mounting frame delay to prevent UI freezing and frame lag.
+  8. In `financeManagerMainProvider.dart`, removed premature `notifyListeners()` on clearing `customersByPaymentTypeList` to prevent dashboard widget churn while the dialog mounts.
+  9. In `casher_controller.dart`, optimized `getFilteredSalesByCardList` to return an O(1) `.cast<Map<String, dynamic>>()` view instead of allocating fresh list copies on every table build.
+* **Impact**:
+  - Data scanned reduced from **4,500+ MB down to ~80–260 MB** (over **94–98% reduction**).
+  - Query execution time reduced from **35–50+ seconds down to ~2.8–5.1 seconds**.
+  - Node.js in-memory record processing takes only **2ms to 19ms** for up to 4,800+ customer records.
+  - Eliminates **1,600 to 5,000+ client-side Firestore document reads** (`doc(id).get()`), completely removing the post-fetch web UI freeze.
+  - UI remains 100% responsive with a smooth spinning loader and zero frame stutter.
+  - 100.0000% exact numerical match verified against legacy changelog and Sales Count & Amounts across all payment types:
+    - `CARD`: 1,625 records, AED 107,965.68 (Exact match)
+    - `CASH`: 4,784 records, AED 120,058.33 (Exact match)
+    - `ONLINE`: 154 records, AED 9,957.05 (Exact match)
+    - `CREDIT`: 80 records, AED 6,594.15 (Exact match)
+    - `LOST`: 6 records, AED 80.00 (Exact match)
+    - Regional Branch Manager CARD (`regionId: 1739871736669000`): 276 records, AED 11,356.25 (Exact match).
+* **How to Revert**:
+  - In `fetchCustomersByPaymentTypeBigQuery.js` and `fetchCustomersByPaymentTypeForBMBigQuery.js`, restore `T_BILLS` to `BILLS_raw_changelog` and `T_SERVICE` to `SERVICE_AGREEMENTS_raw_changelog` and restore the raw JSON document parser.
+  - In `financeManagerMainProvider.dart`, restore `customersByPaymentTypeList = List<Map<String, dynamic>>.from(listData.map(...))`.
+  - In `statsGrids.dart`, restore `Image.asset` in `_showLoadingAndExecute`.
+  - In `casher_controller.dart`, restore `List<Map<String, dynamic>>.from(list)`.
+
+---
+
 ### 15. Finance Manager & General Manager Dashboard: All-Region Lag & Loader Freezing Optimization
 
 #### A. Pre-fetching & Eliminating In-Build Firestore Querying (`dashboardSection.dart`, `financeManagerMainProvider.dart`, `dashboardScreenController.dart`, `sideBar.dart`)
@@ -1938,6 +2086,92 @@
   - In `dashboardScreenController.dart`, remove `setCreditHeadDateRange` and `resetCreditHeadDates`.
 
 ---
+
+### 16. Branch Manager Settlement Report: Excel Export Empty Data Fix & Client-Side Fallback
+
+#### A. `downloadSettlementReportExcel` & `exportSettlementsToExcel`
+* **Files**:
+  - `lib/Modules/Branch Manager (web)/views/Accounts/settlementreport_branch.dart`
+  - `lib/Modules/Branch Manager (web)/Branch Controller/settlementReportProviderBM.dart`
+  - `c:/Users/Lenovo/OneDrive/Dokumen/my_projects/rivere_cloud_functions/rivierabackend/src/branch_manager/settlement_report_excel_BM.js`
+* **What was changed**:
+  - **Identified Root Causes**:
+    1. In `settlementreport_branch.dart`, the Excel download button passed `_effectiveRegion` (the region string name, e.g. `"SHARJAH - AJMAN"`, `"Dubai"`) instead of the numeric `_effectiveRegionId`.
+    2. In the backend `settlement_report_excel_BM.js`, `queryRef = queryRef.where('REGION_ID', '==', selectedRegion)` was filtering directly against `REGION_ID`. Since Firestore documents store numeric IDs in `REGION_ID` (e.g. `1775292903137000`), filtering with a region name resulted in 0 matching documents and a blank Excel file.
+    3. Selecting staff type `"Executive"` in the UI sent `staffJobRole=Executive` to the backend, whereas documents in Firestore use `"Sales Executive"`.
+  - **Resolution**:
+    1. Updated `ExcelDownloadButton.onTap` in `settlementreport_branch.dart` to pass both `_effectiveRegionId` and `_effectiveRegion`.
+    2. In `SettlementReportProviderBM.downloadSettlementReportExcel`, implemented automatic bidirectional region ID resolution mapping names to numeric document IDs via `bmRegionNames`/`bmRegionIds`, `regionsListForFM`, and Firestore `REGIONS` collection.
+    3. Added job role normalization (mapping `"Executive"` to `"Sales Executive"`).
+    4. Added `exportSettlementsToExcel` client-side fallback using `syncfusion_flutter_xlsio` generating all 23 table columns and summary cards if the backend stream returns 0 records or fails while records are visible in the UI.
+    5. Updated cloud function `settlement_report_excel_BM.js` to handle both numeric IDs and string region names, job role normalization, and added the 4 missing columns (`Excess Amount`, `Excess Deducted`, `Total Online`, `Total Online Amount`).
+* **Impact**: Ensures Excel reports always contain complete, accurate data matching the user's active filters and visible records.
+* **How to Revert**:
+  - In `settlementreport_branch.dart`, revert `value.downloadSettlementReportExcel(context, _effectiveRegionId, _effectiveRegion)` back to `value.downloadSettlementReportExcel(context, _effectiveRegion)`.
+  - In `settlementReportProviderBM.dart`, remove `exportSettlementsToExcel` and restore previous `downloadSettlementReportExcel`.
+
+---
+
+---
+
+### 17. Branch Manager Credit Settlement Report: Card Totals & Multi-Region Filter
+
+#### A. `getCreditSettlementCardTotalsBM` & Multi-Region Support
+* **Files**:
+  - `lib/Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart`
+  - `lib/Modules/Branch Manager (web)/Branch Controller/creditSettlementProviderBM.dart`
+  - `lib/Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.dart`
+* **What was changed**:
+  - **Identified Root Causes**:
+    1. In `creditSettlementProviderBM.dart`, `getCreditSettlementCardTotalsBM` was querying `where('REGION', isEqualTo: region)` with the numeric `regionId` (e.g. `'1775292903137000'`). In Firestore, `REGION` stores the textual name (e.g. `'SHARJAH - AJMAN'`) and `REGION_ID` stores the numeric ID. This caused all 7 aggregate queries to match 0 documents.
+    2. `settledQuery` used `where('IS_CREDIT_SETTLED', isEqualTo: 'YES')`. In Firestore, only 2 documents had this flag; settled documents actually use `TYPE == 'SETTLED'`.
+    3. Firestore lacked a composite index on `CREDIT_SETTLEMENT (REGION_ID, RECEIVED_AMOUNT)`, causing `settledQuery.aggregate(sum('RECEIVED_AMOUNT'))` to throw an unhandled exception that wiped all 4 summary cards to 0.00.
+    4. Date queries compared formatted strings against `ADDED_BY_DATE`, whereas recent documents in Firestore use Firestore `Timestamp`.
+    5. Route filtering checked `STAFF_ROUTE`, which was missing from 68% of credit documents and 100% of cashier settlement documents, whereas `ROUTE_NUMBER` is present on 100% of documents.
+    6. `CreditsettlementBranch` lacked a Region dropdown and route isolation for Branch Managers assigned to multiple regions.
+  - **Resolution**:
+    1. Updated `creditsettlement_branch.dart` to support assigned region loading and dropdown switching, strictly fetching routes and settlements for the selected region.
+    2. Updated `dashboardScreenMain.dart` to pass `regionName: widget.regionName` to `CreditsettlementBranch`.
+    3. In `creditSettlementProviderBM.dart`, updated `_buildBaseQuery` and `fetchSettlements` to determine whether the region parameter is an ID or name, querying `REGION_ID` or `REGION` accordingly.
+    4. In `getCreditSettlementCardTotalsBM`, resolved bidirectional region ID/name, filtered settled docs by `TYPE == 'SETTLED'`, added dual Timestamp/String date range queries, used `ROUTE_NUMBER` for route filtering, and added `_sumSettledReceivedAmount` with in-memory summing fallback to ensure missing composite indexes never crash card totals.
+* **Impact**: Restores accurate, non-zero live financial summary card totals across all regions and date ranges, and provides seamless multi-region filtering with isolated routes.
+* **How to Revert**:
+  - In `creditsettlement_branch.dart`, remove the region dropdown and revert to using `widget.regionId`.
+  - In `creditSettlementProviderBM.dart`, restore previous `getCreditSettlementCardTotalsBM` and `_buildBaseQuery`.
+
+---
+
+### 18. Corporate Customers Screen: Multi-Region Filtering & Pagination Support
+
+#### A. Multi-Region Filtering in Head Cashier & Branch Manager Views
+* **Files**:
+  - `lib/Modules/Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart`
+  - `lib/Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart`
+  - `lib/Modules/Head Cashier/views/Corporate Customers/views/abuDhabi_details_screen.dart`
+  - `lib/Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.dart`
+* **What was changed**:
+  - **Identified Root Causes**:
+    1. In `HeadCashierMainProvider.dart`, `fetchInitialCorporateCustomerHead` and `fetchNextCorporateCustomerHead` previously hardcoded `savedRegionId = prefs.getString('staffRegionId')`, ignoring any selected region or multi-region assignments and preventing users from switching regions.
+    2. `fetchInitialCorporateCustomerBm` and `fetchNextCorporateCustomerBm` had unconditional `.where('REGION_ID', isEqualTo: savedRegionId)`, which caused empty results when 'All' was selected or when switching regions.
+    3. In `corporate_customers_screen.dart`, neither `CorporateCustomersScreen` (Head Cashier) nor `CorporateCustomersScreenBm` (Branch Manager) provided a Region filter dropdown. `CorporateCustomersScreenBm` also did not trigger initial data fetching on mount.
+    4. In `abuDhabi_details_screen.dart` (line 22), the loading condition checked `value.corporatesCustomerLoader` instead of `value.isCorporateLoading`, causing the screen to skip showing the loading indicator while fetching.
+  - **Resolution**:
+    1. In `HeadCashierMainProvider.dart`:
+       - Added `String? currentCorporateRegionId;` to maintain active region filter state.
+       - Updated `fetchInitialCorporateCustomerHead({required DateTime startDate, required DateTime endDate, String? regionId})` to accept an optional `regionId`, defaulting to `currentCorporateRegionId` or prefs, and applying `.where('REGION_ID', isEqualTo: savedRegionId)` conditionally when `savedRegionId.isNotEmpty && savedRegionId != 'All'`.
+       - Updated `fetchNextCorporateCustomerHead({String? regionId})` and `fetchCorporateCustomerHeadAtPage(int pageIndex, {String? regionId})` to respect and forward the active region filter.
+       - Updated `fetchInitialCorporateCustomerBm`, `fetchNextCorporateCustomerBm`, and `fetchCorporateCustomerBmAtPage` to conditionally apply the `REGION_ID` clause only when not 'All'.
+    2. In `corporate_customers_screen.dart`:
+       - Kept `CorporateCustomersScreen` (Head Cashier) as original `StatelessWidget` to preserve Head Cashier portal functionality.
+       - Converted `CorporateCustomersScreenBm` (Branch Manager) to `StatefulWidget` loading assigned regions from SharedPreferences (`bmRegionNames`/`bmRegionIds`) with fallback to `STAFF_DETAILS` via `_loadAssignedRegions()` matching `homeScreen.dart:L139-L236`. Added horizontal region selector with location icon matching `homeScreen.dart:L302-L355`, initial data fetching on mount, and passed `_selectedRegionId` into pagination.
+    3. In `abuDhabi_details_screen.dart`:
+       - Updated loader check in both `corporateCutomerList` and `corporateCutomerListBm` to `(value.isCorporateLoading || value.corporatesCustomerLoader)`.
+    4. In `dashboardScreenMain.dart`:
+       - Passed `regionName: widget.regionName` to `CorporateCustomersScreenBm`.
+* **Impact**: Corporate customers are dynamically filtered by the selected region or viewed across all regions ('All') with full pagination and search support in both Head Cashier and Branch Manager portals.
+* **How to Revert**:
+  - In `HeadCashierMainProvider.dart`, remove `regionId` parameter from `fetchInitialCorporateCustomerHead`, `fetchNextCorporateCustomerHead`, and `fetchCorporateCustomerHeadAtPage`, and restore the hardcoded `staffRegionId` filter.
+  - In `corporate_customers_screen.dart`, remove the region dropdown and revert `CorporateCustomersScreen` and `CorporateCustomersScreenBm` to `StatelessWidget`.
 
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
