@@ -648,8 +648,8 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
   Query _buildBaseQuery({
     String? regionId,
-    String? regionField = 'REGION',
-    String? routeField = 'STAFF_ROUTE',
+    String? regionField,
+    String? routeField,
   }) {
     Query query = db.collection('CREDIT_SETTLEMENT').where('TYPE', isEqualTo: "SETTLED");
 
@@ -658,7 +658,8 @@ class CreditSettlementProviderBM with ChangeNotifier {
         regionId.isNotEmpty &&
         regionId != 'All' &&
         regionId != 'Region') {
-      query = query.where(regionField ?? 'REGION', isEqualTo: regionId);
+      final String field = regionField ?? ((int.tryParse(regionId) != null) ? 'REGION_ID' : 'REGION');
+      query = query.where(field, isEqualTo: regionId);
     }
 
     // 2. Route Filter
@@ -666,7 +667,8 @@ class CreditSettlementProviderBM with ChangeNotifier {
         selectedRouteNo != 'Route' &&
         selectedRouteNo != 'Select Route' &&
         selectedRouteNo != 'All') {
-      query = query.where(routeField ?? 'STAFF_ROUTE', isEqualTo: selectedRouteNo);
+      final String rField = routeField ?? 'ROUTE_NUMBER';
+      query = query.where(rField, isEqualTo: selectedRouteNo);
     }
 
     // 3. Staff Filter
@@ -784,8 +786,9 @@ class CreditSettlementProviderBM with ChangeNotifier {
         return;
       }
 
-      // 2. Build Base Query with primary REGION
-      Query baseQuery = _buildBaseQuery(regionId: effectiveRegion, regionField: 'REGION');
+      // 2. Build Base Query with primary REGION / REGION_ID
+      final String primaryRegionField = (int.tryParse(effectiveRegion) != null) ? 'REGION_ID' : 'REGION';
+      Query baseQuery = _buildBaseQuery(regionId: effectiveRegion, regionField: primaryRegionField);
 
       // 3. On refresh, fetch total count via Firestore count() aggregation
       if (isRefresh) {
@@ -1241,7 +1244,7 @@ class CreditSettlementProviderBM with ChangeNotifier {
     }
   }
 
-  Future<void> getCreditSettlementCardTotalsBM({
+    Future<void> getCreditSettlementCardTotalsBM({
     DateTime? fromDate,
     DateTime? toDate,
     String? regionId,
@@ -1251,59 +1254,75 @@ class CreditSettlementProviderBM with ChangeNotifier {
       excessAmountSub = 0;
 
       final prefs = await SharedPreferences.getInstance();
-      final region = (regionId != null && regionId.isNotEmpty)
+      final region = (regionId != null && regionId.isNotEmpty && regionId != "Region" && regionId != "All")
           ? regionId
-          : (prefs.getString('region') ?? '');
+          : (prefs.getString('regionId') ?? prefs.getString('region') ?? '');
+
+      final bool isId = int.tryParse(region) != null;
+      List<String> bmIds = prefs.getStringList('bmRegionIds') ?? [];
+      List<String> bmNames = prefs.getStringList('bmRegionNames') ?? [];
+      String resolvedRegionId = isId ? region : '';
+      String resolvedRegionName = !isId ? region : '';
+      if (isId) {
+        int idx = bmIds.indexOf(region);
+        if (idx != -1 && idx < bmNames.length) {
+          resolvedRegionName = bmNames[idx];
+        }
+      } else {
+        int idx = bmNames.indexOf(region);
+        if (idx != -1 && idx < bmIds.length) {
+          resolvedRegionId = bmIds[idx];
+        }
+      }
 
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
       Query creditQuery = db.collection("CREDIT_SETTLEMENT");
-
       Query settledQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
-
+          .where('TYPE', isEqualTo: "SETTLED");
       Query todayCreditQuery = db.collection("CREDIT_SETTLEMENT");
-
       Query cashierSettlementQuery = db.collection("CASHIER_SETTLEMENT");
-
       Query balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
-
       Query balanceSettledQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
-
+          .where('TYPE', isEqualTo: "SETTLED");
       Query balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
 
-      if (region.isNotEmpty) {
-        creditQuery = creditQuery.where('REGION', isEqualTo: region);
-        settledQuery = settledQuery.where('REGION', isEqualTo: region);
-        todayCreditQuery =
-            todayCreditQuery.where('REGION', isEqualTo: region);
-        cashierSettlementQuery =
-            cashierSettlementQuery.where('REGION', isEqualTo: region);
-        balanceCreditQuery =
-            balanceCreditQuery.where('REGION', isEqualTo: region);
-        balanceSettledQuery =
-            balanceSettledQuery.where('REGION', isEqualTo: region);
-        balanceCashierQuery =
-            balanceCashierQuery.where('REGION', isEqualTo: region);
+      // Region Filter
+      if (resolvedRegionId.isNotEmpty) {
+        creditQuery = creditQuery.where('REGION_ID', isEqualTo: resolvedRegionId);
+        settledQuery = settledQuery.where('REGION_ID', isEqualTo: resolvedRegionId);
+        todayCreditQuery = todayCreditQuery.where('REGION_ID', isEqualTo: resolvedRegionId);
+        cashierSettlementQuery = cashierSettlementQuery.where('REGION_ID', isEqualTo: resolvedRegionId);
+        balanceCreditQuery = balanceCreditQuery.where('REGION_ID', isEqualTo: resolvedRegionId);
+        balanceSettledQuery = balanceSettledQuery.where('REGION_ID', isEqualTo: resolvedRegionId);
+        balanceCashierQuery = balanceCashierQuery.where('REGION_ID', isEqualTo: resolvedRegionId);
+      } else if (resolvedRegionName.isNotEmpty) {
+        creditQuery = creditQuery.where('REGION', isEqualTo: resolvedRegionName);
+        settledQuery = settledQuery.where('REGION', isEqualTo: resolvedRegionName);
+        todayCreditQuery = todayCreditQuery.where('REGION', isEqualTo: resolvedRegionName);
+        cashierSettlementQuery = cashierSettlementQuery.where('REGION', isEqualTo: resolvedRegionName);
+        balanceCreditQuery = balanceCreditQuery.where('REGION', isEqualTo: resolvedRegionName);
+        balanceSettledQuery = balanceSettledQuery.where('REGION', isEqualTo: resolvedRegionName);
+        balanceCashierQuery = balanceCashierQuery.where('REGION', isEqualTo: resolvedRegionName);
       }
 
+      // Route Filter (using ROUTE_NUMBER which exists on 100% of docs)
       if (selectedRouteNo.isNotEmpty &&
           selectedRouteNo != 'Route' &&
           selectedRouteNo != 'Select Route' &&
           selectedRouteNo != 'All') {
-        creditQuery = creditQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
-        settledQuery = settledQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
-        todayCreditQuery =
-            todayCreditQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
-        balanceCreditQuery =
-            balanceCreditQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
-        balanceSettledQuery =
-            balanceSettledQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
+        creditQuery = creditQuery.where('ROUTE_NUMBER', isEqualTo: selectedRouteNo);
+        settledQuery = settledQuery.where('ROUTE_NUMBER', isEqualTo: selectedRouteNo);
+        todayCreditQuery = todayCreditQuery.where('ROUTE_NUMBER', isEqualTo: selectedRouteNo);
+        cashierSettlementQuery = cashierSettlementQuery.where('ROUTE_NUMBER', isEqualTo: selectedRouteNo);
+        balanceCreditQuery = balanceCreditQuery.where('ROUTE_NUMBER', isEqualTo: selectedRouteNo);
+        balanceSettledQuery = balanceSettledQuery.where('ROUTE_NUMBER', isEqualTo: selectedRouteNo);
+        balanceCashierQuery = balanceCashierQuery.where('ROUTE_NUMBER', isEqualTo: selectedRouteNo);
       }
 
+      // Staff Filter
       if (selectedStaff != null &&
           selectedStaff!.isNotEmpty &&
           selectedStaff != 'Staff' &&
@@ -1311,14 +1330,12 @@ class CreditSettlementProviderBM with ChangeNotifier {
           selectedStaff != 'All') {
         creditQuery = creditQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
         settledQuery = settledQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
-        todayCreditQuery =
-            todayCreditQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
-        balanceCreditQuery =
-            balanceCreditQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
-        balanceSettledQuery =
-            balanceSettledQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
+        todayCreditQuery = todayCreditQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
+        balanceCreditQuery = balanceCreditQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
+        balanceSettledQuery = balanceSettledQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
       }
 
+      // Staff Type Filter
       if (selectedStaffType != null &&
           selectedStaffType!.isNotEmpty &&
           selectedStaffType != 'Staff Type' &&
@@ -1344,31 +1361,68 @@ class CreditSettlementProviderBM with ChangeNotifier {
         balanceSettledQuery = balanceSettledQuery.where('STAFF_JOB_ROLE', whereIn: roles);
       }
 
+      double fetchedCreditAmt = 0.0;
+      double totalSettleAmount = 0.0;
+      double fetchedTodayCredit = 0.0;
+      double cashierSettlementAmt = 0.0;
+      double balanceCreditAmt = 0.0;
+      double balanceSettledAmt = 0.0;
+      double balanceCashierAmt = 0.0;
+
       if (fromDate != null && toDate != null) {
         DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
-        DateTime end =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-
-        DateTime prevDayEnd =
-            DateTime(start.year, start.month, start.day - 1, 23, 59, 59);
-        String prevDayEndStr = formatter.format(prevDayEnd);
+        DateTime end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        DateTime prevDayEnd = DateTime(start.year, start.month, start.day - 1, 23, 59, 59, 999);
 
         String startStr = formatter.format(start);
         String endStr = formatter.format(end);
+        String prevDayEndStr = formatter.format(prevDayEnd);
 
-        creditQuery = creditQuery
+        // 1. Credit during range across both Timestamp and String documents
+        final creditTsSnap = await creditQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end))
+            .aggregate(sum('CREDIT_AMOUNT'))
+            .get()
+            .then((s) => s.getSum('CREDIT_AMOUNT') ?? 0.0)
+            .catchError((_) => 0.0);
+        final creditStrSnap = await creditQuery
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr)
+            .aggregate(sum('CREDIT_AMOUNT'))
+            .get()
+            .then((s) => s.getSum('CREDIT_AMOUNT') ?? 0.0)
+            .catchError((_) => 0.0);
+        fetchedCreditAmt = creditTsSnap + creditStrSnap;
 
-        settledQuery = settledQuery
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-            .where('ADDED_BY_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(end));
+        // 2. Settled received amount during range
+        totalSettleAmount = await _sumSettledReceivedAmount(settledQuery, start: start, end: end);
 
-        todayCreditQuery = todayCreditQuery
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: prevDayEndStr);
+        // 3. Cashier settlement during range
+        cashierSettlementAmt = await cashierSettlementQuery
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endStr)
+            .aggregate(sum('CREDIT_SETTLEMENT_AMOUNT'))
+            .get()
+            .then((s) => s.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0.0)
+            .catchError((_) => 0.0);
 
+        // 4. Today Credit: credit prior to start (opening balance)
+        final tcTs = await todayCreditQuery
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(prevDayEnd))
+            .aggregate(sum('CREDIT_AMOUNT'))
+            .get()
+            .then((s) => s.getSum('CREDIT_AMOUNT') ?? 0.0)
+            .catchError((_) => 0.0);
+        final tcStr = await todayCreditQuery
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: prevDayEndStr)
+            .aggregate(sum('CREDIT_AMOUNT'))
+            .get()
+            .then((s) => s.getSum('CREDIT_AMOUNT') ?? 0.0)
+            .catchError((_) => 0.0);
+        fetchedTodayCredit = tcTs + tcStr;
+
+        // 5. Balance queries
         Timestamp getUAETimestamp() {
           final now = DateTime.now().toUtc();
           final uaeTime = DateTime(
@@ -1381,98 +1435,62 @@ class CreditSettlementProviderBM with ChangeNotifier {
             0,
             0,
           );
-          return Timestamp.fromMillisecondsSinceEpoch(
-            uaeTime.millisecondsSinceEpoch,
-          );
+          return Timestamp.fromMillisecondsSinceEpoch(uaeTime.millisecondsSinceEpoch);
         }
 
         Timestamp ts = getUAETimestamp();
         DateTime uaeDate = ts.toDate();
-
         String uaeTodayDateStr =
             "${uaeDate.year}-${uaeDate.month.toString().padLeft(2, '0')}-${uaeDate.day.toString().padLeft(2, '0')}";
-
         String startDateStr =
             "${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')}";
 
         final isToday = startDateStr == uaeTodayDateStr;
 
         if (isToday) {
-          balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
-
-          balanceSettledQuery = db
-              .collection("CREDIT_SETTLEMENT")
-              .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
-
-          balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
-
-          if (region.isNotEmpty) {
-            balanceCreditQuery =
-                balanceCreditQuery.where('REGION_ID', isEqualTo: region);
-            balanceSettledQuery =
-                balanceSettledQuery.where('REGION_ID', isEqualTo: region);
-            balanceCashierQuery =
-                balanceCashierQuery.where('REGION_ID', isEqualTo: region);
-          }
+          // Current outstanding balance (all-time)
+          balanceCreditAmt = await balanceCreditQuery
+              .aggregate(sum('CREDIT_AMOUNT'))
+              .get()
+              .then((s) => s.getSum('CREDIT_AMOUNT') ?? 0.0)
+              .catchError((_) => 0.0);
+          balanceSettledAmt = await _sumSettledReceivedAmount(balanceSettledQuery);
+          balanceCashierAmt = await balanceCashierQuery
+              .aggregate(sum('CREDIT_SETTLEMENT_AMOUNT'))
+              .get()
+              .then((s) => s.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0.0)
+              .catchError((_) => 0.0);
         } else {
-          balanceCreditQuery = balanceCreditQuery
-              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-
-          balanceSettledQuery = balanceSettledQuery
-              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-
-          balanceCashierQuery = balanceCashierQuery
-              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+          balanceCreditAmt = fetchedCreditAmt;
+          balanceSettledAmt = totalSettleAmount;
+          balanceCashierAmt = cashierSettlementAmt;
         }
+      } else {
+        // No date filter - all-time totals
+        fetchedCreditAmt = await creditQuery
+            .aggregate(sum('CREDIT_AMOUNT'))
+            .get()
+            .then((s) => s.getSum('CREDIT_AMOUNT') ?? 0.0)
+            .catchError((_) => 0.0);
+        fetchedTodayCredit = fetchedCreditAmt;
+
+        totalSettleAmount = await _sumSettledReceivedAmount(settledQuery);
+
+        cashierSettlementAmt = await cashierSettlementQuery
+            .aggregate(sum('CREDIT_SETTLEMENT_AMOUNT'))
+            .get()
+            .then((s) => s.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0.0)
+            .catchError((_) => 0.0);
+
+        balanceCreditAmt = fetchedCreditAmt;
+        balanceSettledAmt = totalSettleAmount;
+        balanceCashierAmt = cashierSettlementAmt;
       }
-
-      final results = await Future.wait([
-        creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
-        settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
-        todayCreditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
-        cashierSettlementQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
-        balanceCreditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
-        balanceSettledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
-        balanceCashierQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
-      ]);
-
-      final totalCreditQuerySnap = results[0] as AggregateQuerySnapshot;
-      final totalCashQuerySnap = results[1] as AggregateQuerySnapshot;
-      final totalTodayCreditQuerySnap = results[2] as AggregateQuerySnapshot;
-      final totalCashierSettlementQuerySnap =
-          results[3] as AggregateQuerySnapshot;
-
-      final balanceCreditResult = results[4] as AggregateQuerySnapshot;
-      final balanceSettledResult = results[5] as AggregateQuerySnapshot;
-      final balanceCashierResult = results[6] as AggregateQuerySnapshot;
-
-      double fetchedCreditAmt =
-          totalCreditQuerySnap.getSum('CREDIT_AMOUNT') ?? 0;
-      double totalSettleAmount =
-          totalCashQuerySnap.getSum('RECEIVED_AMOUNT') ?? 0;
-      double fetchedTodayCredit =
-          totalTodayCreditQuerySnap.getSum('CREDIT_AMOUNT') ?? 0;
-      double cashierSettlementAmt =
-          totalCashierSettlementQuerySnap.getSum('CREDIT_SETTLEMENT_AMOUNT') ??
-              0;
-
-      double balanceCreditAmt =
-          balanceCreditResult.getSum('CREDIT_AMOUNT') ?? 0;
-      double balanceSettledAmt =
-          balanceSettledResult.getSum('RECEIVED_AMOUNT') ?? 0;
-      double balanceCashierAmt =
-          balanceCashierResult.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0;
 
       totalCreditAmount = fetchedCreditAmt;
       totalReceivedAmount = totalSettleAmount + cashierSettlementAmt;
-      totalPendingAmount = (balanceCreditAmt -
-              balanceSettledAmt -
-              balanceCashierAmt)
+      totalPendingAmount = (balanceCreditAmt - balanceSettledAmt - balanceCashierAmt)
           .clamp(0, double.infinity);
-
       todayCreditAmountOneDayBack = fetchedTodayCredit;
 
       notifyListeners();
@@ -1487,6 +1505,47 @@ class CreditSettlementProviderBM with ChangeNotifier {
       todayCreditAmountOneDayBack = 0;
       dbExcessAmount = 0;
       notifyListeners();
+    }
+  }
+
+  Future<double> _sumSettledReceivedAmount(Query baseQuery, {DateTime? start, DateTime? end}) async {
+    try {
+      double total = 0.0;
+      if (start != null && end != null) {
+        final qTs = baseQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+        final qStr = baseQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(start))
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(end));
+        final snaps = await Future.wait([
+          qTs.get().then<List<QueryDocumentSnapshot>>((s) => s.docs).catchError((_) => <QueryDocumentSnapshot>[]),
+          qStr.get().then<List<QueryDocumentSnapshot>>((s) => s.docs).catchError((_) => <QueryDocumentSnapshot>[]),
+        ]);
+        final seen = <String>{};
+        for (var doc in snaps[0]) {
+          seen.add(doc.id);
+          final data = doc.data() as Map<String, dynamic>;
+          total += (data['RECEIVED_AMOUNT'] as num?)?.toDouble() ?? 0.0;
+        }
+        for (var doc in snaps[1]) {
+          if (!seen.contains(doc.id)) {
+            seen.add(doc.id);
+            final data = doc.data() as Map<String, dynamic>;
+            total += (data['RECEIVED_AMOUNT'] as num?)?.toDouble() ?? 0.0;
+          }
+        }
+      } else {
+        final snap = await baseQuery.get();
+        for (var doc in snap.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          total += (data['RECEIVED_AMOUNT'] as num?)?.toDouble() ?? 0.0;
+        }
+      }
+      return total;
+    } catch (e) {
+      debugPrint("Error summing settled received amount: $e");
+      return 0.0;
     }
   }
 

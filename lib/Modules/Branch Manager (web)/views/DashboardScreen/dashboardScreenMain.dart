@@ -78,7 +78,7 @@ import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dar
 import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import '../../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
-import '../../../Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporate_customers_screen.dart';
 import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../Branch Controller/branchProvider.dart';
 import '../../Branch Controller/creditSettlementProviderBM.dart';
@@ -337,15 +337,18 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       // HeadCashierScreenBM(),
       SettlementreportBranch(
         regionId: widget.regionId,
+        regionName: widget.regionName,
       ),
 
       /// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(
         regionId: widget.regionId,
+        regionName: widget.regionName,
       ),
       CorporateCustomersScreenBm(
         regionId: widget.regionId,
+        regionName: widget.regionName,
       ),
       CurrentStatusScreenBm(
         regionId: widget.regionId,

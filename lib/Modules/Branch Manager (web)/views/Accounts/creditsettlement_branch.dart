@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -14,7 +15,8 @@ import '../../Branch Controller/creditSettlementProviderBM.dart';
 
 class CreditsettlementBranch extends StatefulWidget {
   final String? regionId;
-  const CreditsettlementBranch({super.key, this.regionId});
+  final String? regionName;
+  const CreditsettlementBranch({super.key, this.regionId, this.regionName});
 
   @override
   State<CreditsettlementBranch> createState() => _CreditsettlementBranchState();
@@ -23,21 +25,209 @@ class CreditsettlementBranch extends StatefulWidget {
 class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
   final ScrollController verticalScrollCT = ScrollController();
 
+  List<Map<String, String>> _assignedRegions = [];
+  String _selectedRegionId = '';
+  String _selectedRegionName = '';
+  String? _userRegion;
+
+  String get _effectiveRegion =>
+      _selectedRegionName.isNotEmpty
+          ? _selectedRegionName
+          : (_selectedRegionId.isNotEmpty
+              ? _selectedRegionId
+              : (_userRegion ?? widget.regionId ?? ''));
+
+  String get _effectiveRegionId =>
+      _selectedRegionId.isNotEmpty
+          ? _selectedRegionId
+          : (widget.regionId ?? '');
+
   @override
   void initState() {
     super.initState();
+    _selectedRegionId = widget.regionId ?? '';
+    _selectedRegionName = widget.regionName ?? '';
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String userRegion = (widget.regionId != null && widget.regionId!.isNotEmpty)
-          ? widget.regionId!
-          : (prefs.getString('region') ?? prefs.getString('regionId') ?? '');
+      _userRegion = prefs.getString('region') ?? widget.regionId;
       if (!mounted) return;
       final creditProvider =
           Provider.of<CreditSettlementProviderBM>(context, listen: false);
       creditProvider.creditSearchController.removeListener(_onSearchChanged);
       creditProvider.creditSearchController.addListener(_onSearchChanged);
-      await creditProvider.resetAndFetchPendingTaskProvider(userRegion: userRegion);
+      await _loadAssignedRegions();
     });
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = widget.regionName ?? prefs.getString('region') ?? '';
+      final singleId = widget.regionId != null && widget.regionId!.isNotEmpty
+          ? widget.regionId!
+          : (prefs.getString('regionId') ?? '');
+      if (singleRegion.isNotEmpty) {
+        names = [singleRegion];
+        ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint("Error fetching regions in creditsettlement_branch: $e");
+      }
+    }
+
+    List<Map<String, String>> regions = [];
+    for (int i = 0; i < names.length; i++) {
+      final name = names[i].trim();
+      final id = (i < ids.length && ids[i].trim().isNotEmpty) ? ids[i].trim() : name;
+      regions.add({
+        'name': name,
+        'id': id,
+      });
+    }
+
+    if (regions.isEmpty) {
+      final fallbackName = widget.regionName ?? prefs.getString('region') ?? '';
+      final fallbackId = widget.regionId != null && widget.regionId!.isNotEmpty
+          ? widget.regionId!
+          : (prefs.getString('regionId') ?? '');
+      if (fallbackName.isNotEmpty || fallbackId.isNotEmpty) {
+        regions.add({
+          'name': fallbackName.isNotEmpty ? fallbackName : fallbackId,
+          'id': fallbackId.isNotEmpty ? fallbackId : fallbackName,
+        });
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _assignedRegions = regions;
+        if (_selectedRegionName.isEmpty && regions.isNotEmpty) {
+          final match = regions.firstWhere(
+            (r) =>
+                (widget.regionId != null &&
+                    widget.regionId!.isNotEmpty &&
+                    r['id'] == widget.regionId) ||
+                (widget.regionName != null &&
+                    widget.regionName!.isNotEmpty &&
+                    r['name'] == widget.regionName),
+            orElse: () => regions.first,
+          );
+          _selectedRegionName = match['name'] ?? '';
+          _selectedRegionId = match['id'] ?? '';
+        }
+      });
+
+      final creditProvider =
+          Provider.of<CreditSettlementProviderBM>(context, listen: false);
+
+      creditProvider.setSelectedRouteNo(null);
+      creditProvider.setSelectedStaff(null);
+      await creditProvider.setToRouteList(
+        regionId: _effectiveRegionId,
+        regionNameFallback: _effectiveRegion,
+      );
+      await creditProvider.fetchSettlements(
+        isRefresh: true,
+        regionId: _effectiveRegionId,
+        role: 'BM',
+      );
+    }
+  }
+
+  Future<void> _onRegionSelected(Map<String, String> region) async {
+    final newId = region['id'] ?? '';
+    final newName = region['name'] ?? '';
+    if (_selectedRegionId == newId && _selectedRegionName == newName) {
+      return;
+    }
+    setState(() {
+      _selectedRegionId = newId;
+      _selectedRegionName = newName;
+    });
+
+    final creditProvider =
+        Provider.of<CreditSettlementProviderBM>(context, listen: false);
+
+    // Reset route and staff selections when region changes
+    creditProvider.setSelectedRouteNo(null);
+    creditProvider.setSelectedStaff(null);
+
+    // Fetch routes strictly for the selected region
+    await creditProvider.setToRouteList(
+      regionId: _selectedRegionId,
+      regionNameFallback: _selectedRegionName,
+    );
+
+    if (creditProvider.selectedStaffType != null &&
+        creditProvider.selectedStaffType!.isNotEmpty) {
+      await creditProvider.fetchStaffList(
+        region: _effectiveRegionId,
+        staffJobRole: creditProvider.selectedStaffType,
+      );
+    }
+
+    await creditProvider.fetchSettlements(
+      isRefresh: true,
+      regionId: _effectiveRegionId,
+      role: 'BM',
+    );
   }
 
   void _onSearchChanged() {
@@ -177,6 +367,34 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
                                   controller: value.creditSearchController,
                                   hintText: 'Search Here',
                                 ),
+                                if (_assignedRegions.isNotEmpty)
+                                  CustomDropdownButton(
+                                    options: _assignedRegions
+                                        .map((e) => e['name'] ?? '')
+                                        .where((e) => e.isNotEmpty)
+                                        .toList(),
+                                    initialValue: _selectedRegionName.isNotEmpty
+                                        ? _selectedRegionName
+                                        : null,
+                                    hintText: "Region",
+                                    width: 150,
+                                    onSelected: (String val) {
+                                      final match = _assignedRegions.firstWhere(
+                                        (r) => r['name'] == val,
+                                        orElse: () => {'name': val, 'id': val},
+                                      );
+                                      _onRegionSelected(match);
+                                    },
+                                    onChanged: (String val) {
+                                      final match = _assignedRegions.firstWhere(
+                                        (r) => r['name']?.toLowerCase() == val.trim().toLowerCase(),
+                                        orElse: () => {},
+                                      );
+                                      if (match.isNotEmpty) {
+                                        _onRegionSelected(match);
+                                      }
+                                    },
+                                  ),
                                 SizedBox(
                                   width: 240,
                                   child: AppDateButton(
@@ -190,10 +408,20 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
                                         value.setFilterFromDate(start);
                                         value.setFilterToDate(end ?? start);
                                       }
+                                      value.fetchSettlements(
+                                        isRefresh: true,
+                                        regionId: _effectiveRegionId,
+                                        role: 'BM',
+                                      );
                                     },
                                     onClear: () {
                                       value.setFilterFromDate(null);
                                       value.setFilterToDate(null);
+                                      value.fetchSettlements(
+                                        isRefresh: true,
+                                        regionId: _effectiveRegionId,
+                                        role: 'BM',
+                                      );
                                     },
                                   ),
                                 ),
@@ -209,10 +437,20 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
                                   width: 120,
                                   onSelected: (String val) {
                                     value.setSelectedRouteNo(val);
+                                    value.fetchSettlements(
+                                      isRefresh: true,
+                                      regionId: _effectiveRegionId,
+                                      role: 'BM',
+                                    );
                                   },
                                   onChanged: (String val) {
                                     if (val.isEmpty) {
                                       value.setSelectedRouteNo(null);
+                                      value.fetchSettlements(
+                                        isRefresh: true,
+                                        regionId: _effectiveRegionId,
+                                        role: 'BM',
+                                      );
                                     }
                                   },
                                 ),
@@ -228,11 +466,21 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
                                   hintText: "Staff Type",
                                   width: 140,
                                   onSelected: (String val) {
-                                    value.setSelectedStaffType(val, regionId: widget.regionId);
+                                    value.setSelectedStaffType(val, regionId: _effectiveRegionId);
+                                    value.fetchSettlements(
+                                      isRefresh: true,
+                                      regionId: _effectiveRegionId,
+                                      role: 'BM',
+                                    );
                                   },
                                   onChanged: (String val) {
                                     if (val.isEmpty) {
-                                      value.setSelectedStaffType(null, regionId: widget.regionId);
+                                      value.setSelectedStaffType(null, regionId: _effectiveRegionId);
+                                      value.fetchSettlements(
+                                        isRefresh: true,
+                                        regionId: _effectiveRegionId,
+                                        role: 'BM',
+                                      );
                                     }
                                   },
                                 ),
@@ -243,10 +491,20 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
                                   width: 160,
                                   onSelected: (String val) {
                                     value.setSelectedStaff(val);
+                                    value.fetchSettlements(
+                                      isRefresh: true,
+                                      regionId: _effectiveRegionId,
+                                      role: 'BM',
+                                    );
                                   },
                                   onChanged: (String val) {
                                     if (val.isEmpty) {
                                       value.setSelectedStaff(null);
+                                      value.fetchSettlements(
+                                        isRefresh: true,
+                                        regionId: _effectiveRegionId,
+                                        role: 'BM',
+                                      );
                                     }
                                   },
                                 ),
@@ -257,7 +515,7 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
                                       onTap: () {
                                         value.fetchSettlements(
                                             isRefresh: true,
-                                            regionId: widget.regionId,
+                                            regionId: _effectiveRegionId,
                                             role: 'BM');
                                       },
                                     ),
@@ -265,7 +523,7 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
                                     RefreshButton(
                                       onTap: () {
                                         value.resetAndFetchPendingTaskProvider(
-                                            userRegion: widget.regionId);
+                                            userRegion: _effectiveRegionId);
                                       },
                                     ),
                                     sizedBoxWT12,
@@ -276,7 +534,7 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
                                            value.creditSettlementExcelProgress,
                                        onTap: () {
                                          value.downloadCreditSettlementReportExcel(
-                                             context, widget.regionId);
+                                             context, _effectiveRegionId);
                                        },
                                      ),
                                     // sizedBoxWT12,
@@ -677,7 +935,7 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
     paginationItems.add(
       InkWell(
         onTap: canGoPrev
-            ? () => provider.prevPage(regionId: widget.regionId)
+            ? () => provider.prevPage(regionId: _effectiveRegionId)
             : null,
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -727,7 +985,7 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
           padding: const EdgeInsets.symmetric(horizontal: 4.0),
           child: InkWell(
             onTap: (!isSelected && !provider.isLoadingSettlements)
-                ? () => provider.setPage(pageNum, regionId: widget.regionId)
+                ? () => provider.setPage(pageNum, regionId: _effectiveRegionId)
                 : null,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -758,7 +1016,7 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
     paginationItems.add(
       InkWell(
         onTap: canGoNext
-            ? () => provider.nextPage(regionId: widget.regionId)
+            ? () => provider.nextPage(regionId: _effectiveRegionId)
             : null,
         child: Row(
           mainAxisSize: MainAxisSize.min,

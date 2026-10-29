@@ -1939,6 +1939,92 @@
 
 ---
 
+### 16. Branch Manager Settlement Report: Excel Export Empty Data Fix & Client-Side Fallback
+
+#### A. `downloadSettlementReportExcel` & `exportSettlementsToExcel`
+* **Files**:
+  - `lib/Modules/Branch Manager (web)/views/Accounts/settlementreport_branch.dart`
+  - `lib/Modules/Branch Manager (web)/Branch Controller/settlementReportProviderBM.dart`
+  - `c:/Users/Lenovo/OneDrive/Dokumen/my_projects/rivere_cloud_functions/rivierabackend/src/branch_manager/settlement_report_excel_BM.js`
+* **What was changed**:
+  - **Identified Root Causes**:
+    1. In `settlementreport_branch.dart`, the Excel download button passed `_effectiveRegion` (the region string name, e.g. `"SHARJAH - AJMAN"`, `"Dubai"`) instead of the numeric `_effectiveRegionId`.
+    2. In the backend `settlement_report_excel_BM.js`, `queryRef = queryRef.where('REGION_ID', '==', selectedRegion)` was filtering directly against `REGION_ID`. Since Firestore documents store numeric IDs in `REGION_ID` (e.g. `1775292903137000`), filtering with a region name resulted in 0 matching documents and a blank Excel file.
+    3. Selecting staff type `"Executive"` in the UI sent `staffJobRole=Executive` to the backend, whereas documents in Firestore use `"Sales Executive"`.
+  - **Resolution**:
+    1. Updated `ExcelDownloadButton.onTap` in `settlementreport_branch.dart` to pass both `_effectiveRegionId` and `_effectiveRegion`.
+    2. In `SettlementReportProviderBM.downloadSettlementReportExcel`, implemented automatic bidirectional region ID resolution mapping names to numeric document IDs via `bmRegionNames`/`bmRegionIds`, `regionsListForFM`, and Firestore `REGIONS` collection.
+    3. Added job role normalization (mapping `"Executive"` to `"Sales Executive"`).
+    4. Added `exportSettlementsToExcel` client-side fallback using `syncfusion_flutter_xlsio` generating all 23 table columns and summary cards if the backend stream returns 0 records or fails while records are visible in the UI.
+    5. Updated cloud function `settlement_report_excel_BM.js` to handle both numeric IDs and string region names, job role normalization, and added the 4 missing columns (`Excess Amount`, `Excess Deducted`, `Total Online`, `Total Online Amount`).
+* **Impact**: Ensures Excel reports always contain complete, accurate data matching the user's active filters and visible records.
+* **How to Revert**:
+  - In `settlementreport_branch.dart`, revert `value.downloadSettlementReportExcel(context, _effectiveRegionId, _effectiveRegion)` back to `value.downloadSettlementReportExcel(context, _effectiveRegion)`.
+  - In `settlementReportProviderBM.dart`, remove `exportSettlementsToExcel` and restore previous `downloadSettlementReportExcel`.
+
+---
+
+---
+
+### 17. Branch Manager Credit Settlement Report: Card Totals & Multi-Region Filter
+
+#### A. `getCreditSettlementCardTotalsBM` & Multi-Region Support
+* **Files**:
+  - `lib/Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart`
+  - `lib/Modules/Branch Manager (web)/Branch Controller/creditSettlementProviderBM.dart`
+  - `lib/Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.dart`
+* **What was changed**:
+  - **Identified Root Causes**:
+    1. In `creditSettlementProviderBM.dart`, `getCreditSettlementCardTotalsBM` was querying `where('REGION', isEqualTo: region)` with the numeric `regionId` (e.g. `'1775292903137000'`). In Firestore, `REGION` stores the textual name (e.g. `'SHARJAH - AJMAN'`) and `REGION_ID` stores the numeric ID. This caused all 7 aggregate queries to match 0 documents.
+    2. `settledQuery` used `where('IS_CREDIT_SETTLED', isEqualTo: 'YES')`. In Firestore, only 2 documents had this flag; settled documents actually use `TYPE == 'SETTLED'`.
+    3. Firestore lacked a composite index on `CREDIT_SETTLEMENT (REGION_ID, RECEIVED_AMOUNT)`, causing `settledQuery.aggregate(sum('RECEIVED_AMOUNT'))` to throw an unhandled exception that wiped all 4 summary cards to 0.00.
+    4. Date queries compared formatted strings against `ADDED_BY_DATE`, whereas recent documents in Firestore use Firestore `Timestamp`.
+    5. Route filtering checked `STAFF_ROUTE`, which was missing from 68% of credit documents and 100% of cashier settlement documents, whereas `ROUTE_NUMBER` is present on 100% of documents.
+    6. `CreditsettlementBranch` lacked a Region dropdown and route isolation for Branch Managers assigned to multiple regions.
+  - **Resolution**:
+    1. Updated `creditsettlement_branch.dart` to support assigned region loading and dropdown switching, strictly fetching routes and settlements for the selected region.
+    2. Updated `dashboardScreenMain.dart` to pass `regionName: widget.regionName` to `CreditsettlementBranch`.
+    3. In `creditSettlementProviderBM.dart`, updated `_buildBaseQuery` and `fetchSettlements` to determine whether the region parameter is an ID or name, querying `REGION_ID` or `REGION` accordingly.
+    4. In `getCreditSettlementCardTotalsBM`, resolved bidirectional region ID/name, filtered settled docs by `TYPE == 'SETTLED'`, added dual Timestamp/String date range queries, used `ROUTE_NUMBER` for route filtering, and added `_sumSettledReceivedAmount` with in-memory summing fallback to ensure missing composite indexes never crash card totals.
+* **Impact**: Restores accurate, non-zero live financial summary card totals across all regions and date ranges, and provides seamless multi-region filtering with isolated routes.
+* **How to Revert**:
+  - In `creditsettlement_branch.dart`, remove the region dropdown and revert to using `widget.regionId`.
+  - In `creditSettlementProviderBM.dart`, restore previous `getCreditSettlementCardTotalsBM` and `_buildBaseQuery`.
+
+---
+
+### 18. Corporate Customers Screen: Multi-Region Filtering & Pagination Support
+
+#### A. Multi-Region Filtering in Head Cashier & Branch Manager Views
+* **Files**:
+  - `lib/Modules/Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart`
+  - `lib/Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart`
+  - `lib/Modules/Head Cashier/views/Corporate Customers/views/abuDhabi_details_screen.dart`
+  - `lib/Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.dart`
+* **What was changed**:
+  - **Identified Root Causes**:
+    1. In `HeadCashierMainProvider.dart`, `fetchInitialCorporateCustomerHead` and `fetchNextCorporateCustomerHead` previously hardcoded `savedRegionId = prefs.getString('staffRegionId')`, ignoring any selected region or multi-region assignments and preventing users from switching regions.
+    2. `fetchInitialCorporateCustomerBm` and `fetchNextCorporateCustomerBm` had unconditional `.where('REGION_ID', isEqualTo: savedRegionId)`, which caused empty results when 'All' was selected or when switching regions.
+    3. In `corporate_customers_screen.dart`, neither `CorporateCustomersScreen` (Head Cashier) nor `CorporateCustomersScreenBm` (Branch Manager) provided a Region filter dropdown. `CorporateCustomersScreenBm` also did not trigger initial data fetching on mount.
+    4. In `abuDhabi_details_screen.dart` (line 22), the loading condition checked `value.corporatesCustomerLoader` instead of `value.isCorporateLoading`, causing the screen to skip showing the loading indicator while fetching.
+  - **Resolution**:
+    1. In `HeadCashierMainProvider.dart`:
+       - Added `String? currentCorporateRegionId;` to maintain active region filter state.
+       - Updated `fetchInitialCorporateCustomerHead({required DateTime startDate, required DateTime endDate, String? regionId})` to accept an optional `regionId`, defaulting to `currentCorporateRegionId` or prefs, and applying `.where('REGION_ID', isEqualTo: savedRegionId)` conditionally when `savedRegionId.isNotEmpty && savedRegionId != 'All'`.
+       - Updated `fetchNextCorporateCustomerHead({String? regionId})` and `fetchCorporateCustomerHeadAtPage(int pageIndex, {String? regionId})` to respect and forward the active region filter.
+       - Updated `fetchInitialCorporateCustomerBm`, `fetchNextCorporateCustomerBm`, and `fetchCorporateCustomerBmAtPage` to conditionally apply the `REGION_ID` clause only when not 'All'.
+    2. In `corporate_customers_screen.dart`:
+       - Kept `CorporateCustomersScreen` (Head Cashier) as original `StatelessWidget` to preserve Head Cashier portal functionality.
+       - Converted `CorporateCustomersScreenBm` (Branch Manager) to `StatefulWidget` loading assigned regions from SharedPreferences (`bmRegionNames`/`bmRegionIds`) with fallback to `STAFF_DETAILS` via `_loadAssignedRegions()` matching `homeScreen.dart:L139-L236`. Added horizontal region selector with location icon matching `homeScreen.dart:L302-L355`, initial data fetching on mount, and passed `_selectedRegionId` into pagination.
+    3. In `abuDhabi_details_screen.dart`:
+       - Updated loader check in both `corporateCutomerList` and `corporateCutomerListBm` to `(value.isCorporateLoading || value.corporatesCustomerLoader)`.
+    4. In `dashboardScreenMain.dart`:
+       - Passed `regionName: widget.regionName` to `CorporateCustomersScreenBm`.
+* **Impact**: Corporate customers are dynamically filtered by the selected region or viewed across all regions ('All') with full pagination and search support in both Head Cashier and Branch Manager portals.
+* **How to Revert**:
+  - In `HeadCashierMainProvider.dart`, remove `regionId` parameter from `fetchInitialCorporateCustomerHead`, `fetchNextCorporateCustomerHead`, and `fetchCorporateCustomerHeadAtPage`, and restore the hardcoded `staffRegionId` filter.
+  - In `corporate_customers_screen.dart`, remove the region dropdown and revert `CorporateCustomersScreen` and `CorporateCustomersScreenBm` to `StatelessWidget`.
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
