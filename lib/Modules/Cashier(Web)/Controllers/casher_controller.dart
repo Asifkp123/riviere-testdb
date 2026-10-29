@@ -21127,18 +21127,45 @@ class CashierProvider with ChangeNotifier {
 
         final bool isUnloadTransfer = transfer.type == 'UNLOADING';
         final Map<String, dynamic> updates = {};
+        // pending.forEach((id, p) {
+        //   if (p is Map && (p['status'] == 'Pending' || isUnloadTransfer)) {
+        //     final dynamic c = coupons[id];
+        //     final int cur = c is Map ? n(c['current']) : 0;
+        //     print('>>> ... coupon=$id stock=$cur');
+        //     updates['PENDING_COUPONS.$id.stock'] = cur;
+        //     if (!isUnloadTransfer) {
+        //       updates['PENDING_COUPONS.$id.status'] = 'Approved';
+        //     }
+        //   }
+        // });
         pending.forEach((id, p) {
           if (p is Map && (p['status'] == 'Pending' || isUnloadTransfer)) {
             final dynamic c = coupons[id];
             final int cur = c is Map ? n(c['current']) : 0;
             print('>>> ... coupon=$id stock=$cur');
             updates['PENDING_COUPONS.$id.stock'] = cur;
+
+
+            final stockDoc = db
+                .collection('STOCKS')
+                .doc(cashierId)
+                .collection('PRODUCTS')
+                .doc(id.toString());
+            tx.set(
+              stockDoc,
+              {
+                'STOCK': cur,
+                'LAST_UPDATE': FieldValue.serverTimestamp(),
+              },
+              SetOptions(merge: true),
+            );
+            // ======== END NEW ========
+
             if (!isUnloadTransfer) {
               updates['PENDING_COUPONS.$id.status'] = 'Approved';
             }
           }
         });
-
         if (updates.isNotEmpty) {
           tx.update(targetRef, updates);
         }
@@ -21146,7 +21173,167 @@ class CashierProvider with ChangeNotifier {
       });
 
       print('APPROVE COUPON_STOCKS done doc=${targetRef.id}');
+      // ======== OLD CODE PART 1: STOCK_TRANSFER status update ========
+      final batch = db.batch();
+      final transferDoc = db.collection('STOCK_TRANSFER').doc(transfer.id);
 
+      batch.set(
+          transferDoc,
+          {
+            'TRANSFER_STATUS': 'Approved',
+            'APPROVED_BY': cashierId,
+            'APPROVED_DATE': FieldValue.serverTimestamp(),
+          },
+          SetOptions(merge: true));
+
+      await batch.commit();
+
+      // ======== OLD CODE PART 2: serialized COUPON_BOOK_TRANSFERS & COUPONBOOKS ========
+      try {
+        List<DocumentSnapshot> cbtDocs = [];
+        final directDoc = await db
+            .collection('COUPON_BOOK_TRANSFERS')
+            .doc(transfer.id)
+            .get();
+        if (directDoc.exists) {
+          cbtDocs.add(directDoc);
+        }
+
+        if (transfer.transferId != null &&
+            transfer.transferId!.isNotEmpty &&
+            transfer.transferId != transfer.id) {
+          final tDoc = await db
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc(transfer.transferId)
+              .get();
+          if (tDoc.exists && !cbtDocs.any((e) => e.id == tDoc.id)) {
+            cbtDocs.add(tDoc);
+          }
+        }
+
+        final queryById = await db
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('id', isEqualTo: transfer.id)
+            .get();
+        for (var d in queryById.docs) {
+          if (!cbtDocs.any((e) => e.id == d.id)) cbtDocs.add(d);
+        }
+
+        final queryByTransferId = await db
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('transferDetails.transferId', isEqualTo: transfer.id)
+            .get();
+        for (var d in queryByTransferId.docs) {
+          if (!cbtDocs.any((e) => e.id == d.id)) cbtDocs.add(d);
+        }
+
+        // Also check prefixed doc IDs: ${transfer.id}_0, ${transfer.id}_1, etc.
+        for (int i = 0; i < 20; i++) {
+          final subDoc = await db
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc("${transfer.id}_$i")
+              .get();
+          if (subDoc.exists) {
+            if (!cbtDocs.any((e) => e.id == subDoc.id)) cbtDocs.add(subDoc);
+          } else {
+            break;
+          }
+        }
+
+        final Set<String> allBookIds = {};
+        for (var cbtDoc in cbtDocs) {
+          final cbtData = (cbtDoc.data() as Map<String, dynamic>?) ?? {};
+          final List<dynamic> bookIds = cbtData['bookIds'] ?? [];
+          allBookIds.addAll(bookIds.map((e) => e.toString()));
+        }
+        if (transfer.bookIds != null) {
+          allBookIds.addAll(transfer.bookIds!.map((e) => e.toString()));
+        }
+        if (transfer.coupons != null) {
+          for (var c in transfer.coupons!) {
+            if (c is Map && c['bookIds'] is List) {
+              allBookIds.addAll((c['bookIds'] as List).map((e) => e.toString()));
+            }
+          }
+        }
+
+        if (cbtDocs.isNotEmpty || allBookIds.isNotEmpty) {
+          final serializedBatch = db.batch();
+
+          for (var cbtDoc in cbtDocs) {
+            serializedBatch.update(cbtDoc.reference, {
+              'status': 'Approved',
+              'approvedBy': cashierId,
+              'approvedAt': FieldValue.serverTimestamp(),
+            });
+          }
+
+          final isStaffReturn = transfer.type == 'UNLOADING' ||
+              cbtDocs.any((d) =>
+              (d.data() as Map<String, dynamic>?)?['transferType'] ==
+                  'STAFF_TO_CASHIER');
+
+          for (var bookId in allBookIds) {
+            final bookRef = db.collection('COUPONBOOKS').doc(bookId);
+            serializedBatch.update(bookRef, {
+              'currentHolderType': 'CASHIER',
+              'currentHolderId': cashierId,
+              'status': 'WITH_CASHIER',
+              'pendingTransferId': FieldValue.delete(),
+              'pendingRecipientId': FieldValue.delete(),
+              'pendingRecipientName': FieldValue.delete(),
+              'pendingRecipientRole': FieldValue.delete(),
+              'lastTransferredAt': FieldValue.serverTimestamp(),
+            });
+
+            final histRef = bookRef.collection('history').doc();
+            serializedBatch.set(histRef, {
+              'id': histRef.id,
+              'action': isStaffReturn
+                  ? 'RETURNED_TO_CASHIER_APPROVED'
+                  : 'TRANSFERRED_TO_CASHIER_APPROVED',
+              'fromHolderType': isStaffReturn ? 'STAFF' : 'WAREHOUSE',
+              'fromHolderId': transfer.addedBy ?? '',
+              'fromHolderName': transfer.addedByName ?? '',
+              'toHolderType': 'CASHIER',
+              'toHolderId': cashierId,
+              'performedById': cashierId,
+              'timestamp': FieldValue.serverTimestamp(),
+            });
+          }
+
+          await serializedBatch.commit();
+        }
+      } catch (e) {
+        debugPrint("Error updating serialized books on approval: $e");
+      }
+
+      // ======== OLD CODE PART 3: warehouse subcollection STOCK_TRANSFER ========
+      try {
+        if (transfer.regionId != null && transfer.regionId!.isNotEmpty) {
+          final whQuery = await db
+              .collection('STOCKS')
+              .where('TYPE', isEqualTo: 'WAREHOUSE')
+              .where('REGION_ID', isEqualTo: transfer.regionId)
+              .limit(1)
+              .get();
+
+          if (whQuery.docs.isNotEmpty) {
+            await db
+                .collection('STOCKS')
+                .doc(whQuery.docs.first.id)
+                .collection('STOCK_TRANSFER')
+                .doc(transfer.id)
+                .set({
+              'TRANSFER_STATUS': 'Approved',
+              'APPROVED_BY': cashierId,
+              'APPROVED_DATE': FieldValue.serverTimestamp(),
+            }, SetOptions(merge: true));
+          }
+        }
+      } catch (e) {
+        debugPrint("Error updating warehouse subcollection on approval: $e");
+      }
       // ---------------- 3. LIST REMOVE (old code) ----------------
       Navigator.of(context).pop(); // loading close
 
@@ -21613,7 +21800,8 @@ class CashierProvider with ChangeNotifier {
     String cashierId,
     String regionId,
     List coupons,
-  ) async {
+  )
+  async {
     // print(" Updating cashier stock for: $cashierId");
 
     final approvedSnapshot = await FirebaseFirestore.instance

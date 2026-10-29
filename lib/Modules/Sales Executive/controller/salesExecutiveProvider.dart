@@ -28503,7 +28503,8 @@ class SalesExecutiveProvider with ChangeNotifier {
                   'pendingRecipientName': FieldValue.delete(),
                   'lastTransferredAt': FieldValue.serverTimestamp(),
                 });
-              } else {
+              }
+              else {
                 cbtBatch.update(bRef, {
                   'currentHolderId': currentExecutiveId,
                   'currentHolderName': transfer.transferToStaffName ?? '',
