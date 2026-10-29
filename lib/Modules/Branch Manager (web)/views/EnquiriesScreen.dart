@@ -612,8 +612,15 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
         fontWeight: wt600,
         fontSize: 16,
         onBackPressed: () {
-          // value.backEnqu();
-          back(context);
+          final dashboardProvider =
+              Provider.of<DashboardScreenProviderForBM>(context, listen: false);
+          if (dashboardProvider.newEnqu == true) {
+            dashboardProvider.backEnqu();
+          } else if (Navigator.of(context).canPop()) {
+            back(context);
+          } else {
+            dashboardProvider.backEnqu();
+          }
         },
       ),
       body: Padding(
