@@ -336,15 +336,19 @@ class _StatsGridState extends State<StatsGrid> {
 
   Future<void> _showLoadingAndExecute(
       BuildContext context, Future<void> Function() action) async {
+    bool isDialogOpen = true;
     showDialog(
       context: context,
       barrierDismissible: false,
+      useRootNavigator: true,
       builder: (_) {
         return Center(
           child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp'),
         );
       },
-    );
+    ).then((_) {
+      isDialogOpen = false;
+    });
 
     // Yield control to let dialog mount and paint smoothly before heavy tasks
     await Future.delayed(const Duration(milliseconds: 100));
@@ -354,8 +358,9 @@ class _StatsGridState extends State<StatsGrid> {
     } catch (e) {
       print("Error during fetch operation: $e");
     } finally {
-      if (context.mounted) {
-        Navigator.of(context).pop();
+      if (isDialogOpen && context.mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+        isDialogOpen = false;
       }
     }
   }
@@ -995,7 +1000,7 @@ class _StatsGridState extends State<StatsGrid> {
                         }
                         else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (selectedRegionId == "All") {
+                            if (selectedRegionId == "All" || selectedRegionId.isEmpty) {
                               await provider.fetchCustomersByPaymentType(
                                   firstDate, endDate, 'CASH');
                             } else {
@@ -1009,7 +1014,7 @@ class _StatsGridState extends State<StatsGrid> {
                         }
                         else {
                           await _showLoadingAndExecute(context, () async {
-                            if (selectedRegionId == "All") {
+                            if (selectedRegionId == "All" || selectedRegionId.isEmpty) {
                               await provider.fetchCustomersByPaymentType(
                                   firstDate, endDate, 'CASH');
                             } else {
