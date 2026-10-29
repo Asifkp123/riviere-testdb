@@ -11705,7 +11705,7 @@ class CashierProvider with ChangeNotifier {
   }
 
   List<Map<String, dynamic>> getFilteredSalesByCardList(List list) {
-    if (selectedSalesByCardType == 'All') return List<Map<String, dynamic>>.from(list);
+    if (selectedSalesByCardType == 'All') return list.cast<Map<String, dynamic>>();
     return list.where((item) {
       if (item is! Map) return false;
       String cardTypeValue = '';

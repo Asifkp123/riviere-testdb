@@ -928,7 +928,7 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
           // Price (multi-line, right aligned)
           _buildTopAlignedCell(
             iText: productList
-                .map<String>((p) => '${(p['price'] ?? 0).toStringAsFixed(2)} AED')
+                .map<String>((p) => '${(double.tryParse(p['price']?.toString() ?? '') ?? (p['price'] is num ? (p['price'] as num).toDouble() : 0.0)).toStringAsFixed(2)} AED')
                 .toList(),
             flex: 1,
             right: true,
@@ -943,7 +943,7 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
 
           // Amount (only once)
           _buildTopAlignedCell(
-            iText: ['${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'],
+            iText: ['${(double.tryParse(row['totalAmount']?.toString() ?? '') ?? (row['totalAmount'] is num ? (row['totalAmount'] as num).toDouble() : 0.0)).toStringAsFixed(2)} AED'],
             flex: 1.2,
             right: true,
           ),
