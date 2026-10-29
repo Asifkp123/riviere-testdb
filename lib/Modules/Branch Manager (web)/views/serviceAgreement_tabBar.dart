@@ -502,9 +502,7 @@ class _ServiceAgreementTabBarState extends State<ServiceAgreementTabBar> {
           padding: const EdgeInsets.all(16.0),
           child: Column(
             children: [
-              Stack(
-                children: [
-                  SalesManagerServiceAgreementScreenTabBar(
+              SalesManagerServiceAgreementScreenTabBar(
                     // onCategorySelected: (category) {
                     //   print("fromeisis" + from);
                     //   print("routenumbe" + routeNumber);
@@ -635,15 +633,6 @@ class _ServiceAgreementTabBarState extends State<ServiceAgreementTabBar> {
                     ServiceLost: categoryProvider.countLostSA,
                     ServiceCancel: categoryProvider.countCancelSA,
                   ),
-                  if (categoryProvider.isLoadingService)
-                    Positioned.fill(
-                      child: Container(
-                        color: Colors.white.withOpacity(0.8),
-                        child: const Center(child: CircularProgressIndicator()),
-                      ),
-                    ),
-                ],
-              ),
               const SizedBox(
                 height: 16,
               ),
@@ -891,12 +880,64 @@ class _ServiceAgreementTabBarState extends State<ServiceAgreementTabBar> {
               const SizedBox(
                 height: 16,
               ),
-              Expanded(
-                child: widget.from == "ADMIN"
-                    ? ServiceAgreementForAdmin(context) // ← Admin list widget
-                    : ServiceAgreementForSalesManagerBM(userPhone: widget.userPhone),
-              ),
-              if (widget.from != "ADMIN")
+              categoryProvider.isBackendServerNotFound
+                  ? Expanded(
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.cloud_off,
+                                size: 64, color: Colors.redAccent),
+                            const SizedBox(height: 16),
+                            const Text(
+                              "Backend server not found",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.redAccent,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              "Please ensure the backend server is running and try again.",
+                              style: TextStyle(
+                                  fontSize: 14, color: Colors.grey),
+                            ),
+                            const SizedBox(height: 16),
+                            ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: blue0DED,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 24, vertical: 12),
+                              ),
+                              onPressed: () {
+                                _fetchAgreementsAndCounts();
+                              },
+                              icon: const Icon(Icons.refresh,
+                                  color: Colors.white),
+                              label: const Text(
+                                "Retry",
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : categoryProvider.isLoadingService
+                      ? const Expanded(
+                          child: Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        )
+                      : Expanded(
+                          child: widget.from == "ADMIN"
+                              ? ServiceAgreementForAdmin(context) // ← Admin list widget
+                              : ServiceAgreementForSalesManagerBM(userPhone: widget.userPhone),
+                        ),
+              if (widget.from != "ADMIN" &&
+                  !categoryProvider.isBackendServerNotFound &&
+                  !categoryProvider.isLoadingService)
                 SalesManagerPaginationWidget(
                   userRegionId: effectiveRegionId,
                   routeNumber: activeRoute,
@@ -999,9 +1040,7 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
           padding: const EdgeInsets.all(16.0),
           child: Column(
             children: [
-              Stack(
-                children: [
-                  SalesManagerServiceAgreementScreenTabBar(
+              SalesManagerServiceAgreementScreenTabBar(
                     // onCategorySelected: (category) {
                     //   print("fromeisis" + from);
                     //   print("routenumbe" + routeNumber);
@@ -1135,15 +1174,6 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                     ServiceLost: categoryProvider.countLostSA,
                     ServiceCancel: categoryProvider.countCancelSA,
                   ),
-                  if (categoryProvider.isLoadingService)
-                    Positioned.fill(
-                      child: Container(
-                        color: Colors.white.withOpacity(0.8),
-                        child: const Center(child: CircularProgressIndicator()),
-                      ),
-                    ),
-                ],
-              ),
               const SizedBox(
                 height: 16,
               ),
@@ -1394,12 +1424,85 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
               const SizedBox(
                 height: 16,
               ),
-              Expanded(
-                child: from == "ADMIN"
-                    ? ServiceAgreementForAdmin(context) // ← Admin list widget
-                    : ServiceAgreementForSalesManagerBM(userPhone: userPhone),
-              ),
-              if (from != "ADMIN")
+              categoryProvider.isBackendServerNotFound
+                  ? Expanded(
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.cloud_off,
+                                size: 64, color: Colors.redAccent),
+                            const SizedBox(height: 16),
+                            const Text(
+                              "Backend server not found",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.redAccent,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              "Please ensure the backend server is running and try again.",
+                              style: TextStyle(
+                                  fontSize: 14, color: Colors.grey),
+                            ),
+                            const SizedBox(height: 16),
+                            ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: blue0DED,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 24, vertical: 12),
+                              ),
+                              onPressed: () {
+                                final now = DateTime.now();
+                                final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+                                final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                                final currentCategory = categoryProvider.selectedSalesManagerCategory;
+                                if (from == "home") {
+                                  categoryProvider.fetchServiceAgreementsForSalesManager(
+                                    userRegionId,
+                                    currentCategory.toUpperCase(),
+                                    startOfDay,
+                                    endOfDay,
+                                    page: 0,
+                                  );
+                                } else {
+                                  categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
+                                    userRegionId,
+                                    routeNumber,
+                                    currentCategory.toUpperCase(),
+                                    startOfDay,
+                                    endOfDay,
+                                    page: 0,
+                                  );
+                                }
+                              },
+                              icon: const Icon(Icons.refresh,
+                                  color: Colors.white),
+                              label: const Text(
+                                "Retry",
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : categoryProvider.isLoadingService
+                      ? const Expanded(
+                          child: Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        )
+                      : Expanded(
+                          child: from == "ADMIN"
+                              ? ServiceAgreementForAdmin(context) // ← Admin list widget
+                              : ServiceAgreementForSalesManagerBM(userPhone: userPhone),
+                        ),
+              if (from != "ADMIN" &&
+                  !categoryProvider.isBackendServerNotFound &&
+                  !categoryProvider.isLoadingService)
                 SalesManagerPaginationWidget(
                   userRegionId: userRegionId,
                   routeNumber: routeNumber,

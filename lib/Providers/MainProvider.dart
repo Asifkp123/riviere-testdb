@@ -7,6 +7,9 @@ import 'package:intl/intl.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:riviere/utils/api_urls.dart';
 import '../Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import '../Modules/Sales Executive/models/customerDetailsModel.dart';
@@ -29,6 +32,7 @@ class MainProvider with ChangeNotifier {
 
   int get selectedIndexOfExNav => _selectedIndexOfExNav;
   bool _isLoading = false;
+  bool isBackendServerNotFound = false;
 
   bool get isLoading => _isLoading;
 
@@ -2673,10 +2677,50 @@ class MainProvider with ChangeNotifier {
     String? selectedRoute,
     String? selectedExecutiveId,
   }) async {
-    try {
-      final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
-      final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+    final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
 
+    final startDateStr =
+        '${startOfDay.year}-${startOfDay.month.toString().padLeft(2, '0')}-${startOfDay.day.toString().padLeft(2, '0')}';
+    final endDateStr =
+        '${endOfDay.year}-${endOfDay.month.toString().padLeft(2, '0')}-${endOfDay.day.toString().padLeft(2, '0')}';
+
+    try {
+      final uri = Uri.parse('$backendUrl/api/branch-manager/service-agreements-bigquery');
+      final Map<String, dynamic> body = {
+        'regionId': addedByRegionId,
+        if (selectedRoute != null && selectedRoute != "All" && selectedRoute != "Route" && selectedRoute.isNotEmpty)
+          'routeNumber': selectedRoute,
+        'startDate': startDateStr,
+        'endDate': endDateStr,
+        'page': 0,
+        'pageSize': 1,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      ).timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['counts'] != null && decoded['counts'] is Map) {
+          final countsMap = decoded['counts'] as Map<String, dynamic>;
+          countNewSA = (countsMap['NEW'] as num?)?.toInt() ?? 0;
+          countExtraSA = (countsMap['EXTRA'] as num?)?.toInt() ?? 0;
+          countReturnSA = (countsMap['RETURN'] as num?)?.toInt() ?? 0;
+          countLostSA = (countsMap['LOST'] as num?)?.toInt() ?? 0;
+          countCancelSA = (countsMap['CANCEL'] as num?)?.toInt() ?? 0;
+          notifyListeners();
+          return;
+        }
+      }
+    } catch (e) {
+      print("⚠️ BigQuery count fetch error: $e. Falling back to Firestore counts.");
+    }
+
+    try {
       var baseQuery = FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
           .where("REGION_ID", isEqualTo: addedByRegionId)
@@ -2723,7 +2767,7 @@ class MainProvider with ChangeNotifier {
       countCancelSA = countCancel.count ?? 0;
       notifyListeners();
     } catch (e) {
-      print("Error fetching total counts: $e");
+      print("Error fetching total counts from Firestore: $e");
     }
   }
 
@@ -3069,6 +3113,230 @@ class MainProvider with ChangeNotifier {
   //   }
   // }
 
+  ServiceAgreementModelForSalesmanager? _parseServiceAgreementMap(Map<String, dynamic> map) {
+    int safeInt(dynamic value) {
+      if (value == null) return 0;
+      if (value is int) return value;
+      if (value is double) return value.toInt();
+      if (value is String) return int.tryParse(value) ?? 0;
+      return 0;
+    }
+
+    double safeDouble(dynamic value) {
+      if (value == null) return 0.0;
+      if (value is double) return value;
+      if (value is int) return value.toDouble();
+      if (value is String) return double.tryParse(value) ?? 0.0;
+      return 0.0;
+    }
+
+    String safeString(dynamic value) {
+      if (value == null) return '';
+      if (value is String) return value;
+      if (value is List) return value.join(', ');
+      return value.toString();
+    }
+
+    DateTime safeTimestamp(dynamic value) {
+      if (value == null) return DateTime.now();
+      if (value is Timestamp) return value.toDate();
+      if (value is DateTime) return value;
+      if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
+      if (value is String && value.trim().isNotEmpty) {
+        try {
+          return DateTime.parse(value);
+        } catch (_) {}
+        try {
+          return DateFormat('yyyy-MM-dd HH:mm:ss').parse(value);
+        } catch (_) {}
+      }
+      return DateTime.now();
+    }
+
+    try {
+      final Map<String, ProductsModel> products = {};
+      dynamic rawProducts = map['PRODUCTS'];
+      if (rawProducts is String && rawProducts.trim().startsWith('{')) {
+        try {
+          rawProducts = jsonDecode(rawProducts);
+        } catch (_) {}
+      }
+      if (rawProducts != null && rawProducts is Map) {
+        final productsMap = Map<String, dynamic>.from(rawProducts);
+        for (var entry in productsMap.entries) {
+          final val = entry.value;
+          if (val is Map && val["CATEGORY"] == 'Accessories') {
+            products[entry.key] = ProductsModel.fromMap(Map<String, dynamic>.from(val));
+          }
+        }
+      }
+
+      FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
+        deposit: 0,
+        facility: 0,
+        totalPrice: 0,
+        totalCount: 0,
+        depositPrice: 0,
+        facilityPrice: 0,
+      );
+
+      dynamic rawFiveGallon = map['FIVE_GALLON_BOTTLE'];
+      if (rawFiveGallon is String && rawFiveGallon.trim().startsWith('{')) {
+        try {
+          rawFiveGallon = jsonDecode(rawFiveGallon);
+        } catch (_) {}
+      }
+      if (rawFiveGallon != null && rawFiveGallon is Map) {
+        try {
+          fiveGallonBottle = FiveGallonBottleModel.fromMap(Map<String, dynamic>.from(rawFiveGallon));
+        } catch (e) {
+          print("Error parsing FIVE_GALLON_BOTTLE: $e");
+        }
+      }
+
+      return ServiceAgreementModelForSalesmanager(
+        agreementId: safeString(map["AGREEMENT_ID"]),
+        billId: safeString(map["BILL_ID"]),
+        customerId: safeString(map["CUSTOMER_ID"]),
+        customerName: safeString(map["CUSTOMER_NAME"]),
+        customerPhone: safeString(map["CUSTOMER_PHONE"]),
+        agreementType: safeString(map["AGREEMENT_TYPE"]),
+        buildingName: safeString(map["BUILDING_NAME"]),
+        buildingNumber: safeString(map["BUILDING_NUMBER"]),
+        buildingId: safeString(map["BUILDING_ID"]),
+        region: safeString(map["REGION"]),
+        landMark: safeString(map["LANDMARK"]),
+        roomNumber: safeString(map["ROOM_NUMBER"]),
+        route: safeString(map["ROUTE_NUMBER"]),
+        floor: safeString(map["FLOOR"]),
+        addedDate: safeTimestamp(map["ADDED_BY_DATE_MILLIS"] ?? map["ADDED_BY_DATE"] ?? map["ADDED_DATE"]),
+        fiveGallonBottle: fiveGallonBottle,
+        products: products,
+        isExpanded: false,
+        totalPrice: safeDouble(map["TOTAL_PRICE"]),
+        serviceDay: map["DELIVERY_DAY"] is List
+            ? List<dynamic>.from(map["DELIVERY_DAY"])
+            : (map["DELIVERY_DAY"] != null
+                ? [map["DELIVERY_DAY"].toString()]
+                : []),
+        email: safeString(map["EMAIL_ID"]),
+        addedByName: safeString(map['ADDED_BY_NAME']),
+        addedBy: safeString(map['ADDED_ADMIN_TYPE']),
+        regionId: safeString(map["REGION_ID"]),
+        trn: safeString(map['TRN_NUMBER']),
+        focBottles: safeInt(map["FOC_BOTTLES"]),
+        addedById: map['ADDED_BY_ID'] ?? '',
+        productStatus: safeString(map["PRODUCT_STATUS"]),
+        customerCode: safeString(map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"]),
+      );
+    } catch (e) {
+      print("Error parsing service agreement row: $e");
+      return null;
+    }
+  }
+
+  Future<void> _fetchServiceAgreementsBigQueryBM({
+    required String addedByRegionId,
+    required String routeNumber,
+    required String agreementType,
+    required DateTime startDate,
+    required DateTime endDate,
+    int page = 0,
+    String? queryText,
+  }) async {
+    currentRegionId = addedByRegionId;
+    currentStartDate = startDate;
+    currentEndDate = endDate;
+
+    final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
+
+    final startDateStr =
+        '${startOfDay.year}-${startOfDay.month.toString().padLeft(2, '0')}-${startOfDay.day.toString().padLeft(2, '0')}';
+    final endDateStr =
+        '${endOfDay.year}-${endOfDay.month.toString().padLeft(2, '0')}-${endOfDay.day.toString().padLeft(2, '0')}';
+
+    isLoadingService = true;
+    isBackendServerNotFound = false;
+    notifyListeners();
+
+    try {
+      final uri = Uri.parse('$backendUrl/api/branch-manager/service-agreements-bigquery');
+      final Map<String, dynamic> body = {
+        'regionId': addedByRegionId,
+        'agreementType': agreementType,
+        if (routeNumber.isNotEmpty && routeNumber != "All" && routeNumber != "Route")
+          'routeNumber': routeNumber,
+        'startDate': startDateStr,
+        'endDate': endDateStr,
+        'page': page,
+        'pageSize': serviceAgreementPageSize,
+        'searchText': queryText ?? '',
+      };
+
+      print("📡 [BM BigQuery] Fetching Service Agreements: $body");
+
+      http.Response response;
+      try {
+        response = await http.post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        ).timeout(const Duration(seconds: 30));
+      } catch (netErr) {
+        print("❌ Network error connecting to backend server: $netErr");
+        isBackendServerNotFound = true;
+        isLoadingService = false;
+        notifyListeners();
+        return;
+      }
+
+      if (response.statusCode == 200) {
+        isBackendServerNotFound = false;
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        final List<dynamic> rows = decoded['data'] ?? [];
+        final int totalCount = decoded['totalCount'] ?? rows.length;
+
+        if (decoded['counts'] != null && decoded['counts'] is Map) {
+          final countsMap = decoded['counts'] as Map<String, dynamic>;
+          countNewSA = (countsMap['NEW'] as num?)?.toInt() ?? countNewSA;
+          countExtraSA = (countsMap['EXTRA'] as num?)?.toInt() ?? countExtraSA;
+          countReturnSA = (countsMap['RETURN'] as num?)?.toInt() ?? countReturnSA;
+          countLostSA = (countsMap['LOST'] as num?)?.toInt() ?? countLostSA;
+          countCancelSA = (countsMap['CANCEL'] as num?)?.toInt() ?? countCancelSA;
+        }
+
+        serviceAgreementDocCount = totalCount;
+        serviceAgreementTotalPages =
+            (serviceAgreementDocCount / serviceAgreementPageSize).ceil().clamp(1, 999999);
+        serviceAgreementCurrentPageIndex = page;
+
+        serviceAgreementsBySalesManager.clear();
+        filterserviceAgreementsBySalesManager.clear();
+
+        for (var row in rows) {
+          if (row is Map) {
+            final item = _parseServiceAgreementMap(Map<String, dynamic>.from(row));
+            if (item != null) {
+              serviceAgreementsBySalesManager.add(item);
+            }
+          }
+        }
+
+        filterserviceAgreementsBySalesManager = List.from(serviceAgreementsBySalesManager);
+      } else {
+        print("❌ Backend returned status ${response.statusCode}: ${response.body}");
+        isBackendServerNotFound = true;
+      }
+    } catch (e) {
+      print("❌ Error in _fetchServiceAgreementsBigQueryBM: $e");
+      isBackendServerNotFound = true;
+    } finally {
+      isLoadingService = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> fetchServiceAgreementsForSalesManager(
     String addedByRegionId,
     String agreementType,
@@ -3077,294 +3345,15 @@ class MainProvider with ChangeNotifier {
     int page = 0,
     String? queryText,
   }) async {
-    currentRegionId = addedByRegionId;
-    currentStartDate = startDate;
-    currentEndDate = endDate;
-
-    fetchServiceAgreementCountsForSalesManager(
-        addedByRegionId, startDate, endDate,
-        selectedRoute: currentRouteFilter,
-        selectedExecutiveId: currentExecutiveFilterId);
-
-    print("fetchServiceAgreementsForSalesManager called");
-    print("regionId: $addedByRegionId");
-    print("agreementType: $agreementType");
-    print("startDate: $startDate");
-    print("endDate: $endDate");
-
-    final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
-    final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
-
-    final signature = [
-      addedByRegionId,
-      agreementType,
-      startDate.toIso8601String(),
-      endDate.toIso8601String(),
-      queryText ?? '',
-    ].join('|');
-
-    if (signature != _lastServiceAgreementFilterSignature) {
-      _serviceAgreementPageCursors.clear();
-      _lastServiceAgreementFilterSignature = signature;
-    }
-
-    try {
-      isLoadingService = true;
-      notifyListeners();
-
-      serviceAgreementsBySalesManager.clear();
-      filterserviceAgreementsBySalesManager.clear();
-
-      int startPage = 0;
-      DocumentSnapshot? startAfterDoc;
-      for (int p = page - 1; p >= 0; p--) {
-        if (_serviceAgreementPageCursors.containsKey(p)) {
-          startPage = p + 1;
-          startAfterDoc = _serviceAgreementPageCursors[p];
-          break;
-        }
-      }
-
-      List<QueryDocumentSnapshot> targetPageDocs = [];
-      bool ranOutOfData = false;
-
-      for (int p = startPage; p <= page; p++) {
-        Query query = FirebaseFirestore.instance
-            .collection('SERVICE_AGREEMENTS')
-            .where('REGION_ID', isEqualTo: addedByRegionId)
-            .where('AGREEMENT_TYPE', isEqualTo: agreementType);
-
-        query = query
-            .where("ADDED_BY_DATE_MILLIS",
-                isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
-            .where("ADDED_BY_DATE_MILLIS",
-                isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch)
-            .orderBy("ADDED_BY_DATE_MILLIS", descending: true)
-            .limit(serviceAgreementPageSize);
-
-        if (startAfterDoc != null) {
-          query = query.startAfterDocument(startAfterDoc);
-        }
-
-        final snapshot = await query.get();
-
-        if (snapshot.docs.isEmpty) {
-          ranOutOfData = true;
-          break;
-        }
-
-        _serviceAgreementPageCursors[p] = snapshot.docs.last;
-        startAfterDoc = snapshot.docs.last;
-
-        if (p == page) {
-          targetPageDocs = snapshot.docs;
-        }
-      }
-
-      Query countQuery = FirebaseFirestore.instance
-          .collection('SERVICE_AGREEMENTS')
-          .where('REGION_ID', isEqualTo: addedByRegionId)
-          .where('AGREEMENT_TYPE', isEqualTo: agreementType);
-
-      countQuery = countQuery
-          .where("ADDED_BY_DATE_MILLIS",
-              isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
-          .where("ADDED_BY_DATE_MILLIS",
-              isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch);
-
-      final countSnapshot = await countQuery.count().get();
-      serviceAgreementDocCount = countSnapshot.count ?? 0;
-      serviceAgreementTotalPages =
-          (serviceAgreementDocCount / serviceAgreementPageSize).ceil().clamp(1, 999999);
-      serviceAgreementCurrentPageIndex = page;
-
-      final allDocs = targetPageDocs;
-      print('Total docs: ${allDocs.length}');
-
-      /// SAFE INT
-      int safeInt(dynamic value) {
-        if (value == null) return 0;
-        if (value is int) return value;
-        if (value is double) return value.toInt();
-        if (value is String) return int.tryParse(value) ?? 0;
-        return 0;
-      }
-
-      /// SAFE DOUBLE
-      double safeDouble(dynamic value) {
-        if (value == null) return 0.0;
-        if (value is double) return value;
-        if (value is int) return value.toDouble();
-        if (value is String) return double.tryParse(value) ?? 0.0;
-        return 0.0;
-      }
-
-      /// SAFE STRING
-      String safeString(dynamic value) {
-        if (value == null) return '';
-        if (value is String) return value;
-        if (value is List) return value.join(', ');
-        return value.toString();
-      }
-
-      /// SAFE TIMESTAMP
-      DateTime safeTimestamp(dynamic value) {
-        if (value == null) return DateTime.now();
-
-        if (value is Timestamp) {
-          return value.toDate();
-        }
-
-        if (value is DateTime) {
-          return value;
-        }
-
-        if (value is int) {
-          return DateTime.fromMillisecondsSinceEpoch(value);
-        }
-
-        if (value is String && value.trim().isNotEmpty) {
-          try {
-            return DateFormat('yyyy-MM-dd HH:mm:ss')
-                .parse(value);
-          } catch (_) {}
-        }
-
-        return DateTime.now();
-      }
-
-      if (allDocs.isNotEmpty) {
-        for (var doc in allDocs) {
-          final map = doc.data() as Map<String, dynamic>;
-
-          try {
-            final Map<String, ProductsModel> products = {};
-
-            if (map['PRODUCTS'] != null &&
-                map['PRODUCTS'] is Map<String, dynamic>) {
-              final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
-
-              for (var entry in productsMap.entries) {
-                final value = entry.value;
-
-                if (value is Map<String, dynamic> &&
-                    value["CATEGORY"] == 'Accessories') {
-                  products[entry.key] = ProductsModel.fromMap(value);
-                }
-              }
-            }
-
-            FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
-              deposit: 0,
-              facility: 0,
-              totalPrice: 0,
-              totalCount: 0,
-              depositPrice: 0,
-              facilityPrice: 0,
-            );
-
-            if (map['FIVE_GALLON_BOTTLE'] != null &&
-                map['FIVE_GALLON_BOTTLE'] is Map<String, dynamic>) {
-              try {
-                fiveGallonBottle =
-                    FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE']);
-              } catch (e) {
-                print("Error parsing FIVE_GALLON_BOTTLE: $e");
-              }
-            }
-
-            serviceAgreementsBySalesManager
-                .add(ServiceAgreementModelForSalesmanager(
-              agreementId: safeString(map["AGREEMENT_ID"]),
-              billId: safeString(map["BILL_ID"]),
-              customerId: safeString(map["CUSTOMER_ID"]),
-              customerName: safeString(map["CUSTOMER_NAME"]),
-              customerPhone: safeString(map["CUSTOMER_PHONE"]),
-              agreementType: safeString(map["AGREEMENT_TYPE"]),
-              buildingName: safeString(map["BUILDING_NAME"]),
-              buildingNumber: safeString(map["BUILDING_NUMBER"]),
-              buildingId: safeString(map["BUILDING_ID"]),
-              region: safeString(map["REGION"]),
-              landMark: safeString(map["LANDMARK"]),
-              roomNumber: safeString(map["ROOM_NUMBER"]),
-              route: safeString(map["ROUTE_NUMBER"]),
-              floor: safeString(map["FLOOR"]),
-              addedDate:  safeTimestamp(map["ADDED_BY_DATE"] ?? map["ADDED_DATE"] ?? map["ADDED_BY_DATE_MILLIS"]),
-              fiveGallonBottle: fiveGallonBottle,
-              products: products,
-              isExpanded: false,
-              totalPrice: safeDouble(map["TOTAL_PRICE"]),
-              serviceDay: map["DELIVERY_DAY"] is List
-                  ? List<dynamic>.from(map["DELIVERY_DAY"])
-                  : (map["DELIVERY_DAY"] != null
-                      ? [map["DELIVERY_DAY"].toString()]
-                      : []),
-              email: safeString(map["EMAIL_ID"]),
-              addedByName: safeString(map['ADDED_BY_NAME']),
-              addedBy: safeString(map['ADDED_ADMIN_TYPE']),
-              regionId: safeString(map["REGION_ID"]),
-              trn: safeString(map['TRN_NUMBER']),
-              focBottles: safeInt(map["FOC_BOTTLES"]),
-              addedById: map['ADDED_BY_ID'] ?? '',
-              productStatus: safeString(map["PRODUCT_STATUS"]),
-              customerCode: safeString(map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"]),
-            ));
-          } catch (e) {
-            log("Error parsing service agreement doc: $e");
-            continue;
-          }
-        }
-
-        print(
-            "serviceAgreementsBySalesManager count: ${serviceAgreementsBySalesManager.length}");
-
-        if (currentRouteFilter != null && currentRouteFilter != "All") {
-          filterserviceAgreementsBySalesManager =
-              serviceAgreementsBySalesManager
-                  .where((e) => e.route == currentRouteFilter)
-                  .toSet()
-                  .toList();
-          print(
-              "Filtered by route ($currentRouteFilter): ${filterserviceAgreementsBySalesManager.length}");
-        } else if (currentExecutiveFilterId != null &&
-            currentExecutiveFilterId != "All") {
-          filterserviceAgreementsBySalesManager =
-              serviceAgreementsBySalesManager
-                  .where((e) => e.addedById == currentExecutiveFilterId)
-                  .toSet()
-                  .toList();
-          print(
-              "Filtered by executive ($currentExecutiveFilterId): ${filterserviceAgreementsBySalesManager.length}");
-        } else {
-          filterserviceAgreementsBySalesManager = [
-            ...serviceAgreementsBySalesManager
-          ];
-          print(
-              "No filter applied. filterserviceAgreementsBySalesManager count: ${filterserviceAgreementsBySalesManager.length}");
-        }
-
-        // Client-side search filtering by customer name or phone
-        if (queryText != null && queryText.trim().isNotEmpty) {
-          final searchLower = queryText.toLowerCase().trim();
-          filterserviceAgreementsBySalesManager = filterserviceAgreementsBySalesManager.where((item) {
-            final nameMatch = (item.customerName ?? '').toLowerCase().contains(searchLower);
-            final phoneMatch = (item.customerPhone ?? '').toLowerCase().contains(searchLower);
-            return nameMatch || phoneMatch;
-          }).toList();
-          print('Client-side search "$queryText" → ${filterserviceAgreementsBySalesManager.length} results');
-        }
-      } else {
-        print(
-            "No matching documents found for regionId: $addedByRegionId, agreementType: $agreementType");
-      }
-    } catch (e) {
-      log("Error fetching service agreements: $e");
-      regionRoutes = ['Error Fetching Routes'];
-      selectedRoute = null;
-    } finally {
-      isLoadingService = false;
-      notifyListeners();
-    }
+    await _fetchServiceAgreementsBigQueryBM(
+      addedByRegionId: addedByRegionId,
+      routeNumber: '',
+      agreementType: agreementType,
+      startDate: startDate,
+      endDate: endDate,
+      page: page,
+      queryText: queryText,
+    );
   }
 
   /// for gm regionfiltter...........
@@ -3592,251 +3581,15 @@ class MainProvider with ChangeNotifier {
     int page = 0,
     String? queryText,
   }) async {
-    print("routeid..................." + routeNumber);
-    final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
-    final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
-
-    final signature = [
-      addedByRegionId,
-      routeNumber,
-      agreementType,
-      startDate.toIso8601String(),
-      endDate.toIso8601String(),
-      queryText ?? '',
-    ].join('|');
-
-    if (signature != _lastServiceAgreementFilterSignature) {
-      _serviceAgreementPageCursors.clear();
-      _lastServiceAgreementFilterSignature = signature;
-    }
-
-    try {
-      // Clear previous data
-      isLoadingService = true;
-      notifyListeners();
-      serviceAgreementsBySalesManager.clear();
-      filterserviceAgreementsBySalesManager.clear();
-
-      int startPage = 0;
-      DocumentSnapshot? startAfterDoc;
-      for (int p = page - 1; p >= 0; p--) {
-        if (_serviceAgreementPageCursors.containsKey(p)) {
-          startPage = p + 1;
-          startAfterDoc = _serviceAgreementPageCursors[p];
-          break;
-        }
-      }
-
-      List<QueryDocumentSnapshot> targetPageDocs = [];
-      bool ranOutOfData = false;
-
-      for (int p = startPage; p <= page; p++) {
-        Query query = FirebaseFirestore.instance
-            .collection("SERVICE_AGREEMENTS")
-            .where("REGION_ID", isEqualTo: addedByRegionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            .where("AGREEMENT_TYPE", isEqualTo: agreementType);
-
-        query = query
-            .where("ADDED_BY_DATE_MILLIS",
-                isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
-            .where("ADDED_BY_DATE_MILLIS",
-                isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch)
-            .orderBy("ADDED_BY_DATE_MILLIS", descending: true)
-            .limit(serviceAgreementPageSize);
-
-        if (startAfterDoc != null) {
-          query = query.startAfterDocument(startAfterDoc);
-        }
-
-        final snapshot = await query.get();
-
-        if (snapshot.docs.isEmpty) {
-          ranOutOfData = true;
-          break;
-        }
-
-        _serviceAgreementPageCursors[p] = snapshot.docs.last;
-        startAfterDoc = snapshot.docs.last;
-
-        if (p == page) {
-          targetPageDocs = snapshot.docs;
-        }
-      }
-
-      Query countQuery = FirebaseFirestore.instance
-          .collection("SERVICE_AGREEMENTS")
-          .where("REGION_ID", isEqualTo: addedByRegionId)
-          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-          .where("AGREEMENT_TYPE", isEqualTo: agreementType);
-
-      countQuery = countQuery
-          .where("ADDED_BY_DATE_MILLIS",
-              isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
-          .where("ADDED_BY_DATE_MILLIS",
-              isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch);
-
-      final countSnapshot = await countQuery.count().get();
-      serviceAgreementDocCount = countSnapshot.count ?? 0;
-      serviceAgreementTotalPages =
-          (serviceAgreementDocCount / serviceAgreementPageSize).ceil().clamp(1, 999999);
-      serviceAgreementCurrentPageIndex = page;
-
-      /// SAFE INT
-      int safeInt(dynamic value) {
-        if (value == null) return 0;
-        if (value is int) return value;
-        if (value is double) return value.toInt();
-        if (value is String) return int.tryParse(value) ?? 0;
-        return 0;
-      }
-
-      /// SAFE DOUBLE
-      double safeDouble(dynamic value) {
-        if (value == null) return 0.0;
-        if (value is double) return value;
-        if (value is int) return value.toDouble();
-        if (value is String) return double.tryParse(value) ?? 0.0;
-        return 0.0;
-      }
-
-      /// SAFE STRING
-      String safeString(dynamic value) {
-        if (value == null) return '';
-        if (value is String) return value;
-        if (value is List) return value.join(', ');
-        return value.toString();
-      }
-
-      /// SAFE TIMESTAMP
-      DateTime safeTimestamp(dynamic value) {
-        if (value == null) return DateTime.now();
-
-        if (value is Timestamp) {
-          return value.toDate();
-        }
-
-        if (value is DateTime) {
-          return value;
-        }
-
-        if (value is int) {
-          return DateTime.fromMillisecondsSinceEpoch(value);
-        }
-
-        if (value is String && value.trim().isNotEmpty) {
-          try {
-            return DateFormat('yyyy-MM-dd HH:mm:ss')
-                .parse(value);
-          } catch (_) {}
-        }
-
-        return DateTime.now();
-      }
-
-      // Process documents if available
-      if (targetPageDocs.isNotEmpty) {
-        for (var doc in targetPageDocs) {
-          final map = doc.data() as Map<String, dynamic>;
-
-          // Parse products (only 'Accessories' category)
-          final Map<String, ProductsModel> products = {};
-          if (map['PRODUCTS'] != null &&
-              map['PRODUCTS'] is Map<String, dynamic>) {
-            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
-            for (var entry in productsMap.entries) {
-              final value = entry.value;
-              if (value is Map<String, dynamic> &&
-                  value["CATEGORY"] == 'Accessories') {
-                products[entry.key] = ProductsModel.fromMap(value);
-              }
-            }
-          }
-
-          // Parse five gallon bottle info
-          FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
-            deposit: 0,
-            facility: 0,
-            totalPrice: 0,
-            totalCount: 0,
-            depositPrice: 0,
-            facilityPrice: 0,
-          );
-          if (map['FIVE_GALLON_BOTTLE'] != null &&
-              map['FIVE_GALLON_BOTTLE'] is Map<String, dynamic>) {
-            try {
-              fiveGallonBottle =
-                  FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE']);
-            } catch (e) {
-              print('Error parsing FIVE_GALLON_BOTTLE: $e');
-            }
-          }
-
-          // Create and add service agreement
-          serviceAgreementsBySalesManager
-              .add(ServiceAgreementModelForSalesmanager(
-            agreementId: safeString(map["AGREEMENT_ID"]),
-            billId: safeString(map["BILL_ID"]),
-            customerId: safeString(map["CUSTOMER_ID"]),
-            customerName: safeString(map["CUSTOMER_NAME"]),
-            customerPhone: safeString(map["CUSTOMER_PHONE"]),
-            agreementType: safeString(map["AGREEMENT_TYPE"]),
-            buildingName: safeString(map["BUILDING_NAME"]),
-            buildingNumber: safeString(map["BUILDING_NUMBER"]),
-            buildingId: safeString(map["BUILDING_ID"]),
-            region: safeString(map["REGION"]),
-            landMark: safeString(map["LANDMARK"]),
-            roomNumber: safeString(map["ROOM_NUMBER"]),
-            route: safeString(map["ROUTE_NUMBER"]),
-            floor: safeString(map["FLOOR"]),
-            addedDate: safeTimestamp(map["ADDED_BY_DATE"] ?? map["ADDED_DATE"] ?? map["ADDED_BY_DATE_MILLIS"]),
-            fiveGallonBottle: fiveGallonBottle,
-            products: products,
-            isExpanded: false,
-            totalPrice: safeDouble(map["TOTAL_PRICE"]),
-            serviceDay: map["DELIVERY_DAY"] is List
-                ? List<dynamic>.from(map["DELIVERY_DAY"])
-                : (map["DELIVERY_DAY"] != null
-                    ? [map["DELIVERY_DAY"].toString()]
-                    : []),
-            email: safeString(map["EMAIL_ID"]),
-            addedByName: safeString(map['ADDED_BY_NAME']),
-            addedBy: safeString(map['ADDED_ADMIN_TYPE']),
-            regionId: safeString(map["REGION_ID"]),
-            trn: safeString(map['TRN_NUMBER']),
-            focBottles: safeInt(map["FOC_BOTTLES"]),
-            addedById: map['ADDED_BY_ID'] ?? '',
-            customerCode: safeString(map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"]),
-          ));
-        }
-
-        // Copy to filtered list
-        filterserviceAgreementsBySalesManager = [
-          ...serviceAgreementsBySalesManager
-        ];
-
-        // Client-side search filtering by customer name or phone
-        if (queryText != null && queryText.trim().isNotEmpty) {
-          final searchLower = queryText.toLowerCase().trim();
-          filterserviceAgreementsBySalesManager = filterserviceAgreementsBySalesManager.where((item) {
-            final nameMatch = (item.customerName ?? '').toLowerCase().contains(searchLower);
-            final phoneMatch = (item.customerPhone ?? '').toLowerCase().contains(searchLower);
-            return nameMatch || phoneMatch;
-          }).toList();
-          print('Client-side search "$queryText" → ${filterserviceAgreementsBySalesManager.length} results');
-        }
-      } else {
-        print(
-            "No service agreements found for region: $routeNumber : $agreementType");
-      }
-    } catch (e) {
-      print("Error fetching service agreements: $e");
-      regionRoutes = ['Error Fetching Routes'];
-      selectedRoute = null;
-    } finally {
-      isLoadingService = false;
-      notifyListeners();
-    }
+    await _fetchServiceAgreementsBigQueryBM(
+      addedByRegionId: addedByRegionId,
+      routeNumber: routeNumber,
+      agreementType: agreementType,
+      startDate: startDate,
+      endDate: endDate,
+      page: page,
+      queryText: queryText,
+    );
   }
 
   /// Fetch all service agreement types together without clearing data between calls
