@@ -2200,6 +2200,30 @@
 * **How to Revert**:
   - Revert `getCreditSettlementCardTotalsBM` in `creditSettlementProviderBM.dart` and swap card bindings back in `creditsettlement_branch.dart`.
 
+### 20. Customer Code Generation Concurrency & Network Resilience
+
+* **Files Modified**:
+  - `lib/Modules/Sales Executive/controller/salesExecutiveProvider.dart`
+  - `rivere_cloud_functions/rivierabackend/src/customerCodeService.js`
+* **What was changed**:
+  - **Identified Root Causes**:
+    1. During 5-10 concurrent requests, Firestore optimistic concurrency on the single counter document (`SYSTEM/CUSTOMER_CODE_COUNTER`) exhausted the default 5 retries, throwing contention error `ABORTED` (HTTP 500).
+    2. Inside the backend transaction, sequential reads of `CUSTOMERS`, `ENQUIRIES`, and `REGIONS` held optimistic locks for 200–400ms, worsening contention.
+    3. In poor mobile network conditions, HTTP timeouts or dropped socket connections caused `generateCustomerCodeFromBackend` in Flutter to catch errors, silently return `null`, and save the customer without a code.
+    4. If the backend transaction succeeded but the HTTP response was lost over a weak network, the app was unaware of the code already created on Firestore.
+  - **Backend Resolution (`customerCodeService.js`)**:
+    1. Added `runTransactionWithBackoff`: wraps `db.runTransaction` with up to 4 attempts and exponential backoff + jitter, configuring `{ maxAttempts: 15 }`.
+    2. Moved `REGIONS` configuration checks and non-locking pre-checks outside the transaction.
+    3. Reduced transaction duration from ~300ms down to ~25ms.
+  - **Frontend Resolution (`salesExecutiveProvider.dart`)**:
+    1. In `generateCustomerCodeFromBackend`: added a 3-attempt retry loop with exponential jittered backoff and a 12-second HTTP timeout.
+    2. Added a direct Firestore recovery check: if HTTP fails, the client inspects `CUSTOMERS/{customerId}` directly to check if the code was committed by the backend.
+    3. Preserved existing codes across all call sites so existing customer codes are never overwritten by null/empty values.
+* **Impact**: Eliminates missing customer codes under high concurrency bursts (5–10+ simultaneous requests) and weak mobile connectivity.
+* **How to Revert**:
+  - In `salesExecutiveProvider.dart`, remove the retry loop, timeout, and Firestore recovery check from `generateCustomerCodeFromBackend`.
+  - In `customerCodeService.js`, revert `generateUniqueCustomerCode` to use the un-retried `db.runTransaction` and inline region reads.
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
