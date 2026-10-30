@@ -1790,7 +1790,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                               context: context,
                               barrierDismissible: false,
                               builder: (_) => Center(
-                                child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp'),
+                                child: Image.asset(
+                                    'assets/loading-ezgif.com-gif-to-webp-converter.webp'),
                               ),
                             );
 
@@ -3131,42 +3132,51 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                     ),
                                   ],
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Settlement Summary',
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.blue[800],
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Settlement Summary',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.blue[800],
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 16),
-                                    _buildSettlementRow(
-                                      'Total Receivable',
-                                      '${cashierPro.settlementReceivableAmount.toStringAsFixed(4)} AED',
-                                      Colors.blue[700]!,
-                                    ),
-                                    const Divider(height: 24),
-                                    _buildSettlementRow(
-                                      'Received',
-                                      '${cashierPro.settlementCashReceived.toStringAsFixed(4)} AED',
-                                      Colors.green[700]!,
-                                    ),
-                                    const Divider(height: 24),
-                                    _buildSettlementRow(
-                                      'Credit',
-                                      '${cashierPro.settlementCredit.toStringAsFixed(4)} AED',
-                                      Colors.orange[700]!,
-                                    ),
-                                    const Divider(height: 24),
-                                    _buildSettlementRow(
-                                      'Excess Amount',
-                                      '${cashierPro.settlementExcessAmount.toStringAsFixed(2)} AED',
-                                      Colors.red[700]!,
-                                    ),
-                                  ],
+                                      const SizedBox(height: 16),
+                                      _buildSettlementRow(
+                                        'Total Receivable',
+                                        '${cashierPro.settlementReceivableAmount.toStringAsFixed(2)} AED',
+                                        Colors.blue[700]!,
+                                      ),
+                                      const Divider(height: 24),
+
+                                      _buildSettlementRow(
+                                        'Round Off',
+                                        '${cashierPro.settlementRoundOffAmount.toStringAsFixed(2)} AED',
+                                        Colors.purple[700]!,
+                                      ),
+                                      const Divider(height: 24),
+                                      _buildSettlementRow(
+                                        'Received',
+                                        '${cashierPro.settlementCashReceived.toStringAsFixed(2)} AED',
+                                        Colors.green[700]!,
+                                      ),
+                                      const Divider(height: 24),
+                                      _buildSettlementRow(
+                                        'Credit',
+                                        '${cashierPro.settlementCredit.toStringAsFixed(2)} AED',
+                                        Colors.orange[700]!,
+                                      ),
+                                      const Divider(height: 24),
+                                      _buildSettlementRow(
+                                        'Excess Amount',
+                                        '${cashierPro.settlementExcessAmount.toStringAsFixed(2)} AED',
+                                        Colors.red[700]!,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             );
@@ -3799,11 +3809,61 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                 ? Expanded(
                                     child: Column(
                                       children: [
+                                        // Row(
+                                        //   children: [
+                                        //     Expanded(
+                                        //       child: Container(
+                                        //         // width: 546,
+                                        //         padding:
+                                        //             const EdgeInsets.symmetric(
+                                        //                 vertical: 10),
+                                        //         decoration: BoxDecoration(
+                                        //             borderRadius:
+                                        //                 BorderRadius.circular(
+                                        //                     9),
+                                        //             color: blue008E),
+                                        //         child: Column(
+                                        //           mainAxisAlignment:
+                                        //               MainAxisAlignment.center,
+                                        //           children: [
+                                        //             Text_Widget(
+                                        //               text: "Receivable Amount",
+                                        //               fontSize: 16,
+                                        //               fontweight: wt600,
+                                        //               color: whiteFFFF,
+                                        //             ),
+                                        //             const SizedBox(
+                                        //               height: 5,
+                                        //             ),
+                                        //             Consumer<CashierProvider>(
+                                        //                 builder: (context25,
+                                        //                     cashierPro, child) {
+                                        //               return Text_Widget(
+                                        //                 // text: "${((cashierPro.totalSalesByCashAmount + cashierPro.couponReceivedCash + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
+                                        //                 text:
+                                        //                     "${((cashierPro.totalSalesByCashAmount + cashierPro.couponReceivedCash + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs() - cashierPro.cashExcessTransferAmount + cashierPro.cardExcessTransferAmount).toStringAsFixed(2)} AED",
+                                        //                 fontSize: 20,
+                                        //                 fontweight: wt600,
+                                        //                 color: whiteFFFF,
+                                        //               );
+                                        //               // return Text_Widget(
+                                        //               //   text: "${(cashierPro.totalSalesByCashAmount + cashierPro.excessAmount) - (cashierPro.depositReturnedAmount.abs() + cashierPro.shortageAmount)
+                                        //               //   } AED",
+                                        //               //   fontSize: 20,
+                                        //               //   fontweight: wt600,
+                                        //               //   color: whiteFFFF,
+                                        //               // );
+                                        //             }),
+                                        //           ],
+                                        //         ),
+                                        //       ),
+                                        //     ),
+                                        //   ],
+                                        // ),
                                         Row(
                                           children: [
                                             Expanded(
                                               child: Container(
-                                                // width: 546,
                                                 padding:
                                                     const EdgeInsets.symmetric(
                                                         vertical: 10),
@@ -3829,21 +3889,159 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                         builder: (context25,
                                                             cashierPro, child) {
                                                       return Text_Widget(
-                                                        // text: "${((cashierPro.totalSalesByCashAmount + cashierPro.couponReceivedCash + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
                                                         text:
                                                             "${((cashierPro.totalSalesByCashAmount + cashierPro.couponReceivedCash + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs() - cashierPro.cashExcessTransferAmount + cashierPro.cardExcessTransferAmount).toStringAsFixed(2)} AED",
                                                         fontSize: 20,
                                                         fontweight: wt600,
                                                         color: whiteFFFF,
                                                       );
-                                                      // return Text_Widget(
-                                                      //   text: "${(cashierPro.totalSalesByCashAmount + cashierPro.excessAmount) - (cashierPro.depositReturnedAmount.abs() + cashierPro.shortageAmount)
-                                                      //   } AED",
-                                                      //   fontSize: 20,
-                                                      //   fontweight: wt600,
-                                                      //   color: whiteFFFF,
-                                                      // );
                                                     }),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 16),
+                                            Expanded(
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 10),
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(9),
+                                                  color: whiteFFFF,
+                                                  boxShadow: const [
+                                                    BoxShadow(
+                                                      color: Color(0x21000000),
+                                                      offset: Offset(0, 0),
+                                                      blurRadius: 5,
+                                                      spreadRadius: 0,
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: "Round Off",
+                                                      fontSize: 16,
+                                                      fontweight: wt500,
+                                                      color: grey5454,
+                                                    ),
+                                                    Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .baseline,
+                                                      textBaseline: TextBaseline
+                                                          .alphabetic,
+                                                      children: [
+                                                        Flexible(
+                                                          child: Consumer<
+                                                              CashierProvider>(
+                                                            builder:
+                                                                (contextRound,
+                                                                    cashierPro,
+                                                                    child) {
+                                                              return SizedBox(
+                                                                width: 125,
+                                                                child:
+                                                                    TextFormField(
+                                                                  controller:
+                                                                      cashierPro
+                                                                          .roundOffCt,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    fontSize:
+                                                                        20,
+                                                                    color:
+                                                                        black1111,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w600,
+                                                                  ),
+                                                                  keyboardType: const TextInputType
+                                                                      .numberWithOptions(
+                                                                      decimal:
+                                                                          true),
+                                                                  textAlign:
+                                                                      TextAlign
+                                                                          .center,
+                                                                  decoration:
+                                                                      InputDecoration(
+                                                                    isDense:
+                                                                        true,
+                                                                    contentPadding:
+                                                                        EdgeInsets
+                                                                            .zero,
+                                                                    border:
+                                                                        InputBorder
+                                                                            .none,
+                                                                    hintText:
+                                                                        "Round Off",
+                                                                    hintStyle:
+                                                                        GoogleFonts
+                                                                            .poppins(
+                                                                      fontSize:
+                                                                          14,
+                                                                      color: grey5454
+                                                                          .withOpacity(
+                                                                              0.5),
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w500,
+                                                                    ),
+                                                                    suffixText:
+                                                                        " | ",
+                                                                    suffixStyle:
+                                                                        GoogleFonts
+                                                                            .poppins(
+                                                                      fontSize:
+                                                                          20,
+                                                                      color:
+                                                                          black1111,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w600,
+                                                                    ),
+                                                                  ),
+                                                                      onChanged:
+                                                                          (text) {
+
+                                                                        cashierPro.calculateDailySettlementPendingAmount(
+                                                                            cashierPro.receiveAmountCt.text);
+
+                                                                        if (cashierPro
+                                                                            .receiveAmountCt
+                                                                            .text
+                                                                            .isNotEmpty) {
+                                                                          cashierPro.calculateExcessAmount(cashierPro
+                                                                              .receiveAmountCt
+                                                                              .text);
+                                                                        }
+                                                                        cashierPro
+                                                                            .notifyListeners();
+                                                                      },
+                                                                ),
+                                                              );
+                                                            },
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          "AED",
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            fontSize: 13,
+                                                            color: grey5454,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
                                                   ],
                                                 ),
                                               ),
@@ -3915,79 +4113,134 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                         cashierPro,
                                                                         child) {
                                                                   return SizedBox(
-                                                                    width:
-                                                                        125, // Adjust width as needed
-                                                                    child: TextFormField(
-                                                                        enabled: cashierPro.totalSalesByCashAmount > 0,
-                                                                        controller: cashierPro.receiveAmountCt,
-                                                                        // keyboardType: const TextInputType.numberWithOptions(decimal: true,),
-                                                                        style: GoogleFonts.poppins(
-                                                                          fontSize:
-                                                                              20,
-                                                                          color:
-                                                                              black1111,
-                                                                          fontWeight:
-                                                                              FontWeight.w600,
-                                                                        ),
-                                                                        keyboardType: TextInputType.phone,
-                                                                        inputFormatters: [
-                                                                          // FilteringTextInputFormatter.digitsOnly,
-                                                                          LengthLimitingTextInputFormatter(
-                                                                              7),
-                                                                        ],
-                                                                        decoration: InputDecoration(
-                                                                          isDense:
-                                                                              true,
-                                                                          contentPadding:
-                                                                              EdgeInsets.zero,
-                                                                          border:
-                                                                              InputBorder.none,
-                                                                          hintText: cashierPro.totalSalesByCashAmount == 0
-                                                                              ? "No cash to receive"
-                                                                              : "Enter amount",
-                                                                          hintStyle:
-                                                                              GoogleFonts.poppins(
-                                                                            fontSize:
-                                                                                14,
-                                                                            color: cashierPro.totalSalesByCashAmount == 0
-                                                                                ? grey5454.withOpacity(0.5)
-                                                                                : black1111,
-                                                                            fontWeight:
-                                                                                FontWeight.w500,
-                                                                          ),
-                                                                          suffixText:
-                                                                              " | ",
-                                                                          suffixStyle:
-                                                                              GoogleFonts.poppins(
-                                                                            fontSize:
-                                                                                20,
-                                                                            color:
-                                                                                black1111,
-                                                                            fontWeight:
-                                                                                FontWeight.w600,
-                                                                          ),
-                                                                        ),
-                                                                        textAlign: TextAlign.center,
-                                                                        onChanged: (text) {
-                                                                          double receivableAmount = cashierPro.totalSalesByCashAmount +
-                                                                              cashierPro.couponReceivedCash +
-                                                                              cashierPro.totalCreditAmountForStaff.abs() +
-                                                                              (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
+                                                                      width:
+                                                                          125, // Adjust width as needed
+                                                                      // child: TextFormField(
+                                                                      //     enabled: cashierPro.totalSalesByCashAmount > 0,
+                                                                      //     controller: cashierPro.receiveAmountCt,
+                                                                      //     // keyboardType: const TextInputType.numberWithOptions(decimal: true,),
+                                                                      //     style: GoogleFonts.poppins(
+                                                                      //       fontSize:
+                                                                      //           20,
+                                                                      //       color:
+                                                                      //           black1111,
+                                                                      //       fontWeight:
+                                                                      //           FontWeight.w600,
+                                                                      //     ),
+                                                                      //     keyboardType: TextInputType.phone,
+                                                                      //     inputFormatters: [
+                                                                      //       // FilteringTextInputFormatter.digitsOnly,
+                                                                      //       LengthLimitingTextInputFormatter(
+                                                                      //           7),
+                                                                      //     ],
+                                                                      //     decoration: InputDecoration(
+                                                                      //       isDense:
+                                                                      //           true,
+                                                                      //       contentPadding:
+                                                                      //           EdgeInsets.zero,
+                                                                      //       border:
+                                                                      //           InputBorder.none,
+                                                                      //       hintText: cashierPro.totalSalesByCashAmount == 0
+                                                                      //           ? "No cash to receive"
+                                                                      //           : "Enter amount",
+                                                                      //       hintStyle:
+                                                                      //           GoogleFonts.poppins(
+                                                                      //         fontSize:
+                                                                      //             14,
+                                                                      //         color: cashierPro.totalSalesByCashAmount == 0
+                                                                      //             ? grey5454.withOpacity(0.5)
+                                                                      //             : black1111,
+                                                                      //         fontWeight:
+                                                                      //             FontWeight.w500,
+                                                                      //       ),
+                                                                      //       suffixText:
+                                                                      //           " | ",
+                                                                      //       suffixStyle:
+                                                                      //           GoogleFonts.poppins(
+                                                                      //         fontSize:
+                                                                      //             20,
+                                                                      //         color:
+                                                                      //             black1111,
+                                                                      //         fontWeight:
+                                                                      //             FontWeight.w600,
+                                                                      //       ),
+                                                                      //     ),
+                                                                      //     textAlign: TextAlign.center,
+                                                                      //     onChanged: (text) {
+                                                                      //       double receivableAmount = cashierPro.totalSalesByCashAmount +
+                                                                      //           cashierPro.couponReceivedCash +
+                                                                      //           cashierPro.totalCreditAmountForStaff.abs() +
+                                                                      //           (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
+                                                                      //
+                                                                      //       if (receivableAmount >
+                                                                      //           0) {
+                                                                      //         if (text.isEmpty) {
+                                                                      //           cashierPro.excessAmountSub = cashierPro.dbExcessAmount;
+                                                                      //           cashierPro.notifyListeners();
+                                                                      //           return;
+                                                                      //         }
+                                                                      //
+                                                                      //         cashierPro.calculateDailySettlementPendingAmount(text);
+                                                                      //         cashierPro.calculateExcessAmount(text);
+                                                                      //       }
+                                                                      //     }),
+                                                                          child: TextFormField(
+                                                                          enabled: cashierPro.totalSalesByCashAmount > 0 &&
+                                                                      cashierPro.roundOffCt.text.trim().isNotEmpty,
+                                                                      controller: cashierPro.receiveAmountCt,
+                                                                      style: GoogleFonts.poppins(
+                                                                      fontSize: 20,
+                                                                      color: black1111,
+                                                                      fontWeight: FontWeight.w600,
+                                                                      ),
+                                                                      keyboardType: TextInputType.phone,
+                                                                      textAlign: TextAlign.center,
+                                                                      inputFormatters: [
+                                                                      LengthLimitingTextInputFormatter(7),
+                                                                      ],
+                                                                      decoration: InputDecoration(
+                                                                      isDense: true,
+                                                                      contentPadding: EdgeInsets.zero,
+                                                                      border: InputBorder.none,
+                                                                      hintText: cashierPro.totalSalesByCashAmount == 0
+                                                                      ? "No cash to receive"
+                                                                          : (cashierPro.roundOffCt.text.trim().isEmpty
+                                                                      ? "Enter round off"
+                                                                          : "Enter amount"),
+                                                                      hintStyle: GoogleFonts.poppins(
+                                                                      fontSize: 14,
+                                                                      color: cashierPro.totalSalesByCashAmount == 0 ||
+                                                                      cashierPro.roundOffCt.text.trim().isEmpty
+                                                                      ? grey5454.withOpacity(0.5)
+                                                                          : black1111,
+                                                                      fontWeight: FontWeight.w500,
+                                                                      ),
+                                                                      suffixText: " | ",
+                                                                      suffixStyle: GoogleFonts.poppins(
+                                                                      fontSize: 20,
+                                                                      color: black1111,
+                                                                      fontWeight: FontWeight.w600,
+                                                                      ),
+                                                                      ),
+                                                                      onChanged: (text) {
+                                                                      double receivableAmount = cashierPro.totalSalesByCashAmount +
+                                                                      cashierPro.couponReceivedCash +
+                                                                      cashierPro.totalCreditAmountForStaff.abs() +
+                                                                      (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
 
-                                                                          if (receivableAmount >
-                                                                              0) {
-                                                                            if (text.isEmpty) {
-                                                                              cashierPro.excessAmountSub = cashierPro.dbExcessAmount;
-                                                                              cashierPro.notifyListeners();
-                                                                              return;
-                                                                            }
+                                                                      if (receivableAmount > 0) {
+                                                                      if (text.isEmpty) {
+                                                                      cashierPro.excessAmountSub = cashierPro.dbExcessAmount;
+                                                                      cashierPro.notifyListeners();
+                                                                      return;
+                                                                      }
 
-                                                                            cashierPro.calculateDailySettlementPendingAmount(text);
-                                                                            cashierPro.calculateExcessAmount(text);
-                                                                          }
-                                                                        }),
-                                                                  );
-                                                                }),
+                                                                      cashierPro.calculateDailySettlementPendingAmount(text);
+                                                                      cashierPro.calculateExcessAmount(text);
+                                                                      }
+                                                                      },
+                                                                      )
+                                                                  );}),
                                                               ),
                                                               Text(
                                                                 "AED",
@@ -4089,7 +4342,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   (context25, cashierPro,
                                                       child) {
                                                 return InkWell(
-                                                  // onTap: cashierPro.isLoadingDailySettlement ? null : () {
+                                                    // onTap: cashierPro.isLoadingDailySettlement ? null : () {
                                                     //   if (cashierPro.totalSalesByCashAmount == 0) {
                                                     //     showSnackbar(context, "Your receivable amount is empty");
                                                     //   } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
@@ -4266,43 +4519,52 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           ),
                                         ],
                                       ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'Settlement Summary',
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w600,
-                                              color: Colors.blue[800],
+                                      child: SingleChildScrollView(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Settlement Summary',
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.blue[800],
+                                              ),
                                             ),
-                                          ),
-                                          const SizedBox(height: 16),
-                                          _buildSettlementRow(
-                                            'Total Receivable',
-                                            '${cashierPro.settlementReceivableAmount.toStringAsFixed(2)} AED',
-                                            Colors.blue[700]!,
-                                          ),
-                                          const Divider(height: 24),
-                                          _buildSettlementRow(
-                                            'Received',
-                                            '${cashierPro.settlementCashReceived.toStringAsFixed(2)} AED',
-                                            Colors.green[700]!,
-                                          ),
-                                          const Divider(height: 24),
-                                          _buildSettlementRow(
-                                            'Credit',
-                                            '${cashierPro.settlementCredit.toStringAsFixed(2)} AED',
-                                            Colors.orange[700]!,
-                                          ),
-                                          const Divider(height: 24),
-                                          _buildSettlementRow(
-                                            'Excess Amount',
-                                            '${cashierPro.settlementExcessAmount.toStringAsFixed(2)} AED',
-                                            Colors.red[700]!,
-                                          ),
-                                        ],
+                                            const SizedBox(height: 16),
+                                            _buildSettlementRow(
+                                              'Total Receivable',
+                                              '${cashierPro.settlementReceivableAmount.toStringAsFixed(2)} AED',
+                                              Colors.blue[700]!,
+                                            ),
+                                            const Divider(height: 24),
+
+                                            _buildSettlementRow(
+                                              'Round Off',
+                                              '${cashierPro.settlementRoundOffAmount.toStringAsFixed(2)} AED',
+                                              Colors.purple[700]!,
+                                            ),
+                                            const Divider(height: 24),
+                                            _buildSettlementRow(
+                                              'Received',
+                                              '${cashierPro.settlementCashReceived.toStringAsFixed(2)} AED',
+                                              Colors.green[700]!,
+                                            ),
+                                            const Divider(height: 24),
+                                            _buildSettlementRow(
+                                              'Credit',
+                                              '${cashierPro.settlementCredit.toStringAsFixed(2)} AED',
+                                              Colors.orange[700]!,
+                                            ),
+                                            const Divider(height: 24),
+                                            _buildSettlementRow(
+                                              'Excess Amount',
+                                              '${cashierPro.settlementExcessAmount.toStringAsFixed(2)} AED',
+                                              Colors.red[700]!,
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -4474,11 +4736,24 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                       ),
                       child: Column(
                         children: [
+
+                          if (cashierPro.roundOffCt.text.trim().isNotEmpty) ...[
+                            _buildAmountDisplay("Round Off",
+                                "${(double.tryParse(cashierPro.roundOffCt.text.trim()) ?? 0).toStringAsFixed(2)} AED"),
+                            const SizedBox(height: 12),
+                          ],
                           _buildAmountDisplay("Receiving Amount",
                               "${(double.tryParse(receivingAmount.isEmpty ? "0" : receivingAmount) ?? 0).toStringAsFixed(2)} AED"),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 12),
                           _buildAmountDisplay(
                               "Pending Amount", "$pendingAmount AED"),
+
+
+                          if (cashierPro.excessAmountSub > 0) ...[
+                            const SizedBox(height: 12),
+                            _buildAmountDisplay("Excess Amount",
+                                "${cashierPro.excessAmountSub.toStringAsFixed(2)} AED"),
+                          ],
                         ],
                       ),
                     ),
@@ -4989,7 +5264,7 @@ Map<String, dynamic> prepareTableData(
         }
       }
       bool hasOnline =
-      paymentList.any((p) => p.toString().toUpperCase() == 'ONLINE');
+          paymentList.any((p) => p.toString().toUpperCase() == 'ONLINE');
 
       if (hasOnline) {
         final double onlineQty = totalQty - couponCount;
@@ -5042,8 +5317,10 @@ Map<String, dynamic> prepareTableData(
           billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
 
       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
-      final double depositPrice =
-          (fiveGallonMap['DEPOSIT_PRICE'] != null && (fiveGallonMap['DEPOSIT_PRICE'] as num).toDouble() > 0) ? (fiveGallonMap['DEPOSIT_PRICE'] as num).toDouble() : 20.0;
+      final double depositPrice = (fiveGallonMap['DEPOSIT_PRICE'] != null &&
+              (fiveGallonMap['DEPOSIT_PRICE'] as num).toDouble() > 0)
+          ? (fiveGallonMap['DEPOSIT_PRICE'] as num).toDouble()
+          : 20.0;
       final double facilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
 
       List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
@@ -5137,7 +5414,7 @@ Map<String, dynamic> prepareTableData(
           final String plan = (item['PLAN'] ?? '').toString();
           final String? agreementType = item['AGREEMENT_TYPE']?.toString();
           final String itemTaxCategory =
-          (item['PRODUCT_VAT_CATEGORY'] ?? billTaxCategory).toString();
+              (item['PRODUCT_VAT_CATEGORY'] ?? billTaxCategory).toString();
           bool isFacilityPlan = plan.toUpperCase() == 'FACILITY';
           bool isLostProduct = agreementType == 'LOST';
           if (isFacilityPlan && (hasReturnAgreement || hasLostAgreement))
@@ -5193,7 +5470,6 @@ Map<String, dynamic> prepareTableData(
                 itemNet = qty * price;
                 itemVat = itemNet - itemTaxable;
               } else {
-
                 unitPrice = qty > 0 ? price / qty / 1.05 : price / 1.05;
                 itemTaxable = qty * unitPrice;
                 itemVat = itemTaxable * 0.05;
@@ -5214,7 +5490,8 @@ Map<String, dynamic> prepareTableData(
                 'item': itemName,
                 'mode': productModeOfSale,
                 'qty': qty,
-                'customerPrice': itemTaxCategory == 'INCLUDING' ? price : unitPrice,
+                'customerPrice':
+                    itemTaxCategory == 'INCLUDING' ? price : unitPrice,
                 'price': unitPrice,
                 'taxable': itemTaxable,
                 'vat': itemVat,

@@ -9813,10 +9813,12 @@ class CashierProvider with ChangeNotifier {
   }
 
   TextEditingController receiveAmountCt = TextEditingController();
+  TextEditingController roundOffCt = TextEditingController();
   double salesPendingAmount = 0;
   clearSettlementControllers() {
     salesPendingAmount = 0;
     receiveAmountCt.clear();
+    roundOffCt.clear();
     // salesPendingAmount=totalSalesByCashAmount;
     notifyListeners();
   }
@@ -9826,12 +9828,19 @@ class CashierProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // void calculateDailySettlementPendingAmount(double payableAmount, String enterAmount) {
+
+  // void calculateDailySettlementPendingAmount(String enterAmount) {
   //   final parsedAmount = double.tryParse(enterAmount.trim());
-  //   if (parsedAmount == null || parsedAmount > totalSalesByCashAmount) {
-  //     salesPendingAmount = payableAmount;
+  //
+  //   final double receivableAmount =
+  //       (totalSalesByCashAmount + shortageAmount) - depositReturnedAmount.abs();
+  //
+  //   // if (parsedAmount == null || parsedAmount > receivableAmount) {
+  //   if (parsedAmount == null) {
+  //     salesPendingAmount = receivableAmount;
   //   } else {
-  //     salesPendingAmount = payableAmount - parsedAmount;
+  //     final double difference = receivableAmount - parsedAmount;
+  //     salesPendingAmount = difference >= 0 ? difference : 0;
   //   }
   //
   //   notifyListeners();
@@ -9842,17 +9851,47 @@ class CashierProvider with ChangeNotifier {
     final double receivableAmount =
         (totalSalesByCashAmount + shortageAmount) - depositReturnedAmount.abs();
 
-    // if (parsedAmount == null || parsedAmount > receivableAmount) {
+
+    final double roundOffAmount =
+        double.tryParse(roundOffCt.text.trim()) ?? 0.0;
+
+
+    final double baseAmount =
+    roundOffAmount > 0 ? roundOffAmount : receivableAmount;
+
     if (parsedAmount == null) {
-      salesPendingAmount = receivableAmount;
+      salesPendingAmount = baseAmount;
     } else {
-      final double difference = receivableAmount - parsedAmount;
+      final double difference = baseAmount - parsedAmount;
       salesPendingAmount = difference >= 0 ? difference : 0;
     }
 
     notifyListeners();
   }
-
+  // void calculateExcessAmount(String enterAmount) {
+  //   final parsedAmount = double.tryParse(enterAmount.trim()) ?? 0.0;
+  //
+  //   final double cashAmount =
+  //       (totalSalesByCashAmount + couponReceivedCash + shortageAmount) -
+  //           depositReturnedAmount.abs() -
+  //           cashExcessTransferAmount +
+  //           cardExcessTransferAmount;
+  //
+  //   final double creditAmount = totalCreditAmountForStaff.abs();
+  //   final double totalReceivable = cashAmount + creditAmount;
+  //
+  //   newExcessAmount =
+  //       parsedAmount > totalReceivable ? parsedAmount - totalReceivable : 0.0;
+  //
+  //   excessAmountSub = dbExcessAmount + newExcessAmount;
+  //   if (parsedAmount < cashAmount && dbExcessAmount > 0) {
+  //     shortageFromExcess = cashAmount - parsedAmount;
+  //     excessAmountSub = dbExcessAmount - shortageFromExcess;
+  //   } else {
+  //     shortageFromExcess = 0.0;
+  //   }
+  //   notifyListeners();
+  // }
   void calculateExcessAmount(String enterAmount) {
     final parsedAmount = double.tryParse(enterAmount.trim()) ?? 0.0;
 
@@ -9865,19 +9904,25 @@ class CashierProvider with ChangeNotifier {
     final double creditAmount = totalCreditAmountForStaff.abs();
     final double totalReceivable = cashAmount + creditAmount;
 
+    final double roundOffAmount =
+        double.tryParse(roundOffCt.text.trim()) ?? 0.0;
+
+
+    final double compareAmount =
+    roundOffAmount > 0 ? roundOffAmount : totalReceivable;
+
     newExcessAmount =
-        parsedAmount > totalReceivable ? parsedAmount - totalReceivable : 0.0;
+    parsedAmount > compareAmount ? parsedAmount - compareAmount : 0.0;
 
     excessAmountSub = dbExcessAmount + newExcessAmount;
-    if (parsedAmount < cashAmount && dbExcessAmount > 0) {
-      shortageFromExcess = cashAmount - parsedAmount;
+    if (parsedAmount < compareAmount && dbExcessAmount > 0) {
+      shortageFromExcess = compareAmount - parsedAmount;
       excessAmountSub = dbExcessAmount - shortageFromExcess;
     } else {
       shortageFromExcess = 0.0;
     }
     notifyListeners();
   }
-
   double checkIsCreditSettlement() {
     // Safely parse the received amount text
     final double receivedAmount =
@@ -10101,6 +10146,15 @@ class CashierProvider with ChangeNotifier {
       if (shortageFromExcess > 0) {
         receivedAmount = receivableAmount;
       }
+      double roundOffVal =
+          double.tryParse(roundOffCt.text.trim()) ?? receivableAmount;
+      double roundOffDiff = roundOffVal - receivableAmount;
+      String roundOffSignString = "0.00";
+      if (roundOffDiff > 0) {
+        roundOffSignString = "+${roundOffDiff.toStringAsFixed(2)}";
+      } else if (roundOffDiff < 0) {
+        roundOffSignString = "-${roundOffDiff.abs().toStringAsFixed(2)}";
+      }
       final baseData = {
         'DOC_ID': searchStaffId,
         'CREDIT_LIMIT': searchStaffCreditLimit,
@@ -10118,6 +10172,8 @@ class CashierProvider with ChangeNotifier {
         'CASHIER': cashierName,
         'CASHIER_ID': cashierId,
         'RECEIVABLE_AMOUNT': receivableAmount,
+        'ROUND_OFF': roundOffSignString,
+        'ROUND_OFF_AMOUNT': roundOffVal,
         'CASHIER_PHONE': cashierPhone,
         'STAFF_NAME': searchStaffName,
         'STAFF_ID': searchStaffId,
@@ -10203,7 +10259,7 @@ class CashierProvider with ChangeNotifier {
       await fetchSettlementDetails(searchStaffId, settlementDateTime);
       checkSettlementStatus(searchStaffId, firstDate, endDate);
       receiveAmountCt.clear();
-
+      roundOffCt.clear();
       notifyListeners();
       notifyLoader(false);
       finish(context);
@@ -20176,6 +20232,7 @@ class CashierProvider with ChangeNotifier {
   double settlementCashReceived = 0.0;
   double settlementCredit = 0.0;
   double settlementExcessAmount = 0.0;
+  double settlementRoundOffAmount = 0.0;
   bool isSettlementDataLoaded = false;
 
   Future<void> fetchSettlementDetails(String staffId, DateTime date,
@@ -20215,15 +20272,18 @@ class CashierProvider with ChangeNotifier {
         settlementCashReceived = 0.0;
         settlementCredit = 0.0;
         settlementExcessAmount = 0.0;
+        settlementRoundOffAmount = 0.0;
 
         for (var doc in snapshot.docs) {
           var data = doc.data() as Map<String, dynamic>;
           settlementReceivableAmount +=
-              (data['RECEIVABLE_AMOUNT']?.toDouble() ?? 0.0);
+          (data['RECEIVABLE_AMOUNT']?.toDouble() ?? 0.0);
           settlementCashReceived += (data['CASH_RECEIVED']?.toDouble() ?? 0.0);
           settlementCredit += (data['PENDING_AMOUNT']?.toDouble() ?? 0.0) -
               (data['SHORTAGE_TAKEN_FROM_EXCESS']?.toDouble() ?? 0.0);
           settlementExcessAmount += (data['EXCESS_AMOUNT']?.toDouble() ?? 0.0);
+          settlementRoundOffAmount +=
+          (data['ROUND_OFF_AMOUNT']?.toDouble() ?? 0.0);
         }
 
         isSettlementDataLoaded = true;
@@ -20233,6 +20293,7 @@ class CashierProvider with ChangeNotifier {
         settlementCashReceived = 0.0;
         settlementCredit = 0.0;
         settlementExcessAmount = 0.0;
+        settlementRoundOffAmount = 0.0;
       }
       notifyListeners();
     } catch (e, stackTrace) {
