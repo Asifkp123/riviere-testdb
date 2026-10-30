@@ -1950,6 +1950,16 @@
   - In `salesManProvider.dart`, remove the `!allowedCallTypes.contains(data['CALL_TYPE'].toString())` checks in `fetchAssignedPendingTasks` and `fetchCompletedAssignedTasks`.
   - In `serviceRequestListScreen.dart`, revert `ticketsToShow` back to `sPro.ticketPendingTasks`.
 
+#### C. Phone Orders Cancelled Tab REASSIGN Querying (`salesManProvider.dart`)
+* **Files**:
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart` (inside `fetchPhoneOrdersForSalesMan`)
+* **What was changed**:
+  - In `fetchPhoneOrdersForSalesMan` under the `default:` case (Cancelled tab), updated the queries to execute `Future.wait` fetching both `PHONE_ORDER_STATUS == 'CANCELLED'` and `PHONE_ORDER_STATUS == 'REASSIGN'`.
+  - Merged results into `uniqueDocs` by document ID and sorted by `CANCELLED_DATE` descending.
+  - **Reason**: When a phone order is cancelled by the salesman, the document's `PHONE_ORDER_STATUS` is updated to `'REASSIGN'` so it gets forwarded to Customer Care's pending reassign queue. Previously, querying only `'CANCELLED'` left the salesman's Cancelled tab empty, giving the impression that the cancellation was lost.
+* **How to Revert**:
+  - In `salesManProvider.dart`, in `fetchPhoneOrdersForSalesMan` under `default:`, revert the dual query back to querying only `.where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)`.
+
 ---
 
 ### 16. Branch Manager Settlement Report: Excel Export Empty Data Fix & Client-Side Fallback

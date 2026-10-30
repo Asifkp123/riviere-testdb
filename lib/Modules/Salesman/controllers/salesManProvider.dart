@@ -6504,29 +6504,71 @@ class SalesManProvider extends ChangeNotifier {
           break;
         default:
           if (jobRole == "Sales Executive") {
-            final snapshot = await db
-                .collection("PHONE_ORDERS")
-                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
-                .where("REGION_ID", isEqualTo: regionId)
-                .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
-                .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
-                .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
-                .orderBy("CANCELLED_DATE", descending: true)
-                .get();
-            queryDocs = snapshot.docs;
+            final results = await Future.wait([
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                  // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                  .where("REGION_ID", isEqualTo: regionId)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+                  .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
+                  .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
+                  .orderBy("CANCELLED_DATE", descending: true)
+                  .get(),
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                  // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                  .where("REGION_ID", isEqualTo: regionId)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: "REASSIGN")
+                  .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
+                  .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
+                  .orderBy("CANCELLED_DATE", descending: true)
+                  .get(),
+            ]);
+            final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>> uniqueDocs = {};
+            for (var doc in [...results[0].docs, ...results[1].docs]) {
+              uniqueDocs[doc.id] = doc;
+            }
+            queryDocs = uniqueDocs.values.toList();
+            queryDocs.sort((a, b) {
+              String dateA = (a.data()['CANCELLED_DATE'] ?? '').toString();
+              String dateB = (b.data()['CANCELLED_DATE'] ?? '').toString();
+              return dateB.compareTo(dateA);
+            });
           } else {
-            final snapshot = await db
-                .collection("PHONE_ORDERS")
-                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                .where("REGION_ID", isEqualTo: regionId)
-                // .where("ORDER_BY_ID", isEqualTo: userId)
-                .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
-                .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
-                .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
-                .orderBy("CANCELLED_DATE", descending: true)
-                .get();
-            queryDocs = snapshot.docs;
+            final results = await Future.wait([
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                  .where("REGION_ID", isEqualTo: regionId)
+                  // .where("ORDER_BY_ID", isEqualTo: userId)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+                  .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
+                  .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
+                  .orderBy("CANCELLED_DATE", descending: true)
+                  .get(),
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                  .where("REGION_ID", isEqualTo: regionId)
+                  // .where("ORDER_BY_ID", isEqualTo: userId)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: "REASSIGN")
+                  .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
+                  .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
+                  .orderBy("CANCELLED_DATE", descending: true)
+                  .get(),
+            ]);
+            final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>> uniqueDocs = {};
+            for (var doc in [...results[0].docs, ...results[1].docs]) {
+              uniqueDocs[doc.id] = doc;
+            }
+            queryDocs = uniqueDocs.values.toList();
+            queryDocs.sort((a, b) {
+              String dateA = (a.data()['CANCELLED_DATE'] ?? '').toString();
+              String dateB = (b.data()['CANCELLED_DATE'] ?? '').toString();
+              return dateB.compareTo(dateA);
+            });
           }
           break;
       }
