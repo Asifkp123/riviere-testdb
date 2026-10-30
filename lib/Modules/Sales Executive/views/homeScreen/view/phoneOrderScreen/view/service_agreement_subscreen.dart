@@ -142,6 +142,16 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                               );
                               return;
                             }
+                            if (salesmanPro.cancelRemarkController.text.trim().isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Please select Remarks"),
+                                  backgroundColor: Colors.redAccent,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                              return;
+                            }
                           }
 
                           showDialog(

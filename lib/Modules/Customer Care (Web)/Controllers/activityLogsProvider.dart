@@ -1321,6 +1321,18 @@ class ActivityLogsProvider with ChangeNotifier {
   String selectedCustomerPrice = "";
   int selectedCustomerDsrBottles = 0;
 
+  void clearSelectedCustomer() {
+    selectedCustomerID = "";
+    selectedCustomerCode = "";
+    selectedCustomerRegion = "";
+    selectedCustomerRouteId = "";
+    selectedCustomerRouteNO = "";
+    selectedCustomerRouteName = "";
+    selectedCustomerPrice = "";
+    selectedCustomerDsrBottles = 0;
+    notifyListeners();
+  }
+
   getCustomerDsrCount(String custId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerDsrCount',
