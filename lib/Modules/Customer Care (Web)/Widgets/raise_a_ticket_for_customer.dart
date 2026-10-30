@@ -333,16 +333,9 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                       provider.selectedPhoneOrderRouteId!.isNotEmpty &&
                       provider.fetchRaiseTicketJobRolesList.any((r) =>
                           r.jobRollName == 'Route' && r.isJobRollSelected)) {
-                    final bool isBottleQuality = (provider.chosenComplaint
-                                ?.trim()
-                                .toLowerCase() ==
-                            'bottle quality') ||
-                        (provider.selectedSubOption?.trim().toLowerCase() ==
-                            'bottle quality');
                     final bool isRouteAllowed =
                         provider.chosenComplaint == 'Other' ||
-                            provider.chosenComplaint == 'Replacement' ||
-                            isBottleQuality;
+                            provider.chosenComplaint == 'Replacement';
                     if (isRouteAllowed) {
                       displayText =
                           'Route: ${provider.selectedPhoneOrderRouteId}';

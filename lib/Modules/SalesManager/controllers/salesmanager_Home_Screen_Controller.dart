@@ -720,6 +720,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             data['LAND_MARK'] = data['LAND_MARK'].toString();
           }
 
+          // Exclude PHONEORDER if already assigned to a route
+          final callType = (data['CALL_TYPE'] ?? '').toString();
+          final assignedTo =
+              (data['ASSIGNED_TO'] ?? '').toString().toUpperCase();
+          final assignedRoute = (data['ASSIGNED_ROUTE'] ?? '').toString();
+          if (callType == 'PHONEORDER' &&
+              (assignedTo == 'ROUTE' || assignedRoute.isNotEmpty)) {
+            continue;
+          }
+
           if (data['CALL_TYPE'] == 'LostAdjustment' ||
               data['CALL_TYPE'] == 'LostAgreement') {
             if (data['DOC_ID'] is List && (data['DOC_ID'] as List).isNotEmpty) {
@@ -1120,6 +1130,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             data['LAND_MARK'] = data['LAND_MARK'].toString();
           }
 
+          // Exclude PHONEORDER if already assigned to a route
+          final callType = (data['CALL_TYPE'] ?? '').toString();
+          final assignedTo =
+              (data['ASSIGNED_TO'] ?? '').toString().toUpperCase();
+          final assignedRoute = (data['ASSIGNED_ROUTE'] ?? '').toString();
+          if (callType == 'PHONEORDER' &&
+              (assignedTo == 'ROUTE' || assignedRoute.isNotEmpty)) {
+            continue;
+          }
+
           // Match region: If the doc has a region specified, it must match the Sales Manager's region
           if (regionId != null && regionId.isNotEmpty) {
             String docRegionId =
@@ -1454,6 +1474,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             data['LAND_MARK'] = data['LAND_MARK'].toString();
           }
 
+          // Exclude PHONEORDER if already assigned to a route
+          final callType = (data['CALL_TYPE'] ?? '').toString();
+          final assignedTo =
+              (data['ASSIGNED_TO'] ?? '').toString().toUpperCase();
+          final assignedRoute = (data['ASSIGNED_ROUTE'] ?? '').toString();
+          if (callType == 'PHONEORDER' &&
+              (assignedTo == 'ROUTE' || assignedRoute.isNotEmpty)) {
+            continue;
+          }
+
           // Match region: If the doc has a region specified, it must match the Sales Manager's region
           if (regionId != null && regionId.isNotEmpty) {
             String docRegionId =
@@ -1656,6 +1686,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         } else if (callType == 'OTHERCALL' ||
             callType == 'TICKET' ||
             callType == "PHONEORDER") {
+          final String mainIssue = (taskData['MAIN_ISSUE'] ?? '').toString().trim().toLowerCase();
+          final String subIssue = (taskData['SUB_ISSUE'] ?? '').toString().trim().toLowerCase();
+          final bool isQuality = callType.trim().toLowerCase() == 'quality' ||
+              mainIssue == 'quality' ||
+              subIssue == 'water quality' ||
+              subIssue == 'bottle quality';
           taskAssignedBySm = 'Route';
           isNeedCheckBox(true);
           isAssignedTaskTo(false);
@@ -1669,7 +1705,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
                 shiftedRegionId: regionId,
                 addedById: addedById,
                 addedByName: addedByName,
-                callType: callType,
+                callType: isQuality ? 'Quality' : callType,
               ),
             ),
           );
@@ -2036,6 +2072,21 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final Map<String, dynamic> existingData =
           (docSnapshot.data() as Map<String, dynamic>?) ?? {};
 
+      final String existingCallType = (existingData['CALL_TYPE'] ?? callType).toString().trim().toLowerCase();
+      final String existingMainIssue = (existingData['MAIN_ISSUE'] ?? '').toString().trim().toLowerCase();
+      final String existingSubIssue = (existingData['SUB_ISSUE'] ?? '').toString().trim().toLowerCase();
+
+      final bool isQualityTask = existingCallType == 'quality' ||
+          existingMainIssue == 'quality' ||
+          existingSubIssue == 'water quality' ||
+          existingSubIssue == 'bottle quality';
+
+      if (isQualityTask) {
+        taskMap["CALL_TYPE_STATUS"] = "APPROVED";
+        taskMap["APPROVED_STATUS"] = "APPROVED";
+        taskMap["APPROVED_BY_ID"] = userId ?? "";
+      }
+
       final bool isReassign = (existingData['CALL_TYPE_STATUS'] == 'REASSIGN' ||
           existingData['STATUS'] == 'REASSIGN' ||
           existingData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED');
@@ -2058,7 +2109,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           'DOC_ID': newLogId,
           'ID': newLogId,
           'STATUS': 'PENDING',
-          'CALL_TYPE_STATUS': 'REQUESTED',
+          'CALL_TYPE_STATUS': isQualityTask ? 'APPROVED' : 'REQUESTED',
+          if (isQualityTask) 'APPROVED_STATUS': 'APPROVED',
+          if (isQualityTask) 'APPROVED_BY_ID': userId ?? "",
           'ACKNOWLEDGMENT_STATUS': 'PENDING',
           if (orderNumber.isNotEmpty) 'ORDER_NUMBER': orderNumber,
           'CREATED_AT': Timestamp.now(),
@@ -5268,6 +5321,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       for (final doc in allDocs) {
         final data = doc.data();
 
+        // Exclude PHONEORDER if already assigned to a route
+        final callType = (data['CALL_TYPE'] ?? '').toString();
+        final assignedTo =
+            (data['ASSIGNED_TO'] ?? '').toString().toUpperCase();
+        final assignedRoute = (data['ASSIGNED_ROUTE'] ?? '').toString();
+        if (callType == 'PHONEORDER' &&
+            (assignedTo == 'ROUTE' || assignedRoute.isNotEmpty)) {
+          continue;
+        }
+
         bool shouldAdd = true;
         DateTime? resolvedDate;
 
@@ -7246,6 +7309,28 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           'CALL_TYPE_STATUS': "APPROVED",
         }, SetOptions(merge: true));
       }
+
+      final srDoc =
+          await db.collection('SERVICE_REQUEST').doc(docId).get();
+      if (srDoc.exists) {
+        await db.collection('SERVICE_REQUEST').doc(docId).set({
+          'BOTTLE_COUNT': newBottleCount,
+          'APPROVED_BY_ID': userId,
+          'APPROVED_STATUS': "APPROVED",
+          'CALL_TYPE_STATUS': "APPROVED",
+        }, SetOptions(merge: true));
+      }
+
+      final custLogDoc =
+          await db.collection('CUSTOMER_LOGS').doc(docId).get();
+      if (custLogDoc.exists) {
+        await db.collection('CUSTOMER_LOGS').doc(docId).set({
+          'BOTTLE_COUNT': newBottleCount,
+          'APPROVED_BY_ID': userId,
+          'APPROVED_STATUS': "APPROVED",
+          'CALL_TYPE_STATUS': "APPROVED",
+        }, SetOptions(merge: true));
+      }
     } catch (e) {
       print('Error updating bottle count: $e');
     } finally {
@@ -7312,8 +7397,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   /// update the lost adjustment data's...........
 
   Future<void> updateLostAdjustment(
-    String docId,
-  ) async {
+    String docId, [
+    String? remark,
+  ]) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateLostAdjustment',
     );
@@ -7323,24 +7409,34 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
       notifyListeners();
       String complaintId = "Complaint$docId";
+      Map<String, dynamic> updateData = {
+        'APPROVED_BY_ID': userId,
+        'APPROVED_STATUS': "APPROVED",
+        'CALL_TYPE_STATUS': "APPROVED",
+      };
+      if (remark != null && remark.trim().isNotEmpty) {
+        updateData['APPROVED_REMARK'] = remark.trim();
+        updateData['SM_REMARK'] = remark.trim();
+        updateData['SALES_MANAGER_REMARK'] = remark.trim();
+        updateData['REMARKS'] = remark.trim();
+      }
+
       final complaintsDoc =
           await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).get();
       if (complaintsDoc.exists) {
-        await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).set({
-          'APPROVED_BY_ID': userId,
-          'APPROVED_STATUS': "APPROVED",
-          'CALL_TYPE_STATUS': "APPROVED",
-        }, SetOptions(merge: true));
+        await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).set(
+              updateData,
+              SetOptions(merge: true),
+            );
       }
 
       final careLogsDoc =
           await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
       if (careLogsDoc.exists) {
-        await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
-          'APPROVED_BY_ID': userId,
-          'APPROVED_STATUS': "APPROVED",
-          'CALL_TYPE_STATUS': "APPROVED",
-        }, SetOptions(merge: true));
+        await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set(
+              updateData,
+              SetOptions(merge: true),
+            );
       }
     } catch (e) {
       print('Error updating bottle count: $e');
@@ -7349,7 +7445,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updateLostAdjustmentForArray(String docId) async {
+  Future<void> updateLostAdjustmentForArray(
+    String docId, [
+    String? remark,
+  ]) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateLostAdjustmentForArray',
     );
@@ -7371,6 +7470,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         'APPROVED_STATUS': "APPROVED",
         'CALL_TYPE_STATUS': "APPROVED",
       };
+      if (remark != null && remark.trim().isNotEmpty) {
+        updateData['APPROVED_REMARK'] = remark.trim();
+        updateData['SM_REMARK'] = remark.trim();
+        updateData['SALES_MANAGER_REMARK'] = remark.trim();
+        updateData['REMARKS'] = remark.trim();
+      }
 
       for (String id in docIdsToUpdate) {
         String complaintId = "Complaint$id";

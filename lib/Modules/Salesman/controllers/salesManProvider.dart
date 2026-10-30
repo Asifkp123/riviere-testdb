@@ -153,6 +153,24 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  static const List<String> allowedAssignedTaskCallTypes = [
+    "TICKET",
+    "SHIFT_LOCATION",
+    "OTHERCALL",
+    "PRODUCT RETURN",
+    "Replacement",
+    "LostAdjustment",
+    "CancelAgreement",
+    "LostAgreement",
+    "NEW CUSTOMER",
+    "NEW_CONNECTION",
+    "ENQUIRY",
+    "Quality",
+    "Other",
+    "EXISTING CUSTOMER",
+    "EXISTING_CUSTOMER"
+  ];
+
   FocusNode fiveGallonFocusNode = FocusNode();
   final FocusNode couponAmountFocusNode = FocusNode();
   int _parseToInt(dynamic value) {
@@ -6486,29 +6504,71 @@ class SalesManProvider extends ChangeNotifier {
           break;
         default:
           if (jobRole == "Sales Executive") {
-            final snapshot = await db
-                .collection("PHONE_ORDERS")
-                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
-                .where("REGION_ID", isEqualTo: regionId)
-                .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
-                .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
-                .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
-                .orderBy("CANCELLED_DATE", descending: true)
-                .get();
-            queryDocs = snapshot.docs;
+            final results = await Future.wait([
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                  // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                  .where("REGION_ID", isEqualTo: regionId)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+                  .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
+                  .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
+                  .orderBy("CANCELLED_DATE", descending: true)
+                  .get(),
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                  // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                  .where("REGION_ID", isEqualTo: regionId)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: "REASSIGN")
+                  .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
+                  .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
+                  .orderBy("CANCELLED_DATE", descending: true)
+                  .get(),
+            ]);
+            final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>> uniqueDocs = {};
+            for (var doc in [...results[0].docs, ...results[1].docs]) {
+              uniqueDocs[doc.id] = doc;
+            }
+            queryDocs = uniqueDocs.values.toList();
+            queryDocs.sort((a, b) {
+              String dateA = (a.data()['CANCELLED_DATE'] ?? '').toString();
+              String dateB = (b.data()['CANCELLED_DATE'] ?? '').toString();
+              return dateB.compareTo(dateA);
+            });
           } else {
-            final snapshot = await db
-                .collection("PHONE_ORDERS")
-                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                .where("REGION_ID", isEqualTo: regionId)
-                // .where("ORDER_BY_ID", isEqualTo: userId)
-                .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
-                .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
-                .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
-                .orderBy("CANCELLED_DATE", descending: true)
-                .get();
-            queryDocs = snapshot.docs;
+            final results = await Future.wait([
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                  .where("REGION_ID", isEqualTo: regionId)
+                  // .where("ORDER_BY_ID", isEqualTo: userId)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+                  .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
+                  .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
+                  .orderBy("CANCELLED_DATE", descending: true)
+                  .get(),
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                  .where("REGION_ID", isEqualTo: regionId)
+                  // .where("ORDER_BY_ID", isEqualTo: userId)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: "REASSIGN")
+                  .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
+                  .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
+                  .orderBy("CANCELLED_DATE", descending: true)
+                  .get(),
+            ]);
+            final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>> uniqueDocs = {};
+            for (var doc in [...results[0].docs, ...results[1].docs]) {
+              uniqueDocs[doc.id] = doc;
+            }
+            queryDocs = uniqueDocs.values.toList();
+            queryDocs.sort((a, b) {
+              String dateA = (a.data()['CANCELLED_DATE'] ?? '').toString();
+              String dateB = (b.data()['CANCELLED_DATE'] ?? '').toString();
+              return dateB.compareTo(dateA);
+            });
           }
           break;
       }
@@ -19834,23 +19894,7 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     try {
-      final List<String> allowedCallTypes = [
-        "TICKET",
-        "SHIFT_LOCATION",
-        "OTHERCALL",
-        "PRODUCT RETURN",
-        "Replacement",
-        "LostAdjustment",
-        "CancelAgreement",
-        "LostAgreement",
-        "NEW CUSTOMER",
-        "NEW_CONNECTION",
-        "ENQUIRY",
-        "Quality",
-        "Other",
-        "EXISTING CUSTOMER",
-        "EXISTING_CUSTOMER"
-      ];
+      final List<String> allowedCallTypes = allowedAssignedTaskCallTypes;
 
       Future<QuerySnapshot<Map<String, dynamic>>?> safeQuery(
           Query<Map<String, dynamic>> q) async {
@@ -20046,6 +20090,12 @@ class SalesManProvider extends ChangeNotifier {
         // Skip tasks rejected by route that haven't been reassigned by Customer Care
         if (data['ACKNOWLEDGMENT_STATUS']?.toString().toUpperCase() == 'REJECTED' &&
             data['CALL_TYPE_STATUS']?.toString().toUpperCase() != 'REASSIGN') {
+          continue;
+        }
+
+        // Exclude call types not supported in assigned tasks (e.g. PHONEORDER)
+        if (data['CALL_TYPE'] == null ||
+            !allowedAssignedTaskCallTypes.contains(data['CALL_TYPE'].toString())) {
           continue;
         }
 
@@ -20655,6 +20705,12 @@ class SalesManProvider extends ChangeNotifier {
             data['REGION_ID'].toString().isNotEmpty &&
             data['REGION_ID'].toString() != regionId &&
             data['SHIFTED_REGION_ID']?.toString() != regionId) {
+          continue;
+        }
+
+        // Exclude call types not supported in assigned tasks (e.g. PHONEORDER)
+        if (data['CALL_TYPE'] == null ||
+            !allowedAssignedTaskCallTypes.contains(data['CALL_TYPE'].toString())) {
           continue;
         }
 
