@@ -346,13 +346,18 @@ class DashboardScreenProviderForBM with ChangeNotifier {
     showTotalRaisedTickets = true;
     notifyListeners();
   }
-  void showNewEnqu() {
+  void showNewEnqu({String? regionId, String? regionName}) {
+    if (regionId != null && regionId.isNotEmpty) {
+      selectedRegionId = regionId;
+    }
+    if (regionName != null && regionName.isNotEmpty) {
+      selectedRegionName = regionName;
+    }
     newEnqu = true;
-    // print("true................."+newEnqu!);
     notifyListeners();
   }
 
-  void backEnqu(){
+  void backEnqu() {
     newEnqu = false;
     notifyListeners();
   }
@@ -661,6 +666,7 @@ void backAgreement() {
     showMissingAdjustment = false;
     showServiceAgreement = false;
     showProductWiseSalesReport = false;
+    newEnqu = false;
     showTotalReceivedDetailScreen = false;
     showTotalSalesAmountDetailScreen = false;
     showCouponBookSaleDetailScreen = false;

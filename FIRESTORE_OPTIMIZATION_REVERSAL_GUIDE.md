@@ -2173,6 +2173,33 @@
   - In `HeadCashierMainProvider.dart`, remove `regionId` parameter from `fetchInitialCorporateCustomerHead`, `fetchNextCorporateCustomerHead`, and `fetchCorporateCustomerHeadAtPage`, and restore the hardcoded `staffRegionId` filter.
   - In `corporate_customers_screen.dart`, remove the region dropdown and revert `CorporateCustomersScreen` and `CorporateCustomersScreenBm` to `StatelessWidget`.
 
+### 19. Branch Manager Credit Settlement Summary Cards Calculation Alignment
+
+* **Files Modified**:
+  - `lib/Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart`
+  - `lib/Modules/Branch Manager (web)/Branch Controller/creditSettlementProviderBM.dart`
+* **What was changed**:
+  - **Identified Root Causes**:
+    1. In `creditsettlement_branch.dart`, the summary card for "Total Credit Amount(AED)" was bound to `todayCreditAmountOneDayBack`, while "Today Credit(AED)" was bound to `totalCreditAmount`.
+    2. In `creditSettlementProviderBM.dart`, `getCreditSettlementCardTotalsBM` did not query with `TYPE == 'SETTLED'`, queried `sum('CREDIT_AMOUNT')` instead of the actual `TOTAL_CREDIT` field, and calculated `totalPendingAmount` using an incorrect formula subtracting `CASHIER_SETTLEMENT` amounts instead of summing `PENDING_AMOUNT`.
+    3. The Excel generation (`credit_settlement_report_excel_BM.js`) sums `TOTAL_CREDIT` / `CREDIT_AMOUNT`, `RECEIVED_AMOUNT`, and `PENDING_AMOUNT` across matching settled records.
+  - **Resolution**:
+    1. In `creditSettlementProviderBM.dart`:
+       - Rewrote `getCreditSettlementCardTotalsBM` to match the exact Excel calculation logic in `credit_settlement_report_excel_BM.js`:
+         - Queries `CREDIT_SETTLEMENT` where `TYPE == 'SETTLED'` and applies active filters (region, route, staff, staff type, date range, search).
+         - Computes `totalCreditAmount` by summing `TOTAL_CREDIT ?? CREDIT_AMOUNT`.
+         - Computes `totalReceivedAmount` by summing `RECEIVED_AMOUNT`.
+         - Computes `totalPendingAmount` by summing `PENDING_AMOUNT ?? CREDIT_BALANCE`.
+         - Computes `todayCreditAmountOneDayBack` as today's credit.
+    2. In `creditsettlement_branch.dart`:
+       - Bound "Total Credit Amount(AED)" to `value.totalCreditAmount` (matching Excel's Total Credit Amount).
+       - Bound "Today Credit(AED)" to `value.todayCreditAmountOneDayBack` (today's credit).
+       - Bound "Amount Paid(AED)" to `value.totalReceivedAmount` (matching Excel's Amount Paid).
+       - Bound "Total Credit Balance(AED)" to `value.totalPendingAmount` (matching Excel's Total Credit Balance).
+* **Impact**: UI summary cards now reflect the exact mathematical totals present in the downloaded Credit Settlement Excel report.
+* **How to Revert**:
+  - Revert `getCreditSettlementCardTotalsBM` in `creditSettlementProviderBM.dart` and swap card bindings back in `creditsettlement_branch.dart`.
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
