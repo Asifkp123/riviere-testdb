@@ -176,9 +176,21 @@ class SpareServiceRequestModel {
       complaintDetails: toStr(map['COMPLAINT_DETAILS']),
       mainIssue: toStr(map['MAIN_ISSUE']),
       requestStatus: toStr(map['REQUEST_STATUS']),
-      spareStatus: toStr(map['SPARE_STATUS']),
-      spareRequestedBy: toStr(map['SPARE_REQUESTED_BY']),
-      spareRequestedById: toStr(map['SPARE_REQUESTED_BY_ID']),
+      spareStatus: toStr(map['SPARE_STATUS']).isNotEmpty
+          ? toStr(map['SPARE_STATUS'])
+          : (map['SPARE_PARTS_LIST'] is List && (map['SPARE_PARTS_LIST'] as List).isNotEmpty
+          ? toStr((map['SPARE_PARTS_LIST'] as List).first['SPARE_STATUS'])
+          : ''),
+      spareRequestedBy: toStr(map['SPARE_REQUESTED_BY']).isNotEmpty
+          ? toStr(map['SPARE_REQUESTED_BY'])
+          : (map['SPARE_PARTS_LIST'] is List && (map['SPARE_PARTS_LIST'] as List).isNotEmpty
+          ? toStr((map['SPARE_PARTS_LIST'] as List).first['SPARE_REQUESTED_BY'])
+          : ''),
+      spareRequestedById: toStr(map['SPARE_REQUESTED_BY_ID']).isNotEmpty
+          ? toStr(map['SPARE_REQUESTED_BY_ID'])
+          : (map['SPARE_PARTS_LIST'] is List && (map['SPARE_PARTS_LIST'] as List).isNotEmpty
+          ? toStr((map['SPARE_PARTS_LIST'] as List).first['SPARE_REQUESTED_BY_ID'])
+          : ''),
       saleType: toStr(map['SALE_TYPE']),
       serialNumber: toStr(map['SERIAL_NUMBER']),
       servicePhoto: toStr(map['SERVICE_PHOTO']),
@@ -186,7 +198,10 @@ class SpareServiceRequestModel {
       image: toStr(map['image']),
       createdAt: toDate(map['CREATED_AT']),
       createdDate: toDate(map['CREATED_DATE']),
-      spareRequestDate: toDate(map['SPARE_REQUEST_DATE']),
+      spareRequestDate: toDate(map['SPARE_REQUEST_DATE']) ??
+          (map['SPARE_PARTS_LIST'] is List && (map['SPARE_PARTS_LIST'] as List).isNotEmpty
+              ? toDate((map['SPARE_PARTS_LIST'] as List).first['SPARE_REQUEST_DATE'])
+              : null),
       createdDateMillis: map['CREATED_DATE_MILLIS'] ?? 0,
       serviceAmount: toStr(map['SERVICE_AMOUNT']), // Mapping Added
       amountDescription: toStr(map['AMOUNT_DESCRIPTION']), // Mapping Added

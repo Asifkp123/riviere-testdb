@@ -58339,104 +58339,134 @@ $st
     int page = 0,
   }) async {
     try {
-      List<String> filtersList = [];
+      debugPrint("🚀 [Firestore Fetch] Starting fetch from SERVICE_REQUEST collection");
 
-      bool isRealValue(String? val) {
-        if (val == null) return false;
-        String v = val.trim().toLowerCase();
+      // 1. Base Query on Firestore
+      Query<Map<String, dynamic>> query = FirebaseFirestore.instance.collection("SERVICE_REQUEST");
 
-        // ✅ Only ignore the EXACT placeholder words, not strings CONTAINING them
-        if (v == "all" ||
-            v == "null" ||
-            v == "" ||
-            v == "region" ||
-            v == "status" ||
-            v == "route" ||
-            v == "product") {
-          return false;
-        }
-        return true;
-      }
-
-      // 1. SPARE STATUS (The "Only Spare" Filter)
-      if (isRealValue(statusQuery)) {
-        // If a specific status is picked (e.g., Pending)
-        filtersList.add('SPARE_STATUS:"${statusQuery!.trim()}"');
+      // 2. Status Filter
+      if (statusQuery != null &&
+          statusQuery.isNotEmpty &&
+          statusQuery != 'All' &&
+          statusQuery != 'status') {
+        query = query.where("SPARE_STATUS", isEqualTo: statusQuery.trim());
       } else {
-        filtersList.add(
-            '(SPARE_STATUS:"Pending" OR SPARE_STATUS:"Approved" OR SPARE_STATUS:"Rejected")');
+        query = query.where("SPARE_STATUS", whereIn: ["Pending", "Approved", "Rejected"]);
       }
 
-      if (isRealValue(regionQuery)) {
-        String r = regionQuery!.trim();
-        // Using quotes around the value is vital for multi-word regions like "spine test region"
-        filtersList.add('(REGION:"$r" OR CUSTOMER_REGION:"$r")');
-        debugPrint('🌍 Adding Region to Algolia: $r');
-      }
-      // 3. ROUTE_NUMBER
-      if (isRealValue(routeQuery)) {
-        filtersList.add('ROUTE_NUMBER:"${routeQuery!.trim()}"');
+      // 3. Region Filter
+      if (regionQuery != null &&
+          regionQuery.trim().isNotEmpty &&
+          regionQuery != 'All' &&
+          regionQuery != 'Region') {
+        query = query.where("REGION", isEqualTo: regionQuery.trim());
       }
 
-      // BUILDING_NAME
-      if (isRealValue(buildingNameQuery)) {
-        filtersList.add('BUILDING_NAME:"${buildingNameQuery!.trim()}"');
+      // 4. Route Filter
+      if (routeQuery != null &&
+          routeQuery.trim().isNotEmpty &&
+          routeQuery != 'All' &&
+          routeQuery != 'Route') {
+        query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery.trim());
       }
 
-      // BUILDING_NUMBER
-      if (isRealValue(buildingNumberQuery)) {
-        filtersList.add('BUILDING_NUMBER:"${buildingNumberQuery!.trim()}"');
+      // 5. Fetch Docs from Firestore
+      final snapshot = await query.get();
+      debugPrint("📦 [Firestore Fetch] Total raw docs fetched: ${snapshot.docs.length}");
+
+      List<SpareServiceRequestModel> allItems = [];
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        allItems.add(SpareServiceRequestModel.fromMap(data, doc.id));
       }
 
-      // PRODUCT (Spare Part)
-      if (isRealValue(productQuery)) {
-        filtersList
-            .add('SPARE_PARTS_LIST.PRODUCT_NAME:"${productQuery!.trim()}"');
+      // 6. Building Name Filter (In-memory filter for accuracy & speed)
+      if (buildingNameQuery != null && buildingNameQuery.trim().isNotEmpty) {
+        allItems = allItems
+            .where((item) =>
+        item.buildingName.trim().toLowerCase() ==
+            buildingNameQuery.trim().toLowerCase())
+            .toList();
       }
 
-      // 4. CUSTOMER_CATEGORY
-      if (isRealValue(customerTypeQuery)) {
-        filtersList.add('CUSTOMER_CATEGORY:"${customerTypeQuery!.trim()}"');
+      // 7. Building Number Filter
+      if (buildingNumberQuery != null && buildingNumberQuery.trim().isNotEmpty) {
+        allItems = allItems
+            .where((item) =>
+        item.buildingNumber.trim().toLowerCase() ==
+            buildingNumberQuery.trim().toLowerCase())
+            .toList();
       }
 
-      // 5. DATE RANGE
+      // 8. Product Filter (Spare Parts Name inside SPARE_PARTS_LIST)
+      if (productQuery != null && productQuery.trim().isNotEmpty && productQuery != 'product') {
+        allItems = allItems.where((item) {
+          return item.sparePartsList.any((part) =>
+          (part['PRODUCT_NAME'] ?? '').toString().trim().toLowerCase() ==
+              productQuery.trim().toLowerCase());
+        }).toList();
+      }
+
+      // 9. Customer Category Filter
+      if (customerTypeQuery != null && customerTypeQuery.trim().isNotEmpty) {
+        allItems = allItems
+            .where((item) =>
+        item.customerCategory.trim().toLowerCase() ==
+            customerTypeQuery.trim().toLowerCase())
+            .toList();
+      }
+
+      // 10. Date Range Filter
       if (fromDate != null && toDate != null) {
-        final start = DateTime(fromDate.year, fromDate.month, fromDate.day)
-            .millisecondsSinceEpoch;
-        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59)
-            .millisecondsSinceEpoch;
-        filtersList.add(
-            'CREATED_DATE_MILLIS >= $start AND CREATED_DATE_MILLIS <= $end');
+        final start = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+
+        allItems = allItems.where((item) {
+          final targetDate = item.spareRequestDate ?? item.createdDate ?? item.createdAt;
+          if (targetDate == null) return false;
+          return targetDate.isAfter(start.subtract(const Duration(seconds: 1))) &&
+              targetDate.isBefore(end.add(const Duration(seconds: 1)));
+        }).toList();
       }
 
-      final String finalFilter = filtersList.join(' AND ');
-      debugPrint('📡 [Algolia Filter] $finalFilter');
+      // 11. Search Query Filter (Search by Name, Phone, ID, Route, Building)
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        final q = queryText.trim().toLowerCase();
+        allItems = allItems.where((item) {
+          return item.customerName.toLowerCase().contains(q) ||
+              item.customerPhone.toLowerCase().contains(q) ||
+              item.customerCode.toLowerCase().contains(q) ||
+              item.buildingName.toLowerCase().contains(q) ||
+              item.routeNumber.toLowerCase().contains(q) ||
+              item.serviceRequestId.toLowerCase().contains(q);
+        }).toList();
+      }
 
-      final searchParams = SearchForHits(
-        indexName: 'SERVICE REQUEST NEW',
-        query: queryText?.trim() ?? "",
-        hitsPerPage: serviceRequestReportPageSize,
-        page: page,
-        filters: finalFilter,
-      );
+      // 12. Sort by Date Descending (Newest First)
+      allItems.sort((a, b) {
+        final dateA = a.spareRequestDate ?? a.createdDate ?? a.createdAt ?? DateTime(2000);
+        final dateB = b.spareRequestDate ?? b.createdDate ?? b.createdAt ?? DateTime(2000);
+        return dateB.compareTo(dateA);
+      });
 
-      SearchResponses response = await _serviceRequestReport.search(
-        searchMethodParams: SearchMethodParams(requests: [searchParams]),
-      );
+      // 13. Pagination Calculations
+      serviceRequestReportDocCount = allItems.length;
+      serviceRequestReportTotalPages = (allItems.length / serviceRequestReportPageSize).ceil();
+      if (serviceRequestReportTotalPages == 0) serviceRequestReportTotalPages = 1;
+      serviceRequestReportCurrentPageIndex = page;
 
-      final result = response.results.first;
-      final List hits = result['hits'] ?? [];
+      final startIndex = page * serviceRequestReportPageSize;
+      if (startIndex >= allItems.length) {
+        return [];
+      }
+      final endIndex = (startIndex + serviceRequestReportPageSize > allItems.length)
+          ? allItems.length
+          : startIndex + serviceRequestReportPageSize;
 
-      serviceRequestReportDocCount = result['nbHits'] ?? 0;
-      serviceRequestReportTotalPages = result['nbPages'] ?? 0;
-      serviceRequestReportCurrentPageIndex = result['page'] ?? 0;
-
-      return hits.map((hit) {
-        final data = Map<String, dynamic>.from(hit as Map);
-        return SpareServiceRequestModel.fromMap(data, data['objectID'] ?? '');
-      }).toList();
-    } catch (e) {
-      debugPrint('❌ Algolia Error: $e');
+      return allItems.sublist(startIndex, endIndex);
+    } catch (e, s) {
+      debugPrint('❌ [searchAllServiceRequestReport - Firestore Error]: $e');
+      debugPrintStack(stackTrace: s);
       return [];
     }
   }

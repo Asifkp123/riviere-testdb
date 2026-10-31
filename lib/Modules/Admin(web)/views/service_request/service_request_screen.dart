@@ -916,6 +916,20 @@ class ServiceRequestScreen extends StatefulWidget {
 class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
   AdminFilterModel? appliedFilters;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final dbProvider = Provider.of<AdminProvider>(context, listen: false);
+      final adminController = Provider.of<AdminWebProvider>(context, listen: false);
+      if (dbProvider.selectedServiceRequestStatus == null) {
+        dbProvider.setSelectedServiceRequestStatus('Pending');
+      } else {
+        _triggerFetch(dbProvider, adminController);
+      }
+    });
+  }
+
   // ─── Helper: _triggerFetch ───
   void _triggerFetch(
     AdminProvider dbProvider,
