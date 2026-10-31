@@ -806,14 +806,6 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       if (streamedResponse.statusCode != 200) {
         final errMsg = 'BM New Customers report excel download failed: ${streamedResponse.statusCode}';
         debugPrint('❌ $errMsg');
-        if (context != null && context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Backend server is not reachable. Please check"),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
         client.close();
         return;
       }
@@ -962,13 +954,13 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      String regId = (regionId != null && regionId.isNotEmpty)
+      String regId = regionId != null
           ? regionId
           : ((selectedBmCustomerRegionId != null && selectedBmCustomerRegionId!.isNotEmpty)
               ? selectedBmCustomerRegionId!
               : (prefs.getString('regionId') ?? ''));
 
-      String regName = (regionName != null && regionName.isNotEmpty)
+      String regName = regionName != null
           ? regionName
           : ((selectedBmCustomerRegionName != null && selectedBmCustomerRegionName!.isNotEmpty)
               ? selectedBmCustomerRegionName!
@@ -1014,15 +1006,6 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       } catch (netErr) {
         isBackendServerNotFound = true;
         backendServerErrorMessage = "Backend server not reachable";
-        if (context != null && context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Backend server is not reachable. Please check"),
-              backgroundColor: Colors.red,
-              duration: Duration(seconds: 4),
-            ),
-          );
-        }
         branchWiseNewCustomersList.clear();
         filterBranchWiseNewCustomersList.clear();
         customerDocCount = 0;
@@ -1162,7 +1145,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
   String selectedRegionNameForCustomer = "All Regions";
   String selectedRegionIdForCustomer = "all";
-  void selectRegionForCustomer(String regionName, String regionId) {
+  void selectRegionForCustomer(String regionName, String regionId,
+      {BuildContext? context}) {
     selectedRegionNameForCustomer = regionName;
     selectedRegionIdForCustomer = regionId;
     selectedActivityRoute.value = null;
@@ -1172,60 +1156,31 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
     fetchRoutesByRegionGMHome(regionId: regionId);
 
-    getBranchAllNewCustomersGMHome('HOME', '');
+    getBranchAllNewCustomersGMHome('HOME', '', context: context);
   }
 
   Future<void> getBranchAllNewCustomersGMHome(
     String from,
-    String routeNo,
-  ) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'getBranchAllNewCustomersGMHome',
-    );
-    customerPages.clear();
-    customerLastDocument = null;
+    String routeNo, {
+    BuildContext? context,
+  }) async {
     customerCurrentPageIndex = 0;
-    branchWiseNewCustomersList.clear();
-    filterBranchWiseNewCustomersList.clear();
-    isFetchingPage = true;
-    loaderBool = true;
-    isLoadingMoreCustomers = false;
-    hasMoreCustomers = true;
-    notifyListeners();
-
-    try {
-      Query query = _baseCustomerQueryGMHome(from, routeNo);
-
-      final countSnap = await query.count().get();
-      session.trackRead('QUERY', 'query', 1);
-      customerDocCount = countSnap.count ?? 0;
-      final snap = await query
-          .orderBy('ADDED_DATE', descending: true)
-          .limit(gmLimit)
-          .get();
-      session.trackRead('QUERY', 'query', snap.docs.length);
-
-      if (snap.docs.isNotEmpty) {
-        customerPages.add(snap.docs);
-        customerLastDocument = snap.docs.last;
-        if (snap.docs.length < gmLimit) {
-          hasMoreCustomers = false;
-        }
-        await _processCustomers(snap.docs);
-      } else {
-        hasMoreCustomers = false;
-      }
-    } catch (e) {
-      debugPrint("Initial fetch error: $e");
-      hasMoreCustomers = false;
-    } finally {
-      session.end();
-    }
-
-    isFetchingPage = false;
-    loaderBool = false;
-    isLoadingMoreCustomers = false;
-    notifyListeners();
+    await fetchNewCustomersBigQuery(
+      context: context,
+      from: from,
+      routeNo: routeNo.isNotEmpty ? routeNo : (selectedActivityRoutee ?? ''),
+      regionId: (selectedRegionIdForCustomer.isNotEmpty &&
+              selectedRegionIdForCustomer.toLowerCase() != 'all')
+          ? selectedRegionIdForCustomer
+          : 'all',
+      regionName: (selectedRegionNameForCustomer.isNotEmpty &&
+              selectedRegionNameForCustomer.toLowerCase() != 'all regions' &&
+              selectedRegionNameForCustomer.toLowerCase() != 'all')
+          ? selectedRegionNameForCustomer
+          : 'All Regions',
+      page: 0,
+      pageSize: limit,
+    );
   }
 
   Future<void> loadMoreCustomersGMHome(String from, String routeNo) async {
@@ -1294,12 +1249,36 @@ class BranchManagerSalesProvider extends ChangeNotifier {
   }
 
   Future<void> fetchCustomersReportsAtPageGMHome(
-      int pageIndex, String from, String routeNo) async {
+      int pageIndex, String from, String routeNo,
+      {BuildContext? context}) async {
+    customerCurrentPageIndex = pageIndex;
     await fetchNewCustomersBigQuery(
+      context: context,
       from: from,
-      routeNo: routeNo,
+      routeNo: routeNo.isNotEmpty ? routeNo : (selectedActivityRoutee ?? ''),
+      regionId: (selectedRegionIdForCustomer.isNotEmpty &&
+              selectedRegionIdForCustomer.toLowerCase() != 'all')
+          ? selectedRegionIdForCustomer
+          : 'all',
+      regionName: (selectedRegionNameForCustomer.isNotEmpty &&
+              selectedRegionNameForCustomer.toLowerCase() != 'all regions' &&
+              selectedRegionNameForCustomer.toLowerCase() != 'all')
+          ? selectedRegionNameForCustomer
+          : 'All Regions',
       page: pageIndex,
       pageSize: limit,
+    );
+  }
+
+  Future<void> refreshGmNewCustomers({
+    BuildContext? context,
+    String from = 'HOME',
+  }) async {
+    await fetchCustomersReportsAtPageGMHome(
+      customerCurrentPageIndex,
+      from,
+      routeNoSelected,
+      context: context,
     );
   }
 
@@ -1425,7 +1404,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         'Sales Executive',
         'sales executive',
       ];
-    } else if (cat == 'Sales Manager') {
+    } else if (cat == 'sales manager' || cat == 'salesmanager') {
       return [
         'SalesManager',
         'Sales Manager',
@@ -2176,7 +2155,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  clearFilterNewCustomersGMHome(String from, {bool fetchAfterClear = false}) {
+  clearFilterNewCustomersGMHome(String from,
+      {bool fetchAfterClear = false, BuildContext? context}) {
     filterSelectedCategory = null;
     selectedAddedType.value = null;
     selectedActivityRoutee = null;
@@ -2195,10 +2175,11 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         getBranchAllNewCustomersGMHome(
           from,
           routeNoSelected,
+          context: context,
         );
       } else {
         fetchRoutesByRegionGMHome();
-        getBranchAllNewCustomersGMHome('', '');
+        getBranchAllNewCustomersGMHome('', '', context: context);
       }
     }
     notifyListeners();

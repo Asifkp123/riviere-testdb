@@ -6876,6 +6876,16 @@ class SalesManagerMainProvider with ChangeNotifier {
     await fetchSalesExecutiveByRegion(regionId);
   }
 
+  Future<void> getSalesManagerRoutesAndExecutivesGM({String? regionId}) async {
+    if (regionId == null || regionId.isEmpty || regionId.toLowerCase() == 'all') {
+      await fetchSalesManagerRoutesGM();
+      buildCombinedList();
+    } else {
+      await getSalesManagerRoutes(regionId);
+      await fetchSalesExecutiveByRegion(regionId);
+    }
+  }
+
   List<RouteOrExecutiveModel> combinedRouteAndStaffList = [];
   List<RouteOrExecutiveModel> filteredCombinedRouteAndStaffList = [];
 
@@ -6912,6 +6922,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       buildCombinedList(executiveItems: executiveItems);
     } catch (e) {
       debugPrint("Error fetching staff by region: $e");
+      buildCombinedList();
     } finally {
       session.end();
     }
@@ -7039,12 +7050,13 @@ class SalesManagerMainProvider with ChangeNotifier {
         final routeId = data["ROUTE_ID"] ?? "";
         final routeName = data["ROUTE_NO"] ?? "";
         final regionName = data["REGION_NAME"] ?? "";
+        final regionId = data["REGION_ID"] ?? "";
 
         salesManagerRoutes.add(RoutesForSalesManagerModel(
           routeId,
           routeName,
           regionName,
-          "regionId",
+          regionId,
         ));
       }
 
@@ -14678,7 +14690,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         final prefs = await SharedPreferences.getInstance();
         effRegionName = prefs.getString('region') ?? '';
       }
-      if (effRegionName.isNotEmpty && effRegionName != 'All' && effRegionName != 'Region') {
+      if (effRegionName.isNotEmpty && effRegionName != 'All' && effRegionName != 'Region' && effRegionName != 'All Regions') {
         queryParams['region'] = effRegionName;
         queryParams['regionQuery'] = effRegionName;
         queryParams['regionName'] = effRegionName;
@@ -15037,10 +15049,10 @@ class SalesManagerMainProvider with ChangeNotifier {
       }
 
       final Map<String, String> queryParams = {};
-      if (effRegionId.isNotEmpty && effRegionId != 'all') {
+      if (effRegionId.isNotEmpty && effRegionId.toLowerCase() != 'all') {
         queryParams['regionId'] = effRegionId;
       }
-      if (effRegionName.isNotEmpty && effRegionName != 'All' && effRegionName != 'Region') {
+      if (effRegionName.isNotEmpty && effRegionName != 'All' && effRegionName != 'Region' && effRegionName != 'All Regions') {
         queryParams['region'] = effRegionName;
         queryParams['regionName'] = effRegionName;
       }

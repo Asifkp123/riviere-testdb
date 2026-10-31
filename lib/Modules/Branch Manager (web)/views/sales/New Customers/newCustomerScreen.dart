@@ -1727,9 +1727,12 @@ class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
                                   Expanded(
                                     child: buildDropdownField(
                                       'Select Added Type',
-                                      ['salesman', 'sales executive'],
+                                      ['Salesman', 'Sales Executive', 'Driver', 'Sales Manager'],
                                       bmPro.selectedAddedType,
                                       (value) {
+                                        setState(() {
+                                          currentPage = 1;
+                                        });
                                         bmPro.filterSelectedCategory = value;
                                       },
                                       100,
@@ -1874,32 +1877,76 @@ class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
                       Expanded(
                         child: Consumer<BranchManagerSalesProvider>(
                             builder: (context, value, child) {
-                          return value.loaderBool
-                              ? const Center(child: CircularProgressIndicator())
-                              : value.filterBranchWiseNewCustomersList.isEmpty
-                                  ? const Center(
-                                      child: Text("No Customers Available"))
-                                  : SingleChildScrollView(
-                                      physics:
-                                          const AlwaysScrollableScrollPhysics(),
-                                      child: _buildDataTable(
-                                          allColumns,
-                                          value.filterBranchWiseNewCustomersList,
-                                          context),
-                                    );
+                          if (value.loaderBool) {
+                            return const Center(child: CircularProgressIndicator());
+                          }
+                          if (value.isBackendServerNotFound) {
+                            return Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.cloud_off,
+                                      size: 64, color: Colors.redAccent),
+                                  const SizedBox(height: 16),
+                                  const Text(
+                                    "Backend server not found",
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.redAccent,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  const Text(
+                                    "Please ensure the backend server is running and try again.",
+                                    style: TextStyle(
+                                        fontSize: 14, color: Colors.grey),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: blue0DED,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 24, vertical: 12),
+                                    ),
+                                    onPressed: () {
+                                      value.getBranchAllNewCustomersGM(
+                                        from,
+                                        value.routeNoSelected,
+                                        value.regionIdpassed,
+                                      );
+                                    },
+                                    icon: const Icon(Icons.refresh,
+                                        color: Colors.white),
+                                    label: const Text(
+                                      "Retry",
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                          if (value.filterBranchWiseNewCustomersList.isEmpty) {
+                            return const Center(
+                                child: Text("No Customers Available"));
+                          }
+                          return SingleChildScrollView(
+                            physics:
+                                const AlwaysScrollableScrollPhysics(),
+                            child: _buildDataTable(
+                                allColumns,
+                                value.filterBranchWiseNewCustomersList,
+                                context),
+                          );
                         }),
                       ),
                       sizedBoxHT20,
-                      // Pagination
-                      // Padding(
-                      //   padding: const EdgeInsets.all(16),
-                      //   child:  Consumer<BranchManagerSalesProvider>(
-                      //       builder: (contextww,value,child) {
-                      //       return _buildPagination(context,value);
-                      //     }
-                      //   ),
                       Consumer<BranchManagerSalesProvider>(
                         builder: (context45, va, _) {
+                          if (va.isBackendServerNotFound) {
+                            return const SizedBox.shrink();
+                          }
                           return _buildPaginationRow(va);
                         },
                       )
@@ -1917,10 +1964,119 @@ class _NewCustomerScreenGMState extends State<NewCustomerScreenGM> {
   }
 }
 
-class NewCustomerScreenGMHome extends StatelessWidget {
-  String from;
-  String? fromBack;
-  NewCustomerScreenGMHome({super.key, required this.from, this.fromBack});
+class NewCustomerScreenGMHome extends StatefulWidget {
+  final String from;
+  final String? fromBack;
+  const NewCustomerScreenGMHome({super.key, required this.from, this.fromBack});
+
+  @override
+  State<NewCustomerScreenGMHome> createState() =>
+      _NewCustomerScreenGMHomeState();
+}
+
+class _NewCustomerScreenGMHomeState extends State<NewCustomerScreenGMHome> {
+  String get from => widget.from;
+  String? get fromBack => widget.fromBack;
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final salesPro =
+          Provider.of<BranchManagerSalesProvider>(context, listen: false);
+      salesPro.limit = rowsPerPage;
+      salesPro.gmLimit = rowsPerPage;
+      salesPro.getBranchAllNewCustomersGMHome(
+        widget.from,
+        salesPro.routeNoSelected,
+        context: context,
+      );
+    });
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final position = details.globalPosition;
+    showMenu<int>(
+      context: context,
+      color: Colors.white,
+      surfaceTintColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        position.dy - 160,
+        position.dx + 1,
+        position.dy,
+      ),
+      items: [25, 50, 100, 200].map((int value) {
+        return PopupMenuItem<int>(
+          value: value,
+          height: 36,
+          child: Text(
+            '$value',
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight:
+                  rowsPerPage == value ? FontWeight.w600 : FontWeight.w400,
+              color: rowsPerPage == value ? blue3F9D : cl000000,
+            ),
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        final salesPro =
+            Provider.of<BranchManagerSalesProvider>(context, listen: false);
+        salesPro.limit = rowsPerPage;
+        salesPro.gmLimit = rowsPerPage;
+        salesPro.fetchCustomersReportsAtPageGMHome(
+          0,
+          widget.from,
+          salesPro.routeNoSelected,
+          context: context,
+        );
+      }
+    });
+  }
+
+  Widget _buildPaginationRow(BranchManagerSalesProvider salesPro) {
+    final totalCount = salesPro.customerDocCount > 0
+        ? salesPro.customerDocCount
+        : salesPro.filterBranchWiseNewCustomersList.length;
+    final int totalPages =
+        totalCount > 0 ? (totalCount / rowsPerPage).ceil() : 1;
+    final int currentPg = salesPro.customerDocCount > 0
+        ? (salesPro.customerCurrentPageIndex + 1).clamp(1, totalPages)
+        : currentPage.clamp(1, totalPages);
+
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        if (salesPro.loaderBool) return;
+        setState(() {
+          currentPage = page;
+        });
+        salesPro.fetchCustomersReportsAtPageGMHome(
+          page - 1,
+          widget.from,
+          salesPro.routeNoSelected,
+          context: context,
+        );
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
   List<String> generateRoutes() {
     return List.generate(
       55,
@@ -1943,61 +2099,7 @@ class NewCustomerScreenGMHome extends StatelessWidget {
     'Last Week',
     '2nd Last Week'
   ];
-  List<List<String>> allRows = [
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2',
-    ],
-    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2'
-    ],
-    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    [
-      '109',
-      'Muhammed AI Waris',
-      '08/12/2024',
-      'Rahman KP',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2'
-    ],
-    [
-      '109',
-      'Faris KP',
-      '08/12/2024/',
-      'Muhammed RC',
-      '2',
-      '2',
-      '2',
-      '2',
-      '2',
-    ],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
-  ];
+ 
 
   Widget _buildDataTable(List<String> columns,
       List<NewCustomerModel> customerList, BuildContext context) {
@@ -2142,6 +2244,8 @@ class NewCustomerScreenGMHome extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     BranchManagerSalesProvider bmSalesProvider =
         Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    final from = widget.from;
+    final fromBack = widget.fromBack;
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: Padding(
@@ -2644,16 +2748,6 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                                           builder:
                                               (context, regionProvider, child) {
                                             if (regionProvider
-                                                .isLoadingRegions) {
-                                              return const SizedBox(
-                                                width: 50,
-                                                height: 50,
-                                                child: Center(
-                                                    child:
-                                                        CircularProgressIndicator()),
-                                              );
-                                            }
-                                            if (regionProvider
                                                 .regions.isEmpty) {
                                               return const SizedBox();
                                             }
@@ -2701,10 +2795,15 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                                                               }
                                                             : uniqueRegions[
                                                                 value]!;
+                                                        setState(() {
+                                                          currentPage = 1;
+                                                        });
+                                                        bmSalesProvider.limit = rowsPerPage;
                                                         bmSalesProvider
                                                             .selectRegionForCustomer(
                                                           region['name']!,
                                                           region['id']!,
+                                                          context: context,
                                                         );
                                                       }
                                                     },
@@ -2730,6 +2829,9 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                                               bmPro.routeList,
                                               bmPro.selectedActivityRoute,
                                               (value) {
+                                                setState(() {
+                                                  currentPage = 1;
+                                                });
                                                 bmPro.selectedActivityRoutee =
                                                     value;
                                               },
@@ -2747,7 +2849,15 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                                         SizedBox(
                                           width: 300,
                                           child: InkWell(
-                                            onTap: () => _showDateRangePickerDialog(context, salesPro),
+                                            onTap: () => _showDateRangePickerDialog(
+                                              context,
+                                              salesPro,
+                                              onDateRangeSelected: () {
+                                                setState(() {
+                                                  currentPage = 1;
+                                                });
+                                              },
+                                            ),
                                             child: Container(
                                               padding:
                                                   const EdgeInsets.symmetric(
@@ -2794,9 +2904,17 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                                         Expanded(
                                           child: buildDropdownField(
                                             'Select Added Type',
-                                            ['Salesman', "Sales Executive"],
+                                            [
+                                              'Salesman',
+                                              'Sales Executive',
+                                              'Driver',
+                                              'Sales Manager'
+                                            ],
                                             bmPro.selectedAddedType,
                                             (value) {
+                                              setState(() {
+                                                currentPage = 1;
+                                              });
                                               bmPro.filterSelectedCategory =
                                                   value;
                                             },
@@ -2832,8 +2950,13 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                                               null ||
                                           valuee.filterSelectedCategory !=
                                               null) {
+                                        setState(() {
+                                          currentPage = 1;
+                                        });
+                                        valuee.limit = rowsPerPage;
                                         valuee.getBranchAllNewCustomersGMHome(
-                                            from, valuee.routeNoSelected);
+                                            from, valuee.routeNoSelected,
+                                            context: context);
                                       } else {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
@@ -2876,10 +2999,16 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                               // Refresh Button
                               InkWell(
                                 onTap: () {
-                                  Provider.of<BranchManagerSalesProvider>(
+                                  setState(() {
+                                    currentPage = 1;
+                                  });
+                                  final sp =
+                                      Provider.of<BranchManagerSalesProvider>(
                                           context,
-                                          listen: false)
-                                      .clearFilterNewCustomersGMHome(from);
+                                          listen: false);
+                                  sp.limit = rowsPerPage;
+                                  sp.clearFilterNewCustomersGMHome(from,
+                                      fetchAfterClear: true, context: context);
                                 },
                                 child: Container(
                                   width: 35,
@@ -2904,9 +3033,14 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                                               context: context,
                                               screenType: 'GM_HOME',
                                               from: from,
-                                              routeNo: val.selectedActivityRoutee ?? val.routeNoSelected,
-                                              regionId: val.regionIdpassed,
-                                              staffType: val.filterSelectedCategory,
+                                              routeNo: val.selectedActivityRoutee ??
+                                                  val.routeNoSelected,
+                                              regionId: val
+                                                  .selectedRegionIdForCustomer,
+                                              region: val
+                                                  .selectedRegionNameForCustomer,
+                                              staffType:
+                                                  val.filterSelectedCategory,
                                               fromDate: val.selectedFromDate,
                                               toDate: val.selectedToDate,
                                             );
@@ -2946,68 +3080,83 @@ class NewCustomerScreenGMHome extends StatelessWidget {
                           Expanded(
                             child: Consumer<BranchManagerSalesProvider>(
                               builder: (context, va, child) {
-                                if (va.loaderBool &&
-                                    va.filterBranchWiseNewCustomersList
-                                        .isEmpty) {
+                                if (va.loaderBool) {
                                   return const Center(
                                       child: CircularProgressIndicator());
+                                }
+                                if (va.isBackendServerNotFound) {
+                                  return Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(Icons.cloud_off,
+                                            size: 64, color: Colors.redAccent),
+                                        const SizedBox(height: 16),
+                                        const Text(
+                                          "Backend server not found",
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.redAccent,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        const Text(
+                                          "Please ensure the backend server is running and try again.",
+                                          style: TextStyle(
+                                              fontSize: 14, color: Colors.grey),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        ElevatedButton.icon(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: blue0DED,
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 24, vertical: 12),
+                                          ),
+                                          onPressed: () {
+                                            va.refreshGmNewCustomers(
+                                              context: context,
+                                              from: from,
+                                            );
+                                          },
+                                          icon: const Icon(Icons.refresh,
+                                              color: Colors.white),
+                                          label: const Text(
+                                            "Retry",
+                                            style: TextStyle(color: Colors.white),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
                                 }
                                 if (va
                                     .filterBranchWiseNewCustomersList.isEmpty) {
                                   return const Center(
                                       child: Text("No Customers Available"));
                                 }
-                                return NotificationListener<ScrollNotification>(
-                                  onNotification:
-                                      (ScrollNotification notification) {
-                                    if (notification is ScrollEndNotification) {
-                                      double maxScroll =
-                                          notification.metrics.maxScrollExtent;
-                                      double currentScroll =
-                                          notification.metrics.pixels;
-                                      if (maxScroll - currentScroll < 100) {
-                                        if (!va.isLoadingMoreCustomers &&
-                                            va.hasMoreCustomers) {
-                                          va.loadMoreCustomersGMHome(
-                                              from, va.routeNoSelected);
-                                        }
-                                      }
-                                    }
-                                    return false;
-                                  },
-                                  child: SingleChildScrollView(
-                                    physics:
-                                        const AlwaysScrollableScrollPhysics(),
-                                    child: Column(
-                                      children: [
-                                        _buildDataTable(
-                                            allColumns,
-                                            va.filterBranchWiseNewCustomersList,
-                                            context),
-                                        if (va.isLoadingMoreCustomers)
-                                          const Padding(
-                                            padding: EdgeInsets.symmetric(
-                                                vertical: 16.0),
-                                            child: CircularProgressIndicator(),
-                                          ),
-                                        if (!va.hasMoreCustomers &&
-                                            va.filterBranchWiseNewCustomersList
-                                                .isNotEmpty)
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                vertical: 8.0),
-                                            child: Text(
-                                                'No more customers to load',
-                                                style: TextStyle(
-                                                    color: Colors.grey[600],
-                                                    fontSize: 12)),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
+                                return SingleChildScrollView(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  child: _buildDataTable(
+                                      allColumns,
+                                      va.filterBranchWiseNewCustomersList,
+                                      context),
                                 );
                               },
                             ),
+                          ),
+
+                          sizedBoxHT20,
+
+                          Consumer<BranchManagerSalesProvider>(
+                            builder: (context45, va, _) {
+                              if (va.isBackendServerNotFound) {
+                                return const SizedBox.shrink();
+                              }
+                              return _buildPaginationRow(va);
+                            },
                           ),
                         ],
                       ),
@@ -3030,7 +3179,7 @@ String _formatDate(DateTime? date) {
       '${date.year}';
 }
 
-Future<void> _showDateRangePickerDialog(BuildContext context, BranchManagerSalesProvider salesPro) async {
+Future<void> _showDateRangePickerDialog(BuildContext context, BranchManagerSalesProvider salesPro, {VoidCallback? onDateRangeSelected}) async {
   PickerDateRange? pickedRange;
   await showDialog(
     barrierDismissible: false,
@@ -3117,6 +3266,9 @@ Future<void> _showDateRangePickerDialog(BuildContext context, BranchManagerSales
                           pickedRange!.startDate,
                           pickedRange!.endDate,
                         );
+                        if (onDateRangeSelected != null) {
+                          onDateRangeSelected();
+                        }
                         Navigator.pop(context);
                       }
                     : null,

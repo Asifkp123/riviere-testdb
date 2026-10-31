@@ -2090,6 +2090,7 @@
     1. Added `runTransactionWithBackoff`: wraps `db.runTransaction` with up to 4 attempts and exponential backoff + jitter, configuring `{ maxAttempts: 15 }`.
     2. Moved `REGIONS` configuration checks and non-locking pre-checks outside the transaction.
     3. Reduced transaction duration from ~300ms down to ~25ms.
+    4. Added `startCustomerCodeListener()` in `src/customerCodeService.js` and registered it in `src/index.js`: watches recent `CUSTOMERS` documents in real-time. If a sale or customer creation occurred offline (via Firestore persistence) and synced to the cloud without a `CUSTOMER_CODE`, the backend detects it immediately and auto-allocates an atomic customer code.
   - **Frontend Resolution (`salesExecutiveProvider.dart`)**:
     1. In `generateCustomerCodeFromBackend`: added a 3-attempt retry loop with exponential jittered backoff and a 12-second HTTP timeout.
     2. Added a direct Firestore recovery check: if HTTP fails, the client inspects `CUSTOMERS/{customerId}` directly to check if the code was committed by the backend.
