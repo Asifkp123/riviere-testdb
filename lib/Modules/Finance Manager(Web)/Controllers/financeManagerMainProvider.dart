@@ -2710,6 +2710,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     Query<Map<String, dynamic>> query =
         FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
 
+    if (_currentSettlementRegionId != null &&
+        _currentSettlementRegionId!.isNotEmpty &&
+        _currentSettlementRegionId != "All") {
+      query = query.where('REGION_ID', isEqualTo: _currentSettlementRegionId);
+    }
+
     if (_currentSettlementRouteNo != null &&
         _currentSettlementRouteNo!.isNotEmpty &&
         _currentSettlementRouteNo != "All" &&
@@ -2801,7 +2807,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       hasInitialDataFetch = true;
       notifyListeners();
 
-      _currentSettlementRegionId = regionId;
+      _currentSettlementRegionId = regionId ?? selectedRegionId;
       _currentSettlementRouteNo = routeNo;
       _currentSettlementStaffJobRole = staffJobRole;
       _currentSettlementStaffId = staffId;
@@ -3102,6 +3108,16 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     creditPages.clear();
     creditLastDocument = null;
     creditDocCount = 0;
+    notifyListeners();
+  }
+
+  void setDefaultTodaySettlementDate() {
+    final today = DateTime.now();
+    final todayOnly = DateTime(today.year, today.month, today.day);
+    startSettlementDate = todayOnly;
+    endSettlementDate = todayOnly;
+    selectedToDate = todayOnly;
+    toDateController.text = DateFormat('dd MMM yyyy').format(todayOnly);
     notifyListeners();
   }
 

@@ -2299,6 +2299,68 @@
   - In `salesExecutiveProvider.dart`, remove the retry loop, timeout, and Firestore recovery check from `generateCustomerCodeFromBackend`.
   - In `customerCodeService.js`, revert `generateUniqueCustomerCode` to use the un-retried `db.runTransaction` and inline region reads.
 
+### 21. Cashier Settlement Report Pagination Fix
+
+* **Files Modified**:
+  - `lib/Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart`
+* **What was changed**:
+  - **Identified Root Cause**: In `cashierSettlementProvider.dart`, the main `fetchSettlements` method queried Firestore with `query.limit(_pageSize)`, but omitted `.startAfterDocument(_lastDocument!)` when navigating to subsequent un-cached pages (`pageNumber > _settlementPages.length`). When the user clicked "Next", `pageNumber: 2` was passed; since `_settlementPages` only contained page 1, `fetchSettlements` re-queried from the very beginning of the collection instead of advancing past `_lastDocument`. It then pushed the same first batch as page 2, updating `_currentPageIndex` to 2. Consequently, the UI serial number formula `pageSize * (currentPageIndex - 1) + index + 1` increased to 16, 17, 18..., while displaying the identical documents from page 1.
+  - **Resolution**:
+    - Added the missing Firestore cursor pagination condition to `fetchSettlements`:
+      ```dart
+      if (_lastDocument != null &&
+          (pageNumber == null || pageNumber > _settlementPages.length)) {
+        query = query.startAfterDocument(_lastDocument!);
+      }
+      ```
+* **Impact**: Clicking "Next" or higher page numbers now properly queries Firestore starting after the last document of the previous page and loads the correct new batch of settlements.
+* **How to Revert**:
+  - In `lib/Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart`, remove the `if (_lastDocument != null && (pageNumber == null || pageNumber > _settlementPages.length))` block before `QuerySnapshot snapshot = await query.get();`.
+
+### 22. Finance Manager Settlement Report Region Filter & Default Today Date
+
+* **Files Modified**:
+  - `lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`
+  - `lib/Modules/Finance Manager(Web)/views/finance_settlement_report.dart`
+  - `lib/Modules/Finance Manager(Web)/views/DashboardScreen/widgets/sideBar.dart`
+* **What was changed**:
+  - **Identified Root Cause**: In `financeManagerMainProvider.dart`, `fetchCashierSettlementReportFirestore` accepted `regionId` and stored it in `_currentSettlementRegionId`, but `_buildSettlementBaseQuery()` completely omitted `query.where('REGION_ID', isEqualTo: _currentSettlementRegionId)`. Thus, selecting any region always queried all settlements regardless of region.
+  - **Resolution**:
+    1. Added `if (_currentSettlementRegionId != null && _currentSettlementRegionId!.isNotEmpty && _currentSettlementRegionId != "All") query = query.where('REGION_ID', isEqualTo: _currentSettlementRegionId);` to `_buildSettlementBaseQuery()`.
+    2. Added `setDefaultTodaySettlementDate()` in `financeManagerMainProvider.dart` setting `startSettlementDate`, `endSettlementDate`, and `selectedToDate` to today's date formatted into `toDateController`.
+    3. Replaced separate horizontal region chip tabs (`CustomTabBarForFM`) in `finance_settlement_report.dart` with a clean `CustomDropdownWidget` for Region selection that calls `setSelectedRegion` and refreshes reports.
+    4. Converted `FinanceSettlementTab` and `FinanceSettlementTabGM` to `StatefulWidget` to initialize default today's date and initial fetch upon entering the screen, and updated `sideBar.dart` case 2 to default to today's date.
+    5. Added Summary Metric Cards (Sales by Card, Sales by Cash, Received Amount, Credit Amount, Excess Amount) matching the design and calculations from Cashier Settlement Report, and added `excessAmount` to `SettlementReportClass`.
+* **Impact**: Region filter now works seamlessly with Firestore queries; region filter is now a compact dropdown instead of separate chips; and entering the screen defaults to today's date filter.
+* **How to Revert**:
+  - In `financeManagerMainProvider.dart`, remove `query.where('REGION_ID', isEqualTo: _currentSettlementRegionId)` from `_buildSettlementBaseQuery()`.
+  - Revert `FinanceSettlementTab` in `finance_settlement_report.dart` back to using `CustomTabBarForFM`.
+
+---
+
+### 23. Cashier & Head Cashier Settlement Report Summary Aggregations
+* **Files**:
+  - `lib/Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart`
+  - `lib/Modules/Cashier(Web)/Views/cashier_settlementreport.dart`
+  - `lib/Modules/Head Cashier/views/Settlement Report/headCashierSettlementReport.dart`
+* **Issue**:
+  - The summary cards (Sales by Card, Sales by Cash, Received Amount, Credit Amount, Excess Amount) were deriving their values inline via `value.settlements.fold(...)`.
+  - Because `settlements` only holds documents for the currently active pagination page (15 items), navigating to another page caused the cards to recalculate and show only that page's sum instead of the overall totals for the selected filters.
+  - Firestore `query.aggregate(sum(...))` threw a missing index precondition error on range-filtered queries, causing totals to display `0.00`.
+* **Resolution**:
+  1. Updated `fetchTotalDocCount` in `CashierSettlementProvider` to fetch the matching dataset records via `query.get()` and calculate `_totalDocs` along with exact dataset-wide totals (`_totalSalesByCard`, `_totalSalesByCash`, `_totalCashReceived`, `_totalCreditAmount`, `_totalExcessAmount`).
+  2. Added fallback logic to getters (`totalSalesByCard`, etc.):
+     - If text search is active (`isSearchActive`), returns folded sum from search results.
+     - If dataset totals are loaded (`!= 0.0`), returns dataset totals across all pages.
+     - During initial load before totals finish, falls back to folding the currently loaded settlements so `0.00` is never shown when data is present.
+  3. Bound summary cards in `cashier_settlementreport.dart` and `headCashierSettlementReport.dart` to the provider aggregate getters.
+* **Impact**: Total summary metrics remain consistent across pagination pages, showing exact totals for the entire filtered dataset without index errors.
+* **How to Revert**:
+  - In `cashierSettlementProvider.dart`, revert `fetchTotalDocCount` back to `query.count().get()`.
+  - In `cashier_settlementreport.dart` and `headCashierSettlementReport.dart`, revert cards to fold over `value.settlements`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
