@@ -591,6 +591,9 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                   ),
                 ),
                 ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: blue3F9D,
+                  ),
                   onPressed: () {
                     DateTime? start;
                     DateTime? end;
@@ -850,13 +853,16 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: grey5454.withOpacity(0.3),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
                           Icons.calendar_month,
-                          color: grey5454,
+                          color: blue3F9D,
                           size: 20,
                         ),
                         const SizedBox(width: 8),
@@ -865,8 +871,14 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                               ? homeProvider.serviceAgreementDateTime
                               : "Select Date Range",
                           style: GoogleFonts.poppins(
-                            color: grey5454,
-                            fontWeight: FontWeight.w400,
+                            color:
+                                homeProvider.serviceAgreementDateTime.isNotEmpty
+                                    ? black0000
+                                    : grey5454,
+                            fontWeight:
+                                homeProvider.serviceAgreementDateTime.isNotEmpty
+                                    ? FontWeight.w500
+                                    : FontWeight.w400,
                             fontSize: 13,
                           ),
                         ),
@@ -967,61 +979,65 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
               ],
             ),
             const SizedBox(height: 16),
-            categoryProvider.isBackendServerNotFound
-                ? Expanded(
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.cloud_off,
-                              size: 64, color: Colors.redAccent),
-                          const SizedBox(height: 16),
-                          const Text(
-                            "Backend server not found",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.redAccent,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            "Please ensure the backend server is running and try again.",
-                            style:
-                                TextStyle(fontSize: 14, color: Colors.grey),
-                          ),
-                          const SizedBox(height: 16),
-                          ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: blue0DED,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 24, vertical: 12),
-                            ),
-                            onPressed: () {
-                              _fetchAgreementsAndCounts();
-                            },
-                            icon: const Icon(Icons.refresh,
-                                color: Colors.white),
-                            label: const Text(
-                              "Retry",
-                              style: TextStyle(color: Colors.white),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : categoryProvider.isLoadingService
-                    ? const Expanded(
+            Consumer<MainProvider>(
+              builder: (context, value, child) {
+                return value.isBackendServerNotFound
+                    ? Expanded(
                         child: Center(
-                          child: CircularProgressIndicator(),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.cloud_off,
+                                  size: 64, color: Colors.redAccent),
+                              const SizedBox(height: 16),
+                              const Text(
+                                "Backend server not found",
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.redAccent,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                "Please ensure the backend server is running and try again.",
+                                style: TextStyle(
+                                    fontSize: 14, color: Colors.grey),
+                              ),
+                              const SizedBox(height: 16),
+                              ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: blue0DED,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 24, vertical: 12),
+                                ),
+                                onPressed: () {
+                                  _fetchAgreementsAndCounts();
+                                },
+                                icon: const Icon(Icons.refresh,
+                                    color: Colors.white),
+                                label: const Text(
+                                  "Retry",
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       )
-                    : Expanded(
-                        child: ServiceAgreementForSalesManagerGM(
-                          userPhone: widget.userPhone,
-                        ),
-                      ),
+                    : value.isLoadingService
+                        ? const Expanded(
+                            child: Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          )
+                        : Expanded(
+                            child: ServiceAgreementForSalesManagerGM(
+                              userPhone: widget.userPhone,
+                            ),
+                          );
+              },
+            ),
             if (!categoryProvider.isBackendServerNotFound &&
                 !categoryProvider.isLoadingService &&
                 categoryProvider
