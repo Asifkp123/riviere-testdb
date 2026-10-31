@@ -525,8 +525,11 @@ class _ProductWiseSalesReportState extends State<ProductWiseSalesReport> {
                                   optionsViewBuilder:
                                       (context, onSelected, options) {
                                     return Material(
+                                      color: Colors.white,
                                       elevation: 4,
+                                      borderRadius: BorderRadius.circular(10),
                                       child: Container(
+                                        color: Colors.white,
                                         constraints: const BoxConstraints(
                                             maxHeight: 200),
                                         child: ListView.builder(
@@ -660,8 +663,11 @@ class _ProductWiseSalesReportState extends State<ProductWiseSalesReport> {
                                   optionsViewBuilder:
                                       (context, onSelected, options) {
                                     return Material(
+                                      color: Colors.white,
                                       elevation: 4,
+                                      borderRadius: BorderRadius.circular(10),
                                       child: Container(
+                                        color: Colors.white,
                                         constraints: const BoxConstraints(
                                             maxHeight: 200),
                                         child: ListView.builder(
@@ -1392,8 +1398,11 @@ class _ProductWiseSalesReportGMHomeState
                                   optionsViewBuilder:
                                       (context, onSelected, options) {
                                     return Material(
+                                      color: Colors.white,
                                       elevation: 4,
+                                      borderRadius: BorderRadius.circular(10),
                                       child: Container(
+                                        color: Colors.white,
                                         constraints: const BoxConstraints(
                                             maxHeight: 200),
                                         child: ListView.builder(
@@ -1527,8 +1536,11 @@ class _ProductWiseSalesReportGMHomeState
                                   optionsViewBuilder:
                                       (context, onSelected, options) {
                                     return Material(
+                                      color: Colors.white,
                                       elevation: 4,
+                                      borderRadius: BorderRadius.circular(10),
                                       child: Container(
+                                        color: Colors.white,
                                         constraints: const BoxConstraints(
                                             maxHeight: 200),
                                         child: ListView.builder(
