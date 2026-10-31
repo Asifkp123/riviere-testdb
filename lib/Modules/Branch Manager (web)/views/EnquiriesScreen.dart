@@ -11,6 +11,7 @@ import 'new_enquiry_details_for_bm.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
@@ -190,7 +191,8 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
         Provider.of<SalesManagerMainProvider>(context, listen: false);
     salesPro.selectedNewEnquiryRoute = '';
     salesPro.getSalesManagerRoutesAndExecutives(_selectedRegionId);
-    salesPro.fetchEnquiriesPaginated(_selectedRegionId, isRefresh: true);
+    salesPro.fetchEnquiriesPaginated(_selectedRegionId,
+        regionName: _selectedRegionName, isRefresh: true);
   }
 
   void _fetchDataForCurrentSelection() {
@@ -198,7 +200,8 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
         Provider.of<SalesManagerMainProvider>(context, listen: false);
     salesPro.enquiryLimit = rowsPerPage;
     salesPro.getSalesManagerRoutesAndExecutives(_selectedRegionId);
-    salesPro.fetchEnquiriesPaginated(_selectedRegionId, isRefresh: true);
+    salesPro.fetchEnquiriesPaginated(_selectedRegionId,
+        regionName: _selectedRegionName, isRefresh: true);
   }
 
   void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
@@ -252,7 +255,8 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
             ? _selectedRegionId
             : widget.addedRegion;
         salesPro.enquiryLimit = newValue;
-        salesPro.fetchEnquiriesPaginated(currentRegionId, isRefresh: true);
+        salesPro.fetchEnquiriesPaginated(currentRegionId,
+            regionName: _selectedRegionName, isRefresh: true);
       }
     });
   }
@@ -271,7 +275,8 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
         final currentRegionId = _selectedRegionId.isNotEmpty
             ? _selectedRegionId
             : widget.addedRegion;
-        salesPro.fetchEnquiryPage(page, currentRegionId);
+        salesPro.fetchEnquiryPage(page, currentRegionId,
+            regionName: _selectedRegionName);
       },
       onRowsPerPageTap: (details) {
         _showRowsPerPageMenu(context, details);
@@ -492,7 +497,8 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                             setState(() {
                               currentPage = 1;
                             });
-                            salesPro.setEnquiryFilterDateRange(null, null, regionId);
+                            salesPro.setEnquiryFilterDateRange(null, null, regionId,
+                                regionName: _selectedRegionName);
                             Navigator.pop(ctx);
                           },
                           child: const Text(
@@ -531,7 +537,8 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                                     currentPage = 1;
                                   });
                                   salesPro.setEnquiryFilterDateRange(
-                                      s, e, regionId);
+                                      s, e, regionId,
+                                      regionName: _selectedRegionName);
                                   Navigator.pop(ctx);
                                 } else {
                                   ScaffoldMessenger.of(context).showSnackBar(
@@ -558,7 +565,8 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                                   currentPage = 1;
                                 });
                                 salesPro.setEnquiryFilterDateRange(
-                                    tempStart!, end, regionId);
+                                    tempStart!, end, regionId,
+                                    regionName: _selectedRegionName);
                               }
                               Navigator.pop(ctx);
                             }
@@ -604,14 +612,30 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
         fontWeight: wt600,
         fontSize: 16,
         onBackPressed: () {
-          // value.backEnqu();
-          back(context);
+          final dashboardProvider =
+              Provider.of<DashboardScreenProviderForBM>(context, listen: false);
+          if (dashboardProvider.newEnqu == true) {
+            dashboardProvider.backEnqu();
+          } else if (Navigator.of(context).canPop()) {
+            back(context);
+          } else {
+            dashboardProvider.backEnqu();
+          }
         },
       ),
       body: Padding(
         padding: const EdgeInsets.all(14.0),
-        child: Column(
-          children: [
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          padding: const EdgeInsets.all(16.0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: whiteEBEB),
+          ),
+          child: Column(
+            children: [
             // FILTERS ROW
             Consumer<SalesManagerMainProvider>(
               builder: (context, salesPro, child) {
@@ -841,7 +865,9 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                                     setState(() {
                                       currentPage = 1;
                                     });
-                                    salesPro.filterEnquiriesByRoutePaginated(null, currentRegionId);
+                                    salesPro.filterEnquiriesByRoutePaginated(
+                                        null, currentRegionId,
+                                        regionName: _selectedRegionName);
                                   }
                                 },
                                 decoration: InputDecoration(
@@ -857,7 +883,9 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                                             setState(() {
                                               currentPage = 1;
                                             });
-                                            salesPro.filterEnquiriesByRoutePaginated(null, currentRegionId);
+                                            salesPro.filterEnquiriesByRoutePaginated(
+                                                null, currentRegionId,
+                                                regionName: _selectedRegionName);
                                             FocusScope.of(context).unfocus();
                                           },
                                           child: const Icon(Icons.clear, size: 18),
@@ -870,7 +898,9 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                               setState(() {
                                 currentPage = 1;
                               });
-                              salesPro.filterEnquiriesByRoutePaginated(suggestion, currentRegionId);
+                              salesPro.filterEnquiriesByRoutePaginated(
+                                  suggestion, currentRegionId,
+                                  regionName: _selectedRegionName);
                             },
                           ),
                         ),
@@ -883,7 +913,8 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
                             currentPage = 1;
                           });
                           _routeTextController?.clear();
-                          salesPro.clearEnquiryFilters(currentRegionId);
+                          salesPro.clearEnquiryFilters(currentRegionId,
+                              regionName: _selectedRegionName);
                           salesPro.getSalesManagerRoutesAndExecutives(currentRegionId);
                           final branchProvider =
                               Provider.of<BranchManagerProvider>(context, listen: false);
@@ -955,69 +986,138 @@ class _NewEnqueryScrennBMState extends State<NewEnqueryScrennBM> {
             ),
             // PAGINATED LIST VIEW
             Expanded(
-              child: Column(
-                children: [
-                 
-                  sizedBoxHT10,
-                  Expanded(
-                    child: Consumer<SalesManagerMainProvider>(
-                      builder: (context58, val, child) {
-                        if (val.isEnquiryLoading) {
-                          return const Center(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 40.0),
-                              child: CircularProgressIndicator(),
-                            ),
-                          );
-                        }
+              child: Consumer<SalesManagerMainProvider>(
+                builder: (context58, value, child) {
+                  if (value.isBackendServerNotFound) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                      }
+                    });
+                  }
 
-                        List<EnquiryModel> enquiryList = val.filteredEnquirySM;
-                        if (enquiryList.isEmpty) {
-                          return SizedBox(
-                              height: height / 2.5,
-                              child: const Center(
-                                  child: Text_Widget(
-                                text: "No enquiries found",
-                                fontSize: 15,
-                              )));
-                        }
-                        return ListView.separated(
-                            itemBuilder: (context, index) => InkWell(
-                              onTap: () {
-                                callNext(
-                                    NewEnquiryDetailsForBM(
-                                      enquiry: enquiryList[index],
-                                      addedRegion: _selectedRegionId.isNotEmpty
-                                          ? _selectedRegionId
-                                          : widget.addedRegion,
+                  return Column(
+                    children: [
+                      sizedBoxHT10,
+                      value.isEnquiryLoading
+                          ? const Expanded(
+                              child: Center(
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 40.0),
+                                  child: CircularProgressIndicator(
+                                    color: blue0DED,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : value.isBackendServerNotFound
+                              ? Expanded(
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(Icons.cloud_off,
+                                            size: 64, color: Colors.redAccent),
+                                        const SizedBox(height: 16),
+                                        const Text(
+                                          "Backend server not found",
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.redAccent,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        const Text(
+                                          "Please ensure the backend server is running and try again.",
+                                          style: TextStyle(
+                                              fontSize: 14, color: Colors.grey),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        ElevatedButton.icon(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: blue0DED,
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 24, vertical: 12),
+                                          ),
+                                          onPressed: () {
+                                            value.fetchEnquiriesPaginated(
+                                              _selectedRegionId.isNotEmpty
+                                                  ? _selectedRegionId
+                                                  : widget.addedRegion,
+                                              regionName: _selectedRegionName,
+                                              isRefresh: true,
+                                              context: context,
+                                            );
+                                          },
+                                          icon: const Icon(Icons.refresh,
+                                              color: Colors.white),
+                                          label: const Text(
+                                            "Retry",
+                                            style: TextStyle(color: Colors.white),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    context);
-                              },
-                              child: AdminEnquiryCard(
-                                  enquiry: enquiryList[index]),
-                            ),
-                            separatorBuilder: (context, index) => sizedBoxHT10,
-                            itemCount: enquiryList.length);
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Consumer<SalesManagerMainProvider>(
-                    builder: (context, salesPro, child) {
-                      final int totalPages = salesPro.enquiryTotalDocs > 0
-                          ? (salesPro.enquiryTotalDocs / rowsPerPage).ceil().clamp(1, 1 << 30)
-                          : (salesPro.enquiryTotalPages > 0
-                              ? salesPro.enquiryTotalPages
-                              : 1);
-                      final int currentPg =
-                          currentPage.clamp(1, totalPages > 0 ? totalPages : 1);
-                      return _buildPaginationRow(salesPro, currentPg, totalPages);
-                    },
-                  ),
-                ],
+                                  ),
+                                )
+                              : value.filteredEnquirySM.isEmpty
+                                  ? Expanded(
+                                      child: SizedBox(
+                                        height: height / 2.5,
+                                        child: const Center(
+                                          child: Text_Widget(
+                                            text: "No enquiries found",
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  : Expanded(
+                                      child: ListView.separated(
+                                        itemBuilder: (context, index) {
+                                          final enquiryList = value.filteredEnquirySM;
+                                          return InkWell(
+                                            onTap: () {
+                                              callNext(
+                                                  NewEnquiryDetailsForBM(
+                                                    enquiry: enquiryList[index],
+                                                    addedRegion: _selectedRegionId.isNotEmpty
+                                                        ? _selectedRegionId
+                                                        : widget.addedRegion,
+                                                  ),
+                                                  context);
+                                            },
+                                            child: AdminEnquiryCard(
+                                                enquiry: enquiryList[index]),
+                                          );
+                                        },
+                                        separatorBuilder: (context, index) => sizedBoxHT10,
+                                        itemCount: value.filteredEnquirySM.length,
+                                      ),
+                                    ),
+                      if (!value.isBackendServerNotFound) ...[
+                        const SizedBox(height: 10),
+                        Builder(
+                          builder: (context) {
+                            final int totalPages = value.enquiryTotalDocs > 0
+                                ? (value.enquiryTotalDocs / rowsPerPage).ceil().clamp(1, 1 << 30)
+                                : (value.enquiryTotalPages > 0
+                                    ? value.enquiryTotalPages
+                                    : 1);
+                            final int currentPg =
+                                currentPage.clamp(1, totalPages > 0 ? totalPages : 1);
+                            return _buildPaginationRow(value, currentPg, totalPages);
+                          },
+                        ),
+                      ],
+                    ],
+                  );
+                },
               ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );

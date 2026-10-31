@@ -8,6 +8,7 @@ import 'package:riviere/Modules/Admin(web)/views/new%20enquiry/new_enquires_for_
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/TodaySalesOverView.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Product_wise_sales_Report.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/New%20Customers/newCustomerScreen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/EnquiriesScreen_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/Views/productWiseSalesReport.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/widgets/datePickerHeaderSection.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/widgets/graphSection.dart';
@@ -324,17 +325,13 @@ class DashboardScreen_GM extends StatelessWidget {
                                           return Expanded(
                                             child: InkWell(
                                               onTap: () {
-                                                adminProvider.setSelectedLocRegions('All', context);
-                                                if (!adminWebProvider
-                                                    .isLoadingEnquiries) {
-                                                  adminWebProvider.refresh();
-                                                  callNext( NewEnquiresForAdmin(from: "gm",), context);
+                                                mainpro.fetchRegionsForGM();
+                                                try {
+                                                  final gmDashboard = Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+                                                  gmDashboard.showNewEnquiriesScreen();
+                                                } catch (_) {
+                                                  callNext(const NewEnquiryScreenGM(), context);
                                                 }
-                                                // DateTime day = salesManagerPro.homeSelectedDate;
-                                                // DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                                // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                                // salesManagerPro.fetchEnquiries(regionId??'',firstDate,endDate);
-                                                // callNext(NewEnqueryScrennBM(addedRegion:regionId??''), context);
                                               },
                                               child: Container(
                                                 width: 150,

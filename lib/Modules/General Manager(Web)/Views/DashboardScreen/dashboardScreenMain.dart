@@ -68,6 +68,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/NewCustomers.d
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/PendingTask.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/ReportScreen/ReportScreenGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/othercallGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/EnquiriesScreen_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Customer/CustomerToggle.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Driver%20GM/Driver%20Toggle%20GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Driver%20GM/DriverViewActive_GM.dart';
@@ -478,6 +479,8 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
             return ServiceAgreementForGM();
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentTabbar();
+          if (sidebarProvider.showNewEnquiries == true)
+            return const NewEnquiryScreenGM();
           return sections[0];
 
         case 2:

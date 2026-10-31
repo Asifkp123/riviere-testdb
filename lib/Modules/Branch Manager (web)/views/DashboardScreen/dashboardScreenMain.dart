@@ -38,6 +38,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Report
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Route.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/EnquiriesScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/RouteScreen_BM.dart';
 // import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/Store%20Operators/Store%20Operators.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/Store%20Operators/Store%20Operators.dart';
@@ -78,7 +79,7 @@ import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dar
 import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import '../../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
-import '../../../Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporate_customers_screen.dart';
 import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../Branch Controller/branchProvider.dart';
 import '../../Branch Controller/creditSettlementProviderBM.dart';
@@ -337,15 +338,18 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       // HeadCashierScreenBM(),
       SettlementreportBranch(
         regionId: widget.regionId,
+        regionName: widget.regionName,
       ),
 
       /// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(
         regionId: widget.regionId,
+        regionName: widget.regionName,
       ),
       CorporateCustomersScreenBm(
         regionId: widget.regionId,
+        regionName: widget.regionName,
       ),
       CurrentStatusScreenBm(
         regionId: widget.regionId,
@@ -439,8 +443,21 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
                   : widget.regionName,
               from: sidebarProvider.fromShortage ?? '',
             );
-          // if (sidebarProvider.newEnqu == true)
-          //   return callNext(NewEnqueryScrennBM(addedRegion: widget.regionId,), context);
+          if (sidebarProvider.newEnqu == true)
+            return NewEnqueryScrennBM(
+              addedRegion: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionName: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName
+                  : widget.regionName,
+            );
           return sections[0];
         case 2:
           if (sidebarProvider.showDriverActive == true)
@@ -503,6 +520,21 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
                   ? sidebarProvider.selectedRegionName
                   : widget.regionName,
               from: sidebarProvider.fromShortage ?? '',
+            );
+          if (sidebarProvider.newEnqu == true)
+            return NewEnqueryScrennBM(
+              addedRegion: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionId: (sidebarProvider.selectedRegionId != null &&
+                      sidebarProvider.selectedRegionId!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionId!
+                  : widget.regionId,
+              regionName: (sidebarProvider.selectedRegionName != null &&
+                      sidebarProvider.selectedRegionName!.isNotEmpty)
+                  ? sidebarProvider.selectedRegionName
+                  : widget.regionName,
             );
 
           if (sidebarProvider.showBuildSettingsScreen == true)

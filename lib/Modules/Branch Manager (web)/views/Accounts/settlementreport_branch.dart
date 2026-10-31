@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Constants/myColors.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -16,7 +17,8 @@ import 'dart:math' as math;
 
 class SettlementreportBranch extends StatefulWidget {
   final String regionId;
-  const SettlementreportBranch({super.key, required this.regionId});
+  final String? regionName;
+  const SettlementreportBranch({super.key, required this.regionId, this.regionName});
 
   @override
   State<SettlementreportBranch> createState() => _SettlementreportBranchState();
@@ -24,20 +26,200 @@ class SettlementreportBranch extends StatefulWidget {
 
 class _SettlementreportBranchState extends State<SettlementreportBranch> {
   final ScrollController verticalScrollCT = ScrollController();
+  String? _userRegion;
+  List<Map<String, String>> _assignedRegions = [];
+  String _selectedRegionId = '';
+  String _selectedRegionName = '';
+
+  String get _effectiveRegion =>
+      _selectedRegionName.isNotEmpty
+          ? _selectedRegionName
+          : (_selectedRegionId.isNotEmpty
+              ? _selectedRegionId
+              : (_userRegion ?? widget.regionId));
+
+  String get _effectiveRegionId =>
+      _selectedRegionId.isNotEmpty
+          ? _selectedRegionId
+          : widget.regionId;
 
   @override
   void initState() {
     super.initState();
+    _selectedRegionId = widget.regionId;
+    _selectedRegionName = widget.regionName ?? '';
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String userRegion = prefs.getString('region') ?? prefs.getString('regionId') ?? widget.regionId;
+      _userRegion = prefs.getString('region') ?? widget.regionId;
       if (!mounted) return;
       final settlementProvider =
           Provider.of<SettlementReportProviderBM>(context, listen: false);
-     // settlementProvider.fetchRegionsForSettlement();
-      settlementProvider.resetAndFetchPendingTaskProvider(userRegion: userRegion);
-      //settlementProvider.setToRouteList(userRegion);
+      settlementProvider.searchController.removeListener(_onSearchChanged);
+      settlementProvider.searchController.addListener(_onSearchChanged);
+      await _loadAssignedRegions();
     });
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = widget.regionName ?? prefs.getString('region') ?? '';
+      final singleId = widget.regionId.isNotEmpty ? widget.regionId : (prefs.getString('regionId') ?? '');
+      if (singleRegion.isNotEmpty) {
+        names = [singleRegion];
+        ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint("Error fetching regions in settlementreport_branch: $e");
+      }
+    }
+
+    List<Map<String, String>> regions = [];
+    for (int i = 0; i < names.length; i++) {
+      final name = names[i].trim();
+      final id = (i < ids.length && ids[i].trim().isNotEmpty) ? ids[i].trim() : name;
+      regions.add({
+        'name': name,
+        'id': id,
+      });
+    }
+
+    if (regions.isEmpty) {
+      final fallbackName = widget.regionName ?? prefs.getString('region') ?? '';
+      final fallbackId = widget.regionId.isNotEmpty ? widget.regionId : (prefs.getString('regionId') ?? '');
+      if (fallbackName.isNotEmpty || fallbackId.isNotEmpty) {
+        regions.add({
+          'name': fallbackName.isNotEmpty ? fallbackName : fallbackId,
+          'id': fallbackId.isNotEmpty ? fallbackId : fallbackName,
+        });
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _assignedRegions = regions;
+        if (_selectedRegionName.isEmpty && regions.isNotEmpty) {
+          final match = regions.firstWhere(
+            (r) => (widget.regionId.isNotEmpty && r['id'] == widget.regionId) ||
+                   (widget.regionName != null && widget.regionName!.isNotEmpty && r['name'] == widget.regionName),
+            orElse: () => regions.first,
+          );
+          _selectedRegionName = match['name'] ?? '';
+          _selectedRegionId = match['id'] ?? '';
+        }
+      });
+
+      final settlementProvider =
+          Provider.of<SettlementReportProviderBM>(context, listen: false);
+
+      settlementProvider.setSelectedRouteNo(null);
+      settlementProvider.setSelectedStaff(null);
+      await settlementProvider.resetAndFetchPendingTaskProvider(
+        userRegion: _effectiveRegion,
+        userRegionId: _effectiveRegionId,
+      );
+    }
+  }
+
+  Future<void> _onRegionSelected(Map<String, String> region) async {
+    final newId = region['id'] ?? '';
+    final newName = region['name'] ?? '';
+    if (_selectedRegionId == newId && _selectedRegionName == newName) {
+      return;
+    }
+    setState(() {
+      _selectedRegionId = newId;
+      _selectedRegionName = newName;
+    });
+
+    final settlementProvider =
+        Provider.of<SettlementReportProviderBM>(context, listen: false);
+
+    // Reset route and staff selections when region changes
+    settlementProvider.setSelectedRouteNo(null);
+    settlementProvider.setSelectedStaff(null);
+
+    // Fetch routes strictly for the selected region
+    await settlementProvider.setToRouteList(_selectedRegionId, _selectedRegionName);
+
+    // Fetch staff list for the new region if staff type is selected
+    if (settlementProvider.selectedStaffType != null &&
+        settlementProvider.selectedStaffType!.isNotEmpty) {
+      await settlementProvider.fetchStaffList(
+        region: _effectiveRegion,
+        staffJobRole: settlementProvider.selectedStaffType,
+      );
+    }
+
+    // Fetch settlements for the selected region
+    await settlementProvider.fetchSettlements(
+      isRefresh: true,
+      regionId: _effectiveRegion,
+    );
+  }
+
+  void _onSearchChanged() {
+    if (mounted) {
+      Provider.of<SettlementReportProviderBM>(context, listen: false)
+          .applySearchFromController();
+    }
   }
 
   @override
@@ -185,6 +367,20 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                     0.0, (sum, item) => sum + item.cashReceived),
                                 width: width,
                               ),
+                              const SizedBox(width: 12),
+                              _buildSummaryCard(
+                                title: "Credit Amount(AED)",
+                                amount: value.settlements.fold(
+                                    0.0, (sum, item) => sum + item.credit),
+                                width: width,
+                              ),
+                              const SizedBox(width: 12),
+                              _buildSummaryCard(
+                                title: "Excess Amount(AED)",
+                                amount: value.settlements.fold(
+                                    0.0, (sum, item) => sum + item.excessAmount),
+                                width: width,
+                              ),
                             ],
                           ),
                         ),
@@ -203,6 +399,34 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                   controller: value.searchController,
                                   hintText: 'Search Here',
                                 ),
+                                if (_assignedRegions.isNotEmpty)
+                                  CustomDropdownButton(
+                                    options: _assignedRegions
+                                        .map((e) => e['name'] ?? '')
+                                        .where((e) => e.isNotEmpty)
+                                        .toList(),
+                                    initialValue: _selectedRegionName.isNotEmpty
+                                        ? _selectedRegionName
+                                        : null,
+                                    hintText: "Region",
+                                    width: 150,
+                                    onSelected: (String val) {
+                                      final match = _assignedRegions.firstWhere(
+                                        (r) => r['name'] == val,
+                                        orElse: () => {'name': val, 'id': val},
+                                      );
+                                      _onRegionSelected(match);
+                                    },
+                                    onChanged: (String val) {
+                                      final match = _assignedRegions.firstWhere(
+                                        (r) => r['name']?.toLowerCase() == val.trim().toLowerCase(),
+                                        orElse: () => {},
+                                      );
+                                      if (match.isNotEmpty) {
+                                        _onRegionSelected(match);
+                                      }
+                                    },
+                                  ),
                                 SizedBox(
                                   width: 240,
                                   child: AppDateButton(
@@ -216,10 +440,12 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                         value.setFilterFromDate(start);
                                         value.setFilterToDate(end ?? start);
                                       }
+                                      value.fetchSettlements(isRefresh: true, regionId: _effectiveRegion);
                                     },
                                     onClear: () {
                                       value.setFilterFromDate(null);
                                       value.setFilterToDate(null);
+                                      value.fetchSettlements(isRefresh: true, regionId: _effectiveRegion);
                                     },
                                   ),
                                 ),
@@ -230,10 +456,12 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                   width: 120,
                                   onSelected: (String val) {
                                     value.setSelectedRouteNo(val);
+                                    value.fetchSettlements(isRefresh: true, regionId: _effectiveRegion);
                                   },
                                   onChanged: (String val) {
                                     if (val.isEmpty) {
                                       value.setSelectedRouteNo(null);
+                                      value.fetchSettlements(isRefresh: true, regionId: _effectiveRegion);
                                     }
                                   },
                                 ),
@@ -248,12 +476,14 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                       : null,
                                   hintText: "Staff Type",
                                   width: 140,
-                                  onSelected: (String val) {
-                                    value.setSelectedStaffType(val, regionId: widget.regionId);
+                                  onSelected: (String val) async {
+                                    await value.setSelectedStaffType(val, regionId: _effectiveRegion);
+                                    value.fetchSettlements(isRefresh: true, regionId: _effectiveRegion);
                                   },
-                                  onChanged: (String val) {
+                                  onChanged: (String val) async {
                                     if (val.isEmpty) {
-                                      value.setSelectedStaffType(null, regionId: widget.regionId);
+                                      await value.setSelectedStaffType(null, regionId: _effectiveRegion);
+                                      value.fetchSettlements(isRefresh: true, regionId: _effectiveRegion);
                                     }
                                   },
                                 ),
@@ -264,10 +494,12 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                   width: 160,
                                   onSelected: (String val) {
                                     value.setSelectedStaff(val);
+                                    value.fetchSettlements(isRefresh: true, regionId: _effectiveRegion);
                                   },
                                   onChanged: (String val) {
                                     if (val.isEmpty) {
                                       value.setSelectedStaff(null);
+                                      value.fetchSettlements(isRefresh: true, regionId: _effectiveRegion);
                                     }
                                   },
                                 ),
@@ -276,13 +508,16 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                   children: [
                                     SearchButton(
                                       onTap: () {
-                                        value.fetchSettlements(isRefresh: true, regionId: widget.regionId);
+                                        value.fetchSettlements(isRefresh: true, regionId: _effectiveRegion);
                                       },
                                     ),
                                     sizedBoxWT12,
                                     RefreshButton(
                                       onTap: () {
-                                        value.resetAndFetchPendingTaskProvider(userRegion: widget.regionId);
+                                        value.resetAndFetchPendingTaskProvider(
+                                          userRegion: _effectiveRegion,
+                                          userRegionId: _effectiveRegionId,
+                                        );
                                       },
                                     ),
                                     sizedBoxWT12,
@@ -290,7 +525,11 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                       isLoading: value.isDownloadingSettlementExcel,
                                       progress: value.settlementExcelProgress,
                                       onTap: () {
-                                        value.downloadSettlementReportExcel(context, widget.regionId);
+                                        value.downloadSettlementReportExcel(
+                                          context,
+                                          _effectiveRegionId,
+                                          _effectiveRegion,
+                                        );
                                       },
                                     ),
                                   ],
@@ -576,6 +815,17 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                         ),
                                       ),
                                     ),
+                                    SizedBox(
+                                      width: width / 6,
+                                      child: Text(
+                                        "Excess Amount",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
                                     // SizedBox(
                                     //   width: width / 5.5,
                                     //   child: Text(
@@ -657,6 +907,7 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                               19: FixedColumnWidth(width / 6),
                                               20: FixedColumnWidth(width / 6),
                                               21: FixedColumnWidth(width / 6),
+                                              22: FixedColumnWidth(width / 6),
                                             },
                                             children: List.generate(provider.settlements.length, (index) {
                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
@@ -1416,6 +1667,23 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                                               ),
                                                             ),
                                                           ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.only(left: 20),
+                                                        child: Text(
+                                                          settlement.excessAmount.toStringAsFixed(2),
+                                                          style: GoogleFonts.poppins(
+                                                            color: black1111,
+                                                            fontWeight: FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
                                                         ),
                                                       ),
                                                     ),

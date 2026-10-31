@@ -2390,7 +2390,15 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
     }
 
-    extraAgreementAccessoriesList = accessoriesList.toSet().toList();
+    // Deduplicate accessories by normalized product name
+    final Map<String, ProductModel> uniqueAccessoriesMap = {};
+    for (var item in accessoriesList) {
+      final key = item.productName.trim().toLowerCase();
+      if (key.isNotEmpty && !uniqueAccessoriesMap.containsKey(key)) {
+        uniqueAccessoriesMap[key] = item;
+      }
+    }
+    extraAgreementAccessoriesList = uniqueAccessoriesMap.values.toList();
     existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
       return ExistingProductModel(
         e.productId,
@@ -4551,6 +4559,12 @@ class SalesExecutiveProvider with ChangeNotifier {
           customerId.toLowerCase(),
         ];
 
+        print("🚨 [56] BEFORE FIRESTORE SAVE | customerId='$customerId'");
+        print("🚨 [56] BEFORE FIRESTORE SAVE | dddddddd='$docId'");
+        final queryCc = await db.collection("CUSTOMERS").doc(docId).get();
+        session.trackRead("CUSTOMERS", docId);
+        final oldData = queryCc.data();
+
         // 🟢 Generate unique customer code from backend atomically when making a sale OR creating an existing customer
         if (addedType == "Continue" || isExistingCustomer) {
           String? generatedCustomerCode = await generateCustomerCodeFromBackend(
@@ -4563,14 +4577,14 @@ class SalesExecutiveProvider with ChangeNotifier {
             customerMap["customerCode"] = generatedCustomerCode;
             enquiryMap["CUSTOMER_CODE"] = generatedCustomerCode;
             enquiryMap["customerCode"] = generatedCustomerCode;
+          } else if (customerMap["CUSTOMER_CODE"] == null || customerMap["CUSTOMER_CODE"].toString().isEmpty) {
+            final fallbackCode = (oldData?["CUSTOMER_CODE"] ?? oldData?["customerCode"])?.toString();
+            if (fallbackCode != null && fallbackCode.isNotEmpty) {
+              customerMap["CUSTOMER_CODE"] = fallbackCode;
+              customerMap["customerCode"] = fallbackCode;
+            }
           }
         }
-
-        print("🚨 [56] BEFORE FIRESTORE SAVE | customerId='$customerId'");
-        print("🚨 [56] BEFORE FIRESTORE SAVE | dddddddd='$docId'");
-        final queryCc = await db.collection("CUSTOMERS").doc(docId).get();
-        session.trackRead("CUSTOMERS", docId);
-        final oldData = queryCc.data();
         final oldAdminType = oldData?["ADDED_ADMIN_TYPE"];
         print('$customerId New Customer Doc ID ');
         if (oldAdminType == "Customer Care") {
@@ -5666,12 +5680,21 @@ class SalesExecutiveProvider with ChangeNotifier {
         // 🟢 Generate unique customer code from backend atomically for existing customer on save
         String? generatedCustomerCode = await generateCustomerCodeFromBackend(
           customerId: customerId,
-          enquiryId: docId,
+          enquiryId: (docId.isNotEmpty) ? docId : enquiryId,
           regionId: regionId,
         );
         if (generatedCustomerCode != null && generatedCustomerCode.isNotEmpty) {
           customerMap["CUSTOMER_CODE"] = generatedCustomerCode;
           customerMap["customerCode"] = generatedCustomerCode;
+        } else if (customerMap["CUSTOMER_CODE"] == null || customerMap["CUSTOMER_CODE"].toString().isEmpty) {
+          try {
+            final existingSnap = await db.collection("CUSTOMERS").doc(customerId).get();
+            final fallbackCode = (existingSnap.data()?["CUSTOMER_CODE"] ?? existingSnap.data()?["customerCode"])?.toString();
+            if (fallbackCode != null && fallbackCode.isNotEmpty) {
+              customerMap["CUSTOMER_CODE"] = fallbackCode;
+              customerMap["customerCode"] = fallbackCode;
+            }
+          } catch (_) {}
         }
 
         await db
@@ -6883,6 +6906,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       element.plans = '';
       element.salesCount = 0;
     }
+    for (var element in existingAccessoriesList) {
+      element.productSaleQuantity.clear();
+      element.productFacilityQuantity.clear();
+      element.salesCount = 0;
+      element.isSelected = false;
+      element.plans = '';
+    }
     for (var element in manualCouponList) {
       element.isSelected = false;
     }
@@ -7003,6 +7033,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       element.plans = '';
       element.salesCount = 0;
     }
+    for (var element in existingAccessoriesList) {
+      element.productSaleQuantity.clear();
+      element.productFacilityQuantity.clear();
+      element.salesCount = 0;
+      element.isSelected = false;
+      element.plans = '';
+    }
     for (var element in manualCouponList) {
       element.isSelected = false;
     }
@@ -7073,39 +7110,76 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   /// Calls backend API to generate unique Customer Code atomically inside Firestore transaction.
+  /// Includes client-side exponential backoff retry and direct Firestore recovery to handle
+  /// low network connectivity and high concurrency spikes without dropping codes.
   Future<String?> generateCustomerCodeFromBackend({
     required String customerId,
     String? enquiryId,
     String? regionId,
+    int maxRetries = 3,
   }) async {
-    try {
-      debugPrint("🟢 [CUSTOMER_CODE] Requesting customer code: customerId=$customerId, enquiryId=$enquiryId, regionId=$regionId from $backendUrl/api/customer-code/generate");
-      final response = await http.post(
-        Uri.parse('$backendUrl/api/customer-code/generate'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'customerId': customerId,
-          if (enquiryId != null && enquiryId.isNotEmpty) 'enquiryId': enquiryId,
-          if (regionId != null && regionId.isNotEmpty) 'regionId': regionId,
-          'updateCustomer': true,
-        }),
-      );
+    for (int attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        debugPrint("🟢 [CUSTOMER_CODE] Requesting customer code (attempt $attempt/$maxRetries): customerId=$customerId, enquiryId=$enquiryId, regionId=$regionId from $backendUrl/api/customer-code/generate");
+        final response = await http.post(
+          Uri.parse('$backendUrl/api/customer-code/generate'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'customerId': customerId,
+            if (enquiryId != null && enquiryId.isNotEmpty) 'enquiryId': enquiryId,
+            if (regionId != null && regionId.isNotEmpty) 'regionId': regionId,
+            'updateCustomer': true,
+          }),
+        ).timeout(const Duration(seconds: 12));
 
-      debugPrint("🟢 [CUSTOMER_CODE] Response Status: ${response.statusCode} | Body: ${response.body}");
+        debugPrint("🟢 [CUSTOMER_CODE] Response Status: ${response.statusCode} | Body: ${response.body}");
 
-      if (response.statusCode == 200) {
-        final responseData = jsonDecode(response.body);
-        if (responseData['success'] == true && responseData['data'] != null) {
-          final code = responseData['data']['customerCode']?.toString();
-          debugPrint("🟢 [CUSTOMER_CODE] Successfully allocated Customer Code: $code");
-          return code;
+        if (response.statusCode == 200) {
+          final responseData = jsonDecode(response.body);
+          if (responseData['success'] == true && responseData['data'] != null) {
+            final isRestricted = responseData['data']['isRestricted'] == true;
+            if (isRestricted) {
+              debugPrint("ℹ️ [CUSTOMER_CODE] Code generation restricted for region: $regionId");
+              return "";
+            }
+            final code = responseData['data']['customerCode']?.toString().trim();
+            if (code != null && code.isNotEmpty) {
+              debugPrint("🟢 [CUSTOMER_CODE] Successfully allocated Customer Code: $code");
+              return code;
+            }
+          }
+        } else {
+          debugPrint("❌ [CUSTOMER_CODE] Backend returned non-200 status (${response.statusCode}) on attempt $attempt");
         }
-      } else {
-        debugPrint("❌ [CUSTOMER_CODE] Backend returned non-200 status: ${response.statusCode}");
+      } catch (e) {
+        debugPrint("❌ [CUSTOMER_CODE] Network/HTTP error on attempt $attempt: $e");
       }
-    } catch (e) {
-      debugPrint("❌ [CUSTOMER_CODE] Error calling generateCustomerCodeFromBackend: $e");
+
+      // 🔄 Direct Firestore Verification / Recovery Check:
+      // In low network conditions, the backend transaction may have succeeded in writing to
+      // Firestore, but the HTTP response was dropped before reaching the mobile device.
+      try {
+        final custDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+        if (custDoc.exists && custDoc.data() != null) {
+          final existingCode = (custDoc.data()?["CUSTOMER_CODE"] ?? custDoc.data()?["customerCode"])?.toString().trim();
+          if (existingCode != null && existingCode.isNotEmpty) {
+            debugPrint("🟢 [CUSTOMER_CODE] Recovered Customer Code directly from Firestore document: $existingCode");
+            return existingCode;
+          }
+        }
+      } catch (dbErr) {
+        debugPrint("⚠️ [CUSTOMER_CODE] Direct Firestore check warning: $dbErr");
+      }
+
+      // Jittered backoff delay before next retry
+      if (attempt < maxRetries) {
+        final delayMs = 600 * attempt + (customerId.hashCode.abs() % 300);
+        debugPrint("⏳ [CUSTOMER_CODE] Retrying customer code generation in ${delayMs}ms...");
+        await Future.delayed(Duration(milliseconds: delayMs));
+      }
     }
+
+    debugPrint("❌ [CUSTOMER_CODE] Exhausted all $maxRetries attempts for customerId=$customerId");
     return null;
   }
 
@@ -7139,6 +7213,12 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (generatedCustomerCode != null && generatedCustomerCode.isNotEmpty) {
           data["CUSTOMER_CODE"] = generatedCustomerCode;
           data["customerCode"] = generatedCustomerCode;
+        } else if (data["CUSTOMER_CODE"] == null || data["CUSTOMER_CODE"].toString().isEmpty) {
+          final existingCode = (data["CUSTOMER_CODE"] ?? data["customerCode"])?.toString();
+          if (existingCode != null && existingCode.isNotEmpty) {
+            data["CUSTOMER_CODE"] = existingCode;
+            data["customerCode"] = existingCode;
+          }
         }
 
         data["LAST_SERVICE_DATE"] = DateTime.now();
@@ -8509,9 +8589,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (custJoinedDate == null && customerData.customerJoinedDate != null) {
       custJoinedDate = Timestamp.fromDate(customerData.customerJoinedDate!);
     }
-    if (custJoinedDate == null) {
-      custJoinedDate = Timestamp.fromDate(now);
-    }
+    custJoinedDate ??= Timestamp.fromDate(now);
 
     if (custJoinedDate is DateTime) {
       custJoinedDate = Timestamp.fromDate(custJoinedDate);

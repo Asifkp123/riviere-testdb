@@ -110,6 +110,7 @@ class DashboardScreenProviderForGM with ChangeNotifier {
   bool? showServiceAgreement;
   bool? showMissingAdjustment;
   bool? showTotalRaisedTickets;
+  bool? showNewEnquiries;
 
   bool? showPhoneOrder;
   bool? showSalesExecutiveActive;
@@ -276,6 +277,16 @@ class DashboardScreenProviderForGM with ChangeNotifier {
 
   void showNewCustomerScreen() {
     showNewCustomer = true;
+    notifyListeners();
+  }
+
+  void showNewEnquiriesScreen() {
+    showNewEnquiries = true;
+    notifyListeners();
+  }
+
+  void backEnquiries() {
+    showNewEnquiries = false;
     notifyListeners();
   }
 
@@ -507,6 +518,7 @@ class DashboardScreenProviderForGM with ChangeNotifier {
     showDriverVacation = false;
     showDriverLeave = false;
     showNewCustomer = false;
+    showNewEnquiries = false;
     showSalesExecutiveLeave = false;
     showSalesExecutiveVacation = false;
     showSalesExecutiveActive = false;

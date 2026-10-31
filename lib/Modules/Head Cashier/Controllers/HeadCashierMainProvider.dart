@@ -3466,6 +3466,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   int corporateCurrentPageIndex = -1;
   int corporatePageSize = 20;
   int corporateDocCount = 0;
+  String? currentCorporateRegionId;
   void corporateHeadRefresh() {
     corporatePageSize = 20;
     corporateCurrentPageIndex = -1;
@@ -3481,6 +3482,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   Future<void> fetchInitialCorporateCustomerHead({
     required DateTime startDate,
     required DateTime endDate,
+    String? regionId,
   }) async {
     if (isCorporateLoading) return;
 
@@ -3488,7 +3490,13 @@ class HeadCashierMainProvider with ChangeNotifier {
     notifyListeners();
 
     final prefs = await SharedPreferences.getInstance();
-    final savedRegionId = prefs.getString('staffRegionId');
+    final savedRegionId = (regionId != null && regionId.isNotEmpty)
+        ? regionId
+        : ((currentCorporateRegionId != null && currentCorporateRegionId!.isNotEmpty)
+            ? currentCorporateRegionId!
+            : (prefs.getString('staffRegionId') ?? ''));
+
+    currentCorporateRegionId = savedRegionId;
 
     final start = DateTime(startDate.year, startDate.month, startDate.day);
     final end = DateTime(endDate.year, endDate.month, endDate.day)
@@ -3498,8 +3506,10 @@ class HeadCashierMainProvider with ChangeNotifier {
       /// 🔢 COUNT QUERY
       Query countQuery = db
           .collection("CUSTOMERS")
-          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
-          .where('REGION_ID', isEqualTo: savedRegionId);
+          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES");
+      if (savedRegionId.isNotEmpty && savedRegionId != 'All') {
+        countQuery = countQuery.where('REGION_ID', isEqualTo: savedRegionId);
+      }
       // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
       // .where('ADDED_DATE', isLessThan: end);
 
@@ -3511,10 +3521,13 @@ class HeadCashierMainProvider with ChangeNotifier {
       /// 📄 DATA QUERY
       Query query = db
           .collection("CUSTOMERS")
-          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
-          .where('REGION_ID', isEqualTo: savedRegionId)
-          // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
-          // .where('ADDED_DATE', isLessThan: end)
+          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES");
+      if (savedRegionId.isNotEmpty && savedRegionId != 'All') {
+        query = query.where('REGION_ID', isEqualTo: savedRegionId);
+      }
+      // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
+      // .where('ADDED_DATE', isLessThan: end)
+      query = query
           .orderBy('ADDED_DATE', descending: true)
           .limit(corporatePageSize);
 
@@ -3527,6 +3540,9 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         await _processFetchedCorporateHeadData(snapshot.docs);
       } else {
+        corporatePages.clear();
+        corporateCurrentPageIndex = -1;
+        corporateLastDocument = null;
         corporatesCustomerModelList.clear();
         filteredCorporateCustomerList.clear();
       }
@@ -3538,7 +3554,7 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchNextCorporateCustomerHead() async {
+  Future<void> fetchNextCorporateCustomerHead({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchNextCorporateCustomerHead',
     );
@@ -3549,13 +3565,20 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
 
     final prefs = await SharedPreferences.getInstance();
-    final savedRegionId = prefs.getString('staffRegionId');
+    final effectiveRegionId = (regionId != null && regionId.isNotEmpty)
+        ? regionId
+        : ((currentCorporateRegionId != null && currentCorporateRegionId!.isNotEmpty)
+            ? currentCorporateRegionId!
+            : (prefs.getString('staffRegionId') ?? ''));
 
-    session.trackQuery('CUSTOMERS', 'regionId: $savedRegionId, APPROVED_CREDIT_CUSTOMER: YES');
+    session.trackQuery('CUSTOMERS', 'regionId: $effectiveRegionId, APPROVED_CREDIT_CUSTOMER: YES');
     Query query = db
         .collection("CUSTOMERS")
-        .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
-        .where('REGION_ID', isEqualTo: savedRegionId)
+        .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES");
+    if (effectiveRegionId.isNotEmpty && effectiveRegionId != 'All') {
+      query = query.where('REGION_ID', isEqualTo: effectiveRegionId);
+    }
+    query = query
         .orderBy('ADDED_DATE', descending: true)
         .limit(corporatePageSize);
 
@@ -3584,14 +3607,19 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchCorporateCustomerHeadAtPage(
-    int pageIndex,
+    int pageIndex, {
+    String? regionId,
     // DateTime startDate,
     // DateTime endDate,
-  ) async {
+  }) async {
     if (pageIndex < 0) return;
 
     isCorporateLoading = true;
     notifyListeners();
+
+    final effectiveRegionId = (regionId != null && regionId.isNotEmpty)
+        ? regionId
+        : currentCorporateRegionId;
 
     try {
       if (pageIndex < corporatePages.length) {
@@ -3600,7 +3628,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       }
 
       for (int i = corporatePages.length; i <= pageIndex; i++) {
-        await fetchNextCorporateCustomerHead();
+        await fetchNextCorporateCustomerHead(regionId: effectiveRegionId);
       }
 
       if (pageIndex < corporatePages.length) {
@@ -4022,6 +4050,8 @@ class HeadCashierMainProvider with ChangeNotifier {
     isCorporateLoading = true;
     notifyListeners();
 
+    currentCorporateRegionId = savedRegionId;
+
     final start = DateTime(startDate.year, startDate.month, startDate.day);
     final end = DateTime(endDate.year, endDate.month, endDate.day)
         .add(const Duration(days: 1));
@@ -4030,8 +4060,10 @@ class HeadCashierMainProvider with ChangeNotifier {
       /// 🔢 COUNT
       Query countQuery = db
           .collection("CUSTOMERS")
-          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
-          .where('REGION_ID', isEqualTo: savedRegionId);
+          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES");
+      if (savedRegionId.isNotEmpty && savedRegionId != 'All') {
+        countQuery = countQuery.where('REGION_ID', isEqualTo: savedRegionId);
+      }
       // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
       // .where('ADDED_DATE', isLessThan: end);
 
@@ -4043,10 +4075,13 @@ class HeadCashierMainProvider with ChangeNotifier {
       /// 📄 DATA
       Query query = db
           .collection("CUSTOMERS")
-          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
-          .where('REGION_ID', isEqualTo: savedRegionId)
-          // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
-          // .where('ADDED_DATE', isLessThan: end)
+          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES");
+      if (savedRegionId.isNotEmpty && savedRegionId != 'All') {
+        query = query.where('REGION_ID', isEqualTo: savedRegionId);
+      }
+      // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
+      // .where('ADDED_DATE', isLessThan: end)
+      query = query
           .orderBy('ADDED_DATE', descending: true)
           .limit(corporatePageSize);
 
@@ -4059,6 +4094,9 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         await _processFetchedCorporateBmData(snapshot.docs);
       } else {
+        corporatePages.clear();
+        corporateCurrentPageIndex = -1;
+        corporateLastDocument = null;
         corporatesCustomerModelList.clear();
         filteredCorporateCustomerList.clear();
       }
@@ -4070,14 +4108,18 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchNextCorporateCustomerBm(savedRegionId) async {
+  Future<void> fetchNextCorporateCustomerBm(dynamic savedRegionId) async {
     if (corporateLastDocument == null && corporatePages.isNotEmpty) return;
-    // final prefs = await SharedPreferences.getInstance();
-    // final savedRegionId = prefs.getString('staffRegionId');
+    final regionStr = (savedRegionId != null && savedRegionId.toString().isNotEmpty)
+        ? savedRegionId.toString()
+        : (currentCorporateRegionId ?? '');
     Query query = db
         .collection("CUSTOMERS")
-        .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
-        .where('REGION_ID', isEqualTo: savedRegionId)
+        .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES");
+    if (regionStr.isNotEmpty && regionStr != 'All') {
+      query = query.where('REGION_ID', isEqualTo: regionStr);
+    }
+    query = query
         .orderBy('ADDED_DATE', descending: true)
         .limit(corporatePageSize);
 
@@ -4108,6 +4150,8 @@ class HeadCashierMainProvider with ChangeNotifier {
     isCorporateLoading = true;
     notifyListeners();
 
+    final regionStr = savedRegionId.isNotEmpty ? savedRegionId : (currentCorporateRegionId ?? '');
+
     try {
       if (pageIndex < corporatePages.length) {
         corporateCurrentPageIndex = pageIndex;
@@ -4115,7 +4159,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       }
 
       for (int i = corporatePages.length; i <= pageIndex; i++) {
-        await fetchNextCorporateCustomerBm(savedRegionId);
+        await fetchNextCorporateCustomerBm(regionStr);
       }
 
       if (pageIndex < corporatePages.length) {

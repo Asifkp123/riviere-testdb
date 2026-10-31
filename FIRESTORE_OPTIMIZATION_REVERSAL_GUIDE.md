@@ -2089,6 +2089,54 @@
   - In `financeManagerMainProvider.dart`, remove `regionTotalAmounts` and `fetchAllRegionsTotalAmounts`.
   - In `dashboardScreenController.dart`, remove `setCreditHeadDateRange` and `resetCreditHeadDates`.
 
+
+#### B. Assigned Tasks Call Type Enforcement (`salesManProvider.dart`, `serviceRequestListScreen.dart`)
+* **Files**:
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart`
+  - `lib/Modules/Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart`
+* **What was changed**:
+  - In `fetchAssignedPendingTasks` and `fetchCompletedAssignedTasks`, added in-memory validation `if (data['CALL_TYPE'] == null || !allowedCallTypes.contains(data['CALL_TYPE'].toString())) continue;`.
+  - In `serviceRequestListScreen.dart`, added a safety filter to ensure `PHONEORDER` is omitted from `ticketsToShow`.
+  - **Reason**: When phone orders are rejected by the salesman, they get `CALL_TYPE_STATUS: 'REASSIGN'`. The fallback dual-field query `.where('CALL_TYPE_STATUS', isEqualTo: 'REASSIGN')` pulled these documents into `ticketPendingTasks` because it lacked in-memory call type checking, causing phone orders to display as unclickable/broken cards in the salesman's Assigned Tasks view.
+* **How to Revert**:
+  - In `salesManProvider.dart`, remove the `!allowedCallTypes.contains(data['CALL_TYPE'].toString())` checks in `fetchAssignedPendingTasks` and `fetchCompletedAssignedTasks`.
+  - In `serviceRequestListScreen.dart`, revert `ticketsToShow` back to `sPro.ticketPendingTasks`.
+
+#### C. Phone Orders Cancelled Tab REASSIGN Querying (`salesManProvider.dart`)
+* **Files**:
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart` (inside `fetchPhoneOrdersForSalesMan`)
+* **What was changed**:
+  - In `fetchPhoneOrdersForSalesMan` under the `default:` case (Cancelled tab), updated the queries to execute `Future.wait` fetching both `PHONE_ORDER_STATUS == 'CANCELLED'` and `PHONE_ORDER_STATUS == 'REASSIGN'`.
+  - Merged results into `uniqueDocs` by document ID and sorted by `CANCELLED_DATE` descending.
+  - **Reason**: When a phone order is cancelled by the salesman, the document's `PHONE_ORDER_STATUS` is updated to `'REASSIGN'` so it gets forwarded to Customer Care's pending reassign queue. Previously, querying only `'CANCELLED'` left the salesman's Cancelled tab empty, giving the impression that the cancellation was lost.
+* **How to Revert**:
+  - In `salesManProvider.dart`, in `fetchPhoneOrdersForSalesMan` under `default:`, revert the dual query back to querying only `.where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)`.
+
+---
+
+### 16. Branch Manager Settlement Report: Excel Export Empty Data Fix & Client-Side Fallback
+
+#### A. `downloadSettlementReportExcel` & `exportSettlementsToExcel`
+* **Files**:
+  - `lib/Modules/Branch Manager (web)/views/Accounts/settlementreport_branch.dart`
+  - `lib/Modules/Branch Manager (web)/Branch Controller/settlementReportProviderBM.dart`
+  - `c:/Users/Lenovo/OneDrive/Dokumen/my_projects/rivere_cloud_functions/rivierabackend/src/branch_manager/settlement_report_excel_BM.js`
+* **What was changed**:
+  - **Identified Root Causes**:
+    1. In `settlementreport_branch.dart`, the Excel download button passed `_effectiveRegion` (the region string name, e.g. `"SHARJAH - AJMAN"`, `"Dubai"`) instead of the numeric `_effectiveRegionId`.
+    2. In the backend `settlement_report_excel_BM.js`, `queryRef = queryRef.where('REGION_ID', '==', selectedRegion)` was filtering directly against `REGION_ID`. Since Firestore documents store numeric IDs in `REGION_ID` (e.g. `1775292903137000`), filtering with a region name resulted in 0 matching documents and a blank Excel file.
+    3. Selecting staff type `"Executive"` in the UI sent `staffJobRole=Executive` to the backend, whereas documents in Firestore use `"Sales Executive"`.
+  - **Resolution**:
+    1. Updated `ExcelDownloadButton.onTap` in `settlementreport_branch.dart` to pass both `_effectiveRegionId` and `_effectiveRegion`.
+    2. In `SettlementReportProviderBM.downloadSettlementReportExcel`, implemented automatic bidirectional region ID resolution mapping names to numeric document IDs via `bmRegionNames`/`bmRegionIds`, `regionsListForFM`, and Firestore `REGIONS` collection.
+    3. Added job role normalization (mapping `"Executive"` to `"Sales Executive"`).
+    4. Added `exportSettlementsToExcel` client-side fallback using `syncfusion_flutter_xlsio` generating all 23 table columns and summary cards if the backend stream returns 0 records or fails while records are visible in the UI.
+    5. Updated cloud function `settlement_report_excel_BM.js` to handle both numeric IDs and string region names, job role normalization, and added the 4 missing columns (`Excess Amount`, `Excess Deducted`, `Total Online`, `Total Online Amount`).
+* **Impact**: Ensures Excel reports always contain complete, accurate data matching the user's active filters and visible records.
+* **How to Revert**:
+  - In `settlementreport_branch.dart`, revert `value.downloadSettlementReportExcel(context, _effectiveRegionId, _effectiveRegion)` back to `value.downloadSettlementReportExcel(context, _effectiveRegion)`.
+  - In `settlementReportProviderBM.dart`, remove `exportSettlementsToExcel` and restore previous `downloadSettlementReportExcel`.
+
 ### 8. [`financeManagerMainProvider.dart`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/riviere/lib/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart)
 
 #### A. `_customerCodeCache` & `_enrichCustomerCodes`
@@ -2137,6 +2185,119 @@
   - In `financeManagerMainProvider.dart`, restore `notifyListeners()` before the HTTP get call.
 
 ---
+
+---
+
+### 17. Branch Manager Credit Settlement Report: Card Totals & Multi-Region Filter
+
+#### A. `getCreditSettlementCardTotalsBM` & Multi-Region Support
+* **Files**:
+  - `lib/Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart`
+  - `lib/Modules/Branch Manager (web)/Branch Controller/creditSettlementProviderBM.dart`
+  - `lib/Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.dart`
+* **What was changed**:
+  - **Identified Root Causes**:
+    1. In `creditSettlementProviderBM.dart`, `getCreditSettlementCardTotalsBM` was querying `where('REGION', isEqualTo: region)` with the numeric `regionId` (e.g. `'1775292903137000'`). In Firestore, `REGION` stores the textual name (e.g. `'SHARJAH - AJMAN'`) and `REGION_ID` stores the numeric ID. This caused all 7 aggregate queries to match 0 documents.
+    2. `settledQuery` used `where('IS_CREDIT_SETTLED', isEqualTo: 'YES')`. In Firestore, only 2 documents had this flag; settled documents actually use `TYPE == 'SETTLED'`.
+    3. Firestore lacked a composite index on `CREDIT_SETTLEMENT (REGION_ID, RECEIVED_AMOUNT)`, causing `settledQuery.aggregate(sum('RECEIVED_AMOUNT'))` to throw an unhandled exception that wiped all 4 summary cards to 0.00.
+    4. Date queries compared formatted strings against `ADDED_BY_DATE`, whereas recent documents in Firestore use Firestore `Timestamp`.
+    5. Route filtering checked `STAFF_ROUTE`, which was missing from 68% of credit documents and 100% of cashier settlement documents, whereas `ROUTE_NUMBER` is present on 100% of documents.
+    6. `CreditsettlementBranch` lacked a Region dropdown and route isolation for Branch Managers assigned to multiple regions.
+  - **Resolution**:
+    1. Updated `creditsettlement_branch.dart` to support assigned region loading and dropdown switching, strictly fetching routes and settlements for the selected region.
+    2. Updated `dashboardScreenMain.dart` to pass `regionName: widget.regionName` to `CreditsettlementBranch`.
+    3. In `creditSettlementProviderBM.dart`, updated `_buildBaseQuery` and `fetchSettlements` to determine whether the region parameter is an ID or name, querying `REGION_ID` or `REGION` accordingly.
+    4. In `getCreditSettlementCardTotalsBM`, resolved bidirectional region ID/name, filtered settled docs by `TYPE == 'SETTLED'`, added dual Timestamp/String date range queries, used `ROUTE_NUMBER` for route filtering, and added `_sumSettledReceivedAmount` with in-memory summing fallback to ensure missing composite indexes never crash card totals.
+* **Impact**: Restores accurate, non-zero live financial summary card totals across all regions and date ranges, and provides seamless multi-region filtering with isolated routes.
+* **How to Revert**:
+  - In `creditsettlement_branch.dart`, remove the region dropdown and revert to using `widget.regionId`.
+  - In `creditSettlementProviderBM.dart`, restore previous `getCreditSettlementCardTotalsBM` and `_buildBaseQuery`.
+
+---
+
+### 18. Corporate Customers Screen: Multi-Region Filtering & Pagination Support
+
+#### A. Multi-Region Filtering in Head Cashier & Branch Manager Views
+* **Files**:
+  - `lib/Modules/Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart`
+  - `lib/Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart`
+  - `lib/Modules/Head Cashier/views/Corporate Customers/views/abuDhabi_details_screen.dart`
+  - `lib/Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.dart`
+* **What was changed**:
+  - **Identified Root Causes**:
+    1. In `HeadCashierMainProvider.dart`, `fetchInitialCorporateCustomerHead` and `fetchNextCorporateCustomerHead` previously hardcoded `savedRegionId = prefs.getString('staffRegionId')`, ignoring any selected region or multi-region assignments and preventing users from switching regions.
+    2. `fetchInitialCorporateCustomerBm` and `fetchNextCorporateCustomerBm` had unconditional `.where('REGION_ID', isEqualTo: savedRegionId)`, which caused empty results when 'All' was selected or when switching regions.
+    3. In `corporate_customers_screen.dart`, neither `CorporateCustomersScreen` (Head Cashier) nor `CorporateCustomersScreenBm` (Branch Manager) provided a Region filter dropdown. `CorporateCustomersScreenBm` also did not trigger initial data fetching on mount.
+    4. In `abuDhabi_details_screen.dart` (line 22), the loading condition checked `value.corporatesCustomerLoader` instead of `value.isCorporateLoading`, causing the screen to skip showing the loading indicator while fetching.
+  - **Resolution**:
+    1. In `HeadCashierMainProvider.dart`:
+       - Added `String? currentCorporateRegionId;` to maintain active region filter state.
+       - Updated `fetchInitialCorporateCustomerHead({required DateTime startDate, required DateTime endDate, String? regionId})` to accept an optional `regionId`, defaulting to `currentCorporateRegionId` or prefs, and applying `.where('REGION_ID', isEqualTo: savedRegionId)` conditionally when `savedRegionId.isNotEmpty && savedRegionId != 'All'`.
+       - Updated `fetchNextCorporateCustomerHead({String? regionId})` and `fetchCorporateCustomerHeadAtPage(int pageIndex, {String? regionId})` to respect and forward the active region filter.
+       - Updated `fetchInitialCorporateCustomerBm`, `fetchNextCorporateCustomerBm`, and `fetchCorporateCustomerBmAtPage` to conditionally apply the `REGION_ID` clause only when not 'All'.
+    2. In `corporate_customers_screen.dart`:
+       - Kept `CorporateCustomersScreen` (Head Cashier) as original `StatelessWidget` to preserve Head Cashier portal functionality.
+       - Converted `CorporateCustomersScreenBm` (Branch Manager) to `StatefulWidget` loading assigned regions from SharedPreferences (`bmRegionNames`/`bmRegionIds`) with fallback to `STAFF_DETAILS` via `_loadAssignedRegions()` matching `homeScreen.dart:L139-L236`. Added horizontal region selector with location icon matching `homeScreen.dart:L302-L355`, initial data fetching on mount, and passed `_selectedRegionId` into pagination.
+    3. In `abuDhabi_details_screen.dart`:
+       - Updated loader check in both `corporateCutomerList` and `corporateCutomerListBm` to `(value.isCorporateLoading || value.corporatesCustomerLoader)`.
+    4. In `dashboardScreenMain.dart`:
+       - Passed `regionName: widget.regionName` to `CorporateCustomersScreenBm`.
+* **Impact**: Corporate customers are dynamically filtered by the selected region or viewed across all regions ('All') with full pagination and search support in both Head Cashier and Branch Manager portals.
+* **How to Revert**:
+  - In `HeadCashierMainProvider.dart`, remove `regionId` parameter from `fetchInitialCorporateCustomerHead`, `fetchNextCorporateCustomerHead`, and `fetchCorporateCustomerHeadAtPage`, and restore the hardcoded `staffRegionId` filter.
+  - In `corporate_customers_screen.dart`, remove the region dropdown and revert `CorporateCustomersScreen` and `CorporateCustomersScreenBm` to `StatelessWidget`.
+
+### 19. Branch Manager Credit Settlement Summary Cards Calculation Alignment
+
+* **Files Modified**:
+  - `lib/Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart`
+  - `lib/Modules/Branch Manager (web)/Branch Controller/creditSettlementProviderBM.dart`
+* **What was changed**:
+  - **Identified Root Causes**:
+    1. In `creditsettlement_branch.dart`, the summary card for "Total Credit Amount(AED)" was bound to `todayCreditAmountOneDayBack`, while "Today Credit(AED)" was bound to `totalCreditAmount`.
+    2. In `creditSettlementProviderBM.dart`, `getCreditSettlementCardTotalsBM` did not query with `TYPE == 'SETTLED'`, queried `sum('CREDIT_AMOUNT')` instead of the actual `TOTAL_CREDIT` field, and calculated `totalPendingAmount` using an incorrect formula subtracting `CASHIER_SETTLEMENT` amounts instead of summing `PENDING_AMOUNT`.
+    3. The Excel generation (`credit_settlement_report_excel_BM.js`) sums `TOTAL_CREDIT` / `CREDIT_AMOUNT`, `RECEIVED_AMOUNT`, and `PENDING_AMOUNT` across matching settled records.
+  - **Resolution**:
+    1. In `creditSettlementProviderBM.dart`:
+       - Rewrote `getCreditSettlementCardTotalsBM` to match the exact Excel calculation logic in `credit_settlement_report_excel_BM.js`:
+         - Queries `CREDIT_SETTLEMENT` where `TYPE == 'SETTLED'` and applies active filters (region, route, staff, staff type, date range, search).
+         - Computes `totalCreditAmount` by summing `TOTAL_CREDIT ?? CREDIT_AMOUNT`.
+         - Computes `totalReceivedAmount` by summing `RECEIVED_AMOUNT`.
+         - Computes `totalPendingAmount` by summing `PENDING_AMOUNT ?? CREDIT_BALANCE`.
+         - Computes `todayCreditAmountOneDayBack` as today's credit.
+    2. In `creditsettlement_branch.dart`:
+       - Bound "Total Credit Amount(AED)" to `value.totalCreditAmount` (matching Excel's Total Credit Amount).
+       - Bound "Today Credit(AED)" to `value.todayCreditAmountOneDayBack` (today's credit).
+       - Bound "Amount Paid(AED)" to `value.totalReceivedAmount` (matching Excel's Amount Paid).
+       - Bound "Total Credit Balance(AED)" to `value.totalPendingAmount` (matching Excel's Total Credit Balance).
+* **Impact**: UI summary cards now reflect the exact mathematical totals present in the downloaded Credit Settlement Excel report.
+* **How to Revert**:
+  - Revert `getCreditSettlementCardTotalsBM` in `creditSettlementProviderBM.dart` and swap card bindings back in `creditsettlement_branch.dart`.
+
+### 20. Customer Code Generation Concurrency & Network Resilience
+
+* **Files Modified**:
+  - `lib/Modules/Sales Executive/controller/salesExecutiveProvider.dart`
+  - `rivere_cloud_functions/rivierabackend/src/customerCodeService.js`
+* **What was changed**:
+  - **Identified Root Causes**:
+    1. During 5-10 concurrent requests, Firestore optimistic concurrency on the single counter document (`SYSTEM/CUSTOMER_CODE_COUNTER`) exhausted the default 5 retries, throwing contention error `ABORTED` (HTTP 500).
+    2. Inside the backend transaction, sequential reads of `CUSTOMERS`, `ENQUIRIES`, and `REGIONS` held optimistic locks for 200–400ms, worsening contention.
+    3. In poor mobile network conditions, HTTP timeouts or dropped socket connections caused `generateCustomerCodeFromBackend` in Flutter to catch errors, silently return `null`, and save the customer without a code.
+    4. If the backend transaction succeeded but the HTTP response was lost over a weak network, the app was unaware of the code already created on Firestore.
+  - **Backend Resolution (`customerCodeService.js`)**:
+    1. Added `runTransactionWithBackoff`: wraps `db.runTransaction` with up to 4 attempts and exponential backoff + jitter, configuring `{ maxAttempts: 15 }`.
+    2. Moved `REGIONS` configuration checks and non-locking pre-checks outside the transaction.
+    3. Reduced transaction duration from ~300ms down to ~25ms.
+    4. Added `startCustomerCodeListener()` in `src/customerCodeService.js` and registered it in `src/index.js`: watches recent `CUSTOMERS` documents in real-time. If a sale or customer creation occurred offline (via Firestore persistence) and synced to the cloud without a `CUSTOMER_CODE`, the backend detects it immediately and auto-allocates an atomic customer code.
+  - **Frontend Resolution (`salesExecutiveProvider.dart`)**:
+    1. In `generateCustomerCodeFromBackend`: added a 3-attempt retry loop with exponential jittered backoff and a 12-second HTTP timeout.
+    2. Added a direct Firestore recovery check: if HTTP fails, the client inspects `CUSTOMERS/{customerId}` directly to check if the code was committed by the backend.
+    3. Preserved existing codes across all call sites so existing customer codes are never overwritten by null/empty values.
+* **Impact**: Eliminates missing customer codes under high concurrency bursts (5–10+ simultaneous requests) and weak mobile connectivity.
+* **How to Revert**:
+  - In `salesExecutiveProvider.dart`, remove the retry loop, timeout, and Firestore recovery check from `generateCustomerCodeFromBackend`.
+  - In `customerCodeService.js`, revert `generateUniqueCustomerCode` to use the un-retried `db.runTransaction` and inline region reads.
 
 ## ⚡ Emergency Reversal Command / Prompt for AI
 

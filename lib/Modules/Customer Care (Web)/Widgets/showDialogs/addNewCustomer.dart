@@ -112,10 +112,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     // Clear all providers, selections, and form fields immediately before fetching remote data
     carePro.changeTab(0);
     carePro.cleardata();
+    carePro.clearCustomerSearchData();
     carePro.jobrollSelectionFalse();
     mobPro.clearAll();
     mobPro.setIsPrimaryWhatsapp(false);
     salesPro.clearAllSelections();
+    context.read<ActivityLogsProvider>().clearSelectedCustomer();
     _clearFormFields();
     print('🧹 Providers and form fields cleared synchronously');
 
@@ -146,9 +148,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   bool isCtrlPressed = false;
   @override
   void dispose() {
-    // Remove building name listener
-    // final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    // provider.buildingNameController.removeListener(_handleBuildingNameChange);
+    try {
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false)
+          .clearCustomerSearchData();
+      Provider.of<ActivityLogsProvider>(context, listen: false)
+          .clearSelectedCustomer();
+    } catch (_) {}
     _effectiveDateController.dispose();
     _effectiveDateFocusNode.dispose();
     _customerFormData.dispose();
@@ -201,6 +206,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                     return InkWell(
                       onTap: () async {
                         rValue.toggleRegion(region.regionName, region.regionId);
+                        _customerFormData.locationController.clear();
+                        _customerFormData.buildingNameController.clear();
+                        _customerFormData.buildingNumberController.clear();
+                        _customerFormData.buildingLocationController.clear();
 
                         // Start fetching routes immediately
                         final routesFuture = rValue.getRoutesByRegionCCForRoute(
@@ -210,13 +219,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         setState(() {
                           _selectedRegion = region.regionName; // ✅ ADD THIS
                         });
-                        await rValue.getLocationByRegionCC(
-                            context, region.regionName);
-                        await rValue.getBuldingNameByLocationCCForNew(
-                            region.regionName, //_selectedRegion,
-                            '',
-                            '',
-                            filterByRoute: false);
                         List<String> regionRoutes = await rValue
                             .getRoutesByRegionCC(context, region.regionName);
                         rValue.fetchCoupons();
@@ -902,12 +904,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   void _switchTab(int index, CustomerCareWebMainProvider tabProvider) {
     tabProvider.changeTab(index);
     tabProvider.cleardata();
+    tabProvider.clearCustomerSearchData();
     _clearFormFields();
     Provider.of<SalesExecutiveProvider>(context, listen: false)
         .clearAllSelections();
     final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
     mobPro.clearAll();
     mobPro.setIsPrimaryWhatsapp(false);
+    Provider.of<ActivityLogsProvider>(context, listen: false)
+        .clearSelectedCustomer();
     setState(() {
       _isInHandProductsExpanded = false;
     });
@@ -1579,6 +1584,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                       .routeFocus,
                                                   onOptionSelected: (RouteModel
                                                       selection) async {
+                                                    routeValue.locationController.clear();
+                                                    routeValue.updateSelectedLocations('');
+                                                    routeValue.buildingNameController.clear();
+                                                    routeValue.buildingNumberController.clear();
+                                                    _customerFormData.locationController.clear();
+                                                    _customerFormData.buildingNameController.clear();
+                                                    _customerFormData.buildingNumberController.clear();
+                                                    _customerFormData.buildingLocationController.clear();
+
                                                     routeValue.setRoute(
                                                         selection.routeNo,
                                                         selection.routeId);
@@ -1654,23 +1668,41 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       const SizedBox(height: 2),
                                       Consumer<CustomerCareWebMainProvider>(
                                         builder: (context, locValue, child) {
+                                          final bool isRouteSelected = locValue
+                                              .routeController
+                                              .text
+                                              .trim()
+                                              .isNotEmpty;
                                           return KeyboardAutocompleteTextFieldNew(
-                                            hint: 'Select Location',
+                                            hint: isRouteSelected
+                                                ? 'Select Location'
+                                                : 'Select Route first',
+                                            enabled: isRouteSelected,
                                             nextFocusNode: _customerFormData
                                                 .buildingLocationFocus,
-                                            options: locValue.availableLoc,
+                                            options: isRouteSelected
+                                                ? locValue.availableLoc
+                                                : const [],
                                             controller:
                                                 locValue.locationController,
                                             focusNode:
                                                 _customerFormData.locationFocus,
                                             onTap: () {
-                                              _customerFormData.locationFocus
-                                                  .requestFocus();
+                                              if (isRouteSelected) {
+                                                _customerFormData.locationFocus
+                                                    .requestFocus();
+                                              }
                                             },
                                             onOptionSelected:
                                                 (String selection) async {
                                               locValue.setLocationSelection(
                                                   selection);
+                                              // Clear previous building selection when location changes
+                                              locValue.buildingNameController.clear();
+                                              locValue.buildingNumberController.clear();
+                                              _customerFormData.buildingNameController.clear();
+                                              _customerFormData.buildingNumberController.clear();
+
                                               final routeValue = Provider.of<
                                                       CustomerCareWebMainProvider>(
                                                   context,
@@ -1686,7 +1718,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                       .getBuldingNameByLocationCCForNew(
                                                           locValue.regionName,
                                                           locValue.routeNo,
-                                                          selection);
+                                                          selection,
+                                                          filterByRoute: true);
                                                 } catch (e) {}
                                               }
 

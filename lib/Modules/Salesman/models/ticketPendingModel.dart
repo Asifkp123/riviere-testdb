@@ -50,6 +50,10 @@ class TicketModelSm {
   String mainRoad;
   final String streetName;
   String? remarks;
+  String? salesManagerRemark;
+  String? salesmanRemark;
+  String? get approvedRemark => salesManagerRemark;
+  String? get requestRemark => salesmanRemark;
   String addedDate;
   String agreementId;
   String? focCancelled;
@@ -124,6 +128,8 @@ class TicketModelSm {
     required this.mainRoad,
     required this.streetName,
     this.remarks,
+    this.salesManagerRemark,
+    this.salesmanRemark,
     required this.addedDate,
     required this.agreementId,
     this.focCancelled,
@@ -251,6 +257,8 @@ class TicketModelSm {
       remarks: map['REMARKS'] is List
           ? (map['REMARKS'] as List).join(', ')
           : map['REMARKS']?.toString() ?? '-',
+      salesManagerRemark: map['SM_REMARK']?.toString(),
+      salesmanRemark: map['REQUEST_REMARK']?.toString(),
       addedDate: map['ADDED_DATE']?.toString() ?? '-',
       agreementId: map['AGREEMENT_ID']?.toString() ?? '-',
       focCancelled: map['FOC_CANCELLED']?.toString() ?? '-',
@@ -366,6 +374,8 @@ class TicketModelSm {
       'MAIN_ROAD': mainRoad,
       'STREET_NAME': streetName,
       'REMARKS': remarks,
+      'SM_REMARK': salesManagerRemark,
+      'REQUEST_REMARK': salesmanRemark,
       'ADDED_DATE': addedDate,
       'AGREEMENT_ID': agreementId,
       'FOC_CANCELLED': focCancelled,
