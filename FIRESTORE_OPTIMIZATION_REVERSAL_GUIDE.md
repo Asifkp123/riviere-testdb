@@ -2137,6 +2137,31 @@
   - In `financeManagerMainProvider.dart`, remove `query.where('REGION_ID', isEqualTo: _currentSettlementRegionId)` from `_buildSettlementBaseQuery()`.
   - Revert `FinanceSettlementTab` in `finance_settlement_report.dart` back to using `CustomTabBarForFM`.
 
+---
+
+### 23. Cashier & Head Cashier Settlement Report Summary Aggregations
+* **Files**:
+  - `lib/Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart`
+  - `lib/Modules/Cashier(Web)/Views/cashier_settlementreport.dart`
+  - `lib/Modules/Head Cashier/views/Settlement Report/headCashierSettlementReport.dart`
+* **Issue**:
+  - The summary cards (Sales by Card, Sales by Cash, Received Amount, Credit Amount, Excess Amount) were deriving their values inline via `value.settlements.fold(...)`.
+  - Because `settlements` only holds documents for the currently active pagination page (15 items), navigating to another page caused the cards to recalculate and show only that page's sum instead of the overall totals for the selected filters.
+  - Firestore `query.aggregate(sum(...))` threw a missing index precondition error on range-filtered queries, causing totals to display `0.00`.
+* **Resolution**:
+  1. Updated `fetchTotalDocCount` in `CashierSettlementProvider` to fetch the matching dataset records via `query.get()` and calculate `_totalDocs` along with exact dataset-wide totals (`_totalSalesByCard`, `_totalSalesByCash`, `_totalCashReceived`, `_totalCreditAmount`, `_totalExcessAmount`).
+  2. Added fallback logic to getters (`totalSalesByCard`, etc.):
+     - If text search is active (`isSearchActive`), returns folded sum from search results.
+     - If dataset totals are loaded (`!= 0.0`), returns dataset totals across all pages.
+     - During initial load before totals finish, falls back to folding the currently loaded settlements so `0.00` is never shown when data is present.
+  3. Bound summary cards in `cashier_settlementreport.dart` and `headCashierSettlementReport.dart` to the provider aggregate getters.
+* **Impact**: Total summary metrics remain consistent across pagination pages, showing exact totals for the entire filtered dataset without index errors.
+* **How to Revert**:
+  - In `cashierSettlementProvider.dart`, revert `fetchTotalDocCount` back to `query.count().get()`.
+  - In `cashier_settlementreport.dart` and `headCashierSettlementReport.dart`, revert cards to fold over `value.settlements`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

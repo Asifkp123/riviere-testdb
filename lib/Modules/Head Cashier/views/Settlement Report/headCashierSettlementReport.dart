@@ -501,35 +501,35 @@ class HeadCashierSettlementReport extends StatelessWidget {
                             width: width,
                             label: "Sales by Card (AED)",
                             value: NumberFormat("#,##0.00").format(
-                                value.settlements.fold(0.0, (sum, item) => sum + item.salesByCard)),
+                                value.totalSalesByCard),
                           ),
                           SizedBox(width: width / 160),
                           _buildSummaryCard(
                             width: width,
                             label: "Sales by Cash (AED)",
                             value: NumberFormat("#,##0.00").format(
-                                value.settlements.fold(0.0, (sum, item) => sum + item.salesByCash)),
+                                value.totalSalesByCash),
                           ),
                           SizedBox(width: width / 160),
                           _buildSummaryCard(
                             width: width,
                             label: "Received Amount (AED)",
                             value: NumberFormat("#,##0.00").format(
-                                value.settlements.fold(0.0, (sum, item) => sum + item.cashReceived)),
+                                value.totalCashReceived),
                           ),
                           SizedBox(width: width / 160),
                           _buildSummaryCard(
                             width: width,
                             label: "Credit Amount (AED)",
                             value: NumberFormat("#,##0.00").format(
-                                value.settlements.fold(0.0, (sum, item) => sum + item.credit)),
+                                value.totalCreditAmount),
                           ),
                           SizedBox(width: width / 160),
                           _buildSummaryCard(
                             width: width,
                             label: "Excess Amount (AED)",
                             value: NumberFormat("#,##0.00").format(
-                                value.settlements.fold(0.0, (sum, item) => sum + item.excessAmount)),
+                                value.totalExcessAmount),
                           ),
                         ],
                       ),
