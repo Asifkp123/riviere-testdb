@@ -70,15 +70,34 @@ class SettlementDateInputFormatter extends TextInputFormatter {
 class FinanaceManagerMainProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
+  // Master customer reference in-memory cache (Customer ID -> Customer Code)
+  static final Map<String, String> _customerCodeCache = {};
+
+  /// Mandatory cache invalidator for customer master code cache (per repository rules)
+  void clearCustomerCodeCache() {
+    _customerCodeCache.clear();
+  }
+
   Future<void> _enrichCustomerCodes(List<Map<String, dynamic>> list) async {
     final idsToFetch = <String>{};
+
+    // First pass: apply cached customer codes or record already valid codes
     for (var item in list) {
+      final id =
+          (item['customer id'] ?? item['CUSTOMER_ID'] ?? '').toString().trim();
       final code = (item['customer code'] ?? item['CUSTOMER_CODE'] ?? '')
           .toString()
           .trim();
-      final id =
-          (item['customer id'] ?? item['CUSTOMER_ID'] ?? '').toString().trim();
-      if (id.isNotEmpty && (code.isEmpty || code == id || code == '-')) {
+
+      if (id.isEmpty) continue;
+
+      if (_customerCodeCache.containsKey(id)) {
+        final cachedCode = _customerCodeCache[id]!;
+        item['customer code'] = cachedCode;
+        item['CUSTOMER_CODE'] = cachedCode;
+      } else if (code.isNotEmpty && code != id && code != '-') {
+        _customerCodeCache[id] = code;
+      } else {
         idsToFetch.add(id);
       }
     }
@@ -120,6 +139,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       for (var entry in results) {
         if (entry != null) {
           resolved[entry.key] = entry.value;
+          _customerCodeCache[entry.key] = entry.value;
         }
       }
     }
@@ -150,6 +170,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             if (code.isNotEmpty) {
               resolved[custId] = code;
               resolved[doc.id] = code;
+              _customerCodeCache[custId] = code;
+              _customerCodeCache[doc.id] = code;
             }
           }
         } catch (e) {
@@ -158,13 +180,20 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       }
     }
 
+    // Cache unresolvable IDs as '-' to prevent repeated Firestore network queries in the same session
+    for (var id in idList) {
+      if (!resolved.containsKey(id)) {
+        _customerCodeCache[id] = '-';
+      }
+    }
+
     // Update list with resolved customer codes
     for (var item in list) {
       final id =
           (item['customer id'] ?? item['CUSTOMER_ID'] ?? '').toString().trim();
-      if (resolved.containsKey(id) && resolved[id]!.isNotEmpty) {
-        item['customer code'] = resolved[id]!;
-        item['CUSTOMER_CODE'] = resolved[id]!;
+      if (_customerCodeCache.containsKey(id)) {
+        item['customer code'] = _customerCodeCache[id]!;
+        item['CUSTOMER_CODE'] = _customerCodeCache[id]!;
       } else if (item['customer code'] == id ||
           (item['customer code'] ?? '').toString().trim().isEmpty) {
         item['customer code'] = '-';
@@ -389,6 +418,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     print(
         "🔥 [FM Telemetry] getRegionTotalAmount started (regionName=$regionName)");
     try {
+      if (regionTotalAmounts.containsKey(regionName)) {
+        final cachedAmt = regionTotalAmounts[regionName] ?? 0.0;
+        print(
+            "⚡ [FM Telemetry] getRegionTotalAmount served from BigQuery regionTotalAmounts ($regionName): $cachedAmt");
+        return cachedAmt;
+      }
+
       if (selectedRegionName == regionName && (totalSalesAmount) > 0) {
         print(
             "⚡ [FM Telemetry] getRegionTotalAmount served from BigQuery totalSalesAmount ($regionName): $totalSalesAmount");
@@ -445,21 +481,36 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     isRegionAmountsLoading = true;
     notifyListeners();
     try {
-      if (regionsListForFM.isEmpty) {
-        await fetchRegions();
+      final end = endDate ?? startDate;
+      final startDateStr =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}";
+      final endDateStr =
+          "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')}";
+
+      final url = Uri.parse(
+          "$backendUrl/api/finance-manager/all-regions-total-amounts-bq?startDate=$startDateStr&endDate=$endDateStr");
+
+      final response = await http.get(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+      ).timeout(const Duration(seconds: 60));
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final data = jsonResponse['data'] as Map<String, dynamic>? ?? {};
+          regionTotalAmounts = data.map((key, value) =>
+              MapEntry(key, (num.tryParse(value?.toString() ?? '0') ?? 0.0).toDouble()));
+          print("✅ [FM Telemetry] fetchAllRegionsTotalAmounts via BigQuery completed: ${regionTotalAmounts.length} regions");
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load regional amounts');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
       }
-
-      final futures = regionsListForFM.map((region) async {
-        final amount = await getRegionTotalAmount(
-          region.regionName,
-          startDate,
-          endDate: endDate,
-        );
-        return MapEntry(region.regionName, amount);
-      });
-
-      final results = await Future.wait(futures);
-      regionTotalAmounts = Map.fromEntries(results);
     } catch (e) {
       print("❌ [FM Telemetry] Error in fetchAllRegionsTotalAmounts: $e");
     } finally {
@@ -12833,16 +12884,33 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
   List<Map<String, dynamic>> customersByPaymentTypeList = [];
+  bool isLoadingMorePaymentTypes = false;
+  bool hasMorePaymentTypes = true;
+  int currentPaymentTypeOffset = 0;
+  static const int paymentTypePageSize = 100;
+  String currentPaymentType = '';
+  DateTime? currentPaymentStartDate;
+  DateTime? currentPaymentEndDate;
+  String currentPaymentRegionId = '';
 
   Future<void> fetchCustomersByPaymentType(
-      DateTime firstDate, DateTime endDate, String fromWhere) async {
+      DateTime firstDate, DateTime endDate, String fromWhere,
+      {int limit = 100, int offset = 0, bool isLoadMore = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomersByPaymentType',
     );
     print(
-        "🔥 [FM Telemetry] fetchCustomersByPaymentType started (paymentType=$fromWhere)");
+        "🔥 [FM Telemetry] fetchCustomersByPaymentType started (paymentType=$fromWhere, limit=$limit, offset=$offset, isLoadMore=$isLoadMore)");
     try {
-      customersByPaymentTypeList.clear();
+      if (!isLoadMore) {
+        customersByPaymentTypeList.clear();
+        currentPaymentStartDate = firstDate;
+        currentPaymentEndDate = endDate;
+        currentPaymentType = fromWhere;
+        currentPaymentRegionId = '';
+        currentPaymentTypeOffset = 0;
+        hasMorePaymentTypes = true;
+      }
       // Do not notifyListeners() here to avoid premature dashboard rebuilding while dialog mounts
 
       // Format dates to YYYY-MM-DD
@@ -12851,9 +12919,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final endDateStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
-      // TODO: Replace with your actual backend URL base
-      final url = Uri.parse(
-          "$backendUrl/api/finance-manager/customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere");
+      String urlStr =
+          "$backendUrl/api/finance-manager/customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere";
+      if (limit > 0) {
+        urlStr += "&limit=$limit&offset=$offset";
+      }
+      final url = Uri.parse(urlStr);
 
       print("Fetching customers by payment type from Node API: $url");
       final response = await http.get(url);
@@ -12862,51 +12933,55 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
-          final List<Map<String, dynamic>> processed = [];
-          for (var i = 0; i < listData.length; i++) {
+          final List<Map<String, dynamic>> processed =
+              List<Map<String, dynamic>>.generate(listData.length, (i) {
             final raw = listData[i];
             final m = raw is Map<String, dynamic>
                 ? raw
                 : Map<String, dynamic>.from(raw as Map);
-            m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
-            m['REFERENCE_CODE'] = (m['REFERENCE_CODE'] ??
-                    m['reference_code'] ??
-                    m['referenceCode'] ??
-                    m['PAYMENT_REFERENCE'] ??
-                    m['REFERENCE_NO'] ??
-                    m['REF_CODE'] ??
-                    '')
-                .toString()
-                .trim();
-            m['paymentStatus'] = (m['paymentStatus'] ??
-                    m['PAYMENT_LINK_STATUS'] ??
-                    m['BANK_TRANSFER_STATUS'] ??
-                    m['PAYMENT_STATUS'] ??
-                    m['status'] ??
-                    '')
-                .toString()
-                .trim();
+            final custCode = m['customer code'] ?? m['CUSTOMER_CODE'];
+            m['customer code'] =
+                (custCode != null && custCode.toString().isNotEmpty)
+                    ? custCode.toString()
+                    : '-';
+            m['REFERENCE_CODE'] =
+                (m['REFERENCE_CODE'] ?? m['reference_code'] ?? m['referenceCode'] ?? m['PAYMENT_REFERENCE'] ?? m['REFERENCE_NO'] ?? m['REF_CODE'] ?? '')
+                    .toString();
+            m['paymentStatus'] =
+                (m['paymentStatus'] ?? m['PAYMENT_LINK_STATUS'] ?? m['BANK_TRANSFER_STATUS'] ?? m['PAYMENT_STATUS'] ?? m['status'] ?? '')
+                    .toString();
             m['PAYMENT_LINK_STATUS'] =
                 (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '')
-                    .toString()
-                    .trim();
+                    .toString();
             m['BANK_TRANSFER_STATUS'] =
                 (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '')
-                    .toString()
-                    .trim();
+                    .toString();
             m['paymentMethod'] = (m['paymentMethod'] ??
                     m['payment_method'] ??
                     (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
                     (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
                     '')
-                .toString()
-                .trim();
-            processed.add(m);
+                .toString();
+            return m;
+          }, growable: true);
+
+          if (isLoadMore) {
+            customersByPaymentTypeList.addAll(processed);
+            currentPaymentTypeOffset += processed.length;
+          } else {
+            customersByPaymentTypeList = processed;
+            currentPaymentTypeOffset = processed.length;
           }
-          customersByPaymentTypeList = processed;
-          await _enrichCustomerCodes(customersByPaymentTypeList);
+
+          if (limit > 0) {
+            hasMorePaymentTypes = processed.length >= limit;
+          } else {
+            hasMorePaymentTypes = false;
+          }
+
+          await _enrichCustomerCodes(processed);
           print(
-              "✅ [FM Telemetry] fetchCustomersByPaymentType completed: ${customersByPaymentTypeList.length} items");
+              "✅ [FM Telemetry] fetchCustomersByPaymentType completed: ${customersByPaymentTypeList.length} items (hasMore=$hasMorePaymentTypes)");
         } else {
           throw Exception(jsonResponse['message'] ??
               'Failed to load customers by payment type report');
@@ -13015,14 +13090,23 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchCustomersByPaymentTypeForBM(DateTime firstDate,
-      DateTime endDate, String fromWhere, String regionId) async {
+      DateTime endDate, String fromWhere, String regionId,
+      {int limit = 100, int offset = 0, bool isLoadMore = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomersByPaymentTypeForBM',
     );
     print(
-        "🔥 [FM Telemetry] fetchCustomersByPaymentTypeForBM started (fromWhere=$fromWhere, regionId=$regionId)");
+        "🔥 [FM Telemetry] fetchCustomersByPaymentTypeForBM started (fromWhere=$fromWhere, regionId=$regionId, limit=$limit, offset=$offset, isLoadMore=$isLoadMore)");
     try {
-      customersByPaymentTypeList.clear();
+      if (!isLoadMore) {
+        customersByPaymentTypeList.clear();
+        currentPaymentStartDate = firstDate;
+        currentPaymentEndDate = endDate;
+        currentPaymentType = fromWhere;
+        currentPaymentRegionId = regionId;
+        currentPaymentTypeOffset = 0;
+        hasMorePaymentTypes = true;
+      }
       // Do not notifyListeners() here to avoid premature dashboard rebuilding while dialog mounts
 
       // Format dates to YYYY-MM-DD
@@ -13032,9 +13116,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
       print(
           "DEBUG >>> fetchCustomersByPaymentTypeForBM called with regionId: $regionId");
-      // TODO: Replace with your actual backend URL base
-      final url = Uri.parse(
-          "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId");
+
+      String urlStr =
+          "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId";
+      if (limit > 0) {
+        urlStr += "&limit=$limit&offset=$offset";
+      }
+      final url = Uri.parse(urlStr);
 
       print(
           "Fetching region-wise customers by payment type from Node API: $url");
@@ -13044,51 +13132,55 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
-          final List<Map<String, dynamic>> processed = [];
-          for (var i = 0; i < listData.length; i++) {
+          final List<Map<String, dynamic>> processed =
+              List<Map<String, dynamic>>.generate(listData.length, (i) {
             final raw = listData[i];
             final m = raw is Map<String, dynamic>
                 ? raw
                 : Map<String, dynamic>.from(raw as Map);
-            m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
-            m['REFERENCE_CODE'] = (m['REFERENCE_CODE'] ??
-                    m['reference_code'] ??
-                    m['referenceCode'] ??
-                    m['PAYMENT_REFERENCE'] ??
-                    m['REFERENCE_NO'] ??
-                    m['REF_CODE'] ??
-                    '')
-                .toString()
-                .trim();
-            m['paymentStatus'] = (m['paymentStatus'] ??
-                    m['PAYMENT_LINK_STATUS'] ??
-                    m['BANK_TRANSFER_STATUS'] ??
-                    m['PAYMENT_STATUS'] ??
-                    m['status'] ??
-                    '')
-                .toString()
-                .trim();
+            final custCode = m['customer code'] ?? m['CUSTOMER_CODE'];
+            m['customer code'] =
+                (custCode != null && custCode.toString().isNotEmpty)
+                    ? custCode.toString()
+                    : '-';
+            m['REFERENCE_CODE'] =
+                (m['REFERENCE_CODE'] ?? m['reference_code'] ?? m['referenceCode'] ?? m['PAYMENT_REFERENCE'] ?? m['REFERENCE_NO'] ?? m['REF_CODE'] ?? '')
+                    .toString();
+            m['paymentStatus'] =
+                (m['paymentStatus'] ?? m['PAYMENT_LINK_STATUS'] ?? m['BANK_TRANSFER_STATUS'] ?? m['PAYMENT_STATUS'] ?? m['status'] ?? '')
+                    .toString();
             m['PAYMENT_LINK_STATUS'] =
                 (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '')
-                    .toString()
-                    .trim();
+                    .toString();
             m['BANK_TRANSFER_STATUS'] =
                 (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '')
-                    .toString()
-                    .trim();
+                    .toString();
             m['paymentMethod'] = (m['paymentMethod'] ??
                     m['payment_method'] ??
                     (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
                     (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
                     '')
-                .toString()
-                .trim();
-            processed.add(m);
+                .toString();
+            return m;
+          }, growable: true);
+
+          if (isLoadMore) {
+            customersByPaymentTypeList.addAll(processed);
+            currentPaymentTypeOffset += processed.length;
+          } else {
+            customersByPaymentTypeList = processed;
+            currentPaymentTypeOffset = processed.length;
           }
-          customersByPaymentTypeList = processed;
-          await _enrichCustomerCodes(customersByPaymentTypeList);
+
+          if (limit > 0) {
+            hasMorePaymentTypes = processed.length >= limit;
+          } else {
+            hasMorePaymentTypes = false;
+          }
+
+          await _enrichCustomerCodes(processed);
           print(
-              "✅ [FM Telemetry] fetchCustomersByPaymentTypeForBM completed: ${customersByPaymentTypeList.length} items");
+              "✅ [FM Telemetry] fetchCustomersByPaymentTypeForBM completed: ${customersByPaymentTypeList.length} items (hasMore=$hasMorePaymentTypes)");
         } else {
           throw Exception(jsonResponse['message'] ??
               'Failed to load region customers by payment type report');
@@ -13106,6 +13198,99 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     } finally {
       session.end();
     }
+  }
+
+  Future<void> loadMoreCustomersByPaymentType() async {
+    if (isLoadingMorePaymentTypes || !hasMorePaymentTypes) return;
+    if (currentPaymentStartDate == null || currentPaymentEndDate == null) return;
+    isLoadingMorePaymentTypes = true;
+    notifyListeners();
+
+    try {
+      if (currentPaymentRegionId.isEmpty || currentPaymentRegionId == "All") {
+        await fetchCustomersByPaymentType(
+          currentPaymentStartDate!,
+          currentPaymentEndDate!,
+          currentPaymentType,
+          limit: paymentTypePageSize,
+          offset: currentPaymentTypeOffset,
+          isLoadMore: true,
+        );
+      } else {
+        await fetchCustomersByPaymentTypeForBM(
+          currentPaymentStartDate!,
+          currentPaymentEndDate!,
+          currentPaymentType,
+          currentPaymentRegionId,
+          limit: paymentTypePageSize,
+          offset: currentPaymentTypeOffset,
+          isLoadMore: true,
+        );
+      }
+    } finally {
+      isLoadingMorePaymentTypes = false;
+      notifyListeners();
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchAllCustomersForExcel({
+    required DateTime firstDate,
+    required DateTime endDate,
+    required String fromWhere,
+    String? regionId,
+  }) async {
+    final startDateStr =
+        "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+    final String urlStr = (regionId != null && regionId.isNotEmpty && regionId != "All")
+        ? "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId"
+        : "$backendUrl/api/finance-manager/customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere";
+    try {
+      final response = await http.get(Uri.parse(urlStr));
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          final List<Map<String, dynamic>> processed =
+              List<Map<String, dynamic>>.generate(listData.length, (i) {
+            final raw = listData[i];
+            final m = raw is Map<String, dynamic>
+                ? raw
+                : Map<String, dynamic>.from(raw as Map);
+            final custCode = m['customer code'] ?? m['CUSTOMER_CODE'];
+            m['customer code'] =
+                (custCode != null && custCode.toString().isNotEmpty)
+                    ? custCode.toString()
+                    : '-';
+            m['REFERENCE_CODE'] =
+                (m['REFERENCE_CODE'] ?? m['reference_code'] ?? m['referenceCode'] ?? m['PAYMENT_REFERENCE'] ?? m['REFERENCE_NO'] ?? m['REF_CODE'] ?? '')
+                    .toString();
+            m['paymentStatus'] =
+                (m['paymentStatus'] ?? m['PAYMENT_LINK_STATUS'] ?? m['BANK_TRANSFER_STATUS'] ?? m['PAYMENT_STATUS'] ?? m['status'] ?? '')
+                    .toString();
+            m['PAYMENT_LINK_STATUS'] =
+                (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '')
+                    .toString();
+            m['BANK_TRANSFER_STATUS'] =
+                (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '')
+                    .toString();
+            m['paymentMethod'] = (m['paymentMethod'] ??
+                    m['payment_method'] ??
+                    (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
+                    (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
+                    '')
+                .toString();
+            return m;
+          }, growable: true);
+          await _enrichCustomerCodes(processed);
+          return processed;
+        }
+      }
+    } catch (e) {
+      print("Error fetching all customers for Excel: $e");
+    }
+    return customersByPaymentTypeList;
   }
 
   Future<void> fetchCustomersByPaymentTypeForBMCash(DateTime firstDate,
@@ -13838,11 +14023,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchShortageOrExcess',
     );
-    print("🔥 [FM Telemetry] fetchShortageOrExcess started (type=$type)");
+    final stopwatch = Stopwatch()..start();
+    print("🔥 [FM Telemetry] fetchShortageOrExcess started (type=$type, firstDate=$firstDate, endDate=$endDate)");
     try {
-      print("clicked shortage/excess");
       customersByPaymentTypeList.clear();
-      notifyListeners();
 
       // Format dates to YYYY-MM-DD
       final startDateStr =
@@ -13850,21 +14034,36 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final endDateStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
-      // TODO: Replace with your actual backend URL base
       final url = Uri.parse(
           "$backendUrl/api/finance-manager/shortage-or-excess-bigquery?startDate=$startDateStr&endDate=$endDateStr&type=$type");
 
       print("Fetching shortage or excess from Node API: $url");
-      final response = await http.get(url);
+      final response = await http.get(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+      ).timeout(const Duration(seconds: 45));
 
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
           customersByPaymentTypeList = List<Map<String, dynamic>>.from(
-              listData.map((item) => Map<String, dynamic>.from(item)));
+              listData.map((item) => Map<String, dynamic>.from(item as Map)));
+
+          final totalQty = customersByPaymentTypeList.fold<int>(
+            0,
+            (sum, item) => sum + ((item['quantity'] ?? 0) as int),
+          );
+          final totalAmt = customersByPaymentTypeList.fold<double>(
+            0.0,
+            (sum, item) => sum + (((item['price'] ?? 0.0) as num).toDouble() * ((item['quantity'] ?? 0) as int)),
+          );
+
           print(
-              "✅ [FM Telemetry] fetchShortageOrExcess completed: ${customersByPaymentTypeList.length} items");
+              "✅ [FM Telemetry] fetchShortageOrExcess completed: ${customersByPaymentTypeList.length} items (Total Qty: $totalQty, Total Amt: ${totalAmt.toStringAsFixed(2)} AED) in ${stopwatch.elapsedMilliseconds}ms");
         } else {
           throw Exception(jsonResponse['message'] ??
               'Failed to load shortage/excess report');
@@ -13872,14 +14071,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       } else {
         throw Exception('Server returned status code: ${response.statusCode}');
       }
-
-      notifyListeners();
     } catch (e, stackTrace) {
       session.trackError(e.toString(), stackTrace);
       print(
           "❌ [FM Telemetry] Exception while fetching shortage or excess report: $e");
       print(stackTrace);
     } finally {
+      notifyListeners();
       session.end();
     }
   }
@@ -14050,11 +14248,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchShortageOrExcessForBM',
     );
+    final stopwatch = Stopwatch()..start();
     print(
-        "🔥 [FM Telemetry] fetchShortageOrExcessForBM started (type=$type, regionId=$regionId)");
+        "🔥 [FM Telemetry] fetchShortageOrExcessForBM started (type=$type, regionId=$regionId, firstDate=$firstDate, endDate=$endDate)");
     try {
       customersByPaymentTypeList.clear();
-      notifyListeners();
 
       // Format dates to YYYY-MM-DD
       final startDateStr =
@@ -14062,21 +14260,36 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final endDateStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
-      // TODO: Replace with your actual backend URL base
       final url = Uri.parse(
           "$backendUrl/api/finance-manager/region-wise-shortage-or-excess-bigquery?startDate=$startDateStr&endDate=$endDateStr&type=$type&regionId=$regionId");
 
       print("Fetching region-wise shortage or excess from Node API: $url");
-      final response = await http.get(url);
+      final response = await http.get(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+      ).timeout(const Duration(seconds: 45));
 
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
           customersByPaymentTypeList = List<Map<String, dynamic>>.from(
-              listData.map((item) => Map<String, dynamic>.from(item)));
+              listData.map((item) => Map<String, dynamic>.from(item as Map)));
+
+          final totalQty = customersByPaymentTypeList.fold<int>(
+            0,
+            (sum, item) => sum + ((item['quantity'] ?? 0) as int),
+          );
+          final totalAmt = customersByPaymentTypeList.fold<double>(
+            0.0,
+            (sum, item) => sum + (((item['price'] ?? 0.0) as num).toDouble() * ((item['quantity'] ?? 0) as int)),
+          );
+
           print(
-              "✅ [FM Telemetry] fetchShortageOrExcessForBM completed: ${customersByPaymentTypeList.length} items");
+              "✅ [FM Telemetry] fetchShortageOrExcessForBM completed: ${customersByPaymentTypeList.length} items (Total Qty: $totalQty, Total Amt: ${totalAmt.toStringAsFixed(2)} AED) in ${stopwatch.elapsedMilliseconds}ms");
         } else {
           throw Exception(jsonResponse['message'] ??
               'Failed to load shortage/excess report');
@@ -14084,14 +14297,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       } else {
         throw Exception('Server returned status code: ${response.statusCode}');
       }
-
-      notifyListeners();
     } catch (e, stackTrace) {
       session.trackError(e.toString(), stackTrace);
       print(
           "❌ [FM Telemetry] Exception while fetching shortage or excess report: $e");
       print(stackTrace);
     } finally {
+      notifyListeners();
       session.end();
     }
   }

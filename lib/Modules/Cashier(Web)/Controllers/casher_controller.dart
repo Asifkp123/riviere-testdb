@@ -19648,8 +19648,9 @@ class CashierProvider with ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCouponReportsByRouteHeadCashier',
     );
+    final stopwatch = Stopwatch()..start();
     print(
-        "🔥 [FM Telemetry] fetchCouponReportsByRouteHeadCashier started (from=$from, regionID=$regionID)");
+        "🔥 [FM Telemetry] fetchCouponReportsByRouteHeadCashier started (from=$from, regionID=$regionID, staffId=$staffId)");
     try {
       couponLeafWiseReportMap.clear();
       totalCouponQuantity = 0;
@@ -19671,8 +19672,11 @@ class CashierProvider with ChangeNotifier {
 
       print("Fetching coupon reports from Node API: $url");
       final response = await http.get(Uri.parse(url));
+      final networkDuration = stopwatch.elapsedMilliseconds;
+      print("⏱️ [FM Telemetry] HTTP Response received in ${networkDuration}ms (Status: ${response.statusCode})");
 
       if (response.statusCode == 200) {
+        final parseStopwatch = Stopwatch()..start();
         final json = jsonDecode(response.body);
         if (json['success'] == true) {
           final Map<String, dynamic> mapData =
@@ -19723,6 +19727,9 @@ class CashierProvider with ChangeNotifier {
             );
           });
 
+          final parseDuration = parseStopwatch.elapsedMilliseconds;
+          print("⏱️ [FM Telemetry] JSON parsing & mapping finished in ${parseDuration}ms");
+
           await _enrichCouponLeafWiseCustomerCodesFromBills();
 
           totalCouponQuantity = json['data']['totalCouponQuantity'] ?? 0;
@@ -19730,7 +19737,7 @@ class CashierProvider with ChangeNotifier {
               (json['data']['totalCouponPrice'] ?? 0.0).toDouble();
           totalUniqueCustomers = json['data']['totalUniqueCustomers'] ?? 0;
           print(
-              "✅ [FM Telemetry] fetchCouponReportsByRouteHeadCashier completed: qty=$totalCouponQuantity, price=$totalCouponPrice");
+              "✅ [FM Telemetry] fetchCouponReportsByRouteHeadCashier completed in ${stopwatch.elapsedMilliseconds}ms: keys=${couponLeafWiseReportMap.length}, qty=$totalCouponQuantity, price=$totalCouponPrice, custs=$totalUniqueCustomers");
         } else {
           throw Exception(json['message'] ?? 'Failed to load coupon report');
         }

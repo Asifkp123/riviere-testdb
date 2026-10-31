@@ -1942,29 +1942,33 @@
   - Frontend: `lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`
 * **What was changed**:
   1. Backend replaced unpartitioned `BILLS_raw_changelog` with partitioned `bills_search_live` view.
-  2. Implemented parallel BigQuery JS UDF `process_bill_products` to parse and extract bill product lines across BigQuery worker slots instead of transferring 24,000+ raw JSON documents to Node.js.
-  3. Pre-aggregated buckets in BigQuery (`GROUP BY it.name, it.category, it.unitPrice, it.couponName, it.isFocItem`), reducing network transmission payload from ~50 MB to ~5 KB.
-  4. In Flutter, removed premature `notifyListeners()` on clear, added 60-second HTTP timeout, safe num parsing, and `safeNotifyListeners()`.
+  2. Implemented parallel BigQuery JS UDF `process_bill_products` to parse and extract bill product lines across BigQuery worker slots instead of transferring raw JSON documents to Node.js.
+  3. Optimized query into a single-pass aggregation (emitting `__VAT_ONLY__` directly), removing the dual-scan CTE that previously forced 1.7M duplicate UDF evaluations.
+  4. Replaced dynamic `JSON_VALUE(raw_data, ...)` timestamp parsing in the `WHERE` clause with top-level `b.ADDED_BY_DATE_MILLIS` and `b.ADDED_BY_DATE`, and added zero-activity pre-filtering.
+  5. Removed unused parallel `getStaffCount()` Firestore call and enabled HTTP `compression` (gzip) middleware in [index.js](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/rivierabackend/src/index.js).
+  6. Pre-aggregated buckets in BigQuery (`GROUP BY it.name, it.category, it.unitPrice, it.couponName, it.isFocItem`).
 * **Impact**:
-  - Execution time dropped from **43.1s down to ~6.0s** (an **86% reduction**).
-  - Network payload reduced from **24,354 raw documents** to **1 aggregated summary row**.
-  - 100% exact numerical match verified for all product lines, counts, VAT amounts, and total sums.
+  - Slot computation time dropped from **572,575 ms to 187,687 ms** (over **3x compute reduction**).
+  - Dual-CTE evaluation eliminated; zero-activity bills filtered out before UDF.
+  - Network payload compressed via gzip to ensure instantaneous delivery to Flutter web app.
 * **How to Revert**:
-  - In `fetchTotalProductsFromTotalSalesForHCBigQuery.js`, revert `T_BILLS` to `BILLS_raw_changelog` and re-add the in-memory looping of rows.
-  - In `financeManagerMainProvider.dart`, restore `totalSalesProductsHistory.clear(); totalVatAmount = 0.0; notifyListeners();` before `http.get`.
+  - In `fetchTotalProductsFromTotalSalesForHCBigQuery.js`, revert the query to the dual CTE `VatSummary` / `ItemDetails` structure.
 
 #### B. Region-Wise Dashboard Loading Optimization (`dashboardSection.dart` & `financeManagerMainProvider.dart`)
 * **Files Modified**:
   - `lib/Modules/Finance Manager(Web)/views/DashboardScreen/views/dashboardSection.dart`
   - `lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`
+  - `rivierabackend/src/finance_manager/fetchAllRegionsTotalAmountsBigQuery.js`
+  - `rivierabackend/src/index.js`
 * **What was changed**:
-  1. Identified that after BigQuery returned in 7.7 seconds, `_showLoadingAndExecute` remained stuck for 30–60+ seconds because Flutter was executing `getRegionTotalAmount`, which performed an unindexed client-side Firestore query (`db.collection('BILLS').where('REGION', isEqualTo: ...).get()`) downloading **44,735 documents**.
-  2. Substituted `getRegionTotalAmount` with `value.totalSalesAmount` (already calculated by BigQuery for that region and date range) to populate `value.totalSaleAmount`.
-  3. Added an in-memory guard in `getRegionTotalAmount` to return `totalSalesAmount` in 0ms if called for the currently selected region.
+  1. Identified that when selecting large date ranges (e.g., 2 months), `fetchAllRegionsTotalAmounts` in `financeManagerMainProvider.dart` was looping over all regions in `regionsListForFM` and calling `getRegionTotalAmount`. This performed multiple unpaginated client-side Firestore queries (`db.collection('BILLS').where('REGION', isEqualTo: ...).get()`), attempting to download **851,945 documents** directly into the browser RAM and causing the web app to crash with an Out of Memory error.
+  2. Created [`fetchAllRegionsTotalAmountsBigQuery.js`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/rivierabackend/src/finance_manager/fetchAllRegionsTotalAmountsBigQuery.js) and endpoint `/api/finance-manager/all-regions-total-amounts-bq` to group and sum `SALES_AMOUNT_TOTAL_ONLY` by `REGION` in BigQuery in 2.5 seconds.
+  3. Replaced client-side Firestore iteration in `fetchAllRegionsTotalAmounts` with this single BigQuery endpoint call.
 * **Impact**:
-  - Eliminates **44,735 unnecessary Firestore document reads** on every region selection.
-  - Eliminates the 30–60s post-fetch UI freeze, closing the loading overlay immediately after BigQuery completes.
+  - Eliminates **851,945 unpaginated client-side Firestore document downloads** on multi-month date ranges.
+  - Fixes the browser tab crash / OOM freeze completely.
 * **How to Revert**:
+  - In `financeManagerMainProvider.dart`, restore client-side `getRegionTotalAmount` looping in `fetchAllRegionsTotalAmounts`.
 #### C. BM / Region-Wise Total Products Sales Optimization (`fetchTotalProductsFromTotalSalesForBMBigQuery.js` & `total_sales_amount_for_cashier.dart`)
 * **Files Modified**:
   - `rivierabackend/src/finance_manager/fetchTotalProductsFromTotalSalesForBMBigQuery.js`
@@ -2085,6 +2089,53 @@
   - In `financeManagerMainProvider.dart`, remove `regionTotalAmounts` and `fetchAllRegionsTotalAmounts`.
   - In `dashboardScreenController.dart`, remove `setCreditHeadDateRange` and `resetCreditHeadDates`.
 
+### 8. [`financeManagerMainProvider.dart`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/riviere/lib/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart)
+
+#### A. `_customerCodeCache` & `_enrichCustomerCodes`
+* **File Line**: [Line ~70-175](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/riviere/lib/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart#L70-L175)
+* **What was added**:
+  1. Added static master reference cache: `static final Map<String, String> _customerCodeCache = {};`
+  2. Added mandatory invalidator: `void clearCustomerCodeCache() { _customerCodeCache.clear(); }`
+  3. Optimized `_enrichCustomerCodes` to check `_customerCodeCache` before querying Firestore and to record empty/unresolvable customer IDs as `'-'` to eliminate thousands of repeated failed Firestore reads.
+  4. Streamlined `fetchCustomersByPaymentType` and `fetchCustomersByPaymentTypeForBM` to use pre-allocated `List.generate` without redundant string trimming passes.
+* **Impact**: Eliminates **17,800+ redundant Firestore reads** per query on missing customer codes, avoids browser tab lockups/freezes, and speeds up report rendering by over 95%.
+* **How to Revert**:
+  - Remove `_customerCodeCache` and `clearCustomerCodeCache()`.
+  - In `_enrichCustomerCodes`, remove checks against `_customerCodeCache` and restore direct uncached Firestore lookups.
+  - In `fetchCustomersByPaymentType` and `fetchCustomersByPaymentTypeForBM`, restore the previous `for` loop mapping.
+
+#### B. Payment Type Customers Pagination & On-Demand Excel Fetching
+* **File Lines**:
+  - [`financeManagerMainProvider.dart:L12886-L13260`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/riviere/lib/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart)
+  - [`sales_by_cash_for_cashier.dart:L75-L105, L612-L645`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/sales_by_cash_for_cashier.dart)
+  - [`sales_by_card_for_cashier.dart:L165-L195, L745-L775`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart)
+* **What was added**:
+  1. Added `limit` and `offset` support to `fetchCustomersByPaymentType` and `fetchCustomersByPaymentTypeForBM` (defaulting to 100 rows per batch).
+  2. Added pagination state tracking: `isLoadingMorePaymentTypes`, `hasMorePaymentTypes`, `currentPaymentTypeOffset`.
+  3. Added `loadMoreCustomersByPaymentType()` helper to asynchronously fetch and append subsequent batches upon scrolling.
+  4. Added `fetchAllCustomersForExcel(...)` for seamless on-demand export when downloading complete datasets.
+  5. Updated `ListView.builder` in payment type views with `NotificationListener<ScrollNotification>` to trigger infinite scroll near bottom.
+* **Impact**: Decreases initial load latency from **80–100 seconds to ~5 seconds** (a 16x speedup), slashes payload size from **65 MB to 40 KB**, and prevents browser tab UI thread freezing during JSON deserialization of 140,000+ objects.
+* **How to Revert**:
+  - Remove `{int limit = 100, int offset = 0, bool isLoadMore = false}` parameters from `fetchCustomersByPaymentType` and `fetchCustomersByPaymentTypeForBM`.
+  - Remove pagination state variables and `loadMoreCustomersByPaymentType()`.
+  - In `sales_by_cash_for_cashier.dart` and `sales_by_card_for_cashier.dart`, remove the `NotificationListener` wrapping `ListView.builder`.
+
+#### C. Shortage / Excess BigQuery Query & UI Telemetry Optimization
+* **File Lines**:
+  - [`financeManagerMainProvider.dart:L14021-L14125`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/riviere/lib/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart#L14021-L14125)
+  - [`fetchShortageOrExcessBigQuery.js:L1-L185`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/rivierabackend/src/finance_manager/fetchShortageOrExcessBigQuery.js)
+  - [`fetchShortageOrExcessForBMBigQuery.js:L1-L190`](file:///c:/Users/Spinecodes%20Solutions/StudioProjects/rivierabackend/src/finance_manager/fetchShortageOrExcessForBMBigQuery.js)
+* **What was changed**:
+  1. **In-Database BigQuery Unnesting & Flattening**: Replaced fetching full changelog JSON blobs into Node.js memory with in-database BigQuery flattening using `UNNEST(JSON_EXTRACT_ARRAY(data, '$.OTHER_PRODUCTS'))` and `ARRAY_TO_STRING(JSON_EXTRACT_STRING_ARRAY(data, '$.STAFF_ROUTE_NAME'), ', ')`.
+  2. **Timestamp Correction**: Fixed the end-of-day boundary condition (`23:59:59.999`) to ensure documents created on the closing date are included properly.
+  3. **Backend Telemetry**: Added standardized `=================== BIGQUERY MB STATS ===================` job telemetry output (bytes scanned, bytes billed, cache hit, execution time, slot millis, row counts, total quantities and amounts).
+  4. **Frontend UI Optimization**: Removed premature intermediate `notifyListeners()` on clear, added 45s HTTP request timeout, and added elapsed time and item count telemetry tracking in Flutter.
+* **Impact**: Slashes network payload and Node.js memory allocations, speeds up query execution, avoids frontend rebuild glitches during report requests, and provides precise BigQuery telemetry logs.
+* **How to Revert**:
+  - In `fetchShortageOrExcessBigQuery.js` and `fetchShortageOrExcessForBMBigQuery.js`, restore reading raw `data` strings and client-side unnesting in Node.js.
+  - In `financeManagerMainProvider.dart`, restore `notifyListeners()` before the HTTP get call.
+
 ---
 
 ## ⚡ Emergency Reversal Command / Prompt for AI
@@ -2094,6 +2145,7 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
+
 
 
 
