@@ -14829,13 +14829,23 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         if (json['success'] == true) {
           final d = json['data'];
           totalDepositReturnCount = d['totalDepositReturnCount'] ?? 0;
+          // Read pre-computed total from backend (avoids client-side recompute)
+          if (d['totalDepositReturnAmount'] != null) {
+            totalDepositReturnAmount = (d['totalDepositReturnAmount'] as num).toDouble();
+          }
           depositReturnList = List<Map<String, dynamic>>.from(
               (d['depositReturnList'] as List).map((e) {
             final m = Map<String, dynamic>.from(e);
             m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
             return m;
           }));
-          await _enrichCustomerCodes(depositReturnList);
+          // Only call enrichment if any customer code is still missing
+          final needsEnrich = depositReturnList.any((m) =>
+              (m['customer code'] ?? '').toString().isEmpty ||
+              m['customer code'] == '-');
+          if (needsEnrich) {
+            await _enrichCustomerCodes(depositReturnList);
+          }
           print(
               "✅ [FM Telemetry] fetchDepositReturns completed: ${depositReturnList.length} items");
         } else {
@@ -15029,13 +15039,23 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         if (json['success'] == true) {
           final d = json['data'];
           totalDepositReturnCount = d['totalDepositReturnCount'] ?? 0;
+          // Read pre-computed total from backend (avoids client-side recompute)
+          if (d['totalDepositReturnAmount'] != null) {
+            totalDepositReturnAmount = (d['totalDepositReturnAmount'] as num).toDouble();
+          }
           depositReturnList = List<Map<String, dynamic>>.from(
               (d['depositReturnList'] as List).map((e) {
             final m = Map<String, dynamic>.from(e);
             m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
             return m;
           }));
-          await _enrichCustomerCodes(depositReturnList);
+          // Only call enrichment if any customer code is still missing
+          final needsEnrich = depositReturnList.any((m) =>
+              (m['customer code'] ?? '').toString().isEmpty ||
+              m['customer code'] == '-');
+          if (needsEnrich) {
+            await _enrichCustomerCodes(depositReturnList);
+          }
         } else {
           throw Exception(
               json['message'] ?? 'Failed to load region-wise deposit returns');
@@ -15319,6 +15339,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //     });
   //   }
   //   notifyListeners();
+  //         print("Total credit count: $totalCreditCount");
   //   print("Total credit sales: $totalSalesByCreditAmount");
   // }
   /// backend function
@@ -15368,7 +15389,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       } else {
         throw Exception('Server returned status code: ${response.statusCode}');
       }
-
+      print("Total credit count: $totalCreditCount");
       print("Total credit sales: $totalSalesByCreditAmount");
       notifyListeners();
     } catch (e, st) {
@@ -15438,7 +15459,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
 
     notifyListeners();
-    print("Total credit sales: $totalSalesByCreditAmount");
+          print("Total credit count: $totalCreditCount");
+      print("Total credit sales: $totalSalesByCreditAmount");
   }
 
 //   Future<void> fetchCustomersCreditForBM(DateTime startDate, DateTime endDate,String regionId) async {
@@ -15657,7 +15679,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 //     }
 //
 //     notifyListeners();
-//     print("Total credit sales: $totalSalesByCreditAmount");
+//           print("Total credit count: $totalCreditCount");
+//       print("Total credit sales: $totalSalesByCreditAmount");
 //   }
 
   /// backend function
@@ -15706,6 +15729,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         throw Exception('Server returned status code: ${response.statusCode}');
       }
 
+            print("Total credit count: $totalCreditCount");
       print("Total credit sales: $totalSalesByCreditAmount");
       notifyListeners();
     } catch (e) {
@@ -15863,7 +15887,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     notifyListeners();
 
     notifyListeners();
-    print("Total credit sales: $totalSalesByCreditAmount");
+          print("Total credit count: $totalCreditCount");
+      print("Total credit sales: $totalSalesByCreditAmount");
   }
 
   /// for bm cashier select time fetcing code ..

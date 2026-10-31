@@ -16733,7 +16733,15 @@ class CashierProvider with ChangeNotifier {
           couponBookSaleReportList = List<SalesReportModelForSe>.from(
               (d['couponBookSaleReportList'] as List).map((e) =>
                   SalesReportModelForSe.fromMap(Map<String, dynamic>.from(e))));
-          await _enrichCouponReportCustomerCodes(couponBookSaleReportList);
+          // Only enrich if any customer code is actually missing
+          final needsEnrich = couponBookSaleReportList.any((item) {
+            final code = item.customerCode.trim();
+            final id = item.customerId.trim();
+            return id.isNotEmpty && (code.isEmpty || code == id || code == '-');
+          });
+          if (needsEnrich) {
+            await _enrichCouponReportCustomerCodes(couponBookSaleReportList);
+          }
           print(
               "✅ [FM Telemetry] fetchCouponBookSalesForCash completed: ${couponBookSaleReportList.length} items");
         } else {
@@ -17260,7 +17268,15 @@ class CashierProvider with ChangeNotifier {
           couponBookSaleReportList = List<SalesReportModelForSe>.from(
               (d['couponBookSaleReportList'] as List).map((e) =>
                   SalesReportModelForSe.fromMap(Map<String, dynamic>.from(e))));
-          await _enrichCouponReportCustomerCodes(couponBookSaleReportList);
+          // Only enrich if any customer code is actually missing
+          final needsEnrich = couponBookSaleReportList.any((item) {
+            final code = item.customerCode.trim();
+            final id = item.customerId.trim();
+            return id.isNotEmpty && (code.isEmpty || code == id || code == '-');
+          });
+          if (needsEnrich) {
+            await _enrichCouponReportCustomerCodes(couponBookSaleReportList);
+          }
           print(
               "✅ [FM Telemetry] fetchCouponBookSalesForFinAll completed: ${couponBookSaleReportList.length} items");
         } else {
