@@ -1987,6 +1987,9 @@ Future<void> _showProductSalesDateRangePickerDialog({
                 ),
               ),
               ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: blue3F9D,
+                ),
                 onPressed: (pickedRange != null && pickedRange!.startDate != null)
                     ? () {
                         DateTime start = pickedRange!.startDate!;
@@ -2004,7 +2007,7 @@ Future<void> _showProductSalesDateRangePickerDialog({
                     : null,
                 child: Text(
                   "OK",
-                  style: GoogleFonts.poppins(color: blue3F9D),
+                  style: GoogleFonts.poppins(color: Colors.white),
                 ),
               ),
             ],

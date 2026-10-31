@@ -2811,6 +2811,9 @@ Future<void> _showDateRangePickerDialog(
                 ),
               ),
               ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: blue3F9D,
+                ),
                 onPressed: (pickedRange != null &&
                         pickedRange!.startDate != null &&
                         pickedRange!.endDate != null)
@@ -2840,7 +2843,7 @@ Future<void> _showDateRangePickerDialog(
                     : null,
                 child: Text(
                   "OK",
-                  style: GoogleFonts.poppins(color: blue3F9D),
+                  style: GoogleFonts.poppins(color: Colors.white),
                 ),
               ),
             ],
