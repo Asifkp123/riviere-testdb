@@ -52,6 +52,13 @@ class CashierSettlementProvider with ChangeNotifier {
   String? _filterCashier;
   List<List<DocumentSnapshot>> _settlementPages = [];
 
+  // Aggregated totals across entire dataset (matching current filters)
+  double _totalSalesByCard = 0.0;
+  double _totalSalesByCash = 0.0;
+  double _totalCashReceived = 0.0;
+  double _totalCreditAmount = 0.0;
+  double _totalExcessAmount = 0.0;
+
   List<CashierSettlement> get settlements => _settlements;
   bool get isLoading => _isLoading;
   bool get hasMoreData => _hasMoreData;
@@ -65,6 +72,58 @@ class CashierSettlementProvider with ChangeNotifier {
 
   /// Number of results currently shown (useful during search).
   int get filteredCount => _settlements.length;
+
+  double get totalSalesByCard {
+    if (isSearchActive) {
+      return _settlements.fold(0.0, (sum, item) => sum + item.salesByCard);
+    }
+    if (_totalSalesByCard != 0.0) {
+      return _totalSalesByCard;
+    }
+    return _settlements.fold(0.0, (sum, item) => sum + item.salesByCard);
+  }
+
+  double get totalSalesByCash {
+    if (isSearchActive) {
+      return _settlements.fold(0.0, (sum, item) => sum + item.salesByCash);
+    }
+    if (_totalSalesByCash != 0.0) {
+      return _totalSalesByCash;
+    }
+    return _settlements.fold(0.0, (sum, item) => sum + item.salesByCash);
+  }
+
+  double get totalCashReceived {
+    if (isSearchActive) {
+      return _settlements.fold(0.0, (sum, item) => sum + item.cashReceived);
+    }
+    if (_totalCashReceived != 0.0) {
+      return _totalCashReceived;
+    }
+    return _settlements.fold(0.0, (sum, item) => sum + item.cashReceived);
+  }
+
+  double get totalCreditAmount {
+    if (isSearchActive) {
+      return _settlements.fold(0.0, (sum, item) => sum + item.credit);
+    }
+    if (_totalCreditAmount != 0.0) {
+      return _totalCreditAmount;
+    }
+    return _settlements.fold(0.0, (sum, item) => sum + item.credit);
+  }
+
+  double get totalCredit => totalCreditAmount;
+
+  double get totalExcessAmount {
+    if (isSearchActive) {
+      return _settlements.fold(0.0, (sum, item) => sum + item.excessAmount);
+    }
+    if (_totalExcessAmount != 0.0) {
+      return _totalExcessAmount;
+    }
+    return _settlements.fold(0.0, (sum, item) => sum + item.excessAmount);
+  }
 
   // ---------------------------------------------------------------------------
   // Total doc count (for pagination display)
@@ -129,10 +188,32 @@ class CashierSettlementProvider with ChangeNotifier {
         query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
       }
 
-      session.trackQuery('CASHIER_SETTLEMENT', 'countQuery, regionId: $userRegionId');
-      AggregateQuerySnapshot snapshot = await query.count().get();
-      _totalDocs = snapshot.count ?? 0;
-      print("✅ [HC Telemetry] fetchTotalDocCount completed: $_totalDocs docs");
+      session.trackQuery('CASHIER_SETTLEMENT', 'countAndTotalsQuery, regionId: $userRegionId');
+      final snapshot = await query.get();
+      _totalDocs = snapshot.docs.length;
+
+      double card = 0.0;
+      double cash = 0.0;
+      double received = 0.0;
+      double creditAmt = 0.0;
+      double excess = 0.0;
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        card += (data['SALES_BY_CARD'] as num?)?.toDouble() ?? 0.0;
+        cash += (data['SALES_BY_CASH'] as num?)?.toDouble() ?? 0.0;
+        received += (data['CASH_RECEIVED'] as num?)?.toDouble() ?? 0.0;
+        creditAmt += (data['PENDING_AMOUNT'] as num?)?.toDouble() ?? 0.0;
+        excess += (data['EXCESS_AMOUNT'] as num?)?.toDouble() ?? 0.0;
+      }
+
+      _totalSalesByCard = card;
+      _totalSalesByCash = cash;
+      _totalCashReceived = received;
+      _totalCreditAmount = creditAmt;
+      _totalExcessAmount = excess;
+
+      print("✅ [HC Telemetry] fetchTotalDocCount completed: $_totalDocs docs, card=$_totalSalesByCard, cash=$_totalSalesByCash, received=$_totalCashReceived, credit=$_totalCreditAmount, excess=$_totalExcessAmount");
       notifyListeners();
     } catch (e, st) {
       session.trackError(e.toString(), st);
@@ -298,6 +379,10 @@ class CashierSettlementProvider with ChangeNotifier {
       //    to filter client-side.
       if (!hasSearchQuery) {
         query = query.limit(_pageSize);
+      }
+      if (_lastDocument != null &&
+          (pageNumber == null || pageNumber > _settlementPages.length)) {
+        query = query.startAfterDocument(_lastDocument!);
       }
 
       print("Executing query... hasSearch=$hasSearchQuery");
@@ -768,6 +853,12 @@ class CashierSettlementProvider with ChangeNotifier {
     _settlements.clear();
     _allSettlements.clear();
     _settlementPages.clear();
+    _totalDocs = 0;
+    _totalSalesByCard = 0.0;
+    _totalSalesByCash = 0.0;
+    _totalCashReceived = 0.0;
+    _totalCreditAmount = 0.0;
+    _totalExcessAmount = 0.0;
     notifyListeners();
   }
 

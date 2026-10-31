@@ -239,7 +239,14 @@ class CreditSettlementScreen extends StatelessWidget {
 
 
                             onPressed: () async {
-                              PickerDateRange? pickedRange;
+                              PickerDateRange? pickedRange =
+                                  provider.filterStartDate != null
+                                      ? PickerDateRange(
+                                          provider.filterStartDate!,
+                                          provider.filterEndDate ??
+                                              provider.filterStartDate!,
+                                        )
+                                      : null;
 
                               final startController = TextEditingController(
                                 text: provider.filterStartDate != null
@@ -479,15 +486,14 @@ class CreditSettlementScreen extends StatelessWidget {
                                                       DateRangePickerSelectionMode
                                                           .range,
                                                   initialSelectedRange:
-                                                      provider.filterStartDate !=
-                                                                  null &&
-                                                              provider.filterEndDate !=
-                                                                  null
+                                                      provider.filterStartDate != null
                                                           ? PickerDateRange(
                                                               provider
                                                                   .filterStartDate!,
                                                               provider
-                                                                  .filterEndDate!,
+                                                                  .filterEndDate ??
+                                                                      provider
+                                                                          .filterStartDate!,
                                                             )
                                                           : null,
                                                   minDate: DateTime(2020),
@@ -553,14 +559,17 @@ class CreditSettlementScreen extends StatelessWidget {
                                               } else {
                                                 // Picker validation
                                                 if (pickedRange == null ||
-                                                    pickedRange!.startDate ==
-                                                        null ||
-                                                    pickedRange!.endDate ==
-                                                        null) return;
+                                                    pickedRange!.startDate == null) return;
+
+                                                final selectedStart =
+                                                    pickedRange!.startDate!;
+                                                final selectedEnd =
+                                                    pickedRange!.endDate ??
+                                                        selectedStart;
 
                                                 provider.setDateFilter(
-                                                    pickedRange!.startDate!,
-                                                    pickedRange!.endDate);
+                                                    selectedStart,
+                                                    selectedEnd);
                                                 provider.notifyListeners();
                                                 Navigator.pop(context);
                                               }
@@ -588,7 +597,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                   SizedBox(width: 8),
                                   Text(
                                     provider.filterStartDate != null
-                                        ? "${DateFormat('dd/MM/yyyy').format(provider.filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(provider.filterEndDate!)}"
+                                        ? "${DateFormat('dd/MM/yyyy').format(provider.filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(provider.filterEndDate ?? provider.filterStartDate!)}"
                                         : "Select Date Range",
                                     style: GoogleFonts.poppins(
                                       color: grey5454,
@@ -2059,7 +2068,9 @@ class _CreditSheetState extends State<CreditSheet> {
   }
 
   Future<void> _selectDateRange(BuildContext context) async {
-    PickerDateRange? pickedRange;
+    PickerDateRange? pickedRange = fromDate != null
+        ? PickerDateRange(fromDate!, toDate ?? fromDate!)
+        : null;
 
     await showDialog(
       barrierDismissible: false,
@@ -2118,8 +2129,8 @@ class _CreditSheetState extends State<CreditSheet> {
                     fontWeight: FontWeight.w500,
                   ),
                   selectionMode: DateRangePickerSelectionMode.range,
-                  initialSelectedRange: fromDate != null && toDate != null
-                      ? PickerDateRange(fromDate!, toDate!)
+                  initialSelectedRange: fromDate != null
+                      ? PickerDateRange(fromDate!, toDate ?? fromDate!)
                       : null,
                   minDate: DateTime(2020),
                   maxDate: DateTime.now(),
@@ -2144,23 +2155,20 @@ class _CreditSheetState extends State<CreditSheet> {
                     backgroundColor: blue3F9D,
                   ),
                   onPressed: (pickedRange != null &&
-                          pickedRange!.startDate != null &&
-                          pickedRange!.endDate != null)
+                          pickedRange!.startDate != null)
                       ? () {
-                          if (pickedRange != null) {
-                            final selectedStart = pickedRange!.startDate!;
-                            final selectedEnd =
-                                pickedRange!.endDate ?? pickedRange!.startDate!;
+                          final selectedStart = pickedRange!.startDate!;
+                          final selectedEnd =
+                              pickedRange!.endDate ?? selectedStart;
 
-                            Navigator.pop(dialogContext);
+                          Navigator.pop(dialogContext);
 
-                            setState(() {
-                              fromDate = selectedStart;
-                              toDate = selectedEnd;
-                            });
+                          setState(() {
+                            fromDate = selectedStart;
+                            toDate = selectedEnd;
+                          });
 
-                            _loadData();
-                          }
+                          _loadData();
                         }
                       : null,
                   child: Text(

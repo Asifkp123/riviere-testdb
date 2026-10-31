@@ -268,6 +268,7 @@ class SettlementReportClass {
   final num? depositReturnedCount;
   final num? shortageAmount;
   final num? shortageCount;
+  final num? excessAmount;
 
   SettlementReportClass({
     this.addedDate,
@@ -325,6 +326,7 @@ class SettlementReportClass {
     this.depositReturnedCount,
     this.shortageAmount,
     this.shortageCount,
+    this.excessAmount,
   });
   factory SettlementReportClass.fromJson(Map<String, dynamic> json) {
     List<String>? parseRouteNumber(dynamic value) {
@@ -407,6 +409,7 @@ class SettlementReportClass {
       depositReturnedCount: json['DEPOSIT_RETURNED_COUNT'] as num?,
       shortageAmount: json['SHORTAGE_AMOUNT'] as num?,
       shortageCount: json['SHORTAGE_COUNT'] as num?,
+      excessAmount: json['EXCESS_AMOUNT'] as num?,
     );
   }
 

@@ -73,15 +73,35 @@ class SalesByCashForCashier extends StatelessWidget {
                       ),
                       const Spacer(),
                       InkWell(
-                        onTap: () {
-                          final List<Map<String, dynamic>> listData;
+                        onTap: () async {
+                          List<Map<String, dynamic>> listData;
                           if (fromWhere == "FINANCE" ||
                               fromWhere == "BM" ||
                               fromWhere == "GM") {
-                            listData = Provider.of<FinanaceManagerMainProvider>(
+                            final fmPro = Provider.of<FinanaceManagerMainProvider>(
                                     context,
-                                    listen: false)
-                                .customersByPaymentTypeList;
+                                    listen: false);
+                            if (fmPro.hasMorePaymentTypes &&
+                                fmPro.currentPaymentStartDate != null &&
+                                fmPro.currentPaymentEndDate != null) {
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (ctx) => const Center(
+                                  child: CircularProgressIndicator(
+                                      color: Color(0xff238D3E)),
+                                ),
+                              );
+                              listData = await fmPro.fetchAllCustomersForExcel(
+                                firstDate: fmPro.currentPaymentStartDate!,
+                                endDate: fmPro.currentPaymentEndDate!,
+                                fromWhere: fmPro.currentPaymentType,
+                                regionId: fmPro.currentPaymentRegionId,
+                              );
+                              if (context.mounted) Navigator.pop(context);
+                            } else {
+                              listData = fmPro.customersByPaymentTypeList;
+                            }
                           } else if (fromWhere == "sale") {
                             listData = Provider.of<HeadCashierMainProvider>(
                                     context,
@@ -594,13 +614,36 @@ class SalesByCashForCashier extends StatelessWidget {
           child: Consumer<FinanaceManagerMainProvider>(
             builder: (context34, cashierPro, child) {
               return cashierPro.customersByPaymentTypeList.isNotEmpty
-                  ? ListView.builder(
-                itemCount:
-                cashierPro.customersByPaymentTypeList.length,
-                itemBuilder: (context, index) => _buildPaymentRow(
-                    cashierPro.customersByPaymentTypeList[index],
-                    index),
-              )
+                  ? NotificationListener<ScrollNotification>(
+                      onNotification: (scrollInfo) {
+                        if (scrollInfo.metrics.pixels >=
+                                scrollInfo.metrics.maxScrollExtent - 300 &&
+                            cashierPro.hasMorePaymentTypes &&
+                            !cashierPro.isLoadingMorePaymentTypes) {
+                          cashierPro.loadMoreCustomersByPaymentType();
+                        }
+                        return false;
+                      },
+                      child: ListView.builder(
+                        itemCount: cashierPro.customersByPaymentTypeList.length +
+                            (cashierPro.isLoadingMorePaymentTypes ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index ==
+                              cashierPro.customersByPaymentTypeList.length) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16.0),
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                    color: orange770A),
+                              ),
+                            );
+                          }
+                          return _buildPaymentRow(
+                              cashierPro.customersByPaymentTypeList[index],
+                              index);
+                        },
+                      ),
+                    )
                   : Container(
                 height: height / 2,
                 alignment: Alignment.center,

@@ -1321,7 +1321,8 @@ class _StatsGridState extends State<StatsGrid> {
                                 : DateTime(headProvider.selectedDate.year, headProvider.selectedDate.month, headProvider.selectedDate.day, 0, 0, 0);
                             DateTime endOfDay = headProvider.endCreditHeadDate != null
                                 ? DateTime(headProvider.endCreditHeadDate!.year, headProvider.endCreditHeadDate!.month, headProvider.endCreditHeadDate!.day, 23, 59, 59)
-                                : startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                                : startOfDay.add(const Duration(hours: 23, minutes: 59, 
+                                seconds: 59));
                             await cashierProvider
                                 .fetchCouponReportsByRouteHeadCashier(
                                      startOfDay, endOfDay, '', 'FM');

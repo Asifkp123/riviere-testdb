@@ -94,7 +94,7 @@ class _CashierSettlementReportState extends State<CashierSettlementReport> {
                                 return _buildSummaryCard(
                                   width: width,
                                   label: "Sales by Card(AED)",
-                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.salesByCard)}',
+                                  value: value.totalSalesByCard.toStringAsFixed(2),
                                 );
                               },
                             ),
@@ -106,7 +106,7 @@ class _CashierSettlementReportState extends State<CashierSettlementReport> {
                                 return _buildSummaryCard(
                                   width: width,
                                   label: "Sales by Cash(AED)",
-                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.salesByCash)}',
+                                  value: value.totalSalesByCash.toStringAsFixed(2),
                                 );
                               },
                             ),
@@ -118,7 +118,7 @@ class _CashierSettlementReportState extends State<CashierSettlementReport> {
                                 return _buildSummaryCard(
                                   width: width,
                                   label: "Received Amount(AED)",
-                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.cashReceived)}',
+                                  value: value.totalCashReceived.toStringAsFixed(2),
                                 );
                               },
                             ),
@@ -130,7 +130,7 @@ class _CashierSettlementReportState extends State<CashierSettlementReport> {
                                 return _buildSummaryCard(
                                   width: width,
                                   label: "Credit Amount(AED)",
-                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.credit)}',
+                                  value: value.totalCreditAmount.toStringAsFixed(2),
                                 );
                               },
                             ),
@@ -142,7 +142,7 @@ class _CashierSettlementReportState extends State<CashierSettlementReport> {
                                 return _buildSummaryCard(
                                   width: width,
                                   label: "Excess Amount(AED)",
-                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.excessAmount)}',
+                                  value: value.totalExcessAmount.toStringAsFixed(2),
                                 );
                               },
                             ),
