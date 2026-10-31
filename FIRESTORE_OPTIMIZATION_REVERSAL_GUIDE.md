@@ -2118,6 +2118,25 @@
 * **How to Revert**:
   - In `lib/Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart`, remove the `if (_lastDocument != null && (pageNumber == null || pageNumber > _settlementPages.length))` block before `QuerySnapshot snapshot = await query.get();`.
 
+### 22. Finance Manager Settlement Report Region Filter & Default Today Date
+
+* **Files Modified**:
+  - `lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`
+  - `lib/Modules/Finance Manager(Web)/views/finance_settlement_report.dart`
+  - `lib/Modules/Finance Manager(Web)/views/DashboardScreen/widgets/sideBar.dart`
+* **What was changed**:
+  - **Identified Root Cause**: In `financeManagerMainProvider.dart`, `fetchCashierSettlementReportFirestore` accepted `regionId` and stored it in `_currentSettlementRegionId`, but `_buildSettlementBaseQuery()` completely omitted `query.where('REGION_ID', isEqualTo: _currentSettlementRegionId)`. Thus, selecting any region always queried all settlements regardless of region.
+  - **Resolution**:
+    1. Added `if (_currentSettlementRegionId != null && _currentSettlementRegionId!.isNotEmpty && _currentSettlementRegionId != "All") query = query.where('REGION_ID', isEqualTo: _currentSettlementRegionId);` to `_buildSettlementBaseQuery()`.
+    2. Added `setDefaultTodaySettlementDate()` in `financeManagerMainProvider.dart` setting `startSettlementDate`, `endSettlementDate`, and `selectedToDate` to today's date formatted into `toDateController`.
+    3. Replaced separate horizontal region chip tabs (`CustomTabBarForFM`) in `finance_settlement_report.dart` with a clean `CustomDropdownWidget` for Region selection that calls `setSelectedRegion` and refreshes reports.
+    4. Converted `FinanceSettlementTab` and `FinanceSettlementTabGM` to `StatefulWidget` to initialize default today's date and initial fetch upon entering the screen, and updated `sideBar.dart` case 2 to default to today's date.
+    5. Added Summary Metric Cards (Sales by Card, Sales by Cash, Received Amount, Credit Amount, Excess Amount) matching the design and calculations from Cashier Settlement Report, and added `excessAmount` to `SettlementReportClass`.
+* **Impact**: Region filter now works seamlessly with Firestore queries; region filter is now a compact dropdown instead of separate chips; and entering the screen defaults to today's date filter.
+* **How to Revert**:
+  - In `financeManagerMainProvider.dart`, remove `query.where('REGION_ID', isEqualTo: _currentSettlementRegionId)` from `_buildSettlementBaseQuery()`.
+  - Revert `FinanceSettlementTab` in `finance_settlement_report.dart` back to using `CustomTabBarForFM`.
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
