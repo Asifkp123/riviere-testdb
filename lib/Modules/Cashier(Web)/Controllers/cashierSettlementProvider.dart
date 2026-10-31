@@ -299,6 +299,10 @@ class CashierSettlementProvider with ChangeNotifier {
       if (!hasSearchQuery) {
         query = query.limit(_pageSize);
       }
+      if (_lastDocument != null &&
+          (pageNumber == null || pageNumber > _settlementPages.length)) {
+        query = query.startAfterDocument(_lastDocument!);
+      }
 
       print("Executing query... hasSearch=$hasSearchQuery");
       QuerySnapshot snapshot = await query.get();

@@ -2100,6 +2100,24 @@
   - In `salesExecutiveProvider.dart`, remove the retry loop, timeout, and Firestore recovery check from `generateCustomerCodeFromBackend`.
   - In `customerCodeService.js`, revert `generateUniqueCustomerCode` to use the un-retried `db.runTransaction` and inline region reads.
 
+### 21. Cashier Settlement Report Pagination Fix
+
+* **Files Modified**:
+  - `lib/Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart`
+* **What was changed**:
+  - **Identified Root Cause**: In `cashierSettlementProvider.dart`, the main `fetchSettlements` method queried Firestore with `query.limit(_pageSize)`, but omitted `.startAfterDocument(_lastDocument!)` when navigating to subsequent un-cached pages (`pageNumber > _settlementPages.length`). When the user clicked "Next", `pageNumber: 2` was passed; since `_settlementPages` only contained page 1, `fetchSettlements` re-queried from the very beginning of the collection instead of advancing past `_lastDocument`. It then pushed the same first batch as page 2, updating `_currentPageIndex` to 2. Consequently, the UI serial number formula `pageSize * (currentPageIndex - 1) + index + 1` increased to 16, 17, 18..., while displaying the identical documents from page 1.
+  - **Resolution**:
+    - Added the missing Firestore cursor pagination condition to `fetchSettlements`:
+      ```dart
+      if (_lastDocument != null &&
+          (pageNumber == null || pageNumber > _settlementPages.length)) {
+        query = query.startAfterDocument(_lastDocument!);
+      }
+      ```
+* **Impact**: Clicking "Next" or higher page numbers now properly queries Firestore starting after the last document of the previous page and loads the correct new batch of settlements.
+* **How to Revert**:
+  - In `lib/Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart`, remove the `if (_lastDocument != null && (pageNumber == null || pageNumber > _settlementPages.length))` block before `QuerySnapshot snapshot = await query.get();`.
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
