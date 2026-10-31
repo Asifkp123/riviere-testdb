@@ -15,6 +15,7 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../Branch Controller/dashboardScreenProviderforBM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 class ProductWiseSalesReport extends StatefulWidget {
   final String? regionId;
@@ -1530,7 +1531,16 @@ class ProductWiseSalesReportGMHome extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
-            back(context);
+            try {
+              final dashboardProvider = Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+              if (dashboardProvider.showProductWiseSalesReport == true) {
+                dashboardProvider.backProductWiseSalesReport();
+                return;
+              }
+            } catch (_) {}
+            if (Navigator.of(context).canPop()) {
+              back(context);
+            }
           },
         ),
         body: SingleChildScrollView(

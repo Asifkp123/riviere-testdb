@@ -59,9 +59,8 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/splitAccountScr
 import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/ticketsRaisedScreenCRM_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/DashboardScreen/widgets/sideBarForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/HomeScreen/dashboardScreenGM.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/HomeScreen/serviceAgreement/serviceAgreementForGM.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/Views/MissingAdjustment/missingAdjustmentTabbar.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/Views/productWiseSalesReport.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Product_wise_sales_Report.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/Views/routeScreen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/ExistingCustomersGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/NewCustomers.dart';
@@ -472,25 +471,37 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           if (sidebarProvider.showTotalRaisedTickets == true)
             return TicketsRaisedScreenCRMGM();
           if (sidebarProvider.showProductWiseSalesReport == true)
-            return const ProductWiseSalesReportGM();
-          if (sidebarProvider.showNewCustomer == true) return NewCustomersGM();
+            return ProductWiseSalesReportGMHome();
+          if (sidebarProvider.showNewCustomer == true)
+            return const NewCustomerScreenGMHome(
+              from: 'HOME',
+              fromBack: "gm",
+            );
           if (sidebarProvider.showRouteDetail == true) return RouteScreenGM();
           if (sidebarProvider.showServiceAgreement == true)
-            return ServiceAgreementForGM();
+            return ServiceStatusTabbarGM(
+              userPhone: '9999999',
+            );
           if (sidebarProvider.showMissingAdjustment == true)
-            return MissingAdjustmentTabbar();
+            return MissingAdjustmentAndExcessTabBarGmHome();
           if (sidebarProvider.showNewEnquiries == true)
             return const NewEnquiryScreenGM();
           return sections[0];
 
         case 2:
           if (sidebarProvider.showProductWiseSalesReport == true)
-            return const ProductWiseSalesReportGM();
-          if (sidebarProvider.showNewCustomer == true) return NewCustomersGM();
+            return ProductWiseSalesReportGMHome();
+          if (sidebarProvider.showNewCustomer == true)
+            return const NewCustomerScreenGMHome(
+              from: 'HOME',
+              fromBack: "gm",
+            );
           if (sidebarProvider.showServiceAgreement == true)
-            return ServiceAgreementForGM();
+            return ServiceStatusTabbarGM(
+              userPhone: '9999999',
+            );
           if (sidebarProvider.showMissingAdjustment == true)
-            return MissingAdjustmentTabbar();
+            return MissingAdjustmentAndExcessTabBarGmHome();
           if (sidebarProvider.showBuildSettingsScreen == true)
             return BuildSettingsScreenGM();
           if (sidebarProvider.showAddSalesExecutiveScreen == true)

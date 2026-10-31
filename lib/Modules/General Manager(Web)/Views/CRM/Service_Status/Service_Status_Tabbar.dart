@@ -20,6 +20,7 @@ import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvid
 import '../../../../SalesManager/modalClass/MissingAndExcessModel.dart';
 import '../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
+import '../../../../General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 
 class ServiceStatusTabbarGM extends StatelessWidget {
@@ -74,9 +75,19 @@ class ServiceStatusTabbarGM extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
-            back(context);
-            provider.backAgreement();
-
+            try {
+              final dashboardProvider = Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+              if (dashboardProvider.showServiceAgreement == true) {
+                dashboardProvider.backServiceAgreement();
+                return;
+              }
+            } catch (_) {}
+            if (Navigator.of(context).canPop()) {
+              back(context);
+            }
+            try {
+              provider.backAgreement();
+            } catch (_) {}
           },
         ),
         body: Padding(

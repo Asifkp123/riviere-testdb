@@ -265,8 +265,13 @@ class DashboardScreenProviderForGM with ChangeNotifier {
     notifyListeners();
   }
 
-  void showMissingAdjustmentScreen() {
-    showMissingAdjustment = true;
+  void showNewCustomerScreen() {
+    showNewCustomer = true;
+    notifyListeners();
+  }
+
+  void backNewCustomer() {
+    showNewCustomer = false;
     notifyListeners();
   }
 
@@ -275,8 +280,18 @@ class DashboardScreenProviderForGM with ChangeNotifier {
     notifyListeners();
   }
 
-  void showNewCustomerScreen() {
-    showNewCustomer = true;
+  void backServiceAgreement() {
+    showServiceAgreement = false;
+    notifyListeners();
+  }
+
+  void showMissingAdjustmentScreen() {
+    showMissingAdjustment = true;
+    notifyListeners();
+  }
+
+  void backMissingAdjustment() {
+    showMissingAdjustment = false;
     notifyListeners();
   }
 
@@ -292,6 +307,11 @@ class DashboardScreenProviderForGM with ChangeNotifier {
 
   void showProductWiseSalesReportScreen() {
     showProductWiseSalesReport = true;
+    notifyListeners();
+  }
+
+  void backProductWiseSalesReport() {
+    showProductWiseSalesReport = false;
     notifyListeners();
   }
 

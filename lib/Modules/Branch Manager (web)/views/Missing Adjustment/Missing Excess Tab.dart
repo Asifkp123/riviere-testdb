@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -1002,7 +1003,16 @@ class MissingAdjustmentAndExcessTabBarGmHome extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
-            back(context);
+            try {
+              final dashboardProvider = Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+              if (dashboardProvider.showMissingAdjustment == true) {
+                dashboardProvider.backMissingAdjustment();
+                return;
+              }
+            } catch (_) {}
+            if (Navigator.of(context).canPop()) {
+              back(context);
+            }
           },
         ),
         body: Padding(
