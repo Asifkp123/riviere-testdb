@@ -546,11 +546,22 @@ class ActivityModel {
     // Handle TIME
     String formattedTime = "-";
     if (map["TIME"] != null && map["TIME"] is String) {
-      try {
-        DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
-        formattedTime = DateFormat('hh:mm a').format(parsedTime);
-      } catch (e) {
-        formattedTime = map["TIME"];
+      String rawTime = (map["TIME"] as String).trim();
+      DateTime? parsedDt = DateTime.tryParse(rawTime);
+      if (parsedDt != null) {
+        formattedTime = DateFormat('hh:mm a').format(parsedDt);
+      } else {
+        try {
+          DateTime parsedTime = DateTime.parse("2000-01-01 $rawTime");
+          formattedTime = DateFormat('hh:mm a').format(parsedTime);
+        } catch (_) {
+          try {
+            DateTime parsedHHmmss = DateFormat('HH:mm:ss').parse(rawTime);
+            formattedTime = DateFormat('hh:mm a').format(parsedHHmmss);
+          } catch (_) {
+            formattedTime = map["TIME"];
+          }
+        }
       }
     }
 
