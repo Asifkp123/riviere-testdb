@@ -23607,7 +23607,13 @@ class CashierProvider with ChangeNotifier {
           .where('bookNumber', isLessThanOrEqualTo: endBook)
           .get();
 
-      if (booksSnapshot.docs.length != totalBooks) {
+      final matchingDocs = booksSnapshot.docs.where((d) {
+        final dData = d.data();
+        final cId = (dData['couponId'] ?? dData['COUPON_ID'] ?? '').toString().trim();
+        return cId.isEmpty || cId == selectedCashierTransferCoupon!.couponId.trim();
+      }).toList();
+
+      if (matchingDocs.length != totalBooks) {
         isSubmittingCouponTransfer = false;
         notifyListeners();
         if (context.mounted) {
@@ -23623,7 +23629,7 @@ class CashierProvider with ChangeNotifier {
                 ],
               ),
               content: Text(
-                "Found ${booksSnapshot.docs.length} books out of $totalBooks requested in the range $seriesName$startBook to $seriesName$endBook. Some books have not been received from the Store Manager yet.",
+                "Found ${matchingDocs.length} books out of $totalBooks requested in the range $seriesName$startBook to $seriesName$endBook. Some books have not been received from the Store Manager yet.",
               ),
               actions: [
                 ElevatedButton(
@@ -23639,7 +23645,7 @@ class CashierProvider with ChangeNotifier {
       }
 
       // Check ownership
-      for (var doc in booksSnapshot.docs) {
+      for (var doc in matchingDocs) {
         final data = doc.data();
         final holderId = (data['currentHolderId'] ?? '').toString();
         final holderType = (data['currentHolderType'] ?? '').toString().toUpperCase();
@@ -23705,7 +23711,7 @@ class CashierProvider with ChangeNotifier {
       final batch = db.batch();
 
       // Mark pending transfer for each book (DO NOT set currentHolderId to staff until staff approves)
-      for (var doc in booksSnapshot.docs) {
+      for (var doc in matchingDocs) {
         final bookRef = db.collection('COUPONBOOKS').doc(doc.id);
         batch.update(bookRef, {
           'pendingTransferId': transferId,

@@ -20747,6 +20747,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       // 3. Check warehouse inventory & already issued status for every entry and range
+      final Set<String> occupiedDocIds = {};
       for (int i = 0; i < entries.length; i++) {
         final entry = entries[i];
         final coupon = entry.coupon!;
@@ -20834,29 +20835,32 @@ class StoreManagerWebProvider with ChangeNotifier {
             return false;
           }
 
-          // Check if any book in this range has already been transferred / created in couponbooks
+          // Check if any book in this range has already been transferred / created in COUPONBOOKS for this coupon
           final existingCheck = await FirebaseFirestore.instance
               .collection('COUPONBOOKS')
               .where('seriesname', isEqualTo: seriesName)
               .where('bookNumber', isGreaterThanOrEqualTo: startBook)
               .where('bookNumber', isLessThanOrEqualTo: endBook)
-              .limit(1)
               .get();
 
-          if (existingCheck.docs.isNotEmpty) {
-            final existingDoc = existingCheck.docs.first.data();
+          final sameCouponMatches = existingCheck.docs.where((d) {
+            final data = d.data();
+            final docCouponId = (data['couponId'] ?? data['COUPON_ID'] ?? '').toString().trim();
+            final docCouponName = (data['couponName'] ?? data['COUPON_NAME'] ?? '').toString().trim();
+            return (docCouponId.isNotEmpty && docCouponId == coupon.couponId.trim()) ||
+                (docCouponId.isEmpty && docCouponName.toLowerCase() == coupon.name.toLowerCase().trim());
+          }).toList();
+
+          if (sameCouponMatches.isNotEmpty) {
+            final existingDoc = sameCouponMatches.first.data();
             final conflictNum = existingDoc['bookNumber'] ?? startBook;
-            final existingCouponName = (existingDoc['couponName'] ?? existingDoc['COUPON_NAME'] ?? '').toString();
             final existingHolder = (existingDoc['currentHolderName'] ?? '').toString();
-            final bool isDiffCoupon = existingCouponName.isNotEmpty && existingCouponName.toLowerCase().trim() != coupon.name.toLowerCase().trim();
 
-            final String conflictMessage = isDiffCoupon
-                ? 'Book $seriesName$conflictNum (in range $startBook - $endBook) was already issued under coupon "$existingCouponName" to cashier $existingHolder!'
-                : 'Book $seriesName$conflictNum (in range $startBook - $endBook) has already been transferred to cashier $existingHolder!';
+            final String conflictMessage =
+                'Book $seriesName$conflictNum (in range $startBook - $endBook) has already been transferred to cashier $existingHolder!';
 
-            final String subDetail = isDiffCoupon
-                ? 'Both coupons share the same Series prefix "$seriesName". Since physical book barcodes must be unique ($seriesName$conflictNum already exists), they cannot share the same book numbers. Please assign a unique Series prefix to this coupon or use a different book range.'
-                : 'Each coupon book can only be issued once. Please verify the book range and try again.';
+            final String subDetail =
+                'Each coupon book for "${coupon.name}" can only be issued once. Please verify the book range and try again.';
 
             if (context.mounted) {
               await showWarehouseValidationDialog(
@@ -20871,6 +20875,15 @@ class StoreManagerWebProvider with ChangeNotifier {
               );
             }
             return false;
+          }
+
+          // Track existing doc IDs from other coupons so we do not overwrite them
+          for (var d in existingCheck.docs) {
+            final data = d.data();
+            final docCouponId = (data['couponId'] ?? data['COUPON_ID'] ?? '').toString().trim();
+            if (docCouponId.isNotEmpty && docCouponId != coupon.couponId.trim()) {
+              occupiedDocIds.add(d.id);
+            }
           }
         }
       }
@@ -20904,7 +20917,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           final List<String> bookIds = [];
           for (int b = startBook; b <= endBook; b++) {
             final bookId = "$seriesName$b";
-            bookIds.add(bookId);
+            // If another coupon already used docId "$seriesName$b", qualify docId with couponId to prevent collision
+            final String docId = occupiedDocIds.contains(bookId) ? "${coupon.couponId}_$bookId" : bookId;
+            bookIds.add(docId);
 
             final int firstLeafNumeric = (b * leafCount) - leafCount + 1;
             final int lastLeafNumeric = b * leafCount;
@@ -20915,7 +20930,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               (k) => "$seriesName${firstLeafNumeric + k}",
             );
 
-            final bookDocRef = FirebaseFirestore.instance.collection('COUPONBOOKS').doc(bookId);
+            final bookDocRef = FirebaseFirestore.instance.collection('COUPONBOOKS').doc(docId);
             final bookModel = CouponBookModel(
               bookId: bookId,
               bookNumber: b,
