@@ -10160,6 +10160,30 @@ class StoreManagerWebProvider with ChangeNotifier {
           List<Map<String, dynamic>> validRangesData = [];
           int totalCalculatedQty = 0;
 
+          // Pre-check for overlapping ranges entered in the same form for this coupon
+          for (int r1 = 0; r1 < ranges.length; r1++) {
+            final s1 = int.tryParse(ranges[r1].startController.text.trim());
+            final e1 = int.tryParse(ranges[r1].endController.text.trim());
+            if (s1 == null || e1 == null || e1 < s1) continue;
+            for (int r2 = r1 + 1; r2 < ranges.length; r2++) {
+              final s2 = int.tryParse(ranges[r2].startController.text.trim());
+              final e2 = int.tryParse(ranges[r2].endController.text.trim());
+              if (s2 == null || e2 == null || e2 < s2) continue;
+              if (s1 <= e2 && s2 <= e1) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                          "Overlapping ranges entered for ${coupon.name} (Books $s1-$e1 and $s2-$e2)"),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+                return;
+              }
+            }
+          }
+
           for (var r in ranges) {
             final s = int.tryParse(r.startController.text.trim());
             final e = int.tryParse(r.endController.text.trim());
@@ -19966,11 +19990,13 @@ class StoreManagerWebProvider with ChangeNotifier {
     required String seriesName,
     required int startBook,
     required int endBook,
+    String? couponId,
     String? regionId,
     String? regionName,
   }) async {
     try {
       final targetSeries = seriesName.toUpperCase().trim();
+      final targetCouponId = (couponId ?? '').trim();
       final targetRegionId = (regionId ?? '').trim();
       final targetRegionName = (regionName ?? '').trim();
 
@@ -19993,6 +20019,20 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       for (var doc in conflictQuery.docs) {
         final existing = doc.data();
+
+        // Coupon ID verification:
+        // Only check conflicts if it's the SAME coupon!
+        final docCouponId = (existing['couponId'] ??
+                existing['COUPON_ID'] ??
+                '')
+            .toString()
+            .trim();
+        if (targetCouponId.isNotEmpty &&
+            docCouponId.isNotEmpty &&
+            docCouponId != targetCouponId) {
+          continue;
+        }
+
         final docSeries = (existing['seriesName'] ??
                 existing['SERIES_NAME'] ??
                 existing['series'] ??
@@ -20004,6 +20044,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final batchId = doc.id.toUpperCase();
         final bool isSameSeries = (targetSeries.isNotEmpty &&
                 docSeries == targetSeries) ||
+            (targetSeries.isNotEmpty &&
+                batchId.contains('_${targetSeries}_')) ||
             (targetSeries.isNotEmpty &&
                 batchId.startsWith('BATCH_${targetSeries}_'));
 
@@ -20284,6 +20326,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       final overlapResult = await checkCouponInventoryOverlap(
         seriesName: seriesName,
+        couponId: couponId,
         startBook: startBook,
         endBook: endBook,
         regionId: regionId,
@@ -20306,7 +20349,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       final int totalBooks = endBook - startBook + 1;
 
       final String batchId =
-          "BATCH_${seriesName.toUpperCase().trim()}_${startBook}_$endBook";
+          "BATCH_${couponId.isNotEmpty ? "${couponId}_" : ""}${seriesName.toUpperCase().trim()}_${startBook}_$endBook";
       final batchModel = CouponInventoryBatchModel(
         batchId: batchId,
         seriesName: seriesName.toUpperCase().trim(),
@@ -20714,12 +20757,18 @@ class StoreManagerWebProvider with ChangeNotifier {
         // Warehouse matching batches
         final matchingBatches = inventorySnapshot.docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
+          final docCouponId = (data['couponId'] ?? data['COUPON_ID'] ?? '').toString().trim();
+          if (coupon.couponId.isNotEmpty && docCouponId.isNotEmpty && docCouponId != coupon.couponId) {
+            return false;
+          }
+
           final docSeries = (data['seriesName'] ?? data['SERIES_NAME'] ?? data['series'] ?? '')
               .toString()
               .toUpperCase()
               .trim();
           final batchId = doc.id.toUpperCase();
           final bool isSameSeries = (seriesName.isNotEmpty && docSeries == seriesName) ||
+              (seriesName.isNotEmpty && batchId.contains('_${seriesName}_')) ||
               (seriesName.isNotEmpty && batchId.startsWith('BATCH_${seriesName}_'));
           if (!isSameSeries) return false;
 
@@ -20797,13 +20846,25 @@ class StoreManagerWebProvider with ChangeNotifier {
           if (existingCheck.docs.isNotEmpty) {
             final existingDoc = existingCheck.docs.first.data();
             final conflictNum = existingDoc['bookNumber'] ?? startBook;
+            final existingCouponName = (existingDoc['couponName'] ?? existingDoc['COUPON_NAME'] ?? '').toString();
+            final existingHolder = (existingDoc['currentHolderName'] ?? '').toString();
+            final bool isDiffCoupon = existingCouponName.isNotEmpty && existingCouponName.toLowerCase().trim() != coupon.name.toLowerCase().trim();
+
+            final String conflictMessage = isDiffCoupon
+                ? 'Book $seriesName$conflictNum (in range $startBook - $endBook) was already issued under coupon "$existingCouponName" to cashier $existingHolder!'
+                : 'Book $seriesName$conflictNum (in range $startBook - $endBook) has already been transferred to cashier $existingHolder!';
+
+            final String subDetail = isDiffCoupon
+                ? 'Both coupons share the same Series prefix "$seriesName". Since physical book barcodes must be unique ($seriesName$conflictNum already exists), they cannot share the same book numbers. Please assign a unique Series prefix to this coupon or use a different book range.'
+                : 'Each coupon book can only be issued once. Please verify the book range and try again.';
+
             if (context.mounted) {
               await showWarehouseValidationDialog(
                 context: context,
                 title: 'Books Already Issued',
                 inventoryName: '${coupon.name} (Series: $seriesName)',
-                message: 'Book $seriesName$conflictNum (in range $startBook - $endBook) has already been transferred to cashier ${existingDoc['currentHolderName'] ?? ''}!',
-                subDetail: 'Each coupon book can only be issued once. Please verify the book range and try again.',
+                message: conflictMessage,
+                subDetail: subDetail,
                 icon: Icons.error_outline,
                 iconColor: Colors.red,
                 iconBgColor: const Color(0xFFFFEBEE),
