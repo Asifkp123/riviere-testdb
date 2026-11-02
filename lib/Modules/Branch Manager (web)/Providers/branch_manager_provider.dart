@@ -9881,6 +9881,7 @@ class BranchManagerProvider extends ChangeNotifier {
   double totalSalesByCardAmount = 0;
   double depositReturnedAmount = 0;
   double finalReceivedAmount = 0;
+  double totalSalesByOnlineAmount = 0;
   double saleByCouponAmount = 0.0;
   Future<void> fetchManagerSalesReport(
       String regionId, DateTime startDate, DateTime endDate)
@@ -9938,6 +9939,17 @@ class BranchManagerProvider extends ChangeNotifier {
 
   String selectedRegionNameForSalesAndStock = "All";
   String selectedRegionIdForSalesAndStock = "all";
+  bool isFetchingSalesReportGM = false;
+  DateTime? _gmLastFetchedStartDate;
+  DateTime? _gmLastFetchedEndDate;
+  String? _gmLastFetchedRegionId;
+
+  bool hasFetchedSalesReportGM(DateTime startDate, DateTime endDate) {
+    return _gmLastFetchedStartDate == startDate &&
+        _gmLastFetchedEndDate == endDate &&
+        _gmLastFetchedRegionId == selectedRegionIdForSalesAndStock;
+  }
+
   void selectRegionForSalesAndStock(String regionName, String regionId) {
     selectedRegionNameForSalesAndStock = regionName;
     selectedRegionIdForSalesAndStock = regionId;
@@ -9952,28 +9964,41 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   Future<void> fetchManagerSalesReportGM(
-      DateTime startDate, DateTime endDate) async {
+      DateTime startDate, DateTime endDate, {String? regionId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchManagerSalesReportGM',
+    );
+    print("🔥 [GM Telemetry] fetchManagerSalesReportGM started (regionId=${regionId ?? selectedRegionIdForSalesAndStock})");
+
+    if (isFetchingSalesReportGM) {
+      session.end();
+      return;
+    }
+
     try {
+      isFetchingSalesReportGM = true;
       totalSalesAmount = 0;
       totalSalesByCashAmount = 0;
       totalSalesByCardAmount = 0;
       depositReturnedAmount = 0;
+      totalSalesByOnlineAmount = 0;
       finalReceivedAmount = 0;
       notifyListeners();
 
       final String startDateStr = startDate.toIso8601String();
       final String endDateStr = endDate.toIso8601String();
+      final String effRegionId = regionId ?? selectedRegionIdForSalesAndStock;
 
       final Map<String, String> queryParameters = {
-        'regionId': selectedRegionIdForSalesAndStock,
+        'regionId': effRegionId,
         'startDate': startDateStr,
         'endDate': endDateStr,
       };
 
-      final uri = Uri.parse("$backendUrl/api/se-or-route-sales-report-head-cashier").replace(
+      final uri = Uri.parse("$backendUrl/api/general-manager/sales-report").replace(
         queryParameters: queryParameters,
       );
-      print("GM calling sales overview URL: $uri");
+      print("GM calling sales report URL: $uri");
       final response = await http.get(uri);
 
       if (response.statusCode == 200) {
@@ -9985,20 +10010,34 @@ class BranchManagerProvider extends ChangeNotifier {
           depositReturnedAmount = (data['depositReturnedAmount'] ?? 0).toDouble();
           totalSalesByCardAmount = (data['totalSalesByCardAmount'] ?? 0).toDouble();
           totalSalesByCashAmount = (data['totalSalesByCashAmount'] ?? 0).toDouble();
+          totalSalesByOnlineAmount = (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
           double couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
-          
-          double totalCashPlusCard = totalSalesByCashAmount + totalSalesByCardAmount;
-          finalReceivedAmount = (totalCashPlusCard + couponReceivedCash) - depositReturnedAmount.abs();
+
+          // Total Received Amount matches Head Cashier (HC) exactly:
+          // Cash + Card + Online (Bank) + Coupon Cash − ABS(Deposit Returned)
+          finalReceivedAmount = (totalSalesByCashAmount +
+                  totalSalesByCardAmount +
+                  totalSalesByOnlineAmount +
+                  couponReceivedCash) -
+              depositReturnedAmount.abs();
+
+          _gmLastFetchedStartDate = startDate;
+          _gmLastFetchedEndDate = endDate;
+          _gmLastFetchedRegionId = effRegionId;
+          print("✅ [GM Telemetry] fetchManagerSalesReportGM completed: totalSalesAmount=$totalSalesAmount, finalReceivedAmount=$finalReceivedAmount");
         } else {
           throw Exception(jsonResponse['message'] ?? "Failed to fetch sales report data");
         }
       } else {
         throw Exception("Server returned status code: ${response.statusCode}");
       }
-
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [GM Telemetry] Error in fetchManagerSalesReportGM: $e");
+    } finally {
+      isFetchingSalesReportGM = false;
       notifyListeners();
-    } catch (e) {
-      debugPrint("Error in fetchManagerSalesReport: $e");
+      session.end();
     }
   }
 
