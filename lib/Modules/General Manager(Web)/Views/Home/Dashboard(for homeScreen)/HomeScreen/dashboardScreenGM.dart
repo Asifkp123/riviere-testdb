@@ -100,6 +100,19 @@ class DashboardScreen_GM extends StatelessWidget {
                                   padding: const EdgeInsets.symmetric(horizontal: 10),
                                   child: Consumer2<BranchManagerProvider,MainProvider>(
                                     builder: (context, bmSalesProvider, mainpro,child) {
+                                      final List<Map<String, String>> uniqueRegions = [];
+                                      final Set<String> seenRegionNames = {};
+                                      for (var region in mainpro.regions) {
+                                        final name = (region["name"] ?? "").trim();
+                                        final id = (region["id"] ?? "").trim();
+                                        if (name.isNotEmpty && seenRegionNames.add(name.toLowerCase())) {
+                                          uniqueRegions.add({
+                                            "name": name,
+                                            "id": id.isNotEmpty ? id : name,
+                                          });
+                                        }
+                                      }
+
                                       return Container(
                                         height: 50,
                                         margin: EdgeInsets.only(bottom: 15),
@@ -111,7 +124,7 @@ class DashboardScreen_GM extends StatelessWidget {
                                             spacing: 10.0,
                                             runSpacing: 8.0,
                                             alignment: WrapAlignment.start,
-                                            children: mainpro.regions.map((region) {
+                                            children: uniqueRegions.map((region) {
                                               final isSelected = bmSalesProvider.selectedRegionNameForSalesAndStock == region["name"];
 
                                               return InkWell(
