@@ -10013,13 +10013,13 @@ class BranchManagerProvider extends ChangeNotifier {
           totalSalesByOnlineAmount = (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
           double couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
 
-          // GM Total Received Formula:
-          // Total Received = Cash + Card + Coupon − ABS(Deposit Returned)
-          // Important: GM Total Received does not include BANK_AMOUNT.
+          // Total Received Amount matches Head Cashier (HC) dashboard exactly:
+          // Cash + Card + Online (Bank) + Coupon Cash − ABS(Deposit Returned)
           finalReceivedAmount = data['finalReceivedAmount'] != null
               ? (data['finalReceivedAmount'] as num).toDouble()
               : ((totalSalesByCashAmount +
                       totalSalesByCardAmount +
+                      totalSalesByOnlineAmount +
                       couponReceivedCash) -
                   depositReturnedAmount.abs());
 
