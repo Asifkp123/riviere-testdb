@@ -564,13 +564,124 @@ class _CurrentStatusScreenBmState extends State<CurrentStatusScreenBm> {
     );
   }
 }
-class CurrentStatusScreenGM extends StatelessWidget {
+class CurrentStatusScreenGM extends StatefulWidget {
   final String? from;
+  final String? regionId;
+  final String? regionName;
 
   const CurrentStatusScreenGM({
     super.key,
     this.from,
+    this.regionId,
+    this.regionName,
   });
+
+  @override
+  State<CurrentStatusScreenGM> createState() => _CurrentStatusScreenGMState();
+}
+
+class _CurrentStatusScreenGMState extends State<CurrentStatusScreenGM> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final prov = Provider.of<BranchManagerProvider>(context, listen: false);
+      prov.loadAllRegions(
+        initialRegionId: widget.regionId,
+        initialRegionName: widget.regionName,
+        fetchStock: widget.from != "route",
+      );
+    });
+  }
+
+  Widget _buildRegionDropdown(BranchManagerProvider prov) {
+    if (prov.isLoadingRegions) {
+      return Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.grey.withOpacity(0.34)),
+        ),
+        child: const Center(
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+
+    if (prov.regionIds.isEmpty) {
+      return const SizedBox();
+    }
+
+    final selectedId = prov.regionIds.contains(prov.selectedRegionIdForSalesAndStock)
+        ? prov.selectedRegionIdForSalesAndStock
+        : prov.regionIds.first;
+
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.withOpacity(0.34)),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          dropdownColor: Colors.white,
+          value: selectedId,
+          icon: const Icon(Icons.arrow_drop_down, color: Colors.black87),
+          elevation: 2,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: Colors.black87,
+          ),
+          onChanged: (String? newId) {
+            if (newId != null && newId != prov.selectedRegionIdForSalesAndStock) {
+              int index = prov.regionIds.indexOf(newId);
+              String newName = (index != -1 && index < prov.regionNames.length)
+                  ? prov.regionNames[index]
+                  : '';
+              prov.onSelectRegionForGM(
+                newId,
+                newName,
+                fetchStock: widget.from != "route",
+              );
+            }
+          },
+          items: List.generate(prov.regionIds.length, (index) {
+            final id = prov.regionIds[index];
+            final name = index < prov.regionNames.length
+                ? prov.regionNames[index]
+                : id;
+            return DropdownMenuItem<String>(
+              value: id,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.location_on_outlined, size: 16, color: blue3F9D),
+                  const SizedBox(width: 6),
+                  Text(
+                    name,
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -580,26 +691,7 @@ class CurrentStatusScreenGM extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    // return providerrrrr.isLoadingCurrent?
-    // Center(
-    //   child: AnimatedTextKit(
-    //     animatedTexts: [
-    //       ScaleAnimatedText(
-    //         "Loading stock inventory....",
-    //         textStyle: TextStyle(
-    //           fontSize: 24.0,
-    //           color: Colors.black,
-    //           decoration: TextDecoration.none,
-    //         ),
-    //       ),
-    //     ],
-    //     pause: const Duration(milliseconds: 500),
-    //     displayFullTextOnTap: true,
-    //     stopPauseOnTap: true,
-    //   ),
-    // )
-    //     :
-    return  Consumer<BranchManagerProvider>(
+    return Consumer<BranchManagerProvider>(
         builder:  (context, inventoryProvider, child) {
 
           int totalBottles = inventoryProvider.fiveGallonData['filled']! +
@@ -614,7 +706,7 @@ class CurrentStatusScreenGM extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   child: Column(
                     children: [
-                      from == "route"?
+                      widget.from == "route"?
                       Row(
                         children: [
                           InkWell(
@@ -631,17 +723,49 @@ class CurrentStatusScreenGM extends StatelessWidget {
                             color: black1111,
                           ),
                         ],
-                      ):SizedBox(),
+                      ):
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: 'Current Stock Status',
+                            fontSize: 18,
+                            fontweight: wt600,
+                            color: black1111,
+                          ),
+                          _buildRegionDropdown(inventoryProvider),
+                        ],
+                      ),
                       sizedBoxHT25,
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: width / 80, vertical: width / 80),
-                        height: height,
-                        width: width,
-                        decoration: BoxDecoration(
-                          border: Border.all(color: greyEBEB),
-                        ),
-                        child: SingleChildScrollView(
+                      inventoryProvider.isLoadingCurrent
+                          ? Container(
+                              height: height / 2,
+                              alignment: Alignment.center,
+                              child: AnimatedTextKit(
+                                animatedTexts: [
+                                  ScaleAnimatedText(
+                                    "Loading stock inventory....",
+                                    textStyle: const TextStyle(
+                                      fontSize: 24.0,
+                                      color: Colors.black,
+                                      decoration: TextDecoration.none,
+                                    ),
+                                  ),
+                                ],
+                                pause: const Duration(milliseconds: 500),
+                                displayFullTextOnTap: true,
+                                stopPauseOnTap: true,
+                              ),
+                            )
+                          : Container(
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: width / 80, vertical: width / 80),
+                              height: height,
+                              width: width,
+                              decoration: BoxDecoration(
+                                border: Border.all(color: greyEBEB),
+                              ),
+                              child: SingleChildScrollView(
                           child: Column(
                             children: [
                               ConstrainedBox(
@@ -813,7 +937,7 @@ class CurrentStatusScreenGM extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxHT10,
-                              from == "route"?
+                              widget.from == "route"?
                               Container(
                                 color: Colors.transparent,
                                 child: Column(
