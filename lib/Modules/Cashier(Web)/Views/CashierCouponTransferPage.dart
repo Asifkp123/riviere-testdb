@@ -1790,17 +1790,23 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
     final couponId = (bookData['couponId'] ?? '').toString();
     final seriesName = (bookData['seriesName'] ?? '').toString().trim().toUpperCase();
 
-    // Match coupon from provider.couponList
+    // Match coupon from provider.couponList by exact couponId first
     CouponModel? matchingCoupon;
-    for (var c in provider.couponList) {
-      if (couponId.isNotEmpty && c.couponId == couponId) {
-        matchingCoupon = c;
-        break;
+    if (couponId.isNotEmpty) {
+      for (var c in provider.couponList) {
+        if (c.couponId == couponId) {
+          matchingCoupon = c;
+          break;
+        }
       }
-      final s = c.serialNumber.trim().toUpperCase();
-      if (seriesName.isNotEmpty && s == seriesName) {
-        matchingCoupon = c;
-        break;
+    }
+    if (matchingCoupon == null && seriesName.isNotEmpty) {
+      for (var c in provider.couponList) {
+        final s = c.serialNumber.trim().toUpperCase();
+        if (s == seriesName) {
+          matchingCoupon = c;
+          break;
+        }
       }
     }
 
