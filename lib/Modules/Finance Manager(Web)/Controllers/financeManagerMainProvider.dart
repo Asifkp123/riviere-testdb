@@ -1183,7 +1183,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       final snapshot = await db
           .collection('CASHIER_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
@@ -1268,7 +1268,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       fromDateString = displayDate;
 
       DateTime endOfDay =
-          picked.add(Duration(days: 1)).subtract(Duration(seconds: 1));
+          picked.add(const Duration(days: 1)).subtract(const Duration(seconds: 1));
       notifyListeners();
 
       await fetchAllSalesCountAndAmountsForStaff(
@@ -1285,14 +1285,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("No Finance Manager data available"),
+            title: const Text("Attention"),
+            content: const Text("No Finance Manager data available"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("OK"),
+                child: const Text("OK"),
               )
             ],
           );
@@ -1472,7 +1472,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 .setText('Region: ${staff.staffRegion ?? ""}');
             currentRow += 1;
 
-            if (staff.staffPhoneNumber?.isNotEmpty ?? false) {
+            if (staff.staffPhoneNumber.isNotEmpty ?? false) {
               worksheet
                   .getRangeByIndex(currentRow, 1)
                   .setText('Phone: ${staff.staffPhoneNumber ?? ""}');
@@ -1508,7 +1508,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             'Region: ${filteredHeadCashiersList.first.staffRegion ?? ""}');
         currentRow += 1;
 
-        if (filteredHeadCashiersList.first.staffPhoneNumber?.isNotEmpty ??
+        if (filteredHeadCashiersList.first.staffPhoneNumber.isNotEmpty ??
             false) {
           worksheet.getRangeByIndex(currentRow, 1).setText(
               'Phone: ${filteredHeadCashiersList.first.staffPhoneNumber ?? ""}');
@@ -1568,7 +1568,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Excel file downloaded successfully!"),
           duration: Duration(seconds: 3),
         ),
@@ -1578,7 +1578,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating Excel: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -1591,14 +1591,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("No Finance Manager data available"),
+            title: const Text("Attention"),
+            content: const Text("No Finance Manager data available"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("OK"),
+                child: const Text("OK"),
               )
             ],
           );
@@ -1616,7 +1616,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        margin: pw.EdgeInsets.all(32),
+        margin: const pw.EdgeInsets.all(32),
         build: (pw.Context context) {
           return [
             // Title
@@ -1650,19 +1650,19 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             pw.Table(
               border: pw.TableBorder.all(),
               columnWidths: {
-                0: pw.FlexColumnWidth(3),
-                1: pw.FlexColumnWidth(2),
+                0: const pw.FlexColumnWidth(3),
+                1: const pw.FlexColumnWidth(2),
               },
               children: [
                 // Total Sales Amount
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Total Sales Amount'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${NumberFormat("#,##0.00").format(totalSalesAmount)} AED',
                         textAlign: pw.TextAlign.right,
@@ -1674,11 +1674,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Total Cash Received'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${NumberFormat("#,##0.00").format(totalCashReceived)} AED',
                         textAlign: pw.TextAlign.right,
@@ -1704,24 +1704,24 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             pw.Table(
               border: pw.TableBorder.all(),
               columnWidths: {
-                0: pw.FlexColumnWidth(3),
-                1: pw.FlexColumnWidth(1.5),
-                2: pw.FlexColumnWidth(2),
+                0: const pw.FlexColumnWidth(3),
+                1: const pw.FlexColumnWidth(1.5),
+                2: const pw.FlexColumnWidth(2),
               },
               children: [
                 // Header
                 pw.TableRow(
-                  decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                  decoration: const pw.BoxDecoration(color: PdfColors.grey300),
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Payment Type',
                         style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Count',
                         style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
@@ -1729,7 +1729,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Amount (AED)',
                         style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
@@ -1742,18 +1742,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Sales By Cash'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${salesByCashCountForHeadCash ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         NumberFormat("#,##0.00")
                             .format(salesByCashForHeadCash ?? 0.0),
@@ -1766,18 +1766,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Sales By Credit'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${salesByCreditCountForHeadCash ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         NumberFormat("#,##0.00")
                             .format(salesByCreditForHeadCash ?? 0.0),
@@ -1790,18 +1790,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Corporate Customers'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${corporateCustomerCountForHeadCash ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         NumberFormat("#,##0.00")
                             .format(corporateCustomerAmountForHeadCash ?? 0.0),
@@ -1814,18 +1814,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Bottle Loose'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${penaltyCountForHeadCash ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         NumberFormat("#,##0.00")
                             .format(penaltyForHeadCash ?? 0.0),
@@ -1878,7 +1878,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                     );
                     return [
                       pw.Text('Region: ${staff.staffRegion ?? ""}'),
-                      if (staff.staffPhoneNumber?.isNotEmpty ?? false)
+                      if (staff.staffPhoneNumber.isNotEmpty ?? false)
                         pw.Text('Phone: ${staff.staffPhoneNumber ?? ""}'),
                     ];
                   } catch (e) {
@@ -1902,7 +1902,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   'Head Cashier Name: ${filteredHeadCashiersList.first.staffName ?? ""}'),
               pw.Text(
                   'Region: ${filteredHeadCashiersList.first.staffRegion ?? ""}'),
-              if (filteredHeadCashiersList.first.staffPhoneNumber?.isNotEmpty ??
+              if (filteredHeadCashiersList.first.staffPhoneNumber.isNotEmpty ??
                   false)
                 pw.Text(
                     'Phone: ${filteredHeadCashiersList.first.staffPhoneNumber ?? ""}'),
@@ -1952,7 +1952,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating PDF: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -2054,9 +2054,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       );
 
       filteredSettlements = settlements.where((settlement) {
-        if (settlement.addedDate == null) return false;
-
-        DateTime settlementDate = settlement.addedDate!;
+        DateTime settlementDate = settlement.addedDate;
 
         DateTime dateOnly = DateTime(
           settlementDate.year,
@@ -2107,7 +2105,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 children: [
                   Text(
                     isManual ? "Enter Dates" : "Select Date Range",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   IconButton(
                     icon: Icon(isManual ? Icons.calendar_today : Icons.edit,
@@ -2185,7 +2183,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: Text("Cancel", style: TextStyle(color: Colors.grey)),
+                  child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
                 ),
                 ElevatedButton(
                   onPressed: () {
@@ -2457,8 +2455,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         }
 
         // Extra in-memory validation for role
-        if (effectiveRole != null &&
-            effectiveRole.isNotEmpty &&
+        if (effectiveRole.isNotEmpty &&
             effectiveRole != "All" &&
             effectiveRole != "Staff Type" &&
             effectiveRole != "Select Staff Type") {
@@ -2592,7 +2589,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   String selectedCityRegion = 'All';
   List<RouteDetails> routeDetailsList = [];
-  String _selectedRegions = 'All';
+  final String _selectedRegions = 'All';
 
   String get selectedRegions => _selectedRegions;
   List<String> filteredRoutes = [];
@@ -3149,80 +3146,47 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   DateTime? _currentCreditStartDate;
   DateTime? _currentCreditEndDate;
 
-  Query<Map<String, dynamic>> _buildCreditSettlementBaseQuery() {
-    Query<Map<String, dynamic>> query = FirebaseFirestore.instance
-        .collection('CREDIT_SETTLEMENT')
-        .where('TYPE', isEqualTo: 'SETTLED');
-
-    if (_currentCreditRouteNo != null &&
-        _currentCreditRouteNo!.isNotEmpty &&
-        _currentCreditRouteNo != "All" &&
-        _currentCreditRouteNo != "Select Routes" &&
-        _currentCreditRouteNo != "Route") {
-      query = query.where('ROUTE_NUMBER', arrayContains: _currentCreditRouteNo);
-    }
-
-    if (_currentCreditStaffJobRole != null &&
-        _currentCreditStaffJobRole!.isNotEmpty &&
-        _currentCreditStaffJobRole != "All" &&
-        _currentCreditStaffJobRole != "Staff Type") {
-      final roleLower = _currentCreditStaffJobRole!.toLowerCase().trim();
-      if (roleLower == 'executive' || roleLower == 'sales executive') {
-        query = query.where('STAFF_JOB_ROLE', whereIn: [
-          'Sales Executive',
-          'Executive',
-          'sales executive',
-          'executive'
-        ]);
-      } else if (roleLower == 'salesman' || roleLower == 'sales man') {
-        query = query.where('STAFF_JOB_ROLE',
-            whereIn: ['Salesman', 'Sales Man', 'salesman', 'sales man']);
-      } else if (roleLower == 'driver') {
-        query = query.where('STAFF_JOB_ROLE', whereIn: ['Driver', 'driver']);
-      } else if (roleLower == 'cashier') {
-        query = query.where('STAFF_JOB_ROLE', whereIn: ['Cashier', 'cashier']);
-      } else {
-        query = query.where('STAFF_JOB_ROLE',
-            isEqualTo: _currentCreditStaffJobRole);
+  DateTime? _parseCreditSettlementDate(dynamic val) {
+    if (val == null) return null;
+    if (val is Timestamp) return val.toDate();
+    if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
+    if (val is DateTime) return val;
+    if (val is String) {
+      final trimmed = val.trim();
+      if (trimmed.isEmpty) return null;
+      final intVal = int.tryParse(trimmed);
+      if (intVal != null && trimmed.length >= 10 && trimmed.length <= 13) {
+        return DateTime.fromMillisecondsSinceEpoch(intVal);
+      }
+      final parsed = DateTime.tryParse(trimmed);
+      if (parsed != null) return parsed;
+      try {
+        return DateFormat('yyyy-MM-dd HH:mm:ss').parse(trimmed);
+      } catch (_) {
+        try {
+          return DateFormat('dd-MM-yyyy').parse(trimmed);
+        } catch (_) {
+          try {
+            return DateFormat('yyyy-MM-dd').parse(trimmed);
+          } catch (_) {
+            return null;
+          }
+        }
       }
     }
-
-    if (_currentCreditStaffId != null &&
-        _currentCreditStaffId!.isNotEmpty &&
-        _currentCreditStaffId != "All") {
-      query = query.where('STAFF_ID', isEqualTo: _currentCreditStaffId);
-    }
-
-    if (_currentCreditCashierId != null &&
-        _currentCreditCashierId!.isNotEmpty &&
-        _currentCreditCashierId != "All" &&
-        _currentCreditCashierId != "Select Cashier") {
-      query = query.where('CASHIER_ID', isEqualTo: _currentCreditCashierId);
-    }
-
-    if (_currentCreditStartDate != null && _currentCreditEndDate != null) {
-      final startStr =
-          "${_currentCreditStartDate!.year}-${_currentCreditStartDate!.month.toString().padLeft(2, '0')}-${_currentCreditStartDate!.day.toString().padLeft(2, '0')} 00:00:00";
-      final endStr =
-          "${_currentCreditEndDate!.year}-${_currentCreditEndDate!.month.toString().padLeft(2, '0')}-${_currentCreditEndDate!.day.toString().padLeft(2, '0')} 23:59:59";
-      query = query
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-    }
-
-    query = query.orderBy('ADDED_BY_DATE', descending: true);
-    return query;
+    return null;
   }
 
   void _processFetchedCreditDocs(List<DocumentSnapshot> docs) {
     creditSettlementReportList = docs.map((doc) {
-      final data = doc.data() as Map<String, dynamic>;
+      final data = (doc.data() as Map<String, dynamic>?) ?? {};
       data['id'] = doc.id;
       return SettlementReportClass.fromJson(data);
     }).toList();
+    creditSearchQueryReport = '';
+    creditSearchControllerReport.clear();
     filteredCreditReport = List.from(creditSettlementReportList);
     baseFilteredList = List.from(creditSettlementReportList);
-    clearCreditSettlementSearch();
   }
 
   Future<void> fetchCreditSettlementReportFirestore({
@@ -3273,38 +3237,310 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       creditLastDocument = null;
 
       session.trackQuery('CREDIT_SETTLEMENT', 'regionId: $regionId');
-      final baseQuery = _buildCreditSettlementBaseQuery();
 
-      // Count total matching documents
-      try {
-        final countSnapshot =
-            await baseQuery.count().get(source: AggregateSource.server);
-        creditDocCount = countSnapshot.count ?? 0;
-      } catch (countError) {
-        debugPrint("Credit Count query error: $countError");
-        creditDocCount = 0;
+      final effectiveRegion =
+          (regionId != null && regionId.isNotEmpty && regionId != "All" && regionId != "Region")
+              ? regionId
+              : ((_currentCreditRegionId != null &&
+                      _currentCreditRegionId!.isNotEmpty &&
+                      _currentCreditRegionId != "All" &&
+                      _currentCreditRegionId != "Region")
+                  ? _currentCreditRegionId
+                  : ((selectedRegionId != null &&
+                          selectedRegionId!.isNotEmpty &&
+                          selectedRegionId != "All" &&
+                          selectedRegionId != "Region")
+                      ? selectedRegionId
+                      : null));
+
+      String? resolvedRegionName;
+      if (effectiveRegion != null) {
+        for (var r in regionsListForFM) {
+          if (r.regionId == effectiveRegion) {
+            resolvedRegionName = r.regionName;
+            break;
+          }
+        }
       }
 
-      // Fetch Page 1 (limit 100)
-      final snapshot = await baseQuery.limit(creditPageSize).get();
+      DateTime? start;
+      DateTime? end;
+      if (_currentCreditStartDate != null && _currentCreditEndDate != null) {
+        start = DateTime(_currentCreditStartDate!.year,
+            _currentCreditStartDate!.month, _currentCreditStartDate!.day, 0, 0, 0);
+        end = DateTime(_currentCreditEndDate!.year,
+            _currentCreditEndDate!.month, _currentCreditEndDate!.day, 23, 59, 59, 999);
+      }
 
-      if (snapshot.docs.isNotEmpty) {
-        creditPages.add(snapshot.docs);
-        creditLastDocument = snapshot.docs.last;
-        _processFetchedCreditDocs(snapshot.docs);
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+      final Map<String, DocumentSnapshot<Map<String, dynamic>>> docMap = {};
+
+      if (start != null && end != null) {
+        final startStr = formatter.format(start);
+        final endStr = formatter.format(end);
+
+        Query<Map<String, dynamic>> qTs = db
+            .collection('CREDIT_SETTLEMENT')
+            .where('TYPE', isEqualTo: 'SETTLED')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+
+        Query<Map<String, dynamic>> qStr = db
+            .collection('CREDIT_SETTLEMENT')
+            .where('TYPE', isEqualTo: 'SETTLED')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+        Query<Map<String, dynamic>> qSet = db
+            .collection('CREDIT_SETTLEMENT')
+            .where('TYPE', isEqualTo: 'SETTLED')
+            .where('SETTLEMENT_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('SETTLEMENT_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+
+        if (effectiveRegion != null) {
+          qTs = qTs.where('REGION_ID', isEqualTo: effectiveRegion);
+          qStr = qStr.where('REGION_ID', isEqualTo: effectiveRegion);
+          qSet = qSet.where('REGION_ID', isEqualTo: effectiveRegion);
+        }
+
+        final snapshots = await Future.wait([
+          qTs.get().then<QuerySnapshot<Map<String, dynamic>>?>((v) => v).catchError((e) {
+            debugPrint("Credit Settlement qTs error: $e");
+            return null;
+          }),
+          qStr.get().then<QuerySnapshot<Map<String, dynamic>>?>((v) => v).catchError((e) {
+            debugPrint("Credit Settlement qStr error: $e");
+            return null;
+          }),
+          qSet.get().then<QuerySnapshot<Map<String, dynamic>>?>((v) => v).catchError((e) {
+            debugPrint("Credit Settlement qSet error: $e");
+            return null;
+          }),
+        ]);
+
+        for (final snap in snapshots) {
+          if (snap != null) {
+            for (final doc in snap.docs) {
+              docMap[doc.id] = doc;
+            }
+          }
+        }
+
+        // Fallback: If 0 docs found with REGION_ID, try with REGION name if available
+        if (docMap.isEmpty && effectiveRegion != null && resolvedRegionName != null && resolvedRegionName.isNotEmpty && resolvedRegionName != effectiveRegion) {
+          Query<Map<String, dynamic>> fbTs = db
+              .collection('CREDIT_SETTLEMENT')
+              .where('TYPE', isEqualTo: 'SETTLED')
+              .where('REGION', isEqualTo: resolvedRegionName)
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+          Query<Map<String, dynamic>> fbStr = db
+              .collection('CREDIT_SETTLEMENT')
+              .where('TYPE', isEqualTo: 'SETTLED')
+              .where('REGION', isEqualTo: resolvedRegionName)
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+          final fbSnaps = await Future.wait([
+            fbTs.get().then<QuerySnapshot<Map<String, dynamic>>?>((v) => v).catchError((e) {
+              debugPrint("Credit Settlement fbTs error: $e");
+              return null;
+            }),
+            fbStr.get().then<QuerySnapshot<Map<String, dynamic>>?>((v) => v).catchError((e) {
+              debugPrint("Credit Settlement fbStr error: $e");
+              return null;
+            }),
+          ]);
+          for (final snap in fbSnaps) {
+            if (snap != null) {
+              for (final doc in snap.docs) {
+                docMap[doc.id] = doc;
+              }
+            }
+          }
+        }
+      } else {
+        // No date filter - fetch all settled docs
+        Query<Map<String, dynamic>> baseQuery = db
+            .collection('CREDIT_SETTLEMENT')
+            .where('TYPE', isEqualTo: 'SETTLED');
+        if (effectiveRegion != null) {
+          baseQuery = baseQuery.where('REGION_ID', isEqualTo: effectiveRegion);
+        }
+        var snap = await baseQuery.get();
+        if (snap.docs.isEmpty && effectiveRegion != null && resolvedRegionName != null && resolvedRegionName.isNotEmpty && resolvedRegionName != effectiveRegion) {
+          final fbQuery = db
+              .collection('CREDIT_SETTLEMENT')
+              .where('TYPE', isEqualTo: 'SETTLED')
+              .where('REGION', isEqualTo: resolvedRegionName);
+          snap = await fbQuery.get();
+        }
+        for (final doc in snap.docs) {
+          docMap[doc.id] = doc;
+        }
+      }
+
+      final List<DocumentSnapshot<Map<String, dynamic>>> allMatchingDocs = [];
+
+      final routeFilter = (_currentCreditRouteNo != null &&
+              _currentCreditRouteNo!.isNotEmpty &&
+              _currentCreditRouteNo != 'All' &&
+              _currentCreditRouteNo != 'Select Routes' &&
+              _currentCreditRouteNo != 'Route')
+          ? _currentCreditRouteNo!.trim().toLowerCase()
+          : '';
+
+      final staffRoleFilter = (_currentCreditStaffJobRole != null &&
+              _currentCreditStaffJobRole!.isNotEmpty &&
+              _currentCreditStaffJobRole != 'All' &&
+              _currentCreditStaffJobRole != 'Staff Type')
+          ? _currentCreditStaffJobRole!.trim().toLowerCase()
+          : '';
+
+      final staffIdFilter = (_currentCreditStaffId != null &&
+              _currentCreditStaffId!.isNotEmpty &&
+              _currentCreditStaffId != 'All' &&
+              _currentCreditStaffId != 'Staff' &&
+              _currentCreditStaffId != 'Select Staff')
+          ? _currentCreditStaffId!.trim().toLowerCase()
+          : '';
+
+      final cashierIdFilter = (_currentCreditCashierId != null &&
+              _currentCreditCashierId!.isNotEmpty &&
+              _currentCreditCashierId != 'All' &&
+              _currentCreditCashierId != 'Select Cashier')
+          ? _currentCreditCashierId!.trim().toLowerCase()
+          : '';
+
+      for (var doc in docMap.values) {
+        final data = doc.data() ?? {};
+
+        // Region match
+        if (effectiveRegion != null) {
+          final regId = (data['REGION_ID'] ?? data['regionId'] ?? '').toString().trim().toLowerCase();
+          final regName = (data['REGION'] ?? data['region'] ?? '').toString().trim().toLowerCase();
+          final targetId = effectiveRegion.trim().toLowerCase();
+          final targetName = (resolvedRegionName ?? '').trim().toLowerCase();
+          if (regId != targetId && regName != targetId && (targetName.isEmpty || regName != targetName)) {
+            continue;
+          }
+        }
+
+        // Date match (verify exact range bounds)
+        if (start != null && end != null) {
+          final docDate = _parseCreditSettlementDate(data['ADDED_BY_DATE']) ??
+              _parseCreditSettlementDate(data['SETTLEMENT_DATE']) ??
+              _parseCreditSettlementDate(data['ADDED_DATE']) ??
+              _parseCreditSettlementDate(data['CREATED_AT']);
+          if (docDate == null) continue;
+          if (docDate.isBefore(start) || docDate.isAfter(end)) continue;
+        }
+
+        // Route match
+        if (routeFilter.isNotEmpty) {
+          final rawRoute = data['ROUTE_NUMBER'] ??
+              data['ROUTE'] ??
+              data['STAFF_ROUTE'] ??
+              data['routeNumber'] ??
+              data['route'];
+          bool matchRoute = false;
+          if (rawRoute is List) {
+            matchRoute = rawRoute.any((r) => r.toString().trim().toLowerCase() == routeFilter);
+          } else if (rawRoute != null) {
+            final rStr = rawRoute.toString().trim().toLowerCase();
+            matchRoute = (rStr == routeFilter || rStr.split(',').map((s) => s.trim()).contains(routeFilter));
+          }
+          final staffRoute = (data['STAFF_ROUTE'] ?? '').toString().trim().toLowerCase();
+          if (!matchRoute && staffRoute.isNotEmpty) {
+            matchRoute = (staffRoute == routeFilter || staffRoute.split(',').map((s) => s.trim()).contains(routeFilter));
+          }
+          if (!matchRoute) continue;
+        }
+
+        // Staff Job Role match
+        if (staffRoleFilter.isNotEmpty) {
+          final docRole = (data['STAFF_JOB_ROLE'] ?? data['staffJobRole'] ?? data['STAFF_ROLE'] ?? '').toString().trim().toLowerCase();
+          bool matchRole = false;
+          if (staffRoleFilter == 'executive' || staffRoleFilter == 'sales executive') {
+            matchRole = (docRole == 'sales executive' || docRole == 'executive');
+          } else if (staffRoleFilter == 'salesman' || staffRoleFilter == 'sales man') {
+            matchRole = (docRole == 'salesman' || docRole == 'sales man');
+          } else if (staffRoleFilter == 'driver') {
+            matchRole = (docRole == 'driver');
+          } else if (staffRoleFilter == 'cashier') {
+            matchRole = (docRole == 'cashier');
+          } else {
+            matchRole = (docRole == staffRoleFilter);
+          }
+          if (!matchRole) continue;
+        }
+
+        // Staff match
+        if (staffIdFilter.isNotEmpty) {
+          final docStaffId = (data['STAFF_ID'] ?? data['salesmanId'] ?? data['EMPLOYEE_ID'] ?? '').toString().trim().toLowerCase();
+          final docStaffName = (data['STAFF_NAME'] ?? data['SALESMAN_NAME'] ?? data['staffName'] ?? '').toString().trim().toLowerCase();
+          if (docStaffId != staffIdFilter && !docStaffName.contains(staffIdFilter)) {
+            continue;
+          }
+        }
+
+        // Cashier match
+        if (cashierIdFilter.isNotEmpty) {
+          final docCashierId = (data['CASHIER_ID'] ?? data['cashierId'] ?? '').toString().trim().toLowerCase();
+          final docCashierName = (data['ADDED_BY_NAME'] ?? data['CASHIER'] ?? data['cashierName'] ?? '').toString().trim().toLowerCase();
+          if (docCashierId != cashierIdFilter && !docCashierName.contains(cashierIdFilter)) {
+            continue;
+          }
+        }
+
+        allMatchingDocs.add(doc);
+      }
+
+      // Sort descending by date
+      allMatchingDocs.sort((a, b) {
+        final aData = a.data() ?? {};
+        final bData = b.data() ?? {};
+        final aDate = _parseCreditSettlementDate(aData['ADDED_BY_DATE']) ??
+            _parseCreditSettlementDate(aData['SETTLEMENT_DATE']) ??
+            _parseCreditSettlementDate(aData['ADDED_DATE']) ??
+            _parseCreditSettlementDate(aData['CREATED_AT']) ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        final bDate = _parseCreditSettlementDate(bData['ADDED_BY_DATE']) ??
+            _parseCreditSettlementDate(bData['SETTLEMENT_DATE']) ??
+            _parseCreditSettlementDate(bData['ADDED_DATE']) ??
+            _parseCreditSettlementDate(bData['CREATED_AT']) ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        return bDate.compareTo(aDate);
+      });
+
+      // Chunk into pagination pages (100 per page)
+      creditPages.clear();
+      for (int i = 0; i < allMatchingDocs.length; i += creditPageSize) {
+        int endIdx = (i + creditPageSize < allMatchingDocs.length)
+            ? i + creditPageSize
+            : allMatchingDocs.length;
+        creditPages.add(allMatchingDocs.sublist(i, endIdx));
+      }
+
+      creditDocCount = allMatchingDocs.length;
+      creditCurrentPageIndex = 0;
+
+      if (creditPages.isNotEmpty) {
+        creditLastDocument = creditPages.first.last;
+        _processFetchedCreditDocs(creditPages.first);
       } else {
         creditSettlementReportList = [];
         filteredCreditReport = [];
         baseFilteredList = [];
       }
 
-      getCreditSettlementCardTotals(
+      await getCreditSettlementCardTotals(
         fromDate: _currentCreditStartDate,
         toDate: _currentCreditEndDate,
-        regionId: regionId,
+        regionId: effectiveRegion,
       );
+
       print(
-          "✅ [FM Telemetry] fetchCreditSettlementReportFirestore completed: ${creditSettlementReportList.length} items");
+          "✅ [FM Telemetry] fetchCreditSettlementReportFirestore completed: ${creditSettlementReportList.length} items (total: ${allMatchingDocs.length})");
     } catch (e, st) {
       session.trackError(e.toString(), st);
       debugPrint(
@@ -3312,8 +3548,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       creditSettlementReportList = [];
       filteredCreditReport = [];
       baseFilteredList = [];
-      showErrorSnackBar(
-          context, "Error fetching credit settlement reports: $e");
+      if (context != null) {
+        showErrorSnackBar(
+            context, "Error fetching credit settlement reports: $e");
+      }
     } finally {
       session.end();
       hasInitialDataFetchCredit = false;
@@ -3335,7 +3573,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      // 1. If page is already in memory cache
       if (pageIndex < creditPages.length) {
         creditCurrentPageIndex = pageIndex;
         _processFetchedCreditDocs(creditPages[pageIndex]);
@@ -3343,32 +3580,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             "✅ [FM Telemetry] fetchCreditSettlementReportAtPage loaded from cache (pageIndex=$pageIndex)");
         return;
       }
-
-      // 2. Fetch pages sequentially up to pageIndex
-      for (int i = creditPages.length; i <= pageIndex; i++) {
-        if (creditLastDocument == null && creditPages.isNotEmpty) break;
-
-        Query<Map<String, dynamic>> query =
-            _buildCreditSettlementBaseQuery().limit(creditPageSize);
-        if (creditLastDocument != null) {
-          query = query.startAfterDocument(creditLastDocument!);
-        }
-
-        final snapshot = await query.get();
-        if (snapshot.docs.isNotEmpty) {
-          creditPages.add(snapshot.docs);
-          creditLastDocument = snapshot.docs.last;
-        } else {
-          break;
-        }
-      }
-
-      if (pageIndex < creditPages.length) {
-        creditCurrentPageIndex = pageIndex;
-        _processFetchedCreditDocs(creditPages[pageIndex]);
-      }
-      print(
-          "✅ [FM Telemetry] fetchCreditSettlementReportAtPage completed: page $pageIndex");
     } catch (e, st) {
       session.trackError(e.toString(), st);
       debugPrint(
@@ -3379,7 +3590,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       session.end();
     }
   }
-
   Future<void> fetchCreditSettlementReportAlgolia({
     String? regionId,
     String? routeNo,
@@ -3584,20 +3794,19 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> downloadRouteReportPDF(
       BuildContext context, FinanaceManagerMainProvider provider) async {
-    if (provider.filteredSettlements == null ||
-        provider.filteredSettlements!.isEmpty) {
+    if (provider.filteredSettlements.isEmpty) {
       showDialog(
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Route Report data is not available"),
+            title: const Text("Attention"),
+            content: const Text("Route Report data is not available"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("Ok"),
+                child: const Text("Ok"),
               )
             ],
           );
@@ -3610,16 +3819,16 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final pdf = pw.Document();
 
       // Calculate totals
-      double totalReceivedAmount = provider.filteredSettlements!.fold(
-          0.0, (sum, item) => sum + (item.cashReceived?.toDouble() ?? 0.0));
-      double totalCreditAmount = provider.filteredSettlements!.fold(
-          0.0, (sum, item) => sum + (item.pendingAmount?.toDouble() ?? 0.0));
+      double totalReceivedAmount = provider.filteredSettlements.fold(
+          0.0, (sum, item) => sum + (item.cashReceived.toDouble() ?? 0.0));
+      double totalCreditAmount = provider.filteredSettlements.fold(
+          0.0, (sum, item) => sum + (item.pendingAmount.toDouble() ?? 0.0));
       double grandTotal = totalReceivedAmount + totalCreditAmount;
 
       pdf.addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4.landscape,
-          margin: pw.EdgeInsets.all(20),
+          margin: const pw.EdgeInsets.all(20),
           build: (pw.Context context) {
             return [
               // Header Title
@@ -3636,7 +3845,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
               pw.Text(
                 'Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}',
-                style: pw.TextStyle(fontSize: 12),
+                style: const pw.TextStyle(fontSize: 12),
               ),
               pw.SizedBox(height: 20),
 
@@ -3654,21 +3863,21 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               pw.Table(
                 border: pw.TableBorder.all(),
                 columnWidths: {
-                  0: pw.FlexColumnWidth(2),
-                  1: pw.FlexColumnWidth(1.5),
+                  0: const pw.FlexColumnWidth(2),
+                  1: const pw.FlexColumnWidth(1.5),
                 },
                 children: [
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                    decoration: const pw.BoxDecoration(color: PdfColors.grey300),
                     children: [
                       pw.Padding(
-                        padding: pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.all(8),
                         child: pw.Text('Description',
                             style:
                                 pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                       ),
                       pw.Padding(
-                        padding: pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.all(8),
                         child: pw.Text('Amount (AED)',
                             style:
                                 pw.TextStyle(fontWeight: pw.FontWeight.bold)),
@@ -3678,10 +3887,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Received Amount')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalReceivedAmount))),
                     ],
@@ -3689,24 +3898,24 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Credit Amount')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalCreditAmount))),
                     ],
                   ),
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Grand Total',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(
                               NumberFormat("#,##0.00").format(grandTotal),
                               style: pw.TextStyle(
@@ -3732,50 +3941,50 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               pw.Table(
                 border: pw.TableBorder.all(),
                 columnWidths: {
-                  0: pw.FlexColumnWidth(0.8), // Sl No
-                  1: pw.FlexColumnWidth(1.5), // Routes
-                  2: pw.FlexColumnWidth(1.8), // Staff
-                  3: pw.FlexColumnWidth(1.5), // Received Amount
-                  4: pw.FlexColumnWidth(1.5), // Credit Amount
-                  5: pw.FlexColumnWidth(1.5), // Received by
+                  0: const pw.FlexColumnWidth(0.8), // Sl No
+                  1: const pw.FlexColumnWidth(1.5), // Routes
+                  2: const pw.FlexColumnWidth(1.8), // Staff
+                  3: const pw.FlexColumnWidth(1.5), // Received Amount
+                  4: const pw.FlexColumnWidth(1.5), // Credit Amount
+                  5: const pw.FlexColumnWidth(1.5), // Received by
                 },
                 children: [
                   // Header Row
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('Sl No',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('Routes',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('Staff',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('Received Amount',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('Credit Amount',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('Received by',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
@@ -3783,9 +3992,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                     ],
                   ),
                   // Data Rows
-                  ...List.generate(provider.filteredSettlements!.length,
+                  ...List.generate(provider.filteredSettlements.length,
                       (index) {
-                    final settlement = provider.filteredSettlements![index];
+                    final settlement = provider.filteredSettlements[index];
                     return pw.TableRow(
                       decoration: pw.BoxDecoration(
                         color:
@@ -3793,74 +4002,74 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                       ),
                       children: [
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(6),
+                            padding: const pw.EdgeInsets.all(6),
                             child: pw.Text((index + 1).toString(),
-                                style: pw.TextStyle(fontSize: 10))),
+                                style: const pw.TextStyle(fontSize: 10))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(6),
+                            padding: const pw.EdgeInsets.all(6),
                             child: pw.Text(
                               settlement.routeNumber.isNotEmpty
                                   ? "Route ${settlement.routeNumber.join(', ')}"
                                   : "No Route",
-                              style: pw.TextStyle(fontSize: 10),
+                              style: const pw.TextStyle(fontSize: 10),
                             )),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(6),
+                            padding: const pw.EdgeInsets.all(6),
                             child: pw.Text(settlement.staffName ?? '',
-                                style: pw.TextStyle(fontSize: 10))),
+                                style: const pw.TextStyle(fontSize: 10))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(6),
+                            padding: const pw.EdgeInsets.all(6),
                             child: pw.Text(
-                                '${settlement.cashReceived?.toStringAsFixed(1) ?? '0.0'} AED',
-                                style: pw.TextStyle(fontSize: 10))),
+                                '${settlement.cashReceived.toStringAsFixed(1) ?? '0.0'} AED',
+                                style: const pw.TextStyle(fontSize: 10))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(6),
+                            padding: const pw.EdgeInsets.all(6),
                             child: pw.Text(
-                                '${settlement.pendingAmount?.toStringAsFixed(1) ?? '0.0'} AED',
-                                style: pw.TextStyle(fontSize: 10))),
+                                '${settlement.pendingAmount.toStringAsFixed(1) ?? '0.0'} AED',
+                                style: const pw.TextStyle(fontSize: 10))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(6),
+                            padding: const pw.EdgeInsets.all(6),
                             child: pw.Text(settlement.cashier ?? '',
-                                style: pw.TextStyle(fontSize: 10))),
+                                style: const pw.TextStyle(fontSize: 10))),
                       ],
                     );
                   }),
                   // Footer/Total Row
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('TOTAL',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child:
-                              pw.Text('', style: pw.TextStyle(fontSize: 10))),
+                              pw.Text('', style: const pw.TextStyle(fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child:
-                              pw.Text('', style: pw.TextStyle(fontSize: 10))),
+                              pw.Text('', style: const pw.TextStyle(fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalReceivedAmount)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalCreditAmount)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child:
-                              pw.Text('', style: pw.TextStyle(fontSize: 10))),
+                              pw.Text('', style: const pw.TextStyle(fontSize: 10))),
                     ],
                   ),
                 ],
@@ -3902,7 +4111,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Route Report PDF successfully downloaded!"),
           duration: Duration(seconds: 3),
         ),
@@ -3912,7 +4121,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating PDF: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -3920,20 +4129,19 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> downloadRouteReportExcel(
       BuildContext context, FinanaceManagerMainProvider provider) async {
-    if (provider.filteredSettlements == null ||
-        provider.filteredSettlements!.isEmpty) {
+    if (provider.filteredSettlements.isEmpty) {
       showDialog(
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Route Report data is not available"),
+            title: const Text("Attention"),
+            content: const Text("Route Report data is not available"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("OK"),
+                child: const Text("OK"),
               ),
             ],
           );
@@ -3966,10 +4174,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       currentRow += 2;
 
       // Calculate totals
-      double totalReceivedAmount = provider.filteredSettlements!.fold(
-          0.0, (sum, item) => sum + (item.cashReceived?.toDouble() ?? 0.0));
-      double totalCreditAmount = provider.filteredSettlements!.fold(
-          0.0, (sum, item) => sum + (item.pendingAmount?.toDouble() ?? 0.0));
+      double totalReceivedAmount = provider.filteredSettlements.fold(
+          0.0, (sum, item) => sum + (item.cashReceived.toDouble() ?? 0.0));
+      double totalCreditAmount = provider.filteredSettlements.fold(
+          0.0, (sum, item) => sum + (item.pendingAmount.toDouble() ?? 0.0));
       double grandTotal = totalReceivedAmount + totalCreditAmount;
 
       // Summary Section
@@ -4049,9 +4257,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       // Table Data
       for (int index = 0;
-          index < provider.filteredSettlements!.length;
+          index < provider.filteredSettlements.length;
           index++) {
-        final settlement = provider.filteredSettlements![index];
+        final settlement = provider.filteredSettlements[index];
 
         final rowData = [
           (index + 1).toString(),
@@ -4059,8 +4267,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               ? "Route ${settlement.routeNumber.join(', ')}"
               : "No Route",
           settlement.staffName ?? '',
-          '${settlement.cashReceived?.toStringAsFixed(1) ?? '0.0'} AED',
-          '${settlement.pendingAmount?.toStringAsFixed(1) ?? '0.0'} AED',
+          '${settlement.cashReceived.toStringAsFixed(1) ?? '0.0'} AED',
+          '${settlement.pendingAmount.toStringAsFixed(1) ?? '0.0'} AED',
           settlement.cashier ?? '',
         ];
 
@@ -4139,7 +4347,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Route Report Excel successfully downloaded!"),
           duration: Duration(seconds: 3),
         ),
@@ -4149,7 +4357,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating Excel: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -4206,14 +4414,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Settlement Report data is not available"),
+            title: const Text("Attention"),
+            content: const Text("Settlement Report data is not available"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("Ok"),
+                child: const Text("Ok"),
               )
             ],
           );
@@ -4237,7 +4445,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       pdf.addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4.landscape,
-          margin: pw.EdgeInsets.all(20),
+          margin: const pw.EdgeInsets.all(20),
           build: (pw.Context context) {
             return [
               // Header Title
@@ -4254,7 +4462,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
               pw.Text(
                 'Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}',
-                style: pw.TextStyle(fontSize: 12),
+                style: const pw.TextStyle(fontSize: 12),
               ),
               pw.SizedBox(height: 20),
 
@@ -4272,21 +4480,21 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               pw.Table(
                 border: pw.TableBorder.all(),
                 columnWidths: {
-                  0: pw.FlexColumnWidth(2),
-                  1: pw.FlexColumnWidth(1.5),
+                  0: const pw.FlexColumnWidth(2),
+                  1: const pw.FlexColumnWidth(1.5),
                 },
                 children: [
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                    decoration: const pw.BoxDecoration(color: PdfColors.grey300),
                     children: [
                       pw.Padding(
-                        padding: pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.all(8),
                         child: pw.Text('Description',
                             style:
                                 pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                       ),
                       pw.Padding(
-                        padding: pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.all(8),
                         child: pw.Text('Amount (AED)',
                             style:
                                 pw.TextStyle(fontWeight: pw.FontWeight.bold)),
@@ -4296,10 +4504,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Sales by Card')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalSalesByCard))),
                     ],
@@ -4307,10 +4515,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Corporate Customer')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalSalesByCredit))),
                     ],
@@ -4318,10 +4526,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Sales by Cash')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalSalesByCash))),
                     ],
@@ -4329,10 +4537,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Credit')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(
                               NumberFormat("#,##0.00").format(totalCredit))),
                     ],
@@ -4356,85 +4564,85 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               pw.Table(
                 border: pw.TableBorder.all(),
                 columnWidths: {
-                  0: pw.FlexColumnWidth(0.8), // Sl No
-                  1: pw.FlexColumnWidth(1.2), // Date
-                  2: pw.FlexColumnWidth(1), // Time
-                  3: pw.FlexColumnWidth(1), // Route
-                  4: pw.FlexColumnWidth(1.2), // Cashier
-                  5: pw.FlexColumnWidth(1.5), // Staff
-                  6: pw.FlexColumnWidth(1.3), // Sales by Card
-                  7: pw.FlexColumnWidth(1.5), // Corporate Customer
-                  8: pw.FlexColumnWidth(1.3), // Sales by Cash
-                  9: pw.FlexColumnWidth(1), // Credit
-                  10: pw.FlexColumnWidth(1.2), // Credit Party
+                  0: const pw.FlexColumnWidth(0.8), // Sl No
+                  1: const pw.FlexColumnWidth(1.2), // Date
+                  2: const pw.FlexColumnWidth(1), // Time
+                  3: const pw.FlexColumnWidth(1), // Route
+                  4: const pw.FlexColumnWidth(1.2), // Cashier
+                  5: const pw.FlexColumnWidth(1.5), // Staff
+                  6: const pw.FlexColumnWidth(1.3), // Sales by Card
+                  7: const pw.FlexColumnWidth(1.5), // Corporate Customer
+                  8: const pw.FlexColumnWidth(1.3), // Sales by Cash
+                  9: const pw.FlexColumnWidth(1), // Credit
+                  10: const pw.FlexColumnWidth(1.2), // Credit Party
                 },
                 children: [
                   // Header Row
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Sl No',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Date',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Time',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Route',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Cashier',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Staff',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Sales by Card',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Corporate Customer',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Sales by Cash',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Credit',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Credit Party',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
@@ -4452,118 +4660,118 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                       ),
                       children: [
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text((index + 1).toString(),
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(
                               settlement.addedDate != null
                                   ? provider.outputDateFormat
                                       .format(settlement.addedDate!)
                                   : '',
-                              style: pw.TextStyle(fontSize: 9),
+                              style: const pw.TextStyle(fontSize: 9),
                             )),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(settlement.addedTime ?? '',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(
                                 settlement.routeNumber?.join(", ") ?? '',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(settlement.cashier ?? '',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(settlement.staffName ?? '',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(
                                 '${settlement.salesByCard ?? 0} AED (${settlement.salesByCardCount ?? 0})',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(
                                 '${settlement.salesByCredit ?? 0} AED (${settlement.salesByCreditCount ?? 0})',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(
                                 '${settlement.salesByCash ?? 0} AED (${settlement.salesByCashCount ?? 0})',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(
                                 '${settlement.pendingAmount ?? 0} AED',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(settlement.cashier ?? '',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                       ],
                     );
                   }),
                   // Footer/Total Row
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('TOTAL',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalSalesByCard)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalSalesByCredit)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalSalesByCash)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalCredit)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                     ],
                   ),
                 ],
@@ -4605,7 +4813,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Settlement Report PDF successfully downloaded!"),
           duration: Duration(seconds: 3),
         ),
@@ -4615,7 +4823,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating PDF: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -4726,7 +4934,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             ? DateFormat('yyyy-MM-dd').format(_currentSettlementEndDate!)
             : 'All';
         final fileName =
-            'Finance_Settlement_Report_${startDateStr}_to_${endDateStr}.xlsx';
+            'Finance_Settlement_Report_${startDateStr}_to_$endDateStr.xlsx';
 
         final anchor = html.AnchorElement(href: url)
           ..setAttribute("download", fileName)
@@ -4775,179 +4983,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   double totalReceivedAmount = 0.0;
   double totalPendingAmount = 0.0;
   double todayCreditAmountOneDayBack = 0.0;
-  Future<void> getCreditSettlementCardTotals({
-    DateTime? fromDate,
-    DateTime? toDate,
-    String? regionId,
-  }) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'getCreditSettlementCardTotals',
-    );
-    print("🔥 [FM Telemetry] getCreditSettlementCardTotals started");
-    try {
-      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
-      final bool isAllRegion = regionId == null || regionId == "All";
-      print('getCreditSettlementCardTotals caasdsadasdalled');
-      print('regionId: $regionId');
-      print('isAllRegion: $isAllRegion');
-      print('fromDate: $fromDate');
-      print('toDate: $toDate');
-      session.trackQuery('CREDIT_SETTLEMENT', 'regionId: $regionId');
-      Query creditQuery = db.collection("CREDIT_SETTLEMENT");
-
-      Query settledQuery = db
-          .collection("CREDIT_SETTLEMENT")
-          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
-
-      Query todayCreditQuery = db.collection("CREDIT_SETTLEMENT");
-
-      Query cashierSettlementQuery = db.collection("CASHIER_SETTLEMENT");
-
-      Query balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
-
-      Query balanceSettledQuery = db
-          .collection("CREDIT_SETTLEMENT")
-          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
-
-      Query balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
-
-      if (fromDate != null && toDate != null) {
-        DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
-        DateTime end =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-
-        DateTime prevDayEnd =
-            DateTime(start.year, start.month, start.day - 1, 23, 59, 59);
-        String prevDayEndStr = formatter.format(prevDayEnd);
-        String startStr = formatter.format(start);
-        String endStr = formatter.format(end);
-
-        print("Querying from: $startStr to $endStr");
-
-        creditQuery = creditQuery
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-
-        settledQuery = settledQuery
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-
-        todayCreditQuery = todayCreditQuery.where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: prevDayEndStr);
-
-        cashierSettlementQuery = cashierSettlementQuery
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-        Timestamp getUAETimestamp() {
-          final now = DateTime.now().toUtc();
-          final uaeTime = DateTime(
-            now.year,
-            now.month,
-            now.day,
-            now.hour + 4,
-            now.minute,
-            now.second,
-            0,
-            0,
-          );
-          return Timestamp.fromMillisecondsSinceEpoch(
-            uaeTime.millisecondsSinceEpoch,
-          );
-        }
-
-        Timestamp ts = getUAETimestamp();
-        DateTime uaeDate = ts.toDate();
-        String uaeTodayDateStr = "${uaeDate.year}-"
-            "${uaeDate.month.toString().padLeft(2, '0')}-"
-            "${uaeDate.day.toString().padLeft(2, '0')}";
-        String startDateStr = "${start.year}-"
-            "${start.month.toString().padLeft(2, '0')}-"
-            "${start.day.toString().padLeft(2, '0')}";
-
-        final isToday = startDateStr == uaeTodayDateStr;
-
-        if (isToday) {
-          print("Balance: today date, fetch all");
-          balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
-          balanceSettledQuery = db
-              .collection("CREDIT_SETTLEMENT")
-              .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
-          balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
-        } else {
-          balanceCreditQuery = balanceCreditQuery
-              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-          balanceSettledQuery = balanceSettledQuery
-              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-          balanceCashierQuery = balanceCashierQuery
-              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-          print("Balance: other date, filter applied");
-        }
-      } else {
-        print("No date filter - fetching all");
-      }
-
-      final results = await Future.wait([
-        creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
-        settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
-        todayCreditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
-        cashierSettlementQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
-        balanceCreditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
-        balanceSettledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
-        balanceCashierQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
-      ]);
-
-      final totalCreditQuery = results[0] as AggregateQuerySnapshot;
-      final totalCashQuery = results[1] as AggregateQuerySnapshot;
-      final totalTodayCreditQuery = results[2] as AggregateQuerySnapshot;
-      final totalCashierSettlementQuery = results[3] as AggregateQuerySnapshot;
-      final balanceCreditResult = results[4] as AggregateQuerySnapshot;
-      final balanceSettledResult = results[5] as AggregateQuerySnapshot;
-      final balanceCashierResult = results[6] as AggregateQuerySnapshot;
-
-      double fetchedCreditAmt = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-      double totalSettleAmount = totalCashQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-      double fetchedTodayCredit =
-          totalTodayCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-      double cashierSettlementAmt =
-          totalCashierSettlementQuery.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0;
-      double balanceCreditAmt =
-          balanceCreditResult.getSum('CREDIT_AMOUNT') ?? 0;
-      double balanceSettledAmt =
-          balanceSettledResult.getSum('RECEIVED_AMOUNT') ?? 0;
-      double balanceCashierAmt =
-          balanceCashierResult.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0;
-
-      // Card 1
-      totalCreditAmount = fetchedCreditAmt;
-      // Card 2
-      totalReceivedAmount = totalSettleAmount + cashierSettlementAmt;
-      // Card 3
-      totalPendingAmount =
-          (balanceCreditAmt - balanceSettledAmt - balanceCashierAmt)
-              .clamp(0, double.infinity);
-      // Today Credit one day back
-      todayCreditAmountOneDayBack = fetchedTodayCredit;
-
-      print(
-          "✅ [FM Telemetry] getCreditSettlementCardTotals completed successfully");
-      notifyListeners();
-    } catch (e, stack) {
-      session.trackError(e.toString(), stack);
-      print('❌ [FM Telemetry] Error in getCreditSettlementCardTotals: $e');
-      print('STACK: $stack');
-      totalCreditAmount = 0.0;
-      totalReceivedAmount = 0.0;
-      totalPendingAmount = 0.0;
-      todayCreditAmountOneDayBack = 0.0;
-      notifyListeners();
-    } finally {
-      session.end();
-    }
-  }
-
   /// Date Filtter for Credit Settlement
 
   DateTime? selectedCreditSettlementDate;
@@ -5058,6 +5093,285 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> getCreditSettlementCardTotals({
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? regionId,
+  }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCreditSettlementCardTotals',
+    );
+    print("🔥 [FM Telemetry] getCreditSettlementCardTotals started");
+    try {
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+      print('getCreditSettlementCardTotals called: regionId=$regionId, fromDate=$fromDate, toDate=$toDate');
+      session.trackQuery('CREDIT_SETTLEMENT', 'regionId: $regionId');
+
+      // Card 1 & Today Credit — CREDIT_SETTLEMENT
+      Query creditQuery = db.collection("CREDIT_SETTLEMENT");
+
+      // Card 2 (Amount Paid) — IS_CREDIT_SETTLED = YES, RECEIVED_AMOUNT
+      Query settledQuery = db
+          .collection("CREDIT_SETTLEMENT")
+          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+
+      // Today Credit — one day before selected start date
+      Query todayCreditQuery = db.collection("CREDIT_SETTLEMENT");
+
+      // CASHIER_SETTLEMENT
+      Query cashierSettlementQuery = db.collection("CASHIER_SETTLEMENT");
+
+      // Card 3 Balance
+      Query balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
+
+      Query balanceSettledQuery = db
+          .collection("CREDIT_SETTLEMENT")
+          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+
+      Query balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
+
+      if (regionId != null &&
+          regionId.isNotEmpty &&
+          regionId != "All" &&
+          regionId != "Region") {
+        creditQuery = creditQuery.where('REGION_ID', isEqualTo: regionId);
+        settledQuery = settledQuery.where('REGION_ID', isEqualTo: regionId);
+        todayCreditQuery =
+            todayCreditQuery.where('REGION_ID', isEqualTo: regionId);
+        cashierSettlementQuery =
+            cashierSettlementQuery.where('REGION_ID', isEqualTo: regionId);
+        balanceCreditQuery =
+            balanceCreditQuery.where('REGION_ID', isEqualTo: regionId);
+        balanceSettledQuery =
+            balanceSettledQuery.where('REGION_ID', isEqualTo: regionId);
+        balanceCashierQuery =
+            balanceCashierQuery.where('REGION_ID', isEqualTo: regionId);
+      }
+
+      if (fromDate != null && toDate != null) {
+        DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
+        DateTime end =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+
+        DateTime prevDayEnd =
+            DateTime(start.year, start.month, start.day - 1, 23, 59, 59);
+        String prevDayEndStr = formatter.format(prevDayEnd);
+        print("Today Credit fetching up to: $prevDayEndStr");
+
+        String startStr = formatter.format(start);
+        String endStr = formatter.format(end);
+
+        print("Querying from: $startStr to $endStr");
+
+        creditQuery = creditQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+        settledQuery = settledQuery
+            .where('ADDED_BY_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('ADDED_BY_DATE',
+                isLessThanOrEqualTo: Timestamp.fromDate(end));
+
+        todayCreditQuery = todayCreditQuery.where('ADDED_BY_DATE',
+            isLessThanOrEqualTo: prevDayEndStr);
+
+        Timestamp getUAETimestamp() {
+          final now = DateTime.now().toUtc();
+          final uaeTime = DateTime(
+            now.year,
+            now.month,
+            now.day,
+            now.hour + 4,
+            now.minute,
+            now.second,
+            0,
+            0,
+          );
+          return Timestamp.fromMillisecondsSinceEpoch(
+            uaeTime.millisecondsSinceEpoch,
+          );
+        }
+
+        Timestamp ts = getUAETimestamp();
+        DateTime uaeDate = ts.toDate();
+        String uaeTodayDateStr = "${uaeDate.year}-"
+            "${uaeDate.month.toString().padLeft(2, '0')}-"
+            "${uaeDate.day.toString().padLeft(2, '0')}";
+        String startDateStr = "${start.year}-"
+            "${start.month.toString().padLeft(2, '0')}-"
+            "${start.day.toString().padLeft(2, '0')}";
+
+        final isToday = startDateStr == uaeTodayDateStr;
+
+        if (isToday) {
+          print("Balance: today date, fetch all");
+          balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
+          balanceSettledQuery = db
+              .collection("CREDIT_SETTLEMENT")
+              .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+          balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
+          if (regionId != null &&
+              regionId.isNotEmpty &&
+              regionId != "All" &&
+              regionId != "Region") {
+            balanceCreditQuery =
+                balanceCreditQuery.where('REGION_ID', isEqualTo: regionId);
+            balanceSettledQuery =
+                balanceSettledQuery.where('REGION_ID', isEqualTo: regionId);
+            balanceCashierQuery =
+                balanceCashierQuery.where('REGION_ID', isEqualTo: regionId);
+          }
+        } else {
+          balanceCreditQuery = balanceCreditQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+          balanceSettledQuery = balanceSettledQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+          balanceCashierQuery = balanceCashierQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+        }
+      } else {
+        print("No date filter applied - fetching all");
+      }
+
+      final results = await Future.wait([
+        creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(), // Card 1
+        settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(), // Card 2
+        todayCreditQuery.aggregate(sum('PENDING_AMOUNT')).get(),
+        cashierSettlementQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
+        balanceCreditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
+        balanceSettledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
+        balanceCashierQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
+      ]);
+
+      final totalCreditQuery = results[0];
+      final totalCashQuery = results[1];
+      final totalCashierSettlementQuery = results[3];
+      final balanceCreditResult = results[4];
+      final balanceSettledResult = results[5];
+      final balanceCashierResult = results[6];
+
+      double fetchedCreditAmt = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+      double totalSettleAmount = totalCashQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+      double cashierSettlementAmt =
+          totalCashierSettlementQuery.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0;
+      double balanceCreditAmt =
+          balanceCreditResult.getSum('CREDIT_AMOUNT') ?? 0;
+      double balanceSettledAmt =
+          balanceSettledResult.getSum('RECEIVED_AMOUNT') ?? 0;
+      double balanceCashierAmt =
+          balanceCashierResult.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0;
+
+      // Fallback for Timestamp stored records if String query gave 0
+      if (fetchedCreditAmt == 0 && fromDate != null && toDate != null) {
+        try {
+          Query creditTsQuery = db.collection("CREDIT_SETTLEMENT");
+          if (regionId != null && regionId.isNotEmpty && regionId != "All" && regionId != "Region") {
+            creditTsQuery = creditTsQuery.where('REGION_ID', isEqualTo: regionId);
+          }
+          DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
+          DateTime end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+          creditTsQuery = creditTsQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+          final snap = await creditTsQuery.aggregate(sum('CREDIT_AMOUNT')).get();
+          final amt = snap.getSum('CREDIT_AMOUNT') ?? 0;
+          if (amt > 0) fetchedCreditAmt = amt;
+        } catch (_) {}
+      }
+
+      if (totalSettleAmount == 0 && fromDate != null && toDate != null) {
+        try {
+          Query settledStrQuery = db
+              .collection("CREDIT_SETTLEMENT")
+              .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+          if (regionId != null && regionId.isNotEmpty && regionId != "All" && regionId != "Region") {
+            settledStrQuery = settledStrQuery.where('REGION_ID', isEqualTo: regionId);
+          }
+          DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
+          DateTime end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+          String startStr = formatter.format(start);
+          String endStr = formatter.format(end);
+          settledStrQuery = settledStrQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+          final snap = await settledStrQuery.aggregate(sum('RECEIVED_AMOUNT')).get();
+          final amt = snap.getSum('RECEIVED_AMOUNT') ?? 0;
+          if (amt > 0) totalSettleAmount = amt;
+        } catch (_) {}
+      }
+
+      // Card 2: Today Credit (AED) in UI
+      totalCreditAmount = fetchedCreditAmt;
+
+      // Card 3: Amount Paid (AED) in UI
+      totalReceivedAmount = totalSettleAmount + cashierSettlementAmt;
+
+      // Card 4: Total Credit Balance in UI
+      totalPendingAmount =
+          (balanceCreditAmt - balanceSettledAmt - balanceCashierAmt)
+              .clamp(0, double.infinity);
+
+      // Card 1: Total Credit Amount (AED) in UI (for one day back - lastPending)
+      double lastPending = 0;
+      if (fromDate != null) {
+        final s = DateTime(fromDate.year, fromDate.month, fromDate.day);
+        final pEnd = DateTime(s.year, s.month, s.day - 1, 23, 59, 59);
+        final pEndStr = formatter.format(pEnd);
+
+        Query lastQuery = db
+            .collection("CREDIT_SETTLEMENT")
+            .where('TYPE', isEqualTo: 'SETTLED');
+
+        if (regionId != null &&
+            regionId.isNotEmpty &&
+            regionId != "All" &&
+            regionId != "Region") {
+          lastQuery = lastQuery.where('REGION_ID', isEqualTo: regionId);
+        }
+
+        final lastSnap = await lastQuery
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: pEndStr)
+            .orderBy('ADDED_BY_DATE', descending: true)
+            .limit(1)
+            .get();
+
+        if (lastSnap.docs.isNotEmpty) {
+          final data = lastSnap.docs.first.data() as Map<String, dynamic>;
+          lastPending = (data['PENDING_AMOUNT'] ?? 0).toDouble();
+        } else {
+          final lastSnapTs = await lastQuery
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(pEnd))
+              .orderBy('ADDED_BY_DATE', descending: true)
+              .limit(1)
+              .get();
+          if (lastSnapTs.docs.isNotEmpty) {
+            final data = lastSnapTs.docs.first.data() as Map<String, dynamic>;
+            lastPending = (data['PENDING_AMOUNT'] ?? 0).toDouble();
+          }
+        }
+      }
+      todayCreditAmountOneDayBack = lastPending;
+
+      print("✅ [FM Telemetry] getCreditSettlementCardTotals completed successfully");
+      notifyListeners();
+    } catch (e, stack) {
+      session.trackError(e.toString(), stack);
+      print('❌ [FM Telemetry] Error in getCreditSettlementCardTotals: $e');
+      print('STACK: $stack');
+      totalCreditAmount = 0.0;
+      totalReceivedAmount = 0.0;
+      totalPendingAmount = 0.0;
+      todayCreditAmountOneDayBack = 0.0;
+      notifyListeners();
+    } finally {
+      session.end();
+    }
+  }
+
   void clearCreditSettlementDateFilter() {
     selectedCreditSettlementDate = null;
     creditSettlementDateController.clear();
@@ -5070,11 +5384,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     getCreditSettlementCardTotals(
       fromDate: startSettlementDate,
       toDate: endSettlementDate,
+      regionId: _currentCreditRegionId ?? selectedRegionId,
     );
 
     notifyListeners();
   }
-
   /// Search function for my credit settlement...
 
   String creditSearchQueryReport = '';
@@ -5094,6 +5408,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       getCreditSettlementCardTotals(
         fromDate: startSettlementDate,
         toDate: endSettlementDate,
+        regionId: _currentCreditRegionId ?? selectedRegionId,
       );
 
       notifyListeners();
@@ -5111,6 +5426,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       getCreditSettlementCardTotals(
         fromDate: startSettlementDate,
         toDate: endSettlementDate,
+        regionId: _currentCreditRegionId ?? selectedRegionId,
       );
 
       notifyListeners();
@@ -5126,14 +5442,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Credit Settlement Report data is not available"),
+            title: const Text("Attention"),
+            content: const Text("Credit Settlement Report data is not available"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("Ok"),
+                child: const Text("Ok"),
               )
             ],
           );
@@ -5156,7 +5472,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       pdf.addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4.landscape,
-          margin: pw.EdgeInsets.all(20),
+          margin: const pw.EdgeInsets.all(20),
           build: (pw.Context context) {
             return [
               // Header Title
@@ -5173,7 +5489,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
               pw.Text(
                 'Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}',
-                style: pw.TextStyle(fontSize: 12),
+                style: const pw.TextStyle(fontSize: 12),
               ),
               pw.SizedBox(height: 20),
 
@@ -5191,21 +5507,21 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               pw.Table(
                 border: pw.TableBorder.all(),
                 columnWidths: {
-                  0: pw.FlexColumnWidth(2),
-                  1: pw.FlexColumnWidth(1.5),
+                  0: const pw.FlexColumnWidth(2),
+                  1: const pw.FlexColumnWidth(1.5),
                 },
                 children: [
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                    decoration: const pw.BoxDecoration(color: PdfColors.grey300),
                     children: [
                       pw.Padding(
-                        padding: pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.all(8),
                         child: pw.Text('Description',
                             style:
                                 pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                       ),
                       pw.Padding(
-                        padding: pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.all(8),
                         child: pw.Text('Amount (AED)',
                             style:
                                 pw.TextStyle(fontWeight: pw.FontWeight.bold)),
@@ -5215,10 +5531,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Credit Amount')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalCreditAmount))),
                     ],
@@ -5226,10 +5542,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Amount Paid')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalAmountPaid))),
                     ],
@@ -5237,10 +5553,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Credit Balance')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalCreditBalance))),
                     ],
@@ -5264,71 +5580,71 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               pw.Table(
                 border: pw.TableBorder.all(),
                 columnWidths: {
-                  0: pw.FlexColumnWidth(0.8), // Sl No
-                  1: pw.FlexColumnWidth(1.2), // Date
-                  2: pw.FlexColumnWidth(1), // Time
-                  3: pw.FlexColumnWidth(1.2), // Cashier
-                  4: pw.FlexColumnWidth(1), // Route
-                  5: pw.FlexColumnWidth(1.5), // Staff
-                  6: pw.FlexColumnWidth(1.3), // Credit Amount
-                  7: pw.FlexColumnWidth(1.3), // Amount Paid
-                  8: pw.FlexColumnWidth(1.3), // Credit Balance
+                  0: const pw.FlexColumnWidth(0.8), // Sl No
+                  1: const pw.FlexColumnWidth(1.2), // Date
+                  2: const pw.FlexColumnWidth(1), // Time
+                  3: const pw.FlexColumnWidth(1.2), // Cashier
+                  4: const pw.FlexColumnWidth(1), // Route
+                  5: const pw.FlexColumnWidth(1.5), // Staff
+                  6: const pw.FlexColumnWidth(1.3), // Credit Amount
+                  7: const pw.FlexColumnWidth(1.3), // Amount Paid
+                  8: const pw.FlexColumnWidth(1.3), // Credit Balance
                 },
                 children: [
                   // Header Row
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Sl No',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Date',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Time',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Cashier',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Route',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Staff',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Credit Amount',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Amount Paid',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Credit Balance',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
@@ -5346,97 +5662,97 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                       ),
                       children: [
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text((index + 1).toString(),
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(
                               settlement.addedByDate != null
                                   ? provider.outputDateFormat
                                       .format(settlement.addedByDate!)
                                   : '',
-                              style: pw.TextStyle(fontSize: 9),
+                              style: const pw.TextStyle(fontSize: 9),
                             )),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(
                               settlement.addedByDate != null
                                   ? DateFormat.jm()
                                       .format(settlement.addedByDate!)
                                   : '',
-                              style: pw.TextStyle(fontSize: 9),
+                              style: const pw.TextStyle(fontSize: 9),
                             )),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(settlement.addedByName ?? '',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(settlement.staffRoute ?? '',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(settlement.staffName ?? '',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text('${settlement.totalCredit ?? 0} AED',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(
                                 '${settlement.receivedAmount ?? 0} AED',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                         pw.Padding(
-                            padding: pw.EdgeInsets.all(4),
+                            padding: const pw.EdgeInsets.all(4),
                             child: pw.Text(
                                 '${settlement.pendingAmount ?? 0} AED',
-                                style: pw.TextStyle(fontSize: 9))),
+                                style: const pw.TextStyle(fontSize: 9))),
                       ],
                     );
                   }),
                   // Footer/Total Row
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('TOTAL',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalCreditAmount)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalAmountPaid)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalCreditBalance)} AED',
                               style: pw.TextStyle(
@@ -5483,7 +5799,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content:
               Text("Credit Settlement Report PDF successfully downloaded!"),
           duration: Duration(seconds: 3),
@@ -5494,7 +5810,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating PDF: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -5794,7 +6110,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       DateTime firstDate =
           DateTime(selected.year, selected.month, selected.day);
       DateTime endDate =
-          firstDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
+          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       session.trackQuery('CUSTOMERS', 'regionId: $regionId');
       Query query = db
@@ -6280,7 +6596,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               latestServiceDate =
                   (latestBill["LAST_SERVICE_DATE"] as Timestamp).toDate();
               DateTime calculatedDueDate =
-                  latestServiceDate!.add(Duration(days: 28));
+                  latestServiceDate.add(const Duration(days: 28));
               dueDate = DateFormat('dd/MM/yy').format(calculatedDueDate);
             }
 
@@ -7857,7 +8173,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   /// For selected staff..........
   Future<void> fetchAllSalesCountAndAmountsForStaff(
       DateTime startDate, DateTime endDate, String staffId) async {
-    print("staffid...." + staffId);
+    print("staffid....$staffId");
     if (isFetchingSalesReport) {
       return;
     }
@@ -8137,7 +8453,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      debugPrint("djjjjjjjjjjjj : " + e.toString());
+      debugPrint("djjjjjjjjjjjj : $e");
     } finally {
       isFetchingSalesReport = false;
     }
@@ -10244,7 +10560,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           double deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
           double depositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
 
-          final depositName = "Five Gallon Bottle Deposit";
+          const depositName = "Five Gallon Bottle Deposit";
 
           if (!productMap.containsKey(depositName)) {
             productMap[depositName] = {
@@ -12833,7 +13149,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> fetchCustomersByCashReceivedForHCStaff(
       DateTime firstDate, DateTime endDate, String staffId) async {
-    print("clikedddddddddddddd" + staffId);
+    print("clikedddddddddddddd$staffId");
     customersByCashReceivedList.clear();
     final billsSnapshot = await db
         .collection('BILLS')
@@ -13019,7 +13335,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> fetchCustomersByPaymentTypeStaff(DateTime firstDate,
       DateTime endDate, String fromWhere, String staffId) async {
-    print("clikedddddddddddddd" + staffId);
+    print("clikedddddddddddddd$staffId");
     customersByPaymentTypeList.clear();
 
     QuerySnapshot<Map<String, dynamic>>? billsSnapshot;
@@ -16328,14 +16644,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Please select a Cashier"),
+            title: const Text("Attention"),
+            content: const Text("Please select a Cashier"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("OK"),
+                child: const Text("OK"),
               )
             ],
           );
@@ -16355,7 +16671,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         .cellStyle = CellStyle(bold: true, fontSize: 16);
 
     // Date Info
-    final dateValue = (bm.displayBMDate == null || bm.displayBMDate == "Today")
+    final dateValue = (bm.displayBMDate == "Today")
         ? DateFormat('dd-MM-yyyy').format(DateTime.now())
         : bm.displayBMDate;
 
@@ -16422,7 +16738,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
             .value =
-        '${NumberFormat("#,##0.00").format(totalSalesByCashAmount ?? 0)}';
+        NumberFormat("#,##0.00").format(totalSalesByCashAmount ?? 0);
     row++;
 
     // Sales By Credit
@@ -16434,7 +16750,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         .value = salesByCreditCountInfo ?? 0;
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-        .value = '${NumberFormat("#,##0.00").format(salesByCreditInfo ?? 0)}';
+        .value = NumberFormat("#,##0.00").format(salesByCreditInfo ?? 0);
     row++;
 
     // Sales By Coupon
@@ -16447,7 +16763,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
             .value =
-        '${NumberFormat("#,##0.00").format(totalSalesCouponAmount ?? 0)}';
+        NumberFormat("#,##0.00").format(totalSalesCouponAmount ?? 0);
     row++;
 
     // Sales By Card
@@ -16460,7 +16776,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
             .value =
-        '${NumberFormat("#,##0.00").format(totalSalesByCardAmount ?? 0)}';
+        NumberFormat("#,##0.00").format(totalSalesByCardAmount ?? 0);
     row++;
 
     // Bottle Loss
@@ -16472,7 +16788,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         .value = totalPenaltyCount ?? 0;
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-        .value = '${NumberFormat("#,##0.00").format(totalPenalty ?? 0)}';
+        .value = NumberFormat("#,##0.00").format(totalPenalty ?? 0);
     row++;
 
     // Corporate Customers
@@ -16485,7 +16801,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
             .value =
-        '${NumberFormat("#,##0.00").format(totalSalesByCorporateCustomers ?? 0)}';
+        NumberFormat("#,##0.00").format(totalSalesByCorporateCustomers ?? 0);
     row++;
 
     // Shortage
@@ -16497,7 +16813,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         .value = shortageCount ?? 0;
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-        .value = '${NumberFormat("#,##0.00").format(shortageAmount ?? 0)}';
+        .value = NumberFormat("#,##0.00").format(shortageAmount ?? 0);
     row++;
 
     // Excess
@@ -16509,7 +16825,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         .value = excessCount ?? 0;
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-        .value = '${NumberFormat("#,##0.00").format(excessAmount ?? 0)}';
+        .value = NumberFormat("#,##0.00").format(excessAmount ?? 0);
     row++;
 
     // // Credit Customers
@@ -16531,7 +16847,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
             .value =
-        '${NumberFormat("#,##0.00").format(depositReturnedAmount ?? 0)}';
+        NumberFormat("#,##0.00").format(depositReturnedAmount ?? 0);
     row++;
 
     // Auto column width
@@ -16561,7 +16877,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating Excel file: $e"),
-          duration: Duration(seconds: 3),
+          duration: const Duration(seconds: 3),
         ),
       );
     }
@@ -16574,14 +16890,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Please select a Cashier"),
+            title: const Text("Attention"),
+            content: const Text("Please select a Cashier"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("OK"),
+                child: const Text("OK"),
               )
             ],
           );
@@ -16594,7 +16910,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        margin: pw.EdgeInsets.all(32),
+        margin: const pw.EdgeInsets.all(32),
         build: (pw.Context context) {
           return [
             // Title
@@ -16611,7 +16927,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
             // Date Info
             pw.Text(
-                'Date: ${bm.displayBMDate == "Today" || bm.displayBMDate == null ? DateFormat('dd-MM-yyyy').format(DateTime.now()) : bm.displayBMDate}'),
+                'Date: ${bm.displayBMDate == "Today" ? DateFormat('dd-MM-yyyy').format(DateTime.now()) : bm.displayBMDate}'),
 
             // Cashier Info (Staff info removed)
             pw.Text('Cashier Name: ${bm.selectedCashierName ?? ""}'),
@@ -16632,18 +16948,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             pw.Table(
               border: pw.TableBorder.all(),
               columnWidths: {
-                0: pw.FlexColumnWidth(3),
-                1: pw.FlexColumnWidth(2),
+                0: const pw.FlexColumnWidth(3),
+                1: const pw.FlexColumnWidth(2),
               },
               children: [
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Total Sales Amount'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${NumberFormat("#,##0.00").format(totalSalesAmount ?? 0)} AED',
                         textAlign: pw.TextAlign.right,
@@ -16654,11 +16970,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Total Cash Received'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${NumberFormat("#,##0.00").format(totalSalesByCashAmount ?? 0)} AED',
                         textAlign: pw.TextAlign.right,
@@ -16669,11 +16985,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Pending Amount'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${NumberFormat("#,##0.00").format((totalSalesAmount ?? 0) - (totalSalesByCashAmount ?? 0))} AED',
                         textAlign: pw.TextAlign.right,
@@ -16699,24 +17015,24 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             pw.Table(
               border: pw.TableBorder.all(),
               columnWidths: {
-                0: pw.FlexColumnWidth(4),
-                1: pw.FlexColumnWidth(1),
-                2: pw.FlexColumnWidth(2),
+                0: const pw.FlexColumnWidth(4),
+                1: const pw.FlexColumnWidth(1),
+                2: const pw.FlexColumnWidth(2),
               },
               children: [
                 // Header
                 pw.TableRow(
-                  decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                  decoration: const pw.BoxDecoration(color: PdfColors.grey300),
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Payment Type',
                         style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Count',
                         style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
@@ -16724,7 +17040,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Amount (AED)',
                         style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
@@ -16738,20 +17054,20 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Sales By Cash'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${totalSalesByCashAmountCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(totalSalesByCashAmount ?? 0)}',
+                        NumberFormat("#,##0.00").format(totalSalesByCashAmount ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -16762,20 +17078,20 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Sales By Credit'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${salesByCreditCountInfo ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(salesByCreditInfo ?? 0)}',
+                        NumberFormat("#,##0.00").format(salesByCreditInfo ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -16786,20 +17102,20 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Sales By Coupon'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${totalSalesCouponCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(totalSalesCouponAmount ?? 0)}',
+                        NumberFormat("#,##0.00").format(totalSalesCouponAmount ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -16810,20 +17126,20 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Sales By Card'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${totalCountByCard ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(totalSalesByCardAmount ?? 0)}',
+                        NumberFormat("#,##0.00").format(totalSalesByCardAmount ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -16834,20 +17150,20 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Bottle Loss'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${totalPenaltyCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(totalPenalty ?? 0)}',
+                        NumberFormat("#,##0.00").format(totalPenalty ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -16858,20 +17174,20 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Corporate Customers'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${totalSalesByCorporateCustomersCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(totalSalesByCorporateCustomers ?? 0)}',
+                        NumberFormat("#,##0.00").format(totalSalesByCorporateCustomers ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -16882,20 +17198,20 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Shortage'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${shortageCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(shortageAmount ?? 0)}',
+                        NumberFormat("#,##0.00").format(shortageAmount ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -16906,20 +17222,20 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Excess'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${excessCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(excessAmount ?? 0)}',
+                        NumberFormat("#,##0.00").format(excessAmount ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -16954,20 +17270,20 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Deposit Returned'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${depositReturnedCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(depositReturnedAmount ?? 0)}',
+                        NumberFormat("#,##0.00").format(depositReturnedAmount ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -16999,7 +17315,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating PDF: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -18622,7 +18938,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         routeAggregates[route]!['sl'] = slNo++;
         fmRegionSalesCashSheetSummaryRows.add(routeAggregates[route]!);
         fmRegionSalesCashSheetSummaryTotals.forEach((key, value) {
-          fmRegionSalesCashSheetSummaryTotals[key] = (value as double) +
+          fmRegionSalesCashSheetSummaryTotals[key] = (value) +
               ((routeAggregates[route]![key] ?? 0.0) as double);
         });
       }
@@ -18637,7 +18953,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         fmRegionSalesCashSheetExecutiveStaffRows.add(row);
         fmRegionSalesCashSheetSummaryTotals.forEach((key, value) {
           fmRegionSalesCashSheetSummaryTotals[key] =
-              (value as double) + ((row[key] ?? 0.0) as double);
+              (value) + ((row[key] ?? 0.0) as double);
         });
       }
 
