@@ -2511,12 +2511,12 @@ class TaskListItem extends StatelessWidget {
             if (hasRescheduled) {
               isRescheduledDate = true;
               if (reschedDt != null) {
-                targetDateStr = DateFormat('dd MMM yyyy').format(reschedDt);
+                targetDateStr = DateFormat('dd MMMM yyyy').format(reschedDt);
               } else {
                 targetDateStr = task.rescheduledDate;
               }
             } else if (hasEffective) {
-              targetDateStr = DateFormat('dd MMM yyyy').format(task.effectiveDate);
+              targetDateStr = DateFormat('dd MMMM yyyy').format(task.effectiveDate);
             }
 
             String expDel = "";
@@ -2816,7 +2816,20 @@ String formatActivityDateTime(dynamic rawVal) {
   } else if (rawVal is DateTime) {
     dt = rawVal;
   } else {
-    dt = DateTime.tryParse(str);
+    final ts = int.tryParse(str);
+    if (ts != null && ts > 0) {
+      dt = ts.toString().length == 10
+          ? DateTime.fromMillisecondsSinceEpoch(ts * 1000)
+          : DateTime.fromMillisecondsSinceEpoch(ts);
+    }
+    if (dt == null) {
+      dt = DateTime.tryParse(str);
+    }
+    if (dt == null) {
+      try {
+        dt = DateFormat('dd MMMM yyyy, hh:mm a').parse(str);
+      } catch (_) {}
+    }
     if (dt == null) {
       try {
         dt = DateFormat('dd MMM yyyy, hh:mm a').parse(str);
@@ -2837,17 +2850,27 @@ String formatActivityDateTime(dynamic rawVal) {
         dt = DateFormat('dd-MM-yyyy hh:mm a').parse(str);
       } catch (_) {}
     }
+    if (dt == null) {
+      try {
+        dt = DateFormat('dd-MM-yyyy').parse(str);
+      } catch (_) {}
+    }
+    if (dt == null) {
+      try {
+        dt = DateFormat('dd/MM/yyyy').parse(str);
+      } catch (_) {}
+    }
   }
 
   if (dt != null) {
-    return DateFormat('dd MMM yyyy, hh:mm a').format(dt);
+    return DateFormat('dd MMMM yyyy, hh:mm a').format(dt);
   }
 
   String formatted = ActivityModel.formatToUAEFormattedTime(rawVal);
   if (formatted != "-" && formatted.isNotEmpty) {
     DateTime? parsedFormatted = DateTime.tryParse(formatted);
     if (parsedFormatted != null) {
-      return DateFormat('dd MMM yyyy, hh:mm a').format(parsedFormatted);
+      return DateFormat('dd MMMM yyyy, hh:mm a').format(parsedFormatted);
     }
     return formatted;
   }
@@ -2856,6 +2879,105 @@ String formatActivityDateTime(dynamic rawVal) {
 
 String formatUAEActivityTime(dynamic rawVal) {
   return formatActivityDateTime(rawVal);
+}
+
+String formatActivityDateOnly(ActivityModel task) {
+  if (task.callType == 'NEW CUSTOMER' || task.callType == 'NEW_CONNECTION') {
+    if (task.createdDateTime.year > 1970) {
+      return DateFormat('dd MMMM yyyy').format(task.createdDateTime);
+    }
+  }
+
+  String datePart = task.date.toString().trim();
+  if (datePart.isNotEmpty && datePart != '-' && datePart.toLowerCase() != 'null') {
+    final dateTs = int.tryParse(datePart);
+    if (dateTs != null && dateTs > 0) {
+      DateTime dt = dateTs.toString().length == 10
+          ? DateTime.fromMillisecondsSinceEpoch(dateTs * 1000)
+          : DateTime.fromMillisecondsSinceEpoch(dateTs);
+      final uaeDt = dt.toUtc().add(const Duration(hours: 4));
+      return DateFormat('dd MMMM yyyy').format(uaeDt);
+    }
+
+    DateTime? parsedDate = DateTime.tryParse(datePart);
+    if (parsedDate == null) {
+      try {
+        parsedDate = DateFormat('dd-MM-yyyy').parse(datePart);
+      } catch (_) {}
+    }
+    if (parsedDate == null) {
+      try {
+        parsedDate = DateFormat('dd/MM/yyyy').parse(datePart);
+      } catch (_) {}
+    }
+    if (parsedDate == null) {
+      try {
+        parsedDate = DateFormat('dd MMM yyyy').parse(datePart);
+      } catch (_) {}
+    }
+    if (parsedDate == null) {
+      try {
+        parsedDate = DateFormat('dd MMMM yyyy').parse(datePart);
+      } catch (_) {}
+    }
+    if (parsedDate == null) {
+      try {
+        parsedDate = DateFormat('yyyy/MM/dd').parse(datePart);
+      } catch (_) {}
+    }
+    if (parsedDate != null) {
+      return DateFormat('dd MMMM yyyy').format(parsedDate);
+    }
+    return datePart;
+  }
+
+  if (task.createdDateTime.year > 1970) {
+    return DateFormat('dd MMMM yyyy').format(task.createdDateTime);
+  }
+  return '-';
+}
+
+String formatActivityTimeOnly(ActivityModel task) {
+  String timePart = task.time.toString().trim();
+  if (timePart.isEmpty || timePart == '-' || timePart.toLowerCase() == 'null' || timePart == 'n/a') {
+    if (task.createdDateTime.year > 1970) {
+      return DateFormat('hh:mm a').format(task.createdDateTime);
+    }
+    return '-';
+  }
+
+  final timeTs = int.tryParse(timePart);
+  if (timeTs != null && timeTs > 0) {
+    DateTime dt = timeTs.toString().length == 10
+        ? DateTime.fromMillisecondsSinceEpoch(timeTs * 1000)
+        : DateTime.fromMillisecondsSinceEpoch(timeTs);
+    final uaeDt = dt.toUtc().add(const Duration(hours: 4));
+    return DateFormat('hh:mm a').format(uaeDt);
+  }
+
+  DateTime? dt = DateTime.tryParse(timePart);
+  if (dt != null) {
+    return DateFormat('hh:mm a').format(dt);
+  }
+
+  try {
+    DateTime parsedT = DateFormat('hh:mm a').parse(timePart);
+    return DateFormat('hh:mm a').format(parsedT);
+  } catch (_) {}
+  try {
+    DateTime parsedT = DateFormat('h:mm a').parse(timePart);
+    return DateFormat('hh:mm a').format(parsedT);
+  } catch (_) {}
+  try {
+    DateTime parsedT = DateFormat('HH:mm:ss').parse(timePart);
+    return DateFormat('hh:mm a').format(parsedT);
+  } catch (_) {}
+  try {
+    DateTime parsedT = DateFormat('HH:mm').parse(timePart);
+    return DateFormat('hh:mm a').format(parsedT);
+  } catch (_) {}
+
+  return timePart;
 }
 
 String getPhoneOrderExpectedDelivery(ActivityModel activity) {
@@ -3390,13 +3512,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                               ),
                                               Expanded(
                                                 child: Text(
-                                                  task.callType == 'NEW CUSTOMER' ||
-                                                      task.callType ==
-                                                          'NEW_CONNECTION'
-                                                      ? DateFormat('dd MMMM yyyy')
-                                                      .format(
-                                                      task.createdDateTime)
-                                                      : task.date,
+                                                  formatActivityDateOnly(task),
                                                   overflow: TextOverflow.ellipsis,
                                                   style: GoogleFonts.poppins(
                                                     color: black5454,
@@ -3450,7 +3566,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                           width: 4,
                                         ),
                                         Text(
-                                          task.time,
+                                          formatActivityTimeOnly(task),
                                           style: GoogleFonts.poppins(
                                             color: black5454,
                                             fontWeight: FontWeight.w400,
@@ -3477,7 +3593,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                       const SizedBox(width: 4),
                                       Flexible(
                                         child: Text(
-                                          'Rejected Date & Time: ${_isTargetActivityCallType(task.callType) ? formatUAEActivityTime(task.acknowledgedAt) : task.acknowledgedAt}',
+                                          'Rejected Date & Time: ${formatUAEActivityTime(task.acknowledgedAt)}',
                                           style: GoogleFonts.poppins(
                                             color: Colors.red[700],
                                             fontSize: 11,
@@ -3500,7 +3616,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                       const SizedBox(width: 4),
                                       Flexible(
                                         child: Text(
-                                          'Accepted Date & Time: ${_isTargetActivityCallType(task.callType) ? formatUAEActivityTime(task.acknowledgedAt) : task.acknowledgedAt}',
+                                          'Accepted Date & Time: ${formatUAEActivityTime(task.acknowledgedAt)}',
                                           style: GoogleFonts.poppins(
                                             color: Colors.green[700],
                                             fontSize: 11,
