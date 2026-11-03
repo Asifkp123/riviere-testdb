@@ -2980,6 +2980,76 @@ String formatActivityTimeOnly(ActivityModel task) {
   return timePart;
 }
 
+String formatDateStringToWords(dynamic rawVal) {
+  if (rawVal == null) return "-";
+  String str = rawVal.toString().trim();
+  if (str.isEmpty || str == '-' || str == 'null' || str == 'N/A' || str == '---') {
+    return "-";
+  }
+
+  if (RegExp(r'^\d{2}\s+[A-Za-z]+\s+\d{4}$').hasMatch(str)) {
+    return str;
+  }
+
+  if (rawVal is Timestamp) {
+    return DateFormat('dd MMMM yyyy').format(rawVal.toDate());
+  }
+  if (rawVal is DateTime) {
+    return DateFormat('dd MMMM yyyy').format(rawVal);
+  }
+
+  final ts = int.tryParse(str);
+  if (ts != null && ts > 0) {
+    DateTime dt = ts.toString().length == 10
+        ? DateTime.fromMillisecondsSinceEpoch(ts * 1000)
+        : DateTime.fromMillisecondsSinceEpoch(ts);
+    final uaeDt = dt.toUtc().add(const Duration(hours: 4));
+    return DateFormat('dd MMMM yyyy').format(uaeDt);
+  }
+
+  DateTime? dt = DateTime.tryParse(str);
+  if (dt == null) {
+    try {
+      dt = DateFormat('dd-MM-yyyy').parse(str);
+    } catch (_) {}
+  }
+  if (dt == null) {
+    try {
+      dt = DateFormat('dd/MM/yyyy').parse(str);
+    } catch (_) {}
+  }
+  if (dt == null) {
+    try {
+      dt = DateFormat('dd MMM yyyy').parse(str);
+    } catch (_) {}
+  }
+  if (dt == null) {
+    try {
+      dt = DateFormat('dd MMMM yyyy').parse(str);
+    } catch (_) {}
+  }
+  if (dt == null) {
+    try {
+      dt = DateFormat('yyyy/MM/dd').parse(str);
+    } catch (_) {}
+  }
+  if (dt == null) {
+    try {
+      dt = DateFormat('yyyy-MM-dd HH:mm:ss').parse(str);
+    } catch (_) {}
+  }
+  if (dt == null) {
+    try {
+      dt = DateFormat('dd-MM-yyyy HH:mm:ss').parse(str);
+    } catch (_) {}
+  }
+
+  if (dt != null) {
+    return DateFormat('dd MMMM yyyy').format(dt);
+  }
+  return str;
+}
+
 String getPhoneOrderExpectedDelivery(ActivityModel activity) {
   if (activity.expectedDelivery.isNotEmpty &&
       activity.expectedDelivery != "-" &&
@@ -3247,6 +3317,11 @@ Widget _buildStatusDisplay(ActivityModel task) {
 
 String getBookingDateTime(ActivityModel task) {
   try {
+    if ((task.callType == 'NEW CUSTOMER' || task.callType == 'NEW_CONNECTION') &&
+        task.createdDateTime.year > 1970) {
+      return DateFormat('dd MMMM yyyy, hh:mm a').format(task.createdDateTime);
+    }
+
     // 1. Try integer epoch timestamps (seconds or milliseconds)
     final dateTs = int.tryParse(task.date.toString().trim());
     final timeTs = int.tryParse(task.time.toString().trim());
@@ -3265,7 +3340,7 @@ String getBookingDateTime(ActivityModel task) {
 
     if (dateTime != null) {
       final uaeDateTime = dateTime.toUtc().add(const Duration(hours: 4));
-      return DateFormat('dd MMMM yyyy  hh:mm a').format(uaeDateTime);
+      return DateFormat('dd MMMM yyyy, hh:mm a').format(uaeDateTime);
     }
 
     // 2. Check if task.time is a full DateTime string (e.g. "2026-10-30 00:10:27")
@@ -3273,7 +3348,7 @@ String getBookingDateTime(ActivityModel task) {
     if (timeStr.isNotEmpty && timeStr != '-' && timeStr.toLowerCase() != 'null') {
       DateTime? parsedTimeDt = DateTime.tryParse(timeStr);
       if (parsedTimeDt != null) {
-        return DateFormat('dd MMMM yyyy  hh:mm a').format(parsedTimeDt);
+        return DateFormat('dd MMMM yyyy, hh:mm a').format(parsedTimeDt);
       }
     }
 
@@ -3320,7 +3395,7 @@ String getBookingDateTime(ActivityModel task) {
     }
 
     if (datePart.isNotEmpty && timePart.isNotEmpty) {
-      return '$datePart  $timePart';
+      return '$datePart, $timePart';
     } else if (datePart.isNotEmpty) {
       return datePart;
     } else if (timePart.isNotEmpty) {
@@ -3328,7 +3403,7 @@ String getBookingDateTime(ActivityModel task) {
     }
 
     if (task.createdDateTime.year > 1970) {
-      return DateFormat('dd MMMM yyyy  hh:mm a').format(task.createdDateTime);
+      return DateFormat('dd MMMM yyyy, hh:mm a').format(task.createdDateTime);
     }
 
     return '-';
@@ -4102,13 +4177,13 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             children: [
               Expanded(
                   child: _buildDetailItem(
-                      'Vacation Start Date', activity.vacationFromDate)),
+                      'Vacation Start Date', formatDateStringToWords(activity.vacationFromDate))),
               Expanded(
                   child: _buildDetailItem(
-                      'Vacation End Date', activity.vacationToDate)),
+                      'Vacation End Date', formatDateStringToWords(activity.vacationToDate))),
               Expanded(
                   child: _buildDetailItem(
-                      'Next Delivery Date', activity.customerNextDeliveryDate)),
+                      'Next Delivery Date', formatDateStringToWords(activity.customerNextDeliveryDate))),
               Expanded(child: _buildDetailItem('Added By', activity.agentName)),
               // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
@@ -4612,10 +4687,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             const SizedBox(height: 16),
                             _buildDetailItem(
                                 'Rescheduled Date',
-                                activity.phoneOrderRescheduledDate.isNotEmpty &&
-                                    activity.phoneOrderRescheduledDate != "-"
-                                    ? activity.phoneOrderRescheduledDate
-                                    : activity.rescheduledDate),
+                                formatUAEActivityTime(
+                                    activity.phoneOrderRescheduledDate.isNotEmpty &&
+                                        activity.phoneOrderRescheduledDate != "-"
+                                        ? activity.phoneOrderRescheduledDate
+                                        : activity.rescheduledDate)),
                             const SizedBox(height: 16),
                             _buildDetailItem(
                                 'Rescheduled reason',
@@ -4638,6 +4714,17 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                     activity.acknowledgedBy == "-"
                                     ? "-"
                                     : activity.acknowledgedBy),
+                            if (activity.acknowledgedAt.isNotEmpty &&
+                                activity.acknowledgedAt != '-' &&
+                                activity.acknowledgedAt != 'null') ...[
+                              const SizedBox(height: 16),
+                              _buildDetailItem(
+                                activity.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                                    ? 'Rejected Date'
+                                    : 'Accepted Date',
+                                formatUAEActivityTime(activity.acknowledgedAt),
+                              ),
+                            ],
                             const SizedBox(height: 16),
                             _buildDetailItem(
                                 'Payment Type', activity.paymentType),
@@ -5094,14 +5181,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
   // Helper method to format delivery date for phone orders
   String _formatDeliveryDate(String dateString) {
-    if (dateString.isEmpty || dateString == '-' || dateString == 'null')
-      return '-';
-    try {
-      final date = DateTime.parse(dateString);
-      return '${date.day} ${_getMonthName(date.month)} ${date.year}';
-    } catch (e) {
-      return dateString;
-    }
+    return formatDateStringToWords(dateString);
   }
 
   // Helper method to format expected delivery (DELIVERY_TIME) for phone orders
@@ -5271,9 +5351,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
     String shiftDateText =
     activity.shiftedDate.isNotEmpty && activity.shiftedDate != "-"
-        ? activity.shiftedDate
+        ? formatDateStringToWords(activity.shiftedDate)
         : (activity.effectiveDate.year != 1970
-        ? DateFormat('dd-MM-yyyy').format(activity.effectiveDate)
+        ? DateFormat('dd MMMM yyyy').format(activity.effectiveDate)
         : "-");
 
     String buildingLocationText = activity.shiftingLocation.isNotEmpty &&
@@ -5767,7 +5847,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
   String _formatReturnDate(DateTime? returnDate) {
     if (returnDate == null) return '-';
     try {
-      return '${returnDate.day} ${_getMonthName(returnDate.month)} ${returnDate.year}';
+      return DateFormat('dd MMMM yyyy').format(returnDate);
     } catch (e) {
       return returnDate.toString().split(' ')[0];
     }
@@ -6109,13 +6189,13 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             children: [
               Expanded(
                   child: _buildDetailItem(
-                      'Vacation Start Date', activity.vacationFromDate)),
+                      'Vacation Start Date', formatDateStringToWords(activity.vacationFromDate))),
               Expanded(
                   child: _buildDetailItem(
-                      'Vacation End Date', activity.vacationToDate)),
+                      'Vacation End Date', formatDateStringToWords(activity.vacationToDate))),
               Expanded(
                   child: _buildDetailItem(
-                      'Next Delivery Date', activity.customerNextDeliveryDate)),
+                      'Next Delivery Date', formatDateStringToWords(activity.customerNextDeliveryDate))),
               Expanded(
                   child: _buildDetailItem('Booking Agent', activity.agentName)),
               Expanded(
