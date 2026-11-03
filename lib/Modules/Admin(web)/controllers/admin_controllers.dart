@@ -46562,15 +46562,28 @@ $st
             return;
           }
 
-          /// 🔁 LOOP ALL STOCK DOCS
+          /// 🔁 BATCH WRITE ALL STOCK DOCS (drastically faster than sequential awaits)
+          WriteBatch batch = db.batch();
+          int batchOps = 0;
           for (var stockDoc in stockSnapshot.docs) {
-            await stockDoc.reference.collection("PRODUCTS").doc(couponId).set({
+            final pRef = stockDoc.reference.collection("PRODUCTS").doc(couponId);
+            batch.set(pRef, {
               ...couponData, // FULL COPY
               "TYPE": "COUPON",
               "STOCK": 0,
               "UPDATED_AT": DateTime.now(),
             }, SetOptions(merge: true));
-            session.trackWrite('STOCKS', 'doc');
+            batchOps++;
+            if (batchOps >= 450) {
+              await batch.commit();
+              session.trackWrite('STOCKS', 'doc', batchOps);
+              batch = db.batch();
+              batchOps = 0;
+            }
+          }
+          if (batchOps > 0) {
+            await batch.commit();
+            session.trackWrite('STOCKS', 'doc', batchOps);
           }
         } catch (e) {
           print("Stock update error: $e");
@@ -46629,23 +46642,58 @@ $st
           couponData: couponData,
         );
         print("addCoupon [EDIT]: Stock update complete.");
+
+        /// UPDATE UNSOLD COUPONBOOKS PRICE
+        try {
+          final unsoldBooksSnap = await db
+              .collection("COUPONBOOKS")
+              .where("couponId", isEqualTo: editingCouponId)
+              .where("salesStatus", isEqualTo: false)
+              .get();
+          if (unsoldBooksSnap.docs.isNotEmpty) {
+            WriteBatch bookBatch = db.batch();
+            int bookBatchOps = 0;
+            final double leafPrice = leafCount > 0 ? (couponPrice / leafCount) : 0.0;
+            for (var bDoc in unsoldBooksSnap.docs) {
+              bookBatch.update(bDoc.reference, {
+                'couponBookPrice': couponPrice,
+                'couponbook price': couponPrice,
+                'leafPrice': leafPrice,
+                'couponName': productNameController.text.trim(),
+                'updatedAt': FieldValue.serverTimestamp(),
+              });
+              bookBatchOps++;
+              if (bookBatchOps >= 450) {
+                await bookBatch.commit();
+                bookBatch = db.batch();
+                bookBatchOps = 0;
+              }
+            }
+            if (bookBatchOps > 0) {
+              await bookBatch.commit();
+            }
+            print("addCoupon [EDIT]: Updated ${unsoldBooksSnap.docs.length} unsold books in COUPONBOOKS to new price $couponPrice.");
+          }
+        } catch (e) {
+          print("Error updating unsold COUPONBOOKS in editCoupon: $e");
+        }
       }
 
       /// = = = = = = = = = = = = = = = = = ADD MODE = = = = = = = = = = = = = = = = =
       else {
         final selectedRegions = selectedRegionsForProduct;
 
-        for (var region in selectedRegions) {
+        for (int rIdx = 0; rIdx < selectedRegions.length; rIdx++) {
+          final region = selectedRegions[rIdx];
           final regionId = region.regionId;
           final regionName = region.regionName;
-          final couponId = DateTime.now().millisecondsSinceEpoch.toString();
+          final couponId = "${DateTime.now().millisecondsSinceEpoch}_$rIdx";
 
           final couponPrice =
               double.tryParse(getPriceController(regionId).text) ?? 0.0;
 
           final leafCount =
               int.tryParse(getWaterPriceController(regionId).text) ?? 0;
-          int.tryParse(getWaterPriceController(regionId).text) ?? 0;
 
           final regionDocId = couponId;
 

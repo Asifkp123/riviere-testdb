@@ -720,13 +720,16 @@ class _ServiceAgreementTabBarState extends State<ServiceAgreementTabBar> {
                       decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: grey5454.withOpacity(0.3),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(
                             Icons.calendar_month,
-                            color: grey5454,
+                            color: blue3F9D,
                             size: 20,
                           ),
                           const SizedBox(width: 8),
@@ -735,8 +738,14 @@ class _ServiceAgreementTabBarState extends State<ServiceAgreementTabBar> {
                                 ? homeProvider.serviceAgreementDateTime
                                 : "Select Date Range",
                             style: GoogleFonts.poppins(
-                              color: grey5454,
-                              fontWeight: FontWeight.w400,
+                              color: homeProvider
+                                      .serviceAgreementDateTime.isNotEmpty
+                                  ? black0000
+                                  : grey5454,
+                              fontWeight: homeProvider
+                                      .serviceAgreementDateTime.isNotEmpty
+                                  ? FontWeight.w500
+                                  : FontWeight.w400,
                               fontSize: 13,
                             ),
                           ),
@@ -1254,13 +1263,16 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: grey5454.withOpacity(0.3),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(
                             Icons.calendar_month,
-                            color: grey5454,
+                            color: blue3F9D,
                             size: 20,
                           ),
                           const SizedBox(width: 8),
@@ -1269,8 +1281,14 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                                 ? homeProvider.serviceAgreementDateTime
                                 : "Select Date Range",
                             style: GoogleFonts.poppins(
-                              color: grey5454,
-                              fontWeight: FontWeight.w400,
+                              color: homeProvider
+                                      .serviceAgreementDateTime.isNotEmpty
+                                  ? black0000
+                                  : grey5454,
+                              fontWeight: homeProvider
+                                      .serviceAgreementDateTime.isNotEmpty
+                                  ? FontWeight.w500
+                                  : FontWeight.w400,
                               fontSize: 13,
                             ),
                           ),

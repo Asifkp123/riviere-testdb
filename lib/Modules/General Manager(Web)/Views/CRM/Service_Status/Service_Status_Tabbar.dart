@@ -1,12 +1,14 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAggrementDetailsList.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreementforsalesmanager.dart';
-import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreements_TabBar_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Widgets/calendarWidgets/app_date_button.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -20,416 +22,1086 @@ import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvid
 import '../../../../SalesManager/modalClass/MissingAndExcessModel.dart';
 import '../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
+import '../../../../General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
+import '../../../../../Widgets/firestore_pagination_widget.dart';
 
 
-class ServiceStatusTabbarGM extends StatelessWidget {
-  String userPhone;
-  ServiceStatusTabbarGM({super.key,required this.userPhone,});
+class SalesManagerServiceAgreementScreenTabBar extends StatefulWidget {
+  final Function(String) onCategorySelected;
+  final int ServiceNew;
+  final int SerivceExtra;
+  final int ServiceReturn;
+  final int ServiceLost;
+  final int ServiceCancel;
+  final String? selectedCategory;
 
-  Future<void> _selectDate(BuildContext context) async {
-    final dateProvider =
-    Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
-    final categoryProvider = Provider.of<MainProvider>(context, listen: false);
+  const SalesManagerServiceAgreementScreenTabBar({
+    super.key,
+    required this.onCategorySelected,
+    required this.ServiceNew,
+    required this.SerivceExtra,
+    required this.ServiceReturn,
+    required this.ServiceLost,
+    required this.ServiceCancel,
+    this.selectedCategory,
+  });
 
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: dateProvider.serviceAgreementDate,
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(primary: blue3F9D),
-          ),
-          child: child!,
-        );
-      },
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
-    );
-    if (picked != null && picked != dateProvider.serviceAgreementDate) {
-      dateProvider.initializeServiceAgreementDate(picked);
-      DateTime firstDate = DateTime(picked.year, picked.month, picked.day);
-      DateTime endDate = DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
-      final currentCategory = categoryProvider.selectedSalesManagerCategory;
-      categoryProvider.fetchServiceAgreementsForGM(
-        currentCategory.toUpperCase(),
-        firstDate,
-        endDate,
-      );
+  @override
+  State<SalesManagerServiceAgreementScreenTabBar> createState() =>
+      _SalesManagerServiceAgreementScreenTabBarState();
+}
+
+class _SalesManagerServiceAgreementScreenTabBarState
+    extends State<SalesManagerServiceAgreementScreenTabBar> {
+  late String _currentCategory;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentCategory = _normalize(widget.selectedCategory ?? "New");
+  }
+
+  @override
+  void didUpdateWidget(
+      covariant SalesManagerServiceAgreementScreenTabBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selectedCategory != null &&
+        widget.selectedCategory != oldWidget.selectedCategory) {
+      _currentCategory = _normalize(widget.selectedCategory!);
     }
+  }
+
+  String _normalize(String cat) {
+    if (cat.isEmpty) return "New";
+    final lower = cat.toLowerCase();
+    if (lower == "new") return "New";
+    if (lower == "extra") return "Extra";
+    if (lower == "return") return "Return";
+    if (lower == "lost") return "Lost";
+    if (lower == "cancel") return "Cancel";
+    return cat[0].toUpperCase() + cat.substring(1).toLowerCase();
+  }
+
+  void _selectCategory(String category) {
+    setState(() {
+      _currentCategory = category;
+    });
+    widget.onCategorySelected(category);
+  }
+
+  Widget _buildTabItem(String title, int count) {
+    final bool isSelected =
+        _currentCategory.toLowerCase() == title.toLowerCase();
+    return Expanded(
+      child: InkWell(
+        onTap: () => _selectCategory(title),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          height: 32,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(7),
+            color: isSelected ? blue3F9D : greyF3F3,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text_Widget(
+                  text: title,
+                  fontSize: 12,
+                  fontweight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? Colors.white : Colors.black,
+                  textOverflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? const Color.fromARGB(40, 255, 255, 255)
+                      : Colors.black.withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text_Widget(
+                  text: count.toString(),
+                  fontSize: 11,
+                  fontweight: FontWeight.w500,
+                  color: isSelected ? Colors.white : Colors.black87,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<ServiceAgreementProviderForSalesMan>(context);
-    final provider = Provider.of<DashboardScreenProviderForBM>(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        border: Border.all(color: whiteE6E6),
+        borderRadius: BorderRadius.circular(10.91),
+        color: whiteFFFF,
+      ),
+      width: double.infinity,
+      child: Row(
+        children: [
+          _buildTabItem("New", widget.ServiceNew),
+          sizedBoxWT10,
+          _buildTabItem("Extra", widget.SerivceExtra),
+          sizedBoxWT10,
+          _buildTabItem("Return", widget.ServiceReturn),
+          sizedBoxWT10,
+          _buildTabItem("Lost", widget.ServiceLost),
+          sizedBoxWT10,
+          _buildTabItem("Cancel", widget.ServiceCancel),
+        ],
+      ),
+    );
+  }
+}
 
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+class ServiceStatusTabbarGM extends StatefulWidget {
+  final String userPhone;
+  final String? regionName;
+  final String? regionId;
+
+  const ServiceStatusTabbarGM({
+    super.key,
+    required this.userPhone,
+    this.regionName,
+    this.regionId,
+  });
+
+  @override
+  State<ServiceStatusTabbarGM> createState() => _ServiceStatusTabbarGMState();
+}
+
+class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
+  String _selectedRegionId = 'All';
+  String _selectedRegionName = 'All Regions';
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.regionName != null && widget.regionName!.isNotEmpty) {
+      _selectedRegionName = widget.regionName!;
+    }
+    if (widget.regionId != null && widget.regionId!.isNotEmpty) {
+      _selectedRegionId = widget.regionId!;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final mainPro = Provider.of<MainProvider>(context, listen: false);
+      if (mainPro.regions.isEmpty) {
+        mainPro.fetchRegionsForGM();
+      }
+      _fetchAgreementsAndCounts();
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onRegionSelected(Map<String, String> region) {
+    final newId = region['id'] ?? 'All';
+    final newName = region['name'] ?? 'All Regions';
+    if (_selectedRegionId == newId && _selectedRegionName == newName) {
+      return;
+    }
+    setState(() {
+      _selectedRegionName = newName;
+      _selectedRegionId = newId;
+    });
+
+    _fetchAgreementsAndCounts();
+  }
+
+  void _fetchAgreementsAndCounts({int page = 0}) {
+    if (!mounted) return;
+    final categoryProvider = Provider.of<MainProvider>(context, listen: false);
+    final homeProvider =
+        Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+
+    DateTime firstDate;
+    DateTime endDate;
+    if (homeProvider.serviceAgreementStartDate != null &&
+        homeProvider.serviceAgreementEndDate != null) {
+      final s = homeProvider.serviceAgreementStartDate!;
+      final e = homeProvider.serviceAgreementEndDate!;
+      firstDate = DateTime(s.year, s.month, s.day, 0, 0, 0);
+      endDate = DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
+    } else {
+      DateTime day = DateTime.now();
+      firstDate = DateTime(day.year, day.month, day.day, 0, 0, 0);
+      endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+      homeProvider.initializeServiceAgreementDate(day);
+    }
+
+    final currentCategory =
+        categoryProvider.selectedSalesManagerCategory.isNotEmpty
+            ? categoryProvider.selectedSalesManagerCategory
+            : "NEW";
+
+    final effectiveRegionId =
+        _selectedRegionId == 'All' ? '' : _selectedRegionId;
+    categoryProvider.selectRegion(_selectedRegionName, effectiveRegionId);
+
+    categoryProvider.fetchServiceAgreementsForGM(
+      currentCategory.toUpperCase(),
+      firstDate,
+      endDate,
+      page: page,
+      queryText: _searchController.text.trim(),
+    );
+
+    categoryProvider.fetchServiceAgreementCountsForSalesManager(
+      effectiveRegionId,
+      firstDate,
+      endDate,
+    );
+  }
+
+  Future<void> _selectDate(BuildContext context) async {
+    final dateProvider = Provider.of<ServiceAgreementProviderForSalesMan>(
+        context,
+        listen: false);
+    final categoryProvider = Provider.of<MainProvider>(context, listen: false);
+
+    await _showDateRangePickerDialog(
+      context,
+      dateProvider,
+      categoryProvider,
+    );
+  }
+
+  Widget _buildRegionDropdown() {
+    return Consumer<MainProvider>(
+      builder: (context, regionProvider, child) {
+        final Map<String, Map<String, String>> uniqueRegions = {};
+        for (final region in regionProvider.regions) {
+          final name = (region["name"] ?? '').trim();
+          final id = (region["id"] ?? '').trim();
+          if (name.isEmpty ||
+              id.isEmpty ||
+              name.toLowerCase() == 'all' ||
+              name.toLowerCase() == 'all regions') {
+            continue;
+          }
+          uniqueRegions[id] = {'name': name, 'id': id};
+        }
+
+        final allRegionsList = [
+          {'name': 'All Regions', 'id': 'All'},
+          ...uniqueRegions.values,
+        ];
+
+        final isCurrentValid =
+            allRegionsList.any((r) => r['id'] == _selectedRegionId);
+        final currentSelectedId = isCurrentValid ? _selectedRegionId : 'All';
+
+        return Container(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              isExpanded: true,
+              value: currentSelectedId,
+              hint: Row(
+                children: [
+                  const Icon(Icons.location_on_outlined,
+                      size: 18, color: grey5454),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _selectedRegionName.isNotEmpty
+                          ? _selectedRegionName
+                          : "All Regions",
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        color: grey5454,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              icon: const Icon(
+                Icons.keyboard_arrow_down,
+                color: grey5454,
+                size: 20,
+              ),
+              dropdownColor: whiteFFFF,
+              borderRadius: BorderRadius.circular(14),
+              items: allRegionsList.map((region) {
+                return DropdownMenuItem<String>(
+                  value: region['id'],
+                  child: Row(
+                    children: [
+                      const Icon(Icons.location_on_outlined,
+                          size: 16, color: blue3F9D),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          region['name'] ?? '',
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: black0000,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+              onChanged: (String? newRegionId) {
+                if (newRegionId != null) {
+                  final selected = allRegionsList.firstWhere(
+                    (r) => r['id'] == newRegionId,
+                    orElse: () => {'name': 'All Regions', 'id': 'All'},
+                  );
+                  _onRegionSelected(selected);
+                }
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _showDateRangePickerDialog(
+    BuildContext context,
+    ServiceAgreementProviderForSalesMan dateProvider,
+    MainProvider categoryProvider,
+  ) async {
+    PickerDateRange? pickedRange =
+        dateProvider.serviceAgreementStartDate != null &&
+                dateProvider.serviceAgreementEndDate != null
+            ? PickerDateRange(
+                dateProvider.serviceAgreementStartDate!,
+                dateProvider.serviceAgreementEndDate!,
+              )
+            : null;
+
+    bool isManual = false;
+    final DateFormat dFormat = DateFormat('dd/MM/yyyy');
+    final TextEditingController startController = TextEditingController(
+      text: dateProvider.serviceAgreementStartDate != null
+          ? dFormat.format(dateProvider.serviceAgreementStartDate!)
+          : "",
+    );
+    final TextEditingController endController = TextEditingController(
+      text: dateProvider.serviceAgreementEndDate != null
+          ? dFormat.format(dateProvider.serviceAgreementEndDate!)
+          : "",
+    );
+
+    await showDialog(
+      barrierDismissible: false,
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    isManual ? "Enter Dates" : "Select Date Range",
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(
+                      isManual ? Icons.calendar_today : Icons.edit,
+                      color: blue3F9D,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        isManual = !isManual;
+                      });
+                    },
+                  ),
+                ],
+              ),
+              content: SizedBox(
+                width: 320,
+                height: 350,
+                child: isManual
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(height: 20),
+                          TextField(
+                            controller: startController,
+                            keyboardType: TextInputType.datetime,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                              DateInputFormatter(),
+                            ],
+                            decoration: InputDecoration(
+                              labelText: "From Date (DD/MM/YYYY)",
+                              hintText: "DD/MM/YYYY",
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          TextField(
+                            controller: endController,
+                            keyboardType: TextInputType.datetime,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                              DateInputFormatter(),
+                            ],
+                            decoration: InputDecoration(
+                              labelText: "To Date (DD/MM/YYYY)",
+                              hintText: "DD/MM/YYYY",
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : SfDateRangePicker(
+                        headerStyle: DateRangePickerHeaderStyle(
+                          textStyle: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        monthCellStyle: DateRangePickerMonthCellStyle(
+                          blackoutDateTextStyle: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                          ),
+                          disabledDatesTextStyle: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                          ),
+                          leadingDatesTextStyle: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                          ),
+                          textStyle: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                          ),
+                          weekendTextStyle: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                          ),
+                          todayTextStyle: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                          ),
+                          trailingDatesTextStyle: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                          ),
+                          specialDatesTextStyle: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        rangeSelectionColor: blue3F9D.withOpacity(0.1),
+                        todayHighlightColor: blue3F9D,
+                        selectionColor: blue3F9D,
+                        startRangeSelectionColor: blue3F9D,
+                        endRangeSelectionColor: blue3F9D,
+                        rangeTextStyle: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                        ),
+                        selectionMode: DateRangePickerSelectionMode.range,
+                        initialSelectedRange: pickedRange ??
+                            (dateProvider.serviceAgreementStartDate != null
+                                ? PickerDateRange(
+                                    dateProvider.serviceAgreementStartDate!,
+                                    dateProvider.serviceAgreementEndDate ??
+                                        dateProvider.serviceAgreementStartDate!,
+                                  )
+                                : null),
+                        minDate: DateTime(2020),
+                        onSelectionChanged:
+                            (DateRangePickerSelectionChangedArgs args) {
+                          if (args.value is PickerDateRange) {
+                            setState(() {
+                              pickedRange = args.value;
+                            });
+                          }
+                        },
+                      ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    final now = DateTime.now();
+                    dateProvider.initializeServiceAgreementDate(now);
+                    final firstDate =
+                        DateTime(now.year, now.month, now.day, 0, 0, 0);
+                    final endDate =
+                        DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                    final currentCategory =
+                        categoryProvider.selectedSalesManagerCategory;
+                    final effectiveRegionId =
+                        _selectedRegionId == 'All' ? '' : _selectedRegionId;
+                    categoryProvider.selectRegion(
+                        _selectedRegionName, effectiveRegionId);
+
+                    categoryProvider.fetchServiceAgreementsForGM(
+                      currentCategory.toUpperCase(),
+                      firstDate,
+                      endDate,
+                      page: 0,
+                      queryText: _searchController.text.trim(),
+                    );
+                    categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                      effectiveRegionId,
+                      firstDate,
+                      endDate,
+                    );
+                    Navigator.pop(context);
+                  },
+                  child: Text(
+                    "Clear",
+                    style: GoogleFonts.poppins(color: Colors.grey),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(
+                    "Cancel",
+                    style: GoogleFonts.poppins(color: blue3F9D),
+                  ),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: blue3F9D,
+                  ),
+                  onPressed: () {
+                    DateTime? start;
+                    DateTime? end;
+
+                    if (isManual) {
+                      try {
+                        List<String> d1 = startController.text.split('/');
+                        List<String> d2 = endController.text.split('/');
+                        start = DateTime(
+                          int.parse(d1[2]),
+                          int.parse(d1[1]),
+                          int.parse(d1[0]),
+                          0,
+                          0,
+                          0,
+                        );
+                        end = DateTime(
+                          int.parse(d2[2]),
+                          int.parse(d2[1]),
+                          int.parse(d2[0]),
+                          23,
+                          59,
+                          59,
+                          999,
+                        );
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content:
+                                Text("Invalid date format! Use DD/MM/YYYY"),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                        return;
+                      }
+                    } else if (pickedRange != null &&
+                        pickedRange!.startDate != null) {
+                      final s = pickedRange!.startDate!;
+                      final e = pickedRange!.endDate ?? s;
+                      start = DateTime(s.year, s.month, s.day, 0, 0, 0);
+                      end = DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
+                    } else if (dateProvider.serviceAgreementStartDate != null) {
+                      final s = dateProvider.serviceAgreementStartDate!;
+                      final e = dateProvider.serviceAgreementEndDate ?? s;
+                      start = DateTime(s.year, s.month, s.day, 0, 0, 0);
+                      end = DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
+                    }
+
+                    if (start != null && end != null) {
+                      if (start.isAfter(end)) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content:
+                                Text("Start date cannot be after end date"),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                        return;
+                      }
+
+                      dateProvider.initializeServiceAgreementDateRange(
+                          start, end);
+
+                      final currentCategory =
+                          categoryProvider.selectedSalesManagerCategory;
+                      final effectiveRegionId =
+                          _selectedRegionId == 'All' ? '' : _selectedRegionId;
+                      categoryProvider.selectRegion(
+                          _selectedRegionName, effectiveRegionId);
+
+                      categoryProvider.fetchServiceAgreementsForGM(
+                        currentCategory.toUpperCase(),
+                        start,
+                        end,
+                        page: 0,
+                        queryText: _searchController.text.trim(),
+                      );
+                      categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                        effectiveRegionId,
+                        start,
+                        end,
+                      );
+                      Navigator.pop(context);
+                    }
+                  },
+                  child: Text(
+                    "Apply",
+                    style: GoogleFonts.poppins(color: whiteFFFF),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final homeProvider =
+        Provider.of<ServiceAgreementProviderForSalesMan>(context);
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
     final categoryProvider = Provider.of<MainProvider>(context);
 
     return Scaffold(
-        backgroundColor: whiteF7F7,
-        appBar: Appbar_Widget(
-          title: "Service Agreements",
-          fontSize: 16,
-          fontWeight: wt500,
-          onBackPressed: () {
+      backgroundColor: whiteF7F7,
+      appBar: Appbar_Widget(
+        title: "Service Agreements",
+        fontSize: 16,
+        fontWeight: wt500,
+        onBackPressed: () {
+          try {
+            final dashboardProvider =
+                Provider.of<DashboardScreenProviderForGM>(context,
+                    listen: false);
+            if (dashboardProvider.showServiceAgreement == true) {
+              dashboardProvider.backServiceAgreement();
+              return;
+            }
+          } catch (_) {}
+          if (Navigator.of(context).canPop()) {
             back(context);
+          }
+          try {
             provider.backAgreement();
+          } catch (_) {}
+        },
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            Consumer<MainProvider>(
+              builder: (context, catPro, child) {
+                return SalesManagerServiceAgreementScreenTabBar(
+                  selectedCategory: catPro.selectedSalesManagerCategory,
+                  onCategorySelected: (category) {
+                    final dateProvider =
+                        Provider.of<ServiceAgreementProviderForSalesMan>(context,
+                            listen: false);
+                    final mainpro =
+                        Provider.of<MainProvider>(context, listen: false);
+                    final smPro = Provider.of<SalesManagerMainProvider>(context,
+                        listen: false);
 
-          },
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              Stack(
-                children: [
-                  SalesManagerServiceAgreementScreenTabBar(
-                    onCategorySelected: (category) {
-                      final dateProvider =
-                      Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
-                      final mainpro =Provider.of<MainProvider>(context, listen: false);
-                      DateTime day =DateTime.now();
-                      DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                    catPro.setSalesManagerCategory(category);
+                    mainpro.clearRouteFilter();
+                    smPro.selectedRoute = "All";
+
+                    DateTime firstDate;
+                    DateTime endDate;
+                    if (dateProvider.serviceAgreementStartDate != null &&
+                        dateProvider.serviceAgreementEndDate != null) {
+                      final s = dateProvider.serviceAgreementStartDate!;
+                      final e = dateProvider.serviceAgreementEndDate!;
+                      firstDate = DateTime(s.year, s.month, s.day, 0, 0, 0);
+                      endDate =
+                          DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
+                    } else {
+                      DateTime day = DateTime.now();
+                      firstDate =
+                          DateTime(day.year, day.month, day.day, 0, 0, 0);
+                      endDate = DateTime(
+                          day.year, day.month, day.day, 23, 59, 59, 999);
                       dateProvider.initializeServiceAgreementDate(day);
-                      final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
-                      categoryProvider.setSalesManagerCategory(category);
-                      mainpro.clearRouteFilter();
-                      smPro.selectedRoute="All";
-                      categoryProvider.fetchServiceAgreementsForGM(category.toUpperCase(),firstDate,endDate);
+                    }
 
-                    },
-                    ServiceNew: categoryProvider.serviceAgreementsBySalesManager.length,
-                    SerivceExtra: categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceReturn: categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceLost: categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceCancel: categoryProvider.serviceAgreementsBySalesManager.length,
-                  ),
-                  if (categoryProvider.isLoadingService)
-                    Positioned.fill(
-                      child: Container(
-                        color: Colors.white.withOpacity(0.8),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
-                    ),
-                ],
-
-              ),
-              const SizedBox(
-                height: 16,
-              ),
-              Consumer<MainProvider>(
-                builder: (context, regionProvider, child) {
-                  if (regionProvider.isLoadingRegions) {
-                    return Container(
-                      height: 50,
-                      alignment: Alignment.center,
-                      child: CircularProgressIndicator(),
+                    final effectiveRegionId =
+                        _selectedRegionId == 'All' ? '' : _selectedRegionId;
+                    catPro.fetchServiceAgreementsForGM(
+                      category.toUpperCase(),
+                      firstDate,
+                      endDate,
+                      page: 0,
+                      queryText: _searchController.text.trim(),
                     );
-                  }
 
-                  if (regionProvider.regions.isEmpty) {
-                    return SizedBox.shrink();
-                  }
-
-                  return Container(
-                    height: 50,
-                    width: double.infinity,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      child: Wrap(
-                        spacing: 10.0,
-                        runSpacing: 8.0,
-                        alignment: WrapAlignment.start,
-                        children: regionProvider.regions.map((region) {
-                          final isSelected = regionProvider.selectedRegion == region["name"];
-
-                          return InkWell(
-                            onTap: () async {
-                              regionProvider.selectRegion(
-                                region["name"]!,
-                                region["id"]!,
-                              );
-
-                              final smPro = Provider.of<MainProvider>(context, listen: false);
-                              smPro.selectedRoute = "All";
-
-                              final dateProvider = Provider.of<ServiceAgreementProviderForSalesMan>(
-                                  context, listen: false);
-                              DateTime selectedDate = dateProvider.serviceAgreementDate;
-                              DateTime firstDate = DateTime(
-                                  selectedDate.year, selectedDate.month, selectedDate.day);
-                              DateTime endDate = DateTime(selectedDate.year,
-                                  selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-
-                              await categoryProvider.fetchServiceAgreementsForGM(
-                                categoryProvider.selectedSalesManagerCategory.toUpperCase(),
-                                firstDate,
-                                endDate,
-                              );
+                    catPro.fetchServiceAgreementCountsForSalesManager(
+                      effectiveRegionId,
+                      firstDate,
+                      endDate,
+                    );
+                  },
+                  ServiceNew: catPro.countNewSA,
+                  SerivceExtra: catPro.countExtraSA,
+                  ServiceReturn: catPro.countReturnSA,
+                  ServiceLost: catPro.countLostSA,
+                  ServiceCancel: catPro.countCancelSA,
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                SizedBox(
+                  width: 200,
+                  child: _buildRegionDropdown(),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    height: 48,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.search,
+                          color: grey5454,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextFormField(
+                            controller: _searchController,
+                            onChanged: (value) {
+                              categoryProvider
+                                  .searchServiceAgreementsSalesManagerCustomersGM(
+                                      value);
                             },
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: isSelected ? blue3F9D : whiteFFFF,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                      color: isSelected ? blue3F9D : grey5454.withOpacity(0.3),
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    region["name"]!,
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      color: isSelected ? whiteFFFF : grey5454,
-                                    ),
-                                  ),
-                                ),
-
-                                Padding(
-                                  padding: const EdgeInsets.only(left: 8),
-                                  child: Image.asset(
-                                    "assets/images/location.png",
-                                    color: isSelected ? blue3F9D : black1111,
-                                    height: 14,
-                                  ),
-                                ),
-                              ],
+                            onFieldSubmitted: (value) {
+                              categoryProvider
+                                  .searchServiceAgreementsSalesManagerCustomersGM(
+                                      value);
+                            },
+                            decoration: InputDecoration(
+                              hintText:
+                                  "Search Customer Name, Phone, Code / ID",
+                              hintStyle: GoogleFonts.poppins(
+                                color: grey5454,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14,
+                              ),
+                              border: InputBorder.none,
                             ),
-                          );
-                        }).toList(),
+                            style: GoogleFonts.poppins(
+                              color: grey5454,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                InkWell(
+                  onTap: () => _selectDate(context),
+                  child: Container(
+                    height: 48,
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 12, horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: grey5454.withOpacity(0.3),
                       ),
                     ),
-                  );
-                },
-              ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.calendar_month,
+                          color: blue3F9D,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          homeProvider.serviceAgreementDateTime.isNotEmpty
+                              ? homeProvider.serviceAgreementDateTime
+                              : "Select Date Range",
+                          style: GoogleFonts.poppins(
+                            color:
+                                homeProvider.serviceAgreementDateTime.isNotEmpty
+                                    ? black0000
+                                    : grey5454,
+                            fontWeight:
+                                homeProvider.serviceAgreementDateTime.isNotEmpty
+                                    ? FontWeight.w500
+                                    : FontWeight.w400,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                InkWell(
+                  onTap: () {
+                    final query = _searchController.text.trim();
+                    categoryProvider
+                        .searchServiceAgreementsSalesManagerCustomersGM(
+                            query);
+                  },
+                  child: Container(
+                    height: 48,
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 12, horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: blue3F9D,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.search,
+                          color: whiteFFFF,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          'Search',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: whiteFFFF,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                InkWell(
+                  onTap: () {
+                    _searchController.clear();
+                    final now = DateTime.now();
+                    homeProvider.initializeServiceAgreementDate(now);
+                    setState(() {
+                      _selectedRegionId = 'All';
+                      _selectedRegionName = 'All Regions';
+                    });
 
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Container(
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child:Consumer2<MainProvider,SalesManagerMainProvider>(
-                          builder: (context32, mainPro,salesManagerPro, child) {
-                            return Autocomplete<RoutesForSalesManagerModel>(
-                              optionsBuilder: (TextEditingValue textEditingValue) async {
-                                // Only show suggestions if no route is selected or text is being typed
-                                final pattern = textEditingValue.text;
-                                return salesManagerPro.salesManagerRoutes
-                                    .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
-                                    .toList();
-                              },
-                              displayStringForOption: (RoutesForSalesManagerModel option) => option.routeName,
-                              fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                                // Initialize controller with the selected route only if not already set
-                                if (controller.text != salesManagerPro.selectedRoute) {
-                                  controller.text = salesManagerPro.selectedRoute.isNotEmpty
-                                      ? salesManagerPro.selectedRoute
-                                      : '';
-                                }
-                                return TextField(
-                                  controller: controller,
-                                  focusNode: focusNode,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    color: Colors.black,
-                                  ),
-                                  // Prevent re-selection of the same route and clear focus
-                                  onTap: () {
-                                    if (controller.text == salesManagerPro.selectedRoute) {
-                                      controller.clear();
-                                      salesManagerPro.notifyListeners();
-                                    }
-                                  },
+                    final startOfDay =
+                        DateTime(now.year, now.month, now.day, 0, 0, 0);
+                    final endOfDay = DateTime(
+                        now.year, now.month, now.day, 23, 59, 59, 999);
+                    final currentCategory =
+                        categoryProvider.selectedSalesManagerCategory;
 
-                                  decoration: InputDecoration(
-                                    hintText: "Route",
-                                    hintStyle: GoogleFonts.poppins(
-                                      height: 1.4,
-                                      fontSize: 14,
-                                      color: Colors.black,
-                                    ),
-                                    border: InputBorder.none,
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                                    suffixIcon: const Icon(Icons.keyboard_arrow_down),
-                                  ),
-                                  onSubmitted: (value) => onFieldSubmitted(),
-                                );
-                              },
-                              optionsViewBuilder: (context, onSelected, options) {
-                                return Align(
-                                  alignment: Alignment.topLeft,
-                                  child: Material(
-                                    elevation: 1.0,
-                                    borderRadius: BorderRadius.circular(14),
-                                    child: Container(
-                                      constraints: const BoxConstraints(maxHeight: 200,maxWidth:200),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(14),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black.withOpacity(0.1),
-                                            spreadRadius: 1,
-                                            blurRadius: 4,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ],
-                                      ),
-                                      child: options.isEmpty
-                                          ? const Padding(
-                                        padding: EdgeInsets.all(8.0),
-                                        child: Text(
-                                          'No routes found',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontFamily: "Poppins",
-                                            color: Colors.black,
-                                          ),
-                                        ),
-                                      )
-                                          : ListView.builder(
-                                        shrinkWrap: true,
-                                        itemCount: options.length,
-                                        itemBuilder: (context, index) {
-                                          final RoutesForSalesManagerModel suggestion = options.elementAt(index);
-                                          return ListTile(
-
-                                            title: Text(
-                                              suggestion.routeName,
-                                              style: const TextStyle(
-                                                fontSize: 14,
-                                                fontFamily: "Poppins",
-                                                color: Colors.black,
-                                              ),
-                                            ),
-                                            onTap: () => onSelected(suggestion),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                              onSelected: (RoutesForSalesManagerModel suggestion) {
-                                salesManagerPro.selectRouteNumber(suggestion.routeName);
-                                final mainPro =Provider.of<MainProvider>(context, listen: false);
-                                mainPro.filterServiceAgreementsRegionGM(suggestion.routeName);
-                                FocusScope.of(context).unfocus(); // Unfocus after selection
-                              },
-                            );
-                          }
+                    categoryProvider.selectRegion('All Regions', '');
+                    categoryProvider
+                        .searchServiceAgreementsSalesManagerCustomersGM("");
+                    categoryProvider.fetchServiceAgreementsForGM(
+                      currentCategory.toUpperCase(),
+                      startOfDay,
+                      endOfDay,
+                      page: 0,
+                      queryText: "",
+                    );
+                    categoryProvider
+                        .fetchServiceAgreementCountsForSalesManager(
+                      '',
+                      startOfDay,
+                      endOfDay,
+                    );
+                  },
+                  child: Container(
+                    height: 48,
+                    width: 48,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: grey5454.withOpacity(0.3)),
+                    ),
+                    child: const Center(
+                      child: Icon(
+                        Icons.replay,
+                        size: 22,
+                        color: black0000,
                       ),
                     ),
                   ),
-                  sizedBoxWT10,
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: InkWell(
-                        onTap: () => _selectDate(context),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 15),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Consumer<MainProvider>(
+              builder: (context, value, child) {
+                return value.isBackendServerNotFound
+                    ? Expanded(
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
-                                Icons.calendar_month,
-                                color: grey5454,
+                              const Icon(Icons.cloud_off,
+                                  size: 64, color: Colors.redAccent),
+                              const SizedBox(height: 16),
+                              const Text(
+                                "Backend server not found",
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.redAccent,
+                                ),
                               ),
-                              const SizedBox(width: 8),
-                              // Display the selected date here
-                              Text(
-                                homeProvider.serviceAgreementDateTime,
-                                style: GoogleFonts.poppins(
-                                  color: grey5454,
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 14,
+                              const SizedBox(height: 8),
+                              const Text(
+                                "Please ensure the backend server is running and try again.",
+                                style: TextStyle(
+                                    fontSize: 14, color: Colors.grey),
+                              ),
+                              const SizedBox(height: 16),
+                              ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: blue0DED,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 24, vertical: 12),
+                                ),
+                                onPressed: () {
+                                  _fetchAgreementsAndCounts();
+                                },
+                                icon: const Icon(Icons.refresh,
+                                    color: Colors.white),
+                                label: const Text(
+                                  "Retry",
+                                  style: TextStyle(color: Colors.white),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 16,
-              ),
-              Container(
-                width: width,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.search,
-                        color: grey5454,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextFormField(
-                          controller: categoryProvider.searchCustomerController,
-                          decoration: InputDecoration(
-                            hintText: "Search Customer",
-                            hintStyle: GoogleFonts.poppins(
-                              color: grey5454,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 14,
+                      )
+                    : value.isLoadingService
+                        ? const Expanded(
+                            child: Center(
+                              child: CircularProgressIndicator(),
                             ),
-                            border: InputBorder.none, // Remove default border
-                          ),
-                          style: GoogleFonts.poppins(
-                            color: grey5454,
-                            fontWeight: FontWeight.w400,
-                            fontSize: 14,
-                          ),
-                          onChanged: (value) => categoryProvider.searchServiceAgreementsSalesManagerCustomersGM(value),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                          )
+                        : Expanded(
+                            child: ServiceAgreementForSalesManagerGM(
+                              userPhone: widget.userPhone,
+                            ),
+                          );
+              },
+            ),
+            if (!categoryProvider.isBackendServerNotFound &&
+                !categoryProvider.isLoadingService &&
+                categoryProvider
+                    .filterserviceAgreementsBySalesManager.isNotEmpty)
+              Consumer2<MainProvider, ServiceAgreementProviderForSalesMan>(
+                builder: (context, mainPro, datePro, child) {
+                  final currentCategory = mainPro.selectedSalesManagerCategory;
+                  DateTime firstDate;
+                  DateTime endDate;
+                  if (datePro.serviceAgreementStartDate != null &&
+                      datePro.serviceAgreementEndDate != null) {
+                    final s = datePro.serviceAgreementStartDate!;
+                    final e = datePro.serviceAgreementEndDate!;
+                    firstDate = DateTime(s.year, s.month, s.day, 0, 0, 0);
+                    endDate =
+                        DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
+                  } else {
+                    final selectedDate = datePro.serviceAgreementDate;
+                    firstDate = DateTime(selectedDate.year,
+                        selectedDate.month, selectedDate.day, 0, 0, 0);
+                    endDate = DateTime(selectedDate.year,
+                        selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                  }
+
+                  return FirestorePaginationWidget(
+                    totalDocCount: mainPro.serviceAgreementDocCount,
+                    pageSize: mainPro.serviceAgreementPageSize,
+                    currentPageIndex: mainPro.serviceAgreementCurrentPageIndex,
+                    isLoading: mainPro.isLoadingService,
+                    callType: currentCategory,
+                    onPageSelected: (pageIndex, callType) {
+                      mainPro.fetchServiceAgreementsForGM(
+                        currentCategory.toUpperCase(),
+                        firstDate,
+                        endDate,
+                        page: pageIndex,
+                        queryText: _searchController.text.trim(),
+                      );
+                    },
+                    onPreviousPage: () {
+                      mainPro.fetchServiceAgreementsForGM(
+                        currentCategory.toUpperCase(),
+                        firstDate,
+                        endDate,
+                        page: mainPro.serviceAgreementCurrentPageIndex - 1,
+                        queryText: _searchController.text.trim(),
+                      );
+                    },
+                    onNextPage: (callType) {
+                      mainPro.fetchServiceAgreementsForGM(
+                        currentCategory.toUpperCase(),
+                        firstDate,
+                        endDate,
+                        page: mainPro.serviceAgreementCurrentPageIndex + 1,
+                        queryText: _searchController.text.trim(),
+                      );
+                    },
+                  );
+                },
               ),
-              SizedBox(
-                height: 16,
-              ),
-              Expanded(
-                child: ServiceAgreementForSalesManagerGM(userPhone: userPhone,),
-                // child: getContentForSelectedCategoryForSalesManager(categoryProvider.selectedSalesManagerCategory,context),
-              ),
-            ],
-          ),
-        ));
+          ],
+        ),
+      ),
+    );
   }
 
   Widget getContentForSelectedCategoryForSalesManager(

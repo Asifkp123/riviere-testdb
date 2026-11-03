@@ -88,7 +88,7 @@ class _FinanceSettlementTabState extends State<FinanceSettlementTab> {
                       "All",
                       ...value2.regionsListForFM
                           .map((region) => region.regionName)
-                          .toList()
+                          
                     ],
                     onChanged: (selectedRegionName) async {
                       if (selectedRegionName == null) return;
@@ -547,7 +547,7 @@ class _FinanceSettlementTabGMState extends State<FinanceSettlementTabGM> {
               children: [
                 SizedBox(
                   width: 220,
-                  height: 48,
+                  height: 50,
                   child: CustomDropdownWidget(
                     title: '',
                     showTitle: false,
@@ -566,7 +566,7 @@ class _FinanceSettlementTabGMState extends State<FinanceSettlementTabGM> {
                       "All",
                       ...value2.regionsListForFM
                           .map((region) => region.regionName)
-                          .toList()
+                          
                     ],
                     onChanged: (selectedRegionName) async {
                       if (selectedRegionName == null) return;

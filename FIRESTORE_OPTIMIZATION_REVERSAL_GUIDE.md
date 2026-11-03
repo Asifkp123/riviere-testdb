@@ -2361,6 +2361,48 @@
 
 ---
 
+### 24. Finance Manager Credit Settlement Report Firestore Query & Display Alignment
+
+* **Files Modified**:
+  - `lib/Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart`
+  - `lib/Modules/Finance Manager(Web)/model/modelClass.dart`
+  - `lib/Modules/Finance Manager(Web)/views/credit_settlement.dart`
+* **What was changed**:
+  - **Identified Root Cause**:
+    1. In `CREDIT_SETTLEMENT` collection, dates are stored polymorphically: documents created via `CreditSettlementModel.toJson()` store `ADDED_BY_DATE` as Firestore `Timestamp`, while others store it as `String` (`"yyyy-MM-dd HH:mm:ss"`), or in `SETTLEMENT_DATE`.
+    2. `_buildCreditSettlementBaseQuery()` in `financeManagerMainProvider.dart` strictly queried with string comparisons (`where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)`). In Firestore type semantics, string ranges never match `Timestamp` fields, returning 0 documents.
+    3. `_buildCreditSettlementBaseQuery()` also chained `STAFF_JOB_ROLE (whereIn)`, `ROUTE_NUMBER (arrayContains)`, and date ranges with `orderBy('ADDED_BY_DATE', descending: true)`. These composite index combinations do not exist in Firestore, triggering `[cloud_firestore/failed-precondition] The query requires an index` exceptions. The error was caught in `fetchCreditSettlementReportFirestore`'s catch block, clearing `filteredCreditReport = []` and displaying "No Data Available" on screen.
+    4. Region selection in `_buildCreditSettlementBaseQuery()` was not applied to the query.
+    5. Meanwhile, the Excel export calls `$backendUrl/api/credit-settlement-report/excel-direct`, which handles mixed date types and produces the full report without index failures.
+  - **Resolution**:
+    1. **Dual-Type Parallel Query & Deduplication**:
+       In `fetchCreditSettlementReportFirestore`, executed parallel queries for `ADDED_BY_DATE` (Timestamp), `ADDED_BY_DATE` (String), and `SETTLEMENT_DATE` (Timestamp), filtered by `REGION_ID` (with fallback to `REGION` name), and deduplicated documents into `Map<String, DocumentSnapshot> docMap`.
+    2. **In-Memory Filtering & Sorting**:
+       Performed robust client-side filtering matching the backend logic:
+       - Route: matched against `ROUTE_NUMBER` (whether List or String) and `STAFF_ROUTE`.
+       - Staff Job Role: matched against `STAFF_JOB_ROLE` (case-insensitive for Salesman, Executive, Driver, Cashier).
+       - Staff ID & Cashier ID: matched against `STAFF_ID` and `CASHIER_ID`.
+       - Exact date range bounds verified using universal `_parseCreditSettlementDate` helper.
+       - Sorted resulting documents descending by date.
+    3. **Pre-Chunked Memory Pagination**:
+       Chunked sorted documents into `creditPages` (100 per page) so `fetchCreditSettlementReportAtPage` instantaneously serves pages from memory without throwing missing cursor index errors.
+    4. **Card Totals Calculation Aligned with Cashier / BM**:
+       Aligned `getCreditSettlementCardTotals` in `financeManagerMainProvider.dart` to match `getCreditSettlementCardTotalsBM` from `casher_controller.dart` as used in `credit_settlement_screen.dart`:
+       - Card 1 ("Total Credit Amount"): reflects `todayCreditAmountOneDayBack` which queries the previous day's closing `lastPending` amount prior to `fromDate`.
+       - Card 2 ("Today Credit"): reflects `totalCreditAmount` (sum of `CREDIT_AMOUNT` in `CREDIT_SETTLEMENT`).
+       - Card 3 ("Amount Paid"): reflects `totalReceivedAmount` (sum of `RECEIVED_AMOUNT` with `IS_CREDIT_SETTLED == "YES"` plus `CREDIT_SETTLEMENT_AMOUNT` in `CASHIER_SETTLEMENT`).
+       - Card 4 ("Total Credit Balance"): reflects `totalPendingAmount` (`balanceCreditAmt - balanceSettledAmt - balanceCashierAmt`).
+       - Supports `REGION_ID` filtering across all queries with Timestamp and String date support.
+    5. **Model & UI Alignment**:
+       Enhanced `SettlementReportClass.fromJson` in `modelClass.dart` to support parsing both Timestamp and String dates for `addedByDate`, and fallback route/staff/cashier fields.
+       Updated `getContentForSelectedCategory` in `credit_settlement.dart` to always return `CreditSettlementReport(context)` when region exists, ensuring consistent layout and error handling.
+* **Impact**: Screen table now displays all credit settlement records matching the active filters, perfectly in sync with the exported Excel file, with zero index errors and fast pagination.
+* **How to Revert**:
+  - In `financeManagerMainProvider.dart`, revert `fetchCreditSettlementReportFirestore`, `_processFetchedCreditDocs`, and `fetchCreditSettlementReportAtPage`.
+  - In `modelClass.dart`, revert `SettlementReportClass.fromJson`.
+  - In `credit_settlement.dart`, revert `getContentForSelectedCategory`.
+
+---
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

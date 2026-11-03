@@ -20,6 +20,7 @@ import '../Sales Men/models/NewCustomerModel.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 class NewCustomerScreen extends StatefulWidget {
   final String from;
@@ -2285,7 +2286,18 @@ class _NewCustomerScreenGMHomeState extends State<NewCustomerScreenGMHome> {
                                   child: Row(
                                     children: [
                                       InkWell(
-                                        onTap: () => Navigator.pop(context),
+                                        onTap: () {
+                                          try {
+                                            final dashboardProvider = Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+                                            if (dashboardProvider.showNewCustomer == true) {
+                                              dashboardProvider.backNewCustomer();
+                                              return;
+                                            }
+                                          } catch (_) {}
+                                          if (Navigator.of(context).canPop()) {
+                                            Navigator.pop(context);
+                                          }
+                                        },
                                         child: const Icon(
                                           Icons.arrow_back_ios_new,
                                           size: 20,
