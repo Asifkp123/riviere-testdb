@@ -370,7 +370,6 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
         // ---------- STORE ----------
 
         case 24:
-          branchProvider.fetchCurrentStockStatusGM();
           print("➡ Store Current Status");
           break;
 

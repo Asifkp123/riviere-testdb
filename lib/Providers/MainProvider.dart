@@ -3368,26 +3368,42 @@ class MainProvider with ChangeNotifier {
   bool hasMoreServiceAgreements = true;
   bool isLoadingMoreServiceAgreements = false;
   Future<void> fetchRegionsForGM() async {
+    if (isLoadingRegions) return;
     try {
       isLoadingRegions = true;
       notifyListeners();
-
-      regions.clear();
-      regions.add({"name": "All", "id": "all"});
 
       final querySnapshot = await FirebaseFirestore.instance
           .collection("REGIONS")
           .orderBy("REGION_NAME")
           .get();
 
+      final List<Map<String, String>> newRegions = [
+        {"name": "All", "id": "all"}
+      ];
+      final Set<String> seenNames = {"all"};
+      final Set<String> seenIds = {"all"};
+
       for (var doc in querySnapshot.docs) {
         final data = doc.data();
-        regions.add({
-          "name": data["REGION_NAME"] ?? "",
-          "id": data["REGION_ID"] ?? doc.id,
-        });
+        final String name = (data["REGION_NAME"] ?? "").toString().trim();
+        final String id = (data["REGION_ID"] ?? doc.id).toString().trim();
+
+        if (name.isNotEmpty && id.isNotEmpty) {
+          final String lowerName = name.toLowerCase();
+          final String lowerId = id.toLowerCase();
+          if (!seenNames.contains(lowerName) && !seenIds.contains(lowerId)) {
+            seenNames.add(lowerName);
+            seenIds.add(lowerId);
+            newRegions.add({
+              "name": name,
+              "id": id,
+            });
+          }
+        }
       }
 
+      regions = newRegions;
       print("Regions Fetched: ${regions.length}");
     } catch (e) {
       print("Error fetching regions: $e");

@@ -18347,8 +18347,31 @@ class SalesExecutiveProvider with ChangeNotifier {
       throw 'Coupon Book $trimmedCode is already scanned for this order!';
     }
 
-    final bookDoc = await db.collection('COUPONBOOKS').doc(trimmedCode).get();
-    if (!bookDoc.exists) {
+    DocumentSnapshot<Map<String, dynamic>>? bookDoc;
+    final directDoc = await db.collection('COUPONBOOKS').doc(trimmedCode).get();
+    if (directDoc.exists) {
+      final dHolder = directDoc.data()?['currentHolderId']?.toString() ?? '';
+      if (staffId.isEmpty || dHolder == staffId) {
+        bookDoc = directDoc;
+      }
+    }
+
+    if (bookDoc == null || !bookDoc.exists) {
+      // Fallback: search by bookId and currentHolderId if docId was qualified (e.g. ${couponId}_${trimmedCode})
+      final query = await db
+          .collection('COUPONBOOKS')
+          .where('bookId', isEqualTo: trimmedCode)
+          .where('currentHolderId', isEqualTo: staffId)
+          .limit(1)
+          .get();
+      if (query.docs.isNotEmpty) {
+        bookDoc = query.docs.first;
+      } else if (directDoc.exists) {
+        bookDoc = directDoc;
+      }
+    }
+
+    if (bookDoc == null || !bookDoc.exists) {
       throw 'Coupon Book $trimmedCode not found in system!';
     }
 
@@ -18416,6 +18439,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
 
     final bookItem = {
+      'bookDocId': bookDoc.id,
       'bookId': trimmedCode,
       'bookNumber': bookData['bookNumber'] ?? 0,
       'seriesName': seriesName,
@@ -18493,8 +18517,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
 
     for (final b in booksToFinalize) {
-      final bookId = b['bookId'] as String;
-      final bookRef = db.collection('COUPONBOOKS').doc(bookId);
+      final docId = (b['bookDocId'] ?? b['bookId']) as String;
+      final bookRef = db.collection('COUPONBOOKS').doc(docId);
       await bookRef.update({
         'salesStatus': true,
         'status': 'SOLD',

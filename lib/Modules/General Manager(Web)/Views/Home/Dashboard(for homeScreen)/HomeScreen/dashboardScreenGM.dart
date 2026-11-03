@@ -58,6 +58,17 @@ class DashboardScreen_GM extends StatelessWidget {
 
     return Consumer4<MainProvider, BranchManagerSalesProvider,BranchManagerProvider,DashboardScreenProviderForBM>(
         builder: (context, mainPro, bmSalesPro, value,provider,child) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (mainPro.regions.isEmpty) {
+          await mainPro.fetchRegionsForGM();
+        }
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59, milliseconds: 999));
+        if (!value.hasFetchedSalesReportGM(firstDate, endDate)) {
+          value.fetchManagerSalesReportGM(firstDate, endDate);
+        }
+      });
       return Consumer<GeneralProvider>(builder: (context, generalValue, child) {
         String selectedFilter = generalValue.selectedFilterBtn;
 
@@ -100,6 +111,19 @@ class DashboardScreen_GM extends StatelessWidget {
                                   padding: const EdgeInsets.symmetric(horizontal: 10),
                                   child: Consumer2<BranchManagerProvider,MainProvider>(
                                     builder: (context, bmSalesProvider, mainpro,child) {
+                                      final List<Map<String, String>> uniqueRegions = [];
+                                      final Set<String> seenRegionNames = {};
+                                      for (var region in mainpro.regions) {
+                                        final name = (region["name"] ?? "").trim();
+                                        final id = (region["id"] ?? "").trim();
+                                        if (name.isNotEmpty && seenRegionNames.add(name.toLowerCase())) {
+                                          uniqueRegions.add({
+                                            "name": name,
+                                            "id": id.isNotEmpty ? id : name,
+                                          });
+                                        }
+                                      }
+
                                       return Container(
                                         height: 50,
                                         margin: EdgeInsets.only(bottom: 15),
@@ -111,7 +135,7 @@ class DashboardScreen_GM extends StatelessWidget {
                                             spacing: 10.0,
                                             runSpacing: 8.0,
                                             alignment: WrapAlignment.start,
-                                            children: mainpro.regions.map((region) {
+                                            children: uniqueRegions.map((region) {
                                               final isSelected = bmSalesProvider.selectedRegionNameForSalesAndStock == region["name"];
 
                                               return InkWell(

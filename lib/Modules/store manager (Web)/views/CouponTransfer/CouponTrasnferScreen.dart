@@ -262,10 +262,16 @@ class _CouponTransferScreenState extends State<CouponTransferScreen> {
                           ),
                           child: Row(
                             children: [
-                              // Serialized option: Clicks blocked & UI disabled (ready to re-enable in future)
+                              // Serialized option: Unlocked
                               Expanded(
-                                child: Opacity(
-                                  opacity: 0.45,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    if (!isSerializedTransfer) {
+                                      setState(() {
+                                        isSerializedTransfer = true;
+                                      });
+                                    }
+                                  },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(vertical: 10),
                                     decoration: BoxDecoration(
@@ -289,12 +295,6 @@ class _CouponTransferScreenState extends State<CouponTransferScreen> {
                                               fontWeight: FontWeight.bold,
                                               color: isSerializedTransfer ? Colors.white : grey5454,
                                             ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          const Icon(
-                                            Icons.lock_outline_rounded,
-                                            size: 14,
-                                            color: grey5454,
                                           ),
                                         ],
                                       ),

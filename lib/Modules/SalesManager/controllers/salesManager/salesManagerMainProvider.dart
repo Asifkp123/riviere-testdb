@@ -6390,6 +6390,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   String selectedRegionId = "";
   bool isLoadingRegions = false;
   Future<void> fetchRegionsForGM() async {
+    if (isLoadingRegions) return;
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRegionsForGM',
     );
@@ -6397,27 +6398,36 @@ class SalesManagerMainProvider with ChangeNotifier {
       isLoadingRegions = true;
       notifyListeners();
 
-      regions.clear();
-      regions.add({"name": "All", "id": "all"});
-
       final querySnapshot = await FirebaseFirestore.instance
           .collection("REGIONS")
           .orderBy("REGION_NAME")
           .get();
 
-      final Set<String> seenIds = {};
+      final List<Map<String, String>> newRegions = [
+        {"name": "All", "id": "all"}
+      ];
+      final Set<String> seenIds = {"all"};
+      final Set<String> seenNames = {"all"};
+
       for (var doc in querySnapshot.docs) {
         final data = doc.data();
-        final String id = (data["REGION_ID"] ?? doc.id).toString();
-        final String name = (data["REGION_NAME"] ?? "").toString();
-        if (id.isNotEmpty && seenIds.add(id)) {
-          regions.add({
-            "name": name,
-            "id": id,
-          });
+        final String id = (data["REGION_ID"] ?? doc.id).toString().trim();
+        final String name = (data["REGION_NAME"] ?? "").toString().trim();
+        if (id.isNotEmpty && name.isNotEmpty) {
+          final String lowerId = id.toLowerCase();
+          final String lowerName = name.toLowerCase();
+          if (!seenIds.contains(lowerId) && !seenNames.contains(lowerName)) {
+            seenIds.add(lowerId);
+            seenNames.add(lowerName);
+            newRegions.add({
+              "name": name,
+              "id": id,
+            });
+          }
         }
       }
 
+      regions = newRegions;
       print("Regions Fetched: ${regions.length}");
     } catch (e) {
       print("Error fetching regions: $e");
