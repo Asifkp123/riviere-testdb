@@ -28,10 +28,15 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
       if (widget.isFromGm && provider.regionNames.isEmpty) {
-        provider.getRegion();
+        await provider.getRegion();
+      }
+      if (widget.isFromGm) {
+        await provider.fetchSalesExecutives(regionId: provider.selectedRegionId);
+      } else {
+        await provider.fetchSalesExecutives();
       }
       _changeRowsPerPage(rowsPerPage);
     });
@@ -905,6 +910,9 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                         value.calculateTotalPagesRouteReports(limit: rowsPerPage, fromDate: value.fromDateCurrentReportRoute ?? DateTime.now(), toDate: value.toDateCurrentReportRoute ?? DateTime.now());
                                         break;
                                       case 3: // SalesExecutive
+                                        if (value.salesExecutiveNames.isEmpty) {
+                                          value.fetchSalesExecutives(regionId: widget.isFromGm ? value.selectedRegionId : null);
+                                        }
                                         value.calculateTotalPagesExecutiveReports(
                                           limit: rowsPerPage,
                                           executive: value.selectedExecutiveForCurrentReport,
@@ -1030,10 +1038,11 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                                 );
                                               }).toList(),
                                             ],
-                                            onChanged: (value) {
+                                            onChanged: (value) async {
                                               if (value != null) {
                                                 provider.selectTypee(value == "All" ? "" : value);
                                                 provider.clearDropdownSelection();
+                                                await provider.fetchSalesExecutives(regionId: provider.selectedRegionId);
                                                 _changeRowsPerPage(rowsPerPage);
                                               }
                                             },
@@ -1778,7 +1787,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
             color: Colors.white,
           ),
           child: Autocomplete<String>(
-            key: ValueKey('exec_$selectedExec'),
+            key: ValueKey('exec_${provider.selectedRegionId}_$selectedExec'),
             initialValue: TextEditingValue(text: selectedExec),
             optionsBuilder: (TextEditingValue textEditingValue) {
               return uniqueExecutives.where((String exec) => exec
