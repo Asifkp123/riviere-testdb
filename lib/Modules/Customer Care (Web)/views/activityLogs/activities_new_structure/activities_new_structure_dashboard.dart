@@ -3232,7 +3232,11 @@ Widget _buildStatusDisplay(ActivityModel task) {
       status = task.customerStatus;
   }
 
-  if (task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'REASSIGN' ||
+  if (getActivityType(task.callType) == 'Phone Order' &&
+      (task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED' ||
+          task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'CANCELLED')) {
+    status = 'CANCELLED';
+  } else if (task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'REASSIGN' ||
       task.otherCallStatus.trim().toUpperCase() == 'REASSIGN' ||
       task.customerStatus.trim().toUpperCase() == 'REASSIGN' ||
       task.calledStatus.trim().toUpperCase() == 'REASSIGN' ||

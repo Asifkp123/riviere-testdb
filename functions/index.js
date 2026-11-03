@@ -1,5 +1,5 @@
-const {onDocumentWritten} = require("firebase-functions/v2/firestore");
-const {initializeApp, getApps} = require("firebase-admin/app");
+const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+const { initializeApp, getApps } = require("firebase-admin/app");
 
 let exportLib;
 let trackerLib;
@@ -11,7 +11,7 @@ let trackerLib;
 function getExportLib() {
   if (!exportLib) {
     exportLib = require(
-        "@firebase-function-kits/firestore-bigquery-export/lib",
+      "@firebase-function-kits/firestore-bigquery-export/lib",
     );
   }
   return exportLib;
@@ -24,7 +24,7 @@ function getExportLib() {
 function getTrackerLib() {
   if (!trackerLib) {
     trackerLib = require(
-        "@firebaseextensions/firestore-bigquery-change-tracker",
+      "@firebaseextensions/firestore-bigquery-change-tracker",
     );
   }
   return trackerLib;
@@ -63,8 +63,8 @@ function createBigQuerySyncTrigger({
     if (getApps().length === 0) {
       initializeApp();
     }
-    const {resolveExportConfig, toTrackerConfig} = getExportLib();
-    const {FirestoreBigQueryEventHistoryTracker} = getTrackerLib();
+    const { resolveExportConfig, toTrackerConfig } = getExportLib();
+    const { FirestoreBigQueryEventHistoryTracker } = getTrackerLib();
 
     const config = resolveExportConfig({
       collectionPath,
@@ -87,14 +87,14 @@ function createBigQuerySyncTrigger({
     });
 
     const tracker = new FirestoreBigQueryEventHistoryTracker(
-        toTrackerConfig(config),
+      toTrackerConfig(config),
     );
 
     ctx = {
       tracker,
       config,
-      ensureInitialized: async () => {},
-      enqueue: async () => {},
+      ensureInitialized: async () => { },
+      enqueue: async () => { },
     };
     return ctx;
   }
@@ -104,50 +104,50 @@ function createBigQuerySyncTrigger({
     `${collectionPath}/{documentId}`;
 
   return onDocumentWritten(
-      {
-        region,
-        document: documentPattern,
-        database: "(default)",
-      },
-      async (event) => {
-        const startTime = Date.now();
-        const docId = event.params ?
-          Object.values(event.params).join("/") :
-          "unknown";
-        const hasBefore = Boolean(
-            event.data && event.data.before && event.data.before.exists,
-        );
-        const hasAfter = Boolean(
-            event.data && event.data.after && event.data.after.exists,
-        );
-        const opType = !hasBefore ?
-          "CREATE" :
-          (!hasAfter ? "DELETE" : "UPDATE");
+    {
+      region,
+      document: documentPattern,
+      database: "(default)",
+    },
+    async (event) => {
+      const startTime = Date.now();
+      const docId = event.params ?
+        Object.values(event.params).join("/") :
+        "unknown";
+      const hasBefore = Boolean(
+        event.data && event.data.before && event.data.before.exists,
+      );
+      const hasAfter = Boolean(
+        event.data && event.data.after && event.data.after.exists,
+      );
+      const opType = !hasBefore ?
+        "CREATE" :
+        (!hasAfter ? "DELETE" : "UPDATE");
 
+      console.log(
+        `🚀 [BigQuerySync:${tableId}] START: ` +
+        `eventId=${event.id} op=${opType} doc=${docId}`,
+      );
+
+      try {
+        const { handleDocumentWrite } = getExportLib();
+        const result = await handleDocumentWrite(event, getContext());
+        const durationMs = Date.now() - startTime;
         console.log(
-            `🚀 [BigQuerySync:${tableId}] START: ` +
-            `eventId=${event.id} op=${opType} doc=${docId}`,
+          `✅ [BigQuerySync:${tableId}] END SUCCESS: ` +
+          `eventId=${event.id} doc=${docId} (${durationMs}ms)`,
         );
-
-        try {
-          const {handleDocumentWrite} = getExportLib();
-          const result = await handleDocumentWrite(event, getContext());
-          const durationMs = Date.now() - startTime;
-          console.log(
-              `✅ [BigQuerySync:${tableId}] END SUCCESS: ` +
-              `eventId=${event.id} doc=${docId} (${durationMs}ms)`,
-          );
-          return result;
-        } catch (error) {
-          const durationMs = Date.now() - startTime;
-          console.error(
-              `❌ [BigQuerySync:${tableId}] END ERROR: ` +
-              `eventId=${event.id} doc=${docId} (${durationMs}ms) -`,
-              error,
-          );
-          throw error;
-        }
-      },
+        return result;
+      } catch (error) {
+        const durationMs = Date.now() - startTime;
+        console.error(
+          `❌ [BigQuerySync:${tableId}] END ERROR: ` +
+          `eventId=${event.id} doc=${docId} (${durationMs}ms) -`,
+          error,
+        );
+        throw error;
+      }
+    },
   );
 }
 
@@ -178,8 +178,220 @@ exports.staff_fsexportbigquery = createBigQuerySyncTrigger({
   region: "us-west1",
 });
 
+
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+
+/**
+ * Lazily gets Firestore database instance
+ */
+function getDb() {
+  const app = getApps().length === 0 ? initializeApp() : getApps()[0];
+  return getFirestore(app);
+}
+
+/**
+ * Helper to check if a phone order is stuck or in an invalid status for older APKs
+ */
+function isPhoneOrderStuck(data) {
+  if (!data) return false;
+  const callTypeStatus = String(data.CALL_TYPE_STATUS || "").toUpperCase();
+  const phoneOrderStatus = String(data.PHONE_ORDER_STATUS || "").toUpperCase();
+  const ackStatus = String(data.ACKNOWLEDGMENT_STATUS || "").toUpperCase();
+  const isCompleted = data.IS__TASK_COMPLETED === true;
+
+  if (isCompleted && phoneOrderStatus === "CANCELLED" && ackStatus !== "REJECTED") {
+    return false;
+  }
+
+  return (
+    phoneOrderStatus === "REASSIGN" ||
+    callTypeStatus === "REASSIGN" ||
+    ackStatus === "REJECTED"
+  );
+}
+
+/**
+ * Normalizes and fixes stuck phone orders across collections
+ */
+async function applyPhoneOrderAutoFix(docId, data) {
+  const db = getDb();
+  const activeLogId = String(data.ACTIVE_LOG_ID || "");
+  const phoneOrderId = String(data.PHONE_ORDER_ID || docId);
+
+  const now = new Date();
+  let cancelledDate = String(data.CANCELLED_DATE || "");
+  if (!cancelledDate || cancelledDate === "null") {
+    const pad = (n) => String(n).padStart(2, "0");
+    const dateStr = String(data.DATE || "");
+    const baseDate =
+      dateStr && dateStr !== "null"
+        ? dateStr
+        : `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    cancelledDate = `${baseDate} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  } else if (cancelledDate.length === 10) {
+    cancelledDate = `${cancelledDate} 12:00:00`;
+  }
+
+  const phoneOrderUpdateData = {
+    PHONE_ORDER_STATUS: "CANCELLED",
+    STATUS: "CANCELLED",
+    DELIVERY_STATUS: "CANCELLED",
+    CALL_TYPE_STATUS: "CANCELLED",
+    ACKNOWLEDGMENT_STATUS: "ACCEPTED",
+    CANCELLED_ORDER_STATUS: data.CANCELLATION_TYPE || "Cancelled",
+    CANCELLED_DATE: cancelledDate,
+    IS__TASK_COMPLETED: true,
+    APK_FIXED_AT: FieldValue.serverTimestamp(),
+  };
+
+  const careLogUpdateData = {
+    CALL_TYPE_STATUS: "CANCELLED",
+    STATUS: "CANCELLED",
+    PHONE_ORDER_STATUS: "CANCELLED",
+    DELIVERY_STATUS: "CANCELLED",
+    ACKNOWLEDGMENT_STATUS: "ACCEPTED",
+    CALLED_STATUS: "Completed",
+    IS__TASK_COMPLETED: true,
+    APK_FIXED_AT: FieldValue.serverTimestamp(),
+  };
+
+  const batch = db.batch();
+
+  // 1. In PHONE_ORDERS
+  const targetPhoneOrderIds = new Set([phoneOrderId, docId]);
+  if (activeLogId) targetPhoneOrderIds.add(activeLogId);
+
+  for (const id of targetPhoneOrderIds) {
+    if (id) {
+      batch.set(db.collection("PHONE_ORDERS").doc(id), phoneOrderUpdateData, { merge: true });
+    }
+  }
+
+  // 2. In CUSTOMER_CARE_LOGS & CUSTOMER_LOGS
+  const targetLogIds = new Set([docId]);
+  if (activeLogId) targetLogIds.add(activeLogId);
+  if (phoneOrderId) targetLogIds.add(phoneOrderId);
+
+  for (const id of targetLogIds) {
+    if (id) {
+      batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(id), careLogUpdateData, { merge: true });
+      batch.set(db.collection("CUSTOMER_LOGS").doc(id), careLogUpdateData, { merge: true });
+      batch.delete(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id));
+    }
+  }
+
+  await batch.commit();
+  console.log(`[phone_order_auto_fix] ✅ Fixed Order #${data.ORDER_NUMBER || docId} (${docId})`);
+}
+
+/**
+ * 3. AUTO-FIX FOR PHONE_ORDERS
+ * Trigger: Firestore write on PHONE_ORDERS/{phoneOrderId}
+ */
+exports.phone_order_auto_fix = onDocumentWritten(
+  {
+    region: "us-west1",
+    document: "PHONE_ORDERS/{phoneOrderId}",
+  },
+  async (event) => {
+    const snap = event.data?.after;
+    if (!snap || !snap.exists) return null;
+    const data = snap.data();
+    if (!isPhoneOrderStuck(data)) return null;
+
+    const docId = event.params.phoneOrderId;
+    console.log(`[phone_order_auto_fix] Triggered for PHONE_ORDERS/${docId}`);
+    await applyPhoneOrderAutoFix(docId, data);
+    return null;
+  }
+);
+
+/**
+ * 4. AUTO-FIX FOR CUSTOMER_CARE_LOGS
+ * Trigger: Firestore write on CUSTOMER_CARE_LOGS/{logId}
+ */
+exports.care_log_auto_fix = onDocumentWritten(
+  {
+    region: "us-west1",
+    document: "CUSTOMER_CARE_LOGS/{logId}",
+  },
+  async (event) => {
+    const snap = event.data?.after;
+    if (!snap || !snap.exists) return null;
+    const data = snap.data();
+    if (!data) return null;
+    if (String(data.CALL_TYPE || "").toUpperCase() !== "PHONEORDER") {
+      return null;
+    }
+    if (!isPhoneOrderStuck(data)) return null;
+
+    const docId = event.params.logId;
+    console.log(`[care_log_auto_fix] Triggered for CUSTOMER_CARE_LOGS/${docId}`);
+    await applyPhoneOrderAutoFix(docId, data);
+    return null;
+  }
+);
+
+const {onSchedule} = require("firebase-functions/v2/scheduler");
+
+/**
+ * 5. PERIODIC SWEEP (Every 5 minutes)
+ * Automatically sweeps Firestore to fix any orders created in the past or missed
+ */
+exports.scheduled_phone_order_sweep = onSchedule(
+  {
+    schedule: "every 5 minutes",
+    region: "us-west1",
+    timeZone: "Asia/Dubai",
+  },
+  async () => {
+    const db = getDb();
+    const [careLogsSnap, phoneOrdersReassignSnap, phoneOrdersRejectedSnap] = await Promise.all([
+      db.collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", "==", "PHONEORDER")
+        .where("CALL_TYPE_STATUS", "==", "REASSIGN")
+        .get(),
+      db.collection("PHONE_ORDERS")
+        .where("PHONE_ORDER_STATUS", "==", "REASSIGN")
+        .get(),
+      db.collection("PHONE_ORDERS")
+        .where("ACKNOWLEDGMENT_STATUS", "==", "REJECTED")
+        .get(),
+    ]);
+
+    const stuckMap = new Map();
+    careLogsSnap.docs.forEach((doc) => {
+      const data = doc.data();
+      if (isPhoneOrderStuck(data)) stuckMap.set(doc.id, data);
+    });
+    phoneOrdersReassignSnap.docs.forEach((doc) => {
+      const data = doc.data();
+      if (isPhoneOrderStuck(data)) stuckMap.set(doc.id, data);
+    });
+    phoneOrdersRejectedSnap.docs.forEach((doc) => {
+      const data = doc.data();
+      if (isPhoneOrderStuck(data)) stuckMap.set(doc.id, data);
+    });
+
+    if (stuckMap.size === 0) return;
+    console.log(`[scheduled_phone_order_sweep] Found ${stuckMap.size} stuck order(s). Fixing...`);
+
+    for (const [docId, data] of stuckMap.entries()) {
+      try {
+        await applyPhoneOrderAutoFix(docId, data);
+      } catch (err) {
+        console.error(`[scheduled_phone_order_sweep] Error fixing ${docId}:`, err.message);
+      }
+    }
+  }
+);
+
 module.exports = {
   createBigQuerySyncTrigger,
   customer_fsexportbigquery: exports.customer_fsexportbigquery,
   staff_fsexportbigquery: exports.staff_fsexportbigquery,
+  phone_order_auto_fix: exports.phone_order_auto_fix,
+  care_log_auto_fix: exports.care_log_auto_fix,
+  scheduled_phone_order_sweep: exports.scheduled_phone_order_sweep,
 };
+

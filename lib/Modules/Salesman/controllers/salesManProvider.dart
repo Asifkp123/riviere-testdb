@@ -18,6 +18,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Constants/navigator_key.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
@@ -1016,28 +1017,30 @@ class SalesManProvider extends ChangeNotifier {
             : phoneOrderId;
         final String orderNumber = (existingOrderData['ORDER_NUMBER'] ?? '').toString();
 
-        phoneOrderMap["PHONE_ORDER_STATUS"] = "REASSIGN";
-        phoneOrderMap["STATUS"] = "REASSIGN";
-        phoneOrderMap["DELIVERY_STATUS"] = "REASSIGN";
-        phoneOrderMap["CALL_TYPE_STATUS"] = "REASSIGN";
-        phoneOrderMap["ACKNOWLEDGMENT_STATUS"] = "REJECTED";
-        phoneOrderMap["CALLED_STATUS"] = "Pending";
+        phoneOrderMap["PHONE_ORDER_STATUS"] = "CANCELLED";
+        phoneOrderMap["STATUS"] = "CANCELLED";
+        phoneOrderMap["DELIVERY_STATUS"] = "CANCELLED";
+        phoneOrderMap["CALL_TYPE_STATUS"] = "CANCELLED";
+        phoneOrderMap["ACKNOWLEDGMENT_STATUS"] = "ACCEPTED";
+        phoneOrderMap["CALLED_STATUS"] = "Completed";
         phoneOrderMap["CALL_TYPE"] = "PHONEORDER";
         phoneOrderMap["ACTIVE_LOG_ID"] = activeLogId;
         phoneOrderMap["PHONE_ORDER_ID"] = phoneOrderId;
+        phoneOrderMap["IS__TASK_COMPLETED"] = true;
         if (orderNumber.isNotEmpty) {
           phoneOrderMap["ORDER_NUMBER"] = orderNumber;
         }
 
-        cancelMapForCustomerCare["PHONE_ORDER_STATUS"] = "REASSIGN";
-        cancelMapForCustomerCare["STATUS"] = "REASSIGN";
-        cancelMapForCustomerCare["DELIVERY_STATUS"] = "REASSIGN";
-        cancelMapForCustomerCare["CALL_TYPE_STATUS"] = "REASSIGN";
-        cancelMapForCustomerCare["ACKNOWLEDGMENT_STATUS"] = "REJECTED";
-        cancelMapForCustomerCare["CALLED_STATUS"] = "Pending";
+        cancelMapForCustomerCare["PHONE_ORDER_STATUS"] = "CANCELLED";
+        cancelMapForCustomerCare["STATUS"] = "CANCELLED";
+        cancelMapForCustomerCare["DELIVERY_STATUS"] = "CANCELLED";
+        cancelMapForCustomerCare["CALL_TYPE_STATUS"] = "CANCELLED";
+        cancelMapForCustomerCare["ACKNOWLEDGMENT_STATUS"] = "ACCEPTED";
+        cancelMapForCustomerCare["CALLED_STATUS"] = "Completed";
         cancelMapForCustomerCare["CALL_TYPE"] = "PHONEORDER";
         cancelMapForCustomerCare["ACTIVE_LOG_ID"] = activeLogId;
         cancelMapForCustomerCare["PHONE_ORDER_ID"] = phoneOrderId;
+        cancelMapForCustomerCare["IS__TASK_COMPLETED"] = true;
         String smId = (existingOrderData['REQUESTED_TYPE_ID'] ??
                 existingOrderData['SALES_MANAGER_ID'] ??
                 '')
@@ -1115,7 +1118,7 @@ class SalesManProvider extends ChangeNotifier {
           "STATUS": "REASSIGN",
           "CUSTOMER_STATUS": "REASSIGN",
           "CALL_TYPE_STATUS": "REASSIGN",
-          "ACKNOWLEDGMENT_STATUS": "REJECTED",
+          "ACKNOWLEDGMENT_STATUS": "ACCEPTED",
           "CALLED_STATUS": "Pending",
           "CALL_TYPE": "NEW_CONNECTION",
           "ACTIVE_LOG_ID": activeLogId,
@@ -1135,7 +1138,7 @@ class SalesManProvider extends ChangeNotifier {
           "STATUS": "REASSIGN",
           "CUSTOMER_STATUS": "REASSIGN",
           "CALL_TYPE_STATUS": "REASSIGN",
-          "ACKNOWLEDGMENT_STATUS": "REJECTED",
+          "ACKNOWLEDGMENT_STATUS": "ACCEPTED",
           "CALLED_STATUS": "Pending",
           "CALL_TYPE": "NEW_CONNECTION",
           "ACTIVE_LOG_ID": activeLogId,
@@ -25550,6 +25553,44 @@ class SalesManProvider extends ChangeNotifier {
           debugPrint("Error finalizing COUPONBOOKS on salesman approval: $e");
         }
 
+        // Synchronize STOCKS for salesman so stock shows in current status
+        if (transfer.coupons != null && transfer.coupons is List) {
+          try {
+            for (var c in transfer.coupons!) {
+              if (c is Map) {
+                final String cId = (c['couponId'] ?? c['COUPON_ID'] ?? '').toString().trim();
+                final int qty = (c['quantity'] is num)
+                    ? (c['quantity'] as num).toInt()
+                    : ((c['QUANTITY'] is num)
+                        ? (c['QUANTITY'] as num).toInt()
+                        : ((c['count'] is num) ? (c['count'] as num).toInt() : 1));
+                if (cId.isNotEmpty) {
+                  final prodRef = FirebaseFirestore.instance
+                      .collection('STOCKS')
+                      .doc(currentSalesmanId)
+                      .collection('PRODUCTS')
+                      .doc(cId);
+                  final prodSnap = await prodRef.get();
+                  int existingStock = 0;
+                  if (prodSnap.exists && prodSnap.data()?['STOCK'] is num) {
+                    existingStock = (prodSnap.data()!['STOCK'] as num).toInt();
+                  }
+                  await prodRef.set({
+                    'COUPON_ID': cId,
+                    'NAME': c['couponName'] ?? c['NAME'] ?? '',
+                    'SERIAL_NUMBER': c['seriesName'] ?? c['serialNumber'] ?? '',
+                    'LEAF_COUNT': (c['leafCount'] is num) ? (c['leafCount'] as num).toInt() : 0,
+                    'STOCK': existingStock + qty,
+                    'COUPON_IMAGE': c['image'] ?? c['COUPON_IMAGE'] ?? '',
+                  }, SetOptions(merge: true));
+                }
+              }
+            }
+          } catch (e) {
+            debugPrint("Error updating STOCKS for salesman coupons: $e");
+          }
+        }
+
         Navigator.of(context).pop();
 
         salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
@@ -25558,6 +25599,14 @@ class SalesManProvider extends ChangeNotifier {
         salesmanCouponApprovedList.insert(0, transfer);
 
         notifyListeners();
+
+        try {
+          if (context.mounted) {
+            Provider.of<DriverProvider>(context, listen: false).getStaffCoupons(currentSalesmanId);
+          }
+        } catch (e) {
+          debugPrint("Error notifying DriverProvider on coupon approval: $e");
+        }
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
