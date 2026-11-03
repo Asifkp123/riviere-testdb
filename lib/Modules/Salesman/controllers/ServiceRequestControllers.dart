@@ -2047,15 +2047,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
         entry.key.productId.toString(): {
           'qty': entry.value,
           'name': entry.key.productName,
+          'price': entry.key.price,
         }
     };
 
-    // 2. Existing items-ine process cheyyuka
+
     final processedPreserved = existingList.map((e) {
       final item = Map<String, dynamic>.from(e as Map);
       final pid = (item['PRODUCT_ID'] ?? '').toString();
 
-      // UI-il ee product select cheythittundenkil
+
       if (selectedMap.containsKey(pid)) {
         final oldQty = item['REQUESTED_QUANTITY'] as int? ?? 0;
         final newQtyFromUI = selectedMap[pid]!['qty'] as int;
@@ -2063,17 +2064,18 @@ class Servicerequestcontrollers extends ChangeNotifier {
         print(
             "🔄 Adding Qty for $pid: $oldQty + $newQtyFromUI = ${oldQty + newQtyFromUI}");
 
-        // Quantity kootunnu, Status 'Pending' aakkunnu
         return {
           ...item,
           'REQUESTED_QUANTITY': oldQty + newQtyFromUI,
-          'SPARE_STATUS': 'Pending', // Status maattunnu
+          'SPARE_STATUS': 'Pending',
+          if ((item['PRICE'] == null || item['PRICE'] == 0) &&
+              (selectedMap[pid]!['price'] as double? ?? 0.0) > 0)
+            'PRICE': selectedMap[pid]!['price'],
         };
       }
       return item;
     }).toList();
 
-    // 3. Puthiya items (list-il illathath) mathram filter cheyyuka
     final existingIds =
         processedPreserved.map((e) => e['PRODUCT_ID'].toString()).toSet();
 
@@ -2084,27 +2086,34 @@ class Servicerequestcontrollers extends ChangeNotifier {
               'PRODUCT_NAME': entry.key.productName,
               'REQUESTED_QUANTITY': entry.value,
               'SPARE_STATUS': 'Pending',
+              'PRICE': entry.key.price,
             })
         .toList();
 
     final finalList = [...processedPreserved, ...newParts];
 
-    // 4. Update Firestore
-    final hasPending =
-        finalList.any((item) => item['SPARE_STATUS'] == 'Pending');
 
-    final amountText = serviceAmountController.text.trim();
-    final descText = serviceDescriptionController.text.trim();
+        final effectiveAmount = serviceAmount.trim().isNotEmpty
+            ? serviceAmount.trim()
+            : serviceAmountController.text.trim();
+        final effectiveDesc = amountDescription.trim().isNotEmpty
+            ? amountDescription.trim()
+            : serviceDescriptionController.text.trim();
 
-    await db.collection('SERVICE_REQUEST').doc(requestId).set({
-      'SPARE_STATUS': hasPending ? 'Pending' : 'Approved',
-      'SPARE_REQUESTED_BY': userName,
-      'SPARE_REQUESTED_BY_ID': userId,
-      'SPARE_REQUEST_DATE': Timestamp.fromDate(eta),
-      'SPARE_PARTS_LIST': finalList,
-      if (amountText.isNotEmpty) 'SERVICE_AMOUNT': amountText,
-      if (descText.isNotEmpty) 'AMOUNT_DESCRIPTION': descText,
-    }, SetOptions(merge: true));
+
+        final hasPending =
+            finalList.any((item) => item['SPARE_STATUS'] == 'Pending') ||
+                effectiveAmount.isNotEmpty;
+
+        await db.collection('SERVICE_REQUEST').doc(requestId).set({
+          'SPARE_STATUS': hasPending ? 'Pending' : 'Approved',
+          'SPARE_REQUESTED_BY': userName,
+          'SPARE_REQUESTED_BY_ID': userId,
+          'SPARE_REQUEST_DATE': Timestamp.fromDate(eta),
+          'SPARE_PARTS_LIST': finalList,
+          if (effectiveAmount.isNotEmpty) 'SERVICE_AMOUNT': effectiveAmount,
+          if (effectiveDesc.isNotEmpty) 'AMOUNT_DESCRIPTION': effectiveDesc,
+        }, SetOptions(merge: true));
     session.trackWrite('SERVICE_REQUEST', 'doc', 1);
 
     print(
@@ -2261,16 +2270,22 @@ class Servicerequestcontrollers extends ChangeNotifier {
     final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
     final technicianRegionId = prefs.getString('regionId') ?? '';
 
-    await db.collection('SERVICE_REQUEST').doc(requestId).update({
+    final Map<String, dynamic> updateData = {
       'REQUEST_STATUS': 'SERVICED',
       'SERVICED_USER_ID': userId,
       'SERVICED_USER_NAME': userName,
       'SERVICED_USER_PHONE': userPhone,
       'SERVICE_TIME': FieldValue.serverTimestamp(),
       'STATUS_DATE': FieldValue.serverTimestamp(),
-      'SERVICE_AMOUNT': amount, // ✅
-      'AMOUNT_DESCRIPTION': description, // ✅
-    });
+    };
+
+    if (amount.trim().isNotEmpty) {
+      updateData['SERVICE_AMOUNT'] = amount.trim();
+    }
+    if (description.trim().isNotEmpty) {
+      updateData['AMOUNT_DESCRIPTION'] = description.trim();
+    }
+    await db.collection('SERVICE_REQUEST').doc(requestId).set(updateData, SetOptions(merge: true));
     session.trackUpdate('SERVICE_REQUEST', 'doc', 1);
     final querySnapshot = await db
         .collection("SERIAL_NUMBER")

@@ -45,7 +45,19 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
     );
     final double baseServiceAmount =
         double.tryParse(request.serviceAmount ?? '0') ?? 0.0;
-    final double totalAmountsss = chargesTotal + baseServiceAmount;
+    final approvedSpares = request.sparePartsList.where((item) {
+      if (item is Map) {
+        final status = (item['SPARE_STATUS'] ?? '').toString().toLowerCase();
+        return status == 'approved' || status == 'used';
+      }
+      return false;
+    }).toList();
+    final double sparesTotal = approvedSpares.fold<double>(0.0, (sum, item) {
+      final price = (item['PRICE'] as num?)?.toDouble() ?? 0.0;
+      final qty = (item['REQUESTED_QUANTITY'] as num?)?.toInt() ?? 1;
+      return sum + (price * qty);
+    });
+    final double totalAmountsss = sparesTotal + chargesTotal + baseServiceAmount;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     String formatDate(Timestamp timestamp) {
@@ -159,7 +171,7 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(14),
                                   color: whiteF4F4),
-                              child: const Column(
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
@@ -190,7 +202,7 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(14),
                                   color: whiteF4F4),
-                              child: const Column(
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Text_Widget(
@@ -980,7 +992,7 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                       borderRadius: BorderRadius.only(
                           topRight: Radius.circular(16),
                           topLeft: Radius.circular(16))),
-                  child: const Column(
+                  child: Column(
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -991,7 +1003,10 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                         color: whiteFFFF,
                       ),
                       Text_Widget(
-                        text: "Mini water dispenser",
+                        text: (request.products != null &&
+                                request.products!.isNotEmpty)
+                            ? request.products!.values.first.productName
+                            : "Product",
                         fontSize: 10,
                         fontweight: FontWeight.w500,
                         color: whiteFFFF,
@@ -1013,13 +1028,39 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        ListView.builder(
-                            shrinkWrap: true,
-                            itemCount: request.charges.length,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemBuilder: (context, index) {
-                              final item = request.charges[index];
-                              return Row(
+                        if (approvedSpares.isNotEmpty) ...[
+                          ...approvedSpares.map((item) {
+                            final pName = item['PRODUCT_NAME'] ?? 'Spare Part';
+                            final pQty = item['REQUESTED_QUANTITY'] ?? 1;
+                            final pPrice = (item['PRICE'] as num?)?.toDouble() ?? 0.0;
+                            final totalPartPrice = pPrice * (pQty as num);
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text: "$pName (x$pQty)",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w400,
+                                    color: black1111,
+                                  ),
+                                  Text_Widget(
+                                    text: "${totalPartPrice.toStringAsFixed(2)} AED",
+                                    fontSize: 13,
+                                    fontweight: FontWeight.w400,
+                                    color: black1111,
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                        ],
+                        if (request.charges.isNotEmpty) ...[
+                          ...request.charges.map((item) {
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
@@ -1037,23 +1078,47 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                                     color: black1111,
                                   ),
                                 ],
-                              );
-                            }),
+                              ),
+                            );
+                          }),
+                        ],
+                        if (baseServiceAmount > 0 || (approvedSpares.isEmpty && request.charges.isEmpty))
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text_Widget(
+                                  text: "Service Charge",
+                                  fontSize: 12,
+                                  fontweight: FontWeight.w400,
+                                  color: black1111,
+                                ),
+                                Text_Widget(
+                                  text: "${baseServiceAmount.toStringAsFixed(2)} AED",
+                                  fontSize: 13,
+                                  fontweight: FontWeight.w400,
+                                  color: black1111,
+                                ),
+                              ],
+                            ),
+                          ),
                         const Divider(
                           height: 0.9,
                           color: greyE8E8,
                         ),
+                        const SizedBox(height: 12),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text_Widget(
+                            const Text_Widget(
                               text: "Total Amount",
                               fontSize: 16,
                               fontweight: FontWeight.w600,
                               color: blue2C3F,
                             ),
                             Text_Widget(
-                              text: totalAmountsss.toString(),
+                              text: "${totalAmountsss.toStringAsFixed(2)} AED",
                               fontSize: 16,
                               fontweight: FontWeight.w600,
                               color: blue2C3F,

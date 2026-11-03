@@ -289,74 +289,88 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                                 Provider.of<Servicerequestcontrollers>(context,
                                     listen: false);
 
-                            serviceTechPro.clearEstimateDateTime();
-
-                            // ❌ WAS: serviceReqPro.checkSparePartsStatus(...) - This was running in background
-                            // ✅ FIX: Added await to ensure flags are set before we move to the next screen
-                            await serviceReqPro.checkSparePartsStatus(
-                                widget.request.serviceRequestId);
-
-                            // ❌ WAS: serviceTechPro.fetchSaleDate(...)
-                            // ✅ FIX: Added await
-                            await serviceTechPro
-                                .fetchSaleDate(widget.request.serialNumber);
-
-                            // ✅ 1. Fetch spare parts and loaded quantities
-                            await serviceTechPro.fetchSpareParts(context);
-                            await serviceTechPro.loadSavedSpareParts(
-                                widget.request.serviceRequestId);
-
-                            print(
-                                "📦 selectedSparePartsQty: ${serviceTechPro.selectedSparePartsQty}");
-
-                            // ✅ 2. Fetch the latest SPARE_STATUS from Firestore
-                            final spareStatus = await FirebaseFirestore.instance
-                                .collection('SERVICE_REQUEST')
-                                .doc(widget.request.serviceRequestId)
-                                .get()
-                                .then(
-                                    (doc) => doc.data()?['SPARE_STATUS'] ?? '');
-
-                            print("🔖 SPARE_STATUS: $spareStatus");
-
-                            // ✅ 3. Update Provider flags
-                            if (spareStatus == 'Approved' ||
-                                spareStatus == 'Pending' ||
-                                spareStatus == 'Rejected') {
-                              serviceReqPro.setIsSparePartsRequested(true);
-                            } else {
-                              serviceReqPro.setIsSparePartsRequested(false);
-                            }
-
-                            serviceReqPro.setSparePartsApproved(
-                                spareStatus == 'Approved');
-                            serviceReqPro.setSparePartsRejected(
-                                spareStatus == 'Rejected');
-
-                            // ⏱️ Small delay to ensure provider state update propagates
-                            await Future.delayed(Duration(milliseconds: 100));
-
-                            // ✅ 4. Handle Pending status
-                            if (spareStatus == 'Pending') {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  backgroundColor: Colors.orange,
-                                  content: Text(
-                                      'Spare parts request is pending approval.'),
-                                ),
-                              );
-                              return;
-                            }
-
-                            // ✅ 5. Serial Number Validation & Navigation
                             bool isSerialValid =
                                 serviceReqPro.isProductSerialNumberEqual(
                                     widget.request.serialNumber,
                                     serviceReqPro.pickedUpProductSerialCt.text);
 
-                            if (isSerialValid) {
-                              if (!mounted)
-                                return; // Always check mounted after awaits
+                            if (!isSerialValid) {
+                              String errorMsg = serviceReqPro
+                                      .pickedUpProductSerialCt.text.isEmpty
+                                  ? 'Please enter or scan serial number'
+                                  : 'Serial number does not match';
+                              showSnackbar(context, errorMsg);
+                              return;
+                            }
+
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (BuildContext context) {
+                                return const Center(
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                  ),
+                                );
+                              },
+                            );
+
+                            try {
+                              serviceTechPro.clearEstimateDateTime();
+
+                              await serviceReqPro.checkSparePartsStatus(
+                                  widget.request.serviceRequestId);
+
+                              await serviceTechPro
+                                  .fetchSaleDate(widget.request.serialNumber);
+
+                              await serviceTechPro.fetchSpareParts(context);
+                              await serviceTechPro.loadSavedSpareParts(
+                                  widget.request.serviceRequestId);
+
+                              print(
+                                  "📦 selectedSparePartsQty: ${serviceTechPro.selectedSparePartsQty}");
+
+                              final spareStatus = await FirebaseFirestore.instance
+                                  .collection('SERVICE_REQUEST')
+                                  .doc(widget.request.serviceRequestId)
+                                  .get()
+                                  .then(
+                                      (doc) => doc.data()?['SPARE_STATUS'] ?? '');
+
+                              print("🔖 SPARE_STATUS: $spareStatus");
+
+                              if (spareStatus == 'Approved' ||
+                                  spareStatus == 'Pending' ||
+                                  spareStatus == 'Rejected') {
+                                serviceReqPro.setIsSparePartsRequested(true);
+                              } else {
+                                serviceReqPro.setIsSparePartsRequested(false);
+                              }
+
+                              serviceReqPro.setSparePartsApproved(
+                                  spareStatus == 'Approved');
+                              serviceReqPro.setSparePartsRejected(
+                                  spareStatus == 'Rejected');
+
+                              await Future.delayed(const Duration(milliseconds: 100));
+
+                              if (spareStatus == 'Pending') {
+                                if (context.mounted) Navigator.pop(context);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    backgroundColor: Colors.orange,
+                                    content: Text(
+                                        'Spare parts request is pending approval.'),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              if (!mounted) return;
+
+                              if (context.mounted) Navigator.pop(context);
+
                               callNextReplacement(
                                 ServiceDetailsScreen2(
                                     userName: widget.userName,
@@ -371,12 +385,9 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                                     from: widget.from),
                                 context,
                               );
-                            } else {
-                              String errorMsg = serviceReqPro
-                                      .pickedUpProductSerialCt.text.isEmpty
-                                  ? 'Please enter or scan serial number'
-                                  : 'Serial number does not match';
-                              showSnackbar(context, errorMsg);
+                            } catch (e) {
+                              if (context.mounted) Navigator.pop(context);
+                              showSnackbar(context, 'Error: $e');
                             }
                           }
                         }),

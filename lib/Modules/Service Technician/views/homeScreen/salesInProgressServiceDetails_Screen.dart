@@ -1476,6 +1476,9 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   FilteringTextInputFormatter.allow(
                                       RegExp(r'^\d+\.?\d{0,2}')),
                                 ],
+                                onChanged: (val) {
+                                  serReq.notifyListeners();
+                                },
                                 decoration: InputDecoration(
                                   hintText: 'Enter Amount',
                                   hintStyle: GoogleFonts.poppins(
@@ -1497,6 +1500,9 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                               child: TextFormField(
                                 controller: serReq.serviceDescriptionController,
                                 maxLines: 2,
+                                onChanged: (val) {
+                                  serReq.notifyListeners();
+                                },
                                 decoration: InputDecoration(
                                   hintText: 'Description',
                                   hintStyle: GoogleFonts.poppins(
@@ -1696,7 +1702,16 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   return;
                                 }
 
-                                if (serTech.selectedSpareParts.isNotEmpty) {
+                                final hasAmountEntered = serviceReqPro
+                                    .serviceAmountController.text
+                                    .trim()
+                                    .isNotEmpty;
+                                final hasSparePartsChange = serTech
+                                    .selectedSpareParts.isNotEmpty ||
+                                    serTech.hasSparePartsChanged;
+
+
+                                if (hasAmountEntered || hasSparePartsChange) {
                                   final amountText = serviceReqPro
                                       .serviceAmountController.text
                                       .trim();
@@ -1704,33 +1719,17 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                       .serviceDescriptionController.text
                                       .trim();
 
-                                  if (amountText.isEmpty) {
-                                    showToast('Please enter service amount');
-                                    return;
-                                  }
-
-                                  if (descText.isEmpty) {
-                                    showToast('Please enter service description');
-                                    return;
-                                  }
-                                }
-
-                                if (serTech.selectedSpareParts.isNotEmpty &&
-                                    !serviceReqPro.isSparePartsRequested &&
-                                    !serviceReqPro.isSparePartsApproved) {
                                   await serviceReqPro.requestForSpareParts(
                                     request.serviceRequestId,
                                     DateTime.now(),
                                     serTech.selectedSpareParts,
-                                    serviceAmount: serviceReqPro
-                                        .serviceAmountController.text
-                                        .trim(), // ✅
-                                    amountDescription: serviceReqPro
-                                        .serviceDescriptionController.text
-                                        .trim(),
+                                    serviceAmount: amountText,
+                                    amountDescription: descText.isNotEmpty
+                                        ? descText
+                                        : 'Service Charge',
                                   );
 
-                                  showToastGreen('Spare request sent to admin successfully');
+                                  showToastGreen('Request sent to admin successfully');
                                   if (context.mounted) {
                                     callNextReplacement(
                                       ServiceTechnicianHomeScreen(
@@ -1929,7 +1928,10 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
 
                                 final amount = serviceReqPro
                                     .serviceAmountController.text
-                                    .trim();
+                                    .trim()
+                                    .isNotEmpty
+                                    ? serviceReqPro.serviceAmountController.text.trim()
+                                    : (request.serviceAmount ?? '');
                                 final description = serviceReqPro
                                     .serviceDescriptionController.text
                                     .trim();
@@ -1940,6 +1942,10 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   amount,
                                   description,
                                 );
+
+                                if (amount.isNotEmpty) {
+                                  request.serviceAmount = amount;
+                                }
 
                                 serTech.setSendRequestLoading(false);
 
@@ -1953,6 +1959,7 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   userRegion,
                                   userDesignation,
                                   userPhoto,
+                                  request: request,
                                 );
                               },
                               child: Container(
@@ -1976,28 +1983,30 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                           ),
                                         )
                                       : Text_Widget(
-                                          text: () {
-                                            final isApproved = serviceReqPro
-                                                .isSparePartsApproved;
-                                            final isRequested = serviceReqPro
-                                                .isSparePartsRequested;
-                                            final hasChanged =
-                                                serTech.hasSparePartsChanged;
-                                            final qtyNotEmpty = serTech
-                                                .selectedSpareParts.isNotEmpty;
-                                            final isDamage =
-                                                serTech.isDamageMarked;
+                                    text: () {
+                                      final isApproved = serviceReqPro
+                                          .isSparePartsApproved;
+                                      final isRequested = serviceReqPro
+                                          .isSparePartsRequested;
+                                      final hasChanged =
+                                          serTech.hasSparePartsChanged;
+                                      final qtyNotEmpty = serTech
+                                          .selectedSpareParts.isNotEmpty;
+                                      final isDamage =
+                                          serTech.isDamageMarked;
+                                      final hasAmount = serviceReqPro
+                                          .serviceAmountController
+                                          .text
+                                          .trim()
+                                          .isNotEmpty;
 
-                                            if (isDamage) return 'Submit';
-                                            if (isApproved && !hasChanged)
-                                              return 'Serviced';
-                                            if (isApproved && hasChanged)
-                                              return 'Request';
-                                            if (qtyNotEmpty &&
-                                                !isRequested &&
-                                                !isApproved) return 'Request';
-                                            return 'Serviced';
-                                          }(),
+                                      if (isDamage) return 'Submit';
+
+                                      if (hasAmount || hasChanged || (qtyNotEmpty && !isRequested && !isApproved)) {
+                                        return 'Request';
+                                      }
+                                      return 'Serviced';
+                                    }(),
                                           fontSize: 14,
                                           color: whiteFFFF,
                                           fontweight: FontWeight.w600,

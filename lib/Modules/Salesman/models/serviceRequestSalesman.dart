@@ -276,10 +276,11 @@ class ServiceRequestSalesMan {
   final String? spareStatus;
   final String customerMessage;
   final String acknowledgmentStatus;
-  final String? serviceAmount;
+  String? serviceAmount;
   final String rejectedReason;
   final String rejectedBy;
   final Timestamp? rejectedDate;
+  final List<dynamic> sparePartsList;
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
@@ -336,6 +337,7 @@ class ServiceRequestSalesMan {
     this.rejectedReason = '',
     this.rejectedBy = '',
     this.rejectedDate,
+    this.sparePartsList = const [],
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -441,7 +443,8 @@ class ServiceRequestSalesMan {
       spareStatus: data['SPARE_STATUS'] ?? '',
       customerMessage: data['CUSTOMER_MESSAGE'] ?? '',
       acknowledgmentStatus: data['ACKNOWLEDGMENT_STATUS'] ?? 'PENDING',
-      serviceAmount: data['SERVICE_AMOUNT'] ?? '', 
+      serviceAmount: data['SERVICE_AMOUNT']?.toString() ?? '', 
+      sparePartsList: (data['SPARE_PARTS_LIST'] as List<dynamic>?) ?? const [],
       rejectedReason: data['REJECTED_REASON'] ?? data['SPARE_REJECTED_REASON'] ?? '',
       rejectedBy: data['SPARE_REJECTED_BY'] ?? data['REJECTED_BY'] ?? '',
       rejectedDate: data['SPARE_REJECTED_DATE'] is Timestamp
@@ -500,6 +503,7 @@ class ServiceRequestSalesMan {
       'CUSTOMER_MESSAGE': customerMessage,
       'ACKNOWLEDGMENT_STATUS': acknowledgmentStatus,
       'SERVICE_AMOUNT': serviceAmount ?? '',
+      'SPARE_PARTS_LIST': sparePartsList,
     };
   }
 }
@@ -933,6 +937,7 @@ class techProductModel {
   final String productImage;
   final String categoryName;
   final int stock;
+  final double price;
 
   techProductModel({
     required this.productId,
@@ -941,9 +946,41 @@ class techProductModel {
     required this.productImage,
     required this.categoryName,
     required this.stock,
+    this.price = 0.0,
   });
 
-  factory techProductModel.fromMap(Map<String, dynamic> map) {
+  factory techProductModel.fromMap(Map<String, dynamic> map, {String region = ''}) {
+    double resolvedPrice = 0.0;
+    if (map['PRODUCT_PRICE'] != null && map['PRODUCT_PRICE'] is Map) {
+      final priceMap = map['PRODUCT_PRICE'] as Map;
+
+      if (region.isNotEmpty && priceMap.containsKey(region)) {
+        final regionData = priceMap[region];
+        if (regionData is Map) {
+          resolvedPrice = (regionData['PRICE'] as num?)?.toDouble() ?? 0.0;
+        } else if (regionData is num) {
+          resolvedPrice = regionData.toDouble();
+        }
+      } else {
+        for (final entry in priceMap.entries) {
+          if (entry.key.toString().trim().toLowerCase() ==
+              region.trim().toLowerCase()) {
+            final regionData = entry.value;
+            if (regionData is Map) {
+              resolvedPrice = (regionData['PRICE'] as num?)?.toDouble() ?? 0.0;
+            } else if (regionData is num) {
+              resolvedPrice = regionData.toDouble();
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    if (resolvedPrice == 0.0 && map['PRICE'] != null) {
+      resolvedPrice = (map['PRICE'] as num?)?.toDouble() ?? 0.0;
+    }
+
     return techProductModel(
       productId: map['PRODUCT_ID'] ?? '',
       productName: map['NAME'] ?? '',
@@ -951,6 +988,7 @@ class techProductModel {
       productImage: map['PRODUCT_IMAGE'] ?? '',
       categoryName: map['PRODUCT_CATEGORY_NAME'] ?? '',
       stock: (map['STOCK'] ?? 0) as int,
+      price: resolvedPrice,
     );
   }
 }

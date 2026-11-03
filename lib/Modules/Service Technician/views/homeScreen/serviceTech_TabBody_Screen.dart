@@ -356,7 +356,7 @@ class IssueListScreen extends StatelessWidget {
                               if (context.mounted)
                                 Navigator.pop(context); // ✅ Loader close
                               showToast(
-                                  'Spare parts request is pending approval.');
+                                  'Spare parts or amount request not approved');
                               return;
                             }
 
@@ -1285,8 +1285,8 @@ class SalesIssueListScreen extends StatelessWidget {
 
                 if (spareStatus == 'Pending') {
                   if (context.mounted)
-                    Navigator.pop(context); // ✅ Bug fix — pop before return
-                  showToast('Spare parts request is pending approval.');
+                    Navigator.pop(context);
+                  showToast('Spare parts or amount request not approved');
                   return;
                 }
 

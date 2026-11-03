@@ -474,6 +474,9 @@ class ServiceTechProvider with ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final technicianRegionId = prefs.getString('regionId') ?? '';
+      final technicianRegion = prefs.getString('region') ??
+          prefs.getString('serviceTechnicianRegion') ??
+          '';
 
       // ── Serve from in-memory cache if region matches ─────────────────────
       if (!forceRefresh &&
@@ -521,7 +524,8 @@ class ServiceTechProvider with ChangeNotifier {
           "PRODUCT_CATEGORY_NAME=Spare Parts", productsSnapshot.docs.length);
 
       sparePartsList = productsSnapshot.docs
-          .map((doc) => techProductModel.fromMap(doc.data()))
+          .map((doc) =>
+              techProductModel.fromMap(doc.data(), region: technicianRegion))
           .toList();
 
       _cachedSparePartsRegion = technicianRegionId;

@@ -405,7 +405,8 @@ void servicedSuccessAlertDialogForSales(
     String userRegionId,
     String userRegion,
     String userDesignation,
-    String userPhoto) {
+    String userPhoto,
+    {ServiceRequestSalesMan? request}) {
   showDialog(
     context: context,
     builder: (context) {
@@ -425,7 +426,8 @@ void servicedSuccessAlertDialogForSales(
                   userRegionId: userRegionId,
                   userRegion: userRegion,
                   userDesignation: userDesignation,
-                  userPhoto: userPhoto),
+                  userPhoto: userPhoto,
+                  request: request),
             ));
       });
 

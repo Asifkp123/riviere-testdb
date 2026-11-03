@@ -1608,14 +1608,16 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
                                             ? Row(
                                                 children: [
                                                   // Save
+                                                  // Save
                                                   GestureDetector(
+                                                    behavior: HitTestBehavior.opaque,
                                                     onTap: () async {
                                                       await v.updateServiceAmount(
                                                         context: ctx,
                                                         serviceRequestId:
-                                                            customer.serviceRequestId,
+                                                        customer.serviceRequestId,
                                                         newAmount:
-                                                            controller.text.trim(),
+                                                        controller.text.trim(),
                                                       );
                                                     },
                                                     child: Container(

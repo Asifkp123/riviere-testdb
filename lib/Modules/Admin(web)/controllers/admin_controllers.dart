@@ -58612,14 +58612,26 @@ $st
 
       final overallStatus = _calculateOverallSpareStatus(updatedList);
 
-      await db.collection("SERVICE_REQUEST").doc(serviceRequestId).update({
+      final Map<String, dynamic> updateData = {
         'SPARE_STATUS': overallStatus,
         'SPARE_APPROVED_BY': adminName,
         'SPARE_APPROVED_BY_ID': adminId,
         'SPARE_APPROVED_DATE': FieldValue.serverTimestamp(),
         'SPARE_PARTS_LIST': updatedList,
-      });
+      };
 
+
+      if (_amountControllers.containsKey(serviceRequestId)) {
+        final editedAmount = _amountControllers[serviceRequestId]!.text.trim();
+        if (editedAmount.isNotEmpty) {
+          updateData['SERVICE_AMOUNT'] = editedAmount;
+        }
+      }
+
+      await db.collection("SERVICE_REQUEST").doc(serviceRequestId).set(
+        updateData,
+        SetOptions(merge: true),
+      );
       serviceRequestSpareReportList
           .removeWhere((e) => e.serviceRequestId == serviceRequestId);
       filterServiceRequestReportList = List.from(serviceRequestSpareReportList);
@@ -60266,7 +60278,8 @@ $st
     required BuildContext context,
     required String serviceRequestId,
     required String newAmount,
-  }) async {
+  })
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateServiceAmount',
     );
@@ -60281,7 +60294,7 @@ $st
       await FirebaseFirestore.instance
           .collection('SERVICE_REQUEST')
           .doc(serviceRequestId)
-          .update({'SERVICE_AMOUNT': newAmount});
+          .set({'SERVICE_AMOUNT': newAmount}, SetOptions(merge: true));
 
       final index = filterServiceRequestReportList
           .indexWhere((e) => e.serviceRequestId == serviceRequestId);

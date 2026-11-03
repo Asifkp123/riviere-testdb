@@ -149,6 +149,17 @@ class SparePartsPage extends StatelessWidget {
                                               : const Color(0xFF2C2C2C),
                                         ),
                                       ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        "${product.price.toStringAsFixed(2)} AED",
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: isOutOfStock
+                                              ? grey9B9B
+                                              : blue2C3F,
+                                        ),
+                                      ),
                                       if (product.productDescription.isNotEmpty)
                                         Text(
                                           product.productDescription,
