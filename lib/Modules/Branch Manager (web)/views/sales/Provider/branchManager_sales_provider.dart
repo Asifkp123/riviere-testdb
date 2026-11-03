@@ -1043,6 +1043,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
               r['customerCategory']?.toString() ?? '-',
               r['customerType']?.toString() ?? '-',
               r['addedByType']?.toString() ?? '-',
+              (r['customerCode'] ?? r['CUSTOMER_CODE'])?.toString() ?? '',
             ),
           );
         }
@@ -1787,6 +1788,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             data['ADDED_ADMIN_TYPE']?.toString().trim().isNotEmpty == true
                 ? data['ADDED_ADMIN_TYPE'].toString().trim()
                 : '-',
+            data['CUSTOMER_CODE']?.toString().trim() ?? '',
           ),
         );
       }
@@ -1947,6 +1949,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
             data['ADDED_ADMIN_TYPE']?.toString().trim().isNotEmpty == true
                 ? data['ADDED_ADMIN_TYPE'].toString().trim()
                 : '-',
+            data['CUSTOMER_CODE']?.toString().trim() ?? '',
           ),
         );
       }
