@@ -21,9 +21,25 @@ import '../../controllers/saleReportScreenController.dart';
 import '../CouponPage/SalesmanCouponListingPage.dart';
 import '../salesReportScreen.dart/views/product_wise_sale_screen.dart';
 
-class CurrentStatusScreen extends StatelessWidget {
+class CurrentStatusScreen extends StatefulWidget {
   final String userId;
   const CurrentStatusScreen({super.key, required this.userId});
+
+  @override
+  State<CurrentStatusScreen> createState() => _CurrentStatusScreenState();
+}
+
+class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        Provider.of<DriverProvider>(context, listen: false)
+            .getStaffCoupons(widget.userId);
+      }
+    });
+  }
 
   final List<double> scales = const [
     3,
@@ -213,11 +229,23 @@ class CurrentStatusScreen extends StatelessWidget {
           padding: const EdgeInsets.all(14.55),
           child: Consumer<SalesManProvider>(
             builder: (context12,salesmanPro,child) {
-              return ListView(
-                children: [
-                  ///Daily Closing Status
-                  if(salesmanPro.dailyClosingStatus.isNotEmpty)
-                  Container(
+              return RefreshIndicator(
+                onRefresh: () async {
+                  final driverPro =
+                      Provider.of<DriverProvider>(context, listen: false);
+                  await driverPro.getStaffCoupons(widget.userId);
+                  SharedPreferences prefs =
+                      await SharedPreferences.getInstance();
+                  List<String>? routeId = prefs.getStringList('routeId');
+                  if (routeId != null && routeId.isNotEmpty) {
+                    await driverPro.fetchDriverStatus(routeId.first);
+                  }
+                },
+                child: ListView(
+                  children: [
+                    ///Daily Closing Status
+                    if(salesmanPro.dailyClosingStatus.isNotEmpty)
+                    Container(
                     height: 41,
                     margin: const EdgeInsets.only(bottom: 20),
                     decoration: BoxDecoration(
@@ -441,8 +469,8 @@ class CurrentStatusScreen extends StatelessWidget {
                                     salesmanPro.updateHomeDate(formattedDate,day);
                                     SharedPreferences prefs = await SharedPreferences.getInstance();
                                     List<String>? routeId = prefs.getStringList('routeId')??[];
-                                    salesReportPro.fetchProductCounts(userId: userId,startDate:firstDate ,endDate: endDate, routeId:routeId.first );
-                                    callNext(ProductWiseSaleScreen(userId: userId, routeId:routeId.first ,), context);
+                                    salesReportPro.fetchProductCounts(userId: widget.userId,startDate:firstDate ,endDate: endDate, routeId:routeId.first );
+                                    callNext(ProductWiseSaleScreen(userId: widget.userId, routeId:routeId.first ,), context);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.only(left: 15,top: 5,bottom: 5),
@@ -481,12 +509,19 @@ class CurrentStatusScreen extends StatelessWidget {
                               )
                                   : InkWell(
                                 onTap: () async {
-                                  await salesmanPro.getSalesmanPendingCoupons(userId);
+                                  await salesmanPro.getSalesmanPendingCoupons(widget.userId);
                                   if (!context13.mounted) return;
-                                  callNext(
-                                    SalesmanCouponListingPage(salesmanId: userId),
+                                  await Navigator.push(
                                     context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          SalesmanCouponListingPage(salesmanId: widget.userId),
+                                    ),
                                   );
+                                  if (mounted) {
+                                    Provider.of<DriverProvider>(context, listen: false)
+                                        .getStaffCoupons(widget.userId);
+                                  }
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.only(left: 15, top: 5, bottom: 5),
@@ -959,10 +994,11 @@ class CurrentStatusScreen extends StatelessWidget {
                   //       buttonColor: whiteFFFF,
                   //     )),
                 ],
-              );
-            }
-          ),
-        ));
+              ),
+            );
+          }
+        ),
+      ));
   }
 
   void SpecialOrderDialog(BuildContext context) {

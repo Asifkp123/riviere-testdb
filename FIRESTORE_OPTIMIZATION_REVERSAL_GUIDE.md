@@ -2402,6 +2402,56 @@
   - In `modelClass.dart`, revert `SettlementReportClass.fromJson`.
   - In `credit_settlement.dart`, revert `getContentForSelectedCategory`.
 
+
+#### E. Rejected Phone Order Auto-Fix Page (`rejected_phone_order_auto_fix_page.dart` & `main.dart`)
+* **Files Modified / Added**:
+  - `lib/Modules/Salesman/widgets/rejected_phone_order_auto_fix_page.dart` (New page)
+  - `lib/main.dart` (Set `home: const RejectedPhoneOrderAutoFixPage()`)
+* **What was changed**:
+  - Implemented a dedicated monitoring and auto-fixing utility page that listens via live Firestore streams to `CUSTOMER_CARE_LOGS` for rejected/reassigned `PHONEORDER` documents.
+  - Automatically updates their status to `CANCELLED`, marks `IS__TASK_COMPLETED: true`, cleans corresponding active/phone order docs, and removes them from route task queues.
+* **How to Revert**:
+  - In `lib/main.dart`, change `home:` back to the desired starting screen (e.g. `SplashScreenForRiviere()`).
+  - Delete `lib/Modules/Salesman/widgets/rejected_phone_order_auto_fix_page.dart` if no longer needed.
+
+#### F. Phone Order Cancellation Status Alignment (`salesManProvider.dart` & Customer Care Web)
+* **Files Modified**:
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart`
+  - `lib/Modules/Customer Care (Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart`
+  - `lib/Modules/Customer Care (Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard_manager.dart`
+  - `lib/Modules/Customer Care (Web)/views/activityLogs/shared_widgets/activity_shared_widgets.dart`
+* **What was changed**:
+  - In `salesManProvider.dart` line ~1019, updated `fromWhere == "PHONE_ORDER"` cancellation logic to save `PHONE_ORDER_STATUS: "CANCELLED"`, `STATUS: "CANCELLED"`, `DELIVERY_STATUS: "CANCELLED"`, `CALL_TYPE_STATUS: "CANCELLED"`, and `ACKNOWLEDGMENT_STATUS: "ACCEPTED"` (instead of `"REJECTED"` / `"REASSIGN"`) so cancelled phone orders correctly count toward Cancelled tallies and display in existing mobile APKs without remaining stuck in route queues.
+  - In Customer Care Web dashboards, updated `_buildStatusDisplay` to resolve rejected Phone Orders to `'CANCELLED'` (red chip) rather than orange `'REASSIGN'`.
+* **How to Revert**:
+  - In `salesManProvider.dart`, change `phoneOrderMap["PHONE_ORDER_STATUS"]` and `cancelMapForCustomerCare["PHONE_ORDER_STATUS"]` back to `"REASSIGN"`, and `ACKNOWLEDGMENT_STATUS` back to `"REJECTED"`.
+  - In Customer Care dashboards, remove the Phone Order override in `_buildStatusDisplay`.
+
+#### G. Cloud Functions & Backend Automation for Phone Order Auto-Fix
+* **Files Modified / Added**:
+  - `functions/index.js` (`phone_order_auto_fix`, `care_log_auto_fix`, `scheduled_phone_order_sweep`)
+  - `rivierabackend-new/src/cron/phoneOrderAutoFixCron.js` & `rivierabackend-new/src/index.js`
+* **What was added**:
+  - **`phone_order_auto_fix`**: Cloud Function v2 Firestore trigger on `PHONE_ORDERS/{phoneOrderId}` in `us-west1`. Automatically triggers whenever a phone order is written with rejection or cancellation status and reconciles `PHONE_ORDER_STATUS = "CANCELLED"`, `ACKNOWLEDGMENT_STATUS = "ACCEPTED"`, and cleans `CUSTOMER_CARE_PENDING_TASKS`.
+  - **`care_log_auto_fix`**: Cloud Function v2 Firestore trigger on `CUSTOMER_CARE_LOGS/{logId}` in `us-west1`. Automatically synchronizes customer care log rejections.
+  - **`scheduled_phone_order_sweep`**: Cloud Scheduler v2 function running every 5 minutes (`every 5 minutes`) in `us-west1` to automatically sweep and fix any phone orders that may have been created or modified without triggering an instant write.
+  - **Backend Service**: Dedicated listener and scheduled job in `rivierabackend-new` as a fallback.
+* **How to Revert**:
+  - In `functions/index.js`, remove `phone_order_auto_fix`, `care_log_auto_fix`, and `scheduled_phone_order_sweep` exports and redeploy with `firebase deploy --only functions`.
+#### H. Salesman Current Status Coupon Inventory & Approval Sync
+* **Files Modified**:
+  - `lib/Modules/Driver/Provider/Driver_provider.dart` (`getStaffCouponsHome`)
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart` (`approveSalesmanCouponTransfer`)
+  - `lib/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart` (`CurrentStatusScreen`)
+* **What was changed**:
+  - In `getStaffCouponsHome`, synchronized coupon inventory with physical coupon books in `COUPONBOOKS` (where `currentHolderId == staffId`) and bulk quantities in `COUPON_STOCKS`. Self-heals `STOCKS/{staffId}/PRODUCTS` so approved coupons appear with their live counts under "Coupons" in `CurrentStatusScreen`.
+  - In `approveSalesmanCouponTransfer`, added synchronization to `STOCKS/{currentSalesmanId}/PRODUCTS` for transferred coupons and immediately refreshed `DriverProvider.getStaffCoupons(currentSalesmanId)`.
+  - In `CurrentStatusScreen`, converted to `StatefulWidget`, added auto-fetch on load in `initState`, pull-to-refresh (`RefreshIndicator`), and immediate refresh when returning from `SalesmanCouponListingPage`.
+* **How to Revert**:
+  - In `Driver_provider.dart`, restore `getStaffCouponsHome` to only query `STOCKS/{staffId}/PRODUCTS`.
+  - In `salesManProvider.dart`, remove the `STOCKS` update block and `getStaffCoupons` notification in `approveSalesmanCouponTransfer`.
+  - In `currentStatusScreen.dart`, revert `CurrentStatusScreen` back to `StatelessWidget` and remove `RefreshIndicator`.
+
 ---
 ### 25. Head Cashier Credit Settlement Pagination Serial Number Fix
 
