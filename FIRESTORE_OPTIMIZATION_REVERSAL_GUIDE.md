@@ -2403,6 +2403,18 @@
   - In `credit_settlement.dart`, revert `getContentForSelectedCategory`.
 
 ---
+### 25. Head Cashier Credit Settlement Pagination Serial Number Fix
+
+* **Files Modified**:
+  - `lib/Modules/Head Cashier/views/Credit Settlement/credit_settlement.dart`
+* **What was changed**:
+  - **Identified Root Cause**: In the table generator, the Sl No was hardcoded to `"${ index + 1}"` which only counted relative to the active page (1 to 10) instead of factoring in `startIndex = (currentPage - 1) * itemsPerPage`.
+  - **Resolution**: Updated the serial number calculation to `"${startIndex + index + 1}"`.
+* **Impact**: Navigating across pages now displays the correct sequential serial numbers (e.g., 1–10, 11–20, etc.).
+* **How to Revert**:
+  - In `lib/Modules/Head Cashier/views/Credit Settlement/credit_settlement.dart`, revert `"${startIndex + index + 1}"` back to `"${ index + 1}"`.
+
+---
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
