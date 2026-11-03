@@ -5982,6 +5982,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     _selectedRoute = '';
     _selected = '';
     routeController.clear();
+    fetchSalesExecutives(regionId: selectedRegionId);
 
     notifyListeners();
   }
@@ -6927,23 +6928,16 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   bool get isLoading => _isLoading;
 
-  Future<void> fetchSalesExecutives() async {
-    if (_isFetchingSalesExecutives) return;
-    _isFetchingSalesExecutives = true;
+  Future<void> fetchSalesExecutives({String? regionId}) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? rId = currentStaffDetails?.staffRegionId ?? (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId')) ?? prefs.getString('regionId');
-
-      if (rId == null || rId.isEmpty) {
-        if (currentStaffDetails?.staffRegionId == null) {
-          await loadCurrentStaffDetails();
-          rId = currentStaffDetails?.staffRegionId;
-        }
-      }
-
-      if (rId == null || rId.isEmpty) {
-        print("Error: staffRegionId is null");
-        return;
+      String? rId;
+      if (regionId != null) {
+        rId = (regionId.isNotEmpty && regionId != 'All' && regionId != 'all') ? regionId : '';
+      } else {
+        rId = (selectedRegionId.isNotEmpty && selectedRegionId != 'All' && selectedRegionId != 'all')
+            ? selectedRegionId
+            : (currentStaffDetails?.staffRegionId ?? prefs.getString('staffRegionId') ?? prefs.getString('regionId') ?? '');
       }
 
       _isLoading = true;
@@ -6953,17 +6947,20 @@ class StoreManagerWebProvider with ChangeNotifier {
       executiveRoutesMap.clear();
       notifyListeners();
 
-      var snapshot = await FirebaseFirestore.instance
-          .collection("STAFF_DETAILS")
-          .where("STAFF_REGION_ID",
-              isEqualTo: rId)
-          .get();
+      Query query = FirebaseFirestore.instance.collection("STAFF_DETAILS");
+      if (rId != null && rId.isNotEmpty) {
+        query = query.where("STAFF_REGION_ID", isEqualTo: rId);
+      } else {
+        query = query.where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive");
+      }
 
-      print("Query returned ${snapshot.docs.length} documents");
+      var snapshot = await query.get();
+
+      print("Query returned ${snapshot.docs.length} documents for sales executives (region: $rId)");
 
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
-          Map<String, dynamic> data = doc.data();
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
           if (data["STAFF_JOB_ROLE"]?.toString() == "Sales Executive") {
             String staffName = data["STAFF_NAME"]?.toString() ?? '';
@@ -6971,7 +6968,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             if (staffName.isNotEmpty && !salesExecutiveIds.contains(staffId)) {
               salesExecutiveNames.add(staffName);
               salesExecutiveIds.add(staffId);
-              // print("Added executive: $staffName");
             }
             if (data["STAFF_ROUTE"] is List) {
               List<String> routes = List<String>.from(
@@ -6982,9 +6978,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }
         }
+        salesExecutiveNames.sort();
       }
-
-      // print("Final sales executives list: $salesExecutiveNames");
     } catch (e) {
       print("Error fetching sales executives: $e");
     } finally {
@@ -8965,8 +8960,13 @@ class StoreManagerWebProvider with ChangeNotifier {
         Query query = FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where('TRANSFER_TO', isEqualTo: "Sales Executive")
-            .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('REGION_ID', isEqualTo: staffRegionId)
+            .where('TRANSFER_STATUS', isEqualTo: "Approved");
+
+        if (staffRegionId != null && staffRegionId.isNotEmpty && staffRegionId != "All") {
+          query = query.where('REGION_ID', isEqualTo: staffRegionId);
+        }
+
+        query = query
             .where('ADDED_DATE', isGreaterThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryFromDay))
             .where('ADDED_DATE', isLessThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryToDay));
 
