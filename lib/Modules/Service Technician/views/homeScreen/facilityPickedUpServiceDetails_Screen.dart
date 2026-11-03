@@ -1883,6 +1883,17 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
       print("🔵 SYNC: SPARE_STATUS from Firestore = '$spareStatus'");
 
+      // if (spareStatus == 'Approved') {
+      //   serviceReqPro.setSparePartsApproved(true);
+      //   serviceReqPro.setSparePartsRequested(true);
+      // } else if (spareStatus == 'Requested' || spareStatus == 'Pending') {
+      //   serviceReqPro.setSparePartsRequested(true);
+      //   serviceReqPro.setSparePartsApproved(false);
+      // } else if (spareStatus == 'Rejected') {
+      //   serviceReqPro.setSparePartsFullyRejected(true);
+      // }
+      //
+      // serTechPro.resetSparePartsChanged();
       if (spareStatus == 'Approved') {
         serviceReqPro.setSparePartsApproved(true);
         serviceReqPro.setSparePartsRequested(true);
@@ -1891,6 +1902,16 @@ class ServiceDetailsScreen2 extends StatelessWidget {
         serviceReqPro.setSparePartsApproved(false);
       } else if (spareStatus == 'Rejected') {
         serviceReqPro.setSparePartsFullyRejected(true);
+      }
+
+
+      final serviceAmount = (data?['SERVICE_AMOUNT'] ?? '').toString();
+      if (serviceAmount.isNotEmpty) {
+        serviceReqPro.serviceAmountController.text = serviceAmount;
+      }
+      final amountDesc = (data?['AMOUNT_DESCRIPTION'] ?? '').toString();
+      if (amountDesc.isNotEmpty) {
+        serviceReqPro.serviceDescriptionController.text = amountDesc;
       }
 
       serTechPro.resetSparePartsChanged();
@@ -2191,20 +2212,26 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                                           color: Colors.grey,
                                                           fontSize: 11),
                                                     ),
-                                                  // ✅ Amount
-                                                  if (request.serviceAmount !=
-                                                          null &&
-                                                      request.serviceAmount!
-                                                          .isNotEmpty)
-                                                    Text(
-                                                      'Amount : ${request.serviceAmount} AED',
-                                                      style: const TextStyle(
-                                                        color: Colors.green,
-                                                        fontSize: 11,
-                                                        fontWeight:
+
+                                                  Consumer<Servicerequestcontrollers>(
+                                                    builder: (context, serReq, _) {
+                                                      final displayAmount = serReq.serviceAmountController.text.isNotEmpty
+                                                          ? serReq.serviceAmountController.text
+                                                          : (request.serviceAmount ?? '');
+                                                      if (displayAmount.isNotEmpty) {
+                                                        return Text(
+                                                          'Amount : $displayAmount AED',
+                                                          style: const TextStyle(
+                                                            color: Colors.green,
+                                                            fontSize: 11,
+                                                            fontWeight:
                                                             FontWeight.w600,
-                                                      ),
-                                                    ),
+                                                          ),
+                                                        );
+                                                      }
+                                                      return const SizedBox.shrink();
+                                                    },
+                                                  ),
                                                 ],
                                               );
                                             },
@@ -2713,7 +2740,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                                     Row(
                                       mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                      MainAxisAlignment.spaceBetween,
                                       children: [
                                         const Text_Widget(
                                           text: 'Total Amount',
@@ -2723,9 +2750,18 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                         ),
                                         Consumer<Servicerequestcontrollers>(
                                           builder: (context, serReq, _) {
+                                            final baseAmount = double.tryParse(
+                                                serReq.serviceAmountController
+                                                    .text) ??
+                                                (double.tryParse(request
+                                                    .serviceAmount ??
+                                                    '0') ??
+                                                    0.0);
+                                            final total =
+                                                baseAmount + serReq.totalAmount;
                                             return Text_Widget(
                                               text:
-                                                  '${serReq.totalAmount.toStringAsFixed(2)} AED',
+                                              '${total.toStringAsFixed(2)} AED',
                                               fontSize: 14,
                                               fontweight: FontWeight.w600,
                                               color: black1111,
@@ -3266,8 +3302,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                   return InkWell(
                       onTap: () async {
                         final serviceReqPro =
-                            Provider.of<Servicerequestcontrollers>(context,
-                                listen: false);
+                        Provider.of<Servicerequestcontrollers>(context,
+                            listen: false);
                         final salesmanPro = Provider.of<SalesManProvider>(
                             context,
                             listen: false);
@@ -3279,9 +3315,9 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                             .get();
 
                         final spareStatus =
-                            (requestDoc.data()?['SPARE_STATUS'] ?? '')
-                                .toString()
-                                .toLowerCase();
+                        (requestDoc.data()?['SPARE_STATUS'] ?? '')
+                            .toString()
+                            .toLowerCase();
 
                         print(
                             "🔵 Update button — SPARE_STATUS: '$spareStatus'");
@@ -3294,7 +3330,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         }
 
                         // ─────────────────────────────────────────────────────────────
-                        // HELPER: Spare Sale Logic
+                        // HELPER: Spare Sale Logic (UNCHANGED)
                         // ─────────────────────────────────────────────────────────────
                         Future<void> processSpareSales() async {
                           final db = FirebaseFirestore.instance;
@@ -3305,7 +3341,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                           final sparePartsList =
                               requestDoc.data()?['SPARE_PARTS_LIST']
-                                      as List<dynamic>? ??
+                              as List<dynamic>? ??
                                   [];
 
                           if (sparePartsList.isEmpty) {
@@ -3323,7 +3359,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                           for (final item in sparePartsList) {
                             final partData =
-                                Map<String, dynamic>.from(item as Map);
+                            Map<String, dynamic>.from(item as Map);
                             final productId =
                                 partData['PRODUCT_ID'] as String? ?? '';
                             final productName =
@@ -3387,14 +3423,12 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           print("✅ SPARE_PARTS_LIST updated with Used status");
                         }
 
-                        // ─────────────────────────────────────────────────────────────
-                        // SALES FLOW
-                        // ─────────────────────────────────────────────────────────────
+
                         if (from == 'Sales') {
                           // ── Damage marked ──
                           if (SerTechPro.isDamageMarked) {
                             final damageReason =
-                                SerTechPro.damageReasonController.text.trim();
+                            SerTechPro.damageReasonController.text.trim();
                             if (damageReason.isEmpty) {
                               showToast('Please enter damage reason');
                               return;
@@ -3423,28 +3457,25 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                             return; // ✅
                           }
 
-                          if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
-                              !serviceReqPro.isSparePartsRequested) {
-                            final amountText = serviceReqPro
-                                .serviceAmountController.text
-                                .trim();
+                          final hasAmount = serviceReqPro
+                              .serviceAmountController.text
+                              .trim()
+                              .isNotEmpty;
+                          final hasSpare =
+                              SerTechPro.selectedSparePartsQty.isNotEmpty;
+
+
+                          if ((hasSpare || hasAmount) &&
+                              !serviceReqPro.isSparePartsRequested &&
+                              !serviceReqPro.isSparePartsApproved) {
                             final descText = serviceReqPro
                                 .serviceDescriptionController.text
                                 .trim();
-
-                            if (amountText.isEmpty) {
-                              showToast('Please enter service amount');
-                              return;
-                            }
-                            if (descText.isEmpty) {
+                            if (hasAmount && descText.isEmpty) {
                               showToast('Please enter service description');
                               return;
                             }
-                          }
-                          // ── New spare parts request ──
-                          if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
-                              !serviceReqPro.isSparePartsRequested &&
-                              !serviceReqPro.isSparePartsApproved) {
+
                             callNextReplacement(
                                 ServiceTechnicianHomeScreen(
                                   userName: userName,
@@ -3457,13 +3488,13 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                   userPhoto: userPhoto,
                                 ),
                                 context);
-                            serviceReqPro.requestForSpareParts(
+                            await serviceReqPro.requestForSpareParts(
                               request.serviceRequestId,
                               DateTime.now(),
                               SerTechPro.selectedSpareParts,
                               serviceAmount: serviceReqPro
                                   .serviceAmountController.text
-                                  .trim(), // ✅
+                                  .trim(),
                               amountDescription: serviceReqPro
                                   .serviceDescriptionController.text
                                   .trim(),
@@ -3501,13 +3532,13 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                     userPhoto: userPhoto,
                                   ),
                                   context);
-                              serviceReqPro.requestForSpareParts(
+                              await serviceReqPro.requestForSpareParts(
                                 request.serviceRequestId,
                                 DateTime.now(),
                                 SerTechPro.selectedSpareParts,
                                 serviceAmount: serviceReqPro
                                     .serviceAmountController.text
-                                    .trim(), // ✅
+                                    .trim(),
                                 amountDescription: serviceReqPro
                                     .serviceDescriptionController.text
                                     .trim(),
@@ -3523,17 +3554,26 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                             }
                           }
 
-                          // ── Normal Sales flow (Approved + no changes) ──
+
                           SerTechPro.setSendRequestLoading(true);
-                          await processSpareSales();
-                          await serviceReqPro
-                              .addServiceCharge(request.serviceRequestId);
-                          await serviceReqPro
-                              .awaitApprovalRequest(request.serviceRequestId);
-                          await serviceReqPro
-                              .fetchCustomerApprovalServiceRequests(
-                                  userRouteNumber);
-                          SerTechPro.setSendRequestLoading(false);
+                          try {
+                            await processSpareSales();
+                            await serviceReqPro
+                                .addServiceCharge(request.serviceRequestId);
+                            await serviceReqPro.inProgressRequest(
+                              request.serviceRequestId,
+                              request.serialNumber,
+                              DateTime.now(),
+                            );
+                            serviceReqPro.serviceAmountController.clear();
+                            serviceReqPro.serviceDescriptionController.clear();
+                          } catch (e) {
+                            if (context.mounted) {
+                              showToast('Something went wrong. Try again.');
+                            }
+                          } finally {
+                            SerTechPro.setSendRequestLoading(false);
+                          }
 
                           callNextReplacement(
                               ServiceTechnicianHomeScreen(
@@ -3551,13 +3591,13 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         }
 
                         // ─────────────────────────────────────────────────────────────
-                        // NON-SALES (TECHNICIAN) FLOW — from != 'Sales'
+                        // NON-SALES (FACILITY) FLOW — 100% UNCHANGED
                         // ─────────────────────────────────────────────────────────────
 
                         // ── Damage marked ──
                         if (SerTechPro.isDamageMarked) {
                           final damageReason =
-                              SerTechPro.damageReasonController.text.trim();
+                          SerTechPro.damageReasonController.text.trim();
                           if (damageReason.isEmpty) {
                             showToast('Please enter damage reason');
                             return;
@@ -3588,9 +3628,9 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                         // ── Date & time validation ──
                         final dateStr =
-                            SerTechPro.selectedDateController.text.trim();
+                        SerTechPro.selectedDateController.text.trim();
                         final timeStr =
-                            SerTechPro.selectedTimeController.text.trim();
+                        SerTechPro.selectedTimeController.text.trim();
                         if (dateStr.isEmpty || timeStr.isEmpty) {
                           showToast('Please select date and time');
                           return;
@@ -3609,7 +3649,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
                             !serviceReqPro.isSparePartsFullyRejected) {
                           final amountText =
-                              serviceReqPro.serviceAmountController.text.trim();
+                          serviceReqPro.serviceAmountController.text.trim();
                           final descText = serviceReqPro
                               .serviceDescriptionController.text
                               .trim();
@@ -3768,51 +3808,59 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         ),
                         child: Center(
                           child: SerTechPro.isDamageSubmitting ||
-                                  SerTechPro.isSendRequestLoading
+                              SerTechPro.isSendRequestLoading
                               ? const SizedBox(
-                                  height: 18,
-                                  width: 18,
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: Colors.white),
-                                )
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white),
+                          )
                               : Text_Widget(
-                                  text: () {
-                                    final isApproved =
-                                        serviceReqPro.isSparePartsApproved;
-                                    final isRequested =
-                                        serviceReqPro.isSparePartsRequested;
-                                    final hasChanged =
-                                        SerTechPro.hasSparePartsChanged;
-                                    final qtyNotEmpty = SerTechPro
-                                        .selectedSparePartsQty.isNotEmpty;
-                                    final isDamage = SerTechPro.isDamageMarked;
+                            text: () {
+                              final isApproved =
+                                  serviceReqPro.isSparePartsApproved;
+                              final isRequested =
+                                  serviceReqPro.isSparePartsRequested;
+                              final hasChanged =
+                                  SerTechPro.hasSparePartsChanged;
+                              final qtyNotEmpty = SerTechPro
+                                  .selectedSparePartsQty.isNotEmpty;
+                              final isDamage = SerTechPro.isDamageMarked;
 
-                                    if (isDamage) return 'Submit';
+                              if (isDamage) return 'Submit';
 
-                                    if (from == 'Sales') {
-                                      if (isApproved && !hasChanged)
-                                        return 'Send Request';
-                                      if (isApproved && hasChanged)
-                                        return 'Request';
-                                      if (qtyNotEmpty &&
-                                          !isRequested &&
-                                          !isApproved) return 'Request';
-                                      return 'Send Request';
-                                    } else {
-                                      if (isApproved && !hasChanged)
-                                        return 'Update';
-                                      if (isApproved && hasChanged)
-                                        return 'Request';
-                                      if (qtyNotEmpty &&
-                                          !isRequested &&
-                                          !isApproved) return 'Request';
-                                      return 'Update';
-                                    }
-                                  }(),
-                                  fontSize: font14,
-                                  color: whiteFFFF,
-                                  fontweight: wt600,
-                                ),
+                              if (from == 'Sales') {
+                                final hasAmount = serviceReqPro
+                                    .serviceAmountController
+                                    .text
+                                    .trim()
+                                    .isNotEmpty;
+                                final hasRequestNeed =
+                                    qtyNotEmpty || hasAmount;
+
+                                if (isApproved && !hasChanged)
+                                  return 'Update';
+                                if (isApproved && hasChanged)
+                                  return 'Request';
+                                if (hasRequestNeed &&
+                                    !isRequested &&
+                                    !isApproved) return 'Request';
+                                return 'Update';
+                              } else {
+                                if (isApproved && !hasChanged)
+                                  return 'Update';
+                                if (isApproved && hasChanged)
+                                  return 'Request';
+                                if (qtyNotEmpty &&
+                                    !isRequested &&
+                                    !isApproved) return 'Request';
+                                return 'Update';
+                              }
+                            }(),
+                            fontSize: font14,
+                            color: whiteFFFF,
+                            fontweight: wt600,
+                          ),
                         ),
                       ));
                 },

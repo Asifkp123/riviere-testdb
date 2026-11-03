@@ -21110,18 +21110,6 @@ class SalesManProvider extends ChangeNotifier {
     int baseTime = DateTime.now().millisecondsSinceEpoch;
     Map<String, dynamic> productMap = {};
     if (fromWhere == "SERVICE_REQUEST") {
-      // productMap = {
-      //   'AGREEMENT_TYPE': agreementType,
-      //   'BILL_ID': "${userData["route"] ?? ""}_$key",
-      //   'PRODUCT_ID': products.productId,
-      //   'NAME': products.productName,
-      //   // 'IMAGE_URL': products.productImage,
-      //   'PRICE': 0,
-      //   'QUANTITY': 1,
-      //   'PLAN': products.plans,
-      //   'CATEGORY': products.productCategory,
-      //   'RETURN_PRODUCT_ID': products.returnProductId,
-      // };
       productMap = {
         'AGREEMENT_TYPE': agreementType,
         'BILL_ID': "${userData["route"] ?? ""}_$key",
@@ -21136,7 +21124,39 @@ class SalesManProvider extends ChangeNotifier {
       };
       String productKey = "${baseTime}_$index";
       returnProductsMap[productKey] = productMap;
-    } else {
+    }
+
+    /// old code commaded sreerag....
+    // int baseTime = DateTime.now().millisecondsSinceEpoch;
+    // Map<String, dynamic> productMap = {};
+    // if (fromWhere == "SERVICE_REQUEST") {
+    //   String finalPlan = products.plans;
+    //   if (finalPlan.isEmpty || finalPlan == "Sale") {
+    //     bool hasFacilityDispenser = customerData.products.values.any((item) =>
+    //     (item.productCategory == "Accessories" ||
+    //         item.productName.toLowerCase().contains("dispenser") ||
+    //         item.productName.toLowerCase().contains("cooler")) &&
+    //         item.plans.toLowerCase() == "facility");
+    //     if (hasFacilityDispenser) {
+    //       finalPlan = "Facility";
+    //     }
+    //   }
+    //   productMap = {
+    //     'AGREEMENT_TYPE': agreementType,
+    //     'BILL_ID': "${userData["route"] ?? ""}_$key",
+    //     'PRODUCT_ID': "1774590579153",
+    //     'NAME': "Service Cooler",
+    //     'PRICE': 0,
+    //     'QUANTITY': 1,
+    //     'PLAN': finalPlan,
+    //     'CATEGORY': products.productCategory,
+    //     'RETURN_PRODUCT_ID': "1774590579153",
+    //     'INHAND_PRODUCT_ID': "1747819277742",
+    //   };
+    //   String productKey = "${baseTime}_$index";
+    //   returnProductsMap[productKey] = productMap;
+    // }
+    else {
       for (var accessory in getSelectedReturnAgreementItems()
           .where((item) => item.salesCount > 0)) {
         String productKey = "${baseTime}_$index";

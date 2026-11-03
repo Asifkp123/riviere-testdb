@@ -842,7 +842,7 @@ class SalesCompletedServiceDetailsScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text_Widget(
-                      text: "Service Invoice",
+                      text: "Service Invoicsasae",
                       fontSize: 18,
                       fontweight: FontWeight.w700,
                       color: whiteFFFF,

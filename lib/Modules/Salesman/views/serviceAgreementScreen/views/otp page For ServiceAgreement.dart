@@ -314,18 +314,38 @@ async {
         );
         salesManRequestProvider.pickUpServiceRequest(requestId,serialNumber,products);
       }
-
-      // callNextReplacement(
-      //   PendingTaskScreenForSalesMan(
-      //     addedbyPhone: addedByPhone,
-      //     addedById: addedById,
-      //     addedbyName: addedByName,
-      //     addedRoute:route, region: regionId, regionId: regionId, taskId: '',
-      //   ),
-      //   context,
-      // );
-    }
-  });
+    // }else {
+    //   print("dasdasdddddddddddd");
+    //   final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+    //   final customerDetailsModel = await salesmanPro.getCustomerDetails(request.customerId);
+    //   print("products ${products.serialNumber}");
+    //   if (customerDetailsModel != null) {
+    //     final billId = DateTime.now().microsecondsSinceEpoch.toString();
+    //     final userData = await salesmanPro.getUserData();
+    //     salesmanPro.productReturnAgreement(customerDetailsModel,billId,'',"SERVICE_REQUEST","RETURN",products);
+    //     salesmanPro.notifyAgreementPdf(true);
+    //     callNextReplacement(
+    //       ProductServiceReturnAgreementScreen(
+    //         customerData: customerDetailsModel,
+    //         billId: billId,
+    //         userPhone: userData["phoneNumber"]??"", products: products,
+    //       ),
+    //       context,
+    //     );
+    //     salesManRequestProvider.pickUpServiceRequest(requestId,serialNumber,products);
+    //   }
+    //
+    //   // callNextReplacement(
+    //   //   PendingTaskScreenForSalesMan(
+    //   //     addedbyPhone: addedByPhone,
+    //   //     addedById: addedById,
+    //   //     addedbyName: addedByName,
+    //   //     addedRoute:route, region: regionId, regionId: regionId, taskId: '',
+    //   //   ),
+    //   //   context,
+    //   // );
+    // }
+  }});
 }
 String getGifForCategory() {
   return 'assets/gif/serviveRight.gif';

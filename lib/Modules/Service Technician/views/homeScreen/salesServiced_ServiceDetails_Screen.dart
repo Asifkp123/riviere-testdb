@@ -39,10 +39,13 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double totalAmountsss = request.charges.fold<double>(
+    final double chargesTotal = request.charges.fold<double>(
       0,
-      (sum, item) => sum + ((item['SERVICE_AMOUNT'] as num?) ?? 0).toDouble(),
+          (sum, item) => sum + ((item['SERVICE_AMOUNT'] as num?) ?? 0).toDouble(),
     );
+    final double baseServiceAmount =
+        double.tryParse(request.serviceAmount ?? '0') ?? 0.0;
+    final double totalAmountsss = chargesTotal + baseServiceAmount;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     String formatDate(Timestamp timestamp) {
