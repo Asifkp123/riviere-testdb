@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -43,25 +44,22 @@ class resultContainerWidget extends StatelessWidget {
                             children: [
                               Text_Widget(
                                 text: customer.customerName ?? 'Unknown',
-                                fontSize: font16,
+                                fontSize: font14,
                                 fontweight: wt500,
                               ),
-                              sizedBoxWT25,
+                              sizedBoxWT25  ,
                               Text_Widget(
                                 text: customer.customer_status ?? 'N/A',
-                                fontSize: font14,
+                                fontSize: font10,
                                 fontweight: wt700,
                                 color:
                                     (customer.customer_status?.toLowerCase() ==
                                             'active')
                                         ? greenCB00
                                         : Colors.red,
-                              )
-                            ],
-                          ),
-                          sizedBoxHT5,
-                          Container(
-                            width: width / 8,
+                              ),sizedBoxWT15,
+                                   Container(
+                            width: width / 12,
                             decoration: BoxDecoration(
                               color: blueF3FF,
                               borderRadius: BorderRadius.circular(18),
@@ -70,23 +68,99 @@ class resultContainerWidget extends StatelessWidget {
                               child: Text_Widget(
                                 text: customer.customer_category ??
                                     'Residence Customer',
-                                fontSize: font10,
+                                fontSize: font8,
                                 color: blue3F9D,
                                 fontweight: wt600,
                               ),
                             ),
+                          ), sizedBoxWT15,
+                          InkWell(
+                            onTap: () {
+                              String custCode = (customer.customerCode != null &&
+                                      customer.customerCode!.trim().isNotEmpty)
+                                  ? customer.customerCode!
+                                  : '-';
+                              String name = (customer.customerName != null &&
+                                      customer.customerName!.trim().isNotEmpty)
+                                  ? customer.customerName!
+                                  : '-';
+                              String number = (customer.customerPhone != null &&
+                                      customer.customerPhone!.trim().isNotEmpty)
+                                  ? customer.customerPhone!
+                                  : '-';
+                              String loc = (customer.location != null &&
+                                      customer.location!.trim().isNotEmpty)
+                                  ? customer.location!
+                                  : '-';
+                              String bldg = (customer.buildingName != null &&
+                                      customer.buildingName!.trim().isNotEmpty)
+                                  ? customer.buildingName!
+                                  : '-';
+                              String bldgNo =
+                                  (customer.building_numbert != null &&
+                                          customer.building_numbert!.trim().isNotEmpty)
+                                      ? customer.building_numbert!
+                                      : '-';
+                              String floor = (customer.floor != null &&
+                                      customer.floor!.trim().isNotEmpty)
+                                  ? customer.floor!
+                                  : '-';
+                              String room = (customer.roomNumber != null &&
+                                      customer.roomNumber!.trim().isNotEmpty)
+                                  ? customer.roomNumber!
+                                  : '-';
+                              String serviceDay = (customer.deliveryDay is List &&
+                                      customer.deliveryDay!.isNotEmpty)
+                                  ? customer.deliveryDay!.join(', ')
+                                  : (customer.deliveryDay != null &&
+                                          customer.deliveryDay.toString().trim().isNotEmpty
+                                      ? customer.deliveryDay.toString()
+                                      : '-');
+                              String custId = customer.id.trim().isNotEmpty
+                                  ? customer.id
+                                  : '-';
+
+                              String text = "\nCustomer Code : $custCode"
+                                  "\nName : $name"
+                                  "\nNumber : $number"
+                                  "\nLocation : $loc"
+                                  "\nBuilding : $bldg"
+                                  "\nBuilding Number : $bldgNo"
+                                  "\nFloor  : $floor"
+                                  "\nRoom   : $room"
+                                  "\nService Day   : $serviceDay"
+                                  "\nCustomer ID   : $custId";
+                              Clipboard.setData(ClipboardData(text: text));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Details copied')));
+                            },
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.copy, size: 12, color: blue3F9D),
+                                sizedBoxWT5,
+                                Text_Widget(
+                                    text: "Copy profile",
+                                    fontSize: font11,
+                                    color: blue3F9D),
+                              ],
+                            ),
                           ),
+                         
+                            ],
+                          ),
+                         
                         ],
                       ),
                       InkWell(
                         onTap: () {
-                          custCarePro.toggleCustomerDropdown(customer.id!);
+                          custCarePro.toggleCustomerDropdown(customer.id);
                         },
                         child: Padding(
                           padding: const EdgeInsets.only(right: 10),
                           child: Row(
                             children: [
-                              custCarePro.isCustomerExpanded(customer.id!)
+                              custCarePro.isCustomerExpanded(customer.id)
                                   ? Row(
                                       children: [
                                         Text_Widget(
@@ -124,7 +198,7 @@ class resultContainerWidget extends StatelessWidget {
                     ],
                   ),
                   //  sizedBoxHT20,
-                  custCarePro.isCustomerExpanded(customer.id!)
+                  custCarePro.isCustomerExpanded(customer.id)
                       ? Padding(
                           padding: const EdgeInsets.all(10),
                           child: Row(
@@ -400,7 +474,7 @@ class resultContainerWidget extends StatelessWidget {
                           ),
                         )
                       : Padding(
-                          padding: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.only(left: 10,right: 10,top: 5,bottom: 10),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -415,7 +489,7 @@ class resultContainerWidget extends StatelessWidget {
                                                 .isNotEmpty)
                                         ? "Customer Code"
                                         : "Customer ID",
-                                    fontSize: font10,
+                                    fontSize: font8,
                                     fontweight: wt400,
                                     color: grey9B9B,
                                   ),
@@ -426,7 +500,7 @@ class resultContainerWidget extends StatelessWidget {
                                                 .isNotEmpty)
                                         ? customer.customerCode!
                                         : (customer.id ?? 'N/A'),
-                                    fontSize: font14,
+                                    fontSize: font10,
                                     fontweight: wt500,
                                     color: black1111,
                                   ),
@@ -437,7 +511,7 @@ class resultContainerWidget extends StatelessWidget {
                                 children: [
                                   Text_Widget(
                                     text: "Location",
-                                    fontSize: font10,
+                                    fontSize: font8,
                                     fontweight: wt400,
                                     color: grey9B9B,
                                   ),
@@ -447,7 +521,7 @@ class resultContainerWidget extends StatelessWidget {
                                       textOverflow: TextOverflow.ellipsis,
                                       maxLine: 3,
                                       text: customer.location ?? 'N/A',
-                                      fontSize: font14,
+                                      fontSize: font10,
                                       fontweight: wt500,
                                       color: black1111,
                                     ),
@@ -459,13 +533,13 @@ class resultContainerWidget extends StatelessWidget {
                                 children: [
                                   Text_Widget(
                                     text: "Building",
-                                    fontSize: font10,
+                                    fontSize: font8,
                                     fontweight: wt400,
                                     color: grey9B9B,
                                   ),
                                   Text_Widget(
                                     text: customer.buildingName ?? 'N/A',
-                                    fontSize: font14,
+                                    fontSize: font10,
                                     fontweight: wt500,
                                     color: black1111,
                                   ),
@@ -476,13 +550,13 @@ class resultContainerWidget extends StatelessWidget {
                                 children: [
                                   Text_Widget(
                                     text: "Building Number",
-                                    fontSize: font10,
+                                    fontSize: font8,
                                     fontweight: wt400,
                                     color: grey9B9B,
                                   ),
                                   Text_Widget(
                                     text: customer.building_numbert ?? 'N/A',
-                                    fontSize: font14,
+                                    fontSize: font10,
                                     fontweight: wt500,
                                     color: black1111,
                                   ),
@@ -493,13 +567,13 @@ class resultContainerWidget extends StatelessWidget {
                                 children: [
                                   Text_Widget(
                                     text: "Floor",
-                                    fontSize: font10,
+                                    fontSize: font8,
                                     fontweight: wt400,
                                     color: grey9B9B,
                                   ),
                                   Text_Widget(
                                     text: customer.floor ?? 'N/A',
-                                    fontSize: font14,
+                                    fontSize: font10,
                                     fontweight: wt500,
                                     color: black1111,
                                   ),
@@ -510,13 +584,13 @@ class resultContainerWidget extends StatelessWidget {
                                 children: [
                                   Text_Widget(
                                     text: "Room",
-                                    fontSize: font10,
+                                    fontSize: font8,
                                     fontweight: wt400,
                                     color: grey9B9B,
                                   ),
                                   Text_Widget(
                                     text: customer.roomNumber ?? 'N/A',
-                                    fontSize: font14,
+                                    fontSize: font10,
                                     fontweight: wt500,
                                     color: black1111,
                                   ),
@@ -527,13 +601,13 @@ class resultContainerWidget extends StatelessWidget {
                                 children: [
                                   Text_Widget(
                                     text: "ROUTE",
-                                    fontSize: font10,
+                                    fontSize: font8,
                                     fontweight: wt400,
                                     color: grey9B9B,
                                   ),
                                   Text_Widget(
                                     text: customer.route_number ?? 'N/A',
-                                    fontSize: font14,
+                                    fontSize: font10,
                                     fontweight: wt500,
                                     color: black1111,
                                   ),
@@ -544,7 +618,7 @@ class resultContainerWidget extends StatelessWidget {
                                 children: [
                                   Text_Widget(
                                     text: "Day",
-                                    fontSize: font10,
+                                    fontSize: font8,
                                     fontweight: wt400,
                                     color: grey9B9B,
                                   ),
@@ -570,7 +644,7 @@ class resultContainerWidget extends StatelessWidget {
                                                       .toLowerCase();
                                             }).join(', ')
                                           : 'N/A',
-                                      fontSize: font14,
+                                      fontSize: font10,
                                       fontweight: wt500,
                                       color: black1111,
                                     ),
