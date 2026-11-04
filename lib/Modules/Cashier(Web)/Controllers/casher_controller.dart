@@ -22170,8 +22170,8 @@ class CashierProvider with ChangeNotifier {
       final String normTargetSeries = seriesName.trim().toUpperCase();
 
       bool matchesThisCoupon(String cId, String sNum) {
-        if (normTargetCouponId.isNotEmpty && cId.isNotEmpty && cId == normTargetCouponId) {
-          return true;
+        if (normTargetCouponId.isNotEmpty && cId.isNotEmpty) {
+          return cId == normTargetCouponId;
         }
         if (normTargetSeries.isNotEmpty && sNum.isNotEmpty && sNum.toUpperCase() == normTargetSeries) {
           return true;
