@@ -3003,4 +3003,263 @@ for(var item in filterCorporateReportList){
     }
   }
 
+
+  // ================= SALESMAN ITEMS REPORT =================
+  List<Map<String, dynamic>> salesmanItemRows = [];
+  DateTime? _salesmanRangeStart;
+  DateTime? _salesmanRangeEnd;
+
+  Future<void> fetchSalesmanItemRows(String staffID, DateTime startOfDay, DateTime endOfDay)
+  async {
+    _salesmanRangeStart = startOfDay;
+    _salesmanRangeEnd = endOfDay;
+    try {
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+      final QuerySnapshot snapshot = await db
+          .collection('BILLS')
+          .where('ADDED_BY_ID', isEqualTo: staffID)
+          .where('ADDED_BY_DATE',
+          isGreaterThanOrEqualTo: formatter.format(startOfDay))
+          .where('ADDED_BY_DATE', isLessThan: formatter.format(endOfDay))
+          .get();
+
+      final List<Map<String, dynamic>> bills = [];
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        if (data['AGREEMENT_TYPE'] != 'CANCEL') bills.add(data);
+      }
+
+      salesmanItemRows = _buildSalesmanRows(bills);
+    } catch (e) {
+      salesmanItemRows = [];
+      print("Error fetching salesman items: $e");
+    }
+    notifyListeners();
+  }
+
+
+  double _n(dynamic v) => (v is num) ? v.toDouble() : 0.0;
+
+  List<Map<String, dynamic>> _buildSalesmanRows(
+      List<Map<String, dynamic>> bills) {
+    // display name only (no underscore). DB keys below stay unchanged.
+    const gal = 'FIVE GALLON BOTTLE';
+    final Map<String, Map<String, dynamic>> g = {};
+
+    void add(String item, String mode, double qty, double net) {
+      final r = g.putIfAbsent('$item|$mode',
+              () => {'item': item, 'mode': mode, 'qty': 0.0, 'net': 0.0});
+      r['qty'] = (r['qty'] as double) + qty;
+      r['net'] = (r['net'] as double) + net;
+    }
+
+    double calcNet(double qty, double price, String cat) =>
+        cat == 'INCLUDING' ? qty * price : qty * price * 1.05;
+
+    String firstMode(List payments) {
+      for (var p in payments) {
+        String m = p.toString().toUpperCase();
+        if (m == 'CARD') m = 'CASH';
+        if (m != 'COUPON') return m;
+      }
+      return 'UNKNOWN';
+    }
+
+    for (final b in bills) {
+      // ---------- FOC / M_FOC (before payment gate) ----------
+      final double foc = _n(b['FOC_BOTTLES']);
+      if (foc > 0) add(gal, 'FOC', foc, 0);
+      final double mFoc = _n(b['M_FOC_BOTTLES']);
+      if (mFoc > 0) add(gal, 'M_FOC', mFoc, 0);
+
+      List<dynamic> payments = List<dynamic>.from(b['PAYMENT_TYPE'] ?? []);
+      if (payments.isEmpty) payments = ['CASH'];
+
+      final List<dynamic> agreements =
+      List<dynamic>.from(b['AGREEMENTS'] ?? []);
+      final bool isReturn = agreements.contains('RETURN');
+      final bool isLost = agreements.contains('LOST');
+      final String billCat = (b['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
+
+      final List<dynamic> coupons =
+          (b['COUPON_DETAILS'] as List<dynamic>?) ?? [];
+      final double couponCount = coupons.fold(
+          0.0, (s, e) => s + (e is Map ? _n(e['redeemed_count']) : 0.0));
+
+      final bool hasCoupon =
+      payments.any((p) => p.toString().toUpperCase() == 'COUPON');
+      final bool hasCredit =
+      payments.any((p) => p.toString().toUpperCase() == 'CREDIT');
+      final bool hasOnline =
+      payments.any((p) => p.toString().toUpperCase() == 'ONLINE');
+      final bool hasCashOrCard = payments.any((p) {
+        final m = p.toString().toUpperCase();
+        return m == 'CASH' || m == 'CARD';
+      });
+
+      // ---------- FIVE GALLON (filled bottles) ----------
+      final double totalQty = _n(b['FILLED_FIVE_GALLON_BOTTLE']);
+      final double customerPrice = _n(b['CUSTOMER_PRICE']);
+
+      if (totalQty > 0) {
+        // coupon redemptions -> own row per coupon name
+        if (hasCoupon) {
+          for (var c in coupons) {
+            if (c is! Map) continue;
+            final double cnt = _n(c['redeemed_count']);
+            if (cnt <= 0) continue;
+            final String name = (c['coupon_name'] ?? '').toString().trim();
+            add(name.isNotEmpty ? '$gal ($name)' : '$gal (COUPON)', 'COUPON',
+                cnt, 0);
+          }
+        }
+
+        final double qty = totalQty - couponCount;
+        if (qty > 0 && customerPrice > 0) {
+          final double net = calcNet(qty, customerPrice, billCat);
+          if (hasCredit) add(gal, 'CREDIT', qty, net);
+          if (hasCashOrCard) {
+            final double bank = hasOnline ? _n(b['BANK_AMOUNT']) : 0.0;
+            add(gal, 'CASH', qty, net - bank);
+          }
+          if (hasOnline) add(gal, 'ONLINE', qty, net);
+        }
+      }
+
+      // ---------- DEPOSIT / LOST (same as cashier) ----------
+      // DB key MUST keep underscore: FIVE_GALLON_BOTTLE
+      if (b['FIVE_GALLON_BOTTLE'] is Map) {
+        final fm = Map<String, dynamic>.from(b['FIVE_GALLON_BOTTLE']);
+        final double depQty = _n(fm['DEPOSIT']);
+        final double depPrice =
+        _n(fm['DEPOSIT_PRICE']) > 0 ? _n(fm['DEPOSIT_PRICE']) : 20.0;
+        final double facQty = _n(fm['FACILITY']);
+        final String mode = firstMode(payments);
+
+        // DEPOSIT row: qty + amount
+        if (depQty > 0 && depPrice > 0 && !isReturn && mode != 'UNKNOWN') {
+          add('$gal (DEPOSIT)', mode, depQty, depQty * depPrice);
+        }
+
+        // normal FACILITY row: hidden (same as cashier)
+
+        // LOST agreement inside bill
+        if (isLost) {
+          if (facQty > 0) {
+            add('$gal (FACILITY) - LOST', 'CASH', facQty, facQty * 20);
+          }
+          if (depQty > 0) {
+            add('$gal (DEPOSIT) - LOST', 'CASH', depQty, 0);
+          }
+        }
+      }
+
+      // ---------- PRODUCTS ----------
+      if (b['PRODUCTS'] is Map) {
+        final pm = Map<String, dynamic>.from(b['PRODUCTS']);
+        for (var e in pm.values) {
+          if (e is! Map || e['NAME'] == null) continue;
+          final String name = e['NAME'].toString();
+          final double qty = _n(e['QUANTITY']);
+          final double price = _n(e['PRICE']);
+          final String plan = (e['PLAN'] ?? '').toString().toUpperCase();
+          final String cat = (e['PRODUCT_VAT_CATEGORY'] ?? billCat).toString();
+          final String category =
+          (e['CATEGORY'] ?? '').toString().toLowerCase();
+
+          if (plan == 'FACILITY' && (isReturn || isLost)) continue;
+          if (e['AGREEMENT_TYPE']?.toString() == 'LOST') continue;
+
+          final double pFoc = _n(e['FOC']);
+          if (pFoc > 0 &&
+              (category == 'pet bottles' || category == 'others')) {
+            add(name, 'FOC', pFoc, 0);
+          }
+
+          if (qty <= 0) continue;
+          if ((e['PRODUCT_STATUS'] ?? '').toString() == 'COUPON_PRODUCT') {
+            continue;
+          }
+
+          String mode = firstMode(payments);
+          if (mode == 'UNKNOWN') continue;
+
+          double net = 0;
+          if (plan == 'FACILITY') {
+            mode = 'FACILITY';
+          } else {
+            net = cat == 'INCLUDING' ? qty * price : price;
+          }
+          add(name, mode, qty, net);
+        }
+      }
+
+      // ---------- LOST PRODUCTS (inside bill) ----------
+      if (isLost && b['PRODUCTS'] is Map) {
+        final pm = Map<String, dynamic>.from(b['PRODUCTS']);
+        for (var e in pm.values) {
+          if (e is! Map || e['NAME'] == null) continue;
+          if (e['AGREEMENT_TYPE'] != 'LOST') continue;
+          final double qty = _n(e['QUANTITY']);
+          final double price = _n(e['PRICE']);
+          if (qty > 0 && price > 0) {
+            add('${e['NAME']} - LOST', 'CASH', qty, qty * price);
+          }
+        }
+      }
+
+      // ---------- COUPON BOOK SALE ----------
+      if (b['COUPON_DATA'] is Map) {
+        final mode = firstMode(payments);
+        if (mode != 'UNKNOWN') {
+          final cd = Map<String, dynamic>.from(b['COUPON_DATA']);
+          cd.forEach((key, c) {
+            if (c is! Map) return;
+            final String name = (c['NAME'] ?? key).toString().trim();
+            final double qty = _n(c['QUANTITY']);
+            final double price = _n(c['PRICE']);
+            if (qty <= 0 || price <= 0) return;
+            add('COUPON SALE: $name', mode, qty, calcNet(qty, price, billCat));
+          });
+        }
+      }
+    }
+
+    // ---------- SORT ----------
+    int catOrder(String i) {
+      if (i.startsWith('$gal (DEPOSIT)') || i.startsWith('$gal (FACILITY)')) {
+        return 1;
+      }
+      if (i == gal) return 2;
+      if (i.startsWith('$gal (')) return 3;
+      if (i.startsWith('COUPON SALE')) return 4;
+      return 5;
+    }
+
+    const modeList = [
+      'CASH',
+      'ONLINE',
+      'COUPON',
+      'CREDIT',
+      'FOC',
+      'M_FOC',
+      'FACILITY'
+    ];
+    int modeOrder(String m) {
+      final i = modeList.indexOf(m.toUpperCase());
+      return i == -1 ? 99 : i;
+    }
+
+    final rows = g.values.toList();
+    rows.sort((a, b) {
+      final c = catOrder(a['item']).compareTo(catOrder(b['item']));
+      if (c != 0) return c;
+      final n = (a['item'] as String).compareTo(b['item'] as String);
+      if (n != 0) return n;
+      return modeOrder(a['mode']).compareTo(modeOrder(b['mode']));
+    });
+    return rows;
+  }
+
 }

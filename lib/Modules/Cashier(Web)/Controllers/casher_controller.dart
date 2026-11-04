@@ -18753,7 +18753,8 @@ class CashierProvider with ChangeNotifier {
   List<String> salesByCashProductHeaders = [];
 
   Future<void> fetchTodayBillsToGlobalMap(
-      String staffID, DateTime startOfDay, DateTime endOfDay) async {
+      String staffID, DateTime startOfDay, DateTime endOfDay)
+  async {
     print('$staffID staffff IDDDD');
 
     try {

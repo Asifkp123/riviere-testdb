@@ -21,6 +21,7 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/containerWidgets/dashBoardDatePicker.dart';
 import '../../../Salesman/controllers/saleReportScreenController.dart';
+import '../../../Salesman/views/ModeOfSale/SalesmanItemsReportScreen.dart';
 import '../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
 import '../../../Salesman/views/salesReportScreen.dart/coupon_book_sale_screen.dart';
 import '../../../Salesman/views/salesReportScreen.dart/creditCustomerDetailed_screen.dart';
@@ -268,42 +269,66 @@ class ReportDashboard_Screen extends StatelessWidget {
             ],
           ),
         ),
-        Container(
-          // height: 100,
-          width: width,
-          margin: const EdgeInsets.only(top: 10, left: 15, right: 15),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(15),
-              color: whiteFFFF,
-              boxShadow: [
-                BoxShadow(
-                  color: grey.withOpacity(0.3),
-                  spreadRadius: 0.6,
-                  blurRadius: 2,
-                  offset: const Offset(0, 1),
-                ),
-              ]),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Consumer<SalesExecutiveProvider>(
-                  builder: (context58, salesExPro, child) {
-                return Text_Widget(
-                  text:
-                      '${salesExPro.amountFormat(salesExPro.totalSalesAmount)} AED',
-                  fontSize: font32,
-                  fontweight: wt800,
-                  color: blue3F9D,
-                );
-              }),
-              Text_Widget(
-                text: 'Total Sales Amount',
-                fontSize: font14,
-                fontweight: wt500,
-                color: blue3F9D,
+        InkWell(
+          onTap: () async {
+            final pro = Provider.of<SaleReportScreenProvider>(context, listen: false);
+
+
+            final now = DateTime.now();
+            final startOfDay = DateTime(now.year, now.month, now.day);
+            final endOfDay = startOfDay.add(const Duration(days: 1));
+
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (_) => Center(
+                child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 4.5,),
               ),
-            ],
+            );
+
+            await pro.fetchSalesmanItemRows(userId, startOfDay, endOfDay);
+
+            if (!context.mounted) return;
+            Navigator.pop(context); // close loader
+            callNext(SalesmanItemsReportScreen(userId: userId), context);
+          },
+          child: Container(
+            // height: 100,
+            width: width,
+            margin: const EdgeInsets.only(top: 10, left: 15, right: 15),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                color: whiteFFFF,
+                boxShadow: [
+                  BoxShadow(
+                    color: grey.withOpacity(0.3),
+                    spreadRadius: 0.6,
+                    blurRadius: 2,
+                    offset: const Offset(0, 1),
+                  ),
+                ]),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Consumer<SalesExecutiveProvider>(
+                    builder: (context58, salesExPro, child) {
+                  return Text_Widget(
+                    text:
+                        '${salesExPro.amountFormat(salesExPro.totalSalesAmount)} AED',
+                    fontSize: font32,
+                    fontweight: wt800,
+                    color: blue3F9D,
+                  );
+                }),
+                Text_Widget(
+                  text: 'Total Sales Amount',
+                  fontSize: font14,
+                  fontweight: wt500,
+                  color: blue3F9D,
+                ),
+              ],
+            ),
           ),
         ),
         Consumer2<SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
