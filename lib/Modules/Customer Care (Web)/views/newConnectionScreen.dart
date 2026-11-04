@@ -4344,6 +4344,7 @@ class MobileNumberForm extends StatelessWidget {
                             }
                             if (provider.isPrimaryWhatsapp) {
                               provider.unselectPrimaryAsWhatsapp();
+                              log.whatsAppNumberController.clear();
                             }
                           }
                         },
@@ -4596,6 +4597,7 @@ class mobileNumber extends StatelessWidget {
                               }
                               if (provider.isPrimaryWhatsapp) {
                                 provider.unselectPrimaryAsWhatsapp();
+                                log.whatsAppNumberController.clear();
                               }
                             }
                           },
