@@ -993,7 +993,7 @@ class AdminWebProvider with ChangeNotifier {
       'DATE',
       'REGION',
       'ROUTE',
-      'CUST ID',
+      'CUSTOMER CODE',
       'CUST TYPE',
       'CUST NAME',
       'BUILDING NAME',
@@ -1023,6 +1023,21 @@ class AdminWebProvider with ChangeNotifier {
 
 
     for (var enquiry in enquiriesToExport) {
+      final hasCode = enquiry.customerCode.trim().isNotEmpty &&
+          enquiry.customerCode.trim() != 'null' &&
+          enquiry.customerCode.trim() != '-';
+      final hasId = enquiry.customerId.trim().isNotEmpty &&
+          enquiry.customerId.trim() != 'null' &&
+          enquiry.customerId.trim() != '-';
+      final customerIdOrCode = hasCode
+          ? enquiry.customerCode.trim()
+          : (hasId
+              ? enquiry.customerId.trim()
+              : (enquiry.enquiryId.trim().isNotEmpty &&
+                      enquiry.enquiryId.trim() != 'null'
+                  ? enquiry.enquiryId.trim()
+                  : '-'));
+
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
           .value = enquiry.enquiryDate != null
@@ -1039,7 +1054,7 @@ class AdminWebProvider with ChangeNotifier {
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = enquiry.customerId;
+          .value = customerIdOrCode;
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
@@ -2327,6 +2342,21 @@ class AdminWebProvider with ChangeNotifier {
     final dynamic phoneData = map["CUSTOMER_PHONE"];
     final List<String> customerPhone = _parseStringList(phoneData) ?? [];
 
+    final String rawCustomerId = (map["CUSTOMER_ID"] ??
+            map["customerId"] ??
+            map["objectID"] ??
+            map["id"] ??
+            map["ENQUIRY_ID"] ??
+            "")
+        .toString();
+    final String cleanCustomerId =
+        (rawCustomerId == 'null') ? '' : rawCustomerId;
+
+    final String rawCustomerCode =
+        (map["CUSTOMER_CODE"] ?? map["customerCode"] ?? "").toString();
+    final String cleanCustomerCode =
+        (rawCustomerCode == 'null') ? '' : rawCustomerCode;
+
     return AdminEnquiryModel(
       1,
       map["ENQUIRY_ID"] ?? "",
@@ -2335,7 +2365,7 @@ class AdminWebProvider with ChangeNotifier {
       map["BUILDING_ID"] ?? "",
       map["CUSTOMER_NAME"] ?? "",
       customerPhone,
-      map["CUSTOMER_ID"] ?? "",
+      cleanCustomerId,
       map["ROUTE_NUMBER"] ?? "",
       map["BUILDING_NUMBER"] ?? "",
       map["BUILDING_LOCATION"] ?? "",
@@ -2375,11 +2405,11 @@ class AdminWebProvider with ChangeNotifier {
       map['CURRENT_SUPPLIER'] ?? "",
       currentPrice,
       map['CREDIT_CUSTOMER'] ?? "",
+      map['CREDIT_LIMIT'] ?? "",
       map['PAYMENT_MODE'] ?? "",
       map['PAYMENT_TERM'] ?? "",
-      map['CREDIT_LIMIT'] ?? "",
       map['ORDER_STATUS'] ?? "",
-      map['CUSTOMER_CODE'] ?? "",
+      cleanCustomerCode,
     );
   }
 
