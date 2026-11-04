@@ -199,20 +199,54 @@ Widget allContent(BuildContext context, String selectedCity) {
                                           sizedBoxWT5,
                                           statusBadge(enquiry.enquiryStatus),
                                           sizedBoxWT10,
-                                          Text('Customer Code -',
-                                              style: GoogleFonts.poppins(
-                                                  textStyle: const TextStyle(
-                                                      fontSize: 16,
-                                                      color: grey5454,
-                                                      fontWeight:
-                                                          FontWeight.w400))),
-                                          sizedBoxWT3,
-                                          Text(enquiry.customerCode,
-                                              style: GoogleFonts.poppins(
-                                                  textStyle: const TextStyle(
-                                                      fontSize: 16,
-                                                      fontWeight:
-                                                          FontWeight.w500))),
+                                          Builder(
+                                            builder: (context) {
+                                              final hasCustomerCode =
+                                                  enquiry.customerCode.trim().isNotEmpty &&
+                                                      enquiry.customerCode.trim() != 'null' &&
+                                                      enquiry.customerCode.trim() != '-';
+                                              final customerIdText =
+                                                  enquiry.customerId.trim().isNotEmpty &&
+                                                          enquiry.customerId.trim() != 'null' &&
+                                                          enquiry.customerId.trim() != '-'
+                                                      ? enquiry.customerId.trim()
+                                                      : (enquiry.enquiryId.trim().isNotEmpty &&
+                                                              enquiry.enquiryId.trim() != 'null'
+                                                          ? enquiry.enquiryId.trim()
+                                                          : '-');
+                                              return Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text(
+                                                    hasCustomerCode
+                                                        ? 'Customer Code -'
+                                                        : 'Customer ID -',
+                                                    style: GoogleFonts.poppins(
+                                                      textStyle: const TextStyle(
+                                                        fontSize: 16,
+                                                        color: grey5454,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  sizedBoxWT3,
+                                                  Text(
+                                                    hasCustomerCode
+                                                        ? enquiry.customerCode
+                                                        : customerIdText,
+                                                    style: GoogleFonts.poppins(
+                                                      textStyle: const TextStyle(
+                                                        fontSize: 16,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            },
+                                          ),
                                         ],
                                       ),
                                     ],
@@ -293,7 +327,6 @@ List<Widget> _buildHeaderItems(double width) {
     {'icon': 'assets/images/location.png', 'text': 'Region'},
     {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
     {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Building No'},
-    {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
     {'icon': 'assets/web/icons/price.png', 'text': 'Price'},
   ];
 
