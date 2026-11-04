@@ -17948,8 +17948,12 @@ class StoreManagerWebProvider with ChangeNotifier {
           .get();
 
       List<CouponModel> fetchedData = couponSnapshot.docs
-          .map(
-              (doc) => CouponModel.fromJson(doc.data() as Map<String, dynamic>))
+          .map((doc) {
+            final data = Map<String, dynamic>.from(doc.data() as Map<String, dynamic>);
+            final rawId = (data['COUPON_ID'] ?? data['couponId'] ?? doc.id).toString();
+            data['COUPON_ID'] = rawId;
+            return CouponModel.fromJson(data);
+          })
           .toList();
 
       fetchedData.sort((a, b) => a.index.compareTo(b.index));
@@ -20835,7 +20839,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             return false;
           }
 
-          // Check if any book in this range has already been transferred / created in COUPONBOOKS for this coupon
+          // Check if any book in this range has already been transferred / created in COUPONBOOKS for THIS specific coupon
           final existingCheck = await FirebaseFirestore.instance
               .collection('COUPONBOOKS')
               .where('seriesname', isEqualTo: seriesName)
@@ -20843,12 +20847,40 @@ class StoreManagerWebProvider with ChangeNotifier {
               .where('bookNumber', isLessThanOrEqualTo: endBook)
               .get();
 
+          final currentCouponId = coupon.couponId.trim();
+          final currentCouponName = coupon.name.trim().toLowerCase();
+
           final sameCouponMatches = existingCheck.docs.where((d) {
             final data = d.data();
             final docCouponId = (data['couponId'] ?? data['COUPON_ID'] ?? '').toString().trim();
-            final docCouponName = (data['couponName'] ?? data['COUPON_NAME'] ?? '').toString().trim();
-            return (docCouponId.isNotEmpty && docCouponId == coupon.couponId.trim()) ||
-                (docCouponId.isEmpty && docCouponName.toLowerCase() == coupon.name.toLowerCase().trim());
+            final docCouponName = (data['couponName'] ?? data['COUPON_NAME'] ?? '').toString().trim().toLowerCase();
+
+            // 1. If document ID starts with this coupon's ID, it is definitely this coupon
+            if (currentCouponId.isNotEmpty && d.id.startsWith("${currentCouponId}_")) {
+              return true;
+            }
+
+            // 2. If docCouponId is explicitly populated and matches this coupon
+            if (currentCouponId.isNotEmpty && docCouponId.isNotEmpty && docCouponId == currentCouponId) {
+              return true;
+            }
+
+            // 3. If docCouponId belongs to another coupon, it is NOT this coupon
+            if (docCouponId.isNotEmpty && currentCouponId.isNotEmpty && docCouponId != currentCouponId) {
+              return false;
+            }
+
+            // 4. If docCouponName matches this coupon
+            if (currentCouponName.isNotEmpty && docCouponName.isNotEmpty && docCouponName == currentCouponName) {
+              return true;
+            }
+
+            // 5. If docCouponName belongs to another coupon, it is NOT this coupon
+            if (docCouponName.isNotEmpty && currentCouponName.isNotEmpty && docCouponName != currentCouponName) {
+              return false;
+            }
+
+            return false;
           }).toList();
 
           if (sameCouponMatches.isNotEmpty) {
@@ -20881,8 +20913,16 @@ class StoreManagerWebProvider with ChangeNotifier {
           for (var d in existingCheck.docs) {
             final data = d.data();
             final docCouponId = (data['couponId'] ?? data['COUPON_ID'] ?? '').toString().trim();
-            if (docCouponId.isNotEmpty && docCouponId != coupon.couponId.trim()) {
+            final docCouponName = (data['couponName'] ?? data['COUPON_NAME'] ?? '').toString().trim().toLowerCase();
+            final bool isThisCoupon = (currentCouponId.isNotEmpty && docCouponId == currentCouponId) ||
+                (currentCouponId.isNotEmpty && d.id.startsWith("${currentCouponId}_")) ||
+                (currentCouponName.isNotEmpty && docCouponName == currentCouponName);
+            if (!isThisCoupon) {
               occupiedDocIds.add(d.id);
+              final bNum = data['bookNumber'];
+              if (bNum != null) {
+                occupiedDocIds.add("$seriesName$bNum");
+              }
             }
           }
         }

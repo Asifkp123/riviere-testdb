@@ -2450,7 +2450,17 @@
 * **How to Revert**:
   - In `Driver_provider.dart`, restore `getStaffCouponsHome` to only query `STOCKS/{staffId}/PRODUCTS`.
   - In `salesManProvider.dart`, remove the `STOCKS` update block and `getStaffCoupons` notification in `approveSalesmanCouponTransfer`.
-  - In `currentStatusScreen.dart`, revert `CurrentStatusScreen` back to `StatelessWidget` and remove `RefreshIndicator`.
+#### I. Multi-Coupon Same Series Book Range Support (Store Manager & Cashier)
+* **Files Modified**:
+  - `lib/Modules/store manager (Web)/Controllers/store_manager_web_controller.dart` (`submitSerializedBookRangeCouponTransfer`, `fetchCouponsByRegion`)
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart` (`matchesThisCoupon`)
+* **What was changed**:
+  - Scoped the duplicate book verification in Store Manager strictly to the active coupon (`coupon.couponId` and `coupon.name`), allowing different coupons to share the same series prefix (e.g. `XX 1-5` for both `xx coupon test` and `DD COUPON`).
+  - Added occupied book ID tracking across coupons so that subsequent coupons automatically write to coupon-qualified documents (`${coupon.couponId}_$bookId`) in `COUPONBOOKS` without document collisions.
+  - Updated Cashier book matching (`matchesThisCoupon`) to strictly check `couponId` first, preventing cross-coupon book pollution when multiple coupons share the same series letter.
+* **How to Revert**:
+  - In `store_manager_web_controller.dart`, revert `sameCouponMatches` filter and `occupiedDocIds` tracking to the previous implementation.
+  - In `casher_controller.dart`, revert `matchesThisCoupon` to the previous fallback.
 
 ---
 ### 25. Head Cashier Credit Settlement Pagination Serial Number Fix
