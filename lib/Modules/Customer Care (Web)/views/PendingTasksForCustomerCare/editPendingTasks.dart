@@ -395,7 +395,6 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                               if (isChecked) {
                                 valPro.unselectWhatsAppIndex(index);
                                 if (logProvider != null) {
-                                  logProvider.whatsAppNumberController.clear();
                                   logProvider.updateMobileNumbers(
                                     valPro.mobileNumbers,
                                     valPro.selectedWhatsAppIndexes,

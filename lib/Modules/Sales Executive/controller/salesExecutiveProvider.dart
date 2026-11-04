@@ -2664,7 +2664,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     isLandline = value;
     if (isLandline) {
       isSameAsMobile = false;
-      enquiryCustomerWhatsappCt.clear();
       if (customerPhoneControllers.isNotEmpty &&
           customerPhoneControllers[0].text.length > 8) {
         customerPhoneControllers[0].text =
