@@ -2515,6 +2515,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isLandline = false;
+  void toggleLandline(bool value) {
+    isLandline = value;
+    notifyListeners();
+  }
+
   String? selectedPaymentMode;
   String? selectedPaymentTerm;
   void setPaymentMode(String mode) {
@@ -3489,6 +3495,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _regionId = '';
     isBachelor = false;
     isPetBottleCustomer = false;
+    isLandline = false;
     isCreditCustomer = false;
     _selectedCustomerType = '';
     _selectedActionIndex = 0;
@@ -4666,6 +4673,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       customerMobileNumbers = [mobileNumberController.text.trim()];
     } else {
       customerMobileNumbers = List.from(numbers);
+      if (customerMobileNumbers.isNotEmpty) {
+        mobileNumberController.text = customerMobileNumbers[0];
+      }
     }
     selectedWhatsAppIndexes = whatsappIndexes;
 
@@ -5581,6 +5591,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_PHONE"] =
           customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
+      map["IS_LANDLINE"] = isLandline;
+      map["isLandline"] = isLandline;
+      if (isLandline) {
+        map["LANDLINE_NUMBER"] = map["CUSTOMER_PHONE"];
+        map["LANDLINE"] = map["CUSTOMER_PHONE"];
+      } else {
+        map["LANDLINE_NUMBER"] = "";
+        map["LANDLINE"] = "";
+      }
       map["CUSTOMER_WHATSAP"] =
           whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
       map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
@@ -6648,6 +6667,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_PHONE"] =
           customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
+      map["IS_LANDLINE"] = isLandline;
+      map["isLandline"] = isLandline;
+      if (isLandline) {
+        map["LANDLINE_NUMBER"] = map["CUSTOMER_PHONE"];
+        map["LANDLINE"] = map["CUSTOMER_PHONE"];
+      } else {
+        map["LANDLINE_NUMBER"] = "";
+        map["LANDLINE"] = "";
+      }
       map["CUSTOMER_WHATSAP"] =
           whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
       map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
@@ -29562,6 +29590,7 @@ pageSize        : $pageSize
     selectedWhatsAppIndexes = {}; // Create new mutable set instead of clearing
 
     salesProvider.existingAccessoriesList.clear();
+    isLandline = false;
 
     try {
       await fetchJobRolesForNewConnection();
@@ -29685,6 +29714,10 @@ pageSize        : $pageSize
       isBachelor =
           data["CUSTOMER_BACHELOR"] == "YES" || data["BACHELOR"] == "YES";
       isPetBottleCustomer = data["PET_BOTTLE_CUSTOMER"] == "YES";
+      isLandline = data["IS_LANDLINE"] == true ||
+          data["isLandline"] == true ||
+          (data["LANDLINE_NUMBER"] != null &&
+              data["LANDLINE_NUMBER"].toString().isNotEmpty);
 
       selectedAgents.clear();
       selectedExecutive.clear();
@@ -30380,8 +30413,20 @@ pageSize        : $pageSize
       map["CUSTOMER_NAME"] = customerNameController.text;
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.toLowerCase();
-      map["CUSTOMER_PHONE"] = mobileNumberController.text;
+      final primaryPhone = customerMobileNumbers.isNotEmpty
+          ? customerMobileNumbers[0]
+          : mobileNumberController.text;
+      map["CUSTOMER_PHONE"] = primaryPhone;
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
+      map["IS_LANDLINE"] = isLandline;
+      map["isLandline"] = isLandline;
+      if (isLandline) {
+        map["LANDLINE_NUMBER"] = primaryPhone;
+        map["LANDLINE"] = primaryPhone;
+      } else {
+        map["LANDLINE_NUMBER"] = "";
+        map["LANDLINE"] = "";
+      }
       map["CUSTOMER_PRICE"] =
           int.tryParse(previousAmountController.text.trim()) ?? 0;
       map["CUSTOMER_WHATSAP"] = whatsAppNumberController.text;

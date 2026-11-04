@@ -56,6 +56,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   bool _isBachelor = false;
   bool _isExistingCustomer = false;
   bool _isPetBottleCustomer = false;
+  bool _isLandline = false;
   bool _isSameAsMobile = false;
   String? _customerVatType;
   DateTime? _followUpDate;
@@ -112,6 +113,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     // Clear all providers, selections, and form fields immediately before fetching remote data
     carePro.changeTab(0);
     carePro.cleardata();
+    carePro.toggleLandline(false);
+    _isLandline = false;
     carePro.clearCustomerSearchData();
     carePro.jobrollSelectionFalse();
     mobPro.clearAll();
@@ -893,6 +896,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
         _isBachelor = false;
         _isExistingCustomer = false;
         _isPetBottleCustomer = false;
+        _isLandline = false;
+        context.read<CustomerCareWebMainProvider>().toggleLandline(false);
         _isSameAsMobile = false;
         _customerVatType = null;
         _followUpDate = null;
@@ -1280,9 +1285,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                     "CORPORATE";
                                         return mobileNumber(
                                           number: value.mobileNumbers[0],
-                                          lable: isCorporate
-                                              ? "Company Primary Number"
-                                              : "Primary Mobile Number",
+                                          lable: log.isLandline
+                                              ? "Landline Number"
+                                              : (isCorporate
+                                                  ? "Company Primary Number"
+                                                  : "Primary Mobile Number"),
                                           index: '0',
                                         );
                                       }
@@ -4200,8 +4207,7 @@ class mobileNumber extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // bool selectedValue = false;
-    final log =
-        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final log = Provider.of<CustomerCareWebMainProvider>(context);
     final int currentIndex = int.tryParse(index) ?? -1;
     // bool? selectedValue;
     return Consumer<MobileNumberProvider>(builder: (context, provider, _) {
@@ -4209,7 +4215,7 @@ class mobileNumber extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            lable,
+            (currentIndex == 0 && log.isLandline) ? 'Landline Number' : lable,
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -4246,8 +4252,10 @@ class mobileNumber extends StatelessWidget {
                     keyboardType: TextInputType.phone,
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(provider.getMaxLength(
-                          provider.getCountryCodeFromNumber(number))),
+                      LengthLimitingTextInputFormatter((currentIndex == 0 && log.isLandline)
+                          ? 8
+                          : provider.getMaxLength(
+                              provider.getCountryCodeFromNumber(number))),
                       TextInputFormatter.withFunction(
                         (oldValue, newValue) {
                           // Allow clearing the field
@@ -4279,8 +4287,10 @@ class mobileNumber extends StatelessWidget {
                         fontFamily: 'Google Poppins'),
                     decoration: InputDecoration(
                       hoverColor: Colors.white,
-                      hintText: provider.formatToShow(number,
-                          provider.getCountryCodeFromNumber(number).dialCode),
+                      hintText: (currentIndex == 0 && log.isLandline)
+                          ? 'Enter landline number'
+                          : provider.formatToShow(number,
+                              provider.getCountryCodeFromNumber(number).dialCode),
                       hintStyle: TextStyle(
                         fontSize: 13,
                         color: Colors.grey[400],
@@ -4374,21 +4384,65 @@ class mobileNumber extends StatelessWidget {
             ],
           ),
           if (currentIndex == 0)
-            Row(
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Checkbox(
-                  value: provider.isPrimaryWhatsapp,
-                  onChanged: (bool? checked) {
-                    if (checked == true) {
-                      log.whatsAppNumberController.text = number;
-                      provider.selectPrimaryAsWhatsapp(number);
-                      provider.setSingleWhatsappNo(number);
-                    } else {
-                      provider.unselectPrimaryAsWhatsapp();
-                    }
-                  },
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Checkbox(
+                      value: log.isLandline ? false : provider.isPrimaryWhatsapp,
+                      onChanged: log.isLandline
+                          ? null
+                          : (bool? checked) {
+                              if (checked == true) {
+                                log.whatsAppNumberController.text = number;
+                                provider.selectPrimaryAsWhatsapp(number);
+                                provider.setSingleWhatsappNo(number);
+                              } else {
+                                provider.unselectPrimaryAsWhatsapp();
+                              }
+                            },
+                    ),
+                    Text(
+                      "Same as Whatsapp Number",
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: log.isLandline ? Colors.grey : null,
+                      ),
+                    ),
+                  ],
                 ),
-                const Text("Same as Whatsapp Number")
+                const SizedBox(width: 8),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Checkbox(
+                      value: log.isLandline,
+                      onChanged: (bool? checked) {
+                        final isLand = checked ?? false;
+                        log.toggleLandline(isLand);
+                        if (isLand) {
+                          if (provider.mobile1Controller.text.length > 8) {
+                            provider.mobile1Controller.text = provider
+                                .mobile1Controller.text
+                                .substring(0, 8);
+                            provider.changeMobileNumber(
+                                '0', provider.mobile1Controller.text);
+                          }
+                          if (provider.isPrimaryWhatsapp) {
+                            provider.unselectPrimaryAsWhatsapp();
+                            log.whatsAppNumberController.clear();
+                          }
+                        }
+                      },
+                    ),
+                    const Text(
+                      "Landline Number",
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ],
+                ),
               ],
             )
         ],
@@ -4455,18 +4509,13 @@ class MobileNumberForm extends StatelessWidget {
                 controller: provider.mobileController,
                 // dynamic label/hint based on corporate selection
                 label: (() {
-                  final isCorporate = context
-                              .read<CustomerCareWebMainProvider>()
-                              .selectedCustomerType ==
+                  final log = context.watch<CustomerCareWebMainProvider>();
+                  if (log.isLandline) return 'Landline Number';
+
+                  final isCorporate = log.selectedCustomerType ==
                           "Corporate Customer" ||
-                      context
-                              .read<CustomerCareWebMainProvider>()
-                              .selectedCustomerType ==
-                          "Corporate" ||
-                      context
-                              .read<CustomerCareWebMainProvider>()
-                              .selectedCustomerType ==
-                          "CORPORATE";
+                      log.selectedCustomerType == "Corporate" ||
+                      log.selectedCustomerType == "CORPORATE";
 
                   return !provider.mobilenumer1 &&
                           provider.mobileNumbers.isNotEmpty
@@ -4477,18 +4526,13 @@ class MobileNumberForm extends StatelessWidget {
                           provider.mobileNumbers.length, isCorporate);
                 })(),
                 hint: (() {
-                  final isCorporate = context
-                              .read<CustomerCareWebMainProvider>()
-                              .selectedCustomerType ==
+                  final log = context.watch<CustomerCareWebMainProvider>();
+                  if (log.isLandline) return 'Enter landline number';
+
+                  final isCorporate = log.selectedCustomerType ==
                           "Corporate Customer" ||
-                      context
-                              .read<CustomerCareWebMainProvider>()
-                              .selectedCustomerType ==
-                          "Corporate" ||
-                      context
-                              .read<CustomerCareWebMainProvider>()
-                              .selectedCustomerType ==
-                          "CORPORATE";
+                      log.selectedCustomerType == "Corporate" ||
+                      log.selectedCustomerType == "CORPORATE";
 
                   return !provider.mobilenumer1 &&
                           provider.mobileNumbers.isNotEmpty
@@ -4616,11 +4660,17 @@ class MobileNumberForm extends StatelessWidget {
                   keyboardType: TextInputType.phone,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(context
-                        .read<MobileNumberProvider>()
-                        .getMaxLength(context
-                            .read<MobileNumberProvider>()
-                            .inputCountryCode)),
+                    LengthLimitingTextInputFormatter(
+                        (context.watch<CustomerCareWebMainProvider>().isLandline &&
+                                (label == 'Primary Mobile Number' ||
+                                    label == 'Company Primary Number' ||
+                                    label == 'Landline Number'))
+                            ? 8
+                            : context
+                                .read<MobileNumberProvider>()
+                                .getMaxLength(context
+                                    .read<MobileNumberProvider>()
+                                    .inputCountryCode)),
                     TextInputFormatter.withFunction(
                       (oldValue, newValue) {
                         // Allow clearing the field
@@ -4697,54 +4747,70 @@ class MobileNumberForm extends StatelessWidget {
 
         // 👇 show only when primary
         if (label == "Primary Mobile Number" ||
-            label == "Company Primary Number")
-
-          ///working
-          // Consumer<MobileNumberProvider>(
-          //   builder: (context, provider, _) {
-          //     final log =
-          //     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-          //
-          //     return Row(
-          //       children: [
-          //         Radio<int?>(
-          //           value: 0, // primary index
-          //           groupValue: provider.selectedIndex,
-          //           onChanged: (int? val) {
-          //             if (provider.selectedIndex == val) {
-          //               provider.unselectWhatsAppIndex(0);
-          //             } else {
-          //               log.whatsAppNumberController.text =
-          //                   controller.text; // primary mobile
-          //               provider.selectWhatsAppIndex(0);
-          //             }
-          //           },
-          //         ),
-          //         const Text("Same as Whatsapp Number"),
-          //       ],
-          //     );
-          //   },
-          // ),
+            label == "Company Primary Number" ||
+            label == "Landline Number")
           Consumer<MobileNumberProvider>(
             builder: (context, provider, _) {
-              final log = Provider.of<CustomerCareWebMainProvider>(context,
-                  listen: false);
+              final log = Provider.of<CustomerCareWebMainProvider>(context);
+              final bool isLandline = log.isLandline;
 
-              return Row(
+              return Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Checkbox(
-                    value: provider.isPrimaryWhatsapp, // ✅ controlled by bool
-                    onChanged: (bool? checked) {
-                      if (checked == true) {
-                        log.whatsAppNumberController.text = controller.text;
-                        provider.selectPrimaryAsWhatsapp(controller.text);
-                        provider.setSingleWhatsappNo(controller.text);
-                      } else {
-                        provider.unselectPrimaryAsWhatsapp();
-                      }
-                    },
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Checkbox(
+                        value: isLandline ? false : provider.isPrimaryWhatsapp,
+                        onChanged: isLandline
+                            ? null
+                            : (bool? checked) {
+                                if (checked == true) {
+                                  log.whatsAppNumberController.text =
+                                      controller.text;
+                                  provider.selectPrimaryAsWhatsapp(
+                                      controller.text);
+                                  provider.setSingleWhatsappNo(controller.text);
+                                } else {
+                                  provider.unselectPrimaryAsWhatsapp();
+                                }
+                              },
+                      ),
+                      Text(
+                        "Same as Whatsapp Number",
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isLandline ? Colors.grey : null,
+                        ),
+                      ),
+                    ],
                   ),
-                  const Text("Same as Whatsapp Number"),
+                  const SizedBox(width: 8),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Checkbox(
+                        value: isLandline,
+                        onChanged: (bool? checked) {
+                          final newVal = checked ?? false;
+                          log.toggleLandline(newVal);
+                          if (newVal) {
+                            if (controller.text.length > 8) {
+                              controller.text = controller.text.substring(0, 8);
+                            }
+                            if (provider.isPrimaryWhatsapp) {
+                              provider.unselectPrimaryAsWhatsapp();
+                              log.whatsAppNumberController.clear();
+                            }
+                          }
+                        },
+                      ),
+                      const Text(
+                        "Landline Number",
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ],
+                  ),
                 ],
               );
             },
@@ -4922,8 +4988,9 @@ Map<String, dynamic> validateForm(
 // Validate Mobile Numbers
   if (mobileNumbers.isEmpty) {
     validationResult['isValid'] = false;
-    validationResult['errors']['mobileNumber'] =
-        'At least one mobile number is required';
+    validationResult['errors']['mobileNumber'] = log.isLandline
+        ? 'Landline number is required'
+        : 'At least one mobile number is required';
   } else {
     for (String number in mobileNumbers) {
       if (!digitOnly.hasMatch(number)) {
@@ -4931,6 +4998,17 @@ Map<String, dynamic> validateForm(
         validationResult['errors']['mobileNumber'] =
             'Mobile number should contain only digits';
         break;
+      }
+    }
+    if (log.isLandline && mobileNumbers.isNotEmpty) {
+      String clean = mobileNumbers[0].replaceAll(RegExp(r'\D'), '');
+      if (clean.startsWith('971')) {
+        clean = clean.substring(3);
+      }
+      if (clean.length != 8) {
+        validationResult['isValid'] = false;
+        validationResult['errors']['mobileNumber'] =
+            'Landline phone number must be 8 digits';
       }
     }
   }
