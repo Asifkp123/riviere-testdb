@@ -2761,7 +2761,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     map["WHATSAPP_COUNTRY_CODE"] = whatsAppCountryCode;
     map["CUSTOMER_PHONE_NUMBERS"] = getPrependedPhoneNumbers();
     map["IS_LANDLINE"] = isLandline;
-    map["isLandline"] = isLandline;
   }
 
   void toggleSameAsMobileNumber(bool value) {
@@ -27666,7 +27665,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         data['COMPANY_NAME'] ?? data['CUSTOMER_NAME'] ?? '';
 
     // === Landline & Credit & Existing Customer Flags ===
-    isLandline = data['IS_LANDLINE'] == true || data['isLandline'] == true;
+    isLandline = data['IS_LANDLINE'] == true;
     isCreditCustomer =
         (data['CREDIT_CUSTOMER'] == 'YES' || data['CREDIT_CUSTOMER'] == true);
     isExistingCustomer = (data['EXISTING_CUSTOMER'] == 'YES' ||

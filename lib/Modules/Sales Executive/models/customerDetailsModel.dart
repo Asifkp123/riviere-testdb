@@ -1151,7 +1151,7 @@ class CustomerDetailsModel {
       referralCode: (map['REFERRAL_CODE'] ?? '').toString(),
       referralByName: (map['REFERAL_BY_NAME'] ?? '').toString(),
       referralByStaffType: (map['REFERAL_BY_STAFF_TYPE'] ?? '').toString(),
-      isLandline: map['IS_LANDLINE'] == true || map['isLandline'] == true,
+      isLandline: map['IS_LANDLINE'] == true,
     );
   }
 

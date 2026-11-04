@@ -5592,7 +5592,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
       map["IS_LANDLINE"] = isLandline;
-      map["isLandline"] = isLandline;
       if (isLandline) {
         map["LANDLINE"] = map["CUSTOMER_PHONE"];
       } else {
@@ -6666,7 +6665,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
       map["IS_LANDLINE"] = isLandline;
-      map["isLandline"] = isLandline;
       if (isLandline) {
         map["LANDLINE"] = map["CUSTOMER_PHONE"];
       } else {
@@ -29710,7 +29708,7 @@ pageSize        : $pageSize
       isBachelor =
           data["CUSTOMER_BACHELOR"] == "YES" || data["BACHELOR"] == "YES";
       isPetBottleCustomer = data["PET_BOTTLE_CUSTOMER"] == "YES";
-      isLandline = data["IS_LANDLINE"] == true || data["isLandline"] == true;
+      isLandline = data["IS_LANDLINE"] == true;
 
       selectedAgents.clear();
       selectedExecutive.clear();
@@ -30412,7 +30410,6 @@ pageSize        : $pageSize
       map["CUSTOMER_PHONE"] = primaryPhone;
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
       map["IS_LANDLINE"] = isLandline;
-      map["isLandline"] = isLandline;
       if (isLandline) {
         map["LANDLINE"] = primaryPhone;
       } else {
