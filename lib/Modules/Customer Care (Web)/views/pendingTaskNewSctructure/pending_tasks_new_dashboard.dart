@@ -2397,6 +2397,41 @@ class TasksListPanel extends StatelessWidget {
                                                       fontSize: 13,
                                                     ),
                                                   ),
+                                                ),sizedBoxWT8,
+                                                  Icon(Icons.badge_outlined,
+                                                    size: 16,
+                                                    color: Colors.grey[600]),
+                                                const SizedBox(width: 4),
+                                                Flexible(
+                                                  child: Text(
+                                                  task.customerCode.isNotEmpty ? task.customerCode : "N/A",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.grey[600],
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                      fontSize: 13,
+                                                    ),
+                                                  ),
+                                                ),
+                                                sizedBoxWT8,
+                                                  Icon(Icons.phone,
+                                                    size: 16,
+                                                    color: Colors.grey[600]),
+                                                const SizedBox(width: 4),
+                                                Flexible(
+                                                  child: Text(
+                                                    (task.customerPhoneNumber
+                                                                ?.isNotEmpty ==
+                                                            true)
+                                                        ? task.customerMainPhoneNumber!
+                                                        : "N/A",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.grey[600],
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                      fontSize: 13,
+                                                    ),
+                                                  ),
                                                 ),
                                               ],
                                             ),
