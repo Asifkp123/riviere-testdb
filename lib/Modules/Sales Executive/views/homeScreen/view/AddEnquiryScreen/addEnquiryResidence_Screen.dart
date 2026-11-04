@@ -398,7 +398,9 @@ class _AddEnquiryResidence_ScreenState
                           child: Row(
                             children: [
                               Text(
-                                "Primary Mobile Number",
+                                provider.isLandline
+                                    ? "Landline Number"
+                                    : "Primary Mobile Number",
                                 style: GoogleFonts.poppins(
                                     textStyle: TextStyle(
                                         color: grey5454,
@@ -424,7 +426,7 @@ class _AddEnquiryResidence_ScreenState
                             color: whiteFFFF,
                           ),
                           child: IntlPhoneField(
-                            disableLengthCheck: false,
+                            disableLengthCheck: provider.isLandline,
                             key: Key(provider.primaryCountryCodeISO),
                             focusNode: phoneFocusNode,
                             initialCountryCode: provider.primaryCountryCodeISO,
@@ -436,6 +438,8 @@ class _AddEnquiryResidence_ScreenState
 
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(
+                                  provider.isLandline ? 8 : 15),
                               TextInputFormatter.withFunction(
                                 (oldValue, newValue) {
                                   // Allow clearing the field
@@ -457,11 +461,14 @@ class _AddEnquiryResidence_ScreenState
                               fontWeight: wt400,
                               color: black0000,
                             ),
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
+                              hintText: provider.isLandline
+                                  ? 'Enter landline number'
+                                  : 'Enter mobile number',
                               counterText: '',
-                              contentPadding: EdgeInsets.symmetric(
+                              contentPadding: const EdgeInsets.symmetric(
                                   vertical: 1, horizontal: 10),
-                              border: OutlineInputBorder(
+                              border: const OutlineInputBorder(
                                 borderSide: BorderSide.none,
                               ),
                             ),
@@ -488,7 +495,12 @@ class _AddEnquiryResidence_ScreenState
                             },
                             validator: (phone) {
                               if (phone == null || phone.number.isEmpty) {
-                                return "Please enter Primary Mobile Number";
+                                return provider.isLandline
+                                    ? "Please enter Landline Number"
+                                    : "Please enter Primary Mobile Number";
+                              }
+                              if (provider.isLandline && phone.number.length != 8) {
+                                return "Landline Phone Number validation Limit to 8";
                               }
                               return null;
                             },
@@ -643,11 +655,59 @@ class _AddEnquiryResidence_ScreenState
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CheckboxListTile(
-                    title: const Text('Same as Primary Number '),
-                    value: provider.isSameAsMobile,
-                    onChanged: (value) =>
-                        provider.toggleSameAsMobileNumber(value!),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                    child: Wrap(
+                      spacing: 16,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Checkbox(
+                              value: provider.isLandline
+                                  ? false
+                                  : provider.isSameAsMobile,
+                              onChanged: provider.isLandline
+                                  ? null
+                                  : (value) => provider
+                                      .toggleSameAsMobileNumber(value ?? false),
+                            ),
+                            Text(
+                              'Same as Whatsapp Number',
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  fontSize: 13,
+                                  color: provider.isLandline
+                                      ? Colors.grey
+                                      : black0000,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Checkbox(
+                              value: provider.isLandline,
+                              onChanged: (value) =>
+                                  provider.toggleLandline(value ?? false),
+                            ),
+                            Text(
+                              'Landline Number',
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  fontSize: 13,
+                                  color: black0000,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2212,9 +2272,27 @@ class _AddEnquiryResidence_ScreenState
                                       FocusScope.of(context)
                                           .requestFocus(phoneFocusNode);
                                       ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(value3.isLandline
+                                              ? 'Please enter Landline Number'
+                                              : 'Please enter Primary Mobile Number'),
+                                          behavior: SnackBarBehavior.floating,
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    if (value3.isLandline &&
+                                        value3.customerPhoneControllers[0].text
+                                                .trim()
+                                                .length !=
+                                            8) {
+                                      FocusScope.of(context)
+                                          .requestFocus(phoneFocusNode);
+                                      ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
                                           content: Text(
-                                              'Please enter Primary Mobile Number'),
+                                              'Landline Phone Number validation Limit to 8'),
                                           behavior: SnackBarBehavior.floating,
                                           backgroundColor: Colors.red,
                                         ),
@@ -2494,9 +2572,28 @@ class _AddEnquiryResidence_ScreenState
                                                     .requestFocus(phoneFocusNode);
                                                 ScaffoldMessenger.of(context)
                                                     .showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(value3.isLandline
+                                                        ? 'Please enter Landline Number'
+                                                        : 'Please enter Primary Mobile Number'),
+                                                    behavior: SnackBarBehavior.floating,
+                                                    backgroundColor: Colors.red,
+                                                  ),
+                                                );
+                                                return;
+                                              }
+                                              if (value3.isLandline &&
+                                                  value3.customerPhoneControllers[0].text
+                                                          .trim()
+                                                          .length !=
+                                                      8) {
+                                                FocusScope.of(context)
+                                                    .requestFocus(phoneFocusNode);
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
                                                   const SnackBar(
                                                     content: Text(
-                                                        'Please enter Primary Mobile Number'),
+                                                        'Landline Phone Number validation Limit to 8'),
                                                     behavior: SnackBarBehavior.floating,
                                                     backgroundColor: Colors.red,
                                                   ),
