@@ -5576,11 +5576,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       if (whatsappNumbers.isEmpty) {
-        if (isSameAsMobile && customerMobileNumbers.isNotEmpty) {
+        if (!isLandline && isSameAsMobile && customerMobileNumbers.isNotEmpty) {
           whatsappNumbers = [customerMobileNumbers[0]];
         } else if (whatsAppNumberController.text.trim().isNotEmpty) {
           whatsappNumbers = [whatsAppNumberController.text.trim()];
-        } else if (customerMobileNumbers.isNotEmpty) {
+        } else if (!isLandline && customerMobileNumbers.isNotEmpty) {
           whatsappNumbers = [customerMobileNumbers[0]];
         }
       }
@@ -5601,9 +5601,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["LANDLINE"] = "";
       }
       map["CUSTOMER_WHATSAP"] =
-          whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
+          whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : (isLandline ? "" : mainNumber);
       map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
-      map["WHATSAPP_NUMBER"] = isSameAsMobile
+      map["WHATSAPP_NUMBER"] = (!isLandline && isSameAsMobile)
           ? (customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "")
           : (whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : "");
       map["EMAIL_ID"] = emailController.text.trim();
