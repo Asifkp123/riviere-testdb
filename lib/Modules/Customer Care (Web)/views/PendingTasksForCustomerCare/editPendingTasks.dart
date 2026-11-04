@@ -130,7 +130,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
         // Auto-check "Same as Whatsapp Number" if the numbers match
         String loadedWhatsappClean = provider.whatsAppNumberController.text.replaceAll(RegExp(r'\D'), '');
         String primaryMobileClean = mobPro.getRawNumberAt(0).replaceAll(RegExp(r'\D'), '');
-        if (loadedWhatsappClean.isNotEmpty && primaryMobileClean.isNotEmpty && loadedWhatsappClean == primaryMobileClean) {
+        if (!_isLandline && loadedWhatsappClean.isNotEmpty && primaryMobileClean.isNotEmpty && loadedWhatsappClean == primaryMobileClean) {
           mobPro.selectWhatsAppIndex(0);
         }
 
@@ -393,13 +393,18 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                 provider.changeMobileNumber(index.toString(), controller.text);
                               }
                               if (isChecked) {
+                                final currentWhatsapp = (logProvider != null &&
+                                        logProvider.whatsAppNumberController.text.isNotEmpty)
+                                    ? logProvider.whatsAppNumberController.text
+                                    : controller.text;
                                 valPro.unselectWhatsAppIndex(index);
+                                valPro.setSingleWhatsappNo(currentWhatsapp);
                                 if (logProvider != null) {
-                                  logProvider.whatsAppNumberController.clear();
+                                  logProvider.whatsAppNumberController.text = currentWhatsapp;
                                   logProvider.updateMobileNumbers(
                                     valPro.mobileNumbers,
                                     valPro.selectedWhatsAppIndexes,
-                                    valPro.manualWhatsappNumber != null ? [valPro.manualWhatsappNumber!] : [],
+                                    [currentWhatsapp],
                                   );
                                 }
                               }
