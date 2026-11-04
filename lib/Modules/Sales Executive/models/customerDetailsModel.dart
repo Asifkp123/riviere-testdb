@@ -104,6 +104,7 @@ class CustomerDetailsModel {
   final String referralCode;
   final String referralByName;
   final String referralByStaffType;
+  final bool isLandline;
   CustomerDetailsModel({
     required this.agreementID,
     required this.addedByName,
@@ -117,6 +118,7 @@ class CustomerDetailsModel {
     this.referralCode = '',
     this.referralByName = '',
     this.referralByStaffType = '',
+    this.isLandline = false,
     this.addedById,
     this.addedByType,
     this.addedByPhone,
@@ -248,6 +250,7 @@ class CustomerDetailsModel {
       petBottleProducts: order.petBottleProducts ?? {},
       orderStatus: '',
       isNewCustomerEnquiry: '',
+      isLandline: false,
     );
   }
 
@@ -298,6 +301,7 @@ class CustomerDetailsModel {
         dndStatus: 'NO',
         remarks: 'Customer prefers delivery before 10 AM',
         authorityName: 'Fatima Hassan',
+        isLandline: false,
         designation: 'Office Manager',
         staffPhone: '+97150789101',
         paymentMode: 'Card',
@@ -462,6 +466,7 @@ class CustomerDetailsModel {
     String? referralCode,
     String? referralByName,
     String? referralByStaffType,
+    bool? isLandline,
   }) {
     return CustomerDetailsModel(
       agreementID: agreementID ?? this.agreementID,
@@ -566,6 +571,7 @@ class CustomerDetailsModel {
       referralCode: referralCode ?? this.referralCode,
       referralByName: referralByName ?? this.referralByName,
       referralByStaffType: referralByStaffType ?? this.referralByStaffType,
+      isLandline: isLandline ?? this.isLandline,
     );
   }
 
@@ -751,6 +757,7 @@ class CustomerDetailsModel {
       referralCode: referralCode,
       referralByName: referralByName,
       referralByStaffType: referralByStaffType,
+      isLandline: isLandline,
     );
   }
 
@@ -1144,6 +1151,7 @@ class CustomerDetailsModel {
       referralCode: (map['REFERRAL_CODE'] ?? '').toString(),
       referralByName: (map['REFERAL_BY_NAME'] ?? '').toString(),
       referralByStaffType: (map['REFERAL_BY_STAFF_TYPE'] ?? '').toString(),
+      isLandline: map['IS_LANDLINE'] == true || map['isLandline'] == true,
     );
   }
 

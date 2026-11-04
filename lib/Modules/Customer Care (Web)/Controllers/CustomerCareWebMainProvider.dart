@@ -5594,10 +5594,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["IS_LANDLINE"] = isLandline;
       map["isLandline"] = isLandline;
       if (isLandline) {
-        map["LANDLINE_NUMBER"] = map["CUSTOMER_PHONE"];
         map["LANDLINE"] = map["CUSTOMER_PHONE"];
       } else {
-        map["LANDLINE_NUMBER"] = "";
         map["LANDLINE"] = "";
       }
       map["CUSTOMER_WHATSAP"] =
@@ -6670,10 +6668,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["IS_LANDLINE"] = isLandline;
       map["isLandline"] = isLandline;
       if (isLandline) {
-        map["LANDLINE_NUMBER"] = map["CUSTOMER_PHONE"];
         map["LANDLINE"] = map["CUSTOMER_PHONE"];
       } else {
-        map["LANDLINE_NUMBER"] = "";
         map["LANDLINE"] = "";
       }
       map["CUSTOMER_WHATSAP"] =
@@ -29714,10 +29710,7 @@ pageSize        : $pageSize
       isBachelor =
           data["CUSTOMER_BACHELOR"] == "YES" || data["BACHELOR"] == "YES";
       isPetBottleCustomer = data["PET_BOTTLE_CUSTOMER"] == "YES";
-      isLandline = data["IS_LANDLINE"] == true ||
-          data["isLandline"] == true ||
-          (data["LANDLINE_NUMBER"] != null &&
-              data["LANDLINE_NUMBER"].toString().isNotEmpty);
+      isLandline = data["IS_LANDLINE"] == true || data["isLandline"] == true;
 
       selectedAgents.clear();
       selectedExecutive.clear();
@@ -30421,10 +30414,8 @@ pageSize        : $pageSize
       map["IS_LANDLINE"] = isLandline;
       map["isLandline"] = isLandline;
       if (isLandline) {
-        map["LANDLINE_NUMBER"] = primaryPhone;
         map["LANDLINE"] = primaryPhone;
       } else {
-        map["LANDLINE_NUMBER"] = "";
         map["LANDLINE"] = "";
       }
       map["CUSTOMER_PRICE"] =
