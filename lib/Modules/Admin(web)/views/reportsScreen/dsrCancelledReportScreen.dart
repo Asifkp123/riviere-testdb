@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +9,7 @@ import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
+import 'package:riviere/Modules/Admin(web)/models/cancelled_dsr_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
@@ -35,6 +38,15 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
 
   int currentPage = 1;
   int rowsPerPage = 50;
+
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _realtimeSubscription;
+  bool _isFirstSnapshot = true;
+
+  @override
+  void dispose() {
+    _realtimeSubscription?.cancel();
+    super.dispose();
+  }
 
   static ReportFilterModel _getTodayDefaultFilter() {
     final now = DateTime.now();
@@ -150,6 +162,151 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
       staffType:
           appliedFilters?.staffType ?? adminPro.selectedStaffTypeReport,
       cancelType: appliedFilters?.cancelType,
+    );
+
+    _setupRealtimeListener();
+  }
+
+  void _setupRealtimeListener() {
+    _realtimeSubscription?.cancel();
+    _isFirstSnapshot = true;
+
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+    final reportsPro = Provider.of<ReportsProvider>(context, listen: false);
+
+    DateTime? fromDate =
+        appliedFilters?.dateRange?.start ?? adminPro.fromCustomerReportDate;
+    DateTime? toDate =
+        appliedFilters?.dateRange?.end ?? adminPro.toCustomerReportDate;
+    String? region =
+        effectiveRegion ?? adminPro.selectedRegionForCustomerReport;
+    String? route =
+        appliedFilters?.route ?? adminPro.selectedRouteNoForReport;
+    String? staff =
+        appliedFilters?.staff ?? adminPro.selectedValueforreport;
+    String? staffType =
+        appliedFilters?.staffType ?? adminPro.selectedStaffTypeReport;
+    String? cancelType = appliedFilters?.cancelType;
+
+    Query<Map<String, dynamic>> query =
+        FirebaseFirestore.instance.collection("CANCELLED_DSR");
+
+    if (fromDate != null && toDate != null) {
+      final start = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+      query = query
+          .where('CANCELLED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+          .where('CANCELLED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+    }
+
+    if (region.trim().isNotEmpty &&
+        region != "Region" &&
+        region != "All") {
+      query = query.where('REGION', isEqualTo: region.trim());
+    }
+
+    if (route.trim().isNotEmpty &&
+        route != "Route" &&
+        route != "All") {
+      query = query.where('ROUTE', isEqualTo: route.trim());
+    }
+
+    if (staff.trim().isNotEmpty &&
+        staff != "Select Staff" &&
+        staff != "All") {
+      query = query.where('CANCELLED_STAFF', isEqualTo: staff.trim());
+    }
+
+    if (staffType.trim().isNotEmpty &&
+        staffType != "Staff Type" &&
+        staffType != "All") {
+      query = query.where('CANCELLED_STAFF_TYPE', isEqualTo: staffType.trim());
+    }
+
+    if (cancelType != null &&
+        cancelType.trim().isNotEmpty &&
+        cancelType != "All" &&
+        cancelType != "Cancel Type") {
+      final lower = cancelType.trim().toLowerCase();
+      if (lower.contains("cancel")) {
+        query = query.where('CANCELLED_TYPE', isEqualTo: 'Customer Cancelled');
+      } else if (lower.contains("unavailable")) {
+        query = query.where('CANCELLED_TYPE', isEqualTo: 'Customer Unavailable');
+      } else {
+        query = query.where('CANCELLED_REASON', isEqualTo: cancelType.trim());
+      }
+    }
+
+    try {
+      query = query.orderBy('CANCELLED_DATE', descending: true);
+    } catch (_) {}
+
+    _realtimeSubscription = query.snapshots().listen(
+      (snapshot) {
+        if (!mounted) return;
+
+        if (_isFirstSnapshot) {
+          _isFirstSnapshot = false;
+          return;
+        }
+
+        final queryText = reportsPro.cancelledDsrSearchQuery.text.trim().toLowerCase();
+
+        for (final change in snapshot.docChanges) {
+          final data = change.doc.data();
+          if (data == null) continue;
+          final docId = change.doc.id;
+          data['id'] = docId;
+          final model = CancelledDsrReportModel.fromMap(data);
+
+          final matchesQuery = queryText.isEmpty ||
+              model.customerName.toLowerCase().contains(queryText) ||
+              model.customerPhone.toLowerCase().contains(queryText) ||
+              model.customerCode.toLowerCase().contains(queryText) ||
+              model.customerId.toLowerCase().contains(queryText) ||
+              model.location.toLowerCase().contains(queryText) ||
+              model.buildingName.toLowerCase().contains(queryText) ||
+              model.cancelledStaff.toLowerCase().contains(queryText) ||
+              model.cancelledStaffType.toLowerCase().contains(queryText);
+
+          if (change.type == DocumentChangeType.added) {
+            final exists = reportsPro.filteredCancelledDsrReportList
+                .any((e) => (e.customerId == model.customerId && e.cancelledDate == model.cancelledDate) || e.customerId == docId);
+            if (!exists && matchesQuery) {
+              reportsPro.filteredCancelledDsrReportList.insert(0, model);
+              reportsPro.cancelledDsrReportList.insert(0, model);
+              reportsPro.cancelledDsrReportDocCount += 1;
+              reportsPro.assignCancelledDsrSerialNumbers(
+                reportsPro.filteredCancelledDsrReportList,
+                start: (reportsPro.cancelledDsrReportCurrentPageIndex *
+                        reportsPro.cancelledDsrReportPageSize) +
+                    1,
+              );
+            }
+          } else if (change.type == DocumentChangeType.modified) {
+            final index = reportsPro.filteredCancelledDsrReportList
+                .indexWhere((e) => e.customerId == model.customerId || e.customerId == docId);
+            if (index != -1) {
+              if (matchesQuery) {
+                reportsPro.filteredCancelledDsrReportList[index] = model;
+              } else {
+                reportsPro.filteredCancelledDsrReportList.removeAt(index);
+              }
+            }
+          } else if (change.type == DocumentChangeType.removed) {
+            reportsPro.filteredCancelledDsrReportList
+                .removeWhere((e) => e.customerId == model.customerId || e.customerId == docId);
+            reportsPro.cancelledDsrReportList
+                .removeWhere((e) => e.customerId == model.customerId || e.customerId == docId);
+            reportsPro.cancelledDsrReportDocCount =
+                (reportsPro.cancelledDsrReportDocCount - 1).clamp(0, 1 << 31);
+          }
+        }
+        setState(() {});
+      },
+      onError: (err) {
+        debugPrint("⚠️ Cancelled DSR realtime listener warning: $err");
+      },
     );
   }
 
@@ -306,6 +463,9 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
           },
           staffs: adminPro.cancelledDsrStaffNames,
           cancelTypes: const [
+            'Customer Cancelled',
+            'Customer Cancel',
+            'Customer Unavailable',
             'Financial Constraints',
             'Dissatisfied with delivery time',
             'Customer On Vacation',
@@ -607,6 +767,7 @@ class DsrCancelledReportTable extends StatelessWidget {
       'Cancelled Type',
       'Cancelled Reason',
       'Cancelled Staff',
+      'Staff Type',
       'Follow Up Staff',
       'Follow Up Remark'
     ];
@@ -627,6 +788,7 @@ class DsrCancelledReportTable extends StatelessWidget {
       160, // Cancelled Type
       220, // Cancelled Reason
       150, // Cancelled Staff
+      140, // Staff Type
       150, // Follow Up Staff
       220, // Follow Up Remark
     ];
@@ -705,6 +867,7 @@ class DsrCancelledReportTable extends StatelessWidget {
                       req.cancelledType,
                       req.cancelledReason,
                       req.cancelledStaff,
+                      req.cancelledStaffType,
                       req.followUpStaff,
                       req.followUpRemark,
                     ];
