@@ -14276,6 +14276,14 @@ pageSize        : $pageSize
           activityObj.rescheduledReason = "-";
         }
 
+        activityObj.cancelledDate = map["CANCELLED_DATE"] ??
+            map["CANCELLED_DATE_MILLIS"] ??
+            map["VACATION_CANCELLED_DATE"] ??
+            map["cancelledDate"] ??
+            map["cancelled_date"] ??
+            map["CANCEL_DATE"] ??
+            "-";
+
         activityList.add(activityObj);
       } catch (e, stacktrace) {
         print(

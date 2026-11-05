@@ -4391,15 +4391,17 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        // Row 6: Rescheduled Date, Rescheduled reason
+        // Row 6: Rescheduled Date, Rescheduled reason, Cancelled date & time
         Row(
           children: [
             Expanded(
                 child: _buildDetailItem('Rescheduled Date',
-                    formatUAEActivityTime(task.rescheduledDate))),
+                    formatDateStringToWords(task.rescheduledDate))),
             Expanded(
                 child:
                     _buildDetailItem('Rescheduled reason', _getSafeString(task.rescheduledReason))),
+            Expanded(
+                child: _buildCancelledDateTimeItem(task)),
             if (task.acknowledgedAt.isNotEmpty &&
                 task.acknowledgedAt != '-' &&
                 task.acknowledgedAt != 'null')
@@ -4687,16 +4689,17 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             _buildDetailItem(
-                                'Delivery Date',
+                                'Delivered Date',
                                 _formatDeliveryDate(
                                     activity.phoneOrderDeliveryDate)),
+                           
                             const SizedBox(height: 16),
+                            _buildDetailItem(
+                                'Delivered Time', _getPhoneOrderDeliveryTime(activity)),
+                                 const SizedBox(height: 16),
                             _buildDetailItem(
                                 'Expected Delivery',
                                 _getPhoneOrderExpectedDelivery(activity)),
-                            const SizedBox(height: 16),
-                            _buildDetailItem(
-                                'Delivery Time', _getPhoneOrderDeliveryTime(activity)),
                             const SizedBox(height: 16),
                             _buildDetailItem('Urgent Order',
                                 activity.urgentOrder ? 'Yes' : 'No'),
@@ -4709,7 +4712,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             const SizedBox(height: 16),
                             _buildDetailItem(
                                 'Rescheduled Date',
-                                formatUAEActivityTime(
+                                formatDateStringToWords(
                                     activity.phoneOrderRescheduledDate.isNotEmpty &&
                                         activity.phoneOrderRescheduledDate != "-"
                                         ? activity.phoneOrderRescheduledDate
@@ -4718,6 +4721,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             _buildDetailItem(
                                 'Rescheduled reason',
                                 _getSafeString(activity.rescheduledReason)),
+                            const SizedBox(height: 16),
+                            _buildCancelledDateTimeItem(activity),
                           ],
                         ),
                       ),
@@ -4730,6 +4735,13 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            _buildDetailItem(
+                                'Effective date',
+                                activity.effectiveDate.year != 1970
+                                    ? DateFormat('dd MMMM yyyy')
+                                        .format(activity.effectiveDate)
+                                    : "-"),
+                            const SizedBox(height: 16),
                             _buildDetailItem(
                                 'Accepted by',
                                 activity.acknowledgedBy.isEmpty ||
@@ -5303,7 +5315,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem(
                     'Rescheduled Date',
-                    formatUAEActivityTime(activity.rescheduledDate),
+                    formatDateStringToWords(activity.rescheduledDate),
                   )),
               Expanded(
                   child: _buildDetailItem(
@@ -5502,7 +5514,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem(
                     'Rescheduled Date',
-                    formatUAEActivityTime(activity.rescheduledDate),
+                    formatDateStringToWords(activity.rescheduledDate),
                   )),
               Expanded(
                   child: _buildDetailItem(
@@ -5672,7 +5684,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       const SizedBox(height: 16),
                       _buildDetailItem(
                         'Rescheduled Date',
-                        formatUAEActivityTime(activity.rescheduledDate),
+                        formatDateStringToWords(activity.rescheduledDate),
                       ),
                       const SizedBox(height: 16),
                       _buildDetailItem(
@@ -5934,7 +5946,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     const SizedBox(height: 8),
                     _buildDetailItem(
                         'Rescheduled Date',
-                        formatUAEActivityTime(activity.rescheduledDate)),
+                        formatDateStringToWords(activity.rescheduledDate)),
                     const SizedBox(height: 8),
                     _buildDetailItem(
                         'Rescheduled reason',
@@ -6129,7 +6141,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   children: [
                     _buildDetailItem(
                         'Rescheduled Date',
-                        formatUAEActivityTime(activity.rescheduledDate)),
+                        formatDateStringToWords(activity.rescheduledDate)),
                     const SizedBox(height: 8),
                     _buildDetailItem(
                         'Rescheduled reason',
@@ -7331,6 +7343,52 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           'Assigned to', activity.assignedExecutiveStaffName)
           : _buildDetailItemList('Assigned to', activity.assignedStaffName);
     }
+  }
+
+  Widget _buildCancelledDateTimeItem(ActivityModel activity) {
+    if (activity.cancelledDate != null &&
+        activity.cancelledDate != "-" &&
+        activity.cancelledDate.toString().trim().isNotEmpty &&
+        activity.cancelledDate.toString().trim() != "null") {
+      return _buildDetailItem(
+          'Cancelled date & time', formatUAEActivityTime(activity.cancelledDate));
+    }
+
+    final isCancelled = activity.phoneOrderDeliveryStatus.toUpperCase() == "CANCELLED" ||
+        activity.cancelledOrderStatus.toUpperCase() == "CANCELLED" ||
+        activity.customerStatus.toUpperCase() == "CANCELLED" ||
+        activity.otherCallStatus.toUpperCase() == "CANCELLED" ||
+        activity.callType.toUpperCase().contains("CANCEL");
+    if (!isCancelled) {
+      return _buildDetailItem('Cancelled date & time', "-");
+    }
+
+    final targetId = activity.phoneOrderId.isNotEmpty && activity.phoneOrderId != "-"
+        ? activity.phoneOrderId
+        : activity.id.trim();
+
+    if (targetId.isEmpty || targetId == "-") {
+      return _buildDetailItem('Cancelled date & time', "-");
+    }
+
+    return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      future: FirebaseFirestore.instance.collection('PHONE_ORDERS').doc(targetId).get(),
+      builder: (context, snapshot) {
+        if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {
+          final data = snapshot.data!.data();
+          if (data != null) {
+            final cDate = data['CANCELLED_DATE'] ??
+                data['CANCELLED_DATE_MILLIS'] ??
+                data['VACATION_CANCELLED_DATE'];
+            if (cDate != null && cDate != "-" && cDate.toString().isNotEmpty) {
+              activity.cancelledDate = cDate;
+              return _buildDetailItem('Cancelled date & time', formatUAEActivityTime(cDate));
+            }
+          }
+        }
+        return _buildDetailItem('Cancelled date & time', "-");
+      },
+    );
   }
 
   Widget _buildDetailItem(String label, dynamic value,

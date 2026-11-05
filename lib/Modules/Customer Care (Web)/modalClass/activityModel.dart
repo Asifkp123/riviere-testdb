@@ -159,6 +159,7 @@ class ActivityModel {
   List<String> assignedExecutiveStaffName = [];
   String statusActionDateTime = "-";
   String stringEffective = "-";
+  dynamic cancelledDate = "-";
   String customerCode = "";
   String section = "-";
 
@@ -1746,6 +1747,10 @@ class ActivityModel {
     activity.ticketId = (map["TICKET_ID"] ?? "").toString().trim();
     activity.phoneOrderId = (map["PHONE_ORDER_ID"] ?? map["ORDER_ID"] ?? docId ?? "").toString().trim();
     activity.serviceRequestId = (map["SERVICE_REQUEST_ID"] ?? "").toString().trim();
+    activity.cancelledDate = map["CANCELLED_DATE"] ??
+        map["CANCELLED_DATE_MILLIS"] ??
+        map["VACATION_CANCELLED_DATE"] ??
+        "-";
     final rawExpected = map["DELIVERY_TIME"] ??
         map["PHONE_ORDER_DELIVERY_TIME"] ??
         map["DELIVERY_TIME_SLOT"] ??
