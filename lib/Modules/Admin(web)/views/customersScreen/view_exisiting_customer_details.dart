@@ -254,7 +254,37 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                       : exData!.customerName ?? "-",
                                 ),
                               ),
-                              if (data!.customerStatus != "ACTIVE")
+                              SizedBox(
+                                width: isWide
+                                    ? constraints.maxWidth / 3 - 20
+                                    : constraints.maxWidth,
+                                child: infoTile(
+                                  title: "Customer Category",
+                                  value: isChangeTab
+                                      ? (data?.classification != null &&
+                                              data!.classification.trim().isNotEmpty
+                                          ? data!.classification
+                                          : "-")
+                                      : (exData?.customerCategory != null &&
+                                              exData!.customerCategory.trim().isNotEmpty
+                                          ? exData!.customerCategory
+                                          : "-"),
+                                ),
+                              ),
+                              SizedBox(
+                                width: isWide
+                                    ? constraints.maxWidth / 3 - 20
+                                    : constraints.maxWidth,
+                                child: infoTile(
+                                  title: "Customer Type",
+                                  value: isChangeTab
+                                      ? _getCustomerTypeForExisting(data)
+                                      : _getCustomerTypeForNew(exData),
+                                ),
+                              ),
+                              if (isChangeTab &&
+                                  data?.customerStatus != null &&
+                                  data!.customerStatus != "ACTIVE")
                                 SizedBox(
                                   width: isWide
                                       ? constraints.maxWidth / 3 - 20
@@ -1199,6 +1229,41 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  String _getCustomerTypeForExisting(CustomerDetailsModel? d) {
+    if (d == null) return "-";
+    final explicitType = d.customerType.trim();
+    if (explicitType.isNotEmpty &&
+        explicitType != '-' &&
+        explicitType.toLowerCase() != 'none') {
+      return explicitType;
+    }
+    List<String> types = [];
+    if (d.oneTimeCustomer.trim().toUpperCase() == 'YES') {
+      types.add('One Time Customer');
+    }
+    if (d.isPetBottleCustomer.trim().toUpperCase() == 'YES') {
+      types.add('Pet Bottle Customer');
+    }
+    if (d.isCreditCustomer.trim().toUpperCase() == 'YES') {
+      types.add('Credit Customer');
+    }
+    if (types.isNotEmpty) {
+      return types.join(', ');
+    }
+    return "-";
+  }
+
+  String _getCustomerTypeForNew(CustomerModel? ed) {
+    if (ed == null) return "-";
+    final explicitType = ed.customerType.trim();
+    if (explicitType.isNotEmpty &&
+        explicitType != '-' &&
+        explicitType.toLowerCase() != 'none') {
+      return explicitType;
+    }
+    return "-";
   }
 
   String calculateNextServiceDate(var serviceDays) {

@@ -153,6 +153,7 @@ class CustomerModel {
   final String currentSupplier;
   final int currentWeeklyConsumption;
   final String customerCategory;
+  final String customerType;
   final String customerId;
   final String customerName;
   final String customerPhone;
@@ -221,6 +222,7 @@ class CustomerModel {
     required this.currentSupplier,
     required this.currentWeeklyConsumption,
     required this.customerCategory,
+    this.customerType = '',
     required this.customerId,
     required this.customerName,
     required this.customerPhone,
@@ -313,6 +315,14 @@ class CustomerModel {
       currentSupplier: json['CURRENT_SUPPLIER']?.toString() ?? '',
       currentWeeklyConsumption: getIntValue(json['CURRENT_WEEKLY_CONSUMPTION'], 0),
       customerCategory: json['CUSTOMER_CATEGORY']?.toString() ?? '',
+      customerType: json['CUSTOMER_TYPE']?.toString() ??
+          (json['PET_BOTTLE_CUSTOMER']?.toString().toUpperCase() == 'YES'
+              ? 'Pet Bottle Customer'
+              : json['ONE_TIME_CUSTOMER']?.toString().toUpperCase() == 'YES'
+                  ? 'One Time Customer'
+                  : json['CREDIT_CUSTOMER']?.toString().toUpperCase() == 'YES'
+                      ? 'Credit Customer'
+                      : ''),
       customerId: json['CUSTOMER_ID']?.toString() ?? '',
       customerName: json['CUSTOMER_NAME']?.toString() ?? '',
       customerPhone: json['CUSTOMER_PHONE']?.toString() ?? '',
