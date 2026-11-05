@@ -3067,9 +3067,82 @@ String formatDateStringToWords(dynamic rawVal) {
   }
 
   if (dt != null) {
+    if (dt.year < 100) {
+      dt = DateTime(dt.year + 2000, dt.month, dt.day, dt.hour, dt.minute, dt.second);
+    }
     return DateFormat('dd MMMM yyyy').format(dt);
   }
   return str;
+}
+
+String formatTimeToAMPM(dynamic rawVal) {
+  if (rawVal == null) return "-";
+  String str = rawVal.toString().trim();
+  if (str.isEmpty || str == '-' || str == 'null' || str == 'N/A' || str == '---') {
+    return "-";
+  }
+
+  if (RegExp(r'^\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)$').hasMatch(str)) {
+    return str;
+  }
+
+  if (rawVal is Timestamp) {
+    return DateFormat('hh:mm a').format(rawVal.toDate());
+  }
+  if (rawVal is DateTime) {
+    return DateFormat('hh:mm a').format(rawVal);
+  }
+
+  final ts = int.tryParse(str);
+  if (ts != null && ts > 0) {
+    DateTime dt = ts.toString().length == 10
+        ? DateTime.fromMillisecondsSinceEpoch(ts * 1000)
+        : DateTime.fromMillisecondsSinceEpoch(ts);
+    final uaeDt = dt.toUtc().add(const Duration(hours: 4));
+    return DateFormat('hh:mm a').format(uaeDt);
+  }
+
+  try {
+    DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(str);
+    return DateFormat('hh:mm a').format(parsedTime);
+  } catch (_) {}
+
+  DateTime? dt = DateTime.tryParse(str);
+  if (dt != null) {
+    return DateFormat('hh:mm a').format(dt);
+  }
+
+  try {
+    DateTime parsedT = DateFormat('hh:mm a').parse(str);
+    return DateFormat('hh:mm a').format(parsedT);
+  } catch (_) {}
+  try {
+    DateTime parsedT = DateFormat('h:mm a').parse(str);
+    return DateFormat('hh:mm a').format(parsedT);
+  } catch (_) {}
+  try {
+    DateTime parsedT = DateFormat('HH:mm:ss').parse(str);
+    return DateFormat('hh:mm a').format(parsedT);
+  } catch (_) {}
+  try {
+    DateTime parsedT = DateFormat('HH:mm').parse(str);
+    return DateFormat('hh:mm a').format(parsedT);
+  } catch (_) {}
+
+  return "-";
+}
+
+String getPhoneOrderDeliveredDate(ActivityModel activity) {
+  if (activity.deliveredDate != null &&
+      activity.deliveredDate != "-" &&
+      activity.deliveredDate.toString().trim().isNotEmpty &&
+      activity.deliveredDate.toString().trim() != "null") {
+    final formattedDate = formatDateStringToWords(activity.deliveredDate);
+    if (formattedDate != "-") {
+      return formattedDate;
+    }
+  }
+  return "-";
 }
 
 String getPhoneOrderExpectedDelivery(ActivityModel activity) {
@@ -3078,64 +3151,19 @@ String getPhoneOrderExpectedDelivery(ActivityModel activity) {
       activity.expectedDelivery != "null" &&
       activity.expectedDelivery != "N/A") {
     return activity.expectedDelivery.trim();
-  } else if (activity.phoneOrderDeliveryTime.isNotEmpty &&
-      activity.phoneOrderDeliveryTime != "-" &&
-      activity.phoneOrderDeliveryTime != "null" &&
-      activity.phoneOrderDeliveryTime != "N/A") {
-    return activity.phoneOrderDeliveryTime.trim();
   }
-
   return "-";
 }
 
 String getPhoneOrderDeliveryTime(ActivityModel activity) {
-  String timeToFormat = "";
-  if (activity.completedByDate.isNotEmpty &&
-      activity.completedByDate != "-" &&
-      activity.completedByDate != "null" &&
-      activity.completedByDate != "N/A") {
-    timeToFormat = activity.completedByDate;
-  } else if (activity.statusActionDateTime.isNotEmpty &&
-      activity.statusActionDateTime != "-" &&
-      activity.statusActionDateTime != "null" &&
-      activity.statusActionDateTime != "N/A" &&
-      (activity.phoneOrderDeliveryStatus.trim().toUpperCase() == 'DELIVERED' ||
-          activity.phoneOrderDeliveryStatus.trim().toUpperCase() == 'COMPLETED')) {
-    timeToFormat = activity.statusActionDateTime;
+  if (activity.deliveredDate != null &&
+      activity.deliveredDate != "-" &&
+      activity.deliveredDate.toString().trim().isNotEmpty &&
+      activity.deliveredDate.toString().trim() != "null") {
+    final t = formatTimeToAMPM(activity.deliveredDate);
+    if (t != "-") return t;
   }
-
-  if (timeToFormat.isEmpty ||
-      timeToFormat == "-" ||
-      timeToFormat == "null" ||
-      timeToFormat == "N/A") {
-    return "-";
-  }
-
-  String trimmed = timeToFormat.trim();
-  if (RegExp(r'^\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)$').hasMatch(trimmed)) {
-    return trimmed;
-  }
-
-  try {
-    DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(trimmed);
-    return DateFormat('hh:mm a').format(parsedTime);
-  } catch (_) {}
-
-  DateTime? parsed = DateTime.tryParse(trimmed);
-  if (parsed != null) {
-    DateTime uaeDateTime = parsed.toUtc().add(const Duration(hours: 4));
-    return DateFormat('hh:mm a').format(uaeDateTime);
-  }
-  try {
-    DateTime parsedSimple = DateFormat('HH:mm:ss').parse(trimmed);
-    return DateFormat('hh:mm a').format(parsedSimple);
-  } catch (_) {}
-  try {
-    DateTime parsedHourMin = DateFormat('HH:mm').parse(trimmed);
-    return DateFormat('hh:mm a').format(parsedHourMin);
-  } catch (_) {}
-
-  return trimmed;
+  return "-";
 }
 
 String getActivityType(String type) {
@@ -4688,18 +4716,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildDetailItem(
-                                'Delivered Date',
-                                _formatDeliveryDate(
-                                    activity.phoneOrderDeliveryDate)),
-                           
-                            const SizedBox(height: 16),
-                            _buildDetailItem(
-                                'Delivered Time', _getPhoneOrderDeliveryTime(activity)),
-                                 const SizedBox(height: 16),
-                            _buildDetailItem(
-                                'Expected Delivery',
-                                _getPhoneOrderExpectedDelivery(activity)),
+                            _buildDeliveredAndExpectedSection(activity),
                             const SizedBox(height: 16),
                             _buildDetailItem('Urgent Order',
                                 activity.urgentOrder ? 'Yes' : 'No'),
@@ -5226,6 +5243,130 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
   // Helper method to format delivery time (COMPLETED_BY_DATE with UAE time conversion) for phone orders
   String _getPhoneOrderDeliveryTime(ActivityModel activity) {
     return getPhoneOrderDeliveryTime(activity);
+  }
+
+  Future<void> _resolvePhoneOrderDeliveryFields(ActivityModel activity) async {
+    final hasDelivered = activity.deliveredDate != null &&
+        activity.deliveredDate != "-" &&
+        activity.deliveredDate.toString().trim().isNotEmpty &&
+        activity.deliveredDate.toString().trim() != "null";
+    final hasExpected = activity.expectedDelivery.isNotEmpty &&
+        activity.expectedDelivery != "-" &&
+        activity.expectedDelivery != "null" &&
+        activity.expectedDelivery != "N/A";
+
+    if (hasDelivered && hasExpected) return;
+
+    void extractFields(Map<String, dynamic>? data) {
+      if (data == null) return;
+      if (!hasDelivered) {
+        final dDate = data['DELIVERED_DATE'];
+        if (dDate != null && dDate != "-" && dDate.toString().trim().isNotEmpty && dDate != "null") {
+          activity.deliveredDate = dDate;
+        }
+      }
+      if (!hasExpected) {
+        final exp = data['EXPECTED_DELIVERY'];
+        if (exp != null && exp != "-" && exp.toString().trim().isNotEmpty && exp != "null") {
+          activity.expectedDelivery = exp.toString().trim();
+        }
+      }
+    }
+
+    final id = activity.id.trim();
+    final pId = activity.phoneOrderId.trim();
+    final orderNum = activity.orderNumber.trim();
+
+    if (id.isNotEmpty && id != "-") {
+      try {
+        final doc = await FirebaseFirestore.instance.collection('CUSTOMER_CARE_LOGS').doc(id).get();
+        if (doc.exists && doc.data() != null) {
+          extractFields(doc.data());
+        }
+      } catch (_) {}
+    }
+
+    if (pId.isNotEmpty && pId != "-") {
+      try {
+        final doc = await FirebaseFirestore.instance.collection('PHONE_ORDERS').doc(pId).get();
+        if (doc.exists && doc.data() != null) {
+          extractFields(doc.data());
+        }
+      } catch (_) {}
+    }
+
+    if (id.isNotEmpty && id != "-") {
+      try {
+        final doc = await FirebaseFirestore.instance.collection('PHONE_ORDERS').doc(id).get();
+        if (doc.exists && doc.data() != null) {
+          extractFields(doc.data());
+        }
+      } catch (_) {}
+    }
+
+    if (orderNum.isNotEmpty && orderNum != "-") {
+      try {
+        final qs = await FirebaseFirestore.instance
+            .collection('PHONE_ORDERS')
+            .where('ORDER_NUMBER', isEqualTo: orderNum)
+            .limit(1)
+            .get();
+        if (qs.docs.isNotEmpty) {
+          extractFields(qs.docs.first.data());
+        }
+      } catch (_) {}
+    }
+  }
+
+  Widget _buildDeliveredAndExpectedSection(ActivityModel activity) {
+    final hasDelivered = activity.deliveredDate != null &&
+        activity.deliveredDate != "-" &&
+        activity.deliveredDate.toString().trim().isNotEmpty &&
+        activity.deliveredDate.toString().trim() != "null";
+    final hasExpected = activity.expectedDelivery.isNotEmpty &&
+        activity.expectedDelivery != "-" &&
+        activity.expectedDelivery != "null" &&
+        activity.expectedDelivery != "N/A";
+
+    final isDelivered = getPhoneOrderDeliveredDate(activity) != "-" &&
+        activity.phoneOrderDeliveryStatus.trim().toUpperCase() != "CANCELLED" &&
+        activity.cancelledOrderStatus.trim().toUpperCase() != "CANCELLED";
+
+    if (hasDelivered && hasExpected) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (isDelivered) ...[
+            _buildDetailItem('Delivered Date', getPhoneOrderDeliveredDate(activity)),
+            const SizedBox(height: 16),
+            _buildDetailItem('Delivered Time', getPhoneOrderDeliveryTime(activity)),
+            const SizedBox(height: 16),
+          ],
+          _buildDetailItem('Expected Delivery', getPhoneOrderExpectedDelivery(activity)),
+        ],
+      );
+    }
+
+    return FutureBuilder<void>(
+      future: _resolvePhoneOrderDeliveryFields(activity),
+      builder: (context, snapshot) {
+        final isDelivResolved = getPhoneOrderDeliveredDate(activity) != "-" &&
+            activity.phoneOrderDeliveryStatus.trim().toUpperCase() != "CANCELLED" &&
+            activity.cancelledOrderStatus.trim().toUpperCase() != "CANCELLED";
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isDelivResolved) ...[
+              _buildDetailItem('Delivered Date', getPhoneOrderDeliveredDate(activity)),
+              const SizedBox(height: 16),
+              _buildDetailItem('Delivered Time', getPhoneOrderDeliveryTime(activity)),
+              const SizedBox(height: 16),
+            ],
+            _buildDetailItem('Expected Delivery', getPhoneOrderExpectedDelivery(activity)),
+          ],
+        );
+      },
+    );
   }
 
   Widget _buildTicketDetailsCard(ActivityModel activity, BuildContext context) {
@@ -7345,6 +7486,127 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     }
   }
 
+  Future<dynamic> _resolveCancelledDate(ActivityModel activity) async {
+    if (activity.cancelledDate != null &&
+        activity.cancelledDate != "-" &&
+        activity.cancelledDate.toString().trim().isNotEmpty &&
+        activity.cancelledDate.toString().trim() != "null") {
+      return activity.cancelledDate;
+    }
+
+    dynamic extractDate(Map<String, dynamic>? data) {
+      if (data == null) return null;
+      final val = data['CANCELLED_DATE'] ??
+          data['CANCELLED_DATE_MILLIS'] ??
+          data['VACATION_CANCELLED_DATE'] ??
+          data['CANCEL_DATE'] ??
+          data['CANCELLATION_DATE'] ??
+          data['CANCELLED_AT'] ??
+          data['STATUS_ACTION_DATE_TIME'] ??
+          data['cancelledDate'] ??
+          data['cancelled_date'];
+      if (val != null && val != "-" && val.toString().trim().isNotEmpty && val.toString().trim() != "null") {
+        return val;
+      }
+      return null;
+    }
+
+    final id = activity.id.trim();
+    final pId = activity.phoneOrderId.trim();
+    final orderNum = activity.orderNumber.trim();
+
+    // 1. Check CUSTOMER_CARE_LOGS by activity.id
+    if (id.isNotEmpty && id != "-") {
+      try {
+        final doc = await FirebaseFirestore.instance.collection('CUSTOMER_CARE_LOGS').doc(id).get();
+        if (doc.exists && doc.data() != null) {
+          final d = extractDate(doc.data());
+          if (d != null) {
+            activity.cancelledDate = d;
+            return d;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 2. Check CUSTOMER_LOGS by activity.id
+    if (id.isNotEmpty && id != "-") {
+      try {
+        final doc = await FirebaseFirestore.instance.collection('CUSTOMER_LOGS').doc(id).get();
+        if (doc.exists && doc.data() != null) {
+          final d = extractDate(doc.data());
+          if (d != null) {
+            activity.cancelledDate = d;
+            return d;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 3. Check PHONE_ORDERS by activity.phoneOrderId
+    if (pId.isNotEmpty && pId != "-") {
+      try {
+        final doc = await FirebaseFirestore.instance.collection('PHONE_ORDERS').doc(pId).get();
+        if (doc.exists && doc.data() != null) {
+          final d = extractDate(doc.data());
+          if (d != null) {
+            activity.cancelledDate = d;
+            return d;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 4. Check PHONE_ORDERS by activity.id
+    if (id.isNotEmpty && id != "-") {
+      try {
+        final doc = await FirebaseFirestore.instance.collection('PHONE_ORDERS').doc(id).get();
+        if (doc.exists && doc.data() != null) {
+          final d = extractDate(doc.data());
+          if (d != null) {
+            activity.cancelledDate = d;
+            return d;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 5. Query PHONE_ORDERS by ORDER_NUMBER
+    if (orderNum.isNotEmpty && orderNum != "-") {
+      try {
+        final qs = await FirebaseFirestore.instance
+            .collection('PHONE_ORDERS')
+            .where('ORDER_NUMBER', isEqualTo: orderNum)
+            .limit(1)
+            .get();
+        if (qs.docs.isNotEmpty) {
+          final d = extractDate(qs.docs.first.data());
+          if (d != null) {
+            activity.cancelledDate = d;
+            return d;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 6. Check CUSTOMER_CARE_PENDING_TASKS
+    final pendingId = pId.isNotEmpty && pId != "-" ? pId : id;
+    if (pendingId.isNotEmpty && pendingId != "-") {
+      try {
+        final doc = await FirebaseFirestore.instance.collection('CUSTOMER_CARE_PENDING_TASKS').doc(pendingId).get();
+        if (doc.exists && doc.data() != null) {
+          final d = extractDate(doc.data());
+          if (d != null) {
+            activity.cancelledDate = d;
+            return d;
+          }
+        }
+      } catch (_) {}
+    }
+
+    return "-";
+  }
+
   Widget _buildCancelledDateTimeItem(ActivityModel activity) {
     if (activity.cancelledDate != null &&
         activity.cancelledDate != "-" &&
@@ -7358,33 +7620,18 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         activity.cancelledOrderStatus.toUpperCase() == "CANCELLED" ||
         activity.customerStatus.toUpperCase() == "CANCELLED" ||
         activity.otherCallStatus.toUpperCase() == "CANCELLED" ||
-        activity.callType.toUpperCase().contains("CANCEL");
+        activity.callType.toUpperCase().contains("CANCEL") ||
+        (activity.cancelledByName.isNotEmpty && activity.cancelledByName != "-") ||
+        (activity.cancellationReason.isNotEmpty && activity.cancellationReason != "-");
     if (!isCancelled) {
       return _buildDetailItem('Cancelled date & time', "-");
     }
 
-    final targetId = activity.phoneOrderId.isNotEmpty && activity.phoneOrderId != "-"
-        ? activity.phoneOrderId
-        : activity.id.trim();
-
-    if (targetId.isEmpty || targetId == "-") {
-      return _buildDetailItem('Cancelled date & time', "-");
-    }
-
-    return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      future: FirebaseFirestore.instance.collection('PHONE_ORDERS').doc(targetId).get(),
+    return FutureBuilder<dynamic>(
+      future: _resolveCancelledDate(activity),
       builder: (context, snapshot) {
-        if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {
-          final data = snapshot.data!.data();
-          if (data != null) {
-            final cDate = data['CANCELLED_DATE'] ??
-                data['CANCELLED_DATE_MILLIS'] ??
-                data['VACATION_CANCELLED_DATE'];
-            if (cDate != null && cDate != "-" && cDate.toString().isNotEmpty) {
-              activity.cancelledDate = cDate;
-              return _buildDetailItem('Cancelled date & time', formatUAEActivityTime(cDate));
-            }
-          }
+        if (snapshot.hasData && snapshot.data != null && snapshot.data != "-") {
+          return _buildDetailItem('Cancelled date & time', formatUAEActivityTime(snapshot.data));
         }
         return _buildDetailItem('Cancelled date & time', "-");
       },

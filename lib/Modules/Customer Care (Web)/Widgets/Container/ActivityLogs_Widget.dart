@@ -87,6 +87,9 @@ class ActivityLogs_Widget extends StatelessWidget {
       }
 
       if (dt != null) {
+        if (dt.year < 100) {
+          dt = DateTime(dt.year + 2000, dt.month, dt.day, dt.hour, dt.minute, dt.second);
+        }
         return DateFormat('dd MMMM yyyy').format(dt);
       }
     } catch (_) {}
@@ -100,6 +103,13 @@ class ActivityLogs_Widget extends StatelessWidget {
     if (str.isEmpty || str == '-' || str == 'null' || str == 'N/A' || str == '---') return "-";
 
     try {
+      if (rawVal is Timestamp) {
+        return DateFormat('hh:mm a').format(rawVal.toDate());
+      }
+      if (rawVal is DateTime) {
+        return DateFormat('hh:mm a').format(rawVal);
+      }
+
       final timeTs = int.tryParse(str);
       if (timeTs != null && timeTs > 0) {
         DateTime dt = timeTs.toString().length == 10
@@ -114,6 +124,14 @@ class ActivityLogs_Widget extends StatelessWidget {
         return DateFormat('hh:mm a').format(dt);
       }
 
+      try {
+        DateTime parsedT = DateFormat('yyyy-MM-dd HH:mm:ss').parse(str);
+        return DateFormat('hh:mm a').format(parsedT);
+      } catch (_) {}
+      try {
+        DateTime parsedT = DateFormat('dd-MM-yyyy HH:mm:ss').parse(str);
+        return DateFormat('hh:mm a').format(parsedT);
+      } catch (_) {}
       try {
         DateTime parsedT = DateFormat('hh:mm a').parse(str);
         return DateFormat('hh:mm a').format(parsedT);
@@ -132,7 +150,7 @@ class ActivityLogs_Widget extends StatelessWidget {
       } catch (_) {}
     } catch (_) {}
 
-    return str;
+    return "-";
   }
 
 
@@ -668,52 +686,145 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Row(
+                Builder(
+                  builder: (context) {
+                    final hasDelivered = log.deliveredDate != null &&
+                        log.deliveredDate != "-" &&
+                        log.deliveredDate.toString().trim().isNotEmpty &&
+                        log.deliveredDate.toString().trim() != "null";
+                    final formattedDeliveredDate = hasDelivered
+                        ? _formatDateStringToWords(log.deliveredDate)
+                        : "-";
+
+                    final cardStatus = _getCardStatusText(log, log.callType, allLogs: allLogs)
+                        .trim()
+                        .toUpperCase();
+                    final isCancelled = cardStatus == "CANCELLED" ||
+                        log.phoneOrderDeliveryStatus.trim().toUpperCase() == "CANCELLED" ||
+                        log.cancelledOrderStatus.trim().toUpperCase() == "CANCELLED";
+
+                    final isRescheduled = cardStatus == "RESCHEDULED" ||
+                        cardStatus == "RESCHEDULE" ||
+                        log.phoneOrderDeliveryStatus.trim().toUpperCase() == "RESCHEDULED" ||
+                        log.calledStatus.trim().toUpperCase() == "RESCHEDULED" ||
+                        log.customerStatus.trim().toUpperCase() == "RESCHEDULED" ||
+                        log.otherCallStatus.trim().toUpperCase() == "RESCHEDULED";
+
+                    final isDelivered = hasDelivered &&
+                        formattedDeliveredDate != "-" &&
+                        !isCancelled &&
+                        !isRescheduled;
+                    final formattedDeliveredTime = isDelivered
+                        ? _formatTimeString(log.deliveredDate)
+                        : "-";
+
+                    final formattedEffectiveDate = log.effectiveDate.year != 1970
+                        ? _formatDateStringToWords(log.effectiveDate)
+                        : (log.stringEffective != "-" && log.stringEffective.isNotEmpty
+                            ? _formatDateStringToWords(log.stringEffective)
+                            : "-");
+
+                    final dynamic rawRescheduledDate = (log.phoneOrderRescheduledDate.isNotEmpty &&
+                            log.phoneOrderRescheduledDate != "-" &&
+                            log.phoneOrderRescheduledDate != "null")
+                        ? log.phoneOrderRescheduledDate
+                        : (log.rescheduledDate.isNotEmpty &&
+                                log.rescheduledDate != "-" &&
+                                log.rescheduledDate != "null")
+                            ? log.rescheduledDate
+                            : "-";
+                    final formattedRescheduledDate = rawRescheduledDate != "-"
+                        ? _formatDateStringToWords(rawRescheduledDate)
+                        : "-";
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text_Widget(
-                          text: "Delivery Date :",
-                          fontSize: font11,
-                          fontweight: wt400,
-                          color: grey5454,
+                        Row(
+                          children: [
+                            Text_Widget(
+                              text: "Effective date :",
+                              fontSize: font11,
+                              fontweight: wt400,
+                              color: grey5454,
+                            ),
+                            sizedBoxWT10,
+                            Text_Widget(
+                              text: formattedEffectiveDate,
+                              fontSize: font12,
+                              fontweight: wt500,
+                              color: black1111,
+                            ),
+                          ],
                         ),
-                        sizedBoxWT10,
-                        Text_Widget(
-                          text: _formatDateStringToWords(log.deliveryDate),
-                          fontSize: font12,
-                          fontweight: wt500,
-                          color: black1111,
-                        ),
-                      ],
-                    ),
-                    if (log.deliveryTime.isNotEmpty && log.deliveryTime != "-") ...[
-                      const SizedBox(height: 3),
-                      Row(
-                        children: [
-                          Text_Widget(
-                            text: "Delivery Time :",
-                            fontSize: font11,
-                            fontweight: wt400,
-                            color: grey5454,
-                          ),
-                          sizedBoxWT10,
-                          Text_Widget(
-                            text: _formatTimeString(log.deliveryTime),
-                            fontSize: font12,
-                            fontweight: wt500,
-                            color: black1111,
+                        if (isRescheduled && formattedRescheduledDate != "-") ...[
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: "Rescheduled Date :",
+                                fontSize: font11,
+                                fontweight: wt400,
+                                color: grey5454,
+                              ),
+                              sizedBoxWT10,
+                              Text_Widget(
+                                text: formattedRescheduledDate,
+                                fontSize: font12,
+                                fontweight: wt500,
+                                color: black1111,
+                              ),
+                            ],
                           ),
                         ],
-                      ),
-                    ],
-                    if (log.acknowledgmentStatus.isNotEmpty &&
-                        log.acknowledgmentStatus != "-") ...[
-                      const SizedBox(height: 6),
-                      _buildAcknowledgmentBadge(log),
-                    ],
-                  ],
+                        if (isDelivered) ...[
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: "Delivery Date :",
+                                fontSize: font11,
+                                fontweight: wt400,
+                                color: grey5454,
+                              ),
+                              sizedBoxWT10,
+                              Text_Widget(
+                                text: formattedDeliveredDate,
+                                fontSize: font12,
+                                fontweight: wt500,
+                                color: black1111,
+                              ),
+                            ],
+                          ),
+                          if (formattedDeliveredTime != "-") ...[
+                            const SizedBox(height: 3),
+                            Row(
+                              children: [
+                                Text_Widget(
+                                  text: "Delivery Time :",
+                                  fontSize: font11,
+                                  fontweight: wt400,
+                                  color: grey5454,
+                                ),
+                                sizedBoxWT10,
+                                Text_Widget(
+                                  text: formattedDeliveredTime,
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                  color: black1111,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                        if (log.acknowledgmentStatus.isNotEmpty &&
+                            log.acknowledgmentStatus != "-") ...[
+                          const SizedBox(height: 6),
+                          _buildAcknowledgmentBadge(log),
+                        ],
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
@@ -1841,10 +1952,21 @@ class ActivityLogs_Widget extends StatelessWidget {
                 : log.subIssue);
     }
 
+    final bool isLogRescheduled = log.otherCallStatus.trim().toUpperCase() == "RESCHEDULED" ||
+        log.calledStatus.trim().toUpperCase() == "RESCHEDULED" ||
+        log.customerStatus.trim().toUpperCase() == "RESCHEDULED";
+
     String dateLabel = "Date :";
     String dateValue = "-";
 
-    if (log.callType.toUpperCase() == "SHIFT_LOCATION") {
+    if (isLogRescheduled) {
+      dateLabel = "Rescheduled Date :";
+      dateValue = (log.phoneOrderRescheduledDate.isNotEmpty && log.phoneOrderRescheduledDate != "-")
+          ? log.phoneOrderRescheduledDate
+          : (log.rescheduledDate.isNotEmpty && log.rescheduledDate != "-")
+              ? log.rescheduledDate
+              : (log.deliveryDate.isNotEmpty && log.deliveryDate != "-" ? log.deliveryDate : log.date);
+    } else if (log.callType.toUpperCase() == "SHIFT_LOCATION") {
       dateLabel = "Shift Date :";
       dateValue = log.shiftedDate.isNotEmpty && log.shiftedDate != "-"
           ? log.shiftedDate

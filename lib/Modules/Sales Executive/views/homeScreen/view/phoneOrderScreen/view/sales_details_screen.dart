@@ -7024,6 +7024,22 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     showConfirmationDialog(context);
     salesmanPro.setSaleInProgress(true);
 
+    final now = DateTime.now().toUtc();
+    final uaeTime = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour + 4,
+      now.minute,
+      now.second,
+    );
+    final String deliveredDateTimeStr = "${uaeTime.year}-"
+        "${uaeTime.month.toString().padLeft(2, '0')}-"
+        "${uaeTime.day.toString().padLeft(2, '0')} "
+        "${uaeTime.hour.toString().padLeft(2, '0')}:"
+        "${uaeTime.minute.toString().padLeft(2, '0')}:"
+        "${uaeTime.second.toString().padLeft(2, '0')}";
+
     try {
       await salesmanPro.addDailySales(
         context,
@@ -7034,6 +7050,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         widget.fromShiftLocation,
         ticketData: widget.ticketData,
       );
+
+      if (widget.phoneOrderId != null && widget.phoneOrderId.isNotEmpty) {
+        FirebaseFirestore.instance
+            .collection('PHONE_ORDERS')
+            .doc(widget.phoneOrderId)
+            .set({'DELIVERED_DATE': deliveredDateTimeStr}, SetOptions(merge: true))
+            .catchError((_) => Future.value());
+      }
     } catch (e) {
       print("DEBUG: Sale failed in handleSale: $e");
       salesmanPro.setSaleInProgress(false);
