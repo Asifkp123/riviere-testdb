@@ -1064,6 +1064,7 @@
   5. In `Salesman` and `Driver` sales details screens, attached `onPressed` on "Scan Barcode and Redeem" to open `ShowCouponLeafScanDialog`.
   6. In `store_manager_web_controller.dart`, `casher_controller.dart`, and `salesExecutiveProvider.dart`, standardized `COUPONBOOKS/{bookId}/history` subcollection document IDs and internal `'id'` fields to always use `DateTime.now().millisecondsSinceEpoch.toString()` (millisecond epoch) instead of Firestore auto-generated alphanumeric IDs ("abcd"), guaranteeing clean numeric document keys and chronological sorting in Firestore console.
   7. In `salesExecutiveProvider.dart` (`verifyCouponLeafBarcode`), commented out customer ownership verification to permit redemption of legacy/bearer coupon leaves that do not have a bound customer ID.
+  8. In `admin_controllers.dart` and `couponsScreen.dart`, added `importLegacySoldCouponBooksExcel` and UI button "Import Sold Books (Excel)" to batch-import legacy client-provided sold books into `COUPONBOOKS` and `COUPONBOOKS/{docId}/history` with zero stock/bill corruption. Additionally provided `import_legacy_books.js` CLI importer.
 ---
 
 ### 30. Customers BigQuery Daily Snapshot Auto-Refresh Automation (`node-cron` UAE Timezone)

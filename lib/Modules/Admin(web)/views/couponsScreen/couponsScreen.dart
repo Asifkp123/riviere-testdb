@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/rearrangeCouponsScreen.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CouponsScreen extends StatefulWidget {
@@ -168,6 +169,17 @@ class _CouponsScreenState extends State<CouponsScreen> {
                 //   },
                 //   height: 50,
                 // ),
+                sizedBoxWT15,
+                SecondaryButton_Widget(
+                  text: adminProvider.isImportingLegacyBooks
+                      ? 'Importing Books...'
+                      : 'Import Sold Books (Excel)',
+                  fontSize: 16,
+                  height: 50,
+                  onPressed: adminProvider.isImportingLegacyBooks
+                      ? () {}
+                      : () => adminProvider.importLegacySoldCouponBooksExcel(context),
+                ),
                 sizedBoxWT15,
                 if (adminProvider.canAdd('coupons'))
                   PrimaryButton_Widget(
