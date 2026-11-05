@@ -47627,6 +47627,179 @@ $st
     await fetchAdminCoupons();
   }
 
+  bool isImportingLegacyBooks = false;
+
+  /// Imports legacy / client-provided sold coupon books from an Excel file (.xlsx) into Firestore COUPONBOOKS collection
+  Future<void> importLegacySoldCouponBooksExcel(BuildContext context) async {
+    try {
+      final FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['xlsx'],
+        withData: true,
+      );
+
+      if (result == null || result.files.isEmpty || result.files.single.bytes == null) {
+        debugPrint("No file selected for legacy coupon import.");
+        return;
+      }
+
+      isImportingLegacyBooks = true;
+      notifyListeners();
+
+      final bytes = result.files.single.bytes!;
+      final excel = Excel.decodeBytes(bytes);
+
+      int totalImported = 0;
+      WriteBatch batch = db.batch();
+      int batchCount = 0;
+
+      // Cache coupon master prices so we don't query Firestore repeatedly
+      final Map<String, Map<String, dynamic>> couponMasterCache = {};
+
+      for (final table in excel.tables.keys) {
+        final sheet = excel.tables[table];
+        if (sheet == null || sheet.rows.isEmpty) continue;
+
+        // Skip row 0 (Header: bookNumber, couponId, couponName, leafnumbers)
+        for (int i = 1; i < sheet.rows.length; i++) {
+          final row = sheet.rows[i];
+          if (row.isEmpty) continue;
+
+          final bookNumberRaw = row[0]?.value?.toString().trim() ?? '';
+          final couponId = row[1]?.value?.toString().trim() ?? '';
+          final couponName = row[2]?.value?.toString().trim() ?? '';
+          final leafnumbersRaw = row[3]?.value?.toString().trim() ?? '';
+
+          if (bookNumberRaw.isEmpty || couponId.isEmpty || leafnumbersRaw.isEmpty) {
+            continue; // Skip invalid or blank rows
+          }
+
+          final int bookNumber = int.tryParse(bookNumberRaw) ?? 0;
+
+          // Parse comma-separated leaf barcodes into List<String>
+          final List<String> leafNumbers = leafnumbersRaw
+              .split(',')
+              .map((e) => e.trim().toUpperCase())
+              .where((e) => e.isNotEmpty)
+              .toList();
+
+          if (leafNumbers.isEmpty) continue;
+
+          // Extract series prefix (e.g. "XX" from "XX1")
+          final match = RegExp(r'^([A-Z]+)').firstMatch(leafNumbers.first);
+          final String seriesName = match != null ? match.group(1)! : '';
+          final String bookId = "$seriesName$bookNumber";
+          final String docId = "${couponId}_$bookId";
+
+          // Fetch coupon metadata from cache or COUPONS collection
+          if (!couponMasterCache.containsKey(couponId)) {
+            final couponDoc = await db.collection('COUPONS').doc(couponId).get();
+            if (couponDoc.exists) {
+              couponMasterCache[couponId] = couponDoc.data() ?? {};
+            } else {
+              couponMasterCache[couponId] = {};
+            }
+          }
+
+          final cData = couponMasterCache[couponId]!;
+          final double couponBookPrice =
+              (cData['COUPON_PRICE'] ?? cData['couponPrice'] ?? 0).toDouble();
+          final double leafPrice = (cData['COUPON_LEAF_CALCULATION_PRICE'] ??
+                  (couponBookPrice / (leafNumbers.isNotEmpty ? leafNumbers.length : 1)))
+              .toDouble();
+          final String regionId =
+              (cData['REGION_ID'] ?? cData['regionId'] ?? '').toString();
+          final String regionName =
+              (cData['REGION'] ?? cData['region'] ?? 'Al Barsha').toString();
+
+          // Prepare COUPONBOOKS document
+          final bookRef = db.collection('COUPONBOOKS').doc(docId);
+          batch.set(bookRef, {
+            'bookId': bookId,
+            'bookNumber': bookNumber,
+            'seriesName': seriesName,
+            'couponId': couponId,
+            'couponName': couponName,
+            'leafnumbers': leafNumbers,
+            'leafNumbers': leafNumbers,
+            'firstLeafNumber': leafNumbers.first,
+            'lastLeafNumber': leafNumbers.last,
+            'totalLeafCount': leafNumbers.length,
+            'pendingCount': leafNumbers.length,
+            'useCount': 0,
+            'useCompleted': false,
+            'salesStatus': true,
+            'status': 'SOLD',
+            'currentHolderType': 'CUSTOMER',
+            'currentHolderId': '',
+            'currentHolderName': 'Legacy Bearer / Client Sold',
+            'regionId': regionId,
+            'regionName': regionName,
+            'couponBookPrice': couponBookPrice,
+            'leafPrice': leafPrice,
+            'pricePerLeaf': leafPrice,
+            'redeemedLeafs': {},
+            'createdAt': FieldValue.serverTimestamp(),
+            'isLegacyImport': true,
+          }, SetOptions(merge: true));
+
+          // Prepare History subcollection record with epoch millisecond ID
+          final String historyId =
+              DateTime.now().millisecondsSinceEpoch.toString();
+          final historyRef = bookRef.collection('history').doc(historyId);
+          batch.set(historyRef, {
+            'id': historyId,
+            'action': 'LEGACY_CLIENT_SOLD_IMPORT',
+            'timestamp': FieldValue.serverTimestamp(),
+            'fromHolderType': 'CLIENT_HISTORICAL_RECORD',
+            'toHolderType': 'CUSTOMER',
+            'unredeemedLeafCount': leafNumbers.length,
+          });
+
+          totalImported++;
+          batchCount += 2; // 2 write operations per book
+
+          // Commit every ~200 books (400 write ops)
+          if (batchCount >= 400) {
+            await batch.commit();
+            batch = db.batch();
+            batchCount = 0;
+          }
+        }
+      }
+
+      // Commit any remainder
+      if (batchCount > 0) {
+        await batch.commit();
+      }
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+                "Successfully imported $totalImported legacy sold coupon books!"),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint("Error importing coupon books from Excel: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Import Error: $e"),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
+    } finally {
+      isImportingLegacyBooks = false;
+      notifyListeners();
+    }
+  }
+
   ValueNotifier<String?> selectedPendingTaskRegion =
       ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedPendingTaskRoute =
