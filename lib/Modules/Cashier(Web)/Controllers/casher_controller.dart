@@ -21007,9 +21007,10 @@ class CashierProvider with ChangeNotifier {
               'lastTransferredAt': FieldValue.serverTimestamp(),
             });
 
-            final histRef = bookRef.collection('history').doc();
+            final String historyId = DateTime.now().millisecondsSinceEpoch.toString();
+            final histRef = bookRef.collection('history').doc(historyId);
             serializedBatch.set(histRef, {
-              'id': histRef.id,
+              'id': historyId,
               'action': isStaffReturn ? 'RETURNED_TO_CASHIER_APPROVED' : 'TRANSFERRED_TO_CASHIER_APPROVED',
               'fromHolderType': isStaffReturn ? 'STAFF' : 'WAREHOUSE',
               'fromHolderId': transfer.addedBy ?? '',
@@ -23974,6 +23975,7 @@ class CashierProvider with ChangeNotifier {
         // Add history
         final historyRef = bookRef.collection('history').doc(transferId);
         batch.set(historyRef, {
+          'id': transferId,
           'transferId': transferId,
           'fromHolderId': cashierId,
           'fromHolderName': cashierName ?? 'Cashier',
@@ -24514,6 +24516,7 @@ class CashierProvider with ChangeNotifier {
 
           final historyRef = bookRef.collection('history').doc(transferId);
           batch.set(historyRef, {
+            'id': transferId,
             'transferId': transferId,
             'fromHolderId': isUnloading ? staff.staffId : cashierId,
             'fromHolderName': isUnloading ? staff.staffName : (cashierName ?? 'Cashier'),

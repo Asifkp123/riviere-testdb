@@ -14315,6 +14315,7 @@ class DriverProvider with ChangeNotifier {
 
         final historyRef = bookRef.collection('history').doc(transferId);
         batch.set(historyRef, {
+          'id': transferId,
           'transferId': transferId,
           'fromHolderId': senderId,
           'fromHolderName': senderName,

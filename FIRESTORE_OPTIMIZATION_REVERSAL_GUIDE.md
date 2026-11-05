@@ -1053,10 +1053,17 @@
   - `lib/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart`
   - `lib/Modules/Driver/views/homeScreen.dart/homeScreen.dart`
   - `lib/Modules/Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart`
+  - `lib/Modules/Salesman/views/homeScreen/views/sales_details_screen.dart`
+  - `lib/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/salesDetailseScreen_ForDrivers.dart`
+  - `lib/Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart`
 * **What was changed**:
   1. In `Driver_provider.dart` (`getStaffCouponsHome` and `toggleCouponExpanded`), stopped overwriting `STOCK` to 0 when `heldList` or `numbers` is empty. Physical book synchronization only runs if physical books exist (`heldList.isNotEmpty`). When empty, the bulk quantity stock in `STOCKS/{staffId}/PRODUCTS` is preserved.
   2. In `currentStatusScreen.dart` and `homeScreen.dart`, updated stock display to show `coupon.stock` directly whenever `couponNumbersCache[coupon.couponId]` is empty, preventing false `0` counts on bulk transfers.
-  3. In `Sales Executive` `sales_details_screen.dart`, disabled clicks on the "Scan Book" button with opacity and lock icon, aligning with the bulk-first flow.
+  3. In `Sales Executive` `sales_details_screen.dart`, unlocked the "Scan Book" button to open `ShowCouponBookScanDialog` and the "Scan Barcode and Redeem" button to open `ShowCouponLeafScanDialog`.
+  4. In `PrimaryButtonWithIcon_Widget.dart`, wrapped with `Material(color: Colors.transparent, child: InkWell(onTap: onPressed, child: Ink(...)))` to ensure click events and ripple effects are properly dispatched when tapping the button.
+  5. In `Salesman` and `Driver` sales details screens, attached `onPressed` on "Scan Barcode and Redeem" to open `ShowCouponLeafScanDialog`.
+  6. In `store_manager_web_controller.dart`, `casher_controller.dart`, and `salesExecutiveProvider.dart`, standardized `COUPONBOOKS/{bookId}/history` subcollection document IDs and internal `'id'` fields to always use `DateTime.now().millisecondsSinceEpoch.toString()` (millisecond epoch) instead of Firestore auto-generated alphanumeric IDs ("abcd"), guaranteeing clean numeric document keys and chronological sorting in Firestore console.
+  7. In `salesExecutiveProvider.dart` (`verifyCouponLeafBarcode`), commented out customer ownership verification to permit redemption of legacy/bearer coupon leaves that do not have a bound customer ID.
 ---
 
 ### 30. Customers BigQuery Daily Snapshot Auto-Refresh Automation (`node-cron` UAE Timezone)
@@ -2443,12 +2450,11 @@
   - `lib/Modules/Driver/Provider/Driver_provider.dart` (`getStaffCouponsHome`)
   - `lib/Modules/Salesman/controllers/salesManProvider.dart` (`approveSalesmanCouponTransfer`)
   - `lib/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart` (`CurrentStatusScreen`)
-* **What was changed**:
-  - In `getStaffCouponsHome`, synchronized coupon inventory with physical coupon books in `COUPONBOOKS` (where `currentHolderId == staffId`) and bulk quantities in `COUPON_STOCKS`. Self-heals `STOCKS/{staffId}/PRODUCTS` so approved coupons appear with their live counts under "Coupons" in `CurrentStatusScreen`.
-  - In `approveSalesmanCouponTransfer`, added synchronization to `STOCKS/{currentSalesmanId}/PRODUCTS` for transferred coupons and immediately refreshed `DriverProvider.getStaffCoupons(currentSalesmanId)`.
-  - In `CurrentStatusScreen`, converted to `StatefulWidget`, added auto-fetch on load in `initState`, pull-to-refresh (`RefreshIndicator`), and immediate refresh when returning from `SalesmanCouponListingPage`.
+* **Status**:
+  - Reverted `getStaffCouponsHome` in `Driver_provider.dart` to strictly read directly from `STOCKS/{staffId}/PRODUCTS` without querying `COUPONBOOKS` or `COUPON_STOCKS`.
+  - Removed redundant client-side `STOCKS` write in `approveSalesmanCouponTransfer` (`salesManProvider.dart`), leaving backend `/api/approve-salesman-coupon-transfer` as the single authoritative updater of stock.
 * **How to Revert**:
-  - In `Driver_provider.dart`, restore `getStaffCouponsHome` to only query `STOCKS/{staffId}/PRODUCTS`.
+  - In `Driver_provider.dart`, `getStaffCouponsHome` only queries `STOCKS/{staffId}/PRODUCTS`.
   - In `salesManProvider.dart`, remove the `STOCKS` update block and `getStaffCoupons` notification in `approveSalesmanCouponTransfer`.
 #### I. Multi-Coupon Same Series Book Range Support (Store Manager & Cashier)
 * **Files Modified**:
@@ -2461,6 +2467,19 @@
 * **How to Revert**:
   - In `store_manager_web_controller.dart`, revert `sameCouponMatches` filter and `occupiedDocIds` tracking to the previous implementation.
   - In `casher_controller.dart`, revert `matchesThisCoupon` to the previous fallback.
+
+#### J. Coupon With Product Edit Support & Universal Region Stock Sync
+* **Files Modified**:
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart` (`startCouponEdit`, `stopCouponEditMode`, `addCoupon`, `updateStock`, `updateSelectedCouponProduct`)
+  - `lib/Modules/Admin(web)/views/couponsScreen/addCouponScreen.dart` (`_SelectedProductTile`, `_EditCouponProductDialog`, `CouponProductSection`)
+* **What was changed**:
+  - Enabled full editing for bundled coupon products (`COUPON_PRODUCTS`) in Edit Mode by pre-populating existing products in `startCouponEdit` and persisting modifications in `addCoupon`.
+  - Added direct **Edit (pencil)** button to `_SelectedProductTile` with `_EditCouponProductDialog` to allow editing the bundled product's Price in place without deleting and re-adding.
+  - Added `updateSelectedCouponProduct(productId, {price})` to `AdminProvider`.
+  - Removed `where("TYPE", whereIn: allowedTypes)` from `updateStock` so all stock holders in the region receive coupon product definitions without case-sensitivity or role omissions.
+* **How to Revert**:
+  - In `admin_controllers.dart`, revert `_selectedCouponProducts` preloading in `startCouponEdit`, remove `updateSelectedCouponProduct`, and restore `allowedTypes` query filter in `updateStock`.
+  - In `addCouponScreen.dart`, remove `_EditCouponProductDialog` and revert `_SelectedProductTile` to only having a remove button.
 
 ---
 ### 25. Head Cashier Credit Settlement Pagination Serial Number Fix

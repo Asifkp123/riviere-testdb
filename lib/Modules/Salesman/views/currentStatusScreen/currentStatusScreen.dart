@@ -854,6 +854,9 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
                             shrinkWrap: true,
                             itemBuilder: (BuildContext context, int index) {
                               final coupon = driverPro.staffCoupons[index];
+                              print(coupon.name);
+                              print(coupon.leafCount);
+                              print("coupon.leafCount");
                               return Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
                                 child: Container(
