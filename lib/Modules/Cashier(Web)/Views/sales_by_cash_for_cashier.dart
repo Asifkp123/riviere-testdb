@@ -73,15 +73,35 @@ class SalesByCashForCashier extends StatelessWidget {
                       ),
                       const Spacer(),
                       InkWell(
-                        onTap: () {
-                          final List<Map<String, dynamic>> listData;
+                        onTap: () async {
+                          List<Map<String, dynamic>> listData;
                           if (fromWhere == "FINANCE" ||
                               fromWhere == "BM" ||
                               fromWhere == "GM") {
-                            listData = Provider.of<FinanaceManagerMainProvider>(
+                            final fmPro = Provider.of<FinanaceManagerMainProvider>(
                                     context,
-                                    listen: false)
-                                .customersByPaymentTypeList;
+                                    listen: false);
+                            if (fmPro.hasMorePaymentTypes &&
+                                fmPro.currentPaymentStartDate != null &&
+                                fmPro.currentPaymentEndDate != null) {
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (ctx) => const Center(
+                                  child: CircularProgressIndicator(
+                                      color: Color(0xff238D3E)),
+                                ),
+                              );
+                              listData = await fmPro.fetchAllCustomersForExcel(
+                                firstDate: fmPro.currentPaymentStartDate!,
+                                endDate: fmPro.currentPaymentEndDate!,
+                                fromWhere: fmPro.currentPaymentType,
+                                regionId: fmPro.currentPaymentRegionId,
+                              );
+                              if (context.mounted) Navigator.pop(context);
+                            } else {
+                              listData = fmPro.customersByPaymentTypeList;
+                            }
                           } else if (fromWhere == "sale") {
                             listData = Provider.of<HeadCashierMainProvider>(
                                     context,
@@ -594,13 +614,36 @@ class SalesByCashForCashier extends StatelessWidget {
           child: Consumer<FinanaceManagerMainProvider>(
             builder: (context34, cashierPro, child) {
               return cashierPro.customersByPaymentTypeList.isNotEmpty
-                  ? ListView.builder(
-                itemCount:
-                cashierPro.customersByPaymentTypeList.length,
-                itemBuilder: (context, index) => _buildPaymentRow(
-                    cashierPro.customersByPaymentTypeList[index],
-                    index),
-              )
+                  ? NotificationListener<ScrollNotification>(
+                      onNotification: (scrollInfo) {
+                        if (scrollInfo.metrics.pixels >=
+                                scrollInfo.metrics.maxScrollExtent - 300 &&
+                            cashierPro.hasMorePaymentTypes &&
+                            !cashierPro.isLoadingMorePaymentTypes) {
+                          cashierPro.loadMoreCustomersByPaymentType();
+                        }
+                        return false;
+                      },
+                      child: ListView.builder(
+                        itemCount: cashierPro.customersByPaymentTypeList.length +
+                            (cashierPro.isLoadingMorePaymentTypes ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index ==
+                              cashierPro.customersByPaymentTypeList.length) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16.0),
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                    color: orange770A),
+                              ),
+                            );
+                          }
+                          return _buildPaymentRow(
+                              cashierPro.customersByPaymentTypeList[index],
+                              index);
+                        },
+                      ),
+                    )
                   : Container(
                 height: height / 2,
                 alignment: Alignment.center,
@@ -730,6 +773,38 @@ class SalesByCashForCashier extends StatelessWidget {
     );
   }
 
+  double _safeDouble(dynamic val) {
+    if (val == null) return 0.0;
+    if (val is num) return val.toDouble();
+    return double.tryParse(val.toString()) ?? 0.0;
+  }
+
+  String _safeQty(dynamic val) {
+    if (val == null) return '0';
+    if (val is int) return val.toString();
+    if (val is double) {
+      return val == val.roundToDouble() ? val.toInt().toString() : val.toString();
+    }
+    final n = num.tryParse(val.toString());
+    if (n != null) {
+      return n == n.roundToDouble() ? n.toInt().toString() : n.toString();
+    }
+    return val.toString();
+  }
+
+  String _safeFormatTime(dynamic timeVal) {
+    if (timeVal == null) return 'N/A';
+    if (timeVal is DateTime) return outputTimeFormat.format(timeVal);
+    try {
+      final parsed = DateTime.tryParse(timeVal.toString());
+      if (parsed != null) {
+        return outputTimeFormat.format(parsed.toLocal());
+      }
+    } catch (_) {}
+    final s = timeVal.toString().trim();
+    return s.isNotEmpty ? s : 'N/A';
+  }
+
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
     List<Map<String, dynamic>> productList = [];
     if (row['products'] != null && row['products'] is List) {
@@ -759,19 +834,19 @@ class SalesByCashForCashier extends StatelessWidget {
                   flex: 1.2, center: true),
               _buildCell(product['productName'] ?? '',
                   flex: 2, left: true),
-              _buildCell((product['price'] ?? 0).toStringAsFixed(2),
+              _buildCell(_safeDouble(product['price']).toStringAsFixed(2),
                   flex: 1, center: true),
-              _buildCell((product['qty'] ?? 0).toString(),
+              _buildCell(_safeQty(product['qty']),
                   flex: 0.8, center: true),
               _buildCell(
                   i == 0
-                      ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'
+                      ? '${_safeDouble(row['totalAmount']).toStringAsFixed(2)} AED'
                       : '',
                   flex: 1.2,
                   center: true),
               _buildCell(
                   i == 0
-                      ? (row['time'] is DateTime ? outputTimeFormat.format(row['time']) : 'N/A')
+                      ? _safeFormatTime(row['time'])
                       : '',
                   flex: 1.2,
                   center: true),
@@ -1343,7 +1418,7 @@ class DepositReturn extends StatelessWidget {
             flex: 1,
             child: Align(
               alignment: Alignment.center,
-              child: Text('${row['totalAmount'].toStringAsFixed(2)} AED',  style:GoogleFonts.poppins(
+              child: Text('${(double.tryParse(row['totalAmount']?.toString() ?? '') ?? (row['totalAmount'] is num ? (row['totalAmount'] as num).toDouble() : 0.0)).toStringAsFixed(2)} AED',  style:GoogleFonts.poppins(
                 textStyle:  TextStyle(
                   fontSize: 14,
                   fontWeight:wt500,
@@ -1359,7 +1434,9 @@ class DepositReturn extends StatelessWidget {
               child: Text(
                 row['time'] is DateTime
                     ? outputTimeFormat.format(row['time'])
-                    : row['time'].toString(),
+                    : (row['time'] != null && DateTime.tryParse(row['time'].toString()) != null
+                        ? outputTimeFormat.format(DateTime.parse(row['time'].toString()).toLocal())
+                        : row['time']?.toString() ?? 'N/A'),
                 textAlign: TextAlign.right,
                 style:GoogleFonts.poppins(
                   textStyle:  TextStyle(

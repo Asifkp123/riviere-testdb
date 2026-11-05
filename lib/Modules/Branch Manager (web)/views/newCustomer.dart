@@ -307,6 +307,7 @@ class _NewCustomerState extends State<NewCustomer> {
     'Customer Category',
     'Added By Type',
     'Added By Staff',
+    'Customer ID',
     'Customer Name',
     'Initial Bottles',
     'DSR Bottles',
@@ -325,12 +326,13 @@ class _NewCustomerState extends State<NewCustomer> {
       4: FixedColumnWidth(160.0), // Customer Category
       5: FixedColumnWidth(140.0), // Added By Type
       6: FixedColumnWidth(160.0), // Added By Staff
-      7: FixedColumnWidth(200.0), // Customer Name
-      8: FixedColumnWidth(120.0), // Initial Bottles
-      9: FixedColumnWidth(120.0), // DSR Bottles
-      10: FixedColumnWidth(100.0), // This Week
-      11: FixedColumnWidth(100.0), // Last Week
-      12: FixedColumnWidth(120.0), // 2nd Last Week
+      7: FixedColumnWidth(140.0), // Customer ID
+      8: FixedColumnWidth(200.0), // Customer Name
+      9: FixedColumnWidth(120.0), // Initial Bottles
+      10: FixedColumnWidth(120.0), // DSR Bottles
+      11: FixedColumnWidth(100.0), // This Week
+      12: FixedColumnWidth(100.0), // Last Week
+      13: FixedColumnWidth(120.0), // 2nd Last Week
     };
 
     final headerTable = Table(
@@ -410,6 +412,7 @@ class _NewCustomerState extends State<NewCustomer> {
             customer.addedExcecutive.isNotEmpty
                 ? customer.addedExcecutive
                 : '-',
+            customer.displayCustomerId,
             customer.name.isNotEmpty ? customer.name : '-',
             customer.intialBottles.toString(),
             customer.dsrBottles.toString(),
@@ -800,6 +803,46 @@ class _NewCustomerState extends State<NewCustomer> {
     if (va.loaderBool && va.filterBranchWiseNewCustomersList.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
+    if (va.isBackendServerNotFound) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.cloud_off, size: 64, color: Colors.redAccent),
+            const SizedBox(height: 16),
+            const Text(
+              "Backend server not found",
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: Colors.redAccent,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              "Please ensure the backend server is running and try again.",
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: blue0DED,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 24, vertical: 12),
+              ),
+              onPressed: () {
+                _fetchData(page: (currentPage - 1).clamp(0, 1000000));
+              },
+              icon: const Icon(Icons.refresh, color: Colors.white),
+              label: const Text(
+                "Retry",
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     if (va.filterBranchWiseNewCustomersList.isEmpty) {
       return const Center(child: Text("No Customers Available"));
     }
@@ -919,8 +962,10 @@ class _NewCustomerState extends State<NewCustomer> {
                             child: _buildTableSection(
                                 salesPro, adminPro, height, width, context),
                           ),
-                          const SizedBox(height: 10),
-                          _buildPaginationRow(salesPro, currentPg, totalPages),
+                          if (!salesPro.isBackendServerNotFound) ...[
+                            const SizedBox(height: 10),
+                            _buildPaginationRow(salesPro, currentPg, totalPages),
+                          ],
                         ],
                       ),
                     );

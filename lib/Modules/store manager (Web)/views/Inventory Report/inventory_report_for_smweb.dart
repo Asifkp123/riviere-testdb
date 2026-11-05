@@ -28,10 +28,15 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
       if (widget.isFromGm && provider.regionNames.isEmpty) {
-        provider.getRegion();
+        await provider.getRegion();
+      }
+      if (widget.isFromGm) {
+        await provider.fetchSalesExecutives(regionId: provider.selectedRegionId);
+      } else {
+        await provider.fetchSalesExecutives();
       }
       _changeRowsPerPage(rowsPerPage);
     });
@@ -316,8 +321,8 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
 
   ];
   List<List<String>> allRows = [];
-  List<String> get inventoryInColumns => widget.isFromGm
-      ? [
+  List<String> get inventoryInColumns => 
+       [
           'Date',
           'Time',
           'Region',
@@ -325,18 +330,12 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           'Item Code',
           'Products', 
           'Count',
-        ]
-      : [
-          'Date',
-          'Time',
-          'Particulars',
-          'Item Code',
-          'Products', 
-          'Count',
+      
+         
         ];
 
-  List<String> get inventoryOutColumns => widget.isFromGm
-      ? [
+  List<String> get inventoryOutColumns =>
+       [
           'Date',
           'Time',
           'Region',
@@ -344,18 +343,12 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           'Item Code',
           'Products', 
           'Count',
-        ]
-      : [
-          'Date',
-          'Time',
-          'Particulars',
-          'Item Code',
-          'Products', 
-          'Count',
+      
+         
         ];
 
-  List<String> get routeColumns => widget.isFromGm
-      ? [
+  List<String> get routeColumns  =>
+       [
           'Date',
           'Time',
           'Requested Staff Type',
@@ -368,20 +361,12 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           'Loaded',
           'Unloaded',
           // 'Balance'
-        ]
-      : [
-          'Date',
-          'Time',
-          'Routes',
-          'Item Code',
-          'Products',
-          'Loaded',
-          'Unloaded',
-          // 'Balance'
+       
+         
         ];
 
-  List<String> get executiveColumns => widget.isFromGm
-      ? [
+  List<String> get executiveColumns  =>
+      [
           'Date',
           'Time',
           'Requested Staff Type',
@@ -394,20 +379,14 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           'Loaded',
           'Unloaded',
           // 'Balance'
-        ]
-      : [
-          'Date',
-          'Time',
-          'Executive',
-          'Item Code',
-          'Products',
-          'Loaded',
-          'Unloaded',
-          // 'Balance'
-        ];
+      
+      
+        
+      ];
+        
 
-  List<String> get wareHouseColumns => widget.isFromGm
-      ? [
+  List<String> get wareHouseColumns => 
+      [
           'Date',
           'Time',
           'Approved Date & Time',
@@ -418,17 +397,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           'Loaded',
           'Unloaded',
           // 'Balance'
-        ]
-      : [
-          'Date',
-          'Time',
-          'Approved Date & Time',
-          'Particulars',
-          'Item Code',
-          'Products',
-          'Loaded',
-          'Unloaded',
-          // 'Balance'
+        
         ];
 
   Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context, {bool isAllSection = false, String filter = ''}) {
@@ -905,6 +874,9 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                         value.calculateTotalPagesRouteReports(limit: rowsPerPage, fromDate: value.fromDateCurrentReportRoute ?? DateTime.now(), toDate: value.toDateCurrentReportRoute ?? DateTime.now());
                                         break;
                                       case 3: // SalesExecutive
+                                        if (value.salesExecutiveNames.isEmpty) {
+                                          value.fetchSalesExecutives(regionId: widget.isFromGm ? value.selectedRegionId : null);
+                                        }
                                         value.calculateTotalPagesExecutiveReports(
                                           limit: rowsPerPage,
                                           executive: value.selectedExecutiveForCurrentReport,
@@ -1030,10 +1002,11 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                                 );
                                               }).toList(),
                                             ],
-                                            onChanged: (value) {
+                                            onChanged: (value) async {
                                               if (value != null) {
                                                 provider.selectTypee(value == "All" ? "" : value);
                                                 provider.clearDropdownSelection();
+                                                await provider.fetchSalesExecutives(regionId: provider.selectedRegionId);
                                                 _changeRowsPerPage(rowsPerPage);
                                               }
                                             },
@@ -1778,7 +1751,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
             color: Colors.white,
           ),
           child: Autocomplete<String>(
-            key: ValueKey('exec_$selectedExec'),
+            key: ValueKey('exec_${provider.selectedRegionId}_$selectedExec'),
             initialValue: TextEditingValue(text: selectedExec),
             optionsBuilder: (TextEditingValue textEditingValue) {
               return uniqueExecutives.where((String exec) => exec

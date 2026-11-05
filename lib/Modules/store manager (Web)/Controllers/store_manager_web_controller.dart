@@ -5982,6 +5982,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     _selectedRoute = '';
     _selected = '';
     routeController.clear();
+    fetchSalesExecutives(regionId: selectedRegionId);
 
     notifyListeners();
   }
@@ -6927,23 +6928,16 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   bool get isLoading => _isLoading;
 
-  Future<void> fetchSalesExecutives() async {
-    if (_isFetchingSalesExecutives) return;
-    _isFetchingSalesExecutives = true;
+  Future<void> fetchSalesExecutives({String? regionId}) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? rId = currentStaffDetails?.staffRegionId ?? (selectedRegionId.isNotEmpty ? selectedRegionId : prefs.getString('staffRegionId')) ?? prefs.getString('regionId');
-
-      if (rId == null || rId.isEmpty) {
-        if (currentStaffDetails?.staffRegionId == null) {
-          await loadCurrentStaffDetails();
-          rId = currentStaffDetails?.staffRegionId;
-        }
-      }
-
-      if (rId == null || rId.isEmpty) {
-        print("Error: staffRegionId is null");
-        return;
+      String? rId;
+      if (regionId != null) {
+        rId = (regionId.isNotEmpty && regionId != 'All' && regionId != 'all') ? regionId : '';
+      } else {
+        rId = (selectedRegionId.isNotEmpty && selectedRegionId != 'All' && selectedRegionId != 'all')
+            ? selectedRegionId
+            : (currentStaffDetails?.staffRegionId ?? prefs.getString('staffRegionId') ?? prefs.getString('regionId') ?? '');
       }
 
       _isLoading = true;
@@ -6953,17 +6947,20 @@ class StoreManagerWebProvider with ChangeNotifier {
       executiveRoutesMap.clear();
       notifyListeners();
 
-      var snapshot = await FirebaseFirestore.instance
-          .collection("STAFF_DETAILS")
-          .where("STAFF_REGION_ID",
-              isEqualTo: rId)
-          .get();
+      Query query = FirebaseFirestore.instance.collection("STAFF_DETAILS");
+      if (rId != null && rId.isNotEmpty) {
+        query = query.where("STAFF_REGION_ID", isEqualTo: rId);
+      } else {
+        query = query.where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive");
+      }
 
-      print("Query returned ${snapshot.docs.length} documents");
+      var snapshot = await query.get();
+
+      print("Query returned ${snapshot.docs.length} documents for sales executives (region: $rId)");
 
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
-          Map<String, dynamic> data = doc.data();
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
           if (data["STAFF_JOB_ROLE"]?.toString() == "Sales Executive") {
             String staffName = data["STAFF_NAME"]?.toString() ?? '';
@@ -6971,7 +6968,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             if (staffName.isNotEmpty && !salesExecutiveIds.contains(staffId)) {
               salesExecutiveNames.add(staffName);
               salesExecutiveIds.add(staffId);
-              // print("Added executive: $staffName");
             }
             if (data["STAFF_ROUTE"] is List) {
               List<String> routes = List<String>.from(
@@ -6982,9 +6978,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }
         }
+        salesExecutiveNames.sort();
       }
-
-      // print("Final sales executives list: $salesExecutiveNames");
     } catch (e) {
       print("Error fetching sales executives: $e");
     } finally {
@@ -8965,8 +8960,13 @@ class StoreManagerWebProvider with ChangeNotifier {
         Query query = FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where('TRANSFER_TO', isEqualTo: "Sales Executive")
-            .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('REGION_ID', isEqualTo: staffRegionId)
+            .where('TRANSFER_STATUS', isEqualTo: "Approved");
+
+        if (staffRegionId != null && staffRegionId.isNotEmpty && staffRegionId != "All") {
+          query = query.where('REGION_ID', isEqualTo: staffRegionId);
+        }
+
+        query = query
             .where('ADDED_DATE', isGreaterThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryFromDay))
             .where('ADDED_DATE', isLessThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryToDay));
 
@@ -10159,6 +10159,30 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           List<Map<String, dynamic>> validRangesData = [];
           int totalCalculatedQty = 0;
+
+          // Pre-check for overlapping ranges entered in the same form for this coupon
+          for (int r1 = 0; r1 < ranges.length; r1++) {
+            final s1 = int.tryParse(ranges[r1].startController.text.trim());
+            final e1 = int.tryParse(ranges[r1].endController.text.trim());
+            if (s1 == null || e1 == null || e1 < s1) continue;
+            for (int r2 = r1 + 1; r2 < ranges.length; r2++) {
+              final s2 = int.tryParse(ranges[r2].startController.text.trim());
+              final e2 = int.tryParse(ranges[r2].endController.text.trim());
+              if (s2 == null || e2 == null || e2 < s2) continue;
+              if (s1 <= e2 && s2 <= e1) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                          "Overlapping ranges entered for ${coupon.name} (Books $s1-$e1 and $s2-$e2)"),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+                return;
+              }
+            }
+          }
 
           for (var r in ranges) {
             final s = int.tryParse(r.startController.text.trim());
@@ -19966,11 +19990,13 @@ class StoreManagerWebProvider with ChangeNotifier {
     required String seriesName,
     required int startBook,
     required int endBook,
+    String? couponId,
     String? regionId,
     String? regionName,
   }) async {
     try {
       final targetSeries = seriesName.toUpperCase().trim();
+      final targetCouponId = (couponId ?? '').trim();
       final targetRegionId = (regionId ?? '').trim();
       final targetRegionName = (regionName ?? '').trim();
 
@@ -19993,6 +20019,20 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       for (var doc in conflictQuery.docs) {
         final existing = doc.data();
+
+        // Coupon ID verification:
+        // Only check conflicts if it's the SAME coupon!
+        final docCouponId = (existing['couponId'] ??
+                existing['COUPON_ID'] ??
+                '')
+            .toString()
+            .trim();
+        if (targetCouponId.isNotEmpty &&
+            docCouponId.isNotEmpty &&
+            docCouponId != targetCouponId) {
+          continue;
+        }
+
         final docSeries = (existing['seriesName'] ??
                 existing['SERIES_NAME'] ??
                 existing['series'] ??
@@ -20004,6 +20044,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final batchId = doc.id.toUpperCase();
         final bool isSameSeries = (targetSeries.isNotEmpty &&
                 docSeries == targetSeries) ||
+            (targetSeries.isNotEmpty &&
+                batchId.contains('_${targetSeries}_')) ||
             (targetSeries.isNotEmpty &&
                 batchId.startsWith('BATCH_${targetSeries}_'));
 
@@ -20284,6 +20326,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       final overlapResult = await checkCouponInventoryOverlap(
         seriesName: seriesName,
+        couponId: couponId,
         startBook: startBook,
         endBook: endBook,
         regionId: regionId,
@@ -20306,7 +20349,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       final int totalBooks = endBook - startBook + 1;
 
       final String batchId =
-          "BATCH_${seriesName.toUpperCase().trim()}_${startBook}_$endBook";
+          "BATCH_${couponId.isNotEmpty ? "${couponId}_" : ""}${seriesName.toUpperCase().trim()}_${startBook}_$endBook";
       final batchModel = CouponInventoryBatchModel(
         batchId: batchId,
         seriesName: seriesName.toUpperCase().trim(),
@@ -20704,6 +20747,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       // 3. Check warehouse inventory & already issued status for every entry and range
+      final Set<String> occupiedDocIds = {};
       for (int i = 0; i < entries.length; i++) {
         final entry = entries[i];
         final coupon = entry.coupon!;
@@ -20714,12 +20758,18 @@ class StoreManagerWebProvider with ChangeNotifier {
         // Warehouse matching batches
         final matchingBatches = inventorySnapshot.docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
+          final docCouponId = (data['couponId'] ?? data['COUPON_ID'] ?? '').toString().trim();
+          if (coupon.couponId.isNotEmpty && docCouponId.isNotEmpty && docCouponId != coupon.couponId) {
+            return false;
+          }
+
           final docSeries = (data['seriesName'] ?? data['SERIES_NAME'] ?? data['series'] ?? '')
               .toString()
               .toUpperCase()
               .trim();
           final batchId = doc.id.toUpperCase();
           final bool isSameSeries = (seriesName.isNotEmpty && docSeries == seriesName) ||
+              (seriesName.isNotEmpty && batchId.contains('_${seriesName}_')) ||
               (seriesName.isNotEmpty && batchId.startsWith('BATCH_${seriesName}_'));
           if (!isSameSeries) return false;
 
@@ -20785,31 +20835,55 @@ class StoreManagerWebProvider with ChangeNotifier {
             return false;
           }
 
-          // Check if any book in this range has already been transferred / created in couponbooks
+          // Check if any book in this range has already been transferred / created in COUPONBOOKS for this coupon
           final existingCheck = await FirebaseFirestore.instance
               .collection('COUPONBOOKS')
               .where('seriesname', isEqualTo: seriesName)
               .where('bookNumber', isGreaterThanOrEqualTo: startBook)
               .where('bookNumber', isLessThanOrEqualTo: endBook)
-              .limit(1)
               .get();
 
-          if (existingCheck.docs.isNotEmpty) {
-            final existingDoc = existingCheck.docs.first.data();
+          final sameCouponMatches = existingCheck.docs.where((d) {
+            final data = d.data();
+            final docCouponId = (data['couponId'] ?? data['COUPON_ID'] ?? '').toString().trim();
+            final docCouponName = (data['couponName'] ?? data['COUPON_NAME'] ?? '').toString().trim();
+            return (docCouponId.isNotEmpty && docCouponId == coupon.couponId.trim()) ||
+                (docCouponId.isEmpty && docCouponName.toLowerCase() == coupon.name.toLowerCase().trim());
+          }).toList();
+
+          if (sameCouponMatches.isNotEmpty) {
+            final existingDoc = sameCouponMatches.first.data();
             final conflictNum = existingDoc['bookNumber'] ?? startBook;
+            final existingHolder = (existingDoc['currentHolderName'] ?? '').toString();
+
+            final String conflictMessage =
+                'Book $seriesName$conflictNum (in range $startBook - $endBook) has already been transferred to cashier $existingHolder!';
+
+            final String subDetail =
+                'Each coupon book for "${coupon.name}" can only be issued once. Please verify the book range and try again.';
+
             if (context.mounted) {
               await showWarehouseValidationDialog(
                 context: context,
                 title: 'Books Already Issued',
                 inventoryName: '${coupon.name} (Series: $seriesName)',
-                message: 'Book $seriesName$conflictNum (in range $startBook - $endBook) has already been transferred to cashier ${existingDoc['currentHolderName'] ?? ''}!',
-                subDetail: 'Each coupon book can only be issued once. Please verify the book range and try again.',
+                message: conflictMessage,
+                subDetail: subDetail,
                 icon: Icons.error_outline,
                 iconColor: Colors.red,
                 iconBgColor: const Color(0xFFFFEBEE),
               );
             }
             return false;
+          }
+
+          // Track existing doc IDs from other coupons so we do not overwrite them
+          for (var d in existingCheck.docs) {
+            final data = d.data();
+            final docCouponId = (data['couponId'] ?? data['COUPON_ID'] ?? '').toString().trim();
+            if (docCouponId.isNotEmpty && docCouponId != coupon.couponId.trim()) {
+              occupiedDocIds.add(d.id);
+            }
           }
         }
       }
@@ -20843,7 +20917,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           final List<String> bookIds = [];
           for (int b = startBook; b <= endBook; b++) {
             final bookId = "$seriesName$b";
-            bookIds.add(bookId);
+            // If another coupon already used docId "$seriesName$b", qualify docId with couponId to prevent collision
+            final String docId = occupiedDocIds.contains(bookId) ? "${coupon.couponId}_$bookId" : bookId;
+            bookIds.add(docId);
 
             final int firstLeafNumeric = (b * leafCount) - leafCount + 1;
             final int lastLeafNumeric = b * leafCount;
@@ -20854,7 +20930,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               (k) => "$seriesName${firstLeafNumeric + k}",
             );
 
-            final bookDocRef = FirebaseFirestore.instance.collection('COUPONBOOKS').doc(bookId);
+            final bookDocRef = FirebaseFirestore.instance.collection('COUPONBOOKS').doc(docId);
             final bookModel = CouponBookModel(
               bookId: bookId,
               bookNumber: b,

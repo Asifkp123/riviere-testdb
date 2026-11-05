@@ -380,14 +380,16 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
                                             ),
                                           );
                                         }).toList(),
-                                        onChanged: (selectedName) {
-                                          if (selectedName != null) {
-                                            final match = addValue.couponSeriesList.firstWhere(
-                                              (s) => s.name.toUpperCase() == selectedName.toUpperCase(),
-                                            );
-                                            addValue.selectCouponSeries(match);
-                                          }
-                                        },
+                                        onChanged: addValue.isCouponEditMode
+                                            ? null
+                                            : (selectedName) {
+                                                if (selectedName != null) {
+                                                  final match = addValue.couponSeriesList.firstWhere(
+                                                    (s) => s.name.toUpperCase() == selectedName.toUpperCase(),
+                                                  );
+                                                  addValue.selectCouponSeries(match);
+                                                }
+                                              },
                                         validator: (val) {
                                           if (addValue.couponSeriesController.text.trim().isEmpty) {
                                             return 'Please select a series';
@@ -502,6 +504,7 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
                                     children: [
                                       Text('Leaf Count', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
                                       TextFormField(
+                                        enabled: !functionProvider.isCouponEditMode,
                                         controller: functionProvider.getWaterPriceController(region.regionId),
                                         keyboardType: TextInputType.number,
                                         decoration: InputDecoration(

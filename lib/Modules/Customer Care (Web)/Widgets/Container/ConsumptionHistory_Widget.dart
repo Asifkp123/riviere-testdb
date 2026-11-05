@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -15,6 +16,134 @@ import '../../modalClass/Ticket.dart';
 import '../../views/consumption_history/consumption_history_log.dart';
 class ConsumptionHistory_Widget extends StatelessWidget {
   const ConsumptionHistory_Widget({super.key});
+  String _formatDateStringToWords(dynamic rawVal) {
+    if (rawVal == null) return "-";
+    String str = rawVal.toString().trim();
+    if (str.isEmpty || str == '-' || str == 'null' || str == 'N/A' || str == '---') return "-";
+
+    try {
+      if (rawVal is Timestamp) {
+        return DateFormat('dd MMMM yyyy').format(rawVal.toDate());
+      }
+      if (rawVal is DateTime) {
+        return DateFormat('dd MMMM yyyy').format(rawVal);
+      }
+
+      final ts = int.tryParse(str);
+      if (ts != null && ts > 0) {
+        DateTime dt = ts.toString().length == 10
+            ? DateTime.fromMillisecondsSinceEpoch(ts * 1000)
+            : DateTime.fromMillisecondsSinceEpoch(ts);
+        final uaeDt = dt.toUtc().add(const Duration(hours: 4));
+        return DateFormat('dd MMMM yyyy').format(uaeDt);
+      }
+
+      DateTime? dt = DateTime.tryParse(str);
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd-MM-yyyy').parse(str);
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd/MM/yyyy').parse(str);
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd MMM yyyy').parse(str);
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd MMMM yyyy').parse(str);
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('yyyy/MM/dd').parse(str);
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('yyyy-MM-dd HH:mm:ss').parse(str);
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd-MM-yyyy HH:mm:ss').parse(str);
+        } catch (_) {}
+      }
+
+      if (dt != null) {
+        return DateFormat('dd MMMM yyyy').format(dt);
+      }
+    } catch (_) {}
+
+    return str;
+  }
+
+  String _formatTimeString(dynamic rawVal) {
+    if (rawVal == null) return "-";
+    String str = rawVal.toString().trim();
+    if (str.isEmpty || str == '-' || str == 'null' || str == 'N/A' || str == '---') return "-";
+
+    try {
+      final timeTs = int.tryParse(str);
+      if (timeTs != null && timeTs > 0) {
+        DateTime dt = timeTs.toString().length == 10
+            ? DateTime.fromMillisecondsSinceEpoch(timeTs * 1000)
+            : DateTime.fromMillisecondsSinceEpoch(timeTs);
+        final uaeDt = dt.toUtc().add(const Duration(hours: 4));
+        return DateFormat('hh:mm a').format(uaeDt);
+      }
+
+      DateTime? dt = DateTime.tryParse(str);
+      if (dt != null && (dt.hour != 0 || dt.minute != 0 || dt.second != 0)) {
+        return DateFormat('hh:mm a').format(dt);
+      }
+
+      try {
+        DateTime parsedT = DateFormat('hh:mm a').parse(str);
+        return DateFormat('hh:mm a').format(parsedT);
+      } catch (_) {}
+      try {
+        DateTime parsedT = DateFormat('h:mm a').parse(str);
+        return DateFormat('hh:mm a').format(parsedT);
+      } catch (_) {}
+      try {
+        DateTime parsedT = DateFormat('HH:mm:ss').parse(str);
+        return DateFormat('hh:mm a').format(parsedT);
+      } catch (_) {}
+      try {
+        DateTime parsedT = DateFormat('HH:mm').parse(str);
+        return DateFormat('hh:mm a').format(parsedT);
+      } catch (_) {}
+    } catch (_) {}
+
+    return str;
+  }
+
+  String _formatConsumptionDateTime(ConsumptionModel item) {
+    try {
+      if (item.addedDate.millisecondsSinceEpoch > 0 && item.addedDate.year > 1970) {
+        return DateFormat('dd MMMM yyyy, hh:mm a').format(item.addedDate);
+      }
+    } catch (_) {}
+
+    String dateStr = item.date.trim();
+    String timeStr = item.time.trim();
+    if (dateStr.isNotEmpty && dateStr != '-') {
+      String formattedDate = _formatDateStringToWords(dateStr);
+      if (timeStr.isNotEmpty && timeStr != '-') {
+        String formattedTime = _formatTimeString(timeStr);
+        return '$formattedDate, $formattedTime';
+      }
+      return formattedDate;
+    }
+    return "-";
+  }
+
 
   // Helper function to check if FOC is the only item (no other items present)
   bool _shouldShowZeroForFOC(ConsumptionModel item) {
@@ -142,46 +271,37 @@ class ConsumptionHistory_Widget extends StatelessWidget {
 
   Widget _buildCancelledDsrCard(
       BuildContext context, ConsumptionModel item, double width) {
-    String previousFetchedTime = "";
-    try {
-      if (item.addedDate.millisecondsSinceEpoch > 0 &&
-          item.addedDate.year > 1970) {
-        previousFetchedTime = outputDateTimeFormat.format(item.addedDate);
-      }
-    } catch (_) {
-      previousFetchedTime = "";
-    }
-
-    String addedDate = previousFetchedTime;
+    String addedDate = "-";
     try {
       if (item.addedDate.millisecondsSinceEpoch > 0 &&
           item.addedDate.year > 1970) {
         final DateTime fetchedTime = item.addedDate;
 
-        Timestamp getUAETimestamp() {
-          final now = fetchedTime.toUtc();
-          final uaeTime = DateTime(
-            now.year,
-            now.month,
-            now.day,
-            now.hour + 4,
-            now.minute,
-            now.second,
-            0,
-            0,
-          );
-          return Timestamp.fromMillisecondsSinceEpoch(
-            uaeTime.millisecondsSinceEpoch,
-          );
-        }
+        final now = fetchedTime.toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+        );
 
-        Timestamp ts = getUAETimestamp();
-        DateTime uaeDate = ts.toDate();
-
-        addedDate = outputDateTimeFormat.format(uaeDate);
+        addedDate = DateFormat('dd MMMM yyyy, hh:mm a').format(uaeTime);
       }
-    } catch (e) {
-      addedDate = previousFetchedTime;
+    } catch (_) {
+      if (item.addedDate.millisecondsSinceEpoch > 0 && item.addedDate.year > 1970) {
+        addedDate = DateFormat('dd MMMM yyyy, hh:mm a').format(item.addedDate);
+      }
+    }
+
+    if (addedDate == "-" && item.date.isNotEmpty && item.date != "-") {
+      String formattedDate = _formatDateStringToWords(item.date);
+      if (item.time.isNotEmpty && item.time != "-") {
+        addedDate = '$formattedDate, ${_formatTimeString(item.time)}';
+      } else {
+        addedDate = formattedDate;
+      }
     }
 
     return Container(
@@ -760,7 +880,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text_Widget(
-                text: outputDateTimeFormat.format(item.addedDate),
+                text: _formatConsumptionDateTime(item),
                 fontSize: font11,
                 fontweight: wt400,
                 color: grey5454,

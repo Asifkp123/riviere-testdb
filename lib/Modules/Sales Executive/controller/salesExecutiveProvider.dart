@@ -2390,7 +2390,15 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
     }
 
-    extraAgreementAccessoriesList = accessoriesList.toSet().toList();
+    // Deduplicate accessories by normalized product name
+    final Map<String, ProductModel> uniqueAccessoriesMap = {};
+    for (var item in accessoriesList) {
+      final key = item.productName.trim().toLowerCase();
+      if (key.isNotEmpty && !uniqueAccessoriesMap.containsKey(key)) {
+        uniqueAccessoriesMap[key] = item;
+      }
+    }
+    extraAgreementAccessoriesList = uniqueAccessoriesMap.values.toList();
     existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
       return ExistingProductModel(
         e.productId,
@@ -2650,6 +2658,20 @@ class SalesExecutiveProvider with ChangeNotifier {
   String mobileNumber = '';
   String whatsappNumber = '';
   bool isSameAsMobile = false;
+  bool isLandline = false;
+
+  void toggleLandline(bool value) {
+    isLandline = value;
+    if (isLandline) {
+      isSameAsMobile = false;
+      if (customerPhoneControllers.isNotEmpty &&
+          customerPhoneControllers[0].text.length > 8) {
+        customerPhoneControllers[0].text =
+            customerPhoneControllers[0].text.substring(0, 8);
+      }
+    }
+    notifyListeners();
+  }
 
   String primaryCountryCode = '+971';
   String primaryCountryCodeISO = 'AE';
@@ -2737,12 +2759,16 @@ class SalesExecutiveProvider with ChangeNotifier {
     map["COUNTRY_CODE"] = primaryCountryCode;
     map["WHATSAPP_COUNTRY_CODE"] = whatsAppCountryCode;
     map["CUSTOMER_PHONE_NUMBERS"] = getPrependedPhoneNumbers();
+    map["IS_LANDLINE"] = isLandline;
   }
 
   void toggleSameAsMobileNumber(bool value) {
+    if (isLandline) return;
     isSameAsMobile = value;
 
-    if (isSameAsMobile && customerPhoneControllers[0].text.isNotEmpty) {
+    if (isSameAsMobile &&
+        customerPhoneControllers.isNotEmpty &&
+        customerPhoneControllers[0].text.isNotEmpty) {
       enquiryCustomerWhatsappCt.text = customerPhoneControllers[0].text;
       whatsAppCountryCode = primaryCountryCode;
       whatsAppCountryCodeISO = primaryCountryCodeISO;
@@ -3612,8 +3638,21 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerPhoneControllers[0].text.trim().isEmpty) {
       isEnquiryLoaderOff();
       ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isLandline
+              ? 'Please enter Landline Number'
+              : 'Please enter Primary Mobile Number'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    if (isLandline && customerPhoneControllers[0].text.trim().length != 8) {
+      isEnquiryLoaderOff();
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter Primary Mobile Number'),
+          content: Text('Landline Phone Number validation Limit to 8'),
           backgroundColor: Colors.red,
           behavior: SnackBarBehavior.floating,
         ),
@@ -4551,6 +4590,12 @@ class SalesExecutiveProvider with ChangeNotifier {
           customerId.toLowerCase(),
         ];
 
+        print("🚨 [56] BEFORE FIRESTORE SAVE | customerId='$customerId'");
+        print("🚨 [56] BEFORE FIRESTORE SAVE | dddddddd='$docId'");
+        final queryCc = await db.collection("CUSTOMERS").doc(docId).get();
+        session.trackRead("CUSTOMERS", docId);
+        final oldData = queryCc.data();
+
         // 🟢 Generate unique customer code from backend atomically when making a sale OR creating an existing customer
         if (addedType == "Continue" || isExistingCustomer) {
           String? generatedCustomerCode = await generateCustomerCodeFromBackend(
@@ -4563,14 +4608,14 @@ class SalesExecutiveProvider with ChangeNotifier {
             customerMap["customerCode"] = generatedCustomerCode;
             enquiryMap["CUSTOMER_CODE"] = generatedCustomerCode;
             enquiryMap["customerCode"] = generatedCustomerCode;
+          } else if (customerMap["CUSTOMER_CODE"] == null || customerMap["CUSTOMER_CODE"].toString().isEmpty) {
+            final fallbackCode = (oldData?["CUSTOMER_CODE"] ?? oldData?["customerCode"])?.toString();
+            if (fallbackCode != null && fallbackCode.isNotEmpty) {
+              customerMap["CUSTOMER_CODE"] = fallbackCode;
+              customerMap["customerCode"] = fallbackCode;
+            }
           }
         }
-
-        print("🚨 [56] BEFORE FIRESTORE SAVE | customerId='$customerId'");
-        print("🚨 [56] BEFORE FIRESTORE SAVE | dddddddd='$docId'");
-        final queryCc = await db.collection("CUSTOMERS").doc(docId).get();
-        session.trackRead("CUSTOMERS", docId);
-        final oldData = queryCc.data();
         final oldAdminType = oldData?["ADDED_ADMIN_TYPE"];
         print('$customerId New Customer Doc ID ');
         if (oldAdminType == "Customer Care") {
@@ -5404,8 +5449,21 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerPhoneControllers[0].text.trim().isEmpty) {
       isEnquiryLoaderOff();
       ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isLandline
+              ? 'Please enter Landline Number'
+              : 'Please enter Primary Mobile Number'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    if (isLandline && customerPhoneControllers[0].text.trim().length != 8) {
+      isEnquiryLoaderOff();
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter Primary Mobile Number'),
+          content: Text('Landline Phone Number validation Limit to 8'),
           backgroundColor: Colors.red,
           behavior: SnackBarBehavior.floating,
         ),
@@ -5666,12 +5724,21 @@ class SalesExecutiveProvider with ChangeNotifier {
         // 🟢 Generate unique customer code from backend atomically for existing customer on save
         String? generatedCustomerCode = await generateCustomerCodeFromBackend(
           customerId: customerId,
-          enquiryId: docId,
+          enquiryId: (docId.isNotEmpty) ? docId : enquiryId,
           regionId: regionId,
         );
         if (generatedCustomerCode != null && generatedCustomerCode.isNotEmpty) {
           customerMap["CUSTOMER_CODE"] = generatedCustomerCode;
           customerMap["customerCode"] = generatedCustomerCode;
+        } else if (customerMap["CUSTOMER_CODE"] == null || customerMap["CUSTOMER_CODE"].toString().isEmpty) {
+          try {
+            final existingSnap = await db.collection("CUSTOMERS").doc(customerId).get();
+            final fallbackCode = (existingSnap.data()?["CUSTOMER_CODE"] ?? existingSnap.data()?["customerCode"])?.toString();
+            if (fallbackCode != null && fallbackCode.isNotEmpty) {
+              customerMap["CUSTOMER_CODE"] = fallbackCode;
+              customerMap["customerCode"] = fallbackCode;
+            }
+          } catch (_) {}
         }
 
         await db
@@ -6504,7 +6571,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     paymentTerm = customerDetails.paymentTerm;
     // salesPaymentType = customerDetails.paymentType;
     salesPaymentType = customerDetails.paymentType;
-    isSameAsMobile =
+    isLandline = customerDetails.isLandline;
+    isSameAsMobile = !isLandline &&
+        customerDetails.whatsappNumber.isNotEmpty &&
         customerDetails.whatsappNumber == customerDetails.customerPhone;
     isBachelor = customerDetails.isBachelor == "YES";
     isExistingCustomer = customerDetails.isExistingCustomer == "YES";
@@ -6871,6 +6940,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     paymentTerm = "";
     enquiryDndStatus = false;
     isSameAsMobile = false;
+    isLandline = false;
     salesPaymentType = [];
     selectedCustomerCategory = '';
     for (var element in petBottleList) {
@@ -6882,6 +6952,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       element.isSelected = false;
       element.plans = '';
       element.salesCount = 0;
+    }
+    for (var element in existingAccessoriesList) {
+      element.productSaleQuantity.clear();
+      element.productFacilityQuantity.clear();
+      element.salesCount = 0;
+      element.isSelected = false;
+      element.plans = '';
     }
     for (var element in manualCouponList) {
       element.isSelected = false;
@@ -6991,6 +7068,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     paymentTerm = "";
     enquiryDndStatus = false;
     isSameAsMobile = false;
+    isLandline = false;
     salesPaymentType = [];
     selectedCustomerCategory = '';
     for (var element in petBottleList) {
@@ -7002,6 +7080,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       element.isSelected = false;
       element.plans = '';
       element.salesCount = 0;
+    }
+    for (var element in existingAccessoriesList) {
+      element.productSaleQuantity.clear();
+      element.productFacilityQuantity.clear();
+      element.salesCount = 0;
+      element.isSelected = false;
+      element.plans = '';
     }
     for (var element in manualCouponList) {
       element.isSelected = false;
@@ -7073,39 +7158,76 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   /// Calls backend API to generate unique Customer Code atomically inside Firestore transaction.
+  /// Includes client-side exponential backoff retry and direct Firestore recovery to handle
+  /// low network connectivity and high concurrency spikes without dropping codes.
   Future<String?> generateCustomerCodeFromBackend({
     required String customerId,
     String? enquiryId,
     String? regionId,
+    int maxRetries = 3,
   }) async {
-    try {
-      debugPrint("🟢 [CUSTOMER_CODE] Requesting customer code: customerId=$customerId, enquiryId=$enquiryId, regionId=$regionId from $backendUrl/api/customer-code/generate");
-      final response = await http.post(
-        Uri.parse('$backendUrl/api/customer-code/generate'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'customerId': customerId,
-          if (enquiryId != null && enquiryId.isNotEmpty) 'enquiryId': enquiryId,
-          if (regionId != null && regionId.isNotEmpty) 'regionId': regionId,
-          'updateCustomer': true,
-        }),
-      );
+    for (int attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        debugPrint("🟢 [CUSTOMER_CODE] Requesting customer code (attempt $attempt/$maxRetries): customerId=$customerId, enquiryId=$enquiryId, regionId=$regionId from $backendUrl/api/customer-code/generate");
+        final response = await http.post(
+          Uri.parse('$backendUrl/api/customer-code/generate'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'customerId': customerId,
+            if (enquiryId != null && enquiryId.isNotEmpty) 'enquiryId': enquiryId,
+            if (regionId != null && regionId.isNotEmpty) 'regionId': regionId,
+            'updateCustomer': true,
+          }),
+        ).timeout(const Duration(seconds: 12));
 
-      debugPrint("🟢 [CUSTOMER_CODE] Response Status: ${response.statusCode} | Body: ${response.body}");
+        debugPrint("🟢 [CUSTOMER_CODE] Response Status: ${response.statusCode} | Body: ${response.body}");
 
-      if (response.statusCode == 200) {
-        final responseData = jsonDecode(response.body);
-        if (responseData['success'] == true && responseData['data'] != null) {
-          final code = responseData['data']['customerCode']?.toString();
-          debugPrint("🟢 [CUSTOMER_CODE] Successfully allocated Customer Code: $code");
-          return code;
+        if (response.statusCode == 200) {
+          final responseData = jsonDecode(response.body);
+          if (responseData['success'] == true && responseData['data'] != null) {
+            final isRestricted = responseData['data']['isRestricted'] == true;
+            if (isRestricted) {
+              debugPrint("ℹ️ [CUSTOMER_CODE] Code generation restricted for region: $regionId");
+              return "";
+            }
+            final code = responseData['data']['customerCode']?.toString().trim();
+            if (code != null && code.isNotEmpty) {
+              debugPrint("🟢 [CUSTOMER_CODE] Successfully allocated Customer Code: $code");
+              return code;
+            }
+          }
+        } else {
+          debugPrint("❌ [CUSTOMER_CODE] Backend returned non-200 status (${response.statusCode}) on attempt $attempt");
         }
-      } else {
-        debugPrint("❌ [CUSTOMER_CODE] Backend returned non-200 status: ${response.statusCode}");
+      } catch (e) {
+        debugPrint("❌ [CUSTOMER_CODE] Network/HTTP error on attempt $attempt: $e");
       }
-    } catch (e) {
-      debugPrint("❌ [CUSTOMER_CODE] Error calling generateCustomerCodeFromBackend: $e");
+
+      // 🔄 Direct Firestore Verification / Recovery Check:
+      // In low network conditions, the backend transaction may have succeeded in writing to
+      // Firestore, but the HTTP response was dropped before reaching the mobile device.
+      try {
+        final custDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+        if (custDoc.exists && custDoc.data() != null) {
+          final existingCode = (custDoc.data()?["CUSTOMER_CODE"] ?? custDoc.data()?["customerCode"])?.toString().trim();
+          if (existingCode != null && existingCode.isNotEmpty) {
+            debugPrint("🟢 [CUSTOMER_CODE] Recovered Customer Code directly from Firestore document: $existingCode");
+            return existingCode;
+          }
+        }
+      } catch (dbErr) {
+        debugPrint("⚠️ [CUSTOMER_CODE] Direct Firestore check warning: $dbErr");
+      }
+
+      // Jittered backoff delay before next retry
+      if (attempt < maxRetries) {
+        final delayMs = 600 * attempt + (customerId.hashCode.abs() % 300);
+        debugPrint("⏳ [CUSTOMER_CODE] Retrying customer code generation in ${delayMs}ms...");
+        await Future.delayed(Duration(milliseconds: delayMs));
+      }
     }
+
+    debugPrint("❌ [CUSTOMER_CODE] Exhausted all $maxRetries attempts for customerId=$customerId");
     return null;
   }
 
@@ -7139,6 +7261,12 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (generatedCustomerCode != null && generatedCustomerCode.isNotEmpty) {
           data["CUSTOMER_CODE"] = generatedCustomerCode;
           data["customerCode"] = generatedCustomerCode;
+        } else if (data["CUSTOMER_CODE"] == null || data["CUSTOMER_CODE"].toString().isEmpty) {
+          final existingCode = (data["CUSTOMER_CODE"] ?? data["customerCode"])?.toString();
+          if (existingCode != null && existingCode.isNotEmpty) {
+            data["CUSTOMER_CODE"] = existingCode;
+            data["customerCode"] = existingCode;
+          }
         }
 
         data["LAST_SERVICE_DATE"] = DateTime.now();
@@ -8509,9 +8637,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (custJoinedDate == null && customerData.customerJoinedDate != null) {
       custJoinedDate = Timestamp.fromDate(customerData.customerJoinedDate!);
     }
-    if (custJoinedDate == null) {
-      custJoinedDate = Timestamp.fromDate(now);
-    }
+    custJoinedDate ??= Timestamp.fromDate(now);
 
     if (custJoinedDate is DateTime) {
       custJoinedDate = Timestamp.fromDate(custJoinedDate);
@@ -18269,8 +18395,31 @@ class SalesExecutiveProvider with ChangeNotifier {
       throw 'Coupon Book $trimmedCode is already scanned for this order!';
     }
 
-    final bookDoc = await db.collection('COUPONBOOKS').doc(trimmedCode).get();
-    if (!bookDoc.exists) {
+    DocumentSnapshot<Map<String, dynamic>>? bookDoc;
+    final directDoc = await db.collection('COUPONBOOKS').doc(trimmedCode).get();
+    if (directDoc.exists) {
+      final dHolder = directDoc.data()?['currentHolderId']?.toString() ?? '';
+      if (staffId.isEmpty || dHolder == staffId) {
+        bookDoc = directDoc;
+      }
+    }
+
+    if (bookDoc == null || !bookDoc.exists) {
+      // Fallback: search by bookId and currentHolderId if docId was qualified (e.g. ${couponId}_${trimmedCode})
+      final query = await db
+          .collection('COUPONBOOKS')
+          .where('bookId', isEqualTo: trimmedCode)
+          .where('currentHolderId', isEqualTo: staffId)
+          .limit(1)
+          .get();
+      if (query.docs.isNotEmpty) {
+        bookDoc = query.docs.first;
+      } else if (directDoc.exists) {
+        bookDoc = directDoc;
+      }
+    }
+
+    if (bookDoc == null || !bookDoc.exists) {
       throw 'Coupon Book $trimmedCode not found in system!';
     }
 
@@ -18338,6 +18487,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
 
     final bookItem = {
+      'bookDocId': bookDoc.id,
       'bookId': trimmedCode,
       'bookNumber': bookData['bookNumber'] ?? 0,
       'seriesName': seriesName,
@@ -18415,8 +18565,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
 
     for (final b in booksToFinalize) {
-      final bookId = b['bookId'] as String;
-      final bookRef = db.collection('COUPONBOOKS').doc(bookId);
+      final docId = (b['bookDocId'] ?? b['bookId']) as String;
+      final bookRef = db.collection('COUPONBOOKS').doc(docId);
       await bookRef.update({
         'salesStatus': true,
         'status': 'SOLD',
@@ -27513,7 +27663,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerNameCt.text =
         data['COMPANY_NAME'] ?? data['CUSTOMER_NAME'] ?? '';
 
-    // === Credit & Existing Customer Flags ===
+    // === Landline & Credit & Existing Customer Flags ===
+    isLandline = data['IS_LANDLINE'] == true;
     isCreditCustomer =
         (data['CREDIT_CUSTOMER'] == 'YES' || data['CREDIT_CUSTOMER'] == true);
     isExistingCustomer = (data['EXISTING_CUSTOMER'] == 'YES' ||
@@ -27556,7 +27707,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryCustomerWhatsappCt.clear();
     }
     // Determine if "Same as Primary" should be checked
-    isSameAsMobile = (whatsapp.isNotEmpty &&
+    isSameAsMobile = (!isLandline &&
+        whatsapp.isNotEmpty &&
         phoneNumbers.isNotEmpty &&
         whatsapp == phoneNumbers[0]);
 

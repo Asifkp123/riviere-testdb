@@ -3124,6 +3124,126 @@ class BranchManagerProvider extends ChangeNotifier {
   List<ProductClass> allProducts = [];
   Map<String, Map<String, dynamic>> othersData = {};
   Map<String, Map<String, dynamic>> couponsData = {};
+
+  List<String> regionNames = [];
+  List<String> regionIds = [];
+  bool isLoadingRegions = false;
+
+  Future<void> loadAllRegions({
+    String? initialRegionId,
+    String? initialRegionName,
+    bool fetchStock = true,
+  }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'loadAllRegions',
+    );
+    try {
+      isLoadingRegions = true;
+      notifyListeners();
+
+      QuerySnapshot snapshot;
+      try {
+        snapshot = await db
+            .collection('REGIONS')
+            .orderBy('REGION_NAME')
+            .get();
+      } catch (_) {
+        snapshot = await db
+            .collection('REGIONS')
+            .get();
+      }
+      session.trackRead('REGIONS', 'query', snapshot.docs.length);
+
+      List<String> names = [];
+      List<String> ids = [];
+      List<Map<String, String>> fetched = [];
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final name = (data['REGION_NAME']?.toString() ??
+                data['REGION']?.toString() ??
+                '')
+            .trim();
+        final id = (data['REGION_ID']?.toString() ?? doc.id).trim();
+        if (name.isNotEmpty && id.isNotEmpty) {
+          fetched.add({'name': name, 'id': id});
+        }
+      }
+
+      fetched.sort((a, b) =>
+          a['name']!.toLowerCase().compareTo(b['name']!.toLowerCase()));
+
+      for (var item in fetched) {
+        if (!ids.contains(item['id'])) {
+          names.add(item['name']!);
+          ids.add(item['id']!);
+        }
+      }
+
+      regionNames = names;
+      regionIds = ids;
+
+      String initialId = initialRegionId ??
+          (selectedRegionIdForSalesAndStock.isNotEmpty &&
+                  selectedRegionIdForSalesAndStock != 'all'
+              ? selectedRegionIdForSalesAndStock
+              : '');
+      String initialName = initialRegionName ??
+          (selectedRegionNameForSalesAndStock.isNotEmpty &&
+                  selectedRegionNameForSalesAndStock != 'All'
+              ? selectedRegionNameForSalesAndStock
+              : '');
+
+      if (initialId.isEmpty && ids.isNotEmpty) {
+        initialId = ids.first;
+        initialName = names.isNotEmpty ? names.first : '';
+      } else if (!ids.contains(initialId)) {
+        int nameIdx = names.indexOf(initialName);
+        if (nameIdx != -1) {
+          initialId = ids[nameIdx];
+        } else {
+          initialId = ids.isNotEmpty ? ids.first : '';
+          initialName = names.isNotEmpty ? names.first : '';
+        }
+      } else {
+        int idx = ids.indexOf(initialId);
+        if (idx != -1 && idx < names.length) {
+          initialName = names[idx];
+        }
+      }
+
+      selectedRegionIdForSalesAndStock = initialId;
+      selectedRegionNameForSalesAndStock = initialName;
+      isLoadingRegions = false;
+      notifyListeners();
+
+      if (fetchStock && initialId.isNotEmpty) {
+        await fetchCurrentStockStatus(
+          regionId: initialId,
+          regionName: initialName,
+        );
+      }
+    } catch (e) {
+      print("Error loading regions in provider: $e");
+      isLoadingRegions = false;
+      notifyListeners();
+    } finally {
+      session.end();
+    }
+  }
+
+  void onSelectRegionForGM(String id, String name, {bool fetchStock = true}) {
+    selectedRegionIdForSalesAndStock = id;
+    selectedRegionNameForSalesAndStock = name;
+    notifyListeners();
+
+    if (fetchStock) {
+      fetchCurrentStockStatus(
+        regionId: id,
+        regionName: name,
+      );
+    }
+  }
+
   Future<void> fetchCurrentStockStatus({String? regionId, String? regionName}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCurrentStockStatus',
@@ -3164,6 +3284,15 @@ class BranchManagerProvider extends ChangeNotifier {
         session.trackRead('STOCKS', 'query', warehouseSnapshot.docs.length);
       }
 
+      if (warehouseSnapshot.docs.isEmpty && regionName != null && regionName.isNotEmpty) {
+        warehouseSnapshot = await db
+            .collection("STOCKS")
+            .where("TYPE", isEqualTo: "WAREHOUSE")
+            .where("REGION_NAME", isEqualTo: regionName)
+            .get();
+        session.trackRead('STOCKS', 'query', warehouseSnapshot.docs.length);
+      }
+
       if (warehouseSnapshot.docs.isEmpty) {
         errorMessage = "Warehouse not found for your region";
         isLoadingCurrent = false;
@@ -3172,19 +3301,23 @@ class BranchManagerProvider extends ChangeNotifier {
       }
 
       try {
-        String warehouseId = warehouseSnapshot.docs.first.id;
-        Map<String, dynamic> warehouseData =
-            warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
+        int totalFilled = 0;
+        int totalEmpty = 0;
+        List<String> warehouseIds = [];
+        for (var doc in warehouseSnapshot.docs) {
+          warehouseIds.add(doc.id);
+          final warehouseData = doc.data() as Map<String, dynamic>;
+          totalFilled += (warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
+          totalEmpty += (warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
+        }
 
-        fiveGallonData['filled'] =
-            warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-        fiveGallonData['empty'] =
-            warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+        fiveGallonData['filled'] = totalFilled;
+        fiveGallonData['empty'] = totalEmpty;
 
-        await fetchScrapStock(regionId: regionID);
-        await fetchDamageStock(regionId: regionID);
+        await fetchScrapStock(regionId: regionID, regionName: regionName);
+        await fetchDamageStock(regionId: regionID, regionName: regionName);
         notifyListeners();
-        await _setupProductsSubscription(warehouseId);
+        await _setupProductsSubscription(warehouseIds);
       } catch (e) {
         print("Error processing warehouse stock data: $e");
         errorMessage = "Error processing warehouse stock data: $e";
@@ -3205,12 +3338,28 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchCurrentStockStatusGM() async {
+  Future<void> fetchCurrentStockStatusGM({String? regionId, String? regionName}) async {
+    if (regionId != null && regionId.isNotEmpty && regionId != "all") {
+      selectedRegionIdForSalesAndStock = regionId;
+      if (regionName != null && regionName.isNotEmpty) {
+        selectedRegionNameForSalesAndStock = regionName;
+      }
+      await fetchCurrentStockStatus(regionId: regionId, regionName: regionName);
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCurrentStockStatusGM',
     );
     print("Fetching current stock status...");
     try {
+      if (regionId != null && regionId.isNotEmpty) {
+        selectedRegionIdForSalesAndStock = regionId;
+      }
+      if (regionName != null && regionName.isNotEmpty) {
+        selectedRegionNameForSalesAndStock = regionName;
+      }
+
       isLoadingCurrent = true;
       notifyListeners();
 
@@ -3226,8 +3375,29 @@ class BranchManagerProvider extends ChangeNotifier {
       QuerySnapshot warehouseSnapshot = await warehouseQuery.get();
       session.trackRead('STOCKS', 'query', warehouseSnapshot.docs.length);
 
+      if (warehouseSnapshot.docs.isEmpty &&
+          selectedRegionNameForSalesAndStock.isNotEmpty &&
+          selectedRegionNameForSalesAndStock != "All" &&
+          selectedRegionNameForSalesAndStock != "all") {
+        warehouseSnapshot = await db
+            .collection("STOCKS")
+            .where("TYPE", isEqualTo: "WAREHOUSE")
+            .where("REGION", isEqualTo: selectedRegionNameForSalesAndStock)
+            .get();
+        session.trackRead('STOCKS', 'query', warehouseSnapshot.docs.length);
+      }
+
       if (warehouseSnapshot.docs.isEmpty) {
         errorMessage = "Warehouse not found";
+        fiveGallonData['filled'] = 0;
+        fiveGallonData['empty'] = 0;
+        fiveGallonData['damaged'] = 0;
+        fiveGallonData['scrapped'] = 0;
+        fiveGallonData['damageRemaining'] = 0;
+        petBottlesData.clear();
+        accessoriesData.clear();
+        othersData.clear();
+        couponsData.clear();
         isLoadingCurrent = false;
         notifyListeners();
         return;
@@ -3264,67 +3434,90 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> _setupProductsSubscription(String warehouseId) async {
+  Future<void> _setupProductsSubscription(dynamic warehouseIdOrIds) async {
     final session = FirestoreLogger.I.startSession(
       functionName: '_setupProductsSubscription',
     );
-    QuerySnapshot productsSnapshot = await db
-        .collection("STOCKS")
-        .doc(warehouseId)
-        .collection("PRODUCTS")
-        .get();
-        session.trackRead('STOCKS', 'query', productsSnapshot.docs.length);
+    List<String> warehouseIds = [];
+    if (warehouseIdOrIds is List) {
+      warehouseIds = warehouseIdOrIds.map((e) => e.toString()).toList();
+    } else if (warehouseIdOrIds != null) {
+      warehouseIds = [warehouseIdOrIds.toString()];
+    }
 
     petBottlesData.clear();
     accessoriesData.clear();
     othersData.clear();
     couponsData.clear();
 
-    for (var productDoc in productsSnapshot.docs) {
-      Map<String, dynamic> productData =
-          productDoc.data() as Map<String, dynamic>;
+    for (var warehouseId in warehouseIds) {
+      QuerySnapshot productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(warehouseId)
+          .collection("PRODUCTS")
+          .get();
+      session.trackRead('STOCKS', 'query', productsSnapshot.docs.length);
 
-      String productId = (productData['PRODUCT_ID'] ?? '').toString();
-      String productName =
-          (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
-      String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-      String productImage = (productData['PRODUCT_IMAGE'] ??
-              productData['PRODUCT_IMAGE_BASE64'] ??
-              productData['IMAGE'] ??
-              '')
-          .toString();
-      int stock = productData['STOCK'] ?? 0;
+      for (var productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productData =
+            productDoc.data() as Map<String, dynamic>;
 
-      String couponId = (productData['COUPON_ID'] ?? '').toString();
-      String couponImage = (productData['COUPON_IMAGE'] ?? '').toString();
-      String serialNumber = (productData['SERIAL_NUMBER'] ?? '').toString();
-      int leafCount = productData['LEAF_COUNT'] ?? 0;
-      int couponPrice = productData['COUPON_PRICE'] ?? 0;
+        String productId = (productData['PRODUCT_ID'] ?? '').toString();
+        String productName =
+            (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
+        String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+        String productImage = (productData['PRODUCT_IMAGE'] ??
+                productData['PRODUCT_IMAGE_BASE64'] ??
+                productData['IMAGE'] ??
+                '')
+            .toString();
+        int stock = productData['STOCK'] ?? 0;
 
-      Map<String, dynamic> productInfo = {
-        'productId': productId,
-        'productName': productName,
-        'quantity': stock,
-        'category': productCategory,
-        'imageUrl': productImage,
-      };
+        String couponId = (productData['COUPON_ID'] ?? '').toString();
+        String couponImage = (productData['COUPON_IMAGE'] ?? '').toString();
+        String serialNumber = (productData['SERIAL_NUMBER'] ?? '').toString();
+        int leafCount = productData['LEAF_COUNT'] ?? 0;
+        int couponPrice = productData['COUPON_PRICE'] ?? 0;
 
-      if (couponId.isNotEmpty) {
-        productInfo['couponId'] = couponId;
-        productInfo['serialNumber'] = serialNumber;
-        productInfo['leafCount'] = leafCount;
-        productInfo['couponPrice'] = couponPrice;
-        productInfo['couponImage'] = couponImage;
-      }
+        if (productId.isEmpty && couponId.isEmpty) continue;
 
-      if (productCategory == "Pet Bottles") {
-        petBottlesData[productId] = productInfo;
-      } else if (productCategory == "Accessories") {
-        accessoriesData[productId] = productInfo;
-      } else if (productCategory == "Others") {
-        othersData[productId] = productInfo;
-      } else if (couponId.isNotEmpty || productCategory == "Coupons" || productCategory == "Coupon") {
-        couponsData[couponId.isNotEmpty ? couponId : productId] = productInfo;
+        Map<String, dynamic> targetMap;
+        String key = productId;
+
+        if (productCategory == "Pet Bottles") {
+          targetMap = petBottlesData;
+        } else if (productCategory == "Accessories") {
+          targetMap = accessoriesData;
+        } else if (productCategory == "Others") {
+          targetMap = othersData;
+        } else if (couponId.isNotEmpty || productCategory == "Coupons" || productCategory == "Coupon") {
+          targetMap = couponsData;
+          key = couponId.isNotEmpty ? couponId : productId;
+        } else {
+          continue;
+        }
+
+        if (targetMap.containsKey(key)) {
+          targetMap[key]['quantity'] = (targetMap[key]['quantity'] ?? 0) + stock;
+        } else {
+          Map<String, dynamic> productInfo = {
+            'productId': productId,
+            'productName': productName,
+            'quantity': stock,
+            'category': productCategory,
+            'imageUrl': productImage,
+            'warehouseId': warehouseId,
+          };
+
+          if (couponId.isNotEmpty) {
+            productInfo['couponId'] = couponId;
+            productInfo['serialNumber'] = serialNumber;
+            productInfo['leafCount'] = leafCount;
+            productInfo['couponPrice'] = couponPrice;
+            productInfo['couponImage'] = couponImage;
+          }
+          targetMap[key] = productInfo;
+        }
       }
     }
 
@@ -3354,6 +3547,18 @@ class BranchManagerProvider extends ChangeNotifier {
 
     QuerySnapshot warehousesSnapshot = await warehouseQuery.get();
     session.trackRead('STOCKS', 'query', warehousesSnapshot.docs.length);
+
+    if (warehousesSnapshot.docs.isEmpty &&
+        selectedRegionNameForSalesAndStock.isNotEmpty &&
+        selectedRegionNameForSalesAndStock != "All" &&
+        selectedRegionNameForSalesAndStock != "all") {
+      warehousesSnapshot = await db
+          .collection("STOCKS")
+          .where("TYPE", isEqualTo: "WAREHOUSE")
+          .where("REGION", isEqualTo: selectedRegionNameForSalesAndStock)
+          .get();
+      session.trackRead('STOCKS', 'query', warehousesSnapshot.docs.length);
+    }
 
     if (warehousesSnapshot.docs.isEmpty) {
       notifyListeners();
@@ -3446,7 +3651,7 @@ class BranchManagerProvider extends ChangeNotifier {
     session.end();
   }
 
-  Future<void> fetchDamageStock({String? regionId}) async {
+  Future<void> fetchDamageStock({String? regionId, String? regionName}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchDamageStock',
     );
@@ -3461,7 +3666,25 @@ class BranchManagerProvider extends ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionID)
           .where('UNLOADED', isEqualTo: "YES")
           .get();
-          session.trackRead('MARK_DAMAGE', 'query', damageSnapshot.docs.length);
+      session.trackRead('MARK_DAMAGE', 'query', damageSnapshot.docs.length);
+
+      if (damageSnapshot.docs.isEmpty && regionName != null && regionName.isNotEmpty) {
+        damageSnapshot = await db
+            .collection('MARK_DAMAGE')
+            .where('REGION', isEqualTo: regionName)
+            .where('UNLOADED', isEqualTo: "YES")
+            .get();
+        session.trackRead('MARK_DAMAGE', 'query', damageSnapshot.docs.length);
+      }
+
+      if (damageSnapshot.docs.isEmpty && regionName != null && regionName.isNotEmpty) {
+        damageSnapshot = await db
+            .collection('MARK_DAMAGE')
+            .where('REGION_NAME', isEqualTo: regionName)
+            .where('UNLOADED', isEqualTo: "YES")
+            .get();
+        session.trackRead('MARK_DAMAGE', 'query', damageSnapshot.docs.length);
+      }
 
       int totalDamagedFilled = 0;
       int totalDamagedEmpty = 0;
@@ -3493,7 +3716,7 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchScrapStock({String? regionId}) async {
+  Future<void> fetchScrapStock({String? regionId, String? regionName}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchScrapStock',
     );
@@ -3511,6 +3734,22 @@ class BranchManagerProvider extends ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionID)
           .get();
       session.trackRead('SCRAPPED_BOTTLES', 'query', scrapSnapshot.docs.length);
+
+      if (scrapSnapshot.docs.isEmpty && regionName != null && regionName.isNotEmpty) {
+        scrapSnapshot = await db
+            .collection('SCRAP_DETAILS')
+            .where('REGION', isEqualTo: regionName)
+            .get();
+        session.trackRead('SCRAPPED_BOTTLES', 'query', scrapSnapshot.docs.length);
+      }
+
+      if (scrapSnapshot.docs.isEmpty && regionName != null && regionName.isNotEmpty) {
+        scrapSnapshot = await db
+            .collection('SCRAP_DETAILS')
+            .where('REGION_NAME', isEqualTo: regionName)
+            .get();
+        session.trackRead('SCRAPPED_BOTTLES', 'query', scrapSnapshot.docs.length);
+      }
 
       int totalScrapped = 0;
       for (var doc in scrapSnapshot.docs) {
@@ -4453,6 +4692,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool isInitial = false,
+    String? regionId,
   }) async {
     try {
       isLoadingInventoryReports = true;
@@ -4471,7 +4711,9 @@ class BranchManagerProvider extends ChangeNotifier {
         allInventoryRowsMaster.clear();
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+        String staffRegionId = (regionId != null && regionId.isNotEmpty)
+            ? regionId
+            : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
         DateTime now = DateTime.now();
 
         DateTime queryFrom = fromDate != null
@@ -4954,6 +5196,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool isRefresh = false,
+    String? regionId,
   }) async {
     try {
       isLoadingRouteReports = true;
@@ -4972,7 +5215,9 @@ class BranchManagerProvider extends ChangeNotifier {
         allRouteRowsMaster.clear();
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+        String staffRegionId = (regionId != null && regionId.isNotEmpty)
+            ? regionId
+            : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
 
         final firstDate =
             "${fromDate?.year ?? DateTime.now().year}-${(fromDate?.month ?? DateTime.now().month).toString().padLeft(2, '0')}-${(fromDate?.day ?? DateTime.now().day).toString().padLeft(2, '0')} 00:00:00";
@@ -5196,6 +5441,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool isInitial = false,
+    String? regionId,
   }) async {
     try {
       isLoadingExecutiveReports = true;
@@ -5214,7 +5460,9 @@ class BranchManagerProvider extends ChangeNotifier {
         allExecutiveRowsMaster.clear();
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+        String staffRegionId = (regionId != null && regionId.isNotEmpty)
+            ? regionId
+            : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
         DateTime now = DateTime.now();
 
         DateTime queryFrom = fromDate != null
@@ -5456,6 +5704,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? regionName,
+    String? regionId,
     int? page,
     int? limit,
     bool isInitial = false,
@@ -5481,7 +5730,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
       String staffRegion = (regionName != null && regionName.isNotEmpty)
           ? regionName
           : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
@@ -6125,6 +6376,7 @@ class BranchManagerProvider extends ChangeNotifier {
   int itemsPerPage = 20;
   Future<void> calculateTotalPagesWareHouseReports({
     String? regionName,
+    String? regionId,
     int? limit,
     DateTime? fromDate,
     DateTime? toDate,
@@ -6146,7 +6398,9 @@ class BranchManagerProvider extends ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
       String staffRegion = (regionName != null && regionName.isNotEmpty)
           ? regionName
           : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
@@ -6245,6 +6499,7 @@ class BranchManagerProvider extends ChangeNotifier {
     String? route,
     String? productId,
     int? limit,
+    String? regionId,
   }) async {
     final effectiveLimit = limit ?? pageSizeRoute;
     pageSizeRoute = effectiveLimit;
@@ -6259,7 +6514,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
 
       final firstDate =
           "${fromDate?.year}-${fromDate?.month.toString().padLeft(2, '0')}-${fromDate?.day.toString().padLeft(2, '0')} 00:00:00";
@@ -6358,6 +6615,7 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     int? limit,
+    String? regionId,
   }) async {
     final effectiveLimit = limit ?? pageSizeExecutive;
     pageSizeExecutive = effectiveLimit;
@@ -6372,7 +6630,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
       DateTime now = DateTime.now();
 
       DateTime queryFrom = fromDate != null
@@ -6569,13 +6829,15 @@ class BranchManagerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchSalesExecutives() async {
+  Future<void> fetchSalesExecutives({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesExecutives',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId').toString();
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
       _isLoading = true;
       notifyListeners();
 
@@ -6739,6 +7001,91 @@ class BranchManagerProvider extends ChangeNotifier {
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
           Map<String, dynamic> productMap = doc.data();
+          String productName = (productMap['PRODUCT_NAME'] ?? productMap['NAME'] ?? '').toString();
+          String categoryName = (productMap['PRODUCT_CATEGORY_NAME'] ?? productMap['PRODUCT_CATEGORY'] ?? '').toString();
+
+          bool isFiveGallon = productName.toLowerCase().contains('five gallon') ||
+              productName.toLowerCase().contains('5 gallon') ||
+              categoryName.toLowerCase().contains('five gallon');
+
+          // Parse regional prices
+          Map<String, RegionPrice> regionalPrices = {};
+          var priceMapRaw = productMap['PRODUCT_PRICE'] ?? productMap['REGIONAL_PRICES'];
+          if (priceMapRaw is Map) {
+            for (var entry in priceMapRaw.entries) {
+              if (entry.value is Map) {
+                var v = entry.value as Map;
+                regionalPrices[entry.key.toString()] = RegionPrice(
+                  price: (v['PRICE'] ?? v['price'] ?? 0.0) is num
+                      ? (v['PRICE'] ?? v['price']).toDouble()
+                      : double.tryParse((v['PRICE'] ?? v['price'])?.toString() ?? '0') ?? 0.0,
+                  offerPrice: (v['OFFER_PRICE'] ?? v['offerPrice'] ?? 0.0) is num
+                      ? (v['OFFER_PRICE'] ?? v['offerPrice']).toDouble()
+                      : double.tryParse((v['OFFER_PRICE'] ?? v['offerPrice'])?.toString() ?? '0') ?? 0.0,
+                  offPrice: (v['OFF_PRICE'] ?? v['offPrice'] ?? 0.0) is num
+                      ? (v['OFF_PRICE'] ?? v['offPrice']).toDouble()
+                      : double.tryParse((v['OFF_PRICE'] ?? v['offPrice'])?.toString() ?? '0') ?? 0.0,
+                );
+              }
+            }
+          }
+
+          // Filter by region for BM
+          if (staffRegion.isNotEmpty || staffRegionId.isNotEmpty) {
+            // Check direct doc-level region if present
+            String docRegion = (productMap['REGION'] ?? productMap['REGION_NAME'] ?? '').toString().trim();
+            String docRegionId = (productMap['REGION_ID'] ?? '').toString().trim();
+            if (docRegionId.isNotEmpty && staffRegionId.isNotEmpty && docRegionId != staffRegionId) {
+              continue;
+            }
+            if (docRegion.isNotEmpty && staffRegion.isNotEmpty && docRegion.toLowerCase() != staffRegion.toLowerCase()) {
+              continue;
+            }
+
+            // Check regional prices map
+            if (priceMapRaw is Map && priceMapRaw.isNotEmpty) {
+              dynamic matchedRegionPriceData;
+              for (var entry in priceMapRaw.entries) {
+                final k = entry.key.toString().trim().toLowerCase();
+                if ((staffRegion.isNotEmpty && k == staffRegion.trim().toLowerCase()) ||
+                    (staffRegionId.isNotEmpty && k == staffRegionId.trim().toLowerCase())) {
+                  matchedRegionPriceData = entry.value;
+                  break;
+                }
+              }
+
+              if (!isFiveGallon && matchedRegionPriceData == null) {
+                continue;
+              }
+
+              if (matchedRegionPriceData != null && matchedRegionPriceData is Map) {
+                num? p = num.tryParse((matchedRegionPriceData['PRICE'] ?? matchedRegionPriceData['price'])?.toString() ?? '');
+                num? op = num.tryParse((matchedRegionPriceData['OFFER_PRICE'] ?? matchedRegionPriceData['offerPrice'])?.toString() ?? '');
+                num? offp = num.tryParse((matchedRegionPriceData['OFF_PRICE'] ?? matchedRegionPriceData['offPrice'])?.toString() ?? '');
+                var dep = matchedRegionPriceData['DEPOSIT_PRICES'];
+                bool hasValidPrice = (p != null && p > 0) ||
+                    (op != null && op > 0) ||
+                    (offp != null && offp > 0) ||
+                    (dep is List && dep.isNotEmpty);
+
+                bool hasPriceInOtherRegions = false;
+                for (var v in priceMapRaw.values) {
+                  if (v is Map) {
+                    num? oPrice = num.tryParse((v['PRICE'] ?? v['price'])?.toString() ?? '');
+                    if (oPrice != null && oPrice > 0) {
+                      hasPriceInOtherRegions = true;
+                      break;
+                    }
+                  }
+                }
+
+                if (!isFiveGallon && !hasValidPrice && hasPriceInOtherRegions) {
+                  continue;
+                }
+              }
+            }
+          }
+
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
             productMap["DOC_ID"] ?? "",
@@ -6752,7 +7099,7 @@ class BranchManagerProvider extends ChangeNotifier {
             productMap['ADDED_TIME'] != null
                 ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                 : DateTime.now(),
-            {},
+            regionalPrices,
             productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '',
           );
 
@@ -6782,6 +7129,9 @@ class BranchManagerProvider extends ChangeNotifier {
           String couponRegionId = (couponMap['REGION_ID'] ?? '').toString().trim();
 
           if (staffRegionId.isNotEmpty && couponRegionId.isNotEmpty && couponRegionId != staffRegionId) {
+            continue;
+          }
+          if (staffRegion.isNotEmpty && couponRegion.isNotEmpty && couponRegion.toLowerCase() != staffRegion.toLowerCase()) {
             continue;
           }
 
@@ -7139,13 +7489,15 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   List<RouteClassBm> routeListBm = [];
-  Future<void> fetchRoutesBm() async {
+  Future<void> fetchRoutesBm({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRoutesBm',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId').toString();
+      String regionID = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
       isLoadingRoutes = true;
       selectedRouteFilter = 'ALL';
       notifyListeners();
@@ -7338,13 +7690,15 @@ class BranchManagerProvider extends ChangeNotifier {
 
   List<ExecutiveClassBm> executiveListBm = [];
   List<ExecutiveClassBm> filteredExecutives = [];
-  Future<void> fetchExecutivesBm() async {
+  Future<void> fetchExecutivesBm({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchExecutivesBm',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String regionID = prefs.getString('regionId').toString();
+      String regionID = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : prefs.getString('regionId').toString();
 
       isLoadingExecutives = true;
       selectedExecutiveFilter = 'ALL';
@@ -9527,6 +9881,7 @@ class BranchManagerProvider extends ChangeNotifier {
   double totalSalesByCardAmount = 0;
   double depositReturnedAmount = 0;
   double finalReceivedAmount = 0;
+  double totalSalesByOnlineAmount = 0;
   double saleByCouponAmount = 0.0;
   Future<void> fetchManagerSalesReport(
       String regionId, DateTime startDate, DateTime endDate)
@@ -9584,6 +9939,17 @@ class BranchManagerProvider extends ChangeNotifier {
 
   String selectedRegionNameForSalesAndStock = "All";
   String selectedRegionIdForSalesAndStock = "all";
+  bool isFetchingSalesReportGM = false;
+  DateTime? _gmLastFetchedStartDate;
+  DateTime? _gmLastFetchedEndDate;
+  String? _gmLastFetchedRegionId;
+
+  bool hasFetchedSalesReportGM(DateTime startDate, DateTime endDate) {
+    return _gmLastFetchedStartDate == startDate &&
+        _gmLastFetchedEndDate == endDate &&
+        _gmLastFetchedRegionId == selectedRegionIdForSalesAndStock;
+  }
+
   void selectRegionForSalesAndStock(String regionName, String regionId) {
     selectedRegionNameForSalesAndStock = regionName;
     selectedRegionIdForSalesAndStock = regionId;
@@ -9598,28 +9964,41 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   Future<void> fetchManagerSalesReportGM(
-      DateTime startDate, DateTime endDate) async {
+      DateTime startDate, DateTime endDate, {String? regionId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchManagerSalesReportGM',
+    );
+    print("🔥 [GM Telemetry] fetchManagerSalesReportGM started (regionId=${regionId ?? selectedRegionIdForSalesAndStock})");
+
+    if (isFetchingSalesReportGM) {
+      session.end();
+      return;
+    }
+
     try {
+      isFetchingSalesReportGM = true;
       totalSalesAmount = 0;
       totalSalesByCashAmount = 0;
       totalSalesByCardAmount = 0;
       depositReturnedAmount = 0;
+      totalSalesByOnlineAmount = 0;
       finalReceivedAmount = 0;
       notifyListeners();
 
       final String startDateStr = startDate.toIso8601String();
       final String endDateStr = endDate.toIso8601String();
+      final String effRegionId = regionId ?? selectedRegionIdForSalesAndStock;
 
       final Map<String, String> queryParameters = {
-        'regionId': selectedRegionIdForSalesAndStock,
+        'regionId': effRegionId,
         'startDate': startDateStr,
         'endDate': endDateStr,
       };
 
-      final uri = Uri.parse("$backendUrl/api/se-or-route-sales-report-head-cashier").replace(
+      final uri = Uri.parse("$backendUrl/api/general-manager/sales-report").replace(
         queryParameters: queryParameters,
       );
-      print("GM calling sales overview URL: $uri");
+      print("GM calling sales report URL: $uri");
       final response = await http.get(uri);
 
       if (response.statusCode == 200) {
@@ -9631,20 +10010,36 @@ class BranchManagerProvider extends ChangeNotifier {
           depositReturnedAmount = (data['depositReturnedAmount'] ?? 0).toDouble();
           totalSalesByCardAmount = (data['totalSalesByCardAmount'] ?? 0).toDouble();
           totalSalesByCashAmount = (data['totalSalesByCashAmount'] ?? 0).toDouble();
+          totalSalesByOnlineAmount = (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
           double couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
-          
-          double totalCashPlusCard = totalSalesByCashAmount + totalSalesByCardAmount;
-          finalReceivedAmount = (totalCashPlusCard + couponReceivedCash) - depositReturnedAmount.abs();
+
+          // Total Received Amount matches Head Cashier (HC) dashboard exactly:
+          // Cash + Card + Online (Bank) + Coupon Cash − ABS(Deposit Returned)
+          finalReceivedAmount = data['finalReceivedAmount'] != null
+              ? (data['finalReceivedAmount'] as num).toDouble()
+              : ((totalSalesByCashAmount +
+                      totalSalesByCardAmount +
+                      totalSalesByOnlineAmount +
+                      couponReceivedCash) -
+                  depositReturnedAmount.abs());
+
+          _gmLastFetchedStartDate = startDate;
+          _gmLastFetchedEndDate = endDate;
+          _gmLastFetchedRegionId = effRegionId;
+          print("✅ [GM Telemetry] fetchManagerSalesReportGM completed: totalSalesAmount=$totalSalesAmount, finalReceivedAmount=$finalReceivedAmount");
         } else {
           throw Exception(jsonResponse['message'] ?? "Failed to fetch sales report data");
         }
       } else {
         throw Exception("Server returned status code: ${response.statusCode}");
       }
-
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [GM Telemetry] Error in fetchManagerSalesReportGM: $e");
+    } finally {
+      isFetchingSalesReportGM = false;
       notifyListeners();
-    } catch (e) {
-      debugPrint("Error in fetchManagerSalesReport: $e");
+      session.end();
     }
   }
 
@@ -16251,7 +16646,7 @@ class BranchManagerProvider extends ChangeNotifier {
   double _inventoryExcelProgress = 0.0;
   double get inventoryExcelProgress => _inventoryExcelProgress;
 
-  Future<void> downloadInventoryReportExcel([BuildContext? context]) async {
+  Future<void> downloadInventoryReportExcel([BuildContext? context, String? regionId]) async {
     if (_isDownloadingInventoryExcel) return;
     _isDownloadingInventoryExcel = true;
     _inventoryExcelProgress = 0.0;
@@ -16259,9 +16654,11 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ??
-          prefs.getString('staffRegionId') ??
-          '';
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ??
+              prefs.getString('staffRegionId') ??
+              '');
 
       final filter = selectedFilter;
       DateTime fromDate;

@@ -547,7 +547,15 @@ class CustomerCareTaskClass {
     }
 
     return CustomerCareTaskClass(
-      cancelRemark: json['REQUEST_REMARK'] ?? '-',
+      cancelRemark: (json['REQUEST_REMARK'] != null && json['REQUEST_REMARK'].toString().trim().isNotEmpty && json['REQUEST_REMARK'] != '-')
+          ? json['REQUEST_REMARK'].toString()
+          : (json['CANCELLED_REMARKS'] != null && json['CANCELLED_REMARKS'].toString().trim().isNotEmpty && json['CANCELLED_REMARKS'] != '-')
+              ? json['CANCELLED_REMARKS'].toString()
+              : (json['REMARK'] != null && json['REMARK'].toString().trim().isNotEmpty && json['REMARK'] != '-')
+                  ? json['REMARK'].toString()
+                  : (json['REMARKS'] != null && json['REMARKS'].toString().trim().isNotEmpty && json['REMARKS'] != '-')
+                      ? json['REMARKS'].toString()
+                      : '-',
       addedAdminType: json['ADDED_ADMIN_TYPE'] ?? '-',
       addedByName: json['ADDED_BY_NAME'] ?? '-',
       addedDate: json['ADDED_DATE']?.toString() ?? '-',
@@ -638,7 +646,15 @@ class CustomerCareTaskClass {
       newConnectionAddedBy: json['NEW_CONNECTION_ADDED_BY']?.toString() ?? '-',
       newConnectionAddedTo: json['NEW_CONNECTION_ADDED_TO']?.toString() ?? '-',
       orderedProducts: json['ORDERED_PRODUCTS'] is Map ? Map<String, dynamic>.from(json['ORDERED_PRODUCTS']) : null,
-      remarks: json['REMARKS'] ?? '-',
+      remarks: (json['REMARKS'] != null && json['REMARKS'].toString().trim().isNotEmpty && json['REMARKS'] != '-')
+          ? json['REMARKS'].toString()
+          : (json['REMARK'] != null && json['REMARK'].toString().trim().isNotEmpty && json['REMARK'] != '-')
+              ? json['REMARK'].toString()
+              : (json['REQUEST_REMARK'] != null && json['REQUEST_REMARK'].toString().trim().isNotEmpty && json['REQUEST_REMARK'] != '-')
+                  ? json['REQUEST_REMARK'].toString()
+                  : (json['CANCELLED_REMARKS'] != null && json['CANCELLED_REMARKS'].toString().trim().isNotEmpty && json['CANCELLED_REMARKS'] != '-')
+                      ? json['CANCELLED_REMARKS'].toString()
+                      : '-',
       section: json['SECTION'] ?? '-',
       streetNameLowercase: json['STREET_NAME_LOWERCASE'] ?? '-',
       weeklyConsumption: json['WEEKLY_CONSUMPTION']?.toString() ?? '-',

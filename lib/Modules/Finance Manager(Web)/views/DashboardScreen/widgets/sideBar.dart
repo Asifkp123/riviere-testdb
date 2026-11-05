@@ -152,8 +152,9 @@ void _handleSidebarTap(
       financeProvider.resetRegionToAll();
       financeProvider.refreshSettlement();
       financeProviderM.resetTabToAll();
+      financeProvider.setDefaultTodaySettlementDate();
       financeProvider.fetchCashierSettlementReportFirestore(
-          singleDate: null,
+          singleDate: financeProvider.selectedToDate,
           regionId: "All",
           routeNo: '',
           staffJobRole: '',

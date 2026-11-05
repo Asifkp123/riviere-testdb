@@ -2397,6 +2397,41 @@ class TasksListPanel extends StatelessWidget {
                                                       fontSize: 13,
                                                     ),
                                                   ),
+                                                ),sizedBoxWT8,
+                                                  Icon(Icons.badge_outlined,
+                                                    size: 16,
+                                                    color: Colors.grey[600]),
+                                                const SizedBox(width: 4),
+                                                Flexible(
+                                                  child: Text(
+                                                  task.customerCode.isNotEmpty ? task.customerCode : "N/A",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.grey[600],
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                      fontSize: 13,
+                                                    ),
+                                                  ),
+                                                ),
+                                                sizedBoxWT8,
+                                                  Icon(Icons.phone,
+                                                    size: 16,
+                                                    color: Colors.grey[600]),
+                                                const SizedBox(width: 4),
+                                                Flexible(
+                                                  child: Text(
+                                                    (task.customerPhoneNumber
+                                                                ?.isNotEmpty ==
+                                                            true)
+                                                        ? task.customerMainPhoneNumber!
+                                                        : "N/A",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.grey[600],
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                      fontSize: 13,
+                                                    ),
+                                                  ),
                                                 ),
                                               ],
                                             ),
@@ -2428,76 +2463,164 @@ class TasksListPanel extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 16),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
+                            Builder(
+                              builder: (context) {
+                                String? targetDateStr;
+                                bool isRescheduledDate = false;
+
+                                final hasRescheduled = task.rescheduledDate != '-' &&
+                                    task.rescheduledDate.trim().isNotEmpty;
+                                if (task.phoneOrderDeliveryStatus == "Rescheduled" && hasRescheduled) {
+                                  DateTime? reschedDt;
+                                  try {
+                                    reschedDt = DateTime.tryParse(task.rescheduledDate);
+                                  } catch (_) {}
+                                  if (reschedDt == null) {
+                                    try {
+                                      reschedDt = DateFormat('dd-MM-yyyy').parse(task.rescheduledDate);
+                                    } catch (_) {}
+                                  }
+                                  if (reschedDt != null) {
+                                    targetDateStr = DateFormat('dd MMM yyyy').format(reschedDt);
+                                  } else {
+                                    targetDateStr = task.rescheduledDate;
+                                  }
+                                  isRescheduledDate = true;
+                                } else if (task.deliveryDate.isNotEmpty && task.deliveryDate != '-') {
+                                  DateTime? delDt;
+                                  try {
+                                    delDt = DateTime.tryParse(task.deliveryDate);
+                                  } catch (_) {}
+                                  if (delDt == null) {
+                                    try {
+                                      delDt = DateFormat('dd-MM-yyyy').parse(task.deliveryDate);
+                                    } catch (_) {}
+                                  }
+                                  if (delDt != null) {
+                                    targetDateStr = DateFormat('dd MMM yyyy').format(delDt);
+                                  } else {
+                                    targetDateStr = task.deliveryDate;
+                                  }
+                                }
+
+                                final expDel = (task.expectedDelivery.isNotEmpty &&
+                                        task.expectedDelivery != "-" &&
+                                        task.expectedDelivery != "null" &&
+                                        task.expectedDelivery != "N/A")
+                                    ? task.expectedDelivery.trim()
+                                    : "";
+
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    SvgPicture.asset(
-                                      'assets/web/icons/calendarIcon.svg',
-                                      width: 16,
+                                    // 1. Booked Date Section (Top)
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SvgPicture.asset(
+                                          'assets/web/icons/calendarIcon.svg',
+                                          width: 13,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          'Booked: ${getBookingDateTime(task)}',
+                                          style: GoogleFonts.poppins(
+                                            color: const Color(0xFF64748B),
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      task.date,
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.grey[600],
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 13,
+
+                                    // 2. Operational Date (Target / Rescheduled Delivery)
+                                    if (targetDateStr != null) ...[
+                                      const SizedBox(height: 3),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            isRescheduledDate ? Icons.update_outlined : Icons.event_outlined,
+                                            size: 13.5,
+                                            color: isRescheduledDate ? Colors.orange[800] : const Color(0xFF334155),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            isRescheduledDate ? 'Rescheduled: $targetDateStr' : 'Delivery: $targetDateStr',
+                                            style: GoogleFonts.poppins(
+                                              color: isRescheduledDate ? Colors.orange[900] : const Color(0xFF1E293B),
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 12.5,
+                                            ),
+                                          ),
+                                          if (expDel.isNotEmpty) ...[
+                                            const SizedBox(width: 6),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFFF1F5F9),
+                                                borderRadius: BorderRadius.circular(4),
+                                                border: Border.all(color: const Color(0xFFCBD5E1), width: 0.6),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(Icons.schedule_outlined, size: 11, color: Colors.blueGrey[700]),
+                                                  const SizedBox(width: 3),
+                                                  Text(
+                                                    expDel,
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.blueGrey[800],
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: 11,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ],
                                       ),
-                                    ),
-                                    const SizedBox(width: 16),
-                                    SvgPicture.asset(
-                                      'assets/web/icons/timeHalfPassIcon.svg',
-                                      width: 16,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      getCancelledDisplayTime(
-                                          task, taskProvider.selectedCategory),
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.grey[600],
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 13,
-                                      ),
+                                    ],
+
+                                    // 3. Action Buttons & Status Dialog
+                                    const SizedBox(height: 6),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (task.attentingBy!.isNotEmpty) ...[
+                                          taskProvider.buildAssigneeChip(
+                                              (task.attentingBy?.isNotEmpty == true)
+                                                  ? task.attentingBy!
+                                                  : ""),
+                                          const SizedBox(width: 5),
+                                        ],
+                                        GestureDetector(
+                                          onTap: () {},
+                                          child: taskProvider.buildStatusChangeDialog(
+                                              task.calledStatus,
+                                              task.id,
+                                              task.callType,
+                                              context,
+                                              task),
+                                        ),
+                                        if (task.calledStatus != "Completed" &&
+                                            task.phoneOrderDeliveryStatus != "Rescheduled" &&
+                                            task.phoneOrderDeliveryStatus != "CANCELLED") ...[
+                                          const SizedBox(width: 12),
+                                          GestureDetector(
+                                            onTap: () {},
+                                            child: taskProvider.buildEditButton(
+                                                task, false, context),
+                                          ),
+                                        ],
+                                      ],
                                     ),
                                   ],
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (task.attentingBy!.isNotEmpty) ...[
-                                      taskProvider.buildAssigneeChip(
-                                          (task.attentingBy?.isNotEmpty == true)
-                                              ? task.attentingBy!
-                                              : ""),
-                                      const SizedBox(width: 5),
-                                    ],
-                                    GestureDetector(
-                                      onTap: () {},
-                                      child: taskProvider.buildStatusChangeDialog(
-                                          task.calledStatus,
-                                          task.id,
-                                          task.callType,
-                                          context,
-                                          task),
-                                    ),
-                                    if (task.calledStatus != "Completed" &&
-                                        task.phoneOrderDeliveryStatus != "Rescheduled" &&
-                                        task.phoneOrderDeliveryStatus != "CANCELLED") ...[
-                                      const SizedBox(width: 12),
-                                      GestureDetector(
-                                        onTap: () {},
-                                        child: taskProvider.buildEditButton(
-                                            task, false, context),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ],
+                                );
+                              },
                             ),
                           ],
                         ),
@@ -2574,7 +2697,99 @@ Widget _buildInfoField(IconData icon, String label, String value) {
   );
 }
 
-// Convert fetched and displayed time of cancelled data into UAE Timestamp and addedDate format
+String getBookingDateTime(ActivityModel task) {
+  try {
+    // 1. Try integer epoch timestamps (seconds or milliseconds)
+    final dateTs = int.tryParse(task.date.toString().trim());
+    final timeTs = int.tryParse(task.time.toString().trim());
+
+    DateTime? dateTime;
+
+    if (dateTs != null && dateTs > 0) {
+      dateTime = dateTs.toString().length == 10
+          ? DateTime.fromMillisecondsSinceEpoch(dateTs * 1000)
+          : DateTime.fromMillisecondsSinceEpoch(dateTs);
+    } else if (timeTs != null && timeTs > 0) {
+      dateTime = timeTs.toString().length == 10
+          ? DateTime.fromMillisecondsSinceEpoch(timeTs * 1000)
+          : DateTime.fromMillisecondsSinceEpoch(timeTs);
+    }
+
+    if (dateTime != null) {
+      final uaeDateTime = dateTime.toUtc().add(const Duration(hours: 4));
+      return DateFormat('dd MMMM yyyy  hh:mm a').format(uaeDateTime);
+    }
+
+    // 2. Check if task.time is a full DateTime string (e.g. "2026-10-30 00:10:27")
+    final timeStr = task.time.toString().trim();
+    if (timeStr.isNotEmpty && timeStr != '-' && timeStr.toLowerCase() != 'null') {
+      DateTime? parsedTimeDt = DateTime.tryParse(timeStr);
+      if (parsedTimeDt != null) {
+        return DateFormat('dd MMMM yyyy  hh:mm a').format(parsedTimeDt);
+      }
+    }
+
+    // 3. Format Date portion
+    String datePart = task.date.toString().trim();
+    if (datePart.isNotEmpty && datePart != '-' && datePart.toLowerCase() != 'null') {
+      DateTime? parsedDate = DateTime.tryParse(datePart);
+      if (parsedDate == null) {
+        try {
+          parsedDate = DateFormat('dd-MM-yyyy').parse(datePart);
+        } catch (_) {}
+      }
+      if (parsedDate == null) {
+        try {
+          parsedDate = DateFormat('dd/MM/yyyy').parse(datePart);
+        } catch (_) {}
+      }
+      if (parsedDate != null) {
+        datePart = DateFormat('dd MMMM yyyy').format(parsedDate);
+      }
+    } else {
+      datePart = '';
+    }
+
+    // 4. Format Time portion (convert HH:mm:ss, HH:mm, or hh:mm a to clean hh:mm a)
+    String timePart = task.time.toString().trim();
+    if (timePart.isNotEmpty && timePart != '-' && timePart.toLowerCase() != 'null') {
+      try {
+        DateTime parsedT = DateFormat('hh:mm a').parse(timePart);
+        timePart = DateFormat('hh:mm a').format(parsedT);
+      } catch (_) {
+        try {
+          DateTime parsedT = DateFormat('HH:mm:ss').parse(timePart);
+          timePart = DateFormat('hh:mm a').format(parsedT);
+        } catch (_) {
+          try {
+            DateTime parsedT = DateFormat('HH:mm').parse(timePart);
+            timePart = DateFormat('hh:mm a').format(parsedT);
+          } catch (_) {}
+        }
+      }
+    } else {
+      timePart = '';
+    }
+
+    if (datePart.isNotEmpty && timePart.isNotEmpty) {
+      return '$datePart  $timePart';
+    } else if (datePart.isNotEmpty) {
+      return datePart;
+    } else if (timePart.isNotEmpty) {
+      return timePart;
+    }
+
+    if (task.createdDateTime.year > 1970) {
+      return DateFormat('dd MMMM yyyy  hh:mm a').format(task.createdDateTime);
+    }
+
+    return '-';
+  } catch (e) {
+    return '${task.date}  ${task.time}'.trim();
+  }
+}
+
+// Convert fetched and displayed time of cancelled data into UAE Timestamp and clean time format
 String getCancelledDisplayTime(ActivityModel task, [String? selectedCategory]) {
   final oldFormat = task.time;
 
@@ -2590,48 +2805,50 @@ String getCancelledDisplayTime(ActivityModel task, [String? selectedCategory]) {
       task.cancelledOrderStatus.trim().toUpperCase() == 'CANCELLED';
 
   if (!isCancelled) {
-    return oldFormat;
+    try {
+      final parsed = DateTime.tryParse(oldFormat.trim());
+      if (parsed != null) {
+        return DateFormat('hh:mm a').format(parsed);
+      }
+      final parsedT = DateFormat('HH:mm:ss').parse(oldFormat.trim());
+      return DateFormat('hh:mm a').format(parsedT);
+    } catch (_) {
+      return oldFormat;
+    }
   }
 
   try {
     if (RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$')
         .hasMatch(oldFormat.trim())) {
-      return oldFormat.trim();
+      final dt = DateTime.tryParse(oldFormat.trim());
+      if (dt != null) {
+        return DateFormat('hh:mm a').format(dt);
+      }
     }
 
     final parsedDate = _extractCancelledDateTime(task);
     if (parsedDate == null) {
-      return oldFormat;
+      try {
+        final parsedT = DateFormat('HH:mm:ss').parse(oldFormat.trim());
+        return DateFormat('hh:mm a').format(parsedT);
+      } catch (_) {
+        return oldFormat;
+      }
     }
 
-    Timestamp getUAETimestamp() {
-      final now = parsedDate.toUtc();
-      final uaeTime = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        now.hour + 4,
-        now.minute,
-        now.second,
-        0,
-        0,
-      );
-      return Timestamp.fromMillisecondsSinceEpoch(
-        uaeTime.millisecondsSinceEpoch,
-      );
-    }
+    final now = parsedDate.toUtc();
+    final uaeTime = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour + 4,
+      now.minute,
+      now.second,
+      0,
+      0,
+    );
 
-    Timestamp ts = getUAETimestamp();
-    DateTime uaeDate = ts.toDate();
-
-    String addedDate = "${uaeDate.year}-"
-        "${uaeDate.month.toString().padLeft(2, '0')}-"
-        "${uaeDate.day.toString().padLeft(2, '0')} "
-        "${uaeDate.hour.toString().padLeft(2, '0')}:"
-        "${uaeDate.minute.toString().padLeft(2, '0')}:"
-        "${uaeDate.second.toString().padLeft(2, '0')}";
-
-    return addedDate;
+    return DateFormat('hh:mm a').format(uaeTime);
   } catch (e) {
     return oldFormat;
   }

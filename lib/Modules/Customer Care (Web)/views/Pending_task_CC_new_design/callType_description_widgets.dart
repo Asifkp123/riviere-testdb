@@ -277,35 +277,39 @@ print(" task.selectedChannel");
                                                     //     Icons.calendar_month,
                                                     //     color: black5454,
                                                     //     size: 14),
-                                                    SizedBox(
-                                                      width:190,
+                                                    Expanded(
                                                       child: Row(
                                                         children: [
                                                           SvgPicture.asset('assets/web/icons/calendarIcon.svg',width: 15,),
                                                           const SizedBox(width: 4),
-                                                          Text(task.date,
-                                                            style: GoogleFonts.poppins(
-                                                              color: black5454,
-                                                              fontWeight: FontWeight
-                                                                  .w400,
-                                                              fontSize: 12,
+                                                          Expanded(
+                                                            child: Text(
+                                                              _formatTaskDateOnly(task),
+                                                              overflow: TextOverflow.ellipsis,
+                                                              style: GoogleFonts.poppins(
+                                                                color: black5454,
+                                                                fontWeight: FontWeight.w400,
+                                                                fontSize: 12,
+                                                              ),
                                                             ),
                                                           ),
                                                         ],
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    Row(
+                                                      children: [
+                                                        SvgPicture.asset('assets/web/icons/timeHalfPassIcon.svg',width: 15,),
+                                                        const SizedBox(width: 4),
+                                                        Text(
+                                                          _formatTaskTimeOnly(task, taskProvider.selectedCategory),
+                                                          style: GoogleFonts.poppins(
+                                                            color: black5454,
+                                                            fontWeight: FontWeight.w400,
+                                                            fontSize: 12,
+                                                          ),
                                                         ),
-                                                      ),
-                                                      // const SizedBox(width: 65),
-                                                    // const Icon(
-                                                    //     Icons.access_time_rounded,
-                                                    //     color: black5454, size: 14),
-                                                    SvgPicture.asset('assets/web/icons/timeHalfPassIcon.svg',width: 15,),
-                                                    const SizedBox(width: 4),
-                                                    Text(_getCancelledDisplayTime(task, taskProvider.selectedCategory),
-                                                      style: GoogleFonts.poppins(
-                                                        color: black5454,
-                                                        fontWeight: FontWeight.w400,
-                                                        fontSize: 12,
-                                                      ),
+                                                      ],
                                                     ),
 
                                                     ],
@@ -1032,7 +1036,7 @@ print(" task.selectedChannel");
                         'Landmark', _getSafeString(task.shiftedLandmark))),
                 Expanded(
                     child: _buildDetailItem(
-                        'Shifting Date', _getSafeString(task.shiftedDate))),
+                        'Shifting Date', _formatDateStringToWords(task.shiftedDate))),
                 Expanded(
                     child: _buildDetailItem(
                         'Bottle needed in new location',
@@ -1367,7 +1371,7 @@ print(" task.selectedChannel");
   String _getReturnDate(ActivityModel task) {
     try {
       if (task.returnDate != null) {
-        return task.returnDate!.toString().split(' ')[0];
+        return DateFormat('dd MMMM yyyy').format(task.returnDate!);
       }
     } catch (e) {
       print('Error getting return date: $e');
@@ -2522,7 +2526,7 @@ print(" task.selectedChannel");
             const SizedBox(height: 16),
             Text(
               task.phoneOrderRescheduledDate.isNotEmpty
-                  ? 'Order rescheduled to ${task.phoneOrderRescheduledDate}'
+                  ? 'Order rescheduled to ${_formatActivityDateTime(task.phoneOrderRescheduledDate)}'
                   : 'No reschedule reason provided',
               style: GoogleFonts.poppins(
                 color: black1111,
@@ -2846,6 +2850,232 @@ print(" task.selectedChannel");
     return rows;
   }
 
+  String _formatDateStringToWords(dynamic rawVal) {
+    if (rawVal == null) return "-";
+    String str = rawVal.toString().trim();
+    if (str.isEmpty || str == '-' || str == 'null' || str == 'N/A' || str == '---') {
+      return "-";
+    }
+
+    if (RegExp(r'^\d{2}\s+[A-Za-z]+\s+\d{4}$').hasMatch(str)) {
+      return str;
+    }
+
+    if (rawVal is Timestamp) {
+      return DateFormat('dd MMMM yyyy').format(rawVal.toDate());
+    }
+    if (rawVal is DateTime) {
+      return DateFormat('dd MMMM yyyy').format(rawVal);
+    }
+
+    final ts = int.tryParse(str);
+    if (ts != null && ts > 0) {
+      DateTime dt = ts.toString().length == 10
+          ? DateTime.fromMillisecondsSinceEpoch(ts * 1000)
+          : DateTime.fromMillisecondsSinceEpoch(ts);
+      final uaeDt = dt.toUtc().add(const Duration(hours: 4));
+      return DateFormat('dd MMMM yyyy').format(uaeDt);
+    }
+
+    DateTime? dt = DateTime.tryParse(str);
+    if (dt == null) {
+      try {
+        dt = DateFormat('dd-MM-yyyy').parse(str);
+      } catch (_) {}
+    }
+    if (dt == null) {
+      try {
+        dt = DateFormat('dd/MM/yyyy').parse(str);
+      } catch (_) {}
+    }
+    if (dt == null) {
+      try {
+        dt = DateFormat('dd MMM yyyy').parse(str);
+      } catch (_) {}
+    }
+    if (dt == null) {
+      try {
+        dt = DateFormat('dd MMMM yyyy').parse(str);
+      } catch (_) {}
+    }
+    if (dt == null) {
+      try {
+        dt = DateFormat('yyyy/MM/dd').parse(str);
+      } catch (_) {}
+    }
+    if (dt == null) {
+      try {
+        dt = DateFormat('yyyy-MM-dd HH:mm:ss').parse(str);
+      } catch (_) {}
+    }
+    if (dt == null) {
+      try {
+        dt = DateFormat('dd-MM-yyyy HH:mm:ss').parse(str);
+      } catch (_) {}
+    }
+
+    if (dt != null) {
+      return DateFormat('dd MMMM yyyy').format(dt);
+    }
+    return str;
+  }
+
+  String _formatTaskDateOnly(ActivityModel task) {
+    if (task.callType.trim().toUpperCase() == 'NEW CUSTOMER' ||
+        task.callType.trim().toUpperCase() == 'NEW_CUSTOMER' ||
+        task.callType.trim().toUpperCase() == 'NEW CONNECTION' ||
+        task.callType.trim().toUpperCase() == 'NEW_CONNECTION') {
+      if (task.createdDateTime.year > 1970) {
+        return DateFormat('dd MMMM yyyy').format(task.createdDateTime);
+      }
+    }
+
+    String datePart = task.date.toString().trim();
+    if (datePart.isNotEmpty && datePart != '-' && datePart.toLowerCase() != 'null') {
+      return _formatDateStringToWords(datePart);
+    }
+
+    if (task.createdDateTime.year > 1970) {
+      return DateFormat('dd MMMM yyyy').format(task.createdDateTime);
+    }
+    return '-';
+  }
+
+  String _formatTaskTimeOnly(ActivityModel task, [String? selectedCategory]) {
+    String rawTime = _getCancelledDisplayTime(task, selectedCategory).trim();
+    if (rawTime.isEmpty || rawTime == '-' || rawTime.toLowerCase() == 'null' || rawTime == 'n/a') {
+      rawTime = task.time.toString().trim();
+    }
+
+    if (rawTime.isEmpty || rawTime == '-' || rawTime.toLowerCase() == 'null' || rawTime == 'n/a') {
+      if (task.createdDateTime.year > 1970) {
+        return DateFormat('hh:mm a').format(task.createdDateTime);
+      }
+      return '-';
+    }
+
+    final timeTs = int.tryParse(rawTime);
+    if (timeTs != null && timeTs > 0) {
+      DateTime dt = timeTs.toString().length == 10
+          ? DateTime.fromMillisecondsSinceEpoch(timeTs * 1000)
+          : DateTime.fromMillisecondsSinceEpoch(timeTs);
+      final uaeDt = dt.toUtc().add(const Duration(hours: 4));
+      return DateFormat('hh:mm a').format(uaeDt);
+    }
+
+    DateTime? dt = DateTime.tryParse(rawTime);
+    if (dt != null) {
+      return DateFormat('hh:mm a').format(dt);
+    }
+
+    try {
+      DateTime parsedT = DateFormat('hh:mm a').parse(rawTime);
+      return DateFormat('hh:mm a').format(parsedT);
+    } catch (_) {}
+    try {
+      DateTime parsedT = DateFormat('h:mm a').parse(rawTime);
+      return DateFormat('hh:mm a').format(parsedT);
+    } catch (_) {}
+    try {
+      DateTime parsedT = DateFormat('HH:mm:ss').parse(rawTime);
+      return DateFormat('hh:mm a').format(parsedT);
+    } catch (_) {}
+    try {
+      DateTime parsedT = DateFormat('HH:mm').parse(rawTime);
+      return DateFormat('hh:mm a').format(parsedT);
+    } catch (_) {}
+
+    return rawTime;
+  }
+
+  String _formatActivityDateTime(dynamic rawVal) {
+    if (rawVal == null) return "-";
+    String str = rawVal.toString().trim();
+    if (str.isEmpty || str == '-' || str == 'null' || str == 'N/A' || str == '---') return "-";
+
+    DateTime? dt;
+    bool hasTime = false;
+    if (rawVal is Timestamp) {
+      dt = rawVal.toDate();
+      hasTime = true;
+    } else if (rawVal is DateTime) {
+      dt = rawVal;
+      hasTime = (dt.hour != 0 || dt.minute != 0 || dt.second != 0);
+    } else {
+      final ts = int.tryParse(str);
+      if (ts != null && ts > 0) {
+        dt = ts.toString().length == 10
+            ? DateTime.fromMillisecondsSinceEpoch(ts * 1000)
+            : DateTime.fromMillisecondsSinceEpoch(ts);
+        hasTime = true;
+      }
+      if (dt == null) {
+        dt = DateTime.tryParse(str);
+        if (dt != null && (str.contains(':') || dt.hour != 0 || dt.minute != 0 || dt.second != 0)) {
+          hasTime = true;
+        }
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd MMMM yyyy, hh:mm a').parse(str);
+          hasTime = true;
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd MMM yyyy, hh:mm a').parse(str);
+          hasTime = true;
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('yyyy-MM-dd HH:mm:ss').parse(str);
+          hasTime = true;
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd-MM-yyyy HH:mm:ss').parse(str);
+          hasTime = true;
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd-MM-yyyy hh:mm a').parse(str);
+          hasTime = true;
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd-MM-yyyy').parse(str);
+          hasTime = false;
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd/MM/yyyy').parse(str);
+          hasTime = false;
+        } catch (_) {}
+      }
+    }
+
+    if (dt != null) {
+      return hasTime
+          ? DateFormat('dd MMMM yyyy, hh:mm a').format(dt)
+          : DateFormat('dd MMMM yyyy').format(dt);
+    }
+
+    String formatted = ActivityModel.formatToUAEFormattedTime(rawVal);
+    if (formatted != "-" && formatted.isNotEmpty) {
+      DateTime? parsedFormatted = DateTime.tryParse(formatted);
+      if (parsedFormatted != null) {
+        return DateFormat('dd MMMM yyyy, hh:mm a').format(parsedFormatted);
+      }
+      return formatted;
+    }
+    return str;
+  }
+
   String _getDeliveryDate(ActivityModel task) {
     String? rawDate;
 
@@ -2864,65 +3094,19 @@ print(" task.selectedChannel");
         return 'N/A';
     }
 
-    if (rawDate == null || rawDate.isEmpty) {
+    if (rawDate == null || rawDate.isEmpty || rawDate == '-' || rawDate == 'null') {
       return 'Not specified';
     }
 
-    try {
-      final parsedDate = DateTime.parse(rawDate);
-      final formattedDate = DateFormat('d MMMM yyyy').format(parsedDate);
-      return formattedDate;
-    } catch (e) {
-      return rawDate;
-    }
+    return _formatDateStringToWords(rawDate);
   }
+
   String _getBookingDate(ActivityModel task) {
-    final rawDate = task.date;
-
-    try {
-      final timestamp = int.tryParse(rawDate.toString());
-
-      if (timestamp != null) {
-        return DateFormat('d MMMM yyyy')
-            .format(DateTime.fromMillisecondsSinceEpoch(timestamp));
-      }
-
-      return rawDate.toString();
-    } catch (e) {
-      return rawDate.toString();
-    }
+    return _formatTaskDateOnly(task);
   }
 
   String _getBookingTime(ActivityModel task, [String? selectedCategory]) {
-    final bool isCancelled = (selectedCategory != null &&
-            (selectedCategory.trim().toUpperCase() == 'CANCELLED ORDERS' ||
-                selectedCategory.trim().toUpperCase() == 'CANCELLED')) ||
-        task.callType.trim().toUpperCase() == 'CANCELLED' ||
-        task.callType.trim().toUpperCase() == 'CANCELLED_ORDER' ||
-        task.callType.trim().toUpperCase() == 'CANCELLED ORDERS' ||
-        task.callType.trim().toUpperCase() == 'CANCELLED_ORDERS' ||
-        task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'CANCELLED' ||
-        task.calledStatus.trim().toUpperCase() == 'CANCELLED' ||
-        task.cancelledOrderStatus.trim().toUpperCase() == 'CANCELLED';
-
-    if (isCancelled) {
-      return _getCancelledDisplayTime(task, selectedCategory);
-    }
-
-    final rawTime = task.time;
-
-    try {
-      final timestamp = int.tryParse(rawTime.toString());
-
-      if (timestamp != null) {
-        return DateFormat('hh:mm a')
-            .format(DateTime.fromMillisecondsSinceEpoch(timestamp));
-      }
-
-      return rawTime.toString();
-    } catch (e) {
-      return rawTime.toString();
-    }
+    return _formatTaskTimeOnly(task, selectedCategory);
   }
 
   // Convert fetched and displayed time of cancelled data into UAE Timestamp and addedDate format
@@ -3773,7 +3957,7 @@ print(" task.selectedChannel");
                     'Accepted Status', _getSafeString(task.acknowledgmentStatus))),
             Expanded(
                 child: _buildDetailItem(
-                    'Accepted Date', _getSafeString(task.acknowledgedAt))),
+                    'Accepted Date', _formatActivityDateTime(task.acknowledgedAt))),
           ],
         ),
         const SizedBox(height: 12),

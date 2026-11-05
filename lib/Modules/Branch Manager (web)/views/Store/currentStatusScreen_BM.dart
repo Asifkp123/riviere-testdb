@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -16,8 +18,226 @@ import '../../Models/calss.dart';
 import '../../Providers/branch_manager_provider.dart';
 import 'branchRouteScreen_BM.dart';
 
-class BranchRouteScreenBm extends StatelessWidget {
-  const BranchRouteScreenBm({super.key});
+class BranchRouteScreenBm extends StatefulWidget {
+  final String? regionId;
+  final String? regionName;
+  const BranchRouteScreenBm({super.key, this.regionId, this.regionName});
+
+  @override
+  State<BranchRouteScreenBm> createState() => _BranchRouteScreenBmState();
+}
+
+class _BranchRouteScreenBmState extends State<BranchRouteScreenBm> {
+  List<String> _assignedRegionNames = [];
+  List<String> _assignedRegionIds = [];
+  String _selectedRegionId = '';
+  String _selectedRegionName = '';
+  bool _isLoadingRegions = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAssignedRegions();
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = widget.regionName ?? prefs.getString('region') ?? '';
+      final singleId = widget.regionId ?? prefs.getString('regionId') ?? '';
+      if (singleRegion.isNotEmpty) {
+        names = [singleRegion];
+        ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching regions in BranchRouteScreenBm: $e");
+      }
+    }
+
+    String initialId = widget.regionId ?? prefs.getString('regionId') ?? '';
+    String initialName = widget.regionName ?? prefs.getString('region') ?? '';
+
+    if (initialId.isEmpty && ids.isNotEmpty) {
+      initialId = ids.first;
+      initialName = names.isNotEmpty ? names.first : '';
+    } else if (initialName.isEmpty && names.isNotEmpty) {
+      int idx = ids.indexOf(initialId);
+      if (idx != -1 && idx < names.length) {
+        initialName = names[idx];
+      } else {
+        initialName = names.first;
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _assignedRegionNames = names;
+        _assignedRegionIds = ids;
+        _selectedRegionId = initialId;
+        _selectedRegionName = initialName;
+        _isLoadingRegions = false;
+      });
+
+      _fetchDataForSelectedRegion();
+    }
+  }
+
+  void _fetchDataForSelectedRegion() {
+    final brancPro = Provider.of<BranchManagerProvider>(context, listen: false);
+    if (brancPro.selectedRouteTabIndex == 0) {
+      brancPro.fetchRoutesBm(regionId: _selectedRegionId);
+    } else {
+      brancPro.fetchExecutivesBm(regionId: _selectedRegionId);
+    }
+  }
+
+  void _onRegionSelected(String id, String name) {
+    setState(() {
+      _selectedRegionId = id;
+      _selectedRegionName = name;
+    });
+    _fetchDataForSelectedRegion();
+  }
+
+  Widget _buildRegionDropdown() {
+    if (_isLoadingRegions) {
+      return Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.grey.withOpacity(0.34)),
+        ),
+        child: const Center(
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+
+    if (_assignedRegionIds.isEmpty) {
+      return const SizedBox();
+    }
+
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.withOpacity(0.34)),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          dropdownColor: Colors.white,
+          value: _assignedRegionIds.contains(_selectedRegionId)
+              ? _selectedRegionId
+              : (_assignedRegionIds.isNotEmpty ? _assignedRegionIds.first : null),
+          icon: const Icon(Icons.arrow_drop_down, color: Colors.black87),
+          elevation: 2,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: Colors.black87,
+          ),
+          onChanged: (String? newId) {
+            if (newId != null && newId != _selectedRegionId) {
+              int index = _assignedRegionIds.indexOf(newId);
+              String newName = (index != -1 && index < _assignedRegionNames.length)
+                  ? _assignedRegionNames[index]
+                  : '';
+              _onRegionSelected(newId, newName);
+            }
+          },
+          items: List.generate(_assignedRegionIds.length, (index) {
+            final id = _assignedRegionIds[index];
+            final name = index < _assignedRegionNames.length
+                ? _assignedRegionNames[index]
+                : id;
+            return DropdownMenuItem<String>(
+              value: id,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.location_on_outlined, size: 16, color: blue3F9D),
+                  const SizedBox(width: 6),
+                  Text(
+                    name,
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +258,7 @@ class BranchRouteScreenBm extends StatelessWidget {
                         onTap: () async {
                           if (brancPro.isLoadingRoutes) return;
                           brancPro.changeRouteTab(0);
-                          brancPro.fetchRoutesBm();
+                          brancPro.fetchRoutesBm(regionId: _selectedRegionId);
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -69,7 +289,7 @@ class BranchRouteScreenBm extends StatelessWidget {
                         onTap: () async {
                           if (brancPro.isLoadingExecutives) return;
                           brancPro.changeRouteTab(1);
-                          brancPro.fetchExecutivesBm();
+                          brancPro.fetchExecutivesBm(regionId: _selectedRegionId);
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -94,6 +314,8 @@ class BranchRouteScreenBm extends StatelessWidget {
                         ),
                       ),
                     ),
+                    const SizedBox(width: 15),
+                    _buildRegionDropdown(),
                   ],
                 ),
               ),
@@ -623,7 +845,7 @@ class ExecutiveList extends StatelessWidget {
 
 class BranchRouteScreenGM extends StatelessWidget {
   const BranchRouteScreenGM({super.key});
-
+ 
   @override
   Widget build(BuildContext context) {
     return Consumer<BranchManagerProvider>(

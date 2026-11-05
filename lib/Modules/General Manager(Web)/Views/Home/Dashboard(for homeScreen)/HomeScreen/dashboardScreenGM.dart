@@ -8,6 +8,7 @@ import 'package:riviere/Modules/Admin(web)/views/new%20enquiry/new_enquires_for_
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/TodaySalesOverView.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Product_wise_sales_Report.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/New%20Customers/newCustomerScreen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/EnquiriesScreen_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/Views/productWiseSalesReport.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/widgets/datePickerHeaderSection.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/widgets/graphSection.dart';
@@ -57,6 +58,17 @@ class DashboardScreen_GM extends StatelessWidget {
 
     return Consumer4<MainProvider, BranchManagerSalesProvider,BranchManagerProvider,DashboardScreenProviderForBM>(
         builder: (context, mainPro, bmSalesPro, value,provider,child) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (mainPro.regions.isEmpty) {
+          await mainPro.fetchRegionsForGM();
+        }
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59, milliseconds: 999));
+        if (!value.hasFetchedSalesReportGM(firstDate, endDate)) {
+          value.fetchManagerSalesReportGM(firstDate, endDate);
+        }
+      });
       return Consumer<GeneralProvider>(builder: (context, generalValue, child) {
         String selectedFilter = generalValue.selectedFilterBtn;
 
@@ -99,6 +111,19 @@ class DashboardScreen_GM extends StatelessWidget {
                                   padding: const EdgeInsets.symmetric(horizontal: 10),
                                   child: Consumer2<BranchManagerProvider,MainProvider>(
                                     builder: (context, bmSalesProvider, mainpro,child) {
+                                      final List<Map<String, String>> uniqueRegions = [];
+                                      final Set<String> seenRegionNames = {};
+                                      for (var region in mainpro.regions) {
+                                        final name = (region["name"] ?? "").trim();
+                                        final id = (region["id"] ?? "").trim();
+                                        if (name.isNotEmpty && seenRegionNames.add(name.toLowerCase())) {
+                                          uniqueRegions.add({
+                                            "name": name,
+                                            "id": id.isNotEmpty ? id : name,
+                                          });
+                                        }
+                                      }
+
                                       return Container(
                                         height: 50,
                                         margin: EdgeInsets.only(bottom: 15),
@@ -110,7 +135,7 @@ class DashboardScreen_GM extends StatelessWidget {
                                             spacing: 10.0,
                                             runSpacing: 8.0,
                                             alignment: WrapAlignment.start,
-                                            children: mainpro.regions.map((region) {
+                                            children: uniqueRegions.map((region) {
                                               final isSelected = bmSalesProvider.selectedRegionNameForSalesAndStock == region["name"];
 
                                               return InkWell(
@@ -251,12 +276,17 @@ class DashboardScreen_GM extends StatelessWidget {
                                               bmpsalero.fetchRoutesByRegionGMHome();
                                               bmpsalero.getBranchAllNewCustomersGMHome('', '');
                                               branchController.updateSelectedDriverBmIndex(0);
-                                              callNext(
-                                                  NewCustomerScreenGMHome(
-                                                    from: 'HOME',
-                                                    fromBack: "gm",
-                                                  ),
-                                                  context);
+                                              try {
+                                                final gmDashboard = Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+                                                gmDashboard.showNewCustomerScreen();
+                                              } catch (_) {
+                                                callNext(
+                                                    NewCustomerScreenGMHome(
+                                                      from: 'HOME',
+                                                      fromBack: "gm",
+                                                    ),
+                                                    context);
+                                              }
                                             },
                                             child: Container(
                                               width: 150,
@@ -324,17 +354,13 @@ class DashboardScreen_GM extends StatelessWidget {
                                           return Expanded(
                                             child: InkWell(
                                               onTap: () {
-                                                adminProvider.setSelectedLocRegions('All', context);
-                                                if (!adminWebProvider
-                                                    .isLoadingEnquiries) {
-                                                  adminWebProvider.refresh();
-                                                  callNext( NewEnquiresForAdmin(from: "gm",), context);
+                                                mainpro.fetchRegionsForGM();
+                                                try {
+                                                  final gmDashboard = Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+                                                  gmDashboard.showNewEnquiriesScreen();
+                                                } catch (_) {
+                                                  callNext(const NewEnquiryScreenGM(), context);
                                                 }
-                                                // DateTime day = salesManagerPro.homeSelectedDate;
-                                                // DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                                // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                                // salesManagerPro.fetchEnquiries(regionId??'',firstDate,endDate);
-                                                // callNext(NewEnqueryScrennBM(addedRegion:regionId??''), context);
                                               },
                                               child: Container(
                                                 width: 150,
@@ -445,12 +471,16 @@ class DashboardScreen_GM extends StatelessWidget {
                                                 firstDate,
                                                 endDate,
                                               );
-                                              // provider.showServiceAgreementScreen(regionId??"",'','','home',);
-                                              callNext(
-                                                  ServiceStatusTabbarGM(
-                                                    userPhone: '9999999',
-                                                  ),
-                                                  context);
+                                              try {
+                                                final gmDashboard = Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+                                                gmDashboard.showServiceAgreementScreen();
+                                              } catch (_) {
+                                                callNext(
+                                                    ServiceStatusTabbarGM(
+                                                      userPhone: '9999999',
+                                                    ),
+                                                    context);
+                                              }
                                             },
                                             child: Container(
                                               width: 150,
@@ -516,8 +546,6 @@ class DashboardScreen_GM extends StatelessWidget {
                                           child: InkWell(
                                             onTap: () {
                                               final salesManagerPro =Provider.of<BranchManagerProvider>(context, listen: false);
-                                              // provider.showMissingAdjustmentScreen(regionId??'',"","home");
-                                              callNext(MissingAdjustmentAndExcessTabBarGmHome(), context);
                                               DateTime day = DateTime.now();
                                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -527,7 +555,14 @@ class DashboardScreen_GM extends StatelessWidget {
                                               salesManagerPro.resetShortageToDefault();
                                               salesManagerPro.setRouteCategoryForMissingOrExcessAdjust("Missing");
                                               salesManagerPro.fetchMissingProductsGmHome(firstDate,endDate,"All","Pending");
-                                              salesManagerPro.fetchMissingCountsRegionGmHome(firstDate,endDate,'All');                                   },
+                                              salesManagerPro.fetchMissingCountsRegionGmHome(firstDate,endDate,'All');
+                                              try {
+                                                final gmDashboard = Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+                                                gmDashboard.showMissingAdjustmentScreen();
+                                              } catch (_) {
+                                                callNext(MissingAdjustmentAndExcessTabBarGmHome(), context);
+                                              }
+                                            },
                                             child: Container(
                                               width: 150,
                                               padding:
@@ -589,8 +624,6 @@ class DashboardScreen_GM extends StatelessWidget {
                                               return Expanded(
                                                 child: InkWell(
                                                   onTap: () {
-                                                    // provider.showProductWiseSalesReportScreen( regionId??'',regionName??'',"",'','');
-                                                    callNext(ProductWiseSalesReportGMHome(), context);
                                                     DateTime day = DateTime.now();
                                                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                                                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -598,7 +631,12 @@ class DashboardScreen_GM extends StatelessWidget {
                                                     smMainPro.setSalesReportToDate(endDate);
                                                     smMainPro.fetchRegionsForGM();
                                                     smMainPro.fetchProductSalesReportForGMhome(startDate: firstDate, endDate: endDate,);
-
+                                                    try {
+                                                      final gmDashboard = Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+                                                      gmDashboard.showProductWiseSalesReportScreen();
+                                                    } catch (_) {
+                                                      callNext(ProductWiseSalesReportGMHome(), context);
+                                                    }
                                                   },
                                                   child: Container(
                                                     width: 155,

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
 
 class RegionModelForFc {
   String regionId;
@@ -268,6 +269,7 @@ class SettlementReportClass {
   final num? depositReturnedCount;
   final num? shortageAmount;
   final num? shortageCount;
+  final num? excessAmount;
 
   SettlementReportClass({
     this.addedDate,
@@ -325,6 +327,7 @@ class SettlementReportClass {
     this.depositReturnedCount,
     this.shortageAmount,
     this.shortageCount,
+    this.excessAmount,
   });
   factory SettlementReportClass.fromJson(Map<String, dynamic> json) {
     List<String>? parseRouteNumber(dynamic value) {
@@ -342,7 +345,30 @@ class SettlementReportClass {
       if (value == null) return null;
       if (value is Timestamp) return value.toDate();
       if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
-      if (value is String) return DateTime.tryParse(value);
+      if (value is DateTime) return value;
+      if (value is String) {
+        final trimmed = value.trim();
+        if (trimmed.isEmpty) return null;
+        final intVal = int.tryParse(trimmed);
+        if (intVal != null && trimmed.length >= 10 && trimmed.length <= 13) {
+          return DateTime.fromMillisecondsSinceEpoch(intVal);
+        }
+        final parsed = DateTime.tryParse(trimmed);
+        if (parsed != null) return parsed;
+        try {
+          return DateFormat('yyyy-MM-dd HH:mm:ss').parse(trimmed);
+        } catch (_) {
+          try {
+            return DateFormat('dd-MM-yyyy').parse(trimmed);
+          } catch (_) {
+            try {
+              return DateFormat('yyyy-MM-dd').parse(trimmed);
+            } catch (_) {
+              return null;
+            }
+          }
+        }
+      }
       return null;
     }
 
@@ -353,7 +379,10 @@ class SettlementReportClass {
       // addedByDate: (json['ADDED_BY_DATE'] as Timestamp?)?.toDate(),
       addedDate: parseDate(json['ADDED_DATE']),
       settlementDate: parseDate(json['SETTLEMENT_DATE']),
-      addedByDate: parseDate(json['ADDED_BY_DATE']),
+      addedByDate: parseDate(json['ADDED_BY_DATE']) ??
+          parseDate(json['SETTLEMENT_DATE']) ??
+          parseDate(json['ADDED_DATE']) ??
+          parseDate(json['CREATED_AT']),
       createdAt: parseDate(json['CREATED_AT']),
       addedTime: json['ADDED_TIME'] as String?,
       addedByTime: json['ADDED_BY_TIME'] as String?,
@@ -361,7 +390,7 @@ class SettlementReportClass {
       cashierId: json['CASHIER_ID'] as String?,
       cashierPhone: json['CASHIER_PHONE'] as String?,
       cashReceived: json['CASH_RECEIVED'] as num?,
-      receivedAmount: json['RECEIVED_AMOUNT'] as num?,
+      receivedAmount: (json['RECEIVED_AMOUNT'] ?? json['PAID_AMOUNT'] ?? json['receivedAmount']) as num?,
       companyAdjustment: json['COMPANY_ADJUSTMENT'] as num?,
       corporateCustomerAmount: json['CORPORATE_CUSTOMER_AMOUNT'] as num?,
       corporateCustomerCount: json['CORPORATE_CUSTOMER_COUNT'] as num?,
@@ -369,7 +398,7 @@ class SettlementReportClass {
       couponBookSaleCount: json['COUPON_BOOK_SALE_COUNT'] as num?,
       // createdAt: (json['CREATED_AT'] as Timestamp?)?.toDate(),
       credit: json['CREDIT'] as num?,
-      creditAmount: json['CREDIT_AMOUNT'] as num?,
+      creditAmount: (json['CREDIT_AMOUNT'] ?? json['TOTAL_CREDIT'] ?? json['creditAmount']) as num?,
       creditLimit: json['CREDIT_LIMIT'] as num?,
       date: json['DATE'] as String?,
       docId: json['DOC_ID'] as String?,
@@ -377,11 +406,14 @@ class SettlementReportClass {
       maintenanceChargeCount: json['MAINTENANCE_CHARGE_COUNT'] as num?,
       penalty: json['PENALTY'] as num?,
       penaltyCount: json['PENALTY_COUNT'] as num?,
-      pendingAmount: json['PENDING_AMOUNT'] as num?,
+      pendingAmount: (json['PENDING_AMOUNT'] ?? json['BALANCE_AMOUNT'] ?? json['pendingAmount']) as num?,
       region: json['REGION'] as String?,
       regionId: json['REGION_ID'] as String?,
       routeNumber: parseRouteNumber(json['ROUTE_NUMBER']),
-      staffRoute: json['STAFF_ROUTE'] as String?,
+      staffRoute: json['STAFF_ROUTE'] as String? ??
+          (json['ROUTE_NUMBER'] is List
+              ? (json['ROUTE_NUMBER'] as List).join(', ')
+              : json['ROUTE_NUMBER']?.toString()),
       salesByCard: json['SALES_BY_CARD'] as num?,
       salesByCardCount: json['SALES_BY_CARD_COUNT'] as num?,
       salesByCash: json['SALES_BY_CASH'] as num?,
@@ -395,18 +427,19 @@ class SettlementReportClass {
       searchType: json['SEARCH_TYPE'] as String?,
       staffId: json['STAFF_ID'] as String?,
       staffJobRole: json['STAFF_JOB_ROLE'] as String?,
-      staffName: json['STAFF_NAME'] as String?,
+      staffName: (json['STAFF_NAME'] ?? json['SALESMAN_NAME'] ?? json['staffName']) as String?,
       staffPhone: json['STAFF_PHONE'] as String?,
       totalSalesAmount: json['TOTAL_SALES_AMOUNT'] as num?,
       type: json['TYPE'] as String?,
-      addedByName: json['ADDED_BY_NAME'] as String?,
-      totalCredit: json['TOTAL_CREDIT'] as num?,
+      addedByName: (json['ADDED_BY_NAME'] ?? json['CASHIER'] ?? json['addedByName']) as String?,
+      totalCredit: (json['TOTAL_CREDIT'] ?? json['CREDIT_AMOUNT'] ?? json['creditAmount']) as num?,
       salesByCouponAmount: json['SALES_BY_COUPON_AMOUNT'] as num?,
       salesByCouponCount: json['SALES_BY_COUPON_COUNT'] as num?,
       depositReturnedAmount: json['DEPOSIT_RETURNED_AMOUNT'] as num?,
       depositReturnedCount: json['DEPOSIT_RETURNED_COUNT'] as num?,
       shortageAmount: json['SHORTAGE_AMOUNT'] as num?,
       shortageCount: json['SHORTAGE_COUNT'] as num?,
+      excessAmount: json['EXCESS_AMOUNT'] as num?,
     );
   }
 

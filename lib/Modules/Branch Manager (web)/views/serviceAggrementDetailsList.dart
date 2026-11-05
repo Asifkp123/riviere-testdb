@@ -1,29 +1,20 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
-
+import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Salesman/widgets/InvoicePreviewScreen.dart';
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
-import '../../../Constants/fontSize.dart';
-import '../../../Constants/fontWeights.dart';
-import '../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import 'package:flutter/material.dart';
 
-import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/myColors.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
+
 class ServiceAgreementForSalesManagerBM extends StatelessWidget {
   String userPhone;
   ServiceAgreementForSalesManagerBM({super.key,required this.userPhone,});
@@ -520,11 +511,9 @@ class ServiceAgreementForSalesManagerGM extends StatelessWidget {
         child: Column(children: [
           sizedBoxHT10,
           Consumer<MainProvider>(
-            builder: (context57, provider, child) {
-              return Column(
-                children: [
-                  provider.filterserviceAgreementsBySalesManager.isNotEmpty
-                      ? ListView.builder(
+              builder: (context57, provider, child) {
+                return provider.filterserviceAgreementsBySalesManager.isNotEmpty
+                    ? ListView.builder(
                       itemCount: provider.filterserviceAgreementsBySalesManager.length,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -624,7 +613,7 @@ class ServiceAgreementForSalesManagerGM extends StatelessWidget {
                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text_Widget(
-                                                  text: '${productItem.price * productItem.quantity} AED',
+                                                  text: '${productItem.productName} (${productItem.quantity})',
                                                   fontSize: font12h,
                                                   fontweight: wt400,
                                                   color: Colors.black),
@@ -699,7 +688,32 @@ class ServiceAgreementForSalesManagerGM extends StatelessWidget {
                                             text: item.addedByName,
                                             fontSize: font12,
                                             color: Colors.black,
-                                          )
+                                          ),
+                                          if (item.region.isNotEmpty) ...[
+                                            const Spacer(),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: blue3F9D.withOpacity(0.1),
+                                                borderRadius: BorderRadius.circular(4),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  const Icon(Icons.location_on_outlined, size: 12, color: blue3F9D),
+                                                  const SizedBox(width: 3),
+                                                  Text(
+                                                    item.region,
+                                                    style: const TextStyle(
+                                                      fontSize: 11,
+                                                      fontWeight: FontWeight.w500,
+                                                      color: blue3F9D,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
                                         ],
                                       ),
                                       const Divider(
@@ -785,6 +799,29 @@ class ServiceAgreementForSalesManagerGM extends StatelessWidget {
                                       sizedBoxHT5,
                                       Row(
                                         children: [
+                                          if (item.region.isNotEmpty) ...[
+                                            Row(
+                                              children: [
+                                                const Icon(
+                                                  Icons.location_on_outlined,
+                                                  size: 16,
+                                                  color: Colors.black54,
+                                                ),
+                                                const SizedBox(
+                                                  width: 4,
+                                                ),
+                                                Text_Widget(
+                                                  text: item.region,
+                                                  fontSize: font12,
+                                                  color: Colors.black,
+                                                  fontweight: wt400,
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(
+                                              width: 10,
+                                            ),
+                                          ],
                                           Row(
                                             children: [
                                               Image.asset(
@@ -934,97 +971,17 @@ class ServiceAgreementForSalesManagerGM extends StatelessWidget {
                           fontweight: FontWeight.w500,
                         ),
                         sizedBoxHT5,
+                        sizedBoxHT15,
                       ],
                     ),
-                  ),
-                  if (provider.hasMoreServiceAgreements &&
-                      provider.filterserviceAgreementsBySalesManager.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: provider.isLoadingMoreServiceAgreements
-                          ? const CircularProgressIndicator()
-                          : InkWell(
-                        onTap: () async {
-                          final dateProvider = Provider.of<ServiceAgreementProviderForSalesMan>(
-                            context,
-                            listen: false,
-                          );
-                          DateTime selectedDate = dateProvider.serviceAgreementDate;
-                          DateTime firstDate = DateTime(
-                            selectedDate.year,
-                            selectedDate.month,
-                            selectedDate.day,
-                          );
-                          DateTime endDate = DateTime(
-                            selectedDate.year,
-                            selectedDate.month,
-                            selectedDate.day,
-                            23,
-                            59,
-                            59,
-                            999,
-                          );
-
-                          await provider.fetchServiceAgreementsForGM(
-                            provider.selectedSalesManagerCategory.toUpperCase(),
-                            firstDate,
-                            endDate,
-                            isLoadMore: true,
-                          );
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [
-                                Color(0xFF4facfe),
-                                Color(0xFF00f2fe),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(14),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.blueAccent.withOpacity(0.4),
-                                blurRadius: 18,
-                                spreadRadius: 1,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: const [
-                              Icon(
-                                Icons.refresh_rounded,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                "Load More…",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: .5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-        ]),
-      ),
-    );
+                  );
+                }),
+          ]),
+        ),
+      );
+    }
   }
-}
+
 class InvoicePreviewScreen extends StatelessWidget {
   String fromWhere;
   final Uint8List pdfBytes;

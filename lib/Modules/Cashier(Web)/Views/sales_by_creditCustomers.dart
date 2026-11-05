@@ -510,7 +510,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     final String billTaxCategory =
     (row['taxCategory'] ?? 'INCLUDING').toString().toUpperCase();
     final bool isExcluding = billTaxCategory == 'EXCLUDING';
-    debugPrint('TAXxxxxx = ${row['taxCategory']} | isExcluding = $isExcluding');
+    // debugPrint removed for UI performance
     double totalPrice = 0.0;
     double subtotal = 0.0;
     for (var prod in productList) {

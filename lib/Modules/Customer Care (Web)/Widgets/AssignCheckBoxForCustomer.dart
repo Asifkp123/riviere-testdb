@@ -538,15 +538,10 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
       )  {
     print("$from mhhltmlnmtlnm provider.chosenComplaint ${provider.chosenComplaint}");
 
-    final bool isBottleQuality =
-        (provider.chosenComplaint?.trim().toLowerCase() == 'bottle quality') ||
-        (provider.selectedSubOption?.trim().toLowerCase() == 'bottle quality');
-
     final bool isRouteAllowed = provider.chosenComplaint == 'Other' ||
-        provider.chosenComplaint == 'Replacement' ||
-        isBottleQuality;
+        provider.chosenComplaint == 'Replacement';
 
-    //  Only show Route if complaint is Other, Replacement or Bottle Quality
+    //  Only show Route if complaint is Other or Replacement
     if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Route') {
       if (!isRouteAllowed) {
         return const SizedBox.shrink();

@@ -184,55 +184,81 @@ class SalesManPhoneOrderModel {
     }
 
     return SalesManPhoneOrderModel(
-      map["PHONE_ORDER_ID"] ?? "",
-      map["CUSTOMER_ID"] ?? "",
-      map["CUSTOMER_NAME"] ?? "",
-      map["CUSTOMER_CATEGORY"] ?? "",
-      map["CUSTOMER_PHONE"] ?? "",
-      map["PHONE_ORDER_STATUS"] ?? "",
-      map["REGION"] ?? "",
-      map["REGION_ID"] ?? "",
-      map["BUILDING_NAME"] ?? "",
-      map["BUILDING_NUMBER"] ?? "",
-      map["BUILDING_ID"] ?? "",
-      map["ROOM_NUMBER"] ?? "",
-      map["ROUTE_NUMBER"] ?? "",
-      map["FLOOR"] ?? "",
-      map["DELIVERY_TIME"] ?? "",
-      map["CUSTOMER_STATUS"] ?? "",
-      map["DND_STATUS"] ?? "",
+      map["PHONE_ORDER_ID"]?.toString() ?? "",
+      map["CUSTOMER_ID"]?.toString() ?? "",
+      map["CUSTOMER_NAME"]?.toString() ?? "",
+      map["CUSTOMER_CATEGORY"]?.toString() ?? "",
+      map["CUSTOMER_PHONE"]?.toString() ?? "",
+      map["PHONE_ORDER_STATUS"]?.toString() ?? "",
+      map["REGION"]?.toString() ?? "",
+      map["REGION_ID"]?.toString() ?? "",
+      map["BUILDING_NAME"]?.toString() ?? "",
+      map["BUILDING_NUMBER"]?.toString() ?? "",
+      map["BUILDING_ID"]?.toString() ?? "",
+      map["ROOM_NUMBER"]?.toString() ?? "",
+      map["ROUTE_NUMBER"]?.toString() ?? "",
+      map["FLOOR"]?.toString() ?? "",
+      map["DELIVERY_TIME"]?.toString() ?? "",
+      map["CUSTOMER_STATUS"]?.toString() ?? "",
+      map["DND_STATUS"]?.toString() ?? "",
       orderDate,
-      map['FIVE_GALLON_BOTTLE'] ?? 0,
-      map['DSR_BOTTLES'] ?? 0,
-      (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+      (map['FIVE_GALLON_BOTTLE'] is num)
+          ? (map['FIVE_GALLON_BOTTLE'] as num).toInt()
+          : (int.tryParse(map['FIVE_GALLON_BOTTLE']?.toString() ?? '') ?? 0),
+      (map['DSR_BOTTLES'] is num)
+          ? (map['DSR_BOTTLES'] as num).toInt()
+          : (int.tryParse(map['DSR_BOTTLES']?.toString() ?? '') ?? 0),
+      (map["CUSTOMER_PRICE"] is num)
+          ? (map["CUSTOMER_PRICE"] as num).toDouble()
+          : (double.tryParse(map["CUSTOMER_PRICE"]?.toString() ?? '') ?? 0.0),
       reasonStr,
-      map["CANCELLATION_TYPE"] ?? '',
+      map["CANCELLATION_TYPE"]?.toString() ?? '',
       dateTime,
-      map["WHATSAPP_NUMBER"] ?? "",
-      // map["DELIVERY_DAY"] is List
-      //     ? (map["DELIVERY_DAY"] as List).join(', ')
-      //     : (map["DELIVERY_DAY"] ?? "").toString(),
-      map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] is String ? map["DELIVERY_DAY"].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : []),
-      map["EMAIL_ID"] ?? "",
-      map["LOCATION"] ?? "",
-      map["STREET_NAME"] ?? "",
-      map["MAIN_ROAD"] ?? "",
-      map["ADDED_BY_NAME"] ?? "",
+      map["WHATSAPP_NUMBER"]?.toString() ?? "",
+      map["DELIVERY_DAY"] is List
+          ? map["DELIVERY_DAY"]
+          : (map["DELIVERY_DAY"] is String
+              ? map["DELIVERY_DAY"]
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList()
+              : []),
+      map["EMAIL_ID"]?.toString() ?? "",
+      map["LOCATION"]?.toString() ?? "",
+      map["STREET_NAME"]?.toString() ?? "",
+      map["MAIN_ROAD"]?.toString() ?? "",
+      map["ADDED_BY_NAME"]?.toString() ?? "",
       "",
-      map["LATITUDE"] ?? "",
-      map["LONGITUDE"] ?? "",
-      map["URGENT_ORDER"] ?? "",
-      map["PHONE_ORDER_RESCHEDULED_REMARK"] ?? "",
+      map["LATITUDE"]?.toString() ?? "",
+      map["LONGITUDE"]?.toString() ?? "",
+      map["URGENT_ORDER"]?.toString() ?? "",
+      map["PHONE_ORDER_RESCHEDULED_REMARK"]?.toString() ?? "",
       rescheduledDate,
-      map["CUSTOMER_MESSAGE"] ?? "",
-      map["ACKNOWLEDGMENT_STATUS"] ?? "PENDING",
-      map["PET_BOTTLE_CUSTOMER"] ?? "",
-      map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
-      map["PAYMENT_TYPE"] is List ? (map["PAYMENT_TYPE"] as List).join(", ") : (map["PAYMENT_TYPE"]?.toString() ?? map["PAYMENT_MODE"]?.toString() ?? ""),
-      map["PAYMENT_LINK_STATUS"] ?? map["BANK_TRANSFER_STATUS"] ?? "",
+      map["CUSTOMER_MESSAGE"]?.toString() ?? "",
+      map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING",
+      map["PET_BOTTLE_CUSTOMER"]?.toString() ?? "",
+      map["IS_NEW_CUSTOMER_ENQUIRY"]?.toString() ?? "",
+      map["PAYMENT_TYPE"] is List
+          ? (map["PAYMENT_TYPE"] as List).join(", ")
+          : (map["PAYMENT_TYPE"]?.toString() ??
+              map["PAYMENT_MODE"]?.toString() ??
+              ""),
+      map["PAYMENT_LINK_STATUS"]?.toString() ??
+          map["BANK_TRANSFER_STATUS"]?.toString() ??
+          "",
       transImg,
-      (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
-      (map["REFERENCE_CODE"] ?? map["REF_CODE"] ?? map["referenceCode"] ?? "").toString(),
+      (map["CUSTOMER_CODE"] ??
+              map["CUSTOMER_NUMBER"] ??
+              map["CUST_CODE"] ??
+              "")
+          .toString(),
+      (map["REFERENCE_CODE"] ??
+              map["REF_CODE"] ??
+              map["referenceCode"] ??
+              "")
+          .toString(),
       (map["ACKNOWLEDGED_BY"] ?? map["ACCEPTED_BY"] ?? "").toString(),
       acknowledgedAtDate,
       (map["ASSIGNED_ROUTE"] ?? "").toString(),

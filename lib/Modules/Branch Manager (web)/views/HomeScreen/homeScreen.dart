@@ -532,11 +532,14 @@ class _HomeScreenForBranchManagerState extends State<HomeScreenForBranchManager>
 
                                                   DateTime day = salesManagerPro.homeSelectedDate;
                                                   DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                                   final effectiveRegionId = _selectedRegionId.isNotEmpty ? _selectedRegionId : (widget.regionId ?? '');
                                                   salesManagerPro.clearEnquiryFilters(effectiveRegionId);
-                                                  salesManagerPro.fetchEnquiriesPaginated(effectiveRegionId,isRefresh: true);
-                                                  callNext(NewEnqueryScrennBM(addedRegion:effectiveRegionId), context);
+                                                  salesManagerPro.fetchEnquiriesPaginated(effectiveRegionId, isRefresh: true);
+                                                  provider.showNewEnqu(
+                                                    regionId: effectiveRegionId,
+                                                    regionName: _selectedRegionName,
+                                                  );
+                                                  // callNext(NewEnqueryScrennBM(addedRegion:effectiveRegionId), context);
                                                 },
                                                 child: Container(
                                                   width: 150,

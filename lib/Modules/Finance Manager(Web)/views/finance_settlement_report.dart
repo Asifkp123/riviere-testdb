@@ -18,78 +18,174 @@ import '../Controllers/finance_manager_controllers.dart';
 import '../model/modelClass.dart';
 import 'Corporate Customers/widgets/custom_tabs_for_FM.dart';
 
-class FinanceSettlementTab extends StatelessWidget {
-  FinanceSettlementTab({super.key});
+class FinanceSettlementTab extends StatefulWidget {
+  const FinanceSettlementTab({super.key});
+
+  @override
+  State<FinanceSettlementTab> createState() => _FinanceSettlementTabState();
+}
+
+class _FinanceSettlementTabState extends State<FinanceSettlementTab> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final value2 =
+          Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+
+      // Default to today's date when entering screen
+      value2.setDefaultTodaySettlementDate();
+
+      if (value2.regionsListForFM.isEmpty) {
+        value2.fetchRegions();
+      }
+
+      final regionId = value2.selectedRegionId ?? "All";
+      value2.getRoutesByRegion(context, regionId);
+      value2.fetchCashiersByJobRole();
+
+      value2.fetchCashierSettlementReportFirestore(
+        regionId: regionId,
+        singleDate: value2.selectedToDate,
+        routeNo: value2.selectedRoute,
+        staffId: value2.selectedStaffId,
+        staffJobRole: value2.selectedJobRoll,
+        cashierId: value2.selectedCashier?.id,
+        selectedMonth: value2.selectedMonth,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
     return Consumer<FinanaceManagerMainProvider>(
         builder: (context2, value2, child) {
       return Consumer<FinanceManagerProvider>(builder: (context, value, child) {
-        String selectedCategory = value.selectedTab;
-        // WidgetsBinding.instance.addPostFrameCallback((_) {
-        //   if (!value2.hasInitialDataFetch &&
-        //       value2.filteredSettlementReport.isEmpty) {
-        //     value2.fetchCashierSettlementReportFirestore(
-        //       regionId: '',
-        //       singleDate: DateTime.now(),
-        //       routeNo: '',
-        //       staffId: '',
-        //       staffJobRole: '',
-        //       cashierId: '',
-        //       selectedMonth: null,
-        //     );
-        //     value2.getRoutesByRegion(context, "All");
-        //     value2.fetchCashiersByJobRole();
-        //   }
-        // });
-
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Expanded(
-                  child: CustomTabBarForFM(
-                    tabs: [
+                SizedBox(
+                  width: 220,
+                  height: 50,
+                  child: CustomDropdownWidget(
+                    title: '',
+                    showTitle: false,
+                    borderColor: grey9B9B,
+                    borderRadius: 30,
+                    width: 220,
+                    label: 'Select Region',
+                    textColor: grey5454,
+                    fontSize: 14,
+                    fontWeight: wt400,
+                    selectedValue: (value2.selectedRegionName != null &&
+                            value2.selectedRegionName!.isNotEmpty)
+                        ? value2.selectedRegionName
+                        : 'All',
+                    items: [
                       "All",
                       ...value2.regionsListForFM
                           .map((region) => region.regionName)
-                          .toList()
+                          
                     ],
-                    onTabChanged: (selectedTab) {},
+                    onChanged: (selectedRegionName) async {
+                      if (selectedRegionName == null) return;
+                      value.selectTab(selectedRegionName);
+
+                      if (selectedRegionName == "All") {
+                        await value2.setSelectedRegion("All", "All");
+                        value2.getRoutesByRegion(context, "All");
+                        value2.fetchCashiersByJobRole();
+                        value2.fetchCashierSettlementReportFirestore(
+                          regionId: 'All',
+                          singleDate: (value2.startSettlementDate == null &&
+                                  value2.endSettlementDate == null)
+                              ? value2.selectedToDate
+                              : null,
+                          routeNo: value2.selectedRoute,
+                          staffId: value2.selectedStaffId,
+                          staffJobRole: value2.selectedJobRoll,
+                          cashierId: value2.selectedCashier?.id,
+                          selectedMonth: value2.selectedMonth,
+                        );
+                      } else {
+                        String? regionId;
+                        String? regionName;
+                        for (var region in value2.regionsListForFM) {
+                          if (region.regionName == selectedRegionName) {
+                            regionId = region.regionId;
+                            regionName = region.regionName;
+                            break;
+                          }
+                        }
+
+                        if (regionId != null) {
+                          await value2.setSelectedRegion(regionId, regionName!);
+                          value2.getRoutesByRegion(context, regionId);
+                          value2.fetchCashiersByJobRole();
+                          value2.fetchCashierSettlementReportFirestore(
+                            regionId: regionId,
+                            singleDate: (value2.startSettlementDate == null &&
+                                    value2.endSettlementDate == null)
+                                ? value2.selectedToDate
+                                : null,
+                            routeNo: value2.selectedRoute,
+                            staffId: value2.selectedStaffId,
+                            staffJobRole: value2.selectedJobRoll,
+                            cashierId: value2.selectedCashier?.id,
+                            selectedMonth: value2.selectedMonth,
+                          );
+                        }
+                      }
+                    },
+                    showShadow: true,
                   ),
                 ),
-
-               // sizedBoxWT15,
-                // Center(
-                //   child: InkWell(
-                //     onTap: () {
-                //       value2.downloadSettlementReportPDF(context, value2);
-                //     },
-                //     child: Container(
-                //       width: 44,
-                //       height: 44,
-                //       decoration: BoxDecoration(
-                //         color: Colors.white,
-                //         borderRadius: BorderRadius.circular(8),
-                //         boxShadow: [
-                //           BoxShadow(
-                //             color: Colors.black.withOpacity(0.2),
-                //             offset: Offset(0, 4),
-                //             blurRadius: 8,
-                //             spreadRadius: 0,
-                //           ),
-                //         ],
-                //       ),
-                //       child: Center(
-                //           child: Image.asset(
-                //             "assets/images/vscode-icons_file-type-pdf2.png",
-                //             scale: 4,
-                //           )),
-                //     ),
-                //   ),
-                // ),
-                //sizedBoxWT10,
+                const SizedBox(width: 15),
+                Expanded(
+                  child: SizedBox(
+                    height: 60,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Sales by Card(AED)",
+                            value: '${value2.filteredSettlementReport.fold(0.0, (sum, item) => sum + (item.salesByCard?.toDouble() ?? 0.0))}',
+                          ),
+                          SizedBox(width: width / 160),
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Sales by Cash(AED)",
+                            value: '${value2.filteredSettlementReport.fold(0.0, (sum, item) => sum + (item.salesByCash?.toDouble() ?? 0.0))}',
+                          ),
+                          SizedBox(width: width / 160),
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Received Amount(AED)",
+                            value: '${value2.filteredSettlementReport.fold(0.0, (sum, item) => sum + (item.cashReceived?.toDouble() ?? 0.0))}',
+                          ),
+                          SizedBox(width: width / 160),
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Credit Amount(AED)",
+                            value: '${value2.filteredSettlementReport.fold(0.0, (sum, item) => sum + (item.pendingAmount?.toDouble() ?? item.credit?.toDouble() ?? 0.0))}',
+                          ),
+                          SizedBox(width: width / 160),
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Excess Amount(AED)",
+                            value: '${value2.filteredSettlementReport.fold(0.0, (sum, item) => sum + (item.excessAmount?.toDouble() ?? 0.0))}',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 15),
                 Center(
                   child: InkWell(
                     onTap: value2.isDownloadingSettlementExcel
@@ -106,7 +202,7 @@ class FinanceSettlementTab extends StatelessWidget {
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withOpacity(0.2),
-                            offset: Offset(0, 4),
+                            offset: const Offset(0, 4),
                             blurRadius: 8,
                             spreadRadius: 0,
                           ),
@@ -131,61 +227,55 @@ class FinanceSettlementTab extends StatelessWidget {
                 ),
               ],
             ),
-            getContentForSelectedCategory(
-                selectedCategory, context, value2.regionsListForFM,value2),
-
+            FinanceSettlementReport(context),
           ],
         );
       });
     });
   }
-
-
-  Widget getContentForSelectedCategory(String category, BuildContext context,
-      List<RegionModelForFc> regionsList, FinanaceManagerMainProvider provider) {
-
-    if (category == "All") {
-      return FinanceSettlementReport(context);
-    }
-
-    bool regionExists = regionsList.any((region) => region.regionName == category);
-
-    if (regionExists) {
-      if (provider.filteredSettlementReport.isNotEmpty) {
-        return FinanceSettlementReport(context);
-      } else if (provider.hasInitialDataFetch) {
-        return const Center(
-          child: CircularProgressIndicator(),
-        );
-      } else {
-        return const Center(
-          child: Text(
-            "No Data Available",
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey,
-            ),
-          ),
-        );
-      }
-    } else {
-      return const Center(
-        child: Text(
-          "No Data Available",
-          style: TextStyle(
-            fontSize: 16,
-            color: Colors.grey,
-          ),
-        ),
-      );
-    }
-  }
 }
 // 666
-class FinanceSettlementTabGM extends StatelessWidget {
-  FinanceSettlementTabGM({super.key});
+class FinanceSettlementTabGM extends StatefulWidget {
+  const FinanceSettlementTabGM({super.key});
+
+  @override
+  State<FinanceSettlementTabGM> createState() => _FinanceSettlementTabGMState();
+}
+
+class _FinanceSettlementTabGMState extends State<FinanceSettlementTabGM> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final value2 =
+          Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+
+      // Default to today's date when entering screen
+      value2.setDefaultTodaySettlementDate();
+
+      if (value2.regionsListForFM.isEmpty) {
+        value2.fetchRegions();
+      }
+
+      final regionId = value2.selectedRegionId ?? "All";
+      value2.getRoutesByRegion(context, regionId);
+      value2.fetchCashiersByJobRole();
+
+      value2.fetchCashierSettlementReportFirestore(
+        regionId: regionId,
+        singleDate: value2.selectedToDate,
+        routeNo: value2.selectedRoute,
+        staffId: value2.selectedStaffId,
+        staffJobRole: value2.selectedJobRoll,
+        cashierId: value2.selectedCashier?.id,
+        selectedMonth: value2.selectedMonth,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
     return Consumer<FinanaceManagerMainProvider>(
         builder: (context2, value2, child) {
       return Consumer<FinanceManagerProvider>(builder: (context, value, child) {
@@ -200,7 +290,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
                         return Container(
                           width: 250,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.all(
+                            borderRadius: const BorderRadius.all(
                               Radius.circular(30.0),
                             ),
                             color: whiteFFFF,
@@ -209,7 +299,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
                                 color: Colors.grey.withOpacity(0.5),
                                 spreadRadius: 1,
                                 blurRadius: 2,
-                                offset: Offset(0, 1),
+                                offset: const Offset(0, 1),
                               ),
                             ],
                           ),
@@ -247,19 +337,19 @@ class FinanceSettlementTabGM extends StatelessWidget {
                                       },
                                     )
                                   : null,
-                              border: OutlineInputBorder(
+                              border: const OutlineInputBorder(
                                 borderSide: BorderSide(color: grey9B9B),
                                 borderRadius: BorderRadius.all(
                                   Radius.circular(30.0),
                                 ),
                               ),
-                              enabledBorder: OutlineInputBorder(
+                              enabledBorder: const OutlineInputBorder(
                                 borderSide: BorderSide(color: grey9B9B),
                                 borderRadius: BorderRadius.all(
                                   Radius.circular(30.0),
                                 ),
                               ),
-                              focusedBorder: OutlineInputBorder(
+                              focusedBorder: const OutlineInputBorder(
                                 borderRadius: BorderRadius.all(Radius.circular(30.0)),
                               ),
                             ),
@@ -455,17 +545,125 @@ class FinanceSettlementTabGM extends StatelessWidget {
             sizedBoxHT5,
             Row(
               children: [
-                Expanded(
-                  child: CustomTabBarForFM(
-                    tabs: [
+                SizedBox(
+                  width: 220,
+                  height: 50,
+                  child: CustomDropdownWidget(
+                    title: '',
+                    showTitle: false,
+                    borderColor: grey9B9B,
+                    borderRadius: 30,
+                    width: 220,
+                    label: 'Select Region',
+                    textColor: grey5454,
+                    fontSize: 14,
+                    fontWeight: wt400,
+                    selectedValue: (value2.selectedRegionName != null &&
+                            value2.selectedRegionName!.isNotEmpty)
+                        ? value2.selectedRegionName
+                        : 'All',
+                    items: [
                       "All",
                       ...value2.regionsListForFM
                           .map((region) => region.regionName)
-                          .toList()
+                          
                     ],
-                    onTabChanged: (selectedTab) {},
+                    onChanged: (selectedRegionName) async {
+                      if (selectedRegionName == null) return;
+                      value.selectTab(selectedRegionName);
+
+                      if (selectedRegionName == "All") {
+                        await value2.setSelectedRegion("All", "All");
+                        value2.getRoutesByRegion(context, "All");
+                        value2.fetchCashiersByJobRole();
+                        value2.fetchCashierSettlementReportFirestore(
+                          regionId: 'All',
+                          singleDate: (value2.startSettlementDate == null &&
+                                  value2.endSettlementDate == null)
+                              ? value2.selectedToDate
+                              : null,
+                          routeNo: value2.selectedRoute,
+                          staffId: value2.selectedStaffId,
+                          staffJobRole: value2.selectedJobRoll,
+                          cashierId: value2.selectedCashier?.id,
+                          selectedMonth: value2.selectedMonth,
+                        );
+                      } else {
+                        String? regionId;
+                        String? regionName;
+                        for (var region in value2.regionsListForFM) {
+                          if (region.regionName == selectedRegionName) {
+                            regionId = region.regionId;
+                            regionName = region.regionName;
+                            break;
+                          }
+                        }
+
+                        if (regionId != null) {
+                          await value2.setSelectedRegion(regionId, regionName!);
+                          value2.getRoutesByRegion(context, regionId);
+                          value2.fetchCashiersByJobRole();
+                          value2.fetchCashierSettlementReportFirestore(
+                            regionId: regionId,
+                            singleDate: (value2.startSettlementDate == null &&
+                                    value2.endSettlementDate == null)
+                                ? value2.selectedToDate
+                                : null,
+                            routeNo: value2.selectedRoute,
+                            staffId: value2.selectedStaffId,
+                            staffJobRole: value2.selectedJobRoll,
+                            cashierId: value2.selectedCashier?.id,
+                            selectedMonth: value2.selectedMonth,
+                          );
+                        }
+                      }
+                    },
+                    showShadow: true,
                   ),
                 ),
+                const SizedBox(width: 15),
+                Expanded(
+                  child: SizedBox(
+                    height: 60,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Sales by Card(AED)",
+                            value: '${value2.filteredSettlementReport.fold(0.0, (sum, item) => sum + (item.salesByCard?.toDouble() ?? 0.0))}',
+                          ),
+                          SizedBox(width: width / 160),
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Sales by Cash(AED)",
+                            value: '${value2.filteredSettlementReport.fold(0.0, (sum, item) => sum + (item.salesByCash?.toDouble() ?? 0.0))}',
+                          ),
+                          SizedBox(width: width / 160),
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Received Amount(AED)",
+                            value: '${value2.filteredSettlementReport.fold(0.0, (sum, item) => sum + (item.cashReceived?.toDouble() ?? 0.0))}',
+                          ),
+                          SizedBox(width: width / 160),
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Credit Amount(AED)",
+                            value: '${value2.filteredSettlementReport.fold(0.0, (sum, item) => sum + (item.pendingAmount?.toDouble() ?? item.credit?.toDouble() ?? 0.0))}',
+                          ),
+                          SizedBox(width: width / 160),
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Excess Amount(AED)",
+                            value: '${value2.filteredSettlementReport.fold(0.0, (sum, item) => sum + (item.excessAmount?.toDouble() ?? 0.0))}',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 15),
 
                 // sizedBoxWT15,
                 // Center(
@@ -513,7 +711,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withOpacity(0.2),
-                            offset: Offset(0, 4),
+                            offset: const Offset(0, 4),
                             blurRadius: 8,
                             spreadRadius: 0,
                           ),
@@ -538,8 +736,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
                 ),
               ],
             ),
-            getContentForSelectedCategory(
-                selectedCategory, context, value2.regionsListForFM,value2),
+            FinanceSettlementReport(context),
 
           ],
         );
@@ -721,9 +918,9 @@ Widget FinanceSettlementReport(BuildContext context) {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final availableHeight = constraints.maxHeight;
-            final headerHeight = 54.0;
+            const headerHeight = 54.0;
             final footerHeight = height / 20;
-            final paginationAndMargin = 60.0;
+            const paginationAndMargin = 60.0;
             final tableHeight = (availableHeight - headerHeight - footerHeight - paginationAndMargin).clamp(100.0, double.infinity);
 
             return Consumer<FinanaceManagerMainProvider>(
@@ -1019,7 +1216,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                             ),
 
                           // Table
-                          Container(
+                          SizedBox(
                             height: tableHeight,
                             child: SingleChildScrollView(
                               controller: verticalScrollCT,
@@ -2125,6 +2322,40 @@ Widget FinanceSettlementReport(BuildContext context) {
           },
         ),
       ),
+    ),
+  );
+}
+
+Widget _buildSummaryCard({
+  required double width,
+  required String label,
+  required String value,
+}) {
+  return Container(
+    height: 60,
+    width: width / 7.8,
+    decoration: BoxDecoration(
+      color: blueF3FF,
+      borderRadius: BorderRadius.circular(4),
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text_Widget(
+          text: label,
+          fontSize: 10,
+          fontweight: wt400,
+          color: grey5454,
+        ),
+        sizedBoxHT8,
+        Text_Widget(
+          text: value,
+          fontSize: 14,
+          fontweight: wt700,
+          color: blue3F9D,
+        ),
+      ],
     ),
   );
 }

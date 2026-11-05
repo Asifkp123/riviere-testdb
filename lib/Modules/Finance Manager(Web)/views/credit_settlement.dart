@@ -260,23 +260,7 @@ class CreditSettlement extends StatelessWidget {
     bool regionExists = regionsList.any((region) => region.regionName == category);
 
     if (regionExists) {
-      if (provider.filteredCreditReport.isNotEmpty) {
-        return CreditSettlementReport(context);
-      } else if (provider.hasInitialDataFetchCredit) {
-        return const Center(
-          child: CircularProgressIndicator(),
-        );
-      } else {
-        return const Center(
-          child: Text(
-            "No Data Available",
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey,
-            ),
-          ),
-        );
-      }
+      return CreditSettlementReport(context);
     } else {
       return const Center(
         child: Text(
@@ -815,23 +799,7 @@ class CreditSettlementGM extends StatelessWidget {
     bool regionExists = regionsList.any((region) => region.regionName == category);
 
     if (regionExists) {
-      if (provider.filteredCreditReport.isNotEmpty) {
-        return CreditSettlementReport(context);
-      } else if (provider.hasInitialDataFetchCredit) {
-        return const Center(
-          child: CircularProgressIndicator(),
-        );
-      } else {
-        return const Center(
-          child: Text(
-            "No Data Available",
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey,
-            ),
-          ),
-        );
-      }
+      return CreditSettlementReport(context);
     } else {
       return const Center(
         child: Text(

@@ -11705,7 +11705,7 @@ class CashierProvider with ChangeNotifier {
   }
 
   List<Map<String, dynamic>> getFilteredSalesByCardList(List list) {
-    if (selectedSalesByCardType == 'All') return List<Map<String, dynamic>>.from(list);
+    if (selectedSalesByCardType == 'All') return list.cast<Map<String, dynamic>>();
     return list.where((item) {
       if (item is! Map) return false;
       String cardTypeValue = '';
@@ -16733,7 +16733,15 @@ class CashierProvider with ChangeNotifier {
           couponBookSaleReportList = List<SalesReportModelForSe>.from(
               (d['couponBookSaleReportList'] as List).map((e) =>
                   SalesReportModelForSe.fromMap(Map<String, dynamic>.from(e))));
-          await _enrichCouponReportCustomerCodes(couponBookSaleReportList);
+          // Only enrich if any customer code is actually missing
+          final needsEnrich = couponBookSaleReportList.any((item) {
+            final code = item.customerCode.trim();
+            final id = item.customerId.trim();
+            return id.isNotEmpty && (code.isEmpty || code == id || code == '-');
+          });
+          if (needsEnrich) {
+            await _enrichCouponReportCustomerCodes(couponBookSaleReportList);
+          }
           print(
               "✅ [FM Telemetry] fetchCouponBookSalesForCash completed: ${couponBookSaleReportList.length} items");
         } else {
@@ -17260,7 +17268,15 @@ class CashierProvider with ChangeNotifier {
           couponBookSaleReportList = List<SalesReportModelForSe>.from(
               (d['couponBookSaleReportList'] as List).map((e) =>
                   SalesReportModelForSe.fromMap(Map<String, dynamic>.from(e))));
-          await _enrichCouponReportCustomerCodes(couponBookSaleReportList);
+          // Only enrich if any customer code is actually missing
+          final needsEnrich = couponBookSaleReportList.any((item) {
+            final code = item.customerCode.trim();
+            final id = item.customerId.trim();
+            return id.isNotEmpty && (code.isEmpty || code == id || code == '-');
+          });
+          if (needsEnrich) {
+            await _enrichCouponReportCustomerCodes(couponBookSaleReportList);
+          }
           print(
               "✅ [FM Telemetry] fetchCouponBookSalesForFinAll completed: ${couponBookSaleReportList.length} items");
         } else {
@@ -19648,8 +19664,9 @@ class CashierProvider with ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCouponReportsByRouteHeadCashier',
     );
+    final stopwatch = Stopwatch()..start();
     print(
-        "🔥 [FM Telemetry] fetchCouponReportsByRouteHeadCashier started (from=$from, regionID=$regionID)");
+        "🔥 [FM Telemetry] fetchCouponReportsByRouteHeadCashier started (from=$from, regionID=$regionID, staffId=$staffId)");
     try {
       couponLeafWiseReportMap.clear();
       totalCouponQuantity = 0;
@@ -19671,8 +19688,11 @@ class CashierProvider with ChangeNotifier {
 
       print("Fetching coupon reports from Node API: $url");
       final response = await http.get(Uri.parse(url));
+      final networkDuration = stopwatch.elapsedMilliseconds;
+      print("⏱️ [FM Telemetry] HTTP Response received in ${networkDuration}ms (Status: ${response.statusCode})");
 
       if (response.statusCode == 200) {
+        final parseStopwatch = Stopwatch()..start();
         final json = jsonDecode(response.body);
         if (json['success'] == true) {
           final Map<String, dynamic> mapData =
@@ -19723,6 +19743,9 @@ class CashierProvider with ChangeNotifier {
             );
           });
 
+          final parseDuration = parseStopwatch.elapsedMilliseconds;
+          print("⏱️ [FM Telemetry] JSON parsing & mapping finished in ${parseDuration}ms");
+
           await _enrichCouponLeafWiseCustomerCodesFromBills();
 
           totalCouponQuantity = json['data']['totalCouponQuantity'] ?? 0;
@@ -19730,7 +19753,7 @@ class CashierProvider with ChangeNotifier {
               (json['data']['totalCouponPrice'] ?? 0.0).toDouble();
           totalUniqueCustomers = json['data']['totalUniqueCustomers'] ?? 0;
           print(
-              "✅ [FM Telemetry] fetchCouponReportsByRouteHeadCashier completed: qty=$totalCouponQuantity, price=$totalCouponPrice");
+              "✅ [FM Telemetry] fetchCouponReportsByRouteHeadCashier completed in ${stopwatch.elapsedMilliseconds}ms: keys=${couponLeafWiseReportMap.length}, qty=$totalCouponQuantity, price=$totalCouponPrice, custs=$totalUniqueCustomers");
         } else {
           throw Exception(json['message'] ?? 'Failed to load coupon report');
         }
@@ -23584,7 +23607,13 @@ class CashierProvider with ChangeNotifier {
           .where('bookNumber', isLessThanOrEqualTo: endBook)
           .get();
 
-      if (booksSnapshot.docs.length != totalBooks) {
+      final matchingDocs = booksSnapshot.docs.where((d) {
+        final dData = d.data();
+        final cId = (dData['couponId'] ?? dData['COUPON_ID'] ?? '').toString().trim();
+        return cId.isEmpty || cId == selectedCashierTransferCoupon!.couponId.trim();
+      }).toList();
+
+      if (matchingDocs.length != totalBooks) {
         isSubmittingCouponTransfer = false;
         notifyListeners();
         if (context.mounted) {
@@ -23600,7 +23629,7 @@ class CashierProvider with ChangeNotifier {
                 ],
               ),
               content: Text(
-                "Found ${booksSnapshot.docs.length} books out of $totalBooks requested in the range $seriesName$startBook to $seriesName$endBook. Some books have not been received from the Store Manager yet.",
+                "Found ${matchingDocs.length} books out of $totalBooks requested in the range $seriesName$startBook to $seriesName$endBook. Some books have not been received from the Store Manager yet.",
               ),
               actions: [
                 ElevatedButton(
@@ -23616,7 +23645,7 @@ class CashierProvider with ChangeNotifier {
       }
 
       // Check ownership
-      for (var doc in booksSnapshot.docs) {
+      for (var doc in matchingDocs) {
         final data = doc.data();
         final holderId = (data['currentHolderId'] ?? '').toString();
         final holderType = (data['currentHolderType'] ?? '').toString().toUpperCase();
@@ -23682,7 +23711,7 @@ class CashierProvider with ChangeNotifier {
       final batch = db.batch();
 
       // Mark pending transfer for each book (DO NOT set currentHolderId to staff until staff approves)
-      for (var doc in booksSnapshot.docs) {
+      for (var doc in matchingDocs) {
         final bookRef = db.collection('COUPONBOOKS').doc(doc.id);
         batch.update(bookRef, {
           'pendingTransferId': transferId,
@@ -23839,10 +23868,12 @@ class CashierProvider with ChangeNotifier {
     }
 
     final List<Map<String, dynamic>> itemsToTransfer = [];
-    final Set<String> globalSeenBookIds = {};
+    final Set<String> globalSeenBookKeys = {};
 
     for (var staff in targetStaffList) {
       final scanItems = getStaffCouponScanItems(staff.staffId);
+      final Set<String> staffSeenBookKeys = {};
+
       for (var item in scanItems) {
         final coupon = item.selectedCoupon;
         if (coupon == null) continue;
@@ -23855,7 +23886,6 @@ class CashierProvider with ChangeNotifier {
             : coupon.name.split(' ').first.toUpperCase();
 
         final List<String> resolvedBookIds = [];
-        final Set<String> staffSeenBookIds = {};
 
         for (var code in validCodes) {
           final clean = code.trim().toUpperCase();
@@ -23866,27 +23896,30 @@ class CashierProvider with ChangeNotifier {
             bookId = "$seriesName$clean";
           }
 
-          if (staffSeenBookIds.contains(bookId)) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text("Duplicate book $bookId entered for ${staff.staffName}!"),
-                backgroundColor: Colors.orange,
-              ),
-            );
-            return false;
-          }
-          staffSeenBookIds.add(bookId);
+          // Composite key ensures different coupons with the same series prefix are not falsely flagged
+          final String couponBookKey = "${coupon.couponId}_$bookId";
 
-          if (globalSeenBookIds.contains(bookId)) {
+          if (staffSeenBookKeys.contains(couponBookKey)) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text("Book $bookId is entered for more than one staff member!"),
+                content: Text("Duplicate book $bookId for \"${coupon.name}\" entered for ${staff.staffName}!"),
                 backgroundColor: Colors.orange,
               ),
             );
             return false;
           }
-          globalSeenBookIds.add(bookId);
+          staffSeenBookKeys.add(couponBookKey);
+
+          if (globalSeenBookKeys.contains(couponBookKey)) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("Book $bookId for \"${coupon.name}\" is entered for more than one staff member!"),
+                backgroundColor: Colors.orange,
+              ),
+            );
+            return false;
+          }
+          globalSeenBookKeys.add(couponBookKey);
           resolvedBookIds.add(bookId);
         }
 
@@ -24065,16 +24098,49 @@ class CashierProvider with ChangeNotifier {
         final List<String> resolvedBookIds = List<String>.from(item['resolvedBookIds']);
         final int totalBooks = item['totalBooks'];
 
+        final Map<String, String> resolvedDocIds = {};
+
         // Verify each book exists in COUPONBOOKS, is not sold, and belongs to appropriate holder
         for (var bId in resolvedBookIds) {
-          final docSnap = await db.collection('COUPONBOOKS').doc(bId).get();
-          if (!docSnap.exists) {
+          DocumentSnapshot<Map<String, dynamic>>? docSnap;
+
+          // 1. Try direct doc(bId) and verify couponId
+          final directSnap = await db.collection('COUPONBOOKS').doc(bId).get();
+          if (directSnap.exists) {
+            final cId = (directSnap.data()?['couponId'] ?? directSnap.data()?['COUPON_ID'] ?? '').toString().trim();
+            if (cId.isEmpty || cId == coupon.couponId.trim()) {
+              docSnap = directSnap;
+            }
+          }
+
+          // 2. Try qualified docId "${coupon.couponId}_$bId"
+          if (docSnap == null) {
+            final qualifiedSnap = await db.collection('COUPONBOOKS').doc("${coupon.couponId}_$bId").get();
+            if (qualifiedSnap.exists) {
+              docSnap = qualifiedSnap;
+            }
+          }
+
+          // 3. Fallback: search by bookId and couponId
+          if (docSnap == null) {
+            final q = await db
+                .collection('COUPONBOOKS')
+                .where('bookId', isEqualTo: bId)
+                .where('couponId', isEqualTo: coupon.couponId)
+                .limit(1)
+                .get();
+            if (q.docs.isNotEmpty) {
+              docSnap = q.docs.first;
+            }
+          }
+
+          if (docSnap == null || !docSnap.exists) {
             isSubmittingCouponTransfer = false;
             notifyListeners();
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text("Book $bId does not exist in COUPONBOOKS inventory! Transfer aborted."),
+                  content: Text("Book $bId for coupon \"${coupon.name}\" does not exist in COUPONBOOKS inventory! Transfer aborted."),
                   backgroundColor: Colors.red,
                 ),
               );
@@ -24082,6 +24148,7 @@ class CashierProvider with ChangeNotifier {
             return false;
           }
 
+          resolvedDocIds[bId] = docSnap.id;
           final data = docSnap.data()!;
           if (data['salesStatus'] == true || data['salesstatus'] == true) {
             isSubmittingCouponTransfer = false;
@@ -24175,7 +24242,8 @@ class CashierProvider with ChangeNotifier {
         final batch = db.batch();
 
         for (var bId in resolvedBookIds) {
-          final bookRef = db.collection('COUPONBOOKS').doc(bId);
+          final actualDocId = resolvedDocIds[bId] ?? bId;
+          final bookRef = db.collection('COUPONBOOKS').doc(actualDocId);
           if (isUnloading) {
             batch.update(bookRef, {
               'pendingTransferId': transferId,
@@ -24220,7 +24288,8 @@ class CashierProvider with ChangeNotifier {
           'couponId': coupon.couponId,
           'couponName': coupon.name,
           'seriesName': seriesName,
-          'bookIds': resolvedBookIds,
+          'bookIds': resolvedBookIds.map((b) => resolvedDocIds[b] ?? b).toList(),
+          'displayBookIds': resolvedBookIds,
           'totalBooks': totalBooks,
           'transferDate': FieldValue.serverTimestamp(),
           'transferType': isUnloading ? 'STAFF_TO_CASHIER' : 'CASHIER_TO_STAFF',

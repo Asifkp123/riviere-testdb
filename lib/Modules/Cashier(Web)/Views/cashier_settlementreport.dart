@@ -15,22 +15,37 @@ import '../Controllers/casher_controller.dart';
 import '../Controllers/cashierSettlementProvider.dart';
 import '../widgets/PaginationForSettlementWidget.dart';
 
-class CashierSettlementReport extends StatelessWidget {
+class CashierSettlementReport extends StatefulWidget {
   CashierSettlementReport({super.key});
 
+  @override
+  State<CashierSettlementReport> createState() => _CashierSettlementReportState();
+}
+
+class _CashierSettlementReportState extends State<CashierSettlementReport> {
   final ScrollController verticalScrollCT = ScrollController();
 
   @override
-  Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-
+  void initState() {
+    super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider =
           Provider.of<CashierSettlementProvider>(context, listen: false);
       provider.fetchSettlements(isRefresh: true, from: 'cashier');
       provider.fetchTotalDocCount(from: "cashier");
     });
+  }
+
+  @override
+  void dispose() {
+    verticalScrollCT.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
 
     return WillPopScope(
       onWillPop: () async => false,
@@ -79,7 +94,7 @@ class CashierSettlementReport extends StatelessWidget {
                                 return _buildSummaryCard(
                                   width: width,
                                   label: "Sales by Card(AED)",
-                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.salesByCard)}',
+                                  value: value.totalSalesByCard.toStringAsFixed(2),
                                 );
                               },
                             ),
@@ -91,7 +106,7 @@ class CashierSettlementReport extends StatelessWidget {
                                 return _buildSummaryCard(
                                   width: width,
                                   label: "Sales by Cash(AED)",
-                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.salesByCash)}',
+                                  value: value.totalSalesByCash.toStringAsFixed(2),
                                 );
                               },
                             ),
@@ -103,7 +118,7 @@ class CashierSettlementReport extends StatelessWidget {
                                 return _buildSummaryCard(
                                   width: width,
                                   label: "Received Amount(AED)",
-                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.cashReceived)}',
+                                  value: value.totalCashReceived.toStringAsFixed(2),
                                 );
                               },
                             ),
@@ -115,7 +130,7 @@ class CashierSettlementReport extends StatelessWidget {
                                 return _buildSummaryCard(
                                   width: width,
                                   label: "Credit Amount(AED)",
-                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.credit)}',
+                                  value: value.totalCreditAmount.toStringAsFixed(2),
                                 );
                               },
                             ),
@@ -127,7 +142,7 @@ class CashierSettlementReport extends StatelessWidget {
                                 return _buildSummaryCard(
                                   width: width,
                                   label: "Excess Amount(AED)",
-                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.excessAmount)}',
+                                  value: value.totalExcessAmount.toStringAsFixed(2),
                                 );
                               },
                             ),
@@ -1249,7 +1264,11 @@ class DatePickersettlement extends StatelessWidget {
       builder: (context, dateProvider, _) => GestureDetector(
         // onTap: () => _showDatePicker(context, dateProvider),
         onTap: () async {
-          PickerDateRange? pickedRange;
+          PickerDateRange? pickedRange = (dateProvider.startSettlementDate != null &&
+                  dateProvider.endSettlementDate != null)
+              ? PickerDateRange(dateProvider.startSettlementDate!,
+                  dateProvider.endSettlementDate!)
+              : null;
 
           final startController = TextEditingController(
             text: dateProvider.startSettlementDate != null
@@ -1379,7 +1398,7 @@ class DatePickersettlement extends StatelessWidget {
                                           dateProvider.endSettlementDate!)
                                       : null,
                               minDate: DateTime(2020),
-                              maxDate: DateTime.now(),
+                              maxDate: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, 23, 59, 59),
                               onSelectionChanged:
                                   (DateRangePickerSelectionChangedArgs args) {
                                 setDialogState(() {
@@ -1427,8 +1446,11 @@ class DatePickersettlement extends StatelessWidget {
                             Navigator.pop(dialogContext);
                             dateProvider.startSettlementDate = start!;
                             dateProvider.endSettlementDate = end!;
-                            dateProvider.resetAndFetchPendingTaskProvider(
-                                from: 'cashier');
+                            dateProvider.tempStartSettlementDate = start;
+                            dateProvider.tempEndSettlementDate = end;
+                            dateProvider.fetchSettlements(
+                                isRefresh: true, from: 'cashier');
+                            dateProvider.fetchTotalDocCount(from: 'cashier');
                           } else {
                             // ── Picker validation ──
                             if (pickedRange == null ||
@@ -1441,8 +1463,11 @@ class DatePickersettlement extends StatelessWidget {
                             Navigator.pop(dialogContext);
                             dateProvider.startSettlementDate = selectedStart;
                             dateProvider.endSettlementDate = selectedEnd;
-                            dateProvider.resetAndFetchPendingTaskProvider(
-                                from: 'cashier');
+                            dateProvider.tempStartSettlementDate = selectedStart;
+                            dateProvider.tempEndSettlementDate = selectedEnd;
+                            dateProvider.fetchSettlements(
+                                isRefresh: true, from: 'cashier');
+                            dateProvider.fetchTotalDocCount(from: 'cashier');
                           }
                         },
                         child: const Text("OK"),
@@ -1473,14 +1498,21 @@ class DatePickersettlement extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                dateProvider.startSettlementDate == null ||
-                        dateProvider.endSettlementDate == null
+                dateProvider.startSettlementDate == null
                     ? "Filter by Date"
-                    : "${DateFormat('dd MMM yyyy').format(dateProvider.startSettlementDate!)}-${dateProvider.endSettlementDate == null ? "End Date" : DateFormat('dd MMM yyyy').format(dateProvider.endSettlementDate!)}",
+                    : (dateProvider.endSettlementDate == null ||
+                            (dateProvider.startSettlementDate!.year ==
+                                    dateProvider.endSettlementDate!.year &&
+                                dateProvider.startSettlementDate!.month ==
+                                    dateProvider.endSettlementDate!.month &&
+                                dateProvider.startSettlementDate!.day ==
+                                    dateProvider.endSettlementDate!.day))
+                        ? DateFormat('dd MMM yyyy')
+                            .format(dateProvider.startSettlementDate!)
+                        : "${DateFormat('dd MMM yyyy').format(dateProvider.startSettlementDate!)} - ${DateFormat('dd MMM yyyy').format(dateProvider.endSettlementDate!)}",
                 style: GoogleFonts.poppins(
                     fontSize: 13,
-                    color: dateProvider.startSettlementDate == null ||
-                            dateProvider.endSettlementDate == null
+                    color: dateProvider.startSettlementDate == null
                         ? Colors.grey
                         : black1111),
                 overflow: TextOverflow.ellipsis,

@@ -161,15 +161,35 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
 
                       sizedBoxWT10,
                       InkWell(
-                        onTap: () {
-                          final List<Map<String, dynamic>> listData;
+                        onTap: () async {
+                          List<Map<String, dynamic>> listData;
                           if (widget.fromWhere == "FINANCE" ||
                               widget.fromWhere == "BM" ||
                               widget.fromWhere == "GM") {
-                            listData = Provider.of<FinanaceManagerMainProvider>(
+                            final fmPro = Provider.of<FinanaceManagerMainProvider>(
                                     context,
-                                    listen: false)
-                                .customersByPaymentTypeList;
+                                    listen: false);
+                            if (fmPro.hasMorePaymentTypes &&
+                                fmPro.currentPaymentStartDate != null &&
+                                fmPro.currentPaymentEndDate != null) {
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (ctx) => const Center(
+                                  child: CircularProgressIndicator(
+                                      color: Color(0xff238D3E)),
+                                ),
+                              );
+                              listData = await fmPro.fetchAllCustomersForExcel(
+                                firstDate: fmPro.currentPaymentStartDate!,
+                                endDate: fmPro.currentPaymentEndDate!,
+                                fromWhere: fmPro.currentPaymentType,
+                                regionId: fmPro.currentPaymentRegionId,
+                              );
+                              if (context.mounted) Navigator.pop(context);
+                            } else {
+                              listData = fmPro.customersByPaymentTypeList;
+                            }
                           } else if (widget.fromWhere == "sale") {
                             listData = Provider.of<HeadCashierMainProvider>(
                                     context,
@@ -724,13 +744,35 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
             builder: (context34, fmPro, cashierPro, child) {
               final filtered = cashierPro.getFilteredSalesByCardList(fmPro.customersByPaymentTypeList);
               return filtered.isNotEmpty
-                  ? ListView.builder(
-                itemCount:
-                filtered.length,
-                itemBuilder: (context, index) => _buildPaymentRow(
-                    filtered[index],
-                    index),
-              )
+                  ? NotificationListener<ScrollNotification>(
+                      onNotification: (scrollInfo) {
+                        if (scrollInfo.metrics.pixels >=
+                                scrollInfo.metrics.maxScrollExtent - 300 &&
+                            fmPro.hasMorePaymentTypes &&
+                            !fmPro.isLoadingMorePaymentTypes) {
+                          fmPro.loadMoreCustomersByPaymentType();
+                        }
+                        return false;
+                      },
+                      child: ListView.builder(
+                        itemCount: filtered.length +
+                            (fmPro.isLoadingMorePaymentTypes ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index == filtered.length) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16.0),
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                    color: green7100),
+                              ),
+                            );
+                          }
+                          return _buildPaymentRow(
+                              filtered[index],
+                              index);
+                        },
+                      ),
+                    )
                   : Container(
                 height: height / 2,
                 alignment: Alignment.center,
@@ -928,7 +970,7 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
           // Price (multi-line, right aligned)
           _buildTopAlignedCell(
             iText: productList
-                .map<String>((p) => '${(p['price'] ?? 0).toStringAsFixed(2)} AED')
+                .map<String>((p) => '${(double.tryParse(p['price']?.toString() ?? '') ?? (p['price'] is num ? (p['price'] as num).toDouble() : 0.0)).toStringAsFixed(2)} AED')
                 .toList(),
             flex: 1,
             right: true,
@@ -943,7 +985,7 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
 
           // Amount (only once)
           _buildTopAlignedCell(
-            iText: ['${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'],
+            iText: ['${(double.tryParse(row['totalAmount']?.toString() ?? '') ?? (row['totalAmount'] is num ? (row['totalAmount'] as num).toDouble() : 0.0)).toStringAsFixed(2)} AED'],
             flex: 1.2,
             right: true,
           ),

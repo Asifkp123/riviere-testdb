@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -22,10 +23,118 @@ import '../../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart
 
 // Date format for output
 
-var outputDateTimeFormat = DateFormat('dd-MM-yyyy hh:mm aa');
+var outputDateTimeFormat = DateFormat('dd MMMM yyyy, hh:mm a');
 
 class ActivityLogs_Widget extends StatelessWidget {
   const ActivityLogs_Widget({super.key});
+  String _formatDateStringToWords(dynamic rawVal) {
+    if (rawVal == null) return "-";
+    String str = rawVal.toString().trim();
+    if (str.isEmpty || str == '-' || str == 'null' || str == 'N/A' || str == '---') return "-";
+
+    try {
+      if (rawVal is Timestamp) {
+        return DateFormat('dd MMMM yyyy').format(rawVal.toDate());
+      }
+      if (rawVal is DateTime) {
+        return DateFormat('dd MMMM yyyy').format(rawVal);
+      }
+
+      final ts = int.tryParse(str);
+      if (ts != null && ts > 0) {
+        DateTime dt = ts.toString().length == 10
+            ? DateTime.fromMillisecondsSinceEpoch(ts * 1000)
+            : DateTime.fromMillisecondsSinceEpoch(ts);
+        final uaeDt = dt.toUtc().add(const Duration(hours: 4));
+        return DateFormat('dd MMMM yyyy').format(uaeDt);
+      }
+
+      DateTime? dt = DateTime.tryParse(str);
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd-MM-yyyy').parse(str);
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd/MM/yyyy').parse(str);
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd MMM yyyy').parse(str);
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd MMMM yyyy').parse(str);
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('yyyy/MM/dd').parse(str);
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('yyyy-MM-dd HH:mm:ss').parse(str);
+        } catch (_) {}
+      }
+      if (dt == null) {
+        try {
+          dt = DateFormat('dd-MM-yyyy HH:mm:ss').parse(str);
+        } catch (_) {}
+      }
+
+      if (dt != null) {
+        return DateFormat('dd MMMM yyyy').format(dt);
+      }
+    } catch (_) {}
+
+    return str;
+  }
+
+  String _formatTimeString(dynamic rawVal) {
+    if (rawVal == null) return "-";
+    String str = rawVal.toString().trim();
+    if (str.isEmpty || str == '-' || str == 'null' || str == 'N/A' || str == '---') return "-";
+
+    try {
+      final timeTs = int.tryParse(str);
+      if (timeTs != null && timeTs > 0) {
+        DateTime dt = timeTs.toString().length == 10
+            ? DateTime.fromMillisecondsSinceEpoch(timeTs * 1000)
+            : DateTime.fromMillisecondsSinceEpoch(timeTs);
+        final uaeDt = dt.toUtc().add(const Duration(hours: 4));
+        return DateFormat('hh:mm a').format(uaeDt);
+      }
+
+      DateTime? dt = DateTime.tryParse(str);
+      if (dt != null && (dt.hour != 0 || dt.minute != 0 || dt.second != 0)) {
+        return DateFormat('hh:mm a').format(dt);
+      }
+
+      try {
+        DateTime parsedT = DateFormat('hh:mm a').parse(str);
+        return DateFormat('hh:mm a').format(parsedT);
+      } catch (_) {}
+      try {
+        DateTime parsedT = DateFormat('h:mm a').parse(str);
+        return DateFormat('hh:mm a').format(parsedT);
+      } catch (_) {}
+      try {
+        DateTime parsedT = DateFormat('HH:mm:ss').parse(str);
+        return DateFormat('hh:mm a').format(parsedT);
+      } catch (_) {}
+      try {
+        DateTime parsedT = DateFormat('HH:mm').parse(str);
+        return DateFormat('hh:mm a').format(parsedT);
+      } catch (_) {}
+    } catch (_) {}
+
+    return str;
+  }
+
 
   String _getCallTypeIcon(String callType) {
     switch (callType.toUpperCase()) {
@@ -572,7 +681,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         ),
                         sizedBoxWT10,
                         Text_Widget(
-                          text: log.deliveryDate,
+                          text: _formatDateStringToWords(log.deliveryDate),
                           fontSize: font12,
                           fontweight: wt500,
                           color: black1111,
@@ -591,7 +700,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                           ),
                           sizedBoxWT10,
                           Text_Widget(
-                            text: log.deliveryTime,
+                            text: _formatTimeString(log.deliveryTime),
                             fontSize: font12,
                             fontweight: wt500,
                             color: black1111,
@@ -1183,10 +1292,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                                   log.productReturnData!['returnDate']
                                       .toString()
                                       .isNotEmpty)
-                              ? DateFormat('dd-MM-yyyy').format(
-                                  DateTime.parse(
-                                      log.productReturnData?['returnDate']),
-                                )
+                              ? _formatDateStringToWords(
+                                  log.productReturnData?['returnDate'])
                               : "-",
                           fontSize: font12,
                           fontweight: wt500,
@@ -1515,7 +1622,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         sizedBoxWT10,
                         Text_Widget(
                           text:
-                              "${log.vacationFromDate} to ${log.vacationToDate}",
+                              "${_formatDateStringToWords(log.vacationFromDate)} to ${_formatDateStringToWords(log.vacationToDate)}",
                           fontSize: font11,
                           fontweight: wt500,
                           color: black1111,
@@ -1867,7 +1974,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         ),
                         sizedBoxWT10,
                         Text_Widget(
-                          text: dateValue,
+                          text: _formatDateStringToWords(dateValue),
                           fontSize: font12,
                           fontweight: wt500,
                           color: black1111,

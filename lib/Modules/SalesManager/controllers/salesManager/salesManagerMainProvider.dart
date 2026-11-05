@@ -3,6 +3,7 @@ import 'package:riviere/Services/firestore_logger.dart';
 
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -5172,6 +5173,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     if (value is int) return value;
     if (value is double) return value.toInt();
     if (value is num) return value.toInt();
+    if (value is String) {
+      return int.tryParse(value.trim()) ??
+          (double.tryParse(value.trim())?.toInt() ?? 0);
+    }
     return 0;
   }
 
@@ -5975,61 +5980,161 @@ class SalesManagerMainProvider with ChangeNotifier {
         DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0),
       );
       final endTimestamp = Timestamp.fromDate(
-        DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59),
+        DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999),
       );
       final startString =
           '${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00';
       final endString =
           '${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59';
 
-      Query<Map<String, dynamic>> baseQuery =
-          db.collection('BILLS').where('REGION_ID', isEqualTo: regionId);
-
       String effectiveRoute = routeNumber.isNotEmpty
           ? routeNumber
           : selectedNewEnquiryRouteForProductWiseSalesReport;
 
-      if (effectiveRoute.isNotEmpty && effectiveRoute != "All") {
-        baseQuery = baseQuery.where('ROUTE_NUMBER', isEqualTo: effectiveRoute);
-      } else if (selectedNewEnquiryExecutiveIdForProductWiseSalesReport
-          .isNotEmpty) {
-        baseQuery = baseQuery.where('ADDED_BY_ID',
-            isEqualTo: selectedNewEnquiryExecutiveIdForProductWiseSalesReport);
+      // 1. Fetch catalogs safely
+      QuerySnapshot<Map<String, dynamic>>? productSnapshot;
+      QuerySnapshot<Map<String, dynamic>>? fiveGallonSnapshot;
+      QuerySnapshot<Map<String, dynamic>>? couponSnapshot;
+
+      try {
+        productSnapshot = await db
+            .collection('PRODUCTS')
+            .where('PRODUCT_CATEGORY_NAME',
+                whereIn: ['Pet Bottles', 'Accessories', 'Others']).get();
+      } catch (e) {
+        debugPrint('fetchProductSalesReportForSmAllData product catalog error: $e');
       }
 
-      final results = await Future.wait([
-        db.collection('PRODUCTS').where('PRODUCT_CATEGORY_NAME',
-            whereIn: ['Pet Bottles', 'Accessories', 'Others']).get(),
-        db
+      try {
+        fiveGallonSnapshot = await db
             .collection('PRODUCTS')
             .where('PRODUCT_CATEGORY_NAME', isEqualTo: 'Five Gallon Bottle')
-            .get(),
-        db.collection('COUPONS').where('REGION_ID', isEqualTo: regionId).get(),
-        baseQuery
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endTimestamp)
-            .orderBy('ADDED_BY_DATE', descending: true)
-            .get(),
-        baseQuery
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startString)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endString)
-            .orderBy('ADDED_BY_DATE', descending: true)
-            .get(),
-      ]);
+            .get();
+      } catch (e) {
+        debugPrint('fetchProductSalesReportForSmAllData five gallon price error: $e');
+      }
 
-      final productSnapshot = results[0] as QuerySnapshot<Map<String, dynamic>>;
-      final fiveGallonSnapshot =
-          results[1] as QuerySnapshot<Map<String, dynamic>>;
-      final couponSnapshot = results[2] as QuerySnapshot<Map<String, dynamic>>;
-      final timestampBills = results[3] as QuerySnapshot<Map<String, dynamic>>;
-      final stringBills = results[4] as QuerySnapshot<Map<String, dynamic>>;
+      try {
+        couponSnapshot = await db
+            .collection('COUPONS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .get();
+      } catch (e) {
+        debugPrint('fetchProductSalesReportForSmAllData coupon catalog error: $e');
+      }
 
-      final seen = <String>{};
-      final mergedBills = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+      // 2. Query bills safely without Firestore orderBy requirement
+      Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> queryBills({
+        required String regionField,
+        required String regionVal,
+        required bool filterRouteAndExecInFirestore,
+      }) async {
+        Query<Map<String, dynamic>> q =
+            db.collection('BILLS').where(regionField, isEqualTo: regionVal);
 
-      for (final doc in [...timestampBills.docs, ...stringBills.docs]) {
+        if (filterRouteAndExecInFirestore) {
+          if (effectiveRoute.isNotEmpty && effectiveRoute != "All") {
+            q = q.where('ROUTE_NUMBER', isEqualTo: effectiveRoute);
+          } else if (selectedNewEnquiryExecutiveIdForProductWiseSalesReport
+              .isNotEmpty) {
+            q = q.where('ADDED_BY_ID',
+                isEqualTo:
+                    selectedNewEnquiryExecutiveIdForProductWiseSalesReport);
+          }
+        }
+
+        final List<QueryDocumentSnapshot<Map<String, dynamic>>> list = [];
+        final Set<String> seenDocIds = {};
+
+        // Query string date format
+        try {
+          final snap = await q
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startString)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endString)
+              .get();
+          for (final doc in snap.docs) {
+            if (seenDocIds.add(doc.id)) list.add(doc);
+          }
+        } catch (e) {
+          debugPrint('String query on $regionField=$regionVal failed: $e');
+        }
+
+        // Query timestamp date format
+        try {
+          final snap = await q
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endTimestamp)
+              .get();
+          for (final doc in snap.docs) {
+            if (seenDocIds.add(doc.id)) list.add(doc);
+          }
+        } catch (e) {
+          debugPrint('Timestamp query on $regionField=$regionVal failed: $e');
+        }
+
+        return list;
+      }
+
+      final Set<String> seen = {};
+      final List<QueryDocumentSnapshot<Map<String, dynamic>>> mergedBills = [];
+
+      var billDocs = await queryBills(
+        regionField: 'REGION_ID',
+        regionVal: regionId,
+        filterRouteAndExecInFirestore: true,
+      );
+
+      if (billDocs.isEmpty &&
+          ((effectiveRoute.isNotEmpty && effectiveRoute != "All") ||
+              selectedNewEnquiryExecutiveIdForProductWiseSalesReport.isNotEmpty)) {
+        debugPrint('Product sales report: retrying query without route/exec in Firestore');
+        final rawDocs = await queryBills(
+          regionField: 'REGION_ID',
+          regionVal: regionId,
+          filterRouteAndExecInFirestore: false,
+        );
+        billDocs = rawDocs.where((doc) {
+          final data = doc.data();
+          if (effectiveRoute.isNotEmpty && effectiveRoute != "All") {
+            return data['ROUTE_NUMBER']?.toString() == effectiveRoute;
+          }
+          if (selectedNewEnquiryExecutiveIdForProductWiseSalesReport.isNotEmpty) {
+            return data['ADDED_BY_ID']?.toString() ==
+                selectedNewEnquiryExecutiveIdForProductWiseSalesReport;
+          }
+          return true;
+        }).toList();
+      }
+
+      for (final doc in billDocs) {
         if (seen.add(doc.id)) mergedBills.add(doc);
       }
+
+      if (mergedBills.isEmpty && regionName.isNotEmpty && regionName != regionId) {
+        debugPrint('Product sales report: falling back to REGION name: $regionName');
+        final nameDocs = await queryBills(
+          regionField: 'REGION',
+          regionVal: regionName,
+          filterRouteAndExecInFirestore: false,
+        );
+        final filteredByName = nameDocs.where((doc) {
+          final data = doc.data();
+          if (effectiveRoute.isNotEmpty && effectiveRoute != "All") {
+            return data['ROUTE_NUMBER']?.toString() == effectiveRoute;
+          }
+          if (selectedNewEnquiryExecutiveIdForProductWiseSalesReport.isNotEmpty) {
+            return data['ADDED_BY_ID']?.toString() ==
+                selectedNewEnquiryExecutiveIdForProductWiseSalesReport;
+          }
+          return true;
+        }).toList();
+
+        for (final doc in filteredByName) {
+          if (seen.add(doc.id)) mergedBills.add(doc);
+        }
+      }
+
+      debugPrint('Product sales report: total bills fetched = ${mergedBills.length}');
 
       mergedBills.sort((a, b) {
         DateTime toDate(dynamic f) {
@@ -6050,35 +6155,37 @@ class SalesManagerMainProvider with ChangeNotifier {
       final accessoriesMap = <String, ProductDetail>{};
       final othersMap = <String, ProductDetail>{};
 
-      for (final doc in productSnapshot.docs) {
-        final data = doc.data();
-        final category = data['PRODUCT_CATEGORY_NAME'] as String? ?? '';
-        final id = data['PRODUCT_ID'] as String? ?? '';
-        final name = data['PRODUCT_NAME'] as String? ?? '';
-        final image = data['PRODUCT_IMAGE'] as String? ?? '';
+      if (productSnapshot != null) {
+        for (final doc in productSnapshot.docs) {
+          final data = doc.data();
+          final category = data['PRODUCT_CATEGORY_NAME'] as String? ?? '';
+          final id = data['PRODUCT_ID'] as String? ?? '';
+          final name = data['PRODUCT_NAME'] as String? ?? '';
+          final image = data['PRODUCT_IMAGE'] as String? ?? '';
 
-        final detail = ProductDetail(
-          productId: id,
-          productName: name,
-          imageUrl: image,
-          count: 0,
-          productTotal: 0,
-        );
+          final detail = ProductDetail(
+            productId: id,
+            productName: name,
+            imageUrl: image,
+            count: 0,
+            productTotal: 0,
+          );
 
-        switch (category) {
-          case 'Pet Bottles':
-            petBottlesMap[id] = detail;
-            break;
-          case 'Accessories':
-            accessoriesMap[id] = detail;
-            break;
-          case 'Others':
-            othersMap[id] = detail;
-            break;
+          switch (category) {
+            case 'Pet Bottles':
+              petBottlesMap[id] = detail;
+              break;
+            case 'Accessories':
+              accessoriesMap[id] = detail;
+              break;
+            case 'Others':
+              othersMap[id] = detail;
+              break;
+          }
         }
       }
 
-      if (fiveGallonSnapshot.docs.isNotEmpty) {
+      if (fiveGallonSnapshot != null && fiveGallonSnapshot.docs.isNotEmpty) {
         final priceMap = fiveGallonSnapshot.docs.first.data()['PRODUCT_PRICE']
             as Map<String, dynamic>?;
         final regionData = priceMap?[regionName] as Map<String, dynamic>?;
@@ -6087,17 +6194,19 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       final couponDataMap = <String, CouponDetailsModelNew>{};
 
-      for (final doc in couponSnapshot.docs) {
-        final data = doc.data();
-        final id = data['COUPON_ID']?.toString() ?? '';
-        if (id.isEmpty) continue;
-        couponDataMap[id] = CouponDetailsModelNew(
-          productId: id,
-          productName: data['NAME']?.toString() ?? '',
-          imageUrl: data['COUPON_IMAGE']?.toString() ?? '',
-          count: 0,
-          productTotal: 0,
-        );
+      if (couponSnapshot != null) {
+        for (final doc in couponSnapshot.docs) {
+          final data = doc.data();
+          final id = data['COUPON_ID']?.toString() ?? '';
+          if (id.isEmpty) continue;
+          couponDataMap[id] = CouponDetailsModelNew(
+            productId: id,
+            productName: data['NAME']?.toString() ?? '',
+            imageUrl: data['COUPON_IMAGE']?.toString() ?? '',
+            count: 0,
+            productTotal: 0,
+          );
+        }
       }
 
       int tempFiveGallon = 0;
@@ -6134,6 +6243,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             final category = info['CATEGORY']?.toString() ?? '';
             final productId = info['PRODUCT_ID']?.toString() ?? '';
             final plan = info['PLAN']?.toString() ?? '';
+            final pName = info['PRODUCT_NAME']?.toString() ?? entry.key.toString();
+            final pImage = info['PRODUCT_IMAGE']?.toString() ?? '';
 
             double amount = 0.0;
             if (info['PRODUCT_VAT_AMOUNT_TOTAL'] != null) {
@@ -6143,15 +6254,23 @@ class SalesManagerMainProvider with ChangeNotifier {
               amount = _safeDouble(info['PRICE']) * quantity;
             }
 
-            if (category == 'Pet Bottles' &&
-                petBottlesMap.containsKey(productId)) {
-              final e = petBottlesMap[productId]!;
-              petBottlesMap[productId] = e.copyWith(
-                count: e.count + totalQty,
-                productTotal: e.productTotal + amount,
-              );
-            } else if (category == 'Accessories' &&
-                accessoriesMap.containsKey(productId)) {
+            if (category == 'Pet Bottles') {
+              if (petBottlesMap.containsKey(productId)) {
+                final e = petBottlesMap[productId]!;
+                petBottlesMap[productId] = e.copyWith(
+                  count: e.count + totalQty,
+                  productTotal: e.productTotal + amount,
+                );
+              } else {
+                petBottlesMap[productId] = ProductDetail(
+                  productId: productId,
+                  productName: pName,
+                  imageUrl: pImage,
+                  count: totalQty,
+                  productTotal: amount,
+                );
+              }
+            } else if (category == 'Accessories') {
               int finalQty = totalQty;
 
               const coolerProductId = '1747819277742';
@@ -6170,18 +6289,37 @@ class SalesManagerMainProvider with ChangeNotifier {
                 }
               }
 
-              final e = accessoriesMap[productId]!;
-              accessoriesMap[productId] = e.copyWith(
-                count: e.count + finalQty,
-                productTotal: e.productTotal + amount,
-              );
-            } else if (category == 'Others' &&
-                othersMap.containsKey(productId)) {
-              final e = othersMap[productId]!;
-              othersMap[productId] = e.copyWith(
-                count: e.count + totalQty,
-                productTotal: e.productTotal + amount,
-              );
+              if (accessoriesMap.containsKey(productId)) {
+                final e = accessoriesMap[productId]!;
+                accessoriesMap[productId] = e.copyWith(
+                  count: e.count + finalQty,
+                  productTotal: e.productTotal + amount,
+                );
+              } else {
+                accessoriesMap[productId] = ProductDetail(
+                  productId: productId,
+                  productName: pName,
+                  imageUrl: pImage,
+                  count: finalQty,
+                  productTotal: amount,
+                );
+              }
+            } else if (category == 'Others') {
+              if (othersMap.containsKey(productId)) {
+                final e = othersMap[productId]!;
+                othersMap[productId] = e.copyWith(
+                  count: e.count + totalQty,
+                  productTotal: e.productTotal + amount,
+                );
+              } else {
+                othersMap[productId] = ProductDetail(
+                  productId: productId,
+                  productName: pName,
+                  imageUrl: pImage,
+                  count: totalQty,
+                  productTotal: amount,
+                );
+              }
             }
           }
         }
@@ -6252,6 +6390,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   String selectedRegionId = "";
   bool isLoadingRegions = false;
   Future<void> fetchRegionsForGM() async {
+    if (isLoadingRegions) return;
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRegionsForGM',
     );
@@ -6259,22 +6398,36 @@ class SalesManagerMainProvider with ChangeNotifier {
       isLoadingRegions = true;
       notifyListeners();
 
-      regions.clear();
-      regions.add({"name": "All", "id": "all"});
-
       final querySnapshot = await FirebaseFirestore.instance
           .collection("REGIONS")
           .orderBy("REGION_NAME")
           .get();
 
+      final List<Map<String, String>> newRegions = [
+        {"name": "All", "id": "all"}
+      ];
+      final Set<String> seenIds = {"all"};
+      final Set<String> seenNames = {"all"};
+
       for (var doc in querySnapshot.docs) {
         final data = doc.data();
-        regions.add({
-          "name": data["REGION_NAME"] ?? "",
-          "id": data["REGION_ID"] ?? doc.id,
-        });
+        final String id = (data["REGION_ID"] ?? doc.id).toString().trim();
+        final String name = (data["REGION_NAME"] ?? "").toString().trim();
+        if (id.isNotEmpty && name.isNotEmpty) {
+          final String lowerId = id.toLowerCase();
+          final String lowerName = name.toLowerCase();
+          if (!seenIds.contains(lowerId) && !seenNames.contains(lowerName)) {
+            seenIds.add(lowerId);
+            seenNames.add(lowerName);
+            newRegions.add({
+              "name": name,
+              "id": id,
+            });
+          }
+        }
       }
 
+      regions = newRegions;
       print("Regions Fetched: ${regions.length}");
     } catch (e) {
       print("Error fetching regions: $e");
@@ -6875,6 +7028,16 @@ class SalesManagerMainProvider with ChangeNotifier {
     await fetchSalesExecutiveByRegion(regionId);
   }
 
+  Future<void> getSalesManagerRoutesAndExecutivesGM({String? regionId}) async {
+    if (regionId == null || regionId.isEmpty || regionId.toLowerCase() == 'all') {
+      await fetchSalesManagerRoutesGM();
+      buildCombinedList();
+    } else {
+      await getSalesManagerRoutes(regionId);
+      await fetchSalesExecutiveByRegion(regionId);
+    }
+  }
+
   List<RouteOrExecutiveModel> combinedRouteAndStaffList = [];
   List<RouteOrExecutiveModel> filteredCombinedRouteAndStaffList = [];
 
@@ -6911,6 +7074,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       buildCombinedList(executiveItems: executiveItems);
     } catch (e) {
       debugPrint("Error fetching staff by region: $e");
+      buildCombinedList();
     } finally {
       session.end();
     }
@@ -7038,12 +7202,13 @@ class SalesManagerMainProvider with ChangeNotifier {
         final routeId = data["ROUTE_ID"] ?? "";
         final routeName = data["ROUTE_NO"] ?? "";
         final regionName = data["REGION_NAME"] ?? "";
+        final regionId = data["REGION_ID"] ?? "";
 
         salesManagerRoutes.add(RoutesForSalesManagerModel(
           routeId,
           routeName,
           regionName,
-          "regionId",
+          regionId,
         ));
       }
 
@@ -13937,7 +14102,10 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   bool isEnquiryLoading = false;
+  bool isBackendServerNotFound = false;
+  String? backendServerErrorMessage;
   String selectedEnquiryRegionId = '';
+  String selectedEnquiryRegionName = '';
 
   /// Holds the selected Route or Staff for the Enquiries Tab filtering
   String selectedNewEnquiryRoute = '';
@@ -14429,16 +14597,139 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  DateTime _parseAnyDate(dynamic val) {
+    if (val == null) return DateTime.now();
+    if (val is Timestamp) return val.toDate();
+    if (val is DateTime) return val;
+    if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
+    if (val is Map && val['_seconds'] != null) {
+      return DateTime.fromMillisecondsSinceEpoch(
+          (val['_seconds'] as num).toInt() * 1000);
+    }
+    if (val is String) {
+      final parsed = DateTime.tryParse(val);
+      if (parsed != null) return parsed;
+      final ms = int.tryParse(val);
+      if (ms != null) return DateTime.fromMillisecondsSinceEpoch(ms);
+    }
+    return DateTime.now();
+  }
+
+  EnquiryModel _mapToEnquiryModel(Map<String, dynamic> map) {
+    String docId = (map["id"] ?? map["document_id"] ?? map["ENQUIRY_ID"] ?? "").toString();
+
+    String customerPhone = "";
+    if (map["CUSTOMER_PHONE"] is String) {
+      customerPhone = map["CUSTOMER_PHONE"] ?? "";
+    } else if (map["CUSTOMER_PHONE"] is List) {
+      customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
+          ? (map["CUSTOMER_PHONE"] as List).first.toString()
+          : "";
+    } else if (map["CUSTOMER_PHONE"] != null) {
+      customerPhone = map["CUSTOMER_PHONE"].toString();
+    }
+
+    List<String> deliveryDays = [];
+    if (map["DELIVERY_DAY"] != null) {
+      if (map["DELIVERY_DAY"] is List) {
+        deliveryDays = (map["DELIVERY_DAY"] as List)
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      } else if (map["DELIVERY_DAY"] is String) {
+        deliveryDays = (map["DELIVERY_DAY"] as String)
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      }
+    }
+
+    return EnquiryModel(
+      docId,
+      (map["CUSTOMER_CATEGORY"] ?? map["customerType"] ?? "").toString(),
+      (map["BUILDING_NAME"] ?? "").toString(),
+      (map["BUILDING_ID"] ?? "").toString(),
+      _parseToInt(map["SORT_NUMBER"]),
+      (map["CUSTOMER_NAME"] ?? "").toString(),
+      customerPhone,
+      (map["CUSTOMER_ID"] ?? "").toString(),
+      (map["ROUTE_NUMBER"] ?? map["ROUTE"] ?? map["route"] ?? "").toString(),
+      (map["BUILDING_NUMBER"] ?? "").toString(),
+      (map["BUILDING_LOCATION"] ?? "").toString(),
+      (map["DND_STATUS"] ?? "").toString(),
+      (map["RECENTLY_ADDED"] ?? "").toString(),
+      (map["VACATION_STATUS"] ?? "").toString(),
+      (map["ENQUIRY_STATUS"] ?? "").toString(),
+      (map["FOLLOWUP_STATUS"] ?? map["FOLLOW_UP_STATUS"] ?? "").toString(),
+      (map["ROOM_NUMBER"] ?? "").toString(),
+      (map["FLOOR"] ?? "").toString(),
+      _parseToInt(map["REQUIRED_BOTTLES"]),
+      _parseToInt(map["DSR_BOTTLES"]),
+      _parseToDouble(map["CUSTOMER_PRICE"]),
+      _parseAnyDate(map["ENQUIRY_DATE"]),
+      _parseAnyDate(map["FOLLOW_UP_DATE"]),
+      _parseAnyDate(map["FOLLOWUP_STATUS_DATE"] ?? map["FOLLOWED_UP_DATE"]),
+      (map["WHATSAPP_NUMBER"] ?? "").toString(),
+      deliveryDays,
+      (map["EMAIL_ID"] ?? map["EMAIL"] ?? "").toString(),
+      (map["LOCATION"] ?? "").toString(),
+      (map["STREET_NAME"] ?? map["STREET"] ?? "").toString(),
+      (map["MAIN_ROAD"] ?? map["ROAD"] ?? "").toString(),
+      (map["ADDED_BY_NAME"] ?? map["ADDED_BY"] ?? map["salesExecutive"] ?? "").toString(),
+      "",
+      _parseToDouble(map["LATITUDE"] ?? map["CUSTOMER_LAT"]),
+      _parseToDouble(map["LONGITUDE"] ?? map["CUSTOMER_LONG"]),
+      (map["ADDED_ADMIN_TYPE"] ?? map["ADDED_TYPE"] ?? map["staff"] ?? "").toString(),
+      (map["REGION"] ?? map["region"] ?? "").toString(),
+      (map["LAND_MARK"] ?? map["LANDMARK"] ?? "").toString(),
+      (map["ADDED_BY_NAME"] ?? map["ADDED_BY"] ?? "").toString(),
+      (map["REMARKS"] ?? map["REMARK"] ?? "").toString(),
+      (map["CUSTOMER_COMMON_REMARK"] ?? "").toString(),
+      (map["SECTION"] ?? "").toString(),
+      (map["CREDIT_LIMIT"] ?? "").toString(),
+      (map["PAYMENT_MODE"] ?? "").toString(),
+      (map["PAYMENT_TERM"] ?? "").toString(),
+      (map["CURRENT_SUPPLIER"] ?? "").toString(),
+      (map["ORDER_STATUS"] ?? "").toString(),
+      (map["PET_BOTTLE_CUSTOMER"] ?? "").toString(),
+      (map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "").toString(),
+      customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
+    );
+  }
+
   Future<void> fetchEnquiriesPaginated(
     String regionId, {
+    String? regionName,
     bool isRefresh = true,
+    BuildContext? context,
   }) async {
+    selectedEnquiryRegionId = regionId;
+    if (regionName != null && regionName.isNotEmpty) {
+      selectedEnquiryRegionName = regionName;
+    }
     if (isRefresh) {
       enquiryCurrentPage = 1;
       enquiryPageLastDocs.clear();
-      await calculateTotalEnquiryPages(regionId);
     }
-    await fetchEnquiryPage(enquiryCurrentPage, regionId);
+    await fetchEnquiryPage(
+      enquiryCurrentPage,
+      regionId,
+      regionName: regionName,
+      context: context,
+    );
+  }
+
+  Future<void> refreshBmViewCustomers([
+    String? type,
+    BuildContext? context,
+  ]) async {
+    await fetchEnquiriesPaginated(
+      selectedEnquiryRegionId,
+      regionName: selectedEnquiryRegionName,
+      isRefresh: true,
+      context: context,
+    );
   }
 
   Future<void> calculateTotalEnquiryPages(String regionId) async {
@@ -14519,12 +14810,168 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchEnquiryPage(int page, String regionId) async {
+  Future<void> fetchEnquiryPage(int page, String regionId, {String? regionName, BuildContext? context}) async {
     isEnquiryLoading = true;
+    isBackendServerNotFound = false;
+    backendServerErrorMessage = null;
     notifyListeners();
 
+    if (regionId.isNotEmpty) {
+      selectedEnquiryRegionId = regionId;
+    }
+    if (regionName != null && regionName.isNotEmpty) {
+      selectedEnquiryRegionName = regionName;
+    }
+
+    try {
+      enquiryCurrentPage = page;
+
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'currentPage': page.toString(),
+        'limit': enquiryLimit.toString(),
+        'pageSize': enquiryLimit.toString(),
+      };
+
+      if (regionId.isNotEmpty && regionId != 'all' && regionId != 'All') {
+        queryParams['regionId'] = regionId;
+      }
+
+      String effRegionName = selectedEnquiryRegionName.trim();
+      if (effRegionName.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        effRegionName = prefs.getString('region') ?? '';
+      }
+      if (effRegionName.isNotEmpty && effRegionName != 'All' && effRegionName != 'Region' && effRegionName != 'All Regions') {
+        queryParams['region'] = effRegionName;
+        queryParams['regionQuery'] = effRegionName;
+        queryParams['regionName'] = effRegionName;
+      }
+
+      final effRoute = selectedNewEnquiryRoute.trim();
+      if (effRoute.isNotEmpty && effRoute != 'All' && effRoute != 'Route') {
+        queryParams['route'] = effRoute;
+        queryParams['routeQuery'] = effRoute;
+        queryParams['routeNumber'] = effRoute;
+      }
+
+      if (selectedNewEnquiryExecutiveId.isNotEmpty && selectedNewEnquiryExecutiveId != 'All') {
+        queryParams['executiveId'] = selectedNewEnquiryExecutiveId;
+        queryParams['staffId'] = selectedNewEnquiryExecutiveId;
+      }
+
+      if (_selectedEnquiriesType.isNotEmpty && _selectedEnquiriesType != 'All') {
+        queryParams['enquiryType'] = _selectedEnquiriesType;
+        queryParams['status'] = _selectedEnquiriesType;
+      }
+
+      if (enquirySelectedFromDate != null && enquirySelectedToDate != null) {
+        queryParams['startDate'] =
+            "${enquirySelectedFromDate!.year}-${enquirySelectedFromDate!.month.toString().padLeft(2, '0')}-${enquirySelectedFromDate!.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${enquirySelectedToDate!.year}-${enquirySelectedToDate!.month.toString().padLeft(2, '0')}-${enquirySelectedToDate!.day.toString().padLeft(2, '0')}";
+        queryParams['fromDate'] = enquirySelectedFromDate!.toIso8601String();
+        queryParams['toDate'] = enquirySelectedToDate!.toIso8601String();
+      } else if (enquirySelectedFromDate != null) {
+        queryParams['startDate'] =
+            "${enquirySelectedFromDate!.year}-${enquirySelectedFromDate!.month.toString().padLeft(2, '0')}-${enquirySelectedFromDate!.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] = queryParams['startDate']!;
+      }
+
+      final primaryUri = Uri.parse('$backendUrl/api/branch-manager/new-enquiries-bigquery')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/admin/new-enquiries-bigquery')
+          .replace(queryParameters: queryParams);
+
+      http.Response? response;
+      try {
+        response = await http.get(primaryUri).timeout(const Duration(seconds: 25));
+        if (response.statusCode != 200) {
+          debugPrint("⚠️ Primary enquiries BQ endpoint returned ${response.statusCode}, trying admin endpoint");
+          response = await http.get(fallbackUri).timeout(const Duration(seconds: 25));
+        }
+      } catch (netErr) {
+        debugPrint("⚠️ Primary enquiries BQ endpoint error: $netErr, trying fallback endpoint");
+        try {
+          response = await http.get(fallbackUri).timeout(const Duration(seconds: 25));
+        } catch (netErrFallback) {
+          debugPrint("⚠️ Admin enquiries BQ endpoint error: $netErrFallback");
+        }
+      }
+
+      if (response != null && response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          final int totalCount = jsonResponse['totalCount'] ?? jsonResponse['total'] ?? listData.length;
+          final int totalPgs = jsonResponse['totalPages'] ??
+              ((totalCount / enquiryLimit).ceil().clamp(1, 1 << 31));
+
+          enquiryTotalDocs = totalCount;
+          enquiryTotalPages = totalPgs;
+          enquiryCurrentPage = page;
+
+          List<EnquiryModel> tempEnquiryList = [];
+          for (var item in listData) {
+            if (item is Map) {
+              final map = Map<String, dynamic>.from(item);
+              tempEnquiryList.add(_mapToEnquiryModel(map));
+            }
+          }
+
+          enquirySM.clear();
+          enquirySM.addAll(tempEnquiryList);
+          filteredEnquirySM = List.from(enquirySM);
+          isBackendServerNotFound = false;
+          backendServerErrorMessage = null;
+          return;
+        }
+      }
+
+      isBackendServerNotFound = true;
+      backendServerErrorMessage = (response != null && response.statusCode != 200)
+          ? (response.statusCode == 404
+              ? "Backend server not found"
+              : "Backend server error (Status: ${response.statusCode})")
+          : "Backend server not found";
+
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Backend server not found"),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
+      enquirySM.clear();
+      filteredEnquirySM.clear();
+      enquiryTotalDocs = 0;
+    } catch (e, st) {
+      debugPrint("Error fetching enquiry page: $e\n$st");
+      isBackendServerNotFound = true;
+      backendServerErrorMessage = "Backend server not found";
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Backend server not found"),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
+      enquirySM.clear();
+      filteredEnquirySM.clear();
+      enquiryTotalDocs = 0;
+    } finally {
+      isEnquiryLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _fetchEnquiryPageFirestoreFallback(int page, String regionId) async {
     final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchEnquiryPage',
+      functionName: 'fetchEnquiryPageFirestoreFallback',
     );
     try {
       enquiryCurrentPage = page;
@@ -14661,71 +15108,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       for (var doc in querySnapshot.docs) {
         var map = doc.data();
-        String customerPhone = "";
-        if (map["CUSTOMER_PHONE"] is String) {
-          customerPhone = map["CUSTOMER_PHONE"] ?? "";
-        } else if (map["CUSTOMER_PHONE"] is List) {
-          customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
-              ? (map["CUSTOMER_PHONE"] as List).first.toString()
-              : "";
-        }
-
-        tempEnquiryList.add(
-          EnquiryModel(
-            doc.id,
-            map["CUSTOMER_CATEGORY"] ?? "",
-            map["BUILDING_NAME"] ?? "",
-            map["BUILDING_ID"] ?? "",
-            _parseToInt(map["SORT_NUMBER"]),
-            map["CUSTOMER_NAME"] ?? "",
-            customerPhone,
-            map["CUSTOMER_ID"] ?? "",
-            map["ROUTE_NUMBER"] ?? "",
-            map["BUILDING_NUMBER"] ?? "",
-            map["BUILDING_LOCATION"] ?? "",
-            map["DND_STATUS"] ?? "",
-            map["RECENTLY_ADDED"] ?? "",
-            map["VACATION_STATUS"] ?? "",
-            map["ENQUIRY_STATUS"] ?? "",
-            map["FOLLOWUP_STATUS"] ?? "",
-            map["ROOM_NUMBER"] ?? "",
-            map["FLOOR"] ?? "",
-            _parseToInt(map["REQUIRED_BOTTLES"]),
-            _parseToInt(map["DSR_BOTTLES"]),
-            _parseToDouble(map["CUSTOMER_PRICE"]),
-            (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-            (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-            (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ??
-                DateTime.now(),
-            map["WHATSAPP_NUMBER"] ?? "",
-            map["DELIVERY_DAY"] != null
-                ? List<String>.from(map["DELIVERY_DAY"])
-                : [],
-            map["EMAIL_ID"] ?? "",
-            map["LOCATION"] ?? "",
-            map["STREET_NAME"] ?? "",
-            map["MAIN_ROAD"] ?? "",
-            map["ADDED_BY_NAME"] ?? "",
-            "",
-            _parseToDouble(map["LATITUDE"]),
-            _parseToDouble(map["LONGITUDE"]),
-            map["ADDED_ADMIN_TYPE"] ?? "",
-            map["REGION"] ?? "",
-            map["LAND_MARK"] ?? "",
-            map["ADDED_BY_NAME"] ?? "",
-            map["REMARKS"] ?? "",
-            map["CUSTOMER_COMMON_REMARK"] ?? "",
-            map["SECTION"] ?? "",
-            map["CREDIT_LIMIT"] ?? "",
-            map["PAYMENT_MODE"] ?? "",
-            map["PAYMENT_TERM"] ?? "",
-            map["CURRENT_SUPPLIER"] ?? "",
-            map["ORDER_STATUS"] ?? "",
-            map["PET_BOTTLE_CUSTOMER"] ?? "",
-            map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
-            customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
-          ),
-        );
+        map["id"] = doc.id;
+        tempEnquiryList.add(_mapToEnquiryModel(map));
       }
 
       enquirySM.clear();
@@ -14741,41 +15125,46 @@ class SalesManagerMainProvider with ChangeNotifier {
         }
       }
     } catch (e) {
-      debugPrint("Error fetching enquiry page: $e");
+      debugPrint("Error fetching enquiry page from Firestore: $e");
     } finally {
       session.end();
-      isEnquiryLoading = false;
-      notifyListeners();
     }
   }
 
   void filterEnquiriesByRoutePaginated(
-      RouteOrExecutiveModel? suggestion, String regionId) {
+      RouteOrExecutiveModel? suggestion, String regionId, {String? regionName}) {
     if (suggestion == null) {
       selectedNewEnquiryRoute = '';
+      selectedNewEnquiryExecutiveId = '';
     } else {
-      selectedNewEnquiryRoute = suggestion.displayName;
+      if (suggestion.type == "route") {
+        selectedNewEnquiryRoute = suggestion.displayName;
+        selectedNewEnquiryExecutiveId = '';
+      } else {
+        selectedNewEnquiryExecutiveId = suggestion.id;
+        selectedNewEnquiryRoute = '';
+      }
     }
     notifyListeners();
-    fetchEnquiriesPaginated(regionId, isRefresh: true);
+    fetchEnquiriesPaginated(regionId, regionName: regionName, isRefresh: true);
   }
 
   void setEnquiryFilterDateRange(
-      DateTime? start, DateTime? end, String regionId) {
+      DateTime? start, DateTime? end, String regionId, {String? regionName}) {
     enquirySelectedFromDate = start;
     enquirySelectedToDate = end;
     notifyListeners();
-    fetchEnquiriesPaginated(regionId, isRefresh: true);
+    fetchEnquiriesPaginated(regionId, regionName: regionName, isRefresh: true);
   }
 
-  void clearEnquiryFilters(String regionId) {
+  void clearEnquiryFilters(String regionId, {String? regionName}) {
     enquirySelectedFromDate = null;
     enquirySelectedToDate = null;
     selectedNewEnquiryRoute = '';
     selectedNewEnquiryExecutiveId = '';
     selectedNewEnquiryFilterName = '';
     notifyListeners();
-    fetchEnquiriesPaginated(regionId, isRefresh: true);
+    fetchEnquiriesPaginated(regionId, regionName: regionName, isRefresh: true);
   }
 
   bool isExportingEnquiriesExcel = false;
@@ -14812,10 +15201,10 @@ class SalesManagerMainProvider with ChangeNotifier {
       }
 
       final Map<String, String> queryParams = {};
-      if (effRegionId.isNotEmpty && effRegionId != 'all') {
+      if (effRegionId.isNotEmpty && effRegionId.toLowerCase() != 'all') {
         queryParams['regionId'] = effRegionId;
       }
-      if (effRegionName.isNotEmpty && effRegionName != 'All' && effRegionName != 'Region') {
+      if (effRegionName.isNotEmpty && effRegionName != 'All' && effRegionName != 'Region' && effRegionName != 'All Regions') {
         queryParams['region'] = effRegionName;
         queryParams['regionName'] = effRegionName;
       }

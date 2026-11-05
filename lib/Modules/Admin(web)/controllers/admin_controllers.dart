@@ -46562,15 +46562,28 @@ $st
             return;
           }
 
-          /// 🔁 LOOP ALL STOCK DOCS
+          /// 🔁 BATCH WRITE ALL STOCK DOCS (drastically faster than sequential awaits)
+          WriteBatch batch = db.batch();
+          int batchOps = 0;
           for (var stockDoc in stockSnapshot.docs) {
-            await stockDoc.reference.collection("PRODUCTS").doc(couponId).set({
+            final pRef = stockDoc.reference.collection("PRODUCTS").doc(couponId);
+            batch.set(pRef, {
               ...couponData, // FULL COPY
               "TYPE": "COUPON",
               "STOCK": 0,
               "UPDATED_AT": DateTime.now(),
             }, SetOptions(merge: true));
-            session.trackWrite('STOCKS', 'doc');
+            batchOps++;
+            if (batchOps >= 450) {
+              await batch.commit();
+              session.trackWrite('STOCKS', 'doc', batchOps);
+              batch = db.batch();
+              batchOps = 0;
+            }
+          }
+          if (batchOps > 0) {
+            await batch.commit();
+            session.trackWrite('STOCKS', 'doc', batchOps);
           }
         } catch (e) {
           print("Stock update error: $e");
@@ -46629,23 +46642,58 @@ $st
           couponData: couponData,
         );
         print("addCoupon [EDIT]: Stock update complete.");
+
+        /// UPDATE UNSOLD COUPONBOOKS PRICE
+        try {
+          final unsoldBooksSnap = await db
+              .collection("COUPONBOOKS")
+              .where("couponId", isEqualTo: editingCouponId)
+              .where("salesStatus", isEqualTo: false)
+              .get();
+          if (unsoldBooksSnap.docs.isNotEmpty) {
+            WriteBatch bookBatch = db.batch();
+            int bookBatchOps = 0;
+            final double leafPrice = leafCount > 0 ? (couponPrice / leafCount) : 0.0;
+            for (var bDoc in unsoldBooksSnap.docs) {
+              bookBatch.update(bDoc.reference, {
+                'couponBookPrice': couponPrice,
+                'couponbook price': couponPrice,
+                'leafPrice': leafPrice,
+                'couponName': productNameController.text.trim(),
+                'updatedAt': FieldValue.serverTimestamp(),
+              });
+              bookBatchOps++;
+              if (bookBatchOps >= 450) {
+                await bookBatch.commit();
+                bookBatch = db.batch();
+                bookBatchOps = 0;
+              }
+            }
+            if (bookBatchOps > 0) {
+              await bookBatch.commit();
+            }
+            print("addCoupon [EDIT]: Updated ${unsoldBooksSnap.docs.length} unsold books in COUPONBOOKS to new price $couponPrice.");
+          }
+        } catch (e) {
+          print("Error updating unsold COUPONBOOKS in editCoupon: $e");
+        }
       }
 
       /// = = = = = = = = = = = = = = = = = ADD MODE = = = = = = = = = = = = = = = = =
       else {
         final selectedRegions = selectedRegionsForProduct;
 
-        for (var region in selectedRegions) {
+        for (int rIdx = 0; rIdx < selectedRegions.length; rIdx++) {
+          final region = selectedRegions[rIdx];
           final regionId = region.regionId;
           final regionName = region.regionName;
-          final couponId = DateTime.now().millisecondsSinceEpoch.toString();
+          final couponId = "${DateTime.now().millisecondsSinceEpoch}_$rIdx";
 
           final couponPrice =
               double.tryParse(getPriceController(regionId).text) ?? 0.0;
 
           final leafCount =
               int.tryParse(getWaterPriceController(regionId).text) ?? 0;
-          int.tryParse(getWaterPriceController(regionId).text) ?? 0;
 
           final regionDocId = couponId;
 
@@ -56990,6 +57038,7 @@ $st
   int couponIssueReportDocCount = 0;
 
   bool isLoadingCouponIssueReport = false;
+  String? couponIssueScannedMB;
 
   TextEditingController couponIssueReportSearchQuery = TextEditingController();
 
@@ -57132,6 +57181,58 @@ $st
     DateTime? toDate,
     int page = 0,
   }) async {
+    // Try fast BigQuery engine first (supports date partitioning, clustering, and live MB scanned)
+    try {
+      final Map<String, String> queryParams = {
+        'page': page.toString(),
+        'pageSize': couponIssueReportPageSize.toString(),
+      };
+      if (regionQuery != null && regionQuery != 'Region' && regionQuery != 'All') {
+        queryParams['region'] = regionQuery;
+      }
+      if (staffType != null && staffType != 'Staff Type' && staffType != 'All') {
+        queryParams['staffType'] = staffType;
+      }
+      if (staffQuery != null && staffQuery != 'Staff' && staffQuery != 'All') {
+        queryParams['staff'] = staffQuery;
+      }
+      if (selectedCouponNameForReport != 'Coupon Name' && selectedCouponNameForReport.isNotEmpty) {
+        queryParams['couponName'] = selectedCouponNameForReport;
+      }
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['search'] = queryText.trim();
+      }
+      if (fromDate != null) {
+        queryParams['startDate'] = DateFormat('yyyy-MM-dd').format(fromDate);
+      }
+      if (toDate != null) {
+        queryParams['endDate'] = DateFormat('yyyy-MM-dd').format(toDate);
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/coupon-issue-report-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body);
+        final List<dynamic> items = body['data'] ?? [];
+        final int total = body['totalCount'] ?? items.length;
+        couponIssueReportDocCount = total;
+        couponIssueReportTotalPages = body['totalPages'] ??
+            ((total / couponIssueReportPageSize).ceil().clamp(1, 1 << 31));
+        couponIssueScannedMB = body['scannedMB']?.toString();
+
+        final results = items.map((item) {
+          return CouponIssueReportModel.fromMap(Map<String, dynamic>.from(item));
+        }).toList();
+
+        return results;
+      }
+    } catch (bqErr) {
+      print("⚠️ BigQuery coupon issue query offline/fallback: $bqErr");
+      couponIssueScannedMB = null;
+    }
+
     final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
 
     if (hasQueryText) {
@@ -58834,10 +58935,10 @@ $st
         html.Url.revokeObjectUrl(url);
       } else {}
 
-      print("✅ Coupon Issue Excel downloaded");
     } catch (e, st) {
       print("❌ Excel export API error: $e\n$st");
       try {
+        _isDownloadingCouponIssueExcel = false;
         await downloadFilteredCouponIssueReportAsExcel();
       } catch (clientErr) {
         print("❌ Client-side Excel export also failed: $clientErr");
@@ -58872,18 +58973,6 @@ $st
       sheetObject.appendRow(['Coupon Issue Report']);
       sheetObject.appendRow([]);
 
-      // Find all unique coupon names in the exported list
-      final Set<String> uniqueCoupons = {};
-      for (var report in exportList) {
-        for (var c in report.coupons) {
-          final trimmed = c.couponName.trim();
-          if (trimmed.isNotEmpty) {
-            uniqueCoupons.add(trimmed);
-          }
-        }
-      }
-      final sortedCouponsList = uniqueCoupons.toList()..sort();
-
       final headers = [
         'SL',
         'Added Date',
@@ -58892,7 +58981,8 @@ $st
         'Transfer Staff Name',
         'Accepted Staff Name',
         'Accepted Staff Type',
-        ...sortedCouponsList,
+        'Issued Coupon Book',
+        'Issued Coupon Count',
       ];
 
       final CellStyle headerStyle = CellStyle(
@@ -58918,6 +59008,13 @@ $st
             ? DateFormat('dd-MM-yyyy').format(report.transferDate!)
             : '-';
 
+        String couponNames = report.coupons.isEmpty
+            ? '-'
+            : report.coupons.map((c) => c.couponName).join(', ');
+        String couponCounts = report.coupons.isEmpty
+            ? '-'
+            : report.coupons.map((c) => c.countDisplay).join(', ');
+
         final List<dynamic> rowData = [
           serialNumber,
           formattedDate,
@@ -58926,24 +59023,17 @@ $st
           report.transferStaffName,
           report.staff,
           report.staffType,
+          couponNames,
+          couponCounts,
         ];
-
-        for (var couponName in sortedCouponsList) {
-          int count = 0;
-          for (var c in report.coupons) {
-            if (c.couponName.trim().toLowerCase() == couponName.toLowerCase()) {
-              count += c.quantity;
-            }
-          }
-          rowData.add(count);
-        }
 
         sheetObject.appendRow(rowData);
         serialNumber++;
       }
 
-      for (int i = 0; i < headers.length; i++) {
-        sheetObject.setColWidth(i, 20);
+      final colWidths = [8.0, 15.0, 16.0, 22.0, 25.0, 25.0, 22.0, 25.0, 35.0];
+      for (int i = 0; i < colWidths.length; i++) {
+        sheetObject.setColWidth(i, colWidths[i]);
       }
 
       if (kIsWeb) {
@@ -58996,6 +59086,7 @@ $st
     couponIssueReportTotalPages = 0;
     couponIssueReportDocCount = 0;
     isLoadingCouponIssueReport = false;
+    couponIssueScannedMB = null;
     notifyListeners();
   }
 

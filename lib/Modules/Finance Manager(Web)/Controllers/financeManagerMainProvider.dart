@@ -40,9 +40,9 @@ import 'dart:io';
 class SettlementDateInputFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue,
-      TextEditingValue newValue,
-      ) {
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     // Strip all slashes to get raw digits only
     String digits = newValue.text.replaceAll('/', '');
 
@@ -70,12 +70,34 @@ class SettlementDateInputFormatter extends TextInputFormatter {
 class FinanaceManagerMainProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
+  // Master customer reference in-memory cache (Customer ID -> Customer Code)
+  static final Map<String, String> _customerCodeCache = {};
+
+  /// Mandatory cache invalidator for customer master code cache (per repository rules)
+  void clearCustomerCodeCache() {
+    _customerCodeCache.clear();
+  }
+
   Future<void> _enrichCustomerCodes(List<Map<String, dynamic>> list) async {
     final idsToFetch = <String>{};
+
+    // First pass: apply cached customer codes or record already valid codes
     for (var item in list) {
-      final code = (item['customer code'] ?? item['CUSTOMER_CODE'] ?? '').toString().trim();
-      final id = (item['customer id'] ?? item['CUSTOMER_ID'] ?? '').toString().trim();
-      if (id.isNotEmpty && (code.isEmpty || code == id || code == '-')) {
+      final id =
+          (item['customer id'] ?? item['CUSTOMER_ID'] ?? '').toString().trim();
+      final code = (item['customer code'] ?? item['CUSTOMER_CODE'] ?? '')
+          .toString()
+          .trim();
+
+      if (id.isEmpty) continue;
+
+      if (_customerCodeCache.containsKey(id)) {
+        final cachedCode = _customerCodeCache[id]!;
+        item['customer code'] = cachedCode;
+        item['CUSTOMER_CODE'] = cachedCode;
+      } else if (code.isNotEmpty && code != id && code != '-') {
+        _customerCodeCache[id] = code;
+      } else {
         idsToFetch.add(id);
       }
     }
@@ -87,7 +109,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
     // Direct document lookups using doc(id).get() in parallel chunks of 20
     for (var i = 0; i < idList.length; i += 20) {
-      final chunk = idList.sublist(i, (i + 20 > idList.length) ? idList.length : i + 20);
+      final chunk =
+          idList.sublist(i, (i + 20 > idList.length) ? idList.length : i + 20);
       final results = await Future.wait(
         chunk.map((id) async {
           try {
@@ -116,15 +139,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       for (var entry in results) {
         if (entry != null) {
           resolved[entry.key] = entry.value;
+          _customerCodeCache[entry.key] = entry.value;
         }
       }
     }
 
     // Fallback: For any IDs not found by doc id, query by CUSTOMER_ID field
-    final remainingIds = idList.where((id) => !resolved.containsKey(id)).toList();
+    final remainingIds =
+        idList.where((id) => !resolved.containsKey(id)).toList();
     if (remainingIds.isNotEmpty) {
       for (var i = 0; i < remainingIds.length; i += 10) {
-        final chunk = remainingIds.sublist(i, (i + 10 > remainingIds.length) ? remainingIds.length : i + 10);
+        final chunk = remainingIds.sublist(
+            i, (i + 10 > remainingIds.length) ? remainingIds.length : i + 10);
         try {
           final snap = await db
               .collection("CUSTOMERS")
@@ -144,6 +170,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             if (code.isNotEmpty) {
               resolved[custId] = code;
               resolved[doc.id] = code;
+              _customerCodeCache[custId] = code;
+              _customerCodeCache[doc.id] = code;
             }
           }
         } catch (e) {
@@ -152,20 +180,30 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       }
     }
 
+    // Cache unresolvable IDs as '-' to prevent repeated Firestore network queries in the same session
+    for (var id in idList) {
+      if (!resolved.containsKey(id)) {
+        _customerCodeCache[id] = '-';
+      }
+    }
+
     // Update list with resolved customer codes
     for (var item in list) {
-      final id = (item['customer id'] ?? item['CUSTOMER_ID'] ?? '').toString().trim();
-      if (resolved.containsKey(id) && resolved[id]!.isNotEmpty) {
-        item['customer code'] = resolved[id]!;
-        item['CUSTOMER_CODE'] = resolved[id]!;
-      } else if (item['customer code'] == id || (item['customer code'] ?? '').toString().trim().isEmpty) {
+      final id =
+          (item['customer id'] ?? item['CUSTOMER_ID'] ?? '').toString().trim();
+      if (_customerCodeCache.containsKey(id)) {
+        item['customer code'] = _customerCodeCache[id]!;
+        item['CUSTOMER_CODE'] = _customerCodeCache[id]!;
+      } else if (item['customer code'] == id ||
+          (item['customer code'] ?? '').toString().trim().isEmpty) {
         item['customer code'] = '-';
         item['CUSTOMER_CODE'] = '-';
       }
     }
   }
 
-  Future<void> _enrichCouponReportCustomerCodes(List<SalesReportModelForSe> list) async {
+  Future<void> _enrichCouponReportCustomerCodes(
+      List<SalesReportModelForSe> list) async {
     final idsToFetch = <String>{};
     for (var item in list) {
       final code = item.customerCode.trim();
@@ -181,7 +219,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     final idList = idsToFetch.toList();
 
     for (var i = 0; i < idList.length; i += 20) {
-      final chunk = idList.sublist(i, (i + 20 > idList.length) ? idList.length : i + 20);
+      final chunk =
+          idList.sublist(i, (i + 20 > idList.length) ? idList.length : i + 20);
       final results = await Future.wait(
         chunk.map((id) async {
           try {
@@ -214,10 +253,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       }
     }
 
-    final remainingIds = idList.where((id) => !resolved.containsKey(id)).toList();
+    final remainingIds =
+        idList.where((id) => !resolved.containsKey(id)).toList();
     if (remainingIds.isNotEmpty) {
       for (var i = 0; i < remainingIds.length; i += 10) {
-        final chunk = remainingIds.sublist(i, (i + 10 > remainingIds.length) ? remainingIds.length : i + 10);
+        final chunk = remainingIds.sublist(
+            i, (i + 10 > remainingIds.length) ? remainingIds.length : i + 10);
         try {
           final snap = await db
               .collection("CUSTOMERS")
@@ -293,7 +334,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
       await Future.wait([
         fetchAllSalesCountAndAmounts(firstDate, endDate),
         fetchAllRegionsTotalAmounts(firstDate, endDate: endDate),
@@ -331,7 +372,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       QuerySnapshot snapshot = await db.collection('REGIONS').get();
       regionsListForFM = snapshot.docs
           .map((doc) =>
-          RegionModelForFc.fromMap(doc.data() as Map<String, dynamic>))
+              RegionModelForFc.fromMap(doc.data() as Map<String, dynamic>))
           .toList();
       print(
           "✅ [FM Telemetry] fetchRegions completed: ${regionsListForFM.length} regions fetched");
@@ -377,8 +418,21 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     print(
         "🔥 [FM Telemetry] getRegionTotalAmount started (regionName=$regionName)");
     try {
+      if (regionTotalAmounts.containsKey(regionName)) {
+        final cachedAmt = regionTotalAmounts[regionName] ?? 0.0;
+        print(
+            "⚡ [FM Telemetry] getRegionTotalAmount served from BigQuery regionTotalAmounts ($regionName): $cachedAmt");
+        return cachedAmt;
+      }
+
+      if (selectedRegionName == regionName && (totalSalesAmount) > 0) {
+        print(
+            "⚡ [FM Telemetry] getRegionTotalAmount served from BigQuery totalSalesAmount ($regionName): $totalSalesAmount");
+        return totalSalesAmount;
+      }
+
       DateTime firstDate =
-      DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+          DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
       DateTime lastDate = endDate != null
           ? DateTime(endDate.year, endDate.month, endDate.day)
           : firstDate;
@@ -427,21 +481,36 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     isRegionAmountsLoading = true;
     notifyListeners();
     try {
-      if (regionsListForFM.isEmpty) {
-        await fetchRegions();
+      final end = endDate ?? startDate;
+      final startDateStr =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}";
+      final endDateStr =
+          "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')}";
+
+      final url = Uri.parse(
+          "$backendUrl/api/finance-manager/all-regions-total-amounts-bq?startDate=$startDateStr&endDate=$endDateStr");
+
+      final response = await http.get(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+      ).timeout(const Duration(seconds: 60));
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final data = jsonResponse['data'] as Map<String, dynamic>? ?? {};
+          regionTotalAmounts = data.map((key, value) =>
+              MapEntry(key, (num.tryParse(value?.toString() ?? '0') ?? 0.0).toDouble()));
+          print("✅ [FM Telemetry] fetchAllRegionsTotalAmounts via BigQuery completed: ${regionTotalAmounts.length} regions");
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load regional amounts');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
       }
-
-      final futures = regionsListForFM.map((region) async {
-        final amount = await getRegionTotalAmount(
-          region.regionName,
-          startDate,
-          endDate: endDate,
-        );
-        return MapEntry(region.regionName, amount);
-      });
-
-      final results = await Future.wait(futures);
-      regionTotalAmounts = Map.fromEntries(results);
     } catch (e) {
       print("❌ [FM Telemetry] Error in fetchAllRegionsTotalAmounts: $e");
     } finally {
@@ -459,14 +528,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   /// Total closed amount.....
   Future<void> fetchSettlementForCashier(
-      String cashierId,
-      ) async {
+    String cashierId,
+  ) async {
     try {
       totalCashAmount = 0.0;
       DateTime now = DateTime.now();
       DateTime firstDate = DateTime(now.year, now.month, now.day);
       DateTime endDate =
-      firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       final QuerySnapshot settlementDocs = await db
           .collection('CASHIER_SETTLEMENT')
@@ -479,7 +548,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       List<Map<String, dynamic>> transactions = [];
       for (var doc in settlementDocs.docs) {
         Map<String, dynamic> settlementData =
-        doc.data() as Map<String, dynamic>;
+            doc.data() as Map<String, dynamic>;
         double cashReceived = 0.0;
         if (settlementData['CASH_RECEIVED'] != null) {
           cashReceived = (settlementData['CASH_RECEIVED'] is int)
@@ -529,7 +598,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       headCashiersList.clear();
       filteredHeadCashiersList.clear();
 
-      session.trackQuery('STAFF_DETAILS', 'jobRole: Head Cashier, regionId: $regionId');
+      session.trackQuery(
+          'STAFF_DETAILS', 'jobRole: Head Cashier, regionId: $regionId');
       Query query = db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: "Head Cashier");
@@ -611,7 +681,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       filteredHeadCashiersList = List.from(headCashiersList);
 
       isHeadCashiersLoading = false;
-      print("✅ [FM Telemetry] getHeadCashiers completed: ${headCashiersList.length} Head Cashiers");
+      print(
+          "✅ [FM Telemetry] getHeadCashiers completed: ${headCashiersList.length} Head Cashiers");
       notifyListeners();
     } catch (e, st) {
       session.trackError(e.toString(), st);
@@ -634,8 +705,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     if (searchQuery.isNotEmpty) {
       tempList = tempList.where((staff) {
         return staff.staffName
-            .toLowerCase()
-            .contains(searchQuery.toLowerCase()) ||
+                .toLowerCase()
+                .contains(searchQuery.toLowerCase()) ||
             staff.staffId.toLowerCase().contains(searchQuery.toLowerCase()) ||
             staff.staffEmployeeId
                 .toLowerCase()
@@ -811,7 +882,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       DateTime day = pickedDate ?? DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       // print("Staff ID: $staffId, Cashier ID: $cashierId, Search Type: $searchType");
       Query query = db
@@ -961,7 +1032,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSettlementDataForHeadCash',
     );
-    print("🔥 [FM Telemetry] getSettlementDataForHeadCash started (regionId=$regionId, staffName=$staffName)");
+    print(
+        "🔥 [FM Telemetry] getSettlementDataForHeadCash started (regionId=$regionId, staffName=$staffName)");
     try {
       _loadingDetailsForHeadCash = true;
       salesByCashForHeadCash = 0.0;
@@ -995,7 +1067,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       DateTime day = pickedDate ?? DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       session.trackQuery('CASHIER_SETTLEMENT', 'regionId: $regionId');
       Query query = db
@@ -1080,13 +1152,15 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       }
 
       _loadingDetailsForHeadCash = false;
-      print("✅ [FM Telemetry] getSettlementDataForHeadCash completed successfully");
+      print(
+          "✅ [FM Telemetry] getSettlementDataForHeadCash completed successfully");
       notifyListeners();
     } catch (e, st) {
       session.trackError(e.toString(), st);
       _loadingDetailsForHeadCash = false;
       _errorMessageForHeadCash = e.toString();
-      print("❌ [FM Telemetry] Error fetching cashier settlement data for Head Cashier: $e");
+      print(
+          "❌ [FM Telemetry] Error fetching cashier settlement data for Head Cashier: $e");
       notifyListeners();
     } finally {
       session.end();
@@ -1109,7 +1183,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       final snapshot = await db
           .collection('CASHIER_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
@@ -1194,7 +1268,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       fromDateString = displayDate;
 
       DateTime endOfDay =
-      picked.add(Duration(days: 1)).subtract(Duration(seconds: 1));
+          picked.add(const Duration(days: 1)).subtract(const Duration(seconds: 1));
       notifyListeners();
 
       await fetchAllSalesCountAndAmountsForStaff(
@@ -1211,14 +1285,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("No Finance Manager data available"),
+            title: const Text("Attention"),
+            content: const Text("No Finance Manager data available"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("OK"),
+                child: const Text("OK"),
               )
             ],
           );
@@ -1305,7 +1379,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       for (int col = 1; col <= 3; col++) {
         worksheet.getRangeByIndex(currentRow, col).cellStyle.bold = true;
         worksheet.getRangeByIndex(currentRow, col).cellStyle.backColor =
-        '#E6E6E6';
+            '#E6E6E6';
       }
       currentRow += 1;
 
@@ -1358,7 +1432,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
         worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
         worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor =
-        '#D3D3D3';
+            '#D3D3D3';
         currentRow += 1;
 
         worksheet
@@ -1389,7 +1463,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           // Try to find the staff object from the list
           try {
             final staff = filteredHeadCashiersList.firstWhere(
-                  (s) => s.staffName == selectedHeadCashier,
+              (s) => s.staffName == selectedHeadCashier,
               orElse: () => filteredHeadCashiersList.first,
             );
 
@@ -1398,7 +1472,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 .setText('Region: ${staff.staffRegion ?? ""}');
             currentRow += 1;
 
-            if (staff.staffPhoneNumber?.isNotEmpty ?? false) {
+            if (staff.staffPhoneNumber.isNotEmpty ?? false) {
               worksheet
                   .getRangeByIndex(currentRow, 1)
                   .setText('Phone: ${staff.staffPhoneNumber ?? ""}');
@@ -1434,7 +1508,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             'Region: ${filteredHeadCashiersList.first.staffRegion ?? ""}');
         currentRow += 1;
 
-        if (filteredHeadCashiersList.first.staffPhoneNumber?.isNotEmpty ??
+        if (filteredHeadCashiersList.first.staffPhoneNumber.isNotEmpty ??
             false) {
           worksheet.getRangeByIndex(currentRow, 1).setText(
               'Phone: ${filteredHeadCashiersList.first.staffPhoneNumber ?? ""}');
@@ -1494,7 +1568,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Excel file downloaded successfully!"),
           duration: Duration(seconds: 3),
         ),
@@ -1504,7 +1578,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating Excel: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -1517,14 +1591,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("No Finance Manager data available"),
+            title: const Text("Attention"),
+            content: const Text("No Finance Manager data available"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("OK"),
+                child: const Text("OK"),
               )
             ],
           );
@@ -1542,7 +1616,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        margin: pw.EdgeInsets.all(32),
+        margin: const pw.EdgeInsets.all(32),
         build: (pw.Context context) {
           return [
             // Title
@@ -1576,19 +1650,19 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             pw.Table(
               border: pw.TableBorder.all(),
               columnWidths: {
-                0: pw.FlexColumnWidth(3),
-                1: pw.FlexColumnWidth(2),
+                0: const pw.FlexColumnWidth(3),
+                1: const pw.FlexColumnWidth(2),
               },
               children: [
                 // Total Sales Amount
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Total Sales Amount'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${NumberFormat("#,##0.00").format(totalSalesAmount)} AED',
                         textAlign: pw.TextAlign.right,
@@ -1600,11 +1674,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Total Cash Received'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${NumberFormat("#,##0.00").format(totalCashReceived)} AED',
                         textAlign: pw.TextAlign.right,
@@ -1630,24 +1704,24 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             pw.Table(
               border: pw.TableBorder.all(),
               columnWidths: {
-                0: pw.FlexColumnWidth(3),
-                1: pw.FlexColumnWidth(1.5),
-                2: pw.FlexColumnWidth(2),
+                0: const pw.FlexColumnWidth(3),
+                1: const pw.FlexColumnWidth(1.5),
+                2: const pw.FlexColumnWidth(2),
               },
               children: [
                 // Header
                 pw.TableRow(
-                  decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                  decoration: const pw.BoxDecoration(color: PdfColors.grey300),
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Payment Type',
                         style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Count',
                         style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
@@ -1655,7 +1729,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Amount (AED)',
                         style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
@@ -1668,18 +1742,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Sales By Cash'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${salesByCashCountForHeadCash ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         NumberFormat("#,##0.00")
                             .format(salesByCashForHeadCash ?? 0.0),
@@ -1692,18 +1766,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Sales By Credit'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${salesByCreditCountForHeadCash ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         NumberFormat("#,##0.00")
                             .format(salesByCreditForHeadCash ?? 0.0),
@@ -1716,18 +1790,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Corporate Customers'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${corporateCustomerCountForHeadCash ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         NumberFormat("#,##0.00")
                             .format(corporateCustomerAmountForHeadCash ?? 0.0),
@@ -1740,18 +1814,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Bottle Loose'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${penaltyCountForHeadCash ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         NumberFormat("#,##0.00")
                             .format(penaltyForHeadCash ?? 0.0),
@@ -1799,12 +1873,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 ...(() {
                   try {
                     final staff = filteredHeadCashiersList.firstWhere(
-                          (s) => s.staffName == selectedHeadCashier,
+                      (s) => s.staffName == selectedHeadCashier,
                       orElse: () => filteredHeadCashiersList.first,
                     );
                     return [
                       pw.Text('Region: ${staff.staffRegion ?? ""}'),
-                      if (staff.staffPhoneNumber?.isNotEmpty ?? false)
+                      if (staff.staffPhoneNumber.isNotEmpty ?? false)
                         pw.Text('Phone: ${staff.staffPhoneNumber ?? ""}'),
                     ];
                   } catch (e) {
@@ -1828,7 +1902,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   'Head Cashier Name: ${filteredHeadCashiersList.first.staffName ?? ""}'),
               pw.Text(
                   'Region: ${filteredHeadCashiersList.first.staffRegion ?? ""}'),
-              if (filteredHeadCashiersList.first.staffPhoneNumber?.isNotEmpty ??
+              if (filteredHeadCashiersList.first.staffPhoneNumber.isNotEmpty ??
                   false)
                 pw.Text(
                     'Phone: ${filteredHeadCashiersList.first.staffPhoneNumber ?? ""}'),
@@ -1878,7 +1952,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating PDF: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -1898,10 +1972,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     try {
       session.trackQuery('CASHIER_SETTLEMENT');
       final QuerySnapshot snapshot =
-      await db.collection('CASHIER_SETTLEMENT').get();
+          await db.collection('CASHIER_SETTLEMENT').get();
 
       List<SettlementClassForRoute> fetchedSettlements =
-      snapshot.docs.map((doc) {
+          snapshot.docs.map((doc) {
         return SettlementClassForRoute.fromJson(
             doc.data() as Map<String, dynamic>);
       }).toList();
@@ -1940,10 +2014,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             .any((route) => route.toLowerCase().contains(query.toLowerCase()));
 
         bool staffMatch =
-        settlement.staffName.toLowerCase().contains(query.toLowerCase());
+            settlement.staffName.toLowerCase().contains(query.toLowerCase());
 
         bool cashierMatch =
-        settlement.cashier.toLowerCase().contains(query.toLowerCase());
+            settlement.cashier.toLowerCase().contains(query.toLowerCase());
 
         return routeMatch || staffMatch || cashierMatch;
       }).toList();
@@ -1980,9 +2054,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       );
 
       filteredSettlements = settlements.where((settlement) {
-        if (settlement.addedDate == null) return false;
-
-        DateTime settlementDate = settlement.addedDate!;
+        DateTime settlementDate = settlement.addedDate;
 
         DateTime dateOnly = DateTime(
           settlementDate.year,
@@ -1991,7 +2063,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         );
 
         return (dateOnly.isAtSameMomentAs(startDate) ||
-            dateOnly.isAfter(startDate)) &&
+                dateOnly.isAfter(startDate)) &&
             (dateOnly.isAtSameMomentAs(endDate) || dateOnly.isBefore(endDate));
       }).toList();
     }
@@ -2033,7 +2105,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 children: [
                   Text(
                     isManual ? "Enter Dates" : "Select Date Range",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   IconButton(
                     icon: Icon(isManual ? Icons.calendar_today : Icons.edit,
@@ -2047,71 +2119,71 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 height: 300,
                 child: isManual
                     ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(height: 20),
-                    TextField(
-                      controller: startController,
-                      keyboardType: TextInputType.datetime,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(10),
-                        SettlementDateInputFormatter(),
-                      ],
-                      decoration: InputDecoration(
-                        labelText: "From Date (DD/MM/YYYY)",
-                        hintText: "DD/MM/YYYY",
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    TextField(
-                      controller: endController,
-                      keyboardType: TextInputType.datetime,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(10),
-                        SettlementDateInputFormatter(),
-                      ],
-                      decoration: InputDecoration(
-                        labelText: "To Date (DD/MM/YYYY)",
-                        hintText: "DD/MM/YYYY",
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  ],
-                )
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(height: 20),
+                          TextField(
+                            controller: startController,
+                            keyboardType: TextInputType.datetime,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                              SettlementDateInputFormatter(),
+                            ],
+                            decoration: InputDecoration(
+                              labelText: "From Date (DD/MM/YYYY)",
+                              hintText: "DD/MM/YYYY",
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          TextField(
+                            controller: endController,
+                            keyboardType: TextInputType.datetime,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                              SettlementDateInputFormatter(),
+                            ],
+                            decoration: InputDecoration(
+                              labelText: "To Date (DD/MM/YYYY)",
+                              hintText: "DD/MM/YYYY",
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
                     : SfDateRangePicker(
-                  selectionMode: DateRangePickerSelectionMode.range,
-                  initialSelectedRange: startSettlementDate != null &&
-                      endSettlementDate != null
-                      ? PickerDateRange(
-                      startSettlementDate!, endSettlementDate!)
-                      : null,
-                  minDate: selectedMonth == null
-                      ? DateTime(2020)
-                      : DateTime(
-                      selectedMonth!.year, selectedMonth!.month, 1),
-                  maxDate: selectedMonth == null
-                      ? DateTime.now()
-                      : DateTime(selectedMonth!.year,
-                      selectedMonth!.month + 1, 0),
-                  onSelectionChanged:
-                      (DateRangePickerSelectionChangedArgs args) {
-                    setDialogState(() {
-                      pickedRange = args.value;
-                    });
-                  },
-                ),
+                        selectionMode: DateRangePickerSelectionMode.range,
+                        initialSelectedRange: startSettlementDate != null &&
+                                endSettlementDate != null
+                            ? PickerDateRange(
+                                startSettlementDate!, endSettlementDate!)
+                            : null,
+                        minDate: selectedMonth == null
+                            ? DateTime(2020)
+                            : DateTime(
+                                selectedMonth!.year, selectedMonth!.month, 1),
+                        maxDate: selectedMonth == null
+                            ? DateTime.now()
+                            : DateTime(selectedMonth!.year,
+                                selectedMonth!.month + 1, 0),
+                        onSelectionChanged:
+                            (DateRangePickerSelectionChangedArgs args) {
+                          setDialogState(() {
+                            pickedRange = args.value;
+                          });
+                        },
+                      ),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: Text("Cancel", style: TextStyle(color: Colors.grey)),
+                  child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
                 ),
                 ElevatedButton(
                   onPressed: () {
@@ -2238,7 +2310,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       const preferredOrder = ['Salesman', 'Executive', 'Driver', 'Cashier'];
       if (matchedRoles.isNotEmpty) {
-        _jobRoles = preferredOrder.where((r) => matchedRoles.contains(r)).toList();
+        _jobRoles =
+            preferredOrder.where((r) => matchedRoles.contains(r)).toList();
         if (_jobRoles.isEmpty) {
           _jobRoles = preferredOrder;
         }
@@ -2267,7 +2340,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchStaffList',
     );
-    print("🔥 [FM Telemetry] fetchStaffList started (region=$region, staffJobRole=$staffJobRole)");
+    print(
+        "🔥 [FM Telemetry] fetchStaffList started (region=$region, staffJobRole=$staffJobRole)");
     try {
       String? effectiveRole = (staffJobRole != null &&
               staffJobRole.isNotEmpty &&
@@ -2300,7 +2374,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         return;
       }
 
-      session.trackQuery('STAFF_DETAILS', 'region: $effectiveRegion, role: $effectiveRole');
+      session.trackQuery(
+          'STAFF_DETAILS', 'region: $effectiveRegion, role: $effectiveRole');
       Query query = db.collection("STAFF_DETAILS");
 
       // Filter by STAFF_REGION if a specific region is selected (when 'All', all STAFF_REGION are used)
@@ -2313,14 +2388,25 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // Filter by STAFF_JOB_ROLE
       final lower = effectiveRole.toLowerCase().trim();
       if (lower == "executive" || lower == "sales executive") {
-        query = query.where("STAFF_JOB_ROLE",
-            whereIn: ["Sales Executive", "Executive", "sales executive", "executive", "SALES EXECUTIVE", "EXECUTIVE"]);
+        query = query.where("STAFF_JOB_ROLE", whereIn: [
+          "Sales Executive",
+          "Executive",
+          "sales executive",
+          "executive",
+          "SALES EXECUTIVE",
+          "EXECUTIVE"
+        ]);
       } else if (lower == "salesman" || lower == "sales man") {
-        query = query.where("STAFF_JOB_ROLE",
-            whereIn: ["Salesman", "Sales Man", "salesman", "sales man", "SALESMAN"]);
+        query = query.where("STAFF_JOB_ROLE", whereIn: [
+          "Salesman",
+          "Sales Man",
+          "salesman",
+          "sales man",
+          "SALESMAN"
+        ]);
       } else if (lower == "driver") {
-        query = query.where("STAFF_JOB_ROLE",
-            whereIn: ["Driver", "driver", "DRIVER"]);
+        query = query
+            .where("STAFF_JOB_ROLE", whereIn: ["Driver", "driver", "DRIVER"]);
       } else if (lower == "cashier") {
         query = query.where("STAFF_JOB_ROLE",
             whereIn: ["Cashier", "cashier", "CASHIER"]);
@@ -2349,10 +2435,17 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final id = (data['STAFF_ID'] ?? doc.id).toString().trim();
-        final name = (data['STAFF_NAME'] ?? data['NAME'] ?? '').toString().trim();
-        final phone = (data['STAFF_PHONE_NUMBER'] ?? data['PHONE_NUMBER'] ?? '').toString().trim();
-        final staffRegion = (data['STAFF_REGION'] ?? data['REGION'] ?? '').toString().trim();
-        final role = (data['STAFF_JOB_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().trim().toLowerCase();
+        final name =
+            (data['STAFF_NAME'] ?? data['NAME'] ?? '').toString().trim();
+        final phone = (data['STAFF_PHONE_NUMBER'] ?? data['PHONE_NUMBER'] ?? '')
+            .toString()
+            .trim();
+        final staffRegion =
+            (data['STAFF_REGION'] ?? data['REGION'] ?? '').toString().trim();
+        final role = (data['STAFF_JOB_ROLE'] ?? data['JOB_ROLE'] ?? '')
+            .toString()
+            .trim()
+            .toLowerCase();
 
         // Extra in-memory validation for region name
         if (effectiveRegion.isNotEmpty && effectiveRegion != 'All') {
@@ -2362,8 +2455,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         }
 
         // Extra in-memory validation for role
-        if (effectiveRole != null &&
-            effectiveRole.isNotEmpty &&
+        if (effectiveRole.isNotEmpty &&
             effectiveRole != "All" &&
             effectiveRole != "Staff Type" &&
             effectiveRole != "Select Staff Type") {
@@ -2394,8 +2486,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         }
       }
 
-      staffListByRole.sort((a, b) =>
-          a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      staffListByRole
+          .sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       print(
           "✅ [FM Telemetry] fetchStaffList completed: ${staffListByRole.length} staff");
     } catch (e, st) {
@@ -2497,7 +2589,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   String selectedCityRegion = 'All';
   List<RouteDetails> routeDetailsList = [];
-  String _selectedRegions = 'All';
+  final String _selectedRegions = 'All';
 
   String get selectedRegions => _selectedRegions;
   List<String> filteredRoutes = [];
@@ -2613,7 +2705,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Query<Map<String, dynamic>> _buildSettlementBaseQuery() {
     Query<Map<String, dynamic>> query =
-    FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
+        FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
+
+    if (_currentSettlementRegionId != null &&
+        _currentSettlementRegionId!.isNotEmpty &&
+        _currentSettlementRegionId != "All") {
+      query = query.where('REGION_ID', isEqualTo: _currentSettlementRegionId);
+    }
 
     if (_currentSettlementRouteNo != null &&
         _currentSettlementRouteNo!.isNotEmpty &&
@@ -2630,17 +2728,19 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         _currentSettlementStaffJobRole != "Staff Type") {
       final roleLower = _currentSettlementStaffJobRole!.toLowerCase().trim();
       if (roleLower == 'executive' || roleLower == 'sales executive') {
-        query = query.where('STAFF_JOB_ROLE',
-            whereIn: ['Sales Executive', 'Executive', 'sales executive', 'executive']);
+        query = query.where('STAFF_JOB_ROLE', whereIn: [
+          'Sales Executive',
+          'Executive',
+          'sales executive',
+          'executive'
+        ]);
       } else if (roleLower == 'salesman' || roleLower == 'sales man') {
         query = query.where('STAFF_JOB_ROLE',
             whereIn: ['Salesman', 'Sales Man', 'salesman', 'sales man']);
       } else if (roleLower == 'driver') {
-        query = query.where('STAFF_JOB_ROLE',
-            whereIn: ['Driver', 'driver']);
+        query = query.where('STAFF_JOB_ROLE', whereIn: ['Driver', 'driver']);
       } else if (roleLower == 'cashier') {
-        query = query.where('STAFF_JOB_ROLE',
-            whereIn: ['Cashier', 'cashier']);
+        query = query.where('STAFF_JOB_ROLE', whereIn: ['Cashier', 'cashier']);
       } else {
         query = query.where('STAFF_JOB_ROLE',
             isEqualTo: _currentSettlementStaffJobRole);
@@ -2704,7 +2804,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       hasInitialDataFetch = true;
       notifyListeners();
 
-      _currentSettlementRegionId = regionId;
+      _currentSettlementRegionId = regionId ?? selectedRegionId;
       _currentSettlementRouteNo = routeNo;
       _currentSettlementStaffJobRole = staffJobRole;
       _currentSettlementStaffId = staffId;
@@ -2738,7 +2838,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // Count total matching documents
       try {
         final countSnapshot =
-        await baseQuery.count().get(source: AggregateSource.server);
+            await baseQuery.count().get(source: AggregateSource.server);
         settlementDocCount = countSnapshot.count ?? 0;
       } catch (countError) {
         debugPrint("Count query error: $countError");
@@ -2800,7 +2900,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         if (settlementLastDocument == null && settlementPages.isNotEmpty) break;
 
         Query<Map<String, dynamic>> query =
-        _buildSettlementBaseQuery().limit(settlementPageSize);
+            _buildSettlementBaseQuery().limit(settlementPageSize);
         if (settlementLastDocument != null) {
           query = query.startAfterDocument(settlementLastDocument!);
         }
@@ -2872,7 +2972,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         'REGION_ID': (regionId == null || regionId == "All") ? null : regionId,
         'ROUTE_NUMBER': (routeNo == null || routeNo == "") ? null : routeNo,
         'STAFF_JOB_ROLE':
-        (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
+            (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
         'STAFF_ID': (staffId == null || staffId == "") ? null : staffId,
         'CASHIER_ID': (cashierId == null || cashierId == "") ? null : cashierId,
       };
@@ -3008,6 +3108,16 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void setDefaultTodaySettlementDate() {
+    final today = DateTime.now();
+    final todayOnly = DateTime(today.year, today.month, today.day);
+    startSettlementDate = todayOnly;
+    endSettlementDate = todayOnly;
+    selectedToDate = todayOnly;
+    toDateController.text = DateFormat('dd MMM yyyy').format(todayOnly);
+    notifyListeners();
+  }
+
   void setDefaultTodayDateCredit() {
     final today = DateTime.now();
     startSettlementDate = DateTime(today.year, today.month, today.day);
@@ -3036,78 +3146,47 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   DateTime? _currentCreditStartDate;
   DateTime? _currentCreditEndDate;
 
-  Query<Map<String, dynamic>> _buildCreditSettlementBaseQuery() {
-    Query<Map<String, dynamic>> query = FirebaseFirestore.instance
-        .collection('CREDIT_SETTLEMENT')
-        .where('TYPE', isEqualTo: 'SETTLED');
-
-    if (_currentCreditRouteNo != null &&
-        _currentCreditRouteNo!.isNotEmpty &&
-        _currentCreditRouteNo != "All" &&
-        _currentCreditRouteNo != "Select Routes" &&
-        _currentCreditRouteNo != "Route") {
-      query = query.where('ROUTE_NUMBER', arrayContains: _currentCreditRouteNo);
-    }
-
-    if (_currentCreditStaffJobRole != null &&
-        _currentCreditStaffJobRole!.isNotEmpty &&
-        _currentCreditStaffJobRole != "All" &&
-        _currentCreditStaffJobRole != "Staff Type") {
-      final roleLower = _currentCreditStaffJobRole!.toLowerCase().trim();
-      if (roleLower == 'executive' || roleLower == 'sales executive') {
-        query = query.where('STAFF_JOB_ROLE',
-            whereIn: ['Sales Executive', 'Executive', 'sales executive', 'executive']);
-      } else if (roleLower == 'salesman' || roleLower == 'sales man') {
-        query = query.where('STAFF_JOB_ROLE',
-            whereIn: ['Salesman', 'Sales Man', 'salesman', 'sales man']);
-      } else if (roleLower == 'driver') {
-        query = query.where('STAFF_JOB_ROLE',
-            whereIn: ['Driver', 'driver']);
-      } else if (roleLower == 'cashier') {
-        query = query.where('STAFF_JOB_ROLE',
-            whereIn: ['Cashier', 'cashier']);
-      } else {
-        query =
-            query.where('STAFF_JOB_ROLE', isEqualTo: _currentCreditStaffJobRole);
+  DateTime? _parseCreditSettlementDate(dynamic val) {
+    if (val == null) return null;
+    if (val is Timestamp) return val.toDate();
+    if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
+    if (val is DateTime) return val;
+    if (val is String) {
+      final trimmed = val.trim();
+      if (trimmed.isEmpty) return null;
+      final intVal = int.tryParse(trimmed);
+      if (intVal != null && trimmed.length >= 10 && trimmed.length <= 13) {
+        return DateTime.fromMillisecondsSinceEpoch(intVal);
+      }
+      final parsed = DateTime.tryParse(trimmed);
+      if (parsed != null) return parsed;
+      try {
+        return DateFormat('yyyy-MM-dd HH:mm:ss').parse(trimmed);
+      } catch (_) {
+        try {
+          return DateFormat('dd-MM-yyyy').parse(trimmed);
+        } catch (_) {
+          try {
+            return DateFormat('yyyy-MM-dd').parse(trimmed);
+          } catch (_) {
+            return null;
+          }
+        }
       }
     }
-
-    if (_currentCreditStaffId != null &&
-        _currentCreditStaffId!.isNotEmpty &&
-        _currentCreditStaffId != "All") {
-      query = query.where('STAFF_ID', isEqualTo: _currentCreditStaffId);
-    }
-
-    if (_currentCreditCashierId != null &&
-        _currentCreditCashierId!.isNotEmpty &&
-        _currentCreditCashierId != "All" &&
-        _currentCreditCashierId != "Select Cashier") {
-      query = query.where('CASHIER_ID', isEqualTo: _currentCreditCashierId);
-    }
-
-    if (_currentCreditStartDate != null && _currentCreditEndDate != null) {
-      final startStr =
-          "${_currentCreditStartDate!.year}-${_currentCreditStartDate!.month.toString().padLeft(2, '0')}-${_currentCreditStartDate!.day.toString().padLeft(2, '0')} 00:00:00";
-      final endStr =
-          "${_currentCreditEndDate!.year}-${_currentCreditEndDate!.month.toString().padLeft(2, '0')}-${_currentCreditEndDate!.day.toString().padLeft(2, '0')} 23:59:59";
-      query = query
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-    }
-
-    query = query.orderBy('ADDED_BY_DATE', descending: true);
-    return query;
+    return null;
   }
 
   void _processFetchedCreditDocs(List<DocumentSnapshot> docs) {
     creditSettlementReportList = docs.map((doc) {
-      final data = doc.data() as Map<String, dynamic>;
+      final data = (doc.data() as Map<String, dynamic>?) ?? {};
       data['id'] = doc.id;
       return SettlementReportClass.fromJson(data);
     }).toList();
+    creditSearchQueryReport = '';
+    creditSearchControllerReport.clear();
     filteredCreditReport = List.from(creditSettlementReportList);
     baseFilteredList = List.from(creditSettlementReportList);
-    clearCreditSettlementSearch();
   }
 
   Future<void> fetchCreditSettlementReportFirestore({
@@ -3158,38 +3237,310 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       creditLastDocument = null;
 
       session.trackQuery('CREDIT_SETTLEMENT', 'regionId: $regionId');
-      final baseQuery = _buildCreditSettlementBaseQuery();
 
-      // Count total matching documents
-      try {
-        final countSnapshot =
-        await baseQuery.count().get(source: AggregateSource.server);
-        creditDocCount = countSnapshot.count ?? 0;
-      } catch (countError) {
-        debugPrint("Credit Count query error: $countError");
-        creditDocCount = 0;
+      final effectiveRegion =
+          (regionId != null && regionId.isNotEmpty && regionId != "All" && regionId != "Region")
+              ? regionId
+              : ((_currentCreditRegionId != null &&
+                      _currentCreditRegionId!.isNotEmpty &&
+                      _currentCreditRegionId != "All" &&
+                      _currentCreditRegionId != "Region")
+                  ? _currentCreditRegionId
+                  : ((selectedRegionId != null &&
+                          selectedRegionId!.isNotEmpty &&
+                          selectedRegionId != "All" &&
+                          selectedRegionId != "Region")
+                      ? selectedRegionId
+                      : null));
+
+      String? resolvedRegionName;
+      if (effectiveRegion != null) {
+        for (var r in regionsListForFM) {
+          if (r.regionId == effectiveRegion) {
+            resolvedRegionName = r.regionName;
+            break;
+          }
+        }
       }
 
-      // Fetch Page 1 (limit 100)
-      final snapshot = await baseQuery.limit(creditPageSize).get();
+      DateTime? start;
+      DateTime? end;
+      if (_currentCreditStartDate != null && _currentCreditEndDate != null) {
+        start = DateTime(_currentCreditStartDate!.year,
+            _currentCreditStartDate!.month, _currentCreditStartDate!.day, 0, 0, 0);
+        end = DateTime(_currentCreditEndDate!.year,
+            _currentCreditEndDate!.month, _currentCreditEndDate!.day, 23, 59, 59, 999);
+      }
 
-      if (snapshot.docs.isNotEmpty) {
-        creditPages.add(snapshot.docs);
-        creditLastDocument = snapshot.docs.last;
-        _processFetchedCreditDocs(snapshot.docs);
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+      final Map<String, DocumentSnapshot<Map<String, dynamic>>> docMap = {};
+
+      if (start != null && end != null) {
+        final startStr = formatter.format(start);
+        final endStr = formatter.format(end);
+
+        Query<Map<String, dynamic>> qTs = db
+            .collection('CREDIT_SETTLEMENT')
+            .where('TYPE', isEqualTo: 'SETTLED')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+
+        Query<Map<String, dynamic>> qStr = db
+            .collection('CREDIT_SETTLEMENT')
+            .where('TYPE', isEqualTo: 'SETTLED')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+        Query<Map<String, dynamic>> qSet = db
+            .collection('CREDIT_SETTLEMENT')
+            .where('TYPE', isEqualTo: 'SETTLED')
+            .where('SETTLEMENT_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('SETTLEMENT_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+
+        if (effectiveRegion != null) {
+          qTs = qTs.where('REGION_ID', isEqualTo: effectiveRegion);
+          qStr = qStr.where('REGION_ID', isEqualTo: effectiveRegion);
+          qSet = qSet.where('REGION_ID', isEqualTo: effectiveRegion);
+        }
+
+        final snapshots = await Future.wait([
+          qTs.get().then<QuerySnapshot<Map<String, dynamic>>?>((v) => v).catchError((e) {
+            debugPrint("Credit Settlement qTs error: $e");
+            return null;
+          }),
+          qStr.get().then<QuerySnapshot<Map<String, dynamic>>?>((v) => v).catchError((e) {
+            debugPrint("Credit Settlement qStr error: $e");
+            return null;
+          }),
+          qSet.get().then<QuerySnapshot<Map<String, dynamic>>?>((v) => v).catchError((e) {
+            debugPrint("Credit Settlement qSet error: $e");
+            return null;
+          }),
+        ]);
+
+        for (final snap in snapshots) {
+          if (snap != null) {
+            for (final doc in snap.docs) {
+              docMap[doc.id] = doc;
+            }
+          }
+        }
+
+        // Fallback: If 0 docs found with REGION_ID, try with REGION name if available
+        if (docMap.isEmpty && effectiveRegion != null && resolvedRegionName != null && resolvedRegionName.isNotEmpty && resolvedRegionName != effectiveRegion) {
+          Query<Map<String, dynamic>> fbTs = db
+              .collection('CREDIT_SETTLEMENT')
+              .where('TYPE', isEqualTo: 'SETTLED')
+              .where('REGION', isEqualTo: resolvedRegionName)
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+          Query<Map<String, dynamic>> fbStr = db
+              .collection('CREDIT_SETTLEMENT')
+              .where('TYPE', isEqualTo: 'SETTLED')
+              .where('REGION', isEqualTo: resolvedRegionName)
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+          final fbSnaps = await Future.wait([
+            fbTs.get().then<QuerySnapshot<Map<String, dynamic>>?>((v) => v).catchError((e) {
+              debugPrint("Credit Settlement fbTs error: $e");
+              return null;
+            }),
+            fbStr.get().then<QuerySnapshot<Map<String, dynamic>>?>((v) => v).catchError((e) {
+              debugPrint("Credit Settlement fbStr error: $e");
+              return null;
+            }),
+          ]);
+          for (final snap in fbSnaps) {
+            if (snap != null) {
+              for (final doc in snap.docs) {
+                docMap[doc.id] = doc;
+              }
+            }
+          }
+        }
+      } else {
+        // No date filter - fetch all settled docs
+        Query<Map<String, dynamic>> baseQuery = db
+            .collection('CREDIT_SETTLEMENT')
+            .where('TYPE', isEqualTo: 'SETTLED');
+        if (effectiveRegion != null) {
+          baseQuery = baseQuery.where('REGION_ID', isEqualTo: effectiveRegion);
+        }
+        var snap = await baseQuery.get();
+        if (snap.docs.isEmpty && effectiveRegion != null && resolvedRegionName != null && resolvedRegionName.isNotEmpty && resolvedRegionName != effectiveRegion) {
+          final fbQuery = db
+              .collection('CREDIT_SETTLEMENT')
+              .where('TYPE', isEqualTo: 'SETTLED')
+              .where('REGION', isEqualTo: resolvedRegionName);
+          snap = await fbQuery.get();
+        }
+        for (final doc in snap.docs) {
+          docMap[doc.id] = doc;
+        }
+      }
+
+      final List<DocumentSnapshot<Map<String, dynamic>>> allMatchingDocs = [];
+
+      final routeFilter = (_currentCreditRouteNo != null &&
+              _currentCreditRouteNo!.isNotEmpty &&
+              _currentCreditRouteNo != 'All' &&
+              _currentCreditRouteNo != 'Select Routes' &&
+              _currentCreditRouteNo != 'Route')
+          ? _currentCreditRouteNo!.trim().toLowerCase()
+          : '';
+
+      final staffRoleFilter = (_currentCreditStaffJobRole != null &&
+              _currentCreditStaffJobRole!.isNotEmpty &&
+              _currentCreditStaffJobRole != 'All' &&
+              _currentCreditStaffJobRole != 'Staff Type')
+          ? _currentCreditStaffJobRole!.trim().toLowerCase()
+          : '';
+
+      final staffIdFilter = (_currentCreditStaffId != null &&
+              _currentCreditStaffId!.isNotEmpty &&
+              _currentCreditStaffId != 'All' &&
+              _currentCreditStaffId != 'Staff' &&
+              _currentCreditStaffId != 'Select Staff')
+          ? _currentCreditStaffId!.trim().toLowerCase()
+          : '';
+
+      final cashierIdFilter = (_currentCreditCashierId != null &&
+              _currentCreditCashierId!.isNotEmpty &&
+              _currentCreditCashierId != 'All' &&
+              _currentCreditCashierId != 'Select Cashier')
+          ? _currentCreditCashierId!.trim().toLowerCase()
+          : '';
+
+      for (var doc in docMap.values) {
+        final data = doc.data() ?? {};
+
+        // Region match
+        if (effectiveRegion != null) {
+          final regId = (data['REGION_ID'] ?? data['regionId'] ?? '').toString().trim().toLowerCase();
+          final regName = (data['REGION'] ?? data['region'] ?? '').toString().trim().toLowerCase();
+          final targetId = effectiveRegion.trim().toLowerCase();
+          final targetName = (resolvedRegionName ?? '').trim().toLowerCase();
+          if (regId != targetId && regName != targetId && (targetName.isEmpty || regName != targetName)) {
+            continue;
+          }
+        }
+
+        // Date match (verify exact range bounds)
+        if (start != null && end != null) {
+          final docDate = _parseCreditSettlementDate(data['ADDED_BY_DATE']) ??
+              _parseCreditSettlementDate(data['SETTLEMENT_DATE']) ??
+              _parseCreditSettlementDate(data['ADDED_DATE']) ??
+              _parseCreditSettlementDate(data['CREATED_AT']);
+          if (docDate == null) continue;
+          if (docDate.isBefore(start) || docDate.isAfter(end)) continue;
+        }
+
+        // Route match
+        if (routeFilter.isNotEmpty) {
+          final rawRoute = data['ROUTE_NUMBER'] ??
+              data['ROUTE'] ??
+              data['STAFF_ROUTE'] ??
+              data['routeNumber'] ??
+              data['route'];
+          bool matchRoute = false;
+          if (rawRoute is List) {
+            matchRoute = rawRoute.any((r) => r.toString().trim().toLowerCase() == routeFilter);
+          } else if (rawRoute != null) {
+            final rStr = rawRoute.toString().trim().toLowerCase();
+            matchRoute = (rStr == routeFilter || rStr.split(',').map((s) => s.trim()).contains(routeFilter));
+          }
+          final staffRoute = (data['STAFF_ROUTE'] ?? '').toString().trim().toLowerCase();
+          if (!matchRoute && staffRoute.isNotEmpty) {
+            matchRoute = (staffRoute == routeFilter || staffRoute.split(',').map((s) => s.trim()).contains(routeFilter));
+          }
+          if (!matchRoute) continue;
+        }
+
+        // Staff Job Role match
+        if (staffRoleFilter.isNotEmpty) {
+          final docRole = (data['STAFF_JOB_ROLE'] ?? data['staffJobRole'] ?? data['STAFF_ROLE'] ?? '').toString().trim().toLowerCase();
+          bool matchRole = false;
+          if (staffRoleFilter == 'executive' || staffRoleFilter == 'sales executive') {
+            matchRole = (docRole == 'sales executive' || docRole == 'executive');
+          } else if (staffRoleFilter == 'salesman' || staffRoleFilter == 'sales man') {
+            matchRole = (docRole == 'salesman' || docRole == 'sales man');
+          } else if (staffRoleFilter == 'driver') {
+            matchRole = (docRole == 'driver');
+          } else if (staffRoleFilter == 'cashier') {
+            matchRole = (docRole == 'cashier');
+          } else {
+            matchRole = (docRole == staffRoleFilter);
+          }
+          if (!matchRole) continue;
+        }
+
+        // Staff match
+        if (staffIdFilter.isNotEmpty) {
+          final docStaffId = (data['STAFF_ID'] ?? data['salesmanId'] ?? data['EMPLOYEE_ID'] ?? '').toString().trim().toLowerCase();
+          final docStaffName = (data['STAFF_NAME'] ?? data['SALESMAN_NAME'] ?? data['staffName'] ?? '').toString().trim().toLowerCase();
+          if (docStaffId != staffIdFilter && !docStaffName.contains(staffIdFilter)) {
+            continue;
+          }
+        }
+
+        // Cashier match
+        if (cashierIdFilter.isNotEmpty) {
+          final docCashierId = (data['CASHIER_ID'] ?? data['cashierId'] ?? '').toString().trim().toLowerCase();
+          final docCashierName = (data['ADDED_BY_NAME'] ?? data['CASHIER'] ?? data['cashierName'] ?? '').toString().trim().toLowerCase();
+          if (docCashierId != cashierIdFilter && !docCashierName.contains(cashierIdFilter)) {
+            continue;
+          }
+        }
+
+        allMatchingDocs.add(doc);
+      }
+
+      // Sort descending by date
+      allMatchingDocs.sort((a, b) {
+        final aData = a.data() ?? {};
+        final bData = b.data() ?? {};
+        final aDate = _parseCreditSettlementDate(aData['ADDED_BY_DATE']) ??
+            _parseCreditSettlementDate(aData['SETTLEMENT_DATE']) ??
+            _parseCreditSettlementDate(aData['ADDED_DATE']) ??
+            _parseCreditSettlementDate(aData['CREATED_AT']) ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        final bDate = _parseCreditSettlementDate(bData['ADDED_BY_DATE']) ??
+            _parseCreditSettlementDate(bData['SETTLEMENT_DATE']) ??
+            _parseCreditSettlementDate(bData['ADDED_DATE']) ??
+            _parseCreditSettlementDate(bData['CREATED_AT']) ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        return bDate.compareTo(aDate);
+      });
+
+      // Chunk into pagination pages (100 per page)
+      creditPages.clear();
+      for (int i = 0; i < allMatchingDocs.length; i += creditPageSize) {
+        int endIdx = (i + creditPageSize < allMatchingDocs.length)
+            ? i + creditPageSize
+            : allMatchingDocs.length;
+        creditPages.add(allMatchingDocs.sublist(i, endIdx));
+      }
+
+      creditDocCount = allMatchingDocs.length;
+      creditCurrentPageIndex = 0;
+
+      if (creditPages.isNotEmpty) {
+        creditLastDocument = creditPages.first.last;
+        _processFetchedCreditDocs(creditPages.first);
       } else {
         creditSettlementReportList = [];
         filteredCreditReport = [];
         baseFilteredList = [];
       }
 
-      getCreditSettlementCardTotals(
+      await getCreditSettlementCardTotals(
         fromDate: _currentCreditStartDate,
         toDate: _currentCreditEndDate,
-        regionId: regionId,
+        regionId: effectiveRegion,
       );
+
       print(
-          "✅ [FM Telemetry] fetchCreditSettlementReportFirestore completed: ${creditSettlementReportList.length} items");
+          "✅ [FM Telemetry] fetchCreditSettlementReportFirestore completed: ${creditSettlementReportList.length} items (total: ${allMatchingDocs.length})");
     } catch (e, st) {
       session.trackError(e.toString(), st);
       debugPrint(
@@ -3197,8 +3548,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       creditSettlementReportList = [];
       filteredCreditReport = [];
       baseFilteredList = [];
-      showErrorSnackBar(
-          context, "Error fetching credit settlement reports: $e");
+      if (context != null) {
+        showErrorSnackBar(
+            context, "Error fetching credit settlement reports: $e");
+      }
     } finally {
       session.end();
       hasInitialDataFetchCredit = false;
@@ -3220,7 +3573,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      // 1. If page is already in memory cache
       if (pageIndex < creditPages.length) {
         creditCurrentPageIndex = pageIndex;
         _processFetchedCreditDocs(creditPages[pageIndex]);
@@ -3228,32 +3580,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             "✅ [FM Telemetry] fetchCreditSettlementReportAtPage loaded from cache (pageIndex=$pageIndex)");
         return;
       }
-
-      // 2. Fetch pages sequentially up to pageIndex
-      for (int i = creditPages.length; i <= pageIndex; i++) {
-        if (creditLastDocument == null && creditPages.isNotEmpty) break;
-
-        Query<Map<String, dynamic>> query =
-        _buildCreditSettlementBaseQuery().limit(creditPageSize);
-        if (creditLastDocument != null) {
-          query = query.startAfterDocument(creditLastDocument!);
-        }
-
-        final snapshot = await query.get();
-        if (snapshot.docs.isNotEmpty) {
-          creditPages.add(snapshot.docs);
-          creditLastDocument = snapshot.docs.last;
-        } else {
-          break;
-        }
-      }
-
-      if (pageIndex < creditPages.length) {
-        creditCurrentPageIndex = pageIndex;
-        _processFetchedCreditDocs(creditPages[pageIndex]);
-      }
-      print(
-          "✅ [FM Telemetry] fetchCreditSettlementReportAtPage completed: page $pageIndex");
     } catch (e, st) {
       session.trackError(e.toString(), st);
       debugPrint(
@@ -3264,7 +3590,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       session.end();
     }
   }
-
   Future<void> fetchCreditSettlementReportAlgolia({
     String? regionId,
     String? routeNo,
@@ -3284,7 +3609,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         'REGION_ID': (regionId == null || regionId == "All") ? null : regionId,
         'STAFF_ROUTE': (routeNo == null || routeNo == "") ? null : routeNo,
         'STAFF_JOB_ROLE':
-        (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
+            (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
         'STAFF_ID': (staffId == null || staffId == "") ? null : staffId,
         'CASHIER_ID': (cashierId == null || cashierId == "") ? null : cashierId,
         'TYPE': 'SETTLED',
@@ -3440,7 +3765,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     if (picked != null) {
       selectedSettlementDate = picked;
       settlementDateController.text =
-      "${picked.day}/${picked.month}/${picked.year}";
+          "${picked.day}/${picked.month}/${picked.year}";
 
       if (settlementReportList.isEmpty) {
         await fetchSettlementReport();
@@ -3469,20 +3794,19 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> downloadRouteReportPDF(
       BuildContext context, FinanaceManagerMainProvider provider) async {
-    if (provider.filteredSettlements == null ||
-        provider.filteredSettlements!.isEmpty) {
+    if (provider.filteredSettlements.isEmpty) {
       showDialog(
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Route Report data is not available"),
+            title: const Text("Attention"),
+            content: const Text("Route Report data is not available"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("Ok"),
+                child: const Text("Ok"),
               )
             ],
           );
@@ -3495,16 +3819,16 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final pdf = pw.Document();
 
       // Calculate totals
-      double totalReceivedAmount = provider.filteredSettlements!.fold(
-          0.0, (sum, item) => sum + (item.cashReceived?.toDouble() ?? 0.0));
-      double totalCreditAmount = provider.filteredSettlements!.fold(
-          0.0, (sum, item) => sum + (item.pendingAmount?.toDouble() ?? 0.0));
+      double totalReceivedAmount = provider.filteredSettlements.fold(
+          0.0, (sum, item) => sum + (item.cashReceived.toDouble() ?? 0.0));
+      double totalCreditAmount = provider.filteredSettlements.fold(
+          0.0, (sum, item) => sum + (item.pendingAmount.toDouble() ?? 0.0));
       double grandTotal = totalReceivedAmount + totalCreditAmount;
 
       pdf.addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4.landscape,
-          margin: pw.EdgeInsets.all(20),
+          margin: const pw.EdgeInsets.all(20),
           build: (pw.Context context) {
             return [
               // Header Title
@@ -3521,7 +3845,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
               pw.Text(
                 'Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}',
-                style: pw.TextStyle(fontSize: 12),
+                style: const pw.TextStyle(fontSize: 12),
               ),
               pw.SizedBox(height: 20),
 
@@ -3539,34 +3863,34 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               pw.Table(
                 border: pw.TableBorder.all(),
                 columnWidths: {
-                  0: pw.FlexColumnWidth(2),
-                  1: pw.FlexColumnWidth(1.5),
+                  0: const pw.FlexColumnWidth(2),
+                  1: const pw.FlexColumnWidth(1.5),
                 },
                 children: [
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                    decoration: const pw.BoxDecoration(color: PdfColors.grey300),
                     children: [
                       pw.Padding(
-                        padding: pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.all(8),
                         child: pw.Text('Description',
                             style:
-                            pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                                pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                       ),
                       pw.Padding(
-                        padding: pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.all(8),
                         child: pw.Text('Amount (AED)',
                             style:
-                            pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                                pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                       ),
                     ],
                   ),
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Received Amount')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalReceivedAmount))),
                     ],
@@ -3574,24 +3898,24 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Credit Amount')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalCreditAmount))),
                     ],
                   ),
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Grand Total',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(
                               NumberFormat("#,##0.00").format(grandTotal),
                               style: pw.TextStyle(
@@ -3617,50 +3941,50 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               pw.Table(
                 border: pw.TableBorder.all(),
                 columnWidths: {
-                  0: pw.FlexColumnWidth(0.8), // Sl No
-                  1: pw.FlexColumnWidth(1.5), // Routes
-                  2: pw.FlexColumnWidth(1.8), // Staff
-                  3: pw.FlexColumnWidth(1.5), // Received Amount
-                  4: pw.FlexColumnWidth(1.5), // Credit Amount
-                  5: pw.FlexColumnWidth(1.5), // Received by
+                  0: const pw.FlexColumnWidth(0.8), // Sl No
+                  1: const pw.FlexColumnWidth(1.5), // Routes
+                  2: const pw.FlexColumnWidth(1.8), // Staff
+                  3: const pw.FlexColumnWidth(1.5), // Received Amount
+                  4: const pw.FlexColumnWidth(1.5), // Credit Amount
+                  5: const pw.FlexColumnWidth(1.5), // Received by
                 },
                 children: [
                   // Header Row
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('Sl No',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('Routes',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('Staff',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('Received Amount',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('Credit Amount',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('Received by',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
@@ -3668,84 +3992,84 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                     ],
                   ),
                   // Data Rows
-                  ...List.generate(provider.filteredSettlements!.length,
-                          (index) {
-                        final settlement = provider.filteredSettlements![index];
-                        return pw.TableRow(
-                          decoration: pw.BoxDecoration(
-                            color:
+                  ...List.generate(provider.filteredSettlements.length,
+                      (index) {
+                    final settlement = provider.filteredSettlements[index];
+                    return pw.TableRow(
+                      decoration: pw.BoxDecoration(
+                        color:
                             index.isEven ? PdfColors.white : PdfColors.grey50,
-                          ),
-                          children: [
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(6),
-                                child: pw.Text((index + 1).toString(),
-                                    style: pw.TextStyle(fontSize: 10))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(6),
-                                child: pw.Text(
-                                  settlement.routeNumber.isNotEmpty
-                                      ? "Route ${settlement.routeNumber.join(', ')}"
-                                      : "No Route",
-                                  style: pw.TextStyle(fontSize: 10),
-                                )),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(6),
-                                child: pw.Text(settlement.staffName ?? '',
-                                    style: pw.TextStyle(fontSize: 10))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(6),
-                                child: pw.Text(
-                                    '${settlement.cashReceived?.toStringAsFixed(1) ?? '0.0'} AED',
-                                    style: pw.TextStyle(fontSize: 10))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(6),
-                                child: pw.Text(
-                                    '${settlement.pendingAmount?.toStringAsFixed(1) ?? '0.0'} AED',
-                                    style: pw.TextStyle(fontSize: 10))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(6),
-                                child: pw.Text(settlement.cashier ?? '',
-                                    style: pw.TextStyle(fontSize: 10))),
-                          ],
-                        );
-                      }),
+                      ),
+                      children: [
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(6),
+                            child: pw.Text((index + 1).toString(),
+                                style: const pw.TextStyle(fontSize: 10))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(6),
+                            child: pw.Text(
+                              settlement.routeNumber.isNotEmpty
+                                  ? "Route ${settlement.routeNumber.join(', ')}"
+                                  : "No Route",
+                              style: const pw.TextStyle(fontSize: 10),
+                            )),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(6),
+                            child: pw.Text(settlement.staffName ?? '',
+                                style: const pw.TextStyle(fontSize: 10))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(6),
+                            child: pw.Text(
+                                '${settlement.cashReceived.toStringAsFixed(1) ?? '0.0'} AED',
+                                style: const pw.TextStyle(fontSize: 10))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(6),
+                            child: pw.Text(
+                                '${settlement.pendingAmount.toStringAsFixed(1) ?? '0.0'} AED',
+                                style: const pw.TextStyle(fontSize: 10))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(6),
+                            child: pw.Text(settlement.cashier ?? '',
+                                style: const pw.TextStyle(fontSize: 10))),
+                      ],
+                    );
+                  }),
                   // Footer/Total Row
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text('TOTAL',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child:
-                          pw.Text('', style: pw.TextStyle(fontSize: 10))),
+                              pw.Text('', style: const pw.TextStyle(fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child:
-                          pw.Text('', style: pw.TextStyle(fontSize: 10))),
+                              pw.Text('', style: const pw.TextStyle(fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalReceivedAmount)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalCreditAmount)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 11))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.all(6),
                           child:
-                          pw.Text('', style: pw.TextStyle(fontSize: 10))),
+                              pw.Text('', style: const pw.TextStyle(fontSize: 10))),
                     ],
                   ),
                 ],
@@ -3787,7 +4111,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Route Report PDF successfully downloaded!"),
           duration: Duration(seconds: 3),
         ),
@@ -3797,7 +4121,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating PDF: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -3805,20 +4129,19 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> downloadRouteReportExcel(
       BuildContext context, FinanaceManagerMainProvider provider) async {
-    if (provider.filteredSettlements == null ||
-        provider.filteredSettlements!.isEmpty) {
+    if (provider.filteredSettlements.isEmpty) {
       showDialog(
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Route Report data is not available"),
+            title: const Text("Attention"),
+            content: const Text("Route Report data is not available"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("OK"),
+                child: const Text("OK"),
               ),
             ],
           );
@@ -3851,10 +4174,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       currentRow += 2;
 
       // Calculate totals
-      double totalReceivedAmount = provider.filteredSettlements!.fold(
-          0.0, (sum, item) => sum + (item.cashReceived?.toDouble() ?? 0.0));
-      double totalCreditAmount = provider.filteredSettlements!.fold(
-          0.0, (sum, item) => sum + (item.pendingAmount?.toDouble() ?? 0.0));
+      double totalReceivedAmount = provider.filteredSettlements.fold(
+          0.0, (sum, item) => sum + (item.cashReceived.toDouble() ?? 0.0));
+      double totalCreditAmount = provider.filteredSettlements.fold(
+          0.0, (sum, item) => sum + (item.pendingAmount.toDouble() ?? 0.0));
       double grandTotal = totalReceivedAmount + totalCreditAmount;
 
       // Summary Section
@@ -3897,9 +4220,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           // Highlight Grand Total row
           if (i == 2) {
             worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold =
-            true;
+                true;
             worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor =
-            '#CCE5FF';
+                '#CCE5FF';
           }
         }
         currentRow += 1;
@@ -3928,15 +4251,15 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         worksheet.getRangeByIndex(currentRow, col + 1).setText(headers[col]);
         worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold = true;
         worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor =
-        '#E6E6E6';
+            '#E6E6E6';
       }
       currentRow += 1;
 
       // Table Data
       for (int index = 0;
-      index < provider.filteredSettlements!.length;
-      index++) {
-        final settlement = provider.filteredSettlements![index];
+          index < provider.filteredSettlements.length;
+          index++) {
+        final settlement = provider.filteredSettlements[index];
 
         final rowData = [
           (index + 1).toString(),
@@ -3944,8 +4267,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               ? "Route ${settlement.routeNumber.join(', ')}"
               : "No Route",
           settlement.staffName ?? '',
-          '${settlement.cashReceived?.toStringAsFixed(1) ?? '0.0'} AED',
-          '${settlement.pendingAmount?.toStringAsFixed(1) ?? '0.0'} AED',
+          '${settlement.cashReceived.toStringAsFixed(1) ?? '0.0'} AED',
+          '${settlement.pendingAmount.toStringAsFixed(1) ?? '0.0'} AED',
           settlement.cashier ?? '',
         ];
 
@@ -3976,7 +4299,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             .setText(totalRowData[col]);
         worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold = true;
         worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor =
-        '#D3D3D3';
+            '#D3D3D3';
         // Right align amount columns
         if (col == 3 || col == 4) {
           worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.hAlign =
@@ -4024,7 +4347,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Route Report Excel successfully downloaded!"),
           duration: Duration(seconds: 3),
         ),
@@ -4034,7 +4357,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating Excel: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -4091,14 +4414,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Settlement Report data is not available"),
+            title: const Text("Attention"),
+            content: const Text("Settlement Report data is not available"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("Ok"),
+                child: const Text("Ok"),
               )
             ],
           );
@@ -4122,7 +4445,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       pdf.addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4.landscape,
-          margin: pw.EdgeInsets.all(20),
+          margin: const pw.EdgeInsets.all(20),
           build: (pw.Context context) {
             return [
               // Header Title
@@ -4139,7 +4462,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
               pw.Text(
                 'Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}',
-                style: pw.TextStyle(fontSize: 12),
+                style: const pw.TextStyle(fontSize: 12),
               ),
               pw.SizedBox(height: 20),
 
@@ -4157,34 +4480,34 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               pw.Table(
                 border: pw.TableBorder.all(),
                 columnWidths: {
-                  0: pw.FlexColumnWidth(2),
-                  1: pw.FlexColumnWidth(1.5),
+                  0: const pw.FlexColumnWidth(2),
+                  1: const pw.FlexColumnWidth(1.5),
                 },
                 children: [
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                    decoration: const pw.BoxDecoration(color: PdfColors.grey300),
                     children: [
                       pw.Padding(
-                        padding: pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.all(8),
                         child: pw.Text('Description',
                             style:
-                            pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                                pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                       ),
                       pw.Padding(
-                        padding: pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.all(8),
                         child: pw.Text('Amount (AED)',
                             style:
-                            pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                                pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                       ),
                     ],
                   ),
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Sales by Card')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalSalesByCard))),
                     ],
@@ -4192,10 +4515,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Corporate Customer')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalSalesByCredit))),
                     ],
@@ -4203,10 +4526,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Sales by Cash')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalSalesByCash))),
                     ],
@@ -4214,10 +4537,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Credit')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(
                               NumberFormat("#,##0.00").format(totalCredit))),
                     ],
@@ -4241,85 +4564,85 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               pw.Table(
                 border: pw.TableBorder.all(),
                 columnWidths: {
-                  0: pw.FlexColumnWidth(0.8), // Sl No
-                  1: pw.FlexColumnWidth(1.2), // Date
-                  2: pw.FlexColumnWidth(1), // Time
-                  3: pw.FlexColumnWidth(1), // Route
-                  4: pw.FlexColumnWidth(1.2), // Cashier
-                  5: pw.FlexColumnWidth(1.5), // Staff
-                  6: pw.FlexColumnWidth(1.3), // Sales by Card
-                  7: pw.FlexColumnWidth(1.5), // Corporate Customer
-                  8: pw.FlexColumnWidth(1.3), // Sales by Cash
-                  9: pw.FlexColumnWidth(1), // Credit
-                  10: pw.FlexColumnWidth(1.2), // Credit Party
+                  0: const pw.FlexColumnWidth(0.8), // Sl No
+                  1: const pw.FlexColumnWidth(1.2), // Date
+                  2: const pw.FlexColumnWidth(1), // Time
+                  3: const pw.FlexColumnWidth(1), // Route
+                  4: const pw.FlexColumnWidth(1.2), // Cashier
+                  5: const pw.FlexColumnWidth(1.5), // Staff
+                  6: const pw.FlexColumnWidth(1.3), // Sales by Card
+                  7: const pw.FlexColumnWidth(1.5), // Corporate Customer
+                  8: const pw.FlexColumnWidth(1.3), // Sales by Cash
+                  9: const pw.FlexColumnWidth(1), // Credit
+                  10: const pw.FlexColumnWidth(1.2), // Credit Party
                 },
                 children: [
                   // Header Row
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Sl No',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Date',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Time',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Route',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Cashier',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Staff',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Sales by Card',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Corporate Customer',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Sales by Cash',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Credit',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Credit Party',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
@@ -4328,127 +4651,127 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   ),
                   // Data Rows
                   ...List.generate(provider.filteredSettlementReport.length,
-                          (index) {
-                        final settlement = provider.filteredSettlementReport[index];
-                        return pw.TableRow(
-                          decoration: pw.BoxDecoration(
-                            color:
+                      (index) {
+                    final settlement = provider.filteredSettlementReport[index];
+                    return pw.TableRow(
+                      decoration: pw.BoxDecoration(
+                        color:
                             index.isEven ? PdfColors.white : PdfColors.grey50,
-                          ),
-                          children: [
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text((index + 1).toString(),
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(
-                                  settlement.addedDate != null
-                                      ? provider.outputDateFormat
+                      ),
+                      children: [
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text((index + 1).toString(),
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(
+                              settlement.addedDate != null
+                                  ? provider.outputDateFormat
                                       .format(settlement.addedDate!)
-                                      : '',
-                                  style: pw.TextStyle(fontSize: 9),
-                                )),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(settlement.addedTime ?? '',
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(
-                                    settlement.routeNumber?.join(", ") ?? '',
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(settlement.cashier ?? '',
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(settlement.staffName ?? '',
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(
-                                    '${settlement.salesByCard ?? 0} AED (${settlement.salesByCardCount ?? 0})',
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(
-                                    '${settlement.salesByCredit ?? 0} AED (${settlement.salesByCreditCount ?? 0})',
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(
-                                    '${settlement.salesByCash ?? 0} AED (${settlement.salesByCashCount ?? 0})',
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(
-                                    '${settlement.pendingAmount ?? 0} AED',
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(settlement.cashier ?? '',
-                                    style: pw.TextStyle(fontSize: 9))),
-                          ],
-                        );
-                      }),
+                                  : '',
+                              style: const pw.TextStyle(fontSize: 9),
+                            )),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(settlement.addedTime ?? '',
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(
+                                settlement.routeNumber?.join(", ") ?? '',
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(settlement.cashier ?? '',
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(settlement.staffName ?? '',
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(
+                                '${settlement.salesByCard ?? 0} AED (${settlement.salesByCardCount ?? 0})',
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(
+                                '${settlement.salesByCredit ?? 0} AED (${settlement.salesByCreditCount ?? 0})',
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(
+                                '${settlement.salesByCash ?? 0} AED (${settlement.salesByCashCount ?? 0})',
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(
+                                '${settlement.pendingAmount ?? 0} AED',
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(settlement.cashier ?? '',
+                                style: const pw.TextStyle(fontSize: 9))),
+                      ],
+                    );
+                  }),
                   // Footer/Total Row
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('TOTAL',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalSalesByCard)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalSalesByCredit)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalSalesByCash)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalCredit)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                     ],
                   ),
                 ],
@@ -4490,7 +4813,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Settlement Report PDF successfully downloaded!"),
           duration: Duration(seconds: 3),
         ),
@@ -4500,7 +4823,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating PDF: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -4532,34 +4855,34 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       }
 
       final effectiveRegion = (_currentSettlementRegionId != null &&
-          _currentSettlementRegionId!.isNotEmpty)
+              _currentSettlementRegionId!.isNotEmpty)
           ? _currentSettlementRegionId
           : selectedRegionId;
       addIfPresent('regionId', effectiveRegion,
           placeholders: ['All', 'Region']);
 
       final effectiveRoute = (_currentSettlementRouteNo != null &&
-          _currentSettlementRouteNo!.isNotEmpty)
+              _currentSettlementRouteNo!.isNotEmpty)
           ? _currentSettlementRouteNo
           : selectedRoute;
       addIfPresent('routeNo', effectiveRoute,
           placeholders: ['All', 'Select Routes', 'Route']);
 
       final effectiveStaffRole = (_currentSettlementStaffJobRole != null &&
-          _currentSettlementStaffJobRole!.isNotEmpty)
+              _currentSettlementStaffJobRole!.isNotEmpty)
           ? _currentSettlementStaffJobRole
           : selectedJobRoll;
       addIfPresent('staffJobRole', effectiveStaffRole,
           placeholders: ['All', 'Staff Type']);
 
       final effectiveStaffId = (_currentSettlementStaffId != null &&
-          _currentSettlementStaffId!.isNotEmpty)
+              _currentSettlementStaffId!.isNotEmpty)
           ? _currentSettlementStaffId
           : selectedStaffId;
       addIfPresent('staffId', effectiveStaffId);
 
       final effectiveCashier = (_currentSettlementCashierId != null &&
-          _currentSettlementCashierId!.isNotEmpty)
+              _currentSettlementCashierId!.isNotEmpty)
           ? _currentSettlementCashierId
           : selectedCashier?.id;
       addIfPresent('cashierId', effectiveCashier);
@@ -4611,7 +4934,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             ? DateFormat('yyyy-MM-dd').format(_currentSettlementEndDate!)
             : 'All';
         final fileName =
-            'Finance_Settlement_Report_${startDateStr}_to_${endDateStr}.xlsx';
+            'Finance_Settlement_Report_${startDateStr}_to_$endDateStr.xlsx';
 
         final anchor = html.AnchorElement(href: url)
           ..setAttribute("download", fileName)
@@ -4660,184 +4983,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   double totalReceivedAmount = 0.0;
   double totalPendingAmount = 0.0;
   double todayCreditAmountOneDayBack = 0.0;
-  Future<void> getCreditSettlementCardTotals({
-    DateTime? fromDate,
-    DateTime? toDate,
-    String? regionId,
-  }) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'getCreditSettlementCardTotals',
-    );
-    print("🔥 [FM Telemetry] getCreditSettlementCardTotals started");
-    try {
-      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
-      final bool isAllRegion = regionId == null || regionId == "All";
-      print('getCreditSettlementCardTotals caasdsadasdalled');
-      print('regionId: $regionId');
-      print('isAllRegion: $isAllRegion');
-      print('fromDate: $fromDate');
-      print('toDate: $toDate');
-      session.trackQuery('CREDIT_SETTLEMENT', 'regionId: $regionId');
-      Query creditQuery = db.collection("CREDIT_SETTLEMENT");
-
-      Query settledQuery = db
-          .collection("CREDIT_SETTLEMENT")
-          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
-
-      Query todayCreditQuery = db.collection("CREDIT_SETTLEMENT");
-
-      Query cashierSettlementQuery = db.collection("CASHIER_SETTLEMENT");
-
-      Query balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
-
-      Query balanceSettledQuery = db
-          .collection("CREDIT_SETTLEMENT")
-          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
-
-      Query balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
-
-      if (fromDate != null && toDate != null) {
-        DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
-        DateTime end =
-        DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-
-        DateTime prevDayEnd =
-        DateTime(start.year, start.month, start.day - 1, 23, 59, 59);
-        String prevDayEndStr = formatter.format(prevDayEnd);
-        String startStr = formatter.format(start);
-        String endStr = formatter.format(end);
-
-        print("Querying from: $startStr to $endStr");
-
-        creditQuery = creditQuery
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-
-        settledQuery = settledQuery
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-
-        todayCreditQuery = todayCreditQuery.where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: prevDayEndStr);
-
-        cashierSettlementQuery = cashierSettlementQuery
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-        Timestamp getUAETimestamp() {
-          final now = DateTime.now().toUtc();
-          final uaeTime = DateTime(
-            now.year,
-            now.month,
-            now.day,
-            now.hour + 4,
-            now.minute,
-            now.second,
-            0,
-            0,
-          );
-          return Timestamp.fromMillisecondsSinceEpoch(
-            uaeTime.millisecondsSinceEpoch,
-          );
-        }
-
-        Timestamp ts = getUAETimestamp();
-        DateTime uaeDate = ts.toDate();
-        String uaeTodayDateStr = "${uaeDate.year}-"
-            "${uaeDate.month.toString().padLeft(2, '0')}-"
-            "${uaeDate.day.toString().padLeft(2, '0')}";
-        String startDateStr = "${start.year}-"
-            "${start.month.toString().padLeft(2, '0')}-"
-            "${start.day.toString().padLeft(2, '0')}";
-
-        final isToday = startDateStr == uaeTodayDateStr;
-
-        if (isToday) {
-          print("Balance: today date, fetch all");
-          balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
-          balanceSettledQuery = db
-              .collection("CREDIT_SETTLEMENT")
-              .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
-          balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
-        } else {
-          balanceCreditQuery = balanceCreditQuery
-              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-          balanceSettledQuery = balanceSettledQuery
-              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-          balanceCashierQuery = balanceCashierQuery
-              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-          print("Balance: other date, filter applied");
-        }
-      } else {
-        print("No date filter - fetching all");
-      }
-
-      final results = await Future.wait([
-        creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
-        settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
-        todayCreditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
-        cashierSettlementQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
-        balanceCreditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
-        balanceSettledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
-        balanceCashierQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
-      ]);
-
-      final totalCreditQuery = results[0] as AggregateQuerySnapshot;
-      final totalCashQuery = results[1] as AggregateQuerySnapshot;
-      final totalTodayCreditQuery = results[2] as AggregateQuerySnapshot;
-      final totalCashierSettlementQuery = results[3] as AggregateQuerySnapshot;
-      final balanceCreditResult = results[4] as AggregateQuerySnapshot;
-      final balanceSettledResult = results[5] as AggregateQuerySnapshot;
-      final balanceCashierResult = results[6] as AggregateQuerySnapshot;
-
-      double fetchedCreditAmt = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-      double totalSettleAmount = totalCashQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-      double fetchedTodayCredit =
-          totalTodayCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-      double cashierSettlementAmt =
-          totalCashierSettlementQuery.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0;
-      double balanceCreditAmt =
-          balanceCreditResult.getSum('CREDIT_AMOUNT') ?? 0;
-      double balanceSettledAmt =
-          balanceSettledResult.getSum('RECEIVED_AMOUNT') ?? 0;
-      double balanceCashierAmt =
-          balanceCashierResult.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0;
-
-      // Card 1
-      totalCreditAmount = fetchedCreditAmt;
-      // Card 2
-      totalReceivedAmount = totalSettleAmount + cashierSettlementAmt;
-      // Card 3
-      totalPendingAmount =
-          (balanceCreditAmt - balanceSettledAmt - balanceCashierAmt)
-              .clamp(0, double.infinity);
-      // Today Credit one day back
-      todayCreditAmountOneDayBack = fetchedTodayCredit;
-
-      print(
-          "✅ [FM Telemetry] getCreditSettlementCardTotals completed successfully");
-      notifyListeners();
-    } catch (e, stack) {
-      session.trackError(e.toString(), stack);
-      print('❌ [FM Telemetry] Error in getCreditSettlementCardTotals: $e');
-      print('STACK: $stack');
-      totalCreditAmount = 0.0;
-      totalReceivedAmount = 0.0;
-      totalPendingAmount = 0.0;
-      todayCreditAmountOneDayBack = 0.0;
-      notifyListeners();
-    } finally {
-      session.end();
-    }
-  }
-
   /// Date Filtter for Credit Settlement
 
   DateTime? selectedCreditSettlementDate;
   TextEditingController creditSettlementDateController =
-  TextEditingController();
+      TextEditingController();
 
   void filterCreditSettlementByDate() {
     List<SettlementReportClass> listToFilter;
@@ -4855,7 +5005,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         DateTime creditSettlementDate =
             creditSettlement.addedByDate ?? DateTime.now();
         bool matches = creditSettlementDate.year ==
-            selectedCreditSettlementDate!.year &&
+                selectedCreditSettlementDate!.year &&
             creditSettlementDate.month == selectedCreditSettlementDate!.month &&
             creditSettlementDate.day == selectedCreditSettlementDate!.day;
         return matches;
@@ -4896,7 +5046,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     if (picked != null) {
       selectedCreditSettlementDate = picked;
       creditSettlementDateController.text =
-      "${picked.day}/${picked.month}/${picked.year}";
+          "${picked.day}/${picked.month}/${picked.year}";
 
       if (creditSettlementReportList.isEmpty) {
         await fetchCreditSettlementReport();
@@ -4920,7 +5070,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     if (picked != null) {
       selectedCreditCustomerDate = picked;
       creditCustomerDateController.text =
-      "${picked.day}/${picked.month}/${picked.year}";
+          "${picked.day}/${picked.month}/${picked.year}";
 
       if (corporatesCustomerModelList.isEmpty) {
         await fetchCorporateCustomer(regionId: selectedRegionCustId);
@@ -4932,7 +5082,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   void clearCreditCustomerDateFilter(BuildContext context) {
     FinanceManagerProvider financeProviderM =
-    Provider.of<FinanceManagerProvider>(context, listen: false);
+        Provider.of<FinanceManagerProvider>(context, listen: false);
     selectedCreditCustomerDate = null;
     creditCustomerDateController.clear();
     resetRegionToAll();
@@ -4941,6 +5091,285 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     selectedRegionId = "";
     fetchInitialCorporateCustomers();
     notifyListeners();
+  }
+
+  Future<void> getCreditSettlementCardTotals({
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? regionId,
+  }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCreditSettlementCardTotals',
+    );
+    print("🔥 [FM Telemetry] getCreditSettlementCardTotals started");
+    try {
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+      print('getCreditSettlementCardTotals called: regionId=$regionId, fromDate=$fromDate, toDate=$toDate');
+      session.trackQuery('CREDIT_SETTLEMENT', 'regionId: $regionId');
+
+      // Card 1 & Today Credit — CREDIT_SETTLEMENT
+      Query creditQuery = db.collection("CREDIT_SETTLEMENT");
+
+      // Card 2 (Amount Paid) — IS_CREDIT_SETTLED = YES, RECEIVED_AMOUNT
+      Query settledQuery = db
+          .collection("CREDIT_SETTLEMENT")
+          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+
+      // Today Credit — one day before selected start date
+      Query todayCreditQuery = db.collection("CREDIT_SETTLEMENT");
+
+      // CASHIER_SETTLEMENT
+      Query cashierSettlementQuery = db.collection("CASHIER_SETTLEMENT");
+
+      // Card 3 Balance
+      Query balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
+
+      Query balanceSettledQuery = db
+          .collection("CREDIT_SETTLEMENT")
+          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+
+      Query balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
+
+      if (regionId != null &&
+          regionId.isNotEmpty &&
+          regionId != "All" &&
+          regionId != "Region") {
+        creditQuery = creditQuery.where('REGION_ID', isEqualTo: regionId);
+        settledQuery = settledQuery.where('REGION_ID', isEqualTo: regionId);
+        todayCreditQuery =
+            todayCreditQuery.where('REGION_ID', isEqualTo: regionId);
+        cashierSettlementQuery =
+            cashierSettlementQuery.where('REGION_ID', isEqualTo: regionId);
+        balanceCreditQuery =
+            balanceCreditQuery.where('REGION_ID', isEqualTo: regionId);
+        balanceSettledQuery =
+            balanceSettledQuery.where('REGION_ID', isEqualTo: regionId);
+        balanceCashierQuery =
+            balanceCashierQuery.where('REGION_ID', isEqualTo: regionId);
+      }
+
+      if (fromDate != null && toDate != null) {
+        DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
+        DateTime end =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+
+        DateTime prevDayEnd =
+            DateTime(start.year, start.month, start.day - 1, 23, 59, 59);
+        String prevDayEndStr = formatter.format(prevDayEnd);
+        print("Today Credit fetching up to: $prevDayEndStr");
+
+        String startStr = formatter.format(start);
+        String endStr = formatter.format(end);
+
+        print("Querying from: $startStr to $endStr");
+
+        creditQuery = creditQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+        settledQuery = settledQuery
+            .where('ADDED_BY_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('ADDED_BY_DATE',
+                isLessThanOrEqualTo: Timestamp.fromDate(end));
+
+        todayCreditQuery = todayCreditQuery.where('ADDED_BY_DATE',
+            isLessThanOrEqualTo: prevDayEndStr);
+
+        Timestamp getUAETimestamp() {
+          final now = DateTime.now().toUtc();
+          final uaeTime = DateTime(
+            now.year,
+            now.month,
+            now.day,
+            now.hour + 4,
+            now.minute,
+            now.second,
+            0,
+            0,
+          );
+          return Timestamp.fromMillisecondsSinceEpoch(
+            uaeTime.millisecondsSinceEpoch,
+          );
+        }
+
+        Timestamp ts = getUAETimestamp();
+        DateTime uaeDate = ts.toDate();
+        String uaeTodayDateStr = "${uaeDate.year}-"
+            "${uaeDate.month.toString().padLeft(2, '0')}-"
+            "${uaeDate.day.toString().padLeft(2, '0')}";
+        String startDateStr = "${start.year}-"
+            "${start.month.toString().padLeft(2, '0')}-"
+            "${start.day.toString().padLeft(2, '0')}";
+
+        final isToday = startDateStr == uaeTodayDateStr;
+
+        if (isToday) {
+          print("Balance: today date, fetch all");
+          balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
+          balanceSettledQuery = db
+              .collection("CREDIT_SETTLEMENT")
+              .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+          balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
+          if (regionId != null &&
+              regionId.isNotEmpty &&
+              regionId != "All" &&
+              regionId != "Region") {
+            balanceCreditQuery =
+                balanceCreditQuery.where('REGION_ID', isEqualTo: regionId);
+            balanceSettledQuery =
+                balanceSettledQuery.where('REGION_ID', isEqualTo: regionId);
+            balanceCashierQuery =
+                balanceCashierQuery.where('REGION_ID', isEqualTo: regionId);
+          }
+        } else {
+          balanceCreditQuery = balanceCreditQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+          balanceSettledQuery = balanceSettledQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+          balanceCashierQuery = balanceCashierQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+        }
+      } else {
+        print("No date filter applied - fetching all");
+      }
+
+      final results = await Future.wait([
+        creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(), // Card 1
+        settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(), // Card 2
+        todayCreditQuery.aggregate(sum('PENDING_AMOUNT')).get(),
+        cashierSettlementQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
+        balanceCreditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
+        balanceSettledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
+        balanceCashierQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
+      ]);
+
+      final totalCreditQuery = results[0];
+      final totalCashQuery = results[1];
+      final totalCashierSettlementQuery = results[3];
+      final balanceCreditResult = results[4];
+      final balanceSettledResult = results[5];
+      final balanceCashierResult = results[6];
+
+      double fetchedCreditAmt = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+      double totalSettleAmount = totalCashQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+      double cashierSettlementAmt =
+          totalCashierSettlementQuery.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0;
+      double balanceCreditAmt =
+          balanceCreditResult.getSum('CREDIT_AMOUNT') ?? 0;
+      double balanceSettledAmt =
+          balanceSettledResult.getSum('RECEIVED_AMOUNT') ?? 0;
+      double balanceCashierAmt =
+          balanceCashierResult.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0;
+
+      // Fallback for Timestamp stored records if String query gave 0
+      if (fetchedCreditAmt == 0 && fromDate != null && toDate != null) {
+        try {
+          Query creditTsQuery = db.collection("CREDIT_SETTLEMENT");
+          if (regionId != null && regionId.isNotEmpty && regionId != "All" && regionId != "Region") {
+            creditTsQuery = creditTsQuery.where('REGION_ID', isEqualTo: regionId);
+          }
+          DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
+          DateTime end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+          creditTsQuery = creditTsQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+          final snap = await creditTsQuery.aggregate(sum('CREDIT_AMOUNT')).get();
+          final amt = snap.getSum('CREDIT_AMOUNT') ?? 0;
+          if (amt > 0) fetchedCreditAmt = amt;
+        } catch (_) {}
+      }
+
+      if (totalSettleAmount == 0 && fromDate != null && toDate != null) {
+        try {
+          Query settledStrQuery = db
+              .collection("CREDIT_SETTLEMENT")
+              .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+          if (regionId != null && regionId.isNotEmpty && regionId != "All" && regionId != "Region") {
+            settledStrQuery = settledStrQuery.where('REGION_ID', isEqualTo: regionId);
+          }
+          DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
+          DateTime end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+          String startStr = formatter.format(start);
+          String endStr = formatter.format(end);
+          settledStrQuery = settledStrQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+          final snap = await settledStrQuery.aggregate(sum('RECEIVED_AMOUNT')).get();
+          final amt = snap.getSum('RECEIVED_AMOUNT') ?? 0;
+          if (amt > 0) totalSettleAmount = amt;
+        } catch (_) {}
+      }
+
+      // Card 2: Today Credit (AED) in UI
+      totalCreditAmount = fetchedCreditAmt;
+
+      // Card 3: Amount Paid (AED) in UI
+      totalReceivedAmount = totalSettleAmount + cashierSettlementAmt;
+
+      // Card 4: Total Credit Balance in UI
+      totalPendingAmount =
+          (balanceCreditAmt - balanceSettledAmt - balanceCashierAmt)
+              .clamp(0, double.infinity);
+
+      // Card 1: Total Credit Amount (AED) in UI (for one day back - lastPending)
+      double lastPending = 0;
+      if (fromDate != null) {
+        final s = DateTime(fromDate.year, fromDate.month, fromDate.day);
+        final pEnd = DateTime(s.year, s.month, s.day - 1, 23, 59, 59);
+        final pEndStr = formatter.format(pEnd);
+
+        Query lastQuery = db
+            .collection("CREDIT_SETTLEMENT")
+            .where('TYPE', isEqualTo: 'SETTLED');
+
+        if (regionId != null &&
+            regionId.isNotEmpty &&
+            regionId != "All" &&
+            regionId != "Region") {
+          lastQuery = lastQuery.where('REGION_ID', isEqualTo: regionId);
+        }
+
+        final lastSnap = await lastQuery
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: pEndStr)
+            .orderBy('ADDED_BY_DATE', descending: true)
+            .limit(1)
+            .get();
+
+        if (lastSnap.docs.isNotEmpty) {
+          final data = lastSnap.docs.first.data() as Map<String, dynamic>;
+          lastPending = (data['PENDING_AMOUNT'] ?? 0).toDouble();
+        } else {
+          final lastSnapTs = await lastQuery
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(pEnd))
+              .orderBy('ADDED_BY_DATE', descending: true)
+              .limit(1)
+              .get();
+          if (lastSnapTs.docs.isNotEmpty) {
+            final data = lastSnapTs.docs.first.data() as Map<String, dynamic>;
+            lastPending = (data['PENDING_AMOUNT'] ?? 0).toDouble();
+          }
+        }
+      }
+      todayCreditAmountOneDayBack = lastPending;
+
+      print("✅ [FM Telemetry] getCreditSettlementCardTotals completed successfully");
+      notifyListeners();
+    } catch (e, stack) {
+      session.trackError(e.toString(), stack);
+      print('❌ [FM Telemetry] Error in getCreditSettlementCardTotals: $e');
+      print('STACK: $stack');
+      totalCreditAmount = 0.0;
+      totalReceivedAmount = 0.0;
+      totalPendingAmount = 0.0;
+      todayCreditAmountOneDayBack = 0.0;
+      notifyListeners();
+    } finally {
+      session.end();
+    }
   }
 
   void clearCreditSettlementDateFilter() {
@@ -4955,11 +5384,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     getCreditSettlementCardTotals(
       fromDate: startSettlementDate,
       toDate: endSettlementDate,
+      regionId: _currentCreditRegionId ?? selectedRegionId,
     );
 
     notifyListeners();
   }
-
   /// Search function for my credit settlement...
 
   String creditSearchQueryReport = '';
@@ -4979,6 +5408,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       getCreditSettlementCardTotals(
         fromDate: startSettlementDate,
         toDate: endSettlementDate,
+        regionId: _currentCreditRegionId ?? selectedRegionId,
       );
 
       notifyListeners();
@@ -4996,6 +5426,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       getCreditSettlementCardTotals(
         fromDate: startSettlementDate,
         toDate: endSettlementDate,
+        regionId: _currentCreditRegionId ?? selectedRegionId,
       );
 
       notifyListeners();
@@ -5011,14 +5442,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Credit Settlement Report data is not available"),
+            title: const Text("Attention"),
+            content: const Text("Credit Settlement Report data is not available"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("Ok"),
+                child: const Text("Ok"),
               )
             ],
           );
@@ -5041,7 +5472,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       pdf.addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4.landscape,
-          margin: pw.EdgeInsets.all(20),
+          margin: const pw.EdgeInsets.all(20),
           build: (pw.Context context) {
             return [
               // Header Title
@@ -5058,7 +5489,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
               pw.Text(
                 'Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}',
-                style: pw.TextStyle(fontSize: 12),
+                style: const pw.TextStyle(fontSize: 12),
               ),
               pw.SizedBox(height: 20),
 
@@ -5076,34 +5507,34 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               pw.Table(
                 border: pw.TableBorder.all(),
                 columnWidths: {
-                  0: pw.FlexColumnWidth(2),
-                  1: pw.FlexColumnWidth(1.5),
+                  0: const pw.FlexColumnWidth(2),
+                  1: const pw.FlexColumnWidth(1.5),
                 },
                 children: [
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                    decoration: const pw.BoxDecoration(color: PdfColors.grey300),
                     children: [
                       pw.Padding(
-                        padding: pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.all(8),
                         child: pw.Text('Description',
                             style:
-                            pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                                pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                       ),
                       pw.Padding(
-                        padding: pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.all(8),
                         child: pw.Text('Amount (AED)',
                             style:
-                            pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                                pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                       ),
                     ],
                   ),
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Credit Amount')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalCreditAmount))),
                     ],
@@ -5111,10 +5542,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Amount Paid')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalAmountPaid))),
                     ],
@@ -5122,10 +5553,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text('Total Credit Balance')),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(8),
+                          padding: const pw.EdgeInsets.all(8),
                           child: pw.Text(NumberFormat("#,##0.00")
                               .format(totalCreditBalance))),
                     ],
@@ -5149,71 +5580,71 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               pw.Table(
                 border: pw.TableBorder.all(),
                 columnWidths: {
-                  0: pw.FlexColumnWidth(0.8), // Sl No
-                  1: pw.FlexColumnWidth(1.2), // Date
-                  2: pw.FlexColumnWidth(1), // Time
-                  3: pw.FlexColumnWidth(1.2), // Cashier
-                  4: pw.FlexColumnWidth(1), // Route
-                  5: pw.FlexColumnWidth(1.5), // Staff
-                  6: pw.FlexColumnWidth(1.3), // Credit Amount
-                  7: pw.FlexColumnWidth(1.3), // Amount Paid
-                  8: pw.FlexColumnWidth(1.3), // Credit Balance
+                  0: const pw.FlexColumnWidth(0.8), // Sl No
+                  1: const pw.FlexColumnWidth(1.2), // Date
+                  2: const pw.FlexColumnWidth(1), // Time
+                  3: const pw.FlexColumnWidth(1.2), // Cashier
+                  4: const pw.FlexColumnWidth(1), // Route
+                  5: const pw.FlexColumnWidth(1.5), // Staff
+                  6: const pw.FlexColumnWidth(1.3), // Credit Amount
+                  7: const pw.FlexColumnWidth(1.3), // Amount Paid
+                  8: const pw.FlexColumnWidth(1.3), // Credit Balance
                 },
                 children: [
                   // Header Row
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Sl No',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Date',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Time',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Cashier',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Route',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Staff',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Credit Amount',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Amount Paid',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('Credit Balance',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
@@ -5222,106 +5653,106 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                   ),
                   // Data Rows
                   ...List.generate(provider.filteredCreditReport.length,
-                          (index) {
-                        final settlement = provider.filteredCreditReport[index];
-                        return pw.TableRow(
-                          decoration: pw.BoxDecoration(
-                            color:
+                      (index) {
+                    final settlement = provider.filteredCreditReport[index];
+                    return pw.TableRow(
+                      decoration: pw.BoxDecoration(
+                        color:
                             index.isEven ? PdfColors.white : PdfColors.grey50,
-                          ),
-                          children: [
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text((index + 1).toString(),
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(
-                                  settlement.addedByDate != null
-                                      ? provider.outputDateFormat
+                      ),
+                      children: [
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text((index + 1).toString(),
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(
+                              settlement.addedByDate != null
+                                  ? provider.outputDateFormat
                                       .format(settlement.addedByDate!)
-                                      : '',
-                                  style: pw.TextStyle(fontSize: 9),
-                                )),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(
-                                  settlement.addedByDate != null
-                                      ? DateFormat.jm()
+                                  : '',
+                              style: const pw.TextStyle(fontSize: 9),
+                            )),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(
+                              settlement.addedByDate != null
+                                  ? DateFormat.jm()
                                       .format(settlement.addedByDate!)
-                                      : '',
-                                  style: pw.TextStyle(fontSize: 9),
-                                )),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(settlement.addedByName ?? '',
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(settlement.staffRoute ?? '',
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(settlement.staffName ?? '',
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text('${settlement.totalCredit ?? 0} AED',
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(
-                                    '${settlement.receivedAmount ?? 0} AED',
-                                    style: pw.TextStyle(fontSize: 9))),
-                            pw.Padding(
-                                padding: pw.EdgeInsets.all(4),
-                                child: pw.Text(
-                                    '${settlement.pendingAmount ?? 0} AED',
-                                    style: pw.TextStyle(fontSize: 9))),
-                          ],
-                        );
-                      }),
+                                  : '',
+                              style: const pw.TextStyle(fontSize: 9),
+                            )),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(settlement.addedByName ?? '',
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(settlement.staffRoute ?? '',
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(settlement.staffName ?? '',
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text('${settlement.totalCredit ?? 0} AED',
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(
+                                '${settlement.receivedAmount ?? 0} AED',
+                                style: const pw.TextStyle(fontSize: 9))),
+                        pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(
+                                '${settlement.pendingAmount ?? 0} AED',
+                                style: const pw.TextStyle(fontSize: 9))),
+                      ],
+                    );
+                  }),
                   // Footer/Total Row
                   pw.TableRow(
-                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    decoration: const pw.BoxDecoration(color: PdfColors.blue100),
                     children: [
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text('TOTAL',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
-                          child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text('', style: const pw.TextStyle(fontSize: 9))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalCreditAmount)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalAmountPaid)} AED',
                               style: pw.TextStyle(
                                   fontWeight: pw.FontWeight.bold,
                                   fontSize: 10))),
                       pw.Padding(
-                          padding: pw.EdgeInsets.all(4),
+                          padding: const pw.EdgeInsets.all(4),
                           child: pw.Text(
                               '${NumberFormat("#,##0.00").format(totalCreditBalance)} AED',
                               style: pw.TextStyle(
@@ -5368,9 +5799,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content:
-          Text("Credit Settlement Report PDF successfully downloaded!"),
+              Text("Credit Settlement Report PDF successfully downloaded!"),
           duration: Duration(seconds: 3),
         ),
       );
@@ -5379,7 +5810,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating PDF: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -5412,34 +5843,34 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       }
 
       final effectiveRegion =
-      (_currentCreditRegionId != null && _currentCreditRegionId!.isNotEmpty)
-          ? _currentCreditRegionId
-          : selectedRegionId;
+          (_currentCreditRegionId != null && _currentCreditRegionId!.isNotEmpty)
+              ? _currentCreditRegionId
+              : selectedRegionId;
       addIfPresent('regionId', effectiveRegion,
           placeholders: ['All', 'Region']);
 
       final effectiveRoute =
-      (_currentCreditRouteNo != null && _currentCreditRouteNo!.isNotEmpty)
-          ? _currentCreditRouteNo
-          : selectedRoute;
+          (_currentCreditRouteNo != null && _currentCreditRouteNo!.isNotEmpty)
+              ? _currentCreditRouteNo
+              : selectedRoute;
       addIfPresent('routeNo', effectiveRoute,
           placeholders: ['All', 'Select Routes', 'Route']);
 
       final effectiveStaffRole = (_currentCreditStaffJobRole != null &&
-          _currentCreditStaffJobRole!.isNotEmpty)
+              _currentCreditStaffJobRole!.isNotEmpty)
           ? _currentCreditStaffJobRole
           : selectedJobRoll;
       addIfPresent('staffJobRole', effectiveStaffRole,
           placeholders: ['All', 'Staff Type']);
 
       final effectiveStaffId =
-      (_currentCreditStaffId != null && _currentCreditStaffId!.isNotEmpty)
-          ? _currentCreditStaffId
-          : (selectedStaff?.id ?? selectedStaffId);
+          (_currentCreditStaffId != null && _currentCreditStaffId!.isNotEmpty)
+              ? _currentCreditStaffId
+              : (selectedStaff?.id ?? selectedStaffId);
       addIfPresent('staffId', effectiveStaffId, placeholders: ['All']);
 
       final effectiveCashierId = (_currentCreditCashierId != null &&
-          _currentCreditCashierId!.isNotEmpty)
+              _currentCreditCashierId!.isNotEmpty)
           ? _currentCreditCashierId
           : selectedCashier?.id;
       addIfPresent('cashierId', effectiveCashierId,
@@ -5470,8 +5901,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       }
 
       final uri =
-      Uri.parse('$backendUrl/api/credit-settlement-report/excel-direct')
-          .replace(queryParameters: queryParams);
+          Uri.parse('$backendUrl/api/credit-settlement-report/excel-direct')
+              .replace(queryParameters: queryParams);
 
       debugPrint("📡 Calling API for Credit Settlement Report Excel: $uri");
 
@@ -5518,10 +5949,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             "credit_settlement_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
 
         final contentDisposition =
-        streamedResponse.headers['content-disposition'];
+            streamedResponse.headers['content-disposition'];
         if (contentDisposition != null) {
           final match =
-          RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+              RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
           if (match != null && match.group(1) != null) {
             fileName = match.group(1)!;
           }
@@ -5677,9 +6108,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       DateTime selected = selectedCreditCustomerDate ?? DateTime.now();
       DateTime firstDate =
-      DateTime(selected.year, selected.month, selected.day);
+          DateTime(selected.year, selected.month, selected.day);
       DateTime endDate =
-      firstDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
+          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       session.trackQuery('CUSTOMERS', 'regionId: $regionId');
       Query query = db
@@ -5710,7 +6141,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         }
 
         Map<String, Map<String, dynamic>> allBillsData =
-        await fetchAmountDsrDate(customerIds);
+            await fetchAmountDsrDate(customerIds);
 
         for (var element in snapshot.docs) {
           try {
@@ -5915,7 +6346,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       }
 
       final countSnapshot =
-      await countQuery.count().get(source: AggregateSource.server);
+          await countQuery.count().get(source: AggregateSource.server);
 
       corporateDocCount = countSnapshot.count ?? 0;
 
@@ -6159,13 +6590,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
           if (customerBills.isNotEmpty) {
             Map<String, dynamic> latestBill =
-            customerBills.first.data() as Map<String, dynamic>;
+                customerBills.first.data() as Map<String, dynamic>;
             if (latestBill["LAST_SERVICE_DATE"] != null &&
                 latestBill["LAST_SERVICE_DATE"] is Timestamp) {
               latestServiceDate =
                   (latestBill["LAST_SERVICE_DATE"] as Timestamp).toDate();
               DateTime calculatedDueDate =
-              latestServiceDate!.add(Duration(days: 28));
+                  latestServiceDate.add(const Duration(days: 28));
               dueDate = DateFormat('dd/MM/yy').format(calculatedDueDate);
             }
 
@@ -6239,9 +6670,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
           filteredCustomerIds = paidBills.docs
               .map((doc) =>
-          (doc.data() as Map<String, dynamic>)['CUSTOMER_ID']
-              ?.toString() ??
-              '')
+                  (doc.data() as Map<String, dynamic>)['CUSTOMER_ID']
+                      ?.toString() ??
+                  '')
               .where((id) => id.isNotEmpty)
               .toSet()
               .toList();
@@ -6317,30 +6748,30 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     } else {
       filteredCorporateCustomerList =
           corporatesCustomerModelList.where((customer) {
-            return customer.customerName
+        return customer.customerName
                 .toLowerCase()
                 .contains(corporateSearchQuery) ||
-                customer.customerPhone
-                    .toLowerCase()
-                    .contains(corporateSearchQuery) ||
-                customer.buildingName
-                    .toLowerCase()
-                    .contains(corporateSearchQuery) ||
-                customer.authorityName
-                    .toLowerCase()
-                    .contains(corporateSearchQuery) ||
-                customer.designation.toLowerCase().contains(corporateSearchQuery) ||
-                customer.region.toLowerCase().contains(corporateSearchQuery) ||
-                customer.streetName.toLowerCase().contains(corporateSearchQuery) ||
-                customer.mainRoad.toLowerCase().contains(corporateSearchQuery) ||
-                customer.landMark.toLowerCase().contains(corporateSearchQuery) ||
-                customer.currentSupplier
-                    .toLowerCase()
-                    .contains(corporateSearchQuery) ||
-                customer.whatsappNumber
-                    .toLowerCase()
-                    .contains(corporateSearchQuery);
-          }).toList();
+            customer.customerPhone
+                .toLowerCase()
+                .contains(corporateSearchQuery) ||
+            customer.buildingName
+                .toLowerCase()
+                .contains(corporateSearchQuery) ||
+            customer.authorityName
+                .toLowerCase()
+                .contains(corporateSearchQuery) ||
+            customer.designation.toLowerCase().contains(corporateSearchQuery) ||
+            customer.region.toLowerCase().contains(corporateSearchQuery) ||
+            customer.streetName.toLowerCase().contains(corporateSearchQuery) ||
+            customer.mainRoad.toLowerCase().contains(corporateSearchQuery) ||
+            customer.landMark.toLowerCase().contains(corporateSearchQuery) ||
+            customer.currentSupplier
+                .toLowerCase()
+                .contains(corporateSearchQuery) ||
+            customer.whatsappNumber
+                .toLowerCase()
+                .contains(corporateSearchQuery);
+      }).toList();
     }
     notifyListeners();
   }
@@ -6476,6 +6907,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   double totalLostAmount = 0;
   double totalSalesByOnlineAmount = 0;
   int totalCountByOnline = 0;
+
   /// normal function
   // Future<void> fetchAllSalesCountAndAmounts(DateTime startDate, DateTime endDate)
   // async {
@@ -7012,8 +7444,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //   }
   // }
 
-
-
   ///  big query function fetchAllSalesCountAndAmounts
 
   Future<void> fetchAllSalesCountAndAmounts(
@@ -7021,78 +7451,78 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     if (isFetchingSalesReport) {
       return;
     }
-
     try {
       isFetchingSalesReport = true;
-      notifyListeners();
 
-      // Format dates to YYYY-MM-DD to avoid server-side timezone shifts
+      // Format dates to YYYY-MM-DD to avoid timezone shifts
       final startDateStr =
           "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}";
       final endDateStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
-      // 🔴 CHANGED HERE: Point to the new "-bq" endpoint
       final url = Uri.parse(
           "$backendUrl/api/finance-manager/all-sales-count-and-amounts-bq?startDate=$startDateStr&endDate=$endDateStr");
 
-      final response = await http.get(url);
+      // ✅ Added explicit web headers and 60s timeout to prevent browser drop
+      final response = await http.get(
+        url,
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+        },
+      ).timeout(const Duration(seconds: 60));
 
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
-          final data = jsonResponse['data'];
+          final data = jsonResponse['data'] as Map<String, dynamic>? ?? {};
 
-          // Assign response variables exactly matching original state values
-          totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
-          depositReturnedAmount =
-              (data['depositReturnedAmount'] ?? 0).toDouble();
-          depositReturnedCount = (data['depositReturnedCount'] ?? 0).toInt();
-          totalSalesByCardAmount =
-              (data['totalSalesByCardAmount'] ?? 0).toDouble();
-          totalSalesByCashAmount =
-              (data['totalSalesByCashAmount'] ?? 0).toDouble();
+          // Helper to safely parse numbers whether returned as int, double, or num
+          double toDouble(dynamic v) => (v is num)
+              ? v.toDouble()
+              : (double.tryParse(v?.toString() ?? '') ?? 0.0);
+          int toInt(dynamic v) =>
+              (v is num) ? v.toInt() : (int.tryParse(v?.toString() ?? '') ?? 0);
+
+          totalSalesAmount = toDouble(data['totalSalesAmount']);
+          depositReturnedAmount = toDouble(data['depositReturnedAmount']);
+          depositReturnedCount = toInt(data['depositReturnedCount']);
+          totalSalesByCardAmount = toDouble(data['totalSalesByCardAmount']);
+          totalSalesByCashAmount = toDouble(data['totalSalesByCashAmount']);
           totalSalesByCashAmountCount =
-              (data['totalSalesByCashAmountCount'] ?? 0).toInt();
+              toInt(data['totalSalesByCashAmountCount']);
           totalSalesByCorporateCustomers =
-              (data['totalSalesByCorporateCustomers'] ?? 0).toDouble();
+              toDouble(data['totalSalesByCorporateCustomers']);
           totalSalesByCorporateCustomersCount =
-              (data['totalSalesByCorporateCustomersCount'] ?? 0).toInt();
-          totalPenalty = (data['totalPenalty'] ?? 0).toDouble();
-          totalPenaltyCount = (data['totalPenaltyCount'] ?? 0).toInt();
-          totalStaffCount = (data['totalStaffCount'] ?? 0).toInt();
-          totalCompletedStaffCount =
-              (data['totalCompletedStaffCount'] ?? 0).toInt();
-          shortageAmount = (data['shortageAmount'] ?? 0).toDouble();
-          shortageCount = (data['shortageCount'] ?? 0).toInt();
-          excessCount = (data['excessCount'] ?? 0).toInt();
-          excessAmount = (data['excessAmount'] ?? 0).toDouble();
-          salesByCreditInfo = (data['salesByCreditInfo'] ?? 0).toDouble();
-          salesByCreditCountInfo =
-              (data['salesByCreditCountInfo'] ?? 0).toInt();
-          totalSalesCouponAmount =
-              (data['totalSalesCouponAmount'] ?? 0).toDouble();
-          totalSalesCouponCount = (data['totalSalesCouponCount'] ?? 0).toInt();
+              toInt(data['totalSalesByCorporateCustomersCount']);
+          totalPenalty = toDouble(data['totalPenalty']);
+          totalPenaltyCount = toInt(data['totalPenaltyCount']);
+          totalStaffCount = toInt(data['totalStaffCount']);
+          totalCompletedStaffCount = toInt(data['totalCompletedStaffCount']);
+          shortageAmount = toDouble(data['shortageAmount']);
+          shortageCount = toInt(data['shortageCount']);
+          excessCount = toInt(data['excessCount']);
+          excessAmount = toDouble(data['excessAmount']);
+          salesByCreditInfo = toDouble(data['salesByCreditInfo']);
+          salesByCreditCountInfo = toInt(data['salesByCreditCountInfo']);
+          totalSalesCouponAmount = toDouble(data['totalSalesCouponAmount']);
+          totalSalesCouponCount = toInt(data['totalSalesCouponCount']);
           totalCouponBookSaleAmount =
-              (data['totalCouponBookSaleAmount'] ?? 0).toDouble();
-          totalCouponBookSaleCount =
-              (data['totalCouponBookSaleCount'] ?? 0).toInt();
+              toDouble(data['totalCouponBookSaleAmount']);
+          totalCouponBookSaleCount = toInt(data['totalCouponBookSaleCount']);
           totalDepositReturnBottles =
-              (data['totalDepositReturnBottles'] ?? 0).toDouble();
-          saleByCouponAmount = (data['saleByCouponAmount'] ?? 0).toDouble();
-          couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
-          cashToCardTransfer = (data['cashToCardTransfer'] ?? 0).toDouble();
-          cardToCashTransfer = (data['cardToCashTransfer'] ?? 0).toDouble();
-          returnTotal = (data['returnTotal'] ?? 0).toDouble();
-          totalLostAmount = (data['totalLostAmount'] ?? 0).toDouble();
-          totalCouponsFromData = (data['totalCouponsFromData'] ?? 0).toInt();
-          totalCountByCard = (data['totalCountByCard'] ?? 0).toInt();
-          totalSalesByOnlineAmount =
-              (data["totalSalesByOnlineAmount"] ?? 0).toDouble();
-          totalCountByOnline = (data["totalCountByOnline"] ?? 0).toInt();
-
-          // 💡 Optional: You were missing this one in the frontend parsing!
-          // couponLeafCount = (data['couponLeafCount'] ?? 0).toInt();
+              toDouble(data['totalDepositReturnBottles']);
+          saleByCouponAmount = toDouble(data['saleByCouponAmount']);
+          couponReceivedCash = toDouble(data['couponReceivedCash']);
+          cashToCardTransfer = toDouble(data['cashToCardTransfer']);
+          cardToCashTransfer = toDouble(data['cardToCashTransfer']);
+          returnTotal = toDouble(data['returnTotal']);
+          totalLostAmount = toDouble(data['totalLostAmount']);
+          totalCouponsFromData = toInt(data['totalCouponsFromData']);
+          totalCountByCard = toInt(data['totalCountByCard']);
+          totalSalesByOnlineAmount = toDouble(data['totalSalesByOnlineAmount']);
+          totalCountByOnline = toInt(data['totalCountByOnline']);
+          // couponLeafCount = toInt(data['couponLeafCount']);
         } else {
           throw Exception(
               jsonResponse['message'] ?? 'Failed to load report data');
@@ -7105,7 +7535,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       print(stackTrace);
     } finally {
       isFetchingSalesReport = false;
-      notifyListeners();
+      safeNotifyListeners();
     }
   }
 
@@ -7645,14 +8075,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   /// big query fetchAllSalesCountAndAmountsRegionWise
   Future<void> fetchAllSalesCountAndAmountsRegionWise(
-      DateTime startDate, DateTime endDate, String regionId)
-  async {
+      DateTime startDate, DateTime endDate, String regionId) async {
     if (isFetchingSalesReport) {
       return;
     }
     try {
       isFetchingSalesReport = true;
-      notifyListeners();
 
       // Format dates to YYYY-MM-DD to avoid server-side timezone shifts
       final startDateStr =
@@ -7660,54 +8088,69 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final endDateStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
-      // TODO: Replace with your actual backend URL base
       final url = Uri.parse(
           "$backendUrl/api/finance-manager/region-wise-sales-count-and-amounts-bq?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
-      // ADDED: Accept JSON headers
-      final response = await http.get(url, headers: {
-        'Accept': 'application/json',
-      });
+
+      final response = await http.get(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+      ).timeout(const Duration(seconds: 60));
 
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
-          final data = jsonResponse['data'];
+          final data = jsonResponse['data'] as Map<String, dynamic>? ?? {};
+
+          // Helper to safely parse numbers whether returned as int, double, or num
+          double toDouble(dynamic v) => (v is num)
+              ? v.toDouble()
+              : (double.tryParse(v?.toString() ?? '') ?? 0.0);
+          int toInt(dynamic v) =>
+              (v is num) ? v.toInt() : (int.tryParse(v?.toString() ?? '') ?? 0);
 
           // Assign response variables exactly matching original state values
-          totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
-          depositReturnedAmount = (data['depositReturnedAmount'] ?? 0).toDouble();
-          depositReturnedCount = (data['depositReturnedCount'] ?? 0).toInt();
-          totalSalesByCardAmount = (data['totalSalesByCardAmount'] ?? 0).toDouble();
-          totalSalesByCashAmount = (data['totalSalesByCashAmount'] ?? 0).toDouble();
-          totalSalesByCashAmountCount = (data['totalSalesByCashAmountCount'] ?? 0).toInt();
-          totalSalesByCorporateCustomers = (data['totalSalesByCorporateCustomers'] ?? 0).toDouble();
-          totalSalesByCorporateCustomersCount = (data['totalSalesByCorporateCustomersCount'] ?? 0).toInt();
-          totalPenalty = (data['totalPenalty'] ?? 0).toDouble();
-          totalPenaltyCount = (data['totalPenaltyCount'] ?? 0).toInt();
-          totalStaffCount = (data['totalStaffCount'] ?? 0).toInt();
-          totalCompletedStaffCount = (data['totalCompletedStaffCount'] ?? 0).toInt();
-          shortageAmount = (data['shortageAmount'] ?? 0).toDouble();
-          shortageCount = (data['shortageCount'] ?? 0).toInt();
-          excessCount = (data['excessCount'] ?? 0).toInt();
-          excessAmount = (data['excessAmount'] ?? 0).toDouble();
-          salesByCreditInfo = (data['salesByCreditInfo'] ?? 0).toDouble();
-          salesByCreditCountInfo = (data['salesByCreditCountInfo'] ?? 0).toInt();
-          totalSalesCouponAmount = (data['totalSalesCouponAmount'] ?? 0).toDouble();
-          totalSalesCouponCount = (data['totalSalesCouponCount'] ?? 0).toInt();
-          totalCouponBookSaleAmount = (data['totalCouponBookSaleAmount'] ?? 0).toDouble();
-          totalCouponBookSaleCount = (data['totalCouponBookSaleCount'] ?? 0).toInt();
-          totalDepositReturnBottles = (data['totalDepositReturnBottles'] ?? 0).toDouble();
-          saleByCouponAmount = (data['saleByCouponAmount'] ?? 0).toDouble();
-          couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
-          cashToCardTransfer = (data['cashToCardTransfer'] ?? 0).toDouble();
-          cardToCashTransfer = (data['cardToCashTransfer'] ?? 0).toDouble();
-          returnTotal = (data['returnTotal'] ?? 0).toDouble();
-          totalLostAmount = (data['totalLostAmount'] ?? 0).toDouble();
-          totalCouponsFromData = (data['totalCouponsFromData'] ?? 0).toInt();
-          totalCountByCard = (data['totalCountByCard'] ?? 0).toInt();
-          totalSalesByOnlineAmount = (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
-          totalCountByOnline = (data['totalCountByOnline'] ?? 0).toInt();
-
+          totalSalesAmount = toDouble(data['totalSalesAmount']);
+          totalSaleAmount = totalSalesAmount;
+          depositReturnedAmount = toDouble(data['depositReturnedAmount']);
+          depositReturnedCount = toInt(data['depositReturnedCount']);
+          totalSalesByCardAmount = toDouble(data['totalSalesByCardAmount']);
+          totalSalesByCashAmount = toDouble(data['totalSalesByCashAmount']);
+          totalSalesByCashAmountCount =
+              toInt(data['totalSalesByCashAmountCount']);
+          totalSalesByCorporateCustomers =
+              toDouble(data['totalSalesByCorporateCustomers']);
+          totalSalesByCorporateCustomersCount =
+              toInt(data['totalSalesByCorporateCustomersCount']);
+          totalPenalty = toDouble(data['totalPenalty']);
+          totalPenaltyCount = toInt(data['totalPenaltyCount']);
+          totalStaffCount = toInt(data['totalStaffCount']);
+          totalCompletedStaffCount = toInt(data['totalCompletedStaffCount']);
+          shortageAmount = toDouble(data['shortageAmount']);
+          shortageCount = toInt(data['shortageCount']);
+          excessCount = toInt(data['excessCount']);
+          excessAmount = toDouble(data['excessAmount']);
+          salesByCreditInfo = toDouble(data['salesByCreditInfo']);
+          salesByCreditCountInfo = toInt(data['salesByCreditCountInfo']);
+          totalSalesCouponAmount = toDouble(data['totalSalesCouponAmount']);
+          totalSalesCouponCount = toInt(data['totalSalesCouponCount']);
+          totalCouponBookSaleAmount =
+              toDouble(data['totalCouponBookSaleAmount']);
+          totalCouponBookSaleCount = toInt(data['totalCouponBookSaleCount']);
+          totalDepositReturnBottles =
+              toDouble(data['totalDepositReturnBottles']);
+          saleByCouponAmount = toDouble(data['saleByCouponAmount']);
+          couponReceivedCash = toDouble(data['couponReceivedCash']);
+          cashToCardTransfer = toDouble(data['cashToCardTransfer']);
+          cardToCashTransfer = toDouble(data['cardToCashTransfer']);
+          returnTotal = toDouble(data['returnTotal']);
+          totalLostAmount = toDouble(data['totalLostAmount']);
+          totalCouponsFromData = toInt(data['totalCouponsFromData']);
+          totalCountByCard = toInt(data['totalCountByCard']);
+          totalSalesByOnlineAmount = toDouble(data['totalSalesByOnlineAmount']);
+          totalCountByOnline = toInt(data['totalCountByOnline']);
         } else {
           throw Exception(
               jsonResponse['message'] ?? 'Failed to load report data');
@@ -7716,22 +8159,21 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         throw Exception('Server returned status code: ${response.statusCode}');
       }
     } on http.ClientException catch (e) {
-      // ADDED: Explicitly catch network errors
-      print("Network Error: Could not connect to the backend. Please check if the Node.js server is running on $backendUrl. Details: $e");
-      // Add a Toast/Snackbar here to tell the user: "Backend server is offline"
+      print(
+          "Network Error: Could not connect to the backend. Please check if the Node.js server is running on $backendUrl. Details: $e");
     } catch (e, stackTrace) {
       print("Exception while fetching region-wise sales report: $e");
       print(stackTrace);
-      // Add additional app exception logging / UI toast notification logic here
     } finally {
       isFetchingSalesReport = false;
-      notifyListeners();
+      safeNotifyListeners();
     }
   }
+
   /// For selected staff..........
   Future<void> fetchAllSalesCountAndAmountsForStaff(
       DateTime startDate, DateTime endDate, String staffId) async {
-    print("staffid...." + staffId);
+    print("staffid....$staffId");
     if (isFetchingSalesReport) {
       return;
     }
@@ -7847,13 +8289,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         db
             .collection("STAFF_DETAILS")
             .where("STAFF_JOB_ROLE",
-            whereIn: ["Sales Executive", "Salesman", "Driver"])
+                whereIn: ["Sales Executive", "Salesman", "Driver"])
             .count()
             .get(),
         db
             .collection("CASHIER_SETTLEMENT")
             .where("STAFF_JOB_ROLE",
-            whereIn: ["Sales Executive", "Salesman", "Driver"])
+                whereIn: ["Sales Executive", "Salesman", "Driver"])
             .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
             .count()
@@ -8011,7 +8453,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      debugPrint("djjjjjjjjjjjj : " + e.toString());
+      debugPrint("djjjjjjjjjjjj : $e");
     } finally {
       isFetchingSalesReport = false;
     }
@@ -9106,18 +9548,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //     session.end();
   //   }
   // }
-/// big query function fetchTotalProductsFromTotalSalesForHC
-    Future<void>
-    fetchTotalProductsFromTotalSalesForHC(
+  /// big query function fetchTotalProductsFromTotalSalesForHC
+  Future<void> fetchTotalProductsFromTotalSalesForHC(
       DateTime firstDate, DateTime endDate) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchTotalProductsFromTotalSalesForHC');
+    final session = FirestoreLogger.I
+        .startSession(functionName: 'fetchTotalProductsFromTotalSalesForHC');
     print("🔥 [FM Telemetry] fetchTotalProductsFromTotalSalesForHC started");
     try {
-      totalSalesProductsHistory.clear();
-      totalVatAmount = 0.0;
-      notifyListeners();
-
       // Format dates to YYYY-MM-DD
       final startDateStr =
           "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
@@ -9128,19 +9565,21 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final url = Uri.parse(
           "$backendUrl/api/finance-manager/total-products-sales-history-bigquery?startDate=$startDateStr&endDate=$endDateStr");
 
-      final response = await http.get(url);
+      final response = await http.get(url).timeout(const Duration(seconds: 60));
 
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
-          final data = jsonResponse['data'];
+          final data = jsonResponse['data'] as Map<String, dynamic>? ?? {};
 
-          // Assign results to variables
-          totalVatAmount = (data['totalVatAmount'] ?? 0.0).toDouble();
+          // Safe assignment
+          totalVatAmount =
+              (num.tryParse(data['totalVatAmount']?.toString() ?? '0') ?? 0.0)
+                  .toDouble();
           final List<dynamic> listData =
-              data['totalSalesProductsHistory'] ?? [];
+              data['totalSalesProductsHistory'] as List<dynamic>? ?? [];
           totalSalesProductsHistory = List<Map<String, dynamic>>.from(
-              listData.map((item) => Map<String, dynamic>.from(item)));
+              listData.map((item) => Map<String, dynamic>.from(item as Map)));
           print(
               "✅ [FM Telemetry] fetchTotalProductsFromTotalSalesForHC completed: ${totalSalesProductsHistory.length} items");
         } else {
@@ -9150,8 +9589,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       } else {
         throw Exception('Server returned status code: ${response.statusCode}');
       }
-
-      notifyListeners();
     } catch (e, stackTrace) {
       session.trackError(e.toString(), stackTrace);
       print(
@@ -9159,6 +9596,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       print(stackTrace);
     } finally {
       session.end();
+      safeNotifyListeners();
     }
   }
 
@@ -9210,7 +9648,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           final category = (productData["CATEGORY"] ?? "").toString();
 
           final productAgreementType =
-          (productData["AGREEMENT_TYPE"] ?? "").toString();
+              (productData["AGREEMENT_TYPE"] ?? "").toString();
 
           if (name.isNotEmpty &&
               (productAgreementType == "NEW" ||
@@ -9239,7 +9677,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // --- FIVE_GALLON_BOTTLE ---
       if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
         final bottleData =
-        Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
         // totalDeposit += (bottleData["DEPOSIT"] ?? 0).toDouble();
 
@@ -9875,10 +10313,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     );
     print("🔥 [FM Telemetry] fetchTotalProductsFromTotalSalesForBM started");
     try {
-      totalSalesProductsHistory.clear();
-      totalVatAmount = 0.0;
-      notifyListeners();
-
       // Format dates to YYYY-MM-DD
       final startDateStr =
           "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
@@ -9889,19 +10323,21 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final url = Uri.parse(
           "$backendUrl/api/finance-manager/region-wise-total-products-sales-history-bigquery?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
 
-      final response = await http.get(url);
+      final response = await http.get(url).timeout(const Duration(seconds: 60));
 
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
-          final data = jsonResponse['data'];
+          final data = jsonResponse['data'] as Map<String, dynamic>? ?? {};
 
-          // Assign results to variables
-          totalVatAmount = (data['totalVatAmount'] ?? 0.0).toDouble();
+          // Assign results to variables safely
+          totalVatAmount =
+              (num.tryParse(data['totalVatAmount']?.toString() ?? '0') ?? 0.0)
+                  .toDouble();
           final List<dynamic> listData =
-              data['totalSalesProductsHistory'] ?? [];
+              data['totalSalesProductsHistory'] as List<dynamic>? ?? [];
           totalSalesProductsHistory = List<Map<String, dynamic>>.from(
-              listData.map((item) => Map<String, dynamic>.from(item)));
+              listData.map((item) => Map<String, dynamic>.from(item as Map)));
           print(
               "✅ [FM Telemetry] fetchTotalProductsFromTotalSalesForBM completed: ${totalSalesProductsHistory.length} items");
         } else {
@@ -9911,8 +10347,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       } else {
         throw Exception('Server returned status code: ${response.statusCode}');
       }
-
-      notifyListeners();
     } catch (e, stackTrace) {
       session.trackError(e.toString(), stackTrace);
       print(
@@ -9920,9 +10354,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       print(stackTrace);
     } finally {
       session.end();
+      safeNotifyListeners();
     }
   }
-
 
   Future<void> fetchTotalProductsFromTotalSalesForBMCashier(
       DateTime firstDate, DateTime endDate, String cashierID) async {
@@ -9951,7 +10385,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final data = doc.data();
       final billId = doc.id;
       final fiveGallonVatAmount =
-      (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+          (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
@@ -10080,7 +10514,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           final agreement = (productData["AGREEMENT_TYPE"] ?? "").toString();
           final plan = (productData["PLAN"] ?? "").toString();
           final productVatAmount =
-          (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+              (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
           if (!(agreement == "NEW" ||
               agreement == "EXTRA" ||
@@ -10097,9 +10531,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           }
 
           double lineAmount = (category.toLowerCase() == "facility" ||
-              plan.toLowerCase() == "facility")
+                  plan.toLowerCase() == "facility")
               ? 0
-          // : quantity * price;
+              // : quantity * price;
               : productVatAmount;
           productMap[name]!['count'] += quantity;
           productMap[name]!['totalAmount'] += lineAmount;
@@ -10119,14 +10553,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // ----------------------------------------------------------
       if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
         final bottleData =
-        Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
         final agreementType = (data["AGREEMENT_TYPE"] ?? "").toString();
         if (agreementType == "NEW" || agreementType == "EXTRA") {
           double deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
           double depositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
 
-          final depositName = "Five Gallon Bottle Deposit";
+          const depositName = "Five Gallon Bottle Deposit";
 
           if (!productMap.containsKey(depositName)) {
             productMap[depositName] = {
@@ -10164,7 +10598,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           final quantity = (couponData["QUANTITY"] ?? 0).toDouble();
           final price = (couponData["PRICE"] ?? 0).toDouble();
           final couponVatAmount =
-          (couponData["COUPON_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+              (couponData["COUPON_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
 
           if (!productMap.containsKey(name)) {
@@ -10203,7 +10637,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     // Convert map to list (hide zeros)
     totalSalesProductsHistory = productMap.values
         .where((item) =>
-    (item['count'] ?? 0) > 0 || (item['totalAmount'] ?? 0) > 0)
+            (item['count'] ?? 0) > 0 || (item['totalAmount'] ?? 0) > 0)
         .toList();
 
     // Add summary row at the end
@@ -10222,6 +10656,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   /// fetch total recevied details page
   List<Map<String, dynamic>> customersByCashReceivedList = [];
+
   /// normal function fetchCustomersByCashReceivedForHC
   // Future<void> fetchCustomersByCashReceivedForHC(DateTime firstDate, DateTime endDate) async {
   //   customersByCashReceivedList.clear();
@@ -11196,9 +11631,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     );
     print("🔥 [FM Telemetry] fetchCustomersByCashReceivedForHC started");
     try {
-      customersByCashReceivedList.clear();
-      notifyListeners();
-
       // Format dates to YYYY-MM-DD
       final startDateStr =
           "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
@@ -11215,12 +11647,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
-          customersByCashReceivedList = List<Map<String, dynamic>>.from(
-              listData.map((item) {
-                final m = Map<String, dynamic>.from(item);
-                m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
-                return m;
-              }));
+          customersByCashReceivedList = listData.map((item) {
+            final m = item as Map<String, dynamic>;
+            if (m['customer code'] == null || m['customer code'] == '') {
+              m['customer code'] = m['CUSTOMER_CODE'] ?? '';
+            }
+            return m;
+          }).toList();
           await _enrichCustomerCodes(customersByCashReceivedList);
           print(
               "✅ [FM Telemetry] fetchCustomersByCashReceivedForHC completed: ${customersByCashReceivedList.length} items");
@@ -11243,7 +11676,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
 
-/// normal function fetchCustomersByCashReceivedForBM
+  /// normal function fetchCustomersByCashReceivedForBM
   // Future<void> fetchCustomersByCashReceivedForBM(
   //     DateTime firstDate, DateTime endDate, String regionId) async {
   //   SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -12215,7 +12648,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //       session.end();
   //     }
   //   }
-/// bigquery function fetchCustomersByCashReceivedForBM
+  /// bigquery function fetchCustomersByCashReceivedForBM
   Future<void> fetchCustomersByCashReceivedForBM(
       DateTime firstDate, DateTime endDate, String regionId) async {
     final session = FirestoreLogger.I.startSession(
@@ -12224,9 +12657,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     print(
         "🔥 [FM Telemetry] fetchCustomersByCashReceivedForBM started (regionId=$regionId)");
     try {
-      customersByCashReceivedList.clear();
-      notifyListeners();
-
       // Format dates to YYYY-MM-DD
       final startDateStr =
           "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
@@ -12235,8 +12665,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       // TODO: Replace with your actual backend URL base
       final url = Uri.parse(
-          "$backendUrl/api/finance-manager/region-wise-customers-by-cash-received-bigquery?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId"
-      );
+          "$backendUrl/api/finance-manager/region-wise-customers-by-cash-received-bigquery?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
 
       print(
           "Fetching region-wise customers by cash received from Node API: $url");
@@ -12246,12 +12675,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
-          customersByCashReceivedList = List<Map<String, dynamic>>.from(
-              listData.map((item) {
-                final m = Map<String, dynamic>.from(item);
-                m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
-                return m;
-              }));
+          customersByCashReceivedList = listData.map((item) {
+            final m = item as Map<String, dynamic>;
+            if (m['customer code'] == null || m['customer code'] == '') {
+              m['customer code'] = m['CUSTOMER_CODE'] ?? '';
+            }
+            return m;
+          }).toList();
           await _enrichCustomerCodes(customersByCashReceivedList);
           print(
               "✅ [FM Telemetry] fetchCustomersByCashReceivedForBM completed: ${customersByCashReceivedList.length} items");
@@ -12274,13 +12704,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
 
-
-
   Future<void> fetchCustomersByCashReceivedForBMCash(
-      DateTime firstDate,
-      DateTime endDate,
-      String cashierID,
-      ) async {
+    DateTime firstDate,
+    DateTime endDate,
+    String cashierID,
+  ) async {
     customersByCashReceivedList.clear();
     final startOfDay =
         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')} 00:00:00";
@@ -12323,9 +12751,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           continue;
         }
         final Map<String, dynamic> productsMap =
-        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-            ? Map<String, dynamic>.from(data["PRODUCTS"])
-            : {};
+            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                ? Map<String, dynamic>.from(data["PRODUCTS"])
+                : {};
 
         List<Map<String, dynamic>> productsList = [];
 
@@ -12349,7 +12777,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null &&
+                  (fg["DEPOSIT_PRICE"] as num).toDouble() > 0)
+              ? (fg["DEPOSIT_PRICE"] as num).toDouble()
+              : 20.0;
 
           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -12420,7 +12851,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           // ---------------- MAIN WATER PRODUCT ----------------
           if (mainQty > 0 && agreementType == "LOST") {
             final name =
-            agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water";
+                agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water";
 
             productsList.add({
               'productName': name,
@@ -12483,11 +12914,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               'category': product["CATEGORY"] ?? "",
               'price': data["AGREEMENT_TYPE"] == "LOST"
                   ? ((product["PLAN"] == "Deposit"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble()))
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()))
                   : (product["PLAN"] == "Facility"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble()),
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()),
               'qty': (product["QUANTITY"] ?? 0).toDouble(),
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
@@ -12576,7 +13007,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         // ---------------- FIVE GALLON ----------------
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null &&
+                  (fg["DEPOSIT_PRICE"] as num).toDouble() > 0)
+              ? (fg["DEPOSIT_PRICE"] as num).toDouble()
+              : 20.0;
 
           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -12665,9 +13099,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
         // ---------------- OTHER PRODUCTS ----------------
         final productsMap =
-        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-            ? Map<String, dynamic>.from(data["PRODUCTS"])
-            : {};
+            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                ? Map<String, dynamic>.from(data["PRODUCTS"])
+                : {};
 
         productsMap.forEach((key, value) {
           if (value is Map) {
@@ -12679,11 +13113,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               'category': product["CATEGORY"] ?? "",
               'price': agreementType == "LOST"
                   ? (plan == "Deposit"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble())
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble())
                   : (plan == "Facility"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble()),
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()),
               'qty': (product["QUANTITY"] ?? 0).toDouble(),
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
@@ -12715,7 +13149,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> fetchCustomersByCashReceivedForHCStaff(
       DateTime firstDate, DateTime endDate, String staffId) async {
-    print("clikedddddddddddddd" + staffId);
+    print("clikedddddddddddddd$staffId");
     customersByCashReceivedList.clear();
     final billsSnapshot = await db
         .collection('BILLS')
@@ -12782,734 +13216,34 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
   List<Map<String, dynamic>> customersByPaymentTypeList = [];
-  /// normal function fetchCustomersByPaymentType
-//   Future<void> fetchCustomersByPaymentType(DateTime firstDate, DateTime endDate,String fromWhere) async {
-//
-//     customersByPaymentTypeList.clear();
-//     final startOfDay =
-//         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')} 00:00:00";
-//
-//     final endOfDay =
-//         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
-//
-//     QuerySnapshot<Map<String, dynamic>>?  billsSnapshot;
-//     switch (fromWhere) {
-//       case "CASH":
-//         billsSnapshot = await db
-//             .collection('BILLS')
-//             .where("CASH", isGreaterThan: 0)
-//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-//             .get();
-//         break;
-//
-//       case "CARD":
-//         billsSnapshot = await db
-//             .collection('BILLS')
-//             .where("CARD", isGreaterThan: 0)
-//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-//             .get();
-//         break;
-//
-//       case "CREDIT":
-//         billsSnapshot = await db
-//             .collection('BILLS')
-//             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
-//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-//             .get();
-//         break;
-//
-//       case "LOST":
-//         billsSnapshot = await db
-//             .collection("SERVICE_AGREEMENTS")
-//             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-//             .get();
-//
-//         break;
-//
-//       default:
-//         break;
-//     }
-//     final serviceSnapshot = await db
-//         .collection('SERVICE_AGREEMENTS')
-//         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-//         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay).
-//     get();
-//
-//     customersByPaymentTypeList.clear();
-//
-//     if (billsSnapshot == null) return;
-//
-//
-//     for (var doc in billsSnapshot.docs) {
-//       print('${doc.id} Document ID');
-//
-//       final data = doc.data();
-//       final agreementType = data["AGREEMENT_TYPE"] ?? "";
-//
-//       final List<dynamic> agreements = data["AGREEMENTS"] != null
-//           ? List<dynamic>.from(data["AGREEMENTS"])
-//           : [];
-//       bool isCancelled = agreements.contains("CANCELLED");
-//       bool isLost = agreements.contains("LOST");
-//
-//       if (agreementType == "CANCEL" || (isCancelled && isLost)) {
-//         continue;
-//       }
-//       double totalAmount = 0;
-//
-//       if (fromWhere == "LOST") {
-//         totalAmount = (data["TOTAL_PRICE"] ?? 0).toDouble();
-//       } else if (fromWhere == "CREDIT") {
-//         totalAmount = (data["GRAND_TOTAL"] ?? 0).toDouble();
-//       } else {
-//         totalAmount = (data[fromWhere] ?? 0).toDouble();
-//       }
-//
-//       List<Map<String, dynamic>> productsList = [];
-//       if (data.containsKey("FOC_BOTTLES")) {
-//         final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
-//
-//         if (foc > 0) {
-//           productsList.add({
-//             'productName': "FOC Bottle",
-//             'category': "FOC Bottle",
-//             'price': 0.0,
-//             'qty': foc,
-//             'agreementType': agreementType,
-//             'plan': "",
-//             'productId': "",
-//             'returnProductId': "",
-//             'imageUrl': "",
-//           });
-//         }
-//       }
-// // ---------------- M_FOC BOTTLES (Added) ----------------
-//       if (data.containsKey("M_FOC_BOTTLES")) {
-//         final mFoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
-//         if (mFoc > 0) {
-//           productsList.add({
-//             'productName': "M FOC Bottle",
-//             'category': "FOC Bottle", // Grouping under same category
-//             'price': 0.0,
-//             'qty': mFoc,
-//             'agreementType': agreementType,
-//             'plan': "",
-//             'productId': "",
-//             'returnProductId': "",
-//             'imageUrl': "",
-//           });
-//         }
-//       }
-//       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-//         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-//
-//         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
-//         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
-//         final facilityCount = (fg["FACILITY"] ?? 0).toInt();
-//         final mainQty = totalQty - depositCount;
-//         double price = 0.0;
-//
-//         // ---------------- AGREEMENT TYPES ----------------
-//         if (agreementType == "LOST") {
-//           if (depositCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Deposit(Lost)",
-//               'category': "Five Gallon Deposit(Lost)",
-//               'price': 0.0,
-//               'qty': depositCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         } else if (agreementType == "NEW" || agreementType == "EXTRA") {
-//           if (depositCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Deposit",
-//               'category': "Five Gallon Deposit",
-//               'price': 20.0,
-//               'qty': depositCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         } else if (agreementType == "RETURN") {
-//           if (depositCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Deposit(Lost)",
-//               'category': "Five Gallon Deposit",
-//               'price': -20.0,
-//               'qty': depositCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         } else {
-//           if (depositCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Deposit",
-//               'category': "Five Gallon Deposit",
-//               'price': 20.0,
-//               'qty': depositCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         }
-//
-//         // ---------------- MAIN WATER PRODUCT ----------------
-//         if (mainQty > 0 && agreementType == "LOST") {
-//           final name =
-//           agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water";
-//
-//           productsList.add({
-//             'productName': name,
-//             'category': name,
-//             'price': price,
-//             'qty': totalQty.toDouble(),
-//             'agreementType': agreementType,
-//             'plan': "",
-//             'productId': "",
-//             'returnProductId': "",
-//             'imageUrl': "",
-//           });
-//         }
-//
-//         // ---------------- EXTRA WATER PRODUCT ----------------
-//         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
-//
-//         if (filled > 0) {
-//           final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-//
-//           productsList.add({
-//             'productName': "Water",
-//             'category': "Water",
-//             'price': price,
-//             'qty': filled,
-//             'agreementType': agreementType,
-//             'plan': "",
-//             'productId': "",
-//             'returnProductId': "",
-//             'imageUrl': "",
-//           });
-//         }
-//       } else {
-//         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
-//
-//         if (filled > 0) {
-//           final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-//
-//           productsList.add({
-//             'productName': "Water",
-//             'category': "Water",
-//             'price': price,
-//             'qty': filled,
-//             'agreementType': agreementType,
-//             'plan': "",
-//             'productId': "",
-//             'returnProductId': "",
-//             'imageUrl': "",
-//           });
-//         }
-//       }
-//
-//       if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
-//         final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
-//
-//         couponMap.forEach((key, value) {
-//           if (value is Map) {
-//             final coupon = Map<String, dynamic>.from(value);
-//
-//             productsList.add({
-//               'productName': coupon["NAME"] ?? key,
-//               'category': "Coupon",
-//               'price': (coupon["PRICE"] ?? 0).toDouble(),
-//               'qty': (coupon["QUANTITY"] ?? 0).toDouble(),
-//               'agreementType': "",
-//               'plan': "",
-//               'productId': coupon["COUPON_ID"] ?? "",
-//               'returnProductId': "",
-//               'imageUrl': coupon["IMAGE_URL"] ?? "",
-//             });
-//           }
-//         });
-//       }
-//
-//       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
-//         final Map<String, dynamic> productsMap =
-//         Map<String, dynamic>.from(data["PRODUCTS"]);
-//
-//         productsMap.forEach((key, value) {
-//           if (value is Map) {
-//             final product = Map<String, dynamic>.from(value);
-//             final plan = product["PLAN"] ?? "";
-//             final category = product["CATEGORY"] ?? "";
-//             final agreementType = product["AGREEMENT_TYPE"] ?? "";
-//
-//             ///  SKIP CONDITIONS
-//             if ((category == "Accessories" && plan == "Facility") &&
-//                 (agreementType == "NEW" || agreementType == "EXTRA")) {
-//               return;
-//             }
-//             final String productStatus =
-//             (product["PRODUCT_STATUS"] ?? '').toString();
-//             if (productStatus == 'COUPON_PRODUCT') return;
-//             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
-//             if (fromWhere == "LOST") {
-//               final int focCount = (product["FOC"] ?? 0) as int;
-//               final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
-//               if (normalQty > 0) {
-//                 productsList.add({
-//                   'productId': product["PRODUCT_ID"] ?? "",
-//                   'productName': product["NAME"] ?? "",
-//                   'category': product["CATEGORY"] ?? "",
-//                   'price': data["AGREEMENT_TYPE"] == "LOST"
-//                       ? ((product["PLAN"] == "Deposit"
-//                       ? 0.0
-//                       : (product["PRICE"] ?? 0).toDouble()))
-//                       : (product["PLAN"] == "Facility"
-//                       ? 0.0
-//                       : (product["PRICE"] ?? 0).toDouble()),
-//                   'originalPrice': (product["ORIGINAL_PRICE"] ?? 0).toDouble(),
-//                   'qty': normalQty,
-//                   'agreementType': product["AGREEMENT_TYPE"] ?? "",
-//                   'plan': product["PLAN"] ?? "",
-//                   'billId': product["BILL_ID"] ?? "",
-//                   'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-//                   'imageUrl': product["IMAGE_URL"] ?? "",
-//                 });
-//               }
-//               if (focCount > 0) {
-//                 productsList.add({
-//                   'productName': "${product["NAME"] ?? ""}(FOC)",
-//                   'category': product["CATEGORY"] ?? "",
-//                   'price': 0.0,
-//                   'qty': focCount.toDouble(),
-//                   'agreementType': product["AGREEMENT_TYPE"] ?? "",
-//                   'plan': product["PLAN"] ?? "",
-//                   'productId': product["PRODUCT_ID"] ?? "",
-//                   'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-//                   'imageUrl': product["IMAGE_URL"] ?? "",
-//                 });
-//               }
-//             } else {
-//               final int focCount = (product["FOC"] ?? 0) as int;
-//               final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
-//               if (normalQty > 0) {
-//                 productsList.add({
-//                   'productName': product["NAME"] ?? "",
-//                   'category': product["CATEGORY"] ?? "",
-//                   'price': data["AGREEMENT_TYPE"] == "LOST"
-//                       ? ((product["PLAN"] == "Deposit"
-//                       ? 0.0
-//                       : (product["PRICE"] ?? 0).toDouble()))
-//                       : (product["PLAN"] == "Facility"
-//                       ? 0.0
-//                       : (product["PRICE"] ?? 0).toDouble()),
-//                   'qty': normalQty,
-//                   'agreementType': product["AGREEMENT_TYPE"] ?? "",
-//                   'plan': product["PLAN"] ?? "",
-//                   'productId': product["PRODUCT_ID"] ?? "",
-//                   'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-//                   'imageUrl': product["IMAGE_URL"] ?? "",
-//                 });
-//               }
-//
-//               if (focCount > 0) {
-//                 productsList.add({
-//                   'productName': "${product["NAME"] ?? ""}(FOC)",
-//                   'category': product["CATEGORY"] ?? "",
-//                   'price': 0.0,
-//                   'qty': focCount.toDouble(),
-//                   'agreementType': product["AGREEMENT_TYPE"] ?? "",
-//                   'plan': product["PLAN"] ?? "",
-//                   'productId': product["PRODUCT_ID"] ?? "",
-//                   'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-//                   'imageUrl': product["IMAGE_URL"] ?? "",
-//                 });
-//               }
-//             }
-//           }
-//         });
-//       }
-//
-//       customersByPaymentTypeList.add({
-//         'customer name': data["CUSTOMER_NAME"] ?? "",
-//         'route': data["ROUTE_NUMBER"] ?? "",
-//         'customer phone': data["CUSTOMER_PHONE"] ?? "",
-//         'customer id': data["CUSTOMER_ID"] ?? "",
-//         'totalAmount': totalAmount,
-//         // 'time': data["ADDED_BY_DATE"] != null
-//         //     ? data["ADDED_BY_DATE"].toDate()
-//         //     : DateTime.now(),
-//         'products': productsList,
-//         'time': data["ADDED_BY_DATE"] != null
-//             ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
-//             : DateTime.now(),
-//       });
-//     }
-//     // cancelled with lost and cancel
-//     for (var doc in serviceSnapshot.docs) {
-//       final data = doc.data();
-//
-//       final List<dynamic> agreements = data["AGREEMENTS"] != null
-//           ? List<dynamic>.from(data["AGREEMENTS"])
-//           : [];
-//
-//       bool isCancelled = agreements.contains("CANCELLED");
-//       bool isLost = agreements.contains("LOST");
-//
-//       final agreementType = data["AGREEMENT_TYPE"] ?? "";
-//       if (agreementType == "LOST" &&
-//           data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
-//         List<Map<String, dynamic>> productsList = [];
-//
-//         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-//           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-//           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
-//
-//           if (totalQty > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Bottle(Lost)",
-//               'category': "Five Gallon Bottle(Lost)",
-//               'price': 0.0,
-//               'qty': totalQty.toDouble(),
-//               'agreementType': "LOST",
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         }
-//
-//         final productsMap =
-//         (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-//             ? Map<String, dynamic>.from(data["PRODUCTS"])
-//             : {};
-//
-//         productsMap.forEach((key, value) {
-//           if (value is Map) {
-//             final product = Map<String, dynamic>.from(value);
-//             final productName = product["NAME"] ?? "";
-//             final category = product["CATEGORY"] ?? "";
-//             final plan = product["PLAN"] ?? "";
-//             final agreementType = product["AGREEMENT_TYPE"] ?? "";
-//
-//             ///  SKIP CONDITIONS
-//             if ((category == "Accessories" && plan == "Facility") &&
-//                 (agreementType == "NEW" || agreementType == "EXTRA")) {
-//               return;
-//             }
-//             final String productStatus =
-//             (product["PRODUCT_STATUS"] ?? '').toString();
-//             if (productStatus == 'COUPON_PRODUCT') return;
-//             productsList.add({
-//               'productName': "$productName(Lost)",
-//               'category': product["CATEGORY"] ?? "",
-//               'price': (product["PRICE"] ?? 0).toDouble(),
-//               'qty': (product["QUANTITY"] ?? 0).toDouble(),
-//               'agreementType': "LOST",
-//               'plan': product["PLAN"] ?? "",
-//               'productId': product["PRODUCT_ID"] ?? "",
-//               'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-//               'imageUrl': product["IMAGE_URL"] ?? "",
-//             });
-//           }
-//         });
-//
-//         customersByPaymentTypeList.add({
-//           'customer name': data["CUSTOMER_NAME"] ?? "",
-//           'route': data["ROUTE_NUMBER"] ?? "",
-//           'customer phone': data["CUSTOMER_PHONE"] ?? "",
-//           'customer id': data["CUSTOMER_ID"] ?? "",
-//           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-//           'by card': 0.0,
-//           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-//           'time': data["ADDED_BY_DATE"] != null
-//               ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
-//               : DateTime.now(),
-//           'products': productsList,
-//         });
-//
-//         continue;
-//       }
-//
-//       /// ---- VALID AGREEMENT FILTER ----
-//       bool isValidService = agreementType == "CANCEL" ||
-//           (agreementType == "LOST" && isCancelled && isLost);
-//
-//       if (!isValidService) continue;
-//
-//       List<Map<String, dynamic>> productsList = [];
-//
-//       // ---------------- FOC ----------------
-//       if (data.containsKey("FOC_BOTTLES")) {
-//         final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
-//
-//         if (foc > 0) {
-//           productsList.add({
-//             'productName': "FOC Bottle",
-//             'category': "FOC Bottle",
-//             'price': 0.0,
-//             'qty': foc,
-//             'agreementType': agreementType,
-//             'plan': "",
-//             'productId': "",
-//             'returnProductId': "",
-//             'imageUrl': "",
-//           });
-//         }
-//       }
-//
-//       // ---------------- FIVE GALLON ----------------
-//       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-//         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-//
-//         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
-//         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
-//         final facilityCount = (fg["FACILITY"] ?? 0).toInt();
-//         final mainQty = totalQty - depositCount;
-//
-//         // LOST CASE
-//         if (agreementType == "LOST") {
-//           if (depositCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Deposit(Lost)",
-//               'category': "Five Gallon Deposit(Lost)",
-//               'price': 0.0,
-//               'qty': depositCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//
-//           if (mainQty > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Bottle(Lost)",
-//               'category': "Five Gallon Bottle(Lost)",
-//               'price': 0.0,
-//               'qty': totalQty.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         }
-//
-//         // CANCEL CASE
-//         if (agreementType == "CANCEL" && fromWhere != "LOST") {
-//           print("wsdffffffffffffff");
-//           if (depositCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Deposit(cancel)",
-//               'category': "Five Gallon Deposit(cancel)",
-//               'price': -20.0,
-//               'qty': depositCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//
-//           if (facilityCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon(cancel)",
-//               'category': "Five Gallon(cancel)",
-//               'price': agreementType == "CANCEL" ? 0.0 : 20,
-//               'qty': facilityCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//
-//           final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
-//           final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-//
-//           if (filled > 0) {
-//             productsList.add({
-//               'productName': "Water",
-//               'category': "Water",
-//               'price': price,
-//               'qty': filled,
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         }
-//       }
-//
-//       // ---------------- OTHER PRODUCTS ----------------
-//       final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-//           ? Map<String, dynamic>.from(data["PRODUCTS"])
-//           : {};
-//
-//       productsMap.forEach((key, value) {
-//         if (value is Map) {
-//           final product = Map<String, dynamic>.from(value);
-//           final plan = product["PLAN"] ?? "";
-//           final category = product["CATEGORY"] ?? "";
-//           final agreementType = product["AGREEMENT_TYPE"] ?? "";
-//
-//           ///  SKIP CONDITIONS
-//           if ((category == "Accessories" && plan == "Facility") &&
-//               (agreementType == "NEW" || agreementType == "EXTRA")) {
-//             return;
-//           }
-//           final String productStatus =
-//           (product["PRODUCT_STATUS"] ?? '').toString();
-//           if (productStatus == 'COUPON_PRODUCT') return;
-//           productsList.add({
-//             'productName': product["NAME"] ?? "",
-//             'category': product["CATEGORY"] ?? "",
-//             'price': agreementType == "LOST"
-//                 ? (plan == "Deposit" ? 0.0 : (product["PRICE"] ?? 0).toDouble())
-//                 : (plan == "Facility"
-//                 ? 0.0
-//                 : (product["PRICE"] ?? 0).toDouble()),
-//             'qty': (product["QUANTITY"] ?? 0).toDouble(),
-//             'agreementType': product["AGREEMENT_TYPE"] ?? "",
-//             'plan': plan,
-//             'productId': product["PRODUCT_ID"] ?? "",
-//             'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-//             'imageUrl': product["IMAGE_URL"] ?? "",
-//           });
-//         }
-//       });
-//
-//       if (agreementType == "CANCEL" && fromWhere != "LOST") {
-//         print("eeeeeeeeeeeeeee");
-//         customersByPaymentTypeList.add({
-//           'customer name': data["CUSTOMER_NAME"] ?? "",
-//           'route': data["ROUTE_NUMBER"] ?? "",
-//           'customer phone': data["CUSTOMER_PHONE"] ?? "",
-//           'customer id': data["CUSTOMER_ID"] ?? "",
-//           'by cash': (data["CASH"] ?? 0).toDouble(),
-//           'by card': (data["CARD"] ?? 0).toDouble(),
-//           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-//           'time': data["ADDED_BY_DATE"] != null
-//               ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
-//               : DateTime.now(),
-//           'products': productsList,
-//         });
-//       } else if (agreementType == "LOST") {
-//         print("fffffffffffffffff");
-//
-//         customersByPaymentTypeList.add({
-//           'customer name': data["CUSTOMER_NAME"] ?? "",
-//           'route': data["ROUTE_NUMBER"] ?? "",
-//           'customer phone': data["CUSTOMER_PHONE"] ?? "",
-//           'customer id': data["CUSTOMER_ID"] ?? "",
-//           'by cash': (data["CASH"] ?? 0).toDouble(),
-//           'by card': (data["CARD"] ?? 0).toDouble(),
-//           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-//           'time': data["ADDED_BY_DATE"] != null
-//               ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
-//               : DateTime.now(),
-//           'products': productsList,
-//         });
-//       } else {
-//         print("rggggggggggggggggg");
-//
-//         continue;
-//       }
-//     }
-//
-//     notifyListeners();
-//   }
-  /// backend function fetchCustomersByPaymentType
-
-  // Future<void> fetchCustomersByPaymentType(
-  //     DateTime firstDate, DateTime endDate, String fromWhere) async {
-  //   final session = FirestoreLogger.I.startSession(
-  //     functionName: 'fetchCustomersByPaymentType',
-  //   );
-  //   print(
-  //       "🔥 [FM Telemetry] fetchCustomersByPaymentType started (paymentType=$fromWhere)");
-  //   try {
-  //     customersByPaymentTypeList.clear();
-  //     notifyListeners();
-  //
-  //     // Format dates to YYYY-MM-DD
-  //     final startDateStr =
-  //         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
-  //     final endDateStr =
-  //         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
-  //
-  //     // TODO: Replace with your actual backend URL base
-  //     final url = Uri.parse(
-  //         "$backendUrl/api/finance-manager/customers-by-payment-type?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere");
-  //
-  //     print("Fetching customers by payment type from Node API: $url");
-  //     final response = await http.get(url);
-  //
-  //     if (response.statusCode == 200) {
-  //       final jsonResponse = jsonDecode(response.body);
-  //       if (jsonResponse['success'] == true) {
-  //         final List<dynamic> listData = jsonResponse['data'] ?? [];
-  //         customersByPaymentTypeList = List<Map<String, dynamic>>.from(
-  //             listData.map((item) => Map<String, dynamic>.from(item)));
-  //         print(
-  //             "✅ [FM Telemetry] fetchCustomersByPaymentType completed: ${customersByPaymentTypeList.length} items");
-  //       } else {
-  //         throw Exception(jsonResponse['message'] ??
-  //             'Failed to load customers by payment type report');
-  //       }
-  //     } else {
-  //       throw Exception('Server returned status code: ${response.statusCode}');
-  //     }
-  //
-  //     notifyListeners();
-  //   } catch (e, stackTrace) {
-  //     session.trackError(e.toString(), stackTrace);
-  //     print(
-  //         "❌ [FM Telemetry] Exception while fetching customers by payment type report: $e");
-  //     print(stackTrace);
-  //   } finally {
-  //     session.end();
-  //   }
-  // }
-/// bigquery function fetchCustomersByPaymentType
+  bool isLoadingMorePaymentTypes = false;
+  bool hasMorePaymentTypes = true;
+  int currentPaymentTypeOffset = 0;
+  static const int paymentTypePageSize = 100;
+  String currentPaymentType = '';
+  DateTime? currentPaymentStartDate;
+  DateTime? currentPaymentEndDate;
+  String currentPaymentRegionId = '';
 
   Future<void> fetchCustomersByPaymentType(
-      DateTime firstDate, DateTime endDate, String fromWhere) async {
+      DateTime firstDate, DateTime endDate, String fromWhere,
+      {int limit = 100, int offset = 0, bool isLoadMore = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomersByPaymentType',
     );
     print(
-        "🔥 [FM Telemetry] fetchCustomersByPaymentType started (paymentType=$fromWhere)");
+        "🔥 [FM Telemetry] fetchCustomersByPaymentType started (paymentType=$fromWhere, limit=$limit, offset=$offset, isLoadMore=$isLoadMore)");
     try {
-      customersByPaymentTypeList.clear();
-      notifyListeners();
+      if (!isLoadMore) {
+        customersByPaymentTypeList.clear();
+        currentPaymentStartDate = firstDate;
+        currentPaymentEndDate = endDate;
+        currentPaymentType = fromWhere;
+        currentPaymentRegionId = '';
+        currentPaymentTypeOffset = 0;
+        hasMorePaymentTypes = true;
+      }
+      // Do not notifyListeners() here to avoid premature dashboard rebuilding while dialog mounts
 
       // Format dates to YYYY-MM-DD
       final startDateStr =
@@ -13517,9 +13251,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final endDateStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
-      // TODO: Replace with your actual backend URL base
-      final url = Uri.parse(
-          "$backendUrl/api/finance-manager/customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere");
+      String urlStr =
+          "$backendUrl/api/finance-manager/customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere";
+      if (limit > 0) {
+        urlStr += "&limit=$limit&offset=$offset";
+      }
+      final url = Uri.parse(urlStr);
 
       print("Fetching customers by payment type from Node API: $url");
       final response = await http.get(url);
@@ -13528,41 +13265,55 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
-          customersByPaymentTypeList = List<Map<String, dynamic>>.from(
-              listData.map((item) {
-                final m = Map<String, dynamic>.from(item);
-                m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
-                m['REFERENCE_CODE'] = (m['REFERENCE_CODE'] ??
-                        m['reference_code'] ??
-                        m['referenceCode'] ??
-                        m['PAYMENT_REFERENCE'] ??
-                        m['REFERENCE_NO'] ??
-                        m['REF_CODE'] ??
-                        '')
-                    .toString()
-                    .trim();
-                m['paymentStatus'] = (m['PAYMENT_LINK_STATUS'] ??
-                        m['BANK_TRANSFER_STATUS'] ??
-                        m['paymentStatus'] ??
-                        m['PAYMENT_STATUS'] ??
-                        m['status'] ??
-                        '')
-                    .toString()
-                    .trim();
-                m['PAYMENT_LINK_STATUS'] = (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '').toString().trim();
-                m['BANK_TRANSFER_STATUS'] = (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '').toString().trim();
-                m['paymentMethod'] = (m['paymentMethod'] ??
-                        m['payment_method'] ??
-                        (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
-                        (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
-                        '')
-                    .toString()
-                    .trim();
-                return m;
-              }));
-          await _enrichCustomerCodes(customersByPaymentTypeList);
+          final List<Map<String, dynamic>> processed =
+              List<Map<String, dynamic>>.generate(listData.length, (i) {
+            final raw = listData[i];
+            final m = raw is Map<String, dynamic>
+                ? raw
+                : Map<String, dynamic>.from(raw as Map);
+            final custCode = m['customer code'] ?? m['CUSTOMER_CODE'];
+            m['customer code'] =
+                (custCode != null && custCode.toString().isNotEmpty)
+                    ? custCode.toString()
+                    : '-';
+            m['REFERENCE_CODE'] =
+                (m['REFERENCE_CODE'] ?? m['reference_code'] ?? m['referenceCode'] ?? m['PAYMENT_REFERENCE'] ?? m['REFERENCE_NO'] ?? m['REF_CODE'] ?? '')
+                    .toString();
+            m['paymentStatus'] =
+                (m['paymentStatus'] ?? m['PAYMENT_LINK_STATUS'] ?? m['BANK_TRANSFER_STATUS'] ?? m['PAYMENT_STATUS'] ?? m['status'] ?? '')
+                    .toString();
+            m['PAYMENT_LINK_STATUS'] =
+                (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '')
+                    .toString();
+            m['BANK_TRANSFER_STATUS'] =
+                (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '')
+                    .toString();
+            m['paymentMethod'] = (m['paymentMethod'] ??
+                    m['payment_method'] ??
+                    (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
+                    (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
+                    '')
+                .toString();
+            return m;
+          }, growable: true);
+
+          if (isLoadMore) {
+            customersByPaymentTypeList.addAll(processed);
+            currentPaymentTypeOffset += processed.length;
+          } else {
+            customersByPaymentTypeList = processed;
+            currentPaymentTypeOffset = processed.length;
+          }
+
+          if (limit > 0) {
+            hasMorePaymentTypes = processed.length >= limit;
+          } else {
+            hasMorePaymentTypes = false;
+          }
+
+          await _enrichCustomerCodes(processed);
           print(
-              "✅ [FM Telemetry] fetchCustomersByPaymentType completed: ${customersByPaymentTypeList.length} items");
+              "✅ [FM Telemetry] fetchCustomersByPaymentType completed: ${customersByPaymentTypeList.length} items (hasMore=$hasMorePaymentTypes)");
         } else {
           throw Exception(jsonResponse['message'] ??
               'Failed to load customers by payment type report');
@@ -13584,7 +13335,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> fetchCustomersByPaymentTypeStaff(DateTime firstDate,
       DateTime endDate, String fromWhere, String staffId) async {
-    print("clikedddddddddddddd" + staffId);
+    print("clikedddddddddddddd$staffId");
     customersByPaymentTypeList.clear();
 
     QuerySnapshot<Map<String, dynamic>>? billsSnapshot;
@@ -13608,12 +13359,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             .get();
         break;
       case "CREDIT":
-      // billsSnapshot = await db.collection('BILLS')
-      //     .where("ADDED_BY_ID", isEqualTo: staffId)
-      //     .where("CREDIT", isGreaterThan: 0)
-      //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-      //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-      //     .get();
+        // billsSnapshot = await db.collection('BILLS')
+        //     .where("ADDED_BY_ID", isEqualTo: staffId)
+        //     .where("CREDIT", isGreaterThan: 0)
+        //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        //     .get();
 
         billsSnapshot = await db
             .collection('BILLS')
@@ -13669,745 +13420,26 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-  /// backend function fetchCustomersByPaymentTypeForBM
-//   Future<void> fetchCustomersByPaymentTypeForBM(DateTime firstDate, DateTime endDate,String fromWhere,String regionId) async {
-//
-//     customersByPaymentTypeList.clear();
-//     SharedPreferences prefs = await SharedPreferences.getInstance();
-//     // String? regionId = prefs.getString('regionId');
-//
-//     final startOfDay =
-//         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')} 00:00:00";
-//
-//     final endOfDay =
-//         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
-//
-//     QuerySnapshot<Map<String, dynamic>>?  billsSnapshot;
-//     switch (fromWhere) {
-//       case "CASH":
-//         billsSnapshot = await db
-//             .collection('BILLS')
-//             .where("REGION_ID", isEqualTo: regionId)
-//             .where("CASH", isGreaterThan: 0)
-//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-//             .get();
-//         break;
-//
-//       case "CARD":
-//         billsSnapshot = await db
-//             .collection('BILLS')
-//             .where("REGION_ID", isEqualTo: regionId)
-//             .where("CARD", isGreaterThan: 0)
-//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-//             .get();
-//         break;
-//
-//       case "CREDIT":
-//         billsSnapshot = await db
-//             .collection('BILLS')
-//             .where("REGION_ID", isEqualTo: regionId)
-//             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
-//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-//             .get();
-//         break;
-//
-//       case "LOST":
-//         billsSnapshot = await db
-//             .collection("SERVICE_AGREEMENTS")
-//             .where("REGION_ID", isEqualTo: regionId)
-//             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-//             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-//             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-//             .get();
-//
-//         break;
-//
-//       default:
-//         break;
-//     }
-//     final serviceSnapshot = await db
-//         .collection('SERVICE_AGREEMENTS')
-//         .where("REGION_ID", isEqualTo: regionId)
-//         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-//         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay).
-//     get();
-//
-//     customersByPaymentTypeList.clear();
-//
-//     if (billsSnapshot == null) return;
-//
-//
-//     for (var doc in billsSnapshot.docs) {
-//       print('${doc.id} Document ID');
-//
-//       final data = doc.data();
-//       final agreementType = data["AGREEMENT_TYPE"] ?? "";
-//
-//       final List<dynamic> agreements = data["AGREEMENTS"] != null
-//           ? List<dynamic>.from(data["AGREEMENTS"])
-//           : [];
-//       bool isCancelled = agreements.contains("CANCELLED");
-//       bool isLost = agreements.contains("LOST");
-//
-//       if (agreementType == "CANCEL" || (isCancelled && isLost)) {
-//         continue;
-//       }
-//       double totalAmount = 0;
-//
-//       if (fromWhere == "LOST") {
-//         totalAmount = (data["TOTAL_PRICE"] ?? 0).toDouble();
-//       } else if (fromWhere == "CREDIT") {
-//         totalAmount = (data["GRAND_TOTAL"] ?? 0).toDouble();
-//       } else {
-//         totalAmount = (data[fromWhere] ?? 0).toDouble();
-//       }
-//
-//       List<Map<String, dynamic>> productsList = [];
-//       if (data.containsKey("FOC_BOTTLES")) {
-//         final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
-//
-//         if (foc > 0) {
-//           productsList.add({
-//             'productName': "FOC Bottle",
-//             'category': "FOC Bottle",
-//             'price': 0.0,
-//             'qty': foc,
-//             'agreementType': agreementType,
-//             'plan': "",
-//             'productId': "",
-//             'returnProductId': "",
-//             'imageUrl': "",
-//           });
-//         }
-//       }
-// // ---------------- M_FOC BOTTLES (Added) ----------------
-//       if (data.containsKey("M_FOC_BOTTLES")) {
-//         final mFoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
-//         if (mFoc > 0) {
-//           productsList.add({
-//             'productName': "M FOC Bottle",
-//             'category': "FOC Bottle", // Grouping under same category
-//             'price': 0.0,
-//             'qty': mFoc,
-//             'agreementType': agreementType,
-//             'plan': "",
-//             'productId': "",
-//             'returnProductId': "",
-//             'imageUrl': "",
-//           });
-//         }
-//       }
-//       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-//         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-//
-//         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
-//         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
-//         final facilityCount = (fg["FACILITY"] ?? 0).toInt();
-//         final mainQty = totalQty - depositCount;
-//         double price = 0.0;
-//
-//         // ---------------- AGREEMENT TYPES ----------------
-//         if (agreementType == "LOST") {
-//           if (depositCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Deposit(Lost)",
-//               'category': "Five Gallon Deposit(Lost)",
-//               'price': 0.0,
-//               'qty': depositCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         } else if (agreementType == "NEW" || agreementType == "EXTRA") {
-//           if (depositCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Deposit",
-//               'category': "Five Gallon Deposit",
-//               'price': 20.0,
-//               'qty': depositCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         } else if (agreementType == "RETURN") {
-//           if (depositCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Deposit(Lost)",
-//               'category': "Five Gallon Deposit",
-//               'price': -20.0,
-//               'qty': depositCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         } else {
-//           if (depositCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Deposit",
-//               'category': "Five Gallon Deposit",
-//               'price': 20.0,
-//               'qty': depositCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         }
-//
-//         // ---------------- MAIN WATER PRODUCT ----------------
-//         if (mainQty > 0 && agreementType == "LOST") {
-//           final name =
-//           agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water";
-//
-//           productsList.add({
-//             'productName': name,
-//             'category': name,
-//             'price': price,
-//             'qty': totalQty.toDouble(),
-//             'agreementType': agreementType,
-//             'plan': "",
-//             'productId': "",
-//             'returnProductId': "",
-//             'imageUrl': "",
-//           });
-//         }
-//
-//         // ---------------- EXTRA WATER PRODUCT ----------------
-//         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
-//
-//         if (filled > 0) {
-//           final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-//
-//           productsList.add({
-//             'productName': "Water",
-//             'category': "Water",
-//             'price': price,
-//             'qty': filled,
-//             'agreementType': agreementType,
-//             'plan': "",
-//             'productId': "",
-//             'returnProductId': "",
-//             'imageUrl': "",
-//           });
-//         }
-//       } else {
-//         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
-//
-//         if (filled > 0) {
-//           final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-//
-//           productsList.add({
-//             'productName': "Water",
-//             'category': "Water",
-//             'price': price,
-//             'qty': filled,
-//             'agreementType': agreementType,
-//             'plan': "",
-//             'productId': "",
-//             'returnProductId': "",
-//             'imageUrl': "",
-//           });
-//         }
-//       }
-//
-//       if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
-//         final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
-//
-//         couponMap.forEach((key, value) {
-//           if (value is Map) {
-//             final coupon = Map<String, dynamic>.from(value);
-//
-//             productsList.add({
-//               'productName': coupon["NAME"] ?? key,
-//               'category': "Coupon",
-//               'price': (coupon["PRICE"] ?? 0).toDouble(),
-//               'qty': (coupon["QUANTITY"] ?? 0).toDouble(),
-//               'agreementType': "",
-//               'plan': "",
-//               'productId': coupon["COUPON_ID"] ?? "",
-//               'returnProductId': "",
-//               'imageUrl': coupon["IMAGE_URL"] ?? "",
-//             });
-//           }
-//         });
-//       }
-//
-//       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
-//         final Map<String, dynamic> productsMap =
-//         Map<String, dynamic>.from(data["PRODUCTS"]);
-//
-//         productsMap.forEach((key, value) {
-//           if (value is Map) {
-//             final product = Map<String, dynamic>.from(value);
-//             final plan = product["PLAN"] ?? "";
-//             final category = product["CATEGORY"] ?? "";
-//             final agreementType = product["AGREEMENT_TYPE"] ?? "";
-//
-//             ///  SKIP CONDITIONS
-//             if ((category == "Accessories" && plan == "Facility") &&
-//                 (agreementType == "NEW" || agreementType == "EXTRA")) {
-//               return;
-//             }
-//             final String productStatus =
-//             (product["PRODUCT_STATUS"] ?? '').toString();
-//             if (productStatus == 'COUPON_PRODUCT') return;
-//             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
-//             if (fromWhere == "LOST") {
-//               final int focCount = (product["FOC"] ?? 0) as int;
-//               final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
-//               if (normalQty > 0) {
-//                 productsList.add({
-//                   'productId': product["PRODUCT_ID"] ?? "",
-//                   'productName': product["NAME"] ?? "",
-//                   'category': product["CATEGORY"] ?? "",
-//                   'price': data["AGREEMENT_TYPE"] == "LOST"
-//                       ? ((product["PLAN"] == "Deposit"
-//                       ? 0.0
-//                       : (product["PRICE"] ?? 0).toDouble()))
-//                       : (product["PLAN"] == "Facility"
-//                       ? 0.0
-//                       : (product["PRICE"] ?? 0).toDouble()),
-//                   'originalPrice': (product["ORIGINAL_PRICE"] ?? 0).toDouble(),
-//                   'qty': normalQty,
-//                   'agreementType': product["AGREEMENT_TYPE"] ?? "",
-//                   'plan': product["PLAN"] ?? "",
-//                   'billId': product["BILL_ID"] ?? "",
-//                   'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-//                   'imageUrl': product["IMAGE_URL"] ?? "",
-//                 });
-//               }
-//               if (focCount > 0) {
-//                 productsList.add({
-//                   'productName': "${product["NAME"] ?? ""}(FOC)",
-//                   'category': product["CATEGORY"] ?? "",
-//                   'price': 0.0,
-//                   'qty': focCount.toDouble(),
-//                   'agreementType': product["AGREEMENT_TYPE"] ?? "",
-//                   'plan': product["PLAN"] ?? "",
-//                   'productId': product["PRODUCT_ID"] ?? "",
-//                   'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-//                   'imageUrl': product["IMAGE_URL"] ?? "",
-//                 });
-//               }
-//             } else {
-//               final int focCount = (product["FOC"] ?? 0) as int;
-//               final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
-//               if (normalQty > 0) {
-//                 productsList.add({
-//                   'productName': product["NAME"] ?? "",
-//                   'category': product["CATEGORY"] ?? "",
-//                   'price': data["AGREEMENT_TYPE"] == "LOST"
-//                       ? ((product["PLAN"] == "Deposit"
-//                       ? 0.0
-//                       : (product["PRICE"] ?? 0).toDouble()))
-//                       : (product["PLAN"] == "Facility"
-//                       ? 0.0
-//                       : (product["PRICE"] ?? 0).toDouble()),
-//                   'qty': normalQty,
-//                   'agreementType': product["AGREEMENT_TYPE"] ?? "",
-//                   'plan': product["PLAN"] ?? "",
-//                   'productId': product["PRODUCT_ID"] ?? "",
-//                   'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-//                   'imageUrl': product["IMAGE_URL"] ?? "",
-//                 });
-//               }
-//
-//               if (focCount > 0) {
-//                 productsList.add({
-//                   'productName': "${product["NAME"] ?? ""}(FOC)",
-//                   'category': product["CATEGORY"] ?? "",
-//                   'price': 0.0,
-//                   'qty': focCount.toDouble(),
-//                   'agreementType': product["AGREEMENT_TYPE"] ?? "",
-//                   'plan': product["PLAN"] ?? "",
-//                   'productId': product["PRODUCT_ID"] ?? "",
-//                   'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-//                   'imageUrl': product["IMAGE_URL"] ?? "",
-//                 });
-//               }
-//             }
-//           }
-//         });
-//       }
-//
-//       customersByPaymentTypeList.add({
-//         'customer name': data["CUSTOMER_NAME"] ?? "",
-//         'route': data["ROUTE_NUMBER"] ?? "",
-//         'customer phone': data["CUSTOMER_PHONE"] ?? "",
-//         'customer id': data["CUSTOMER_ID"] ?? "",
-//         'totalAmount': totalAmount,
-//         // 'time': data["ADDED_BY_DATE"] != null
-//         //     ? data["ADDED_BY_DATE"].toDate()
-//         //     : DateTime.now(),
-//         'products': productsList,
-//         'time': data["ADDED_BY_DATE"] != null
-//             ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
-//             : DateTime.now(),
-//       });
-//     }
-//     // cancelled with lost and cancel
-//     for (var doc in serviceSnapshot.docs) {
-//       final data = doc.data();
-//
-//       final List<dynamic> agreements = data["AGREEMENTS"] != null
-//           ? List<dynamic>.from(data["AGREEMENTS"])
-//           : [];
-//
-//       bool isCancelled = agreements.contains("CANCELLED");
-//       bool isLost = agreements.contains("LOST");
-//
-//       final agreementType = data["AGREEMENT_TYPE"] ?? "";
-//       if (agreementType == "LOST" &&
-//           data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
-//         List<Map<String, dynamic>> productsList = [];
-//
-//         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-//           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-//           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
-//
-//           if (totalQty > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Bottle(Lost)",
-//               'category': "Five Gallon Bottle(Lost)",
-//               'price': 0.0,
-//               'qty': totalQty.toDouble(),
-//               'agreementType': "LOST",
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         }
-//
-//         final productsMap =
-//         (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-//             ? Map<String, dynamic>.from(data["PRODUCTS"])
-//             : {};
-//
-//         productsMap.forEach((key, value) {
-//           if (value is Map) {
-//             final product = Map<String, dynamic>.from(value);
-//             final productName = product["NAME"] ?? "";
-//             final category = product["CATEGORY"] ?? "";
-//             final plan = product["PLAN"] ?? "";
-//             final agreementType = product["AGREEMENT_TYPE"] ?? "";
-//
-//             ///  SKIP CONDITIONS
-//             if ((category == "Accessories" && plan == "Facility") &&
-//                 (agreementType == "NEW" || agreementType == "EXTRA")) {
-//               return;
-//             }
-//             final String productStatus =
-//             (product["PRODUCT_STATUS"] ?? '').toString();
-//             if (productStatus == 'COUPON_PRODUCT') return;
-//             productsList.add({
-//               'productName': "$productName(Lost)",
-//               'category': product["CATEGORY"] ?? "",
-//               'price': (product["PRICE"] ?? 0).toDouble(),
-//               'qty': (product["QUANTITY"] ?? 0).toDouble(),
-//               'agreementType': "LOST",
-//               'plan': product["PLAN"] ?? "",
-//               'productId': product["PRODUCT_ID"] ?? "",
-//               'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-//               'imageUrl': product["IMAGE_URL"] ?? "",
-//             });
-//           }
-//         });
-//
-//         customersByPaymentTypeList.add({
-//           'customer name': data["CUSTOMER_NAME"] ?? "",
-//           'route': data["ROUTE_NUMBER"] ?? "",
-//           'customer phone': data["CUSTOMER_PHONE"] ?? "",
-//           'customer id': data["CUSTOMER_ID"] ?? "",
-//           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-//           'by card': 0.0,
-//           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-//           'time': data["ADDED_BY_DATE"] != null
-//               ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
-//               : DateTime.now(),
-//           'products': productsList,
-//         });
-//
-//         continue;
-//       }
-//
-//       /// ---- VALID AGREEMENT FILTER ----
-//       bool isValidService = agreementType == "CANCEL" ||
-//           (agreementType == "LOST" && isCancelled && isLost);
-//
-//       if (!isValidService) continue;
-//
-//       List<Map<String, dynamic>> productsList = [];
-//
-//       // ---------------- FOC ----------------
-//       if (data.containsKey("FOC_BOTTLES")) {
-//         final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
-//
-//         if (foc > 0) {
-//           productsList.add({
-//             'productName': "FOC Bottle",
-//             'category': "FOC Bottle",
-//             'price': 0.0,
-//             'qty': foc,
-//             'agreementType': agreementType,
-//             'plan': "",
-//             'productId': "",
-//             'returnProductId': "",
-//             'imageUrl': "",
-//           });
-//         }
-//       }
-//
-//       // ---------------- FIVE GALLON ----------------
-//       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-//         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-//
-//         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
-//         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
-//         final facilityCount = (fg["FACILITY"] ?? 0).toInt();
-//         final mainQty = totalQty - depositCount;
-//
-//         // LOST CASE
-//         if (agreementType == "LOST") {
-//           if (depositCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Deposit(Lost)",
-//               'category': "Five Gallon Deposit(Lost)",
-//               'price': 0.0,
-//               'qty': depositCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//
-//           if (mainQty > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Bottle(Lost)",
-//               'category': "Five Gallon Bottle(Lost)",
-//               'price': 0.0,
-//               'qty': totalQty.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         }
-//
-//         // CANCEL CASE
-//         if (agreementType == "CANCEL" && fromWhere != "LOST") {
-//           print("wsdffffffffffffff");
-//           if (depositCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon Deposit(cancel)",
-//               'category': "Five Gallon Deposit(cancel)",
-//               'price': -20.0,
-//               'qty': depositCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//
-//           if (facilityCount > 0) {
-//             productsList.add({
-//               'productName': "Five Gallon(cancel)",
-//               'category': "Five Gallon(cancel)",
-//               'price': agreementType == "CANCEL" ? 0.0 : 20,
-//               'qty': facilityCount.toDouble(),
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//
-//           final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
-//           final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-//
-//           if (filled > 0) {
-//             productsList.add({
-//               'productName': "Water",
-//               'category': "Water",
-//               'price': price,
-//               'qty': filled,
-//               'agreementType': agreementType,
-//               'plan': "",
-//               'productId': "",
-//               'returnProductId': "",
-//               'imageUrl': "",
-//             });
-//           }
-//         }
-//       }
-//
-//       // ---------------- OTHER PRODUCTS ----------------
-//       final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-//           ? Map<String, dynamic>.from(data["PRODUCTS"])
-//           : {};
-//
-//       productsMap.forEach((key, value) {
-//         if (value is Map) {
-//           final product = Map<String, dynamic>.from(value);
-//           final plan = product["PLAN"] ?? "";
-//           final category = product["CATEGORY"] ?? "";
-//           final agreementType = product["AGREEMENT_TYPE"] ?? "";
-//
-//           ///  SKIP CONDITIONS
-//           if ((category == "Accessories" && plan == "Facility") &&
-//               (agreementType == "NEW" || agreementType == "EXTRA")) {
-//             return;
-//           }
-//           final String productStatus =
-//           (product["PRODUCT_STATUS"] ?? '').toString();
-//           if (productStatus == 'COUPON_PRODUCT') return;
-//           productsList.add({
-//             'productName': product["NAME"] ?? "",
-//             'category': product["CATEGORY"] ?? "",
-//             'price': agreementType == "LOST"
-//                 ? (plan == "Deposit" ? 0.0 : (product["PRICE"] ?? 0).toDouble())
-//                 : (plan == "Facility"
-//                 ? 0.0
-//                 : (product["PRICE"] ?? 0).toDouble()),
-//             'qty': (product["QUANTITY"] ?? 0).toDouble(),
-//             'agreementType': product["AGREEMENT_TYPE"] ?? "",
-//             'plan': plan,
-//             'productId': product["PRODUCT_ID"] ?? "",
-//             'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-//             'imageUrl': product["IMAGE_URL"] ?? "",
-//           });
-//         }
-//       });
-//
-//       if (agreementType == "CANCEL" && fromWhere != "LOST") {
-//         print("eeeeeeeeeeeeeee");
-//         customersByPaymentTypeList.add({
-//           'customer name': data["CUSTOMER_NAME"] ?? "",
-//           'route': data["ROUTE_NUMBER"] ?? "",
-//           'customer phone': data["CUSTOMER_PHONE"] ?? "",
-//           'customer id': data["CUSTOMER_ID"] ?? "",
-//           'by cash': (data["CASH"] ?? 0).toDouble(),
-//           'by card': (data["CARD"] ?? 0).toDouble(),
-//           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-//           'time': data["ADDED_BY_DATE"] != null
-//               ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
-//               : DateTime.now(),
-//           'products': productsList,
-//         });
-//       } else if (agreementType == "LOST") {
-//         print("fffffffffffffffff");
-//
-//         customersByPaymentTypeList.add({
-//           'customer name': data["CUSTOMER_NAME"] ?? "",
-//           'route': data["ROUTE_NUMBER"] ?? "",
-//           'customer phone': data["CUSTOMER_PHONE"] ?? "",
-//           'customer id': data["CUSTOMER_ID"] ?? "",
-//           'by cash': (data["CASH"] ?? 0).toDouble(),
-//           'by card': (data["CARD"] ?? 0).toDouble(),
-//           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-//           'time': data["ADDED_BY_DATE"] != null
-//               ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
-//               : DateTime.now(),
-//           'products': productsList,
-//         });
-//       } else {
-//         print("rggggggggggggggggg");
-//
-//         continue;
-//       }
-//     }
-//
-//     notifyListeners();
-//   }
-
-  /// backend function fetchCustomersByPaymentTypeForBM
-
-  // Future<void> fetchCustomersByPaymentTypeForBM(DateTime firstDate,
-  //     DateTime endDate, String fromWhere, String regionId) async {
-  //   final session = FirestoreLogger.I.startSession(
-  //     functionName: 'fetchCustomersByPaymentTypeForBM',
-  //   );
-  //   print(
-  //       "🔥 [FM Telemetry] fetchCustomersByPaymentTypeForBM started (fromWhere=$fromWhere, regionId=$regionId)");
-  //   try {
-  //     customersByPaymentTypeList.clear();
-  //     notifyListeners();
-  //
-  //     // Format dates to YYYY-MM-DD
-  //     final startDateStr =
-  //         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
-  //     final endDateStr =
-  //         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
-  //     print(
-  //         "DEBUG >>> fetchCustomersByPaymentTypeForBM called with regionId: $regionId");
-  //     // TODO: Replace with your actual backend URL base
-  //     final url = Uri.parse(
-  //         "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId");
-  //
-  //     print(
-  //         "Fetching region-wise customers by payment type from Node API: $url");
-  //     final response = await http.get(url);
-  //
-  //     if (response.statusCode == 200) {
-  //       final jsonResponse = jsonDecode(response.body);
-  //       if (jsonResponse['success'] == true) {
-  //         final List<dynamic> listData = jsonResponse['data'] ?? [];
-  //         customersByPaymentTypeList = List<Map<String, dynamic>>.from(
-  //             listData.map((item) => Map<String, dynamic>.from(item)));
-  //         print(
-  //             "✅ [FM Telemetry] fetchCustomersByPaymentTypeForBM completed: ${customersByPaymentTypeList.length} items");
-  //       } else {
-  //         throw Exception(jsonResponse['message'] ??
-  //             'Failed to load region customers by payment type report');
-  //       }
-  //     } else {
-  //       throw Exception('Server returned status code: ${response.statusCode}');
-  //     }
-  //
-  //     notifyListeners();
-  //   } catch (e, stackTrace) {
-  //     session.trackError(e.toString(), stackTrace);
-  //     print(
-  //         "❌ [FM Telemetry] Exception while fetching region-wise customers by payment type report: $e");
-  //     print(stackTrace);
-  //   } finally {
-  //     session.end();
-  //   }
-  // }
-/// big query function fetchCustomersByPaymentTypeForBM
 
   Future<void> fetchCustomersByPaymentTypeForBM(DateTime firstDate,
-      DateTime endDate, String fromWhere, String regionId) async {
+      DateTime endDate, String fromWhere, String regionId,
+      {int limit = 100, int offset = 0, bool isLoadMore = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomersByPaymentTypeForBM',
     );
     print(
-        "🔥 [FM Telemetry] fetchCustomersByPaymentTypeForBM started (fromWhere=$fromWhere, regionId=$regionId)");
+        "🔥 [FM Telemetry] fetchCustomersByPaymentTypeForBM started (fromWhere=$fromWhere, regionId=$regionId, limit=$limit, offset=$offset, isLoadMore=$isLoadMore)");
     try {
-      customersByPaymentTypeList.clear();
-      notifyListeners();
+      if (!isLoadMore) {
+        customersByPaymentTypeList.clear();
+        currentPaymentStartDate = firstDate;
+        currentPaymentEndDate = endDate;
+        currentPaymentType = fromWhere;
+        currentPaymentRegionId = regionId;
+        currentPaymentTypeOffset = 0;
+        hasMorePaymentTypes = true;
+      }
+      // Do not notifyListeners() here to avoid premature dashboard rebuilding while dialog mounts
 
       // Format dates to YYYY-MM-DD
       final startDateStr =
@@ -14416,9 +13448,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
       print(
           "DEBUG >>> fetchCustomersByPaymentTypeForBM called with regionId: $regionId");
-      // TODO: Replace with your actual backend URL base
-      final url = Uri.parse(
-          "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId");
+
+      String urlStr =
+          "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId";
+      if (limit > 0) {
+        urlStr += "&limit=$limit&offset=$offset";
+      }
+      final url = Uri.parse(urlStr);
 
       print(
           "Fetching region-wise customers by payment type from Node API: $url");
@@ -14428,41 +13464,55 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
-          customersByPaymentTypeList = List<Map<String, dynamic>>.from(
-              listData.map((item) {
-                final m = Map<String, dynamic>.from(item);
-                m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
-                m['REFERENCE_CODE'] = (m['REFERENCE_CODE'] ??
-                        m['reference_code'] ??
-                        m['referenceCode'] ??
-                        m['PAYMENT_REFERENCE'] ??
-                        m['REFERENCE_NO'] ??
-                        m['REF_CODE'] ??
-                        '')
-                    .toString()
-                    .trim();
-                m['paymentStatus'] = (m['PAYMENT_LINK_STATUS'] ??
-                        m['BANK_TRANSFER_STATUS'] ??
-                        m['paymentStatus'] ??
-                        m['PAYMENT_STATUS'] ??
-                        m['status'] ??
-                        '')
-                    .toString()
-                    .trim();
-                m['PAYMENT_LINK_STATUS'] = (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '').toString().trim();
-                m['BANK_TRANSFER_STATUS'] = (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '').toString().trim();
-                m['paymentMethod'] = (m['paymentMethod'] ??
-                        m['payment_method'] ??
-                        (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
-                        (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
-                        '')
-                    .toString()
-                    .trim();
-                return m;
-              }));
-          await _enrichCustomerCodes(customersByPaymentTypeList);
+          final List<Map<String, dynamic>> processed =
+              List<Map<String, dynamic>>.generate(listData.length, (i) {
+            final raw = listData[i];
+            final m = raw is Map<String, dynamic>
+                ? raw
+                : Map<String, dynamic>.from(raw as Map);
+            final custCode = m['customer code'] ?? m['CUSTOMER_CODE'];
+            m['customer code'] =
+                (custCode != null && custCode.toString().isNotEmpty)
+                    ? custCode.toString()
+                    : '-';
+            m['REFERENCE_CODE'] =
+                (m['REFERENCE_CODE'] ?? m['reference_code'] ?? m['referenceCode'] ?? m['PAYMENT_REFERENCE'] ?? m['REFERENCE_NO'] ?? m['REF_CODE'] ?? '')
+                    .toString();
+            m['paymentStatus'] =
+                (m['paymentStatus'] ?? m['PAYMENT_LINK_STATUS'] ?? m['BANK_TRANSFER_STATUS'] ?? m['PAYMENT_STATUS'] ?? m['status'] ?? '')
+                    .toString();
+            m['PAYMENT_LINK_STATUS'] =
+                (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '')
+                    .toString();
+            m['BANK_TRANSFER_STATUS'] =
+                (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '')
+                    .toString();
+            m['paymentMethod'] = (m['paymentMethod'] ??
+                    m['payment_method'] ??
+                    (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
+                    (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
+                    '')
+                .toString();
+            return m;
+          }, growable: true);
+
+          if (isLoadMore) {
+            customersByPaymentTypeList.addAll(processed);
+            currentPaymentTypeOffset += processed.length;
+          } else {
+            customersByPaymentTypeList = processed;
+            currentPaymentTypeOffset = processed.length;
+          }
+
+          if (limit > 0) {
+            hasMorePaymentTypes = processed.length >= limit;
+          } else {
+            hasMorePaymentTypes = false;
+          }
+
+          await _enrichCustomerCodes(processed);
           print(
-              "✅ [FM Telemetry] fetchCustomersByPaymentTypeForBM completed: ${customersByPaymentTypeList.length} items");
+              "✅ [FM Telemetry] fetchCustomersByPaymentTypeForBM completed: ${customersByPaymentTypeList.length} items (hasMore=$hasMorePaymentTypes)");
         } else {
           throw Exception(jsonResponse['message'] ??
               'Failed to load region customers by payment type report');
@@ -14480,6 +13530,99 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     } finally {
       session.end();
     }
+  }
+
+  Future<void> loadMoreCustomersByPaymentType() async {
+    if (isLoadingMorePaymentTypes || !hasMorePaymentTypes) return;
+    if (currentPaymentStartDate == null || currentPaymentEndDate == null) return;
+    isLoadingMorePaymentTypes = true;
+    notifyListeners();
+
+    try {
+      if (currentPaymentRegionId.isEmpty || currentPaymentRegionId == "All") {
+        await fetchCustomersByPaymentType(
+          currentPaymentStartDate!,
+          currentPaymentEndDate!,
+          currentPaymentType,
+          limit: paymentTypePageSize,
+          offset: currentPaymentTypeOffset,
+          isLoadMore: true,
+        );
+      } else {
+        await fetchCustomersByPaymentTypeForBM(
+          currentPaymentStartDate!,
+          currentPaymentEndDate!,
+          currentPaymentType,
+          currentPaymentRegionId,
+          limit: paymentTypePageSize,
+          offset: currentPaymentTypeOffset,
+          isLoadMore: true,
+        );
+      }
+    } finally {
+      isLoadingMorePaymentTypes = false;
+      notifyListeners();
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchAllCustomersForExcel({
+    required DateTime firstDate,
+    required DateTime endDate,
+    required String fromWhere,
+    String? regionId,
+  }) async {
+    final startDateStr =
+        "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+    final String urlStr = (regionId != null && regionId.isNotEmpty && regionId != "All")
+        ? "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId"
+        : "$backendUrl/api/finance-manager/customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere";
+    try {
+      final response = await http.get(Uri.parse(urlStr));
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          final List<Map<String, dynamic>> processed =
+              List<Map<String, dynamic>>.generate(listData.length, (i) {
+            final raw = listData[i];
+            final m = raw is Map<String, dynamic>
+                ? raw
+                : Map<String, dynamic>.from(raw as Map);
+            final custCode = m['customer code'] ?? m['CUSTOMER_CODE'];
+            m['customer code'] =
+                (custCode != null && custCode.toString().isNotEmpty)
+                    ? custCode.toString()
+                    : '-';
+            m['REFERENCE_CODE'] =
+                (m['REFERENCE_CODE'] ?? m['reference_code'] ?? m['referenceCode'] ?? m['PAYMENT_REFERENCE'] ?? m['REFERENCE_NO'] ?? m['REF_CODE'] ?? '')
+                    .toString();
+            m['paymentStatus'] =
+                (m['paymentStatus'] ?? m['PAYMENT_LINK_STATUS'] ?? m['BANK_TRANSFER_STATUS'] ?? m['PAYMENT_STATUS'] ?? m['status'] ?? '')
+                    .toString();
+            m['PAYMENT_LINK_STATUS'] =
+                (m['PAYMENT_LINK_STATUS'] ?? m['paymentLinkStatus'] ?? '')
+                    .toString();
+            m['BANK_TRANSFER_STATUS'] =
+                (m['BANK_TRANSFER_STATUS'] ?? m['bankTransferStatus'] ?? '')
+                    .toString();
+            m['paymentMethod'] = (m['paymentMethod'] ??
+                    m['payment_method'] ??
+                    (m['BANK_TYPE'] is Map ? m['BANK_TYPE']['TYPE'] : null) ??
+                    (m['CARD_TYPE'] is Map ? m['CARD_TYPE']['TYPE'] : null) ??
+                    '')
+                .toString();
+            return m;
+          }, growable: true);
+          await _enrichCustomerCodes(processed);
+          return processed;
+        }
+      }
+    } catch (e) {
+      print("Error fetching all customers for Excel: $e");
+    }
+    return customersByPaymentTypeList;
   }
 
   Future<void> fetchCustomersByPaymentTypeForBMCash(DateTime firstDate,
@@ -14609,7 +13752,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       }
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-        final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
+        final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null &&
+                (fg["DEPOSIT_PRICE"] as num).toDouble() > 0)
+            ? (fg["DEPOSIT_PRICE"] as num).toDouble()
+            : 20.0;
 
         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -14679,7 +13825,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         // ---------------- MAIN WATER PRODUCT ----------------
         if (mainQty > 0 && agreementType == "LOST") {
           final name =
-          agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water";
+              agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water";
 
           productsList.add({
             'productName': name,
@@ -14832,7 +13978,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
         final Map<String, dynamic> productsMap =
-        Map<String, dynamic>.from(data["PRODUCTS"]);
+            Map<String, dynamic>.from(data["PRODUCTS"]);
 
         productsMap.forEach((key, value) {
           if (value is Map) {
@@ -14846,11 +13992,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 'category': product["CATEGORY"] ?? "",
                 'price': data["AGREEMENT_TYPE"] == "LOST"
                     ? ((product["PLAN"] == "Deposit"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()))
+                        ? 0.0
+                        : (product["PRICE"] ?? 0).toDouble()))
                     : (product["PLAN"] == "Facility"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()),
+                        ? 0.0
+                        : (product["PRICE"] ?? 0).toDouble()),
                 'originalPrice': (product["ORIGINAL_PRICE"] ?? 0).toDouble(),
                 'qty': (product["QUANTITY"] ?? 0).toDouble(),
                 'agreementType': product["AGREEMENT_TYPE"] ?? "",
@@ -14865,11 +14011,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                 'category': product["CATEGORY"] ?? "",
                 'price': data["AGREEMENT_TYPE"] == "LOST"
                     ? ((product["PLAN"] == "Deposit"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()))
+                        ? 0.0
+                        : (product["PRICE"] ?? 0).toDouble()))
                     : (product["PLAN"] == "Facility"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()),
+                        ? 0.0
+                        : (product["PRICE"] ?? 0).toDouble()),
                 'qty': (product["QUANTITY"] ?? 0).toDouble(),
                 'agreementType': product["AGREEMENT_TYPE"] ?? "",
                 'plan': product["PLAN"] ?? "",
@@ -14941,7 +14087,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // ---------------- FIVE GALLON ----------------
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-        final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
+        final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null &&
+                (fg["DEPOSIT_PRICE"] as num).toDouble() > 0)
+            ? (fg["DEPOSIT_PRICE"] as num).toDouble()
+            : 20.0;
 
         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -15044,8 +14193,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             'price': agreementType == "LOST"
                 ? (plan == "Deposit" ? 0.0 : (product["PRICE"] ?? 0).toDouble())
                 : (plan == "Facility"
-                ? 0.0
-                : (product["PRICE"] ?? 0).toDouble()),
+                    ? 0.0
+                    : (product["PRICE"] ?? 0).toDouble()),
             'qty': (product["QUANTITY"] ?? 0).toDouble(),
             'agreementType': product["AGREEMENT_TYPE"] ?? "",
             'plan': plan,
@@ -15097,6 +14246,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+
   /// normal function fetchShortageOrExcess
   // Future<void> fetchShortageOrExcess( DateTime firstDate, DateTime endDate,String type) async {
   //   print("clikedddddddddddddd");
@@ -15205,11 +14355,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchShortageOrExcess',
     );
-    print("🔥 [FM Telemetry] fetchShortageOrExcess started (type=$type)");
+    final stopwatch = Stopwatch()..start();
+    print("🔥 [FM Telemetry] fetchShortageOrExcess started (type=$type, firstDate=$firstDate, endDate=$endDate)");
     try {
-      print("clicked shortage/excess");
       customersByPaymentTypeList.clear();
-      notifyListeners();
 
       // Format dates to YYYY-MM-DD
       final startDateStr =
@@ -15217,20 +14366,36 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final endDateStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
-      // TODO: Replace with your actual backend URL base
-      final url = Uri.parse("$backendUrl/api/finance-manager/shortage-or-excess-bigquery?startDate=$startDateStr&endDate=$endDateStr&type=$type");
+      final url = Uri.parse(
+          "$backendUrl/api/finance-manager/shortage-or-excess-bigquery?startDate=$startDateStr&endDate=$endDateStr&type=$type");
 
       print("Fetching shortage or excess from Node API: $url");
-      final response = await http.get(url);
+      final response = await http.get(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+      ).timeout(const Duration(seconds: 45));
 
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
           customersByPaymentTypeList = List<Map<String, dynamic>>.from(
-              listData.map((item) => Map<String, dynamic>.from(item)));
+              listData.map((item) => Map<String, dynamic>.from(item as Map)));
+
+          final totalQty = customersByPaymentTypeList.fold<int>(
+            0,
+            (sum, item) => sum + ((item['quantity'] ?? 0) as int),
+          );
+          final totalAmt = customersByPaymentTypeList.fold<double>(
+            0.0,
+            (sum, item) => sum + (((item['price'] ?? 0.0) as num).toDouble() * ((item['quantity'] ?? 0) as int)),
+          );
+
           print(
-              "✅ [FM Telemetry] fetchShortageOrExcess completed: ${customersByPaymentTypeList.length} items");
+              "✅ [FM Telemetry] fetchShortageOrExcess completed: ${customersByPaymentTypeList.length} items (Total Qty: $totalQty, Total Amt: ${totalAmt.toStringAsFixed(2)} AED) in ${stopwatch.elapsedMilliseconds}ms");
         } else {
           throw Exception(jsonResponse['message'] ??
               'Failed to load shortage/excess report');
@@ -15238,14 +14403,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       } else {
         throw Exception('Server returned status code: ${response.statusCode}');
       }
-
-      notifyListeners();
     } catch (e, stackTrace) {
       session.trackError(e.toString(), stackTrace);
       print(
           "❌ [FM Telemetry] Exception while fetching shortage or excess report: $e");
       print(stackTrace);
     } finally {
+      notifyListeners();
       session.end();
     }
   }
@@ -15257,7 +14421,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
     try {
       QuerySnapshot<Map<String, dynamic>> snapshot = await db
           .collection('SHORTAGE_OR_EXCESS')
@@ -15416,11 +14580,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchShortageOrExcessForBM',
     );
+    final stopwatch = Stopwatch()..start();
     print(
-        "🔥 [FM Telemetry] fetchShortageOrExcessForBM started (type=$type, regionId=$regionId)");
+        "🔥 [FM Telemetry] fetchShortageOrExcessForBM started (type=$type, regionId=$regionId, firstDate=$firstDate, endDate=$endDate)");
     try {
       customersByPaymentTypeList.clear();
-      notifyListeners();
 
       // Format dates to YYYY-MM-DD
       final startDateStr =
@@ -15428,20 +14592,36 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final endDateStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
-      // TODO: Replace with your actual backend URL base
-      final url = Uri.parse("$backendUrl/api/finance-manager/region-wise-shortage-or-excess-bigquery?startDate=$startDateStr&endDate=$endDateStr&type=$type&regionId=$regionId");
+      final url = Uri.parse(
+          "$backendUrl/api/finance-manager/region-wise-shortage-or-excess-bigquery?startDate=$startDateStr&endDate=$endDateStr&type=$type&regionId=$regionId");
 
       print("Fetching region-wise shortage or excess from Node API: $url");
-      final response = await http.get(url);
+      final response = await http.get(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+      ).timeout(const Duration(seconds: 45));
 
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
           customersByPaymentTypeList = List<Map<String, dynamic>>.from(
-              listData.map((item) => Map<String, dynamic>.from(item)));
+              listData.map((item) => Map<String, dynamic>.from(item as Map)));
+
+          final totalQty = customersByPaymentTypeList.fold<int>(
+            0,
+            (sum, item) => sum + ((item['quantity'] ?? 0) as int),
+          );
+          final totalAmt = customersByPaymentTypeList.fold<double>(
+            0.0,
+            (sum, item) => sum + (((item['price'] ?? 0.0) as num).toDouble() * ((item['quantity'] ?? 0) as int)),
+          );
+
           print(
-              "✅ [FM Telemetry] fetchShortageOrExcessForBM completed: ${customersByPaymentTypeList.length} items");
+              "✅ [FM Telemetry] fetchShortageOrExcessForBM completed: ${customersByPaymentTypeList.length} items (Total Qty: $totalQty, Total Amt: ${totalAmt.toStringAsFixed(2)} AED) in ${stopwatch.elapsedMilliseconds}ms");
         } else {
           throw Exception(jsonResponse['message'] ??
               'Failed to load shortage/excess report');
@@ -15449,14 +14629,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       } else {
         throw Exception('Server returned status code: ${response.statusCode}');
       }
-
-      notifyListeners();
     } catch (e, stackTrace) {
       session.trackError(e.toString(), stackTrace);
       print(
           "❌ [FM Telemetry] Exception while fetching shortage or excess report: $e");
       print(stackTrace);
     } finally {
+      notifyListeners();
       session.end();
     }
   }
@@ -15467,7 +14646,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
     SharedPreferences prefs = await SharedPreferences.getInstance();
     // String? regionId = prefs.getString('regionId');
     try {
@@ -15545,9 +14724,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   /// backend fucntion
   fetchCouponSales(
-      DateTime startDate,
-      DateTime endDate,
-      ) async {
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCouponSales',
     );
@@ -15595,9 +14774,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
   fetchCouponSalesBook(
-      DateTime startDate,
-      DateTime endDate,
-      ) async {
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
     final snapshot = await db
         .collection("BILLS")
         .where("STATUS", isEqualTo: "COMPLETED")
@@ -15956,7 +15135,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //   }
   // }
   /// big query   function fetchDepositReturns
-Future<void> fetchDepositReturns(
+  Future<void> fetchDepositReturns(
       String fromWhere, DateTime firstDate, DateTime endDate) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchDepositReturns',
@@ -15982,13 +15161,23 @@ Future<void> fetchDepositReturns(
         if (json['success'] == true) {
           final d = json['data'];
           totalDepositReturnCount = d['totalDepositReturnCount'] ?? 0;
+          // Read pre-computed total from backend (avoids client-side recompute)
+          if (d['totalDepositReturnAmount'] != null) {
+            totalDepositReturnAmount = (d['totalDepositReturnAmount'] as num).toDouble();
+          }
           depositReturnList = List<Map<String, dynamic>>.from(
               (d['depositReturnList'] as List).map((e) {
-                final m = Map<String, dynamic>.from(e);
-                m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
-                return m;
-              }));
-          await _enrichCustomerCodes(depositReturnList);
+            final m = Map<String, dynamic>.from(e);
+            m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
+            return m;
+          }));
+          // Only call enrichment if any customer code is still missing
+          final needsEnrich = depositReturnList.any((m) =>
+              (m['customer code'] ?? '').toString().isEmpty ||
+              m['customer code'] == '-');
+          if (needsEnrich) {
+            await _enrichCustomerCodes(depositReturnList);
+          }
           print(
               "✅ [FM Telemetry] fetchDepositReturns completed: ${depositReturnList.length} items");
         } else {
@@ -16170,9 +15359,9 @@ Future<void> fetchDepositReturns(
       final endStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
-      final url = Uri.parse("$backendUrl/api/finance-manager/region-wise-deposit-returns"
+      final url = Uri.parse(
+          "$backendUrl/api/finance-manager/region-wise-deposit-returns"
           "?startDate=$startStr&endDate=$endStr&regionId=$regionId&useBigQuery=true");
-
 
       print("Fetching region-wise deposit returns from Node API: $url");
       final response = await http.get(url);
@@ -16182,13 +15371,23 @@ Future<void> fetchDepositReturns(
         if (json['success'] == true) {
           final d = json['data'];
           totalDepositReturnCount = d['totalDepositReturnCount'] ?? 0;
+          // Read pre-computed total from backend (avoids client-side recompute)
+          if (d['totalDepositReturnAmount'] != null) {
+            totalDepositReturnAmount = (d['totalDepositReturnAmount'] as num).toDouble();
+          }
           depositReturnList = List<Map<String, dynamic>>.from(
               (d['depositReturnList'] as List).map((e) {
-                final m = Map<String, dynamic>.from(e);
-                m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
-                return m;
-              }));
-          await _enrichCustomerCodes(depositReturnList);
+            final m = Map<String, dynamic>.from(e);
+            m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
+            return m;
+          }));
+          // Only call enrichment if any customer code is still missing
+          final needsEnrich = depositReturnList.any((m) =>
+              (m['customer code'] ?? '').toString().isEmpty ||
+              m['customer code'] == '-');
+          if (needsEnrich) {
+            await _enrichCustomerCodes(depositReturnList);
+          }
         } else {
           throw Exception(
               json['message'] ?? 'Failed to load region-wise deposit returns');
@@ -16472,6 +15671,7 @@ Future<void> fetchDepositReturns(
   //     });
   //   }
   //   notifyListeners();
+  //         print("Total credit count: $totalCreditCount");
   //   print("Total credit sales: $totalSalesByCreditAmount");
   // }
   /// backend function
@@ -16509,9 +15709,7 @@ Future<void> fetchDepositReturns(
           customersCreditList = List<Map<String, dynamic>>.from(
               (d['customersCreditList'] as List).map((e) {
             final m = Map<String, dynamic>.from(e);
-            m['customer code'] = m['customer code'] ??
-                m['CUSTOMER_CODE'] ??
-                '';
+            m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
             return m;
           }));
           await _enrichCustomerCodes(customersCreditList);
@@ -16523,7 +15721,7 @@ Future<void> fetchDepositReturns(
       } else {
         throw Exception('Server returned status code: ${response.statusCode}');
       }
-
+      print("Total credit count: $totalCreditCount");
       print("Total credit sales: $totalSalesByCreditAmount");
       notifyListeners();
     } catch (e, st) {
@@ -16593,7 +15791,8 @@ Future<void> fetchDepositReturns(
     }
 
     notifyListeners();
-    print("Total credit sales: $totalSalesByCreditAmount");
+          print("Total credit count: $totalCreditCount");
+      print("Total credit sales: $totalSalesByCreditAmount");
   }
 
 //   Future<void> fetchCustomersCreditForBM(DateTime startDate, DateTime endDate,String regionId) async {
@@ -16812,7 +16011,8 @@ Future<void> fetchDepositReturns(
 //     }
 //
 //     notifyListeners();
-//     print("Total credit sales: $totalSalesByCreditAmount");
+//           print("Total credit count: $totalCreditCount");
+//       print("Total credit sales: $totalSalesByCreditAmount");
 //   }
 
   /// backend function
@@ -16834,7 +16034,7 @@ Future<void> fetchDepositReturns(
 
       final url = Uri.parse(
           "$backendUrl/api/finance-manager/region-wise-customers-credit"
-              "?startDate=$startStr&endDate=$endStr&regionId=$regionId");
+          "?startDate=$startStr&endDate=$endStr&regionId=$regionId");
 
       print("Fetching region-wise customers credit from Node API: $url");
       final response = await http.get(url);
@@ -16849,9 +16049,7 @@ Future<void> fetchDepositReturns(
           customersCreditList = List<Map<String, dynamic>>.from(
               (d['customersCreditList'] as List).map((e) {
             final m = Map<String, dynamic>.from(e);
-            m['customer code'] = m['customer code'] ??
-                m['CUSTOMER_CODE'] ??
-                '';
+            m['customer code'] = m['customer code'] ?? m['CUSTOMER_CODE'] ?? '';
             return m;
           }));
           await _enrichCustomerCodes(customersCreditList);
@@ -16863,6 +16061,7 @@ Future<void> fetchDepositReturns(
         throw Exception('Server returned status code: ${response.statusCode}');
       }
 
+            print("Total credit count: $totalCreditCount");
       print("Total credit sales: $totalSalesByCreditAmount");
       notifyListeners();
     } catch (e) {
@@ -16954,9 +16153,9 @@ Future<void> fetchDepositReturns(
       }
       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
         final Map<String, dynamic> productsMap =
-        (data["PRODUCTS"] is Map<String, dynamic>)
-            ? Map<String, dynamic>.from(data["PRODUCTS"])
-            : {};
+            (data["PRODUCTS"] is Map<String, dynamic>)
+                ? Map<String, dynamic>.from(data["PRODUCTS"])
+                : {};
 
         productsMap.forEach((key, value) {
           if (value is Map) {
@@ -17020,7 +16219,8 @@ Future<void> fetchDepositReturns(
     notifyListeners();
 
     notifyListeners();
-    print("Total credit sales: $totalSalesByCreditAmount");
+          print("Total credit count: $totalCreditCount");
+      print("Total credit sales: $totalSalesByCreditAmount");
   }
 
   /// for bm cashier select time fetcing code ..
@@ -17142,14 +16342,14 @@ Future<void> fetchDepositReturns(
         db
             .collection("STAFF_DETAILS")
             .where("STAFF_JOB_ROLE",
-            whereIn: ["Sales Executive", "Salesman", "Driver"])
+                whereIn: ["Sales Executive", "Salesman", "Driver"])
             .count()
             .get(),
         db
             .collection("CASHIER_SETTLEMENT")
             .where("SETTLED_BY", isEqualTo: cashierId)
             .where("STAFF_JOB_ROLE",
-            whereIn: ["Sales Executive", "Salesman", "Driver"])
+                whereIn: ["Sales Executive", "Salesman", "Driver"])
             .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
             .count()
@@ -17290,22 +16490,25 @@ Future<void> fetchDepositReturns(
           bottleCount = depositValue is int
               ? depositValue
               : (depositValue is double
-              ? depositValue.toInt()
-              : int.tryParse(depositValue.toString()) ?? 0);
+                  ? depositValue.toInt()
+                  : int.tryParse(depositValue.toString()) ?? 0);
         } else {
           var dsrValue = data["DSR_BOTTLES"];
           bottleCount = dsrValue is int
               ? dsrValue
               : (dsrValue is double
-              ? dsrValue.toInt()
-              : int.tryParse(dsrValue.toString()) ?? 0);
+                  ? dsrValue.toInt()
+                  : int.tryParse(dsrValue.toString()) ?? 0);
         }
 
         double depositPrice = 20.0;
-        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+        if (data["FIVE_GALLON_BOTTLE"] != null &&
+            data["FIVE_GALLON_BOTTLE"] is Map) {
           var priceVal = data["FIVE_GALLON_BOTTLE"]["DEPOSIT_PRICE"];
           if (priceVal != null) {
-            double p = priceVal is num ? priceVal.toDouble() : (double.tryParse(priceVal.toString()) ?? 20.0);
+            double p = priceVal is num
+                ? priceVal.toDouble()
+                : (double.tryParse(priceVal.toString()) ?? 20.0);
             if (p > 0) {
               depositPrice = p;
             }
@@ -17371,8 +16574,8 @@ Future<void> fetchDepositReturns(
           }
 
           final String taxCategory =
-          (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
-              .toUpperCase();
+              (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+                  .toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
           final double vatAmount = report.vatAmount;
 
@@ -17441,14 +16644,14 @@ Future<void> fetchDepositReturns(
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Please select a Cashier"),
+            title: const Text("Attention"),
+            content: const Text("Please select a Cashier"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("OK"),
+                child: const Text("OK"),
               )
             ],
           );
@@ -17462,52 +16665,52 @@ Future<void> fetchDepositReturns(
 
     // Title
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
-    'Cashier Settlement Report';
+        'Cashier Settlement Report';
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         .cellStyle = CellStyle(bold: true, fontSize: 16);
 
     // Date Info
-    final dateValue = (bm.displayBMDate == null || bm.displayBMDate == "Today")
+    final dateValue = (bm.displayBMDate == "Today")
         ? DateFormat('dd-MM-yyyy').format(DateTime.now())
         : bm.displayBMDate;
 
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value =
-    'Date: $dateValue';
+        'Date: $dateValue';
 
     // Cashier Info (Staff info removed)
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 2)).value =
-    'Cashier Name: ${bm.selectedCashierName ?? ""}';
+        'Cashier Name: ${bm.selectedCashierName ?? ""}';
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 3)).value =
-    'Cashier ID: ${bm.selectedCashier?.staffEmployeeId ?? ""}';
+        'Cashier ID: ${bm.selectedCashier?.staffEmployeeId ?? ""}';
 
     // Summary Section
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 5)).value =
-    'SUMMARY';
+        'SUMMARY';
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 5))
         .cellStyle = CellStyle(bold: true, fontSize: 14);
 
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 6)).value =
-    'Total Sales Amount';
+        'Total Sales Amount';
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 6)).value =
-    '${NumberFormat("#,##0.00").format(totalSalesAmount ?? 0)} AED';
+        '${NumberFormat("#,##0.00").format(totalSalesAmount ?? 0)} AED';
 
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 7)).value =
-    'Total Cash Received';
+        'Total Cash Received';
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 7)).value =
-    '${NumberFormat("#,##0.00").format(totalSalesByCashAmount ?? 0)} AED';
+        '${NumberFormat("#,##0.00").format(totalSalesByCashAmount ?? 0)} AED';
 
     double pendingAmount =
         (totalSalesAmount ?? 0) - (totalSalesByCashAmount ?? 0);
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 8)).value =
-    'Pending Amount';
+        'Pending Amount';
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 8)).value =
-    '${NumberFormat("#,##0.00").format(pendingAmount)} AED';
+        '${NumberFormat("#,##0.00").format(pendingAmount)} AED';
 
     // Detailed Breakdown Section
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 10)).value =
-    'DETAILED BREAKDOWN';
+        'DETAILED BREAKDOWN';
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 10))
         .cellStyle = CellStyle(bold: true, fontSize: 14);
@@ -17516,7 +16719,7 @@ Future<void> fetchDepositReturns(
     final headers = ['Payment Type', 'Count', 'Amount (AED)'];
     for (var i = 0; i < headers.length; i++) {
       final cell =
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 11));
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 11));
       cell.value = headers[i];
       cell.cellStyle =
           CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
@@ -17533,9 +16736,9 @@ Future<void> fetchDepositReturns(
         .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
         .value = totalSalesByCashAmountCount ?? 0;
     sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-        .value =
-    '${NumberFormat("#,##0.00").format(totalSalesByCashAmount ?? 0)}';
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value =
+        NumberFormat("#,##0.00").format(totalSalesByCashAmount ?? 0);
     row++;
 
     // Sales By Credit
@@ -17547,7 +16750,7 @@ Future<void> fetchDepositReturns(
         .value = salesByCreditCountInfo ?? 0;
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-        .value = '${NumberFormat("#,##0.00").format(salesByCreditInfo ?? 0)}';
+        .value = NumberFormat("#,##0.00").format(salesByCreditInfo ?? 0);
     row++;
 
     // Sales By Coupon
@@ -17558,9 +16761,9 @@ Future<void> fetchDepositReturns(
         .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
         .value = totalSalesCouponCount ?? 0;
     sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-        .value =
-    '${NumberFormat("#,##0.00").format(totalSalesCouponAmount ?? 0)}';
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value =
+        NumberFormat("#,##0.00").format(totalSalesCouponAmount ?? 0);
     row++;
 
     // Sales By Card
@@ -17571,9 +16774,9 @@ Future<void> fetchDepositReturns(
         .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
         .value = totalCountByCard ?? 0;
     sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-        .value =
-    '${NumberFormat("#,##0.00").format(totalSalesByCardAmount ?? 0)}';
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value =
+        NumberFormat("#,##0.00").format(totalSalesByCardAmount ?? 0);
     row++;
 
     // Bottle Loss
@@ -17585,7 +16788,7 @@ Future<void> fetchDepositReturns(
         .value = totalPenaltyCount ?? 0;
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-        .value = '${NumberFormat("#,##0.00").format(totalPenalty ?? 0)}';
+        .value = NumberFormat("#,##0.00").format(totalPenalty ?? 0);
     row++;
 
     // Corporate Customers
@@ -17596,9 +16799,9 @@ Future<void> fetchDepositReturns(
         .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
         .value = totalSalesByCorporateCustomersCount ?? 0;
     sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-        .value =
-    '${NumberFormat("#,##0.00").format(totalSalesByCorporateCustomers ?? 0)}';
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value =
+        NumberFormat("#,##0.00").format(totalSalesByCorporateCustomers ?? 0);
     row++;
 
     // Shortage
@@ -17610,7 +16813,7 @@ Future<void> fetchDepositReturns(
         .value = shortageCount ?? 0;
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-        .value = '${NumberFormat("#,##0.00").format(shortageAmount ?? 0)}';
+        .value = NumberFormat("#,##0.00").format(shortageAmount ?? 0);
     row++;
 
     // Excess
@@ -17622,7 +16825,7 @@ Future<void> fetchDepositReturns(
         .value = excessCount ?? 0;
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-        .value = '${NumberFormat("#,##0.00").format(excessAmount ?? 0)}';
+        .value = NumberFormat("#,##0.00").format(excessAmount ?? 0);
     row++;
 
     // // Credit Customers
@@ -17642,9 +16845,9 @@ Future<void> fetchDepositReturns(
         .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
         .value = depositReturnedCount ?? 0;
     sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-        .value =
-    '${NumberFormat("#,##0.00").format(depositReturnedAmount ?? 0)}';
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value =
+        NumberFormat("#,##0.00").format(depositReturnedAmount ?? 0);
     row++;
 
     // Auto column width
@@ -17674,7 +16877,7 @@ Future<void> fetchDepositReturns(
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating Excel file: $e"),
-          duration: Duration(seconds: 3),
+          duration: const Duration(seconds: 3),
         ),
       );
     }
@@ -17687,14 +16890,14 @@ Future<void> fetchDepositReturns(
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Please select a Cashier"),
+            title: const Text("Attention"),
+            content: const Text("Please select a Cashier"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("OK"),
+                child: const Text("OK"),
               )
             ],
           );
@@ -17707,7 +16910,7 @@ Future<void> fetchDepositReturns(
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        margin: pw.EdgeInsets.all(32),
+        margin: const pw.EdgeInsets.all(32),
         build: (pw.Context context) {
           return [
             // Title
@@ -17724,7 +16927,7 @@ Future<void> fetchDepositReturns(
 
             // Date Info
             pw.Text(
-                'Date: ${bm.displayBMDate == "Today" || bm.displayBMDate == null ? DateFormat('dd-MM-yyyy').format(DateTime.now()) : bm.displayBMDate}'),
+                'Date: ${bm.displayBMDate == "Today" ? DateFormat('dd-MM-yyyy').format(DateTime.now()) : bm.displayBMDate}'),
 
             // Cashier Info (Staff info removed)
             pw.Text('Cashier Name: ${bm.selectedCashierName ?? ""}'),
@@ -17745,18 +16948,18 @@ Future<void> fetchDepositReturns(
             pw.Table(
               border: pw.TableBorder.all(),
               columnWidths: {
-                0: pw.FlexColumnWidth(3),
-                1: pw.FlexColumnWidth(2),
+                0: const pw.FlexColumnWidth(3),
+                1: const pw.FlexColumnWidth(2),
               },
               children: [
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Total Sales Amount'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${NumberFormat("#,##0.00").format(totalSalesAmount ?? 0)} AED',
                         textAlign: pw.TextAlign.right,
@@ -17767,11 +16970,11 @@ Future<void> fetchDepositReturns(
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Total Cash Received'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${NumberFormat("#,##0.00").format(totalSalesByCashAmount ?? 0)} AED',
                         textAlign: pw.TextAlign.right,
@@ -17782,11 +16985,11 @@ Future<void> fetchDepositReturns(
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Pending Amount'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${NumberFormat("#,##0.00").format((totalSalesAmount ?? 0) - (totalSalesByCashAmount ?? 0))} AED',
                         textAlign: pw.TextAlign.right,
@@ -17812,24 +17015,24 @@ Future<void> fetchDepositReturns(
             pw.Table(
               border: pw.TableBorder.all(),
               columnWidths: {
-                0: pw.FlexColumnWidth(4),
-                1: pw.FlexColumnWidth(1),
-                2: pw.FlexColumnWidth(2),
+                0: const pw.FlexColumnWidth(4),
+                1: const pw.FlexColumnWidth(1),
+                2: const pw.FlexColumnWidth(2),
               },
               children: [
                 // Header
                 pw.TableRow(
-                  decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                  decoration: const pw.BoxDecoration(color: PdfColors.grey300),
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Payment Type',
                         style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Count',
                         style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
@@ -17837,7 +17040,7 @@ Future<void> fetchDepositReturns(
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         'Amount (AED)',
                         style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
@@ -17851,20 +17054,20 @@ Future<void> fetchDepositReturns(
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Sales By Cash'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${totalSalesByCashAmountCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(totalSalesByCashAmount ?? 0)}',
+                        NumberFormat("#,##0.00").format(totalSalesByCashAmount ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -17875,20 +17078,20 @@ Future<void> fetchDepositReturns(
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Sales By Credit'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${salesByCreditCountInfo ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(salesByCreditInfo ?? 0)}',
+                        NumberFormat("#,##0.00").format(salesByCreditInfo ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -17899,20 +17102,20 @@ Future<void> fetchDepositReturns(
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Sales By Coupon'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${totalSalesCouponCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(totalSalesCouponAmount ?? 0)}',
+                        NumberFormat("#,##0.00").format(totalSalesCouponAmount ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -17923,20 +17126,20 @@ Future<void> fetchDepositReturns(
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Sales By Card'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${totalCountByCard ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(totalSalesByCardAmount ?? 0)}',
+                        NumberFormat("#,##0.00").format(totalSalesByCardAmount ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -17947,20 +17150,20 @@ Future<void> fetchDepositReturns(
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Bottle Loss'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${totalPenaltyCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(totalPenalty ?? 0)}',
+                        NumberFormat("#,##0.00").format(totalPenalty ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -17971,20 +17174,20 @@ Future<void> fetchDepositReturns(
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Corporate Customers'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${totalSalesByCorporateCustomersCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(totalSalesByCorporateCustomers ?? 0)}',
+                        NumberFormat("#,##0.00").format(totalSalesByCorporateCustomers ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -17995,20 +17198,20 @@ Future<void> fetchDepositReturns(
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Shortage'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${shortageCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(shortageAmount ?? 0)}',
+                        NumberFormat("#,##0.00").format(shortageAmount ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -18019,20 +17222,20 @@ Future<void> fetchDepositReturns(
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Excess'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${excessCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(excessAmount ?? 0)}',
+                        NumberFormat("#,##0.00").format(excessAmount ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -18067,20 +17270,20 @@ Future<void> fetchDepositReturns(
                 pw.TableRow(
                   children: [
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text('Deposit Returned'),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
                         '${depositReturnedCount ?? 0}',
                         textAlign: pw.TextAlign.center,
                       ),
                     ),
                     pw.Padding(
-                      padding: pw.EdgeInsets.all(8),
+                      padding: const pw.EdgeInsets.all(8),
                       child: pw.Text(
-                        '${NumberFormat("#,##0.00").format(depositReturnedAmount ?? 0)}',
+                        NumberFormat("#,##0.00").format(depositReturnedAmount ?? 0),
                         textAlign: pw.TextAlign.right,
                       ),
                     ),
@@ -18112,7 +17315,7 @@ Future<void> fetchDepositReturns(
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error generating PDF: $e"),
-          duration: Duration(seconds: 5),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -18153,7 +17356,7 @@ Future<void> fetchDepositReturns(
       }
 
       final data =
-      await _prepareFinanceManagerHomeDetailsData(context, regionId);
+          await _prepareFinanceManagerHomeDetailsData(context, regionId);
 
       if (data != null) {
         await HeadCashierHomeDetailsExcelService()
@@ -18199,13 +17402,13 @@ Future<void> fetchDepositReturns(
       }
 
       final data =
-      await _prepareGeneralManagerHomeDetailsData(context, regionId);
+          await _prepareGeneralManagerHomeDetailsData(context, regionId);
 
       if (data != null) {
         final dashScreenPro =
-        Provider.of<DashboardScreenProvider>(context, listen: false);
+            Provider.of<DashboardScreenProvider>(context, listen: false);
         final dateStr =
-        DateFormat('dd-MM-yyyy').format(dashScreenPro.selectedDate);
+            DateFormat('dd-MM-yyyy').format(dashScreenPro.selectedDate);
         await HeadCashierHomeDetailsExcelService()
             .generateHeadCashierHomeDetailsExcel(
           dateText: data['dateText'],
@@ -18235,7 +17438,7 @@ Future<void> fetchDepositReturns(
   Future<Map<String, dynamic>?> _prepareFinanceManagerHomeDetailsData(
       BuildContext context, String regionId) async {
     final dashScreenPro =
-    Provider.of<DashboardScreenProvider>(context, listen: false);
+        Provider.of<DashboardScreenProvider>(context, listen: false);
     DateTime start =
         dashScreenPro.startCreditHeadDate ?? dashScreenPro.selectedDate;
     DateTime end = dashScreenPro.endCreditHeadDate ?? start;
@@ -18245,7 +17448,7 @@ Future<void> fetchDepositReturns(
   Future<Map<String, dynamic>?> _prepareGeneralManagerHomeDetailsData(
       BuildContext context, String regionId) async {
     final dashScreenPro =
-    Provider.of<DashboardScreenProvider>(context, listen: false);
+        Provider.of<DashboardScreenProvider>(context, listen: false);
     DateTime start = dashScreenPro.selectedDate;
     DateTime end = start;
     return _prepareHomeDetailsDataInternal(context, regionId, start, end);
@@ -18284,7 +17487,7 @@ Future<void> fetchDepositReturns(
           .collection('BILLS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("ADDED_BY_DATE",
-          isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+              isGreaterThanOrEqualTo: Timestamp.fromDate(start))
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: Timestamp.fromDate(end));
 
       var lostQueryTime = db
@@ -18292,7 +17495,7 @@ Future<void> fetchDepositReturns(
           .where("REGION_ID", isEqualTo: regionId)
           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
           .where("ADDED_BY_DATE",
-          isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+              isGreaterThanOrEqualTo: Timestamp.fromDate(start))
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: Timestamp.fromDate(end));
 
       final results = await Future.wait([
@@ -18303,12 +17506,12 @@ Future<void> fetchDepositReturns(
       ]);
 
       final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>>
-      uniqueBills = {};
+          uniqueBills = {};
       for (var doc in results[0].docs) uniqueBills[doc.id] = doc;
       for (var doc in results[1].docs) uniqueBills[doc.id] = doc;
 
       final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>>
-      uniqueLost = {};
+          uniqueLost = {};
       for (var doc in results[2].docs) uniqueLost[doc.id] = doc;
       for (var doc in results[3].docs) uniqueLost[doc.id] = doc;
 
@@ -18436,7 +17639,10 @@ Future<void> fetchDepositReturns(
           double totalQty = 0;
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null &&
+                    (fg["DEPOSIT_PRICE"] as num).toDouble() > 0)
+                ? (fg["DEPOSIT_PRICE"] as num).toDouble()
+                : 20.0;
             totalQty += (fg["TOTAL_COUNT"] ?? 0).toInt().toDouble();
           }
           if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
@@ -18461,7 +17667,10 @@ Future<void> fetchDepositReturns(
             totalQty += (data["FOC_BOTTLES"] ?? 0).toDouble();
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null &&
+                    (fg["DEPOSIT_PRICE"] as num).toDouble() > 0)
+                ? (fg["DEPOSIT_PRICE"] as num).toDouble()
+                : 20.0;
             final totalCount = (fg["TOTAL_COUNT"] ?? 0).toInt();
             final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
             final mainQty = totalCount - depositCount;
@@ -18493,7 +17702,10 @@ Future<void> fetchDepositReturns(
           totalQty += (data["M_FOC_BOTTLES"] ?? 0).toDouble();
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null &&
+                  (fg["DEPOSIT_PRICE"] as num).toDouble() > 0)
+              ? (fg["DEPOSIT_PRICE"] as num).toDouble()
+              : 20.0;
           final totalCount = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
           final mainQty = totalCount - depositCount;
@@ -18543,7 +17755,7 @@ Future<void> fetchDepositReturns(
         if (netFilled > 0) {
           final double price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
           String priceKey =
-          price % 1 == 0 ? price.toInt().toString() : price.toString();
+              price % 1 == 0 ? price.toInt().toString() : price.toString();
           allPrices.add(priceKey);
           var prices = entry['prices'] as Map<String, double>;
           prices[priceKey] = (prices[priceKey] ?? 0) + netFilled;
@@ -18563,7 +17775,7 @@ Future<void> fetchDepositReturns(
             if (couponName.isNotEmpty && qty > 0) {
               allCoupons.add(couponName);
               var coupons =
-              entry['coupons'] as Map<String, Map<String, double>>;
+                  entry['coupons'] as Map<String, Map<String, double>>;
               coupons.putIfAbsent(couponName, () => {'QTY': 0.0, 'AMT': 0.0});
               double leafPrice =
                   double.tryParse(cData["leaf_price"]?.toString() ?? "0") ??
@@ -18586,12 +17798,12 @@ Future<void> fetchDepositReturns(
             if (couponName.isNotEmpty && qty > 0) {
               allCoupons.add(couponName);
               var coupons =
-              entry['coupons'] as Map<String, Map<String, double>>;
+                  entry['coupons'] as Map<String, Map<String, double>>;
               coupons.putIfAbsent(couponName, () => {'QTY': 0.0, 'AMT': 0.0});
               double price =
                   double.tryParse(cData["PRICE"]?.toString() ?? "0") ?? 0.0;
               double totalAmt = double.tryParse(
-                  cData["COUPON_VAT_AMOUNT_TOTAL"]?.toString() ?? "0") ??
+                      cData["COUPON_VAT_AMOUNT_TOTAL"]?.toString() ?? "0") ??
                   (price * qty);
               coupons[couponName]!['QTY'] = coupons[couponName]!['QTY']! + qty;
               coupons[couponName]!['AMT'] =
@@ -18618,16 +17830,16 @@ Future<void> fetchDepositReturns(
             if (cbItem is Map<String, dynamic>) {
               String name = (cbItem['NAME'] ?? "").toString().trim();
               double price = double.tryParse(((cbItem['PRICE'] ??
-                  cbItem['OFFER_PRICE'] ??
-                  cbItem['OFFER'] ??
-                  0))
-                  .toString()) ??
+                          cbItem['OFFER_PRICE'] ??
+                          cbItem['OFFER'] ??
+                          0))
+                      .toString()) ??
                   0.0;
               if (name.isNotEmpty && price > 0) {
                 String header = "${name[0].toUpperCase()} - ${price.toInt()}";
                 allCouponBookHeaders.add(header);
                 var couponBooks =
-                entry['couponBooks'] as Map<String, Map<String, double>>;
+                    entry['couponBooks'] as Map<String, Map<String, double>>;
                 couponBooks.putIfAbsent(header, () => {'QTY': 0.0, 'AMT': 0.0});
                 double qty = (cbItem['QUANTITY'] ?? 1).toDouble();
                 couponBooks[header]!['QTY'] =
@@ -18671,16 +17883,16 @@ Future<void> fetchDepositReturns(
                   agreement == "EXTRA" ||
                   agreement == "NIL") {
                 final name =
-                (prod["NAME"] ?? "").toString().trim().toUpperCase();
+                    (prod["NAME"] ?? "").toString().trim().toUpperCase();
                 double qty = (prod["QUANTITY"] ?? 0).toDouble();
                 double vatAmount =
-                (prod["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+                    (prod["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
                 entry['totalSalesAmount'] =
                     (entry['totalSalesAmount'] as double) + vatAmount;
                 if (name.isNotEmpty && qty > 0) {
                   allProducts.add(name);
                   var prods =
-                  entry['products'] as Map<String, Map<String, double>>;
+                      entry['products'] as Map<String, Map<String, double>>;
                   prods.putIfAbsent(name, () => {'QTY': 0.0, 'AMT': 0.0});
                   prods[name]!['QTY'] = prods[name]!['QTY']! + qty;
                   prods[name]!['AMT'] = prods[name]!['AMT']! + vatAmount;
@@ -19050,7 +18262,7 @@ Future<void> fetchDepositReturns(
       }
 
       final dashScreenPro =
-      Provider.of<DashboardScreenProvider>(context, listen: false);
+          Provider.of<DashboardScreenProvider>(context, listen: false);
       DateTime start =
           dashScreenPro.startCreditHeadDate ?? dashScreenPro.selectedDate;
       DateTime end = dashScreenPro.endCreditHeadDate ?? start;
@@ -19104,7 +18316,7 @@ Future<void> fetchDepositReturns(
       }
 
       final dashScreenPro =
-      Provider.of<DashboardScreenProvider>(context, listen: false);
+          Provider.of<DashboardScreenProvider>(context, listen: false);
       DateTime selectedDate = dashScreenPro.selectedDate;
       String dateText =
           "${DateFormat('dd/MM/yyyy').format(selectedDate)} - ${DateFormat('dd/MM/yyyy').format(selectedDate)}";
@@ -19134,7 +18346,7 @@ Future<void> fetchDepositReturns(
   Future<void> _prepareFinanceManagerSalesCashSheetSummaryData(
       BuildContext context, String regionId) async {
     final dashScreenPro =
-    Provider.of<DashboardScreenProvider>(context, listen: false);
+        Provider.of<DashboardScreenProvider>(context, listen: false);
     DateTime start =
         dashScreenPro.startCreditHeadDate ?? dashScreenPro.selectedDate;
     DateTime end = dashScreenPro.endCreditHeadDate ?? start;
@@ -19145,7 +18357,7 @@ Future<void> fetchDepositReturns(
   Future<void> _prepareGeneralManagerSalesCashSheetSummaryData(
       BuildContext context, String regionId) async {
     final dashScreenPro =
-    Provider.of<DashboardScreenProvider>(context, listen: false);
+        Provider.of<DashboardScreenProvider>(context, listen: false);
     DateTime start = dashScreenPro.selectedDate;
     DateTime end = start;
     await _prepareSalesCashSheetSummaryDataInternal(
@@ -19179,7 +18391,7 @@ Future<void> fetchDepositReturns(
           .collection('BILLS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("ADDED_BY_DATE",
-          isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+              isGreaterThanOrEqualTo: Timestamp.fromDate(start))
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: Timestamp.fromDate(end));
 
       var lostQueryTime = db
@@ -19187,7 +18399,7 @@ Future<void> fetchDepositReturns(
           .where("REGION_ID", isEqualTo: regionId)
           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
           .where("ADDED_BY_DATE",
-          isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+              isGreaterThanOrEqualTo: Timestamp.fromDate(start))
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: Timestamp.fromDate(end));
 
       final results = await Future.wait([
@@ -19198,7 +18410,7 @@ Future<void> fetchDepositReturns(
       ]);
 
       final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>>
-      uniqueBills = {};
+          uniqueBills = {};
       for (var doc in results[0].docs) {
         uniqueBills[doc.id] = doc;
       }
@@ -19207,7 +18419,7 @@ Future<void> fetchDepositReturns(
       }
 
       final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>>
-      uniqueLost = {};
+          uniqueLost = {};
       for (var doc in results[2].docs) {
         uniqueLost[doc.id] = doc;
       }
@@ -19216,9 +18428,9 @@ Future<void> fetchDepositReturns(
       }
 
       final List<QueryDocumentSnapshot<Map<String, dynamic>>>
-      billsSnapshotDocs = uniqueBills.values.toList();
+          billsSnapshotDocs = uniqueBills.values.toList();
       final List<QueryDocumentSnapshot<Map<String, dynamic>>> lostSnapshotDocs =
-      uniqueLost.values.toList();
+          uniqueLost.values.toList();
 
       final Map<String, Map<String, dynamic>> salesmanGroups = {};
       final Map<String, Map<String, dynamic>> staffIdToInfo = {};
@@ -19326,14 +18538,14 @@ Future<void> fetchDepositReturns(
       for (var doc in billsSnapshotDocs) {
         final billData = doc.data();
         final String sroute =
-        (billData['ROUTE_NUMBER'] ?? '').toString().trim();
+            (billData['ROUTE_NUMBER'] ?? '').toString().trim();
 
         final String originalId =
-        (billData['ADDED_BY_ID'] ?? 'Unknown').toString().trim();
+            (billData['ADDED_BY_ID'] ?? 'Unknown').toString().trim();
         final String originalName =
-        (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
-            .toString()
-            .trim();
+            (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
+                .toString()
+                .trim();
 
         bool isSalesExecutive = false;
         String sname = originalName;
@@ -19356,17 +18568,17 @@ Future<void> fetchDepositReturns(
             (billData['COUPON_DETAILS'] as List<dynamic>?) ?? [];
 
         bool isCash =
-        paymentList.any((p) => p.toString().toUpperCase() == 'CASH');
+            paymentList.any((p) => p.toString().toUpperCase() == 'CASH');
         bool isCredit =
-        paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
+            paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
         bool isCard =
-        paymentList.any((p) => p.toString().toUpperCase() == 'CARD');
+            paymentList.any((p) => p.toString().toUpperCase() == 'CARD');
 
         double filled = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
         double couponCount = couponDetailsList.fold(
             0.0,
-                (sum, entry) =>
-            sum +
+            (sum, entry) =>
+                sum +
                 ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
                     .toDouble());
         double foc = (billData['FOC_BOTTLES'] ?? 0).toDouble();
@@ -19455,11 +18667,11 @@ Future<void> fetchDepositReturns(
               String name = (product['NAME'] ?? '').toString().toUpperCase();
               double qty = (product['QUANTITY'] ?? 0).toDouble();
               double vatAmount =
-              (product['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+                  (product['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
               final agreement = (product["AGREEMENT_TYPE"] ?? "").toString();
               final plan = (product["PLAN"] ?? "").toString();
               final category =
-              (product["CATEGORY"] ?? "").toString().toUpperCase();
+                  (product["CATEGORY"] ?? "").toString().toUpperCase();
 
               if (!(agreement == "NEW" ||
                   agreement == "EXTRA" ||
@@ -19504,7 +18716,7 @@ Future<void> fetchDepositReturns(
               final price = (value['PRICE'] ?? 0).toDouble();
               final qty = (value['QUANTITY'] ?? 0).toDouble();
               final vatAmount =
-              (value['COUPON_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+                  (value['COUPON_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
               final double lineAmount = vatAmount > 0 ? vatAmount : price * qty;
               updateSalesmanData(
                   sid, sname, sroute, 'COUPON_BOOK_SALE', lineAmount,
@@ -19518,10 +18730,10 @@ Future<void> fetchDepositReturns(
           final agreementType = (billData['AGREEMENT_TYPE'] ?? "").toString();
           if (agreementType == "NEW" || agreementType == "EXTRA") {
             double depQty =
-            (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
+                (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
             double depPrice =
-            (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0)
-                .toDouble();
+                (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0)
+                    .toDouble();
             updateSalesmanData(
                 sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice,
                 isSalesExec: isSalesExecutive);
@@ -19534,9 +18746,9 @@ Future<void> fetchDepositReturns(
         final String sroute = (data['ROUTE_NUMBER'] ?? '').toString().trim();
 
         final String originalId =
-        (data['ADDED_BY_ID'] ?? 'Unknown').toString().trim();
+            (data['ADDED_BY_ID'] ?? 'Unknown').toString().trim();
         final String originalName =
-        (data['ADDED_BY_NAME'] ?? 'Unknown').toString().trim();
+            (data['ADDED_BY_NAME'] ?? 'Unknown').toString().trim();
 
         bool isSalesExecutive = false;
         String sname = originalName;
@@ -19563,7 +18775,7 @@ Future<void> fetchDepositReturns(
         for (var r in sroutes) {
           String trimmedR = r.trim();
           bool hasRoute = salesmanGroups.keys.any((key) =>
-          key.startsWith("staff-$sname") || key.startsWith("$trimmedR-"));
+              key.startsWith("staff-$sname") || key.startsWith("$trimmedR-"));
           if (!hasRoute) {
             updateSalesmanData(sid, sname, trimmedR, 'CASH_SALE_QTY', 0,
                 isSalesExec: true);
@@ -19574,7 +18786,7 @@ Future<void> fetchDepositReturns(
       for (var r in allRegionRoutes) {
         String trimmedR = r.trim();
         bool hasRoute =
-        salesmanGroups.keys.any((key) => key.startsWith("$trimmedR-"));
+            salesmanGroups.keys.any((key) => key.startsWith("$trimmedR-"));
         if (!hasRoute) {
           updateSalesmanData('', '', trimmedR, 'CASH_SALE_QTY', 0,
               isSalesExec: false);
@@ -19690,7 +18902,7 @@ Future<void> fetchDepositReturns(
             }
             staffAggregates[staffName]!['TOTAL_BOTTLE'] =
                 ((staffAggregates[staffName]!['TOTAL_BOTTLE'] ?? 0.0)
-                as double) +
+                        as double) +
                     ((data['TOTAL_BOTTLE'] ?? 0.0) as double);
           }
         } else {
@@ -19726,7 +18938,7 @@ Future<void> fetchDepositReturns(
         routeAggregates[route]!['sl'] = slNo++;
         fmRegionSalesCashSheetSummaryRows.add(routeAggregates[route]!);
         fmRegionSalesCashSheetSummaryTotals.forEach((key, value) {
-          fmRegionSalesCashSheetSummaryTotals[key] = (value as double) +
+          fmRegionSalesCashSheetSummaryTotals[key] = (value) +
               ((routeAggregates[route]![key] ?? 0.0) as double);
         });
       }
@@ -19741,7 +18953,7 @@ Future<void> fetchDepositReturns(
         fmRegionSalesCashSheetExecutiveStaffRows.add(row);
         fmRegionSalesCashSheetSummaryTotals.forEach((key, value) {
           fmRegionSalesCashSheetSummaryTotals[key] =
-              (value as double) + ((row[key] ?? 0.0) as double);
+              (value) + ((row[key] ?? 0.0) as double);
         });
       }
 

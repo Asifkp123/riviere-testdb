@@ -153,17 +153,71 @@ class CouponRedemptionDetailModel {
 class CouponIssueDetailModel {
   String couponName;
   int quantity;
+  String? seriesName;
+  dynamic startBook;
+  dynamic endBook;
+  String? firstLeaf;
+  String? lastLeaf;
 
   CouponIssueDetailModel({
     required this.couponName,
     required this.quantity,
+    this.seriesName,
+    this.startBook,
+    this.endBook,
+    this.firstLeaf,
+    this.lastLeaf,
   });
 
   factory CouponIssueDetailModel.fromMap(Map<String, dynamic> map) {
     return CouponIssueDetailModel(
-      couponName: map["couponName"] ?? "",
-      quantity: (map["quantity"] ?? 0).toInt(),
+      couponName: map["couponName"] ?? map["NAME"] ?? "",
+      quantity: (map["quantity"] ?? map["QUANTITY"] ?? 0).toInt(),
+      seriesName: (map["SERIES_NAME"] ??
+              map["seriesName"] ??
+              map["serialNumber"] ??
+              map["SERIAL_NUMBER"])
+          ?.toString(),
+      startBook:
+          map["START_BOOK"] ?? map["startBookNumber"] ?? map["startBook"],
+      endBook: map["END_BOOK"] ?? map["endBookNumber"] ?? map["endBook"],
+      firstLeaf: (map["FIRST_LEAF"] ?? map["firstLeaf"])?.toString(),
+      lastLeaf: (map["LAST_LEAF"] ?? map["lastLeaf"])?.toString(),
     );
+  }
+
+  String get countDisplay {
+    final sBook = startBook?.toString().trim();
+    final eBook = endBook?.toString().trim();
+    final fLeaf = firstLeaf?.trim();
+    final lLeaf = lastLeaf?.trim();
+    final sName = (seriesName != null && seriesName!.trim().isNotEmpty)
+        ? "${seriesName!.trim()} "
+        : "";
+
+    if (sBook != null && eBook != null && sBook.isNotEmpty && eBook.isNotEmpty) {
+      final startStr = (sName.isNotEmpty &&
+              !sBook.toUpperCase().startsWith(sName.trim().toUpperCase()))
+          ? "$sName$sBook"
+          : sBook;
+      final endStr = (sName.isNotEmpty &&
+              !eBook.toUpperCase().startsWith(sName.trim().toUpperCase()))
+          ? "$sName$eBook"
+          : eBook;
+      return "$quantity ($startStr - $endStr)";
+    } else if (fLeaf != null &&
+        lLeaf != null &&
+        fLeaf.isNotEmpty &&
+        lLeaf.isNotEmpty) {
+      return "$quantity ($fLeaf - $lLeaf)";
+    } else if (sBook != null && sBook.isNotEmpty) {
+      final startStr = (sName.isNotEmpty &&
+              !sBook.toUpperCase().startsWith(sName.trim().toUpperCase()))
+          ? "$sName$sBook"
+          : sBook;
+      return "$quantity ($startStr)";
+    }
+    return quantity.toString();
   }
 }
 class CouponIssueReportModel {

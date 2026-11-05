@@ -767,7 +767,7 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                                                         child: Padding(
                                                           padding: const EdgeInsets.only(left: 5),
                                                           child: Text(
-                                                            "${ index + 1}",
+                                                            "${startIndex + index + 1}",
 
                                                             style: GoogleFonts.poppins(
                                                               color: black1111,

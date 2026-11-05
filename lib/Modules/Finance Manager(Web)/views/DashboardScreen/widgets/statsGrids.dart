@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -5,6 +6,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/statCard.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/totalAmountCard.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -48,24 +50,321 @@ class StatsGrid extends StatefulWidget {
 }
 
 class _StatsGridState extends State<StatsGrid> {
+  List<Map<String, String>> _bmAssignedRegions = [];
+  String _bmSelectedRegionId = '';
+  String _bmSelectedRegionName = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _bmSelectedRegionId = widget.selectedRegionId;
+    _bmSelectedRegionName = widget.selectedRegionName;
+    if (widget.fromWhere == 'BM') {
+      _loadAssignedRegions();
+    }
+  }
+
+  @override
+  void didUpdateWidget(StatsGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.fromWhere != 'BM') {
+      _bmSelectedRegionId = widget.selectedRegionId;
+      _bmSelectedRegionName = widget.selectedRegionName;
+    } else {
+      if (_bmSelectedRegionId.isEmpty && widget.selectedRegionId.isNotEmpty) {
+        _bmSelectedRegionId = widget.selectedRegionId;
+        _bmSelectedRegionName = widget.selectedRegionName;
+      }
+    }
+  }
+
+  Future<void> _loadAssignedRegions() async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> names = prefs.getStringList('bmRegionNames') ?? [];
+    List<String> ids = prefs.getStringList('bmRegionIds') ?? [];
+
+    if (names.isEmpty) {
+      final singleRegion = widget.selectedRegionName.isNotEmpty
+          ? widget.selectedRegionName
+          : (prefs.getString('region') ?? '');
+      final singleId = widget.selectedRegionId.isNotEmpty
+          ? widget.selectedRegionId
+          : (prefs.getString('regionId') ?? '');
+      if (singleRegion.isNotEmpty) {
+        names = [singleRegion];
+        ids = [singleId];
+      }
+    }
+
+    if (names.isEmpty || names.length <= 1) {
+      try {
+        final phone = prefs.getString('phoneNumber') ?? '';
+        if (phone.isNotEmpty) {
+          final snap = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Branch Manager')
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            final data = snap.docs.first.data();
+            List<String> fetchedNames = [];
+            if (data['STAFF_REGION'] is List) {
+              fetchedNames = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION'] != null &&
+                data['STAFF_REGION'].toString().isNotEmpty) {
+              fetchedNames = data['STAFF_REGION']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            List<String> fetchedIds = [];
+            if (data['STAFF_REGION_ID'] is List) {
+              fetchedIds = (data['STAFF_REGION_ID'] as List)
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            } else if (data['STAFF_REGION_ID'] != null &&
+                data['STAFF_REGION_ID'].toString().isNotEmpty) {
+              fetchedIds = data['STAFF_REGION_ID']
+                  .toString()
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+            }
+
+            if (fetchedNames.isNotEmpty) {
+              names = fetchedNames;
+              ids = fetchedIds;
+              await prefs.setStringList('bmRegionNames', names);
+              await prefs.setStringList('bmRegionIds', ids);
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching regions in statsGrids: $e");
+      }
+    }
+
+    List<Map<String, String>> regions = [];
+    for (int i = 0; i < names.length; i++) {
+      final name = names[i].trim();
+      final id = (i < ids.length && ids[i].trim().isNotEmpty) ? ids[i].trim() : name;
+      regions.add({
+        'name': name,
+        'id': id,
+      });
+    }
+
+    if (mounted) {
+      String prevSelectedId = _bmSelectedRegionId;
+      setState(() {
+        _bmAssignedRegions = regions;
+        if (_bmSelectedRegionId.isEmpty && regions.isNotEmpty) {
+          _bmSelectedRegionName = regions.first['name'] ?? '';
+          _bmSelectedRegionId = regions.first['id'] ?? '';
+        } else if (_bmAssignedRegions.isNotEmpty) {
+          final matchById = _bmAssignedRegions.firstWhere(
+            (r) => r['id'] == _bmSelectedRegionId,
+            orElse: () => {},
+          );
+          if (matchById.isNotEmpty) {
+            _bmSelectedRegionName = matchById['name'] ?? _bmSelectedRegionName;
+          } else {
+            final matchByName = _bmAssignedRegions.firstWhere(
+              (r) => r['name'] == _bmSelectedRegionName,
+              orElse: () => {},
+            );
+            if (matchByName.isNotEmpty) {
+              _bmSelectedRegionId = matchByName['id'] ?? _bmSelectedRegionId;
+            } else {
+              _bmSelectedRegionName = _bmAssignedRegions.first['name'] ?? '';
+              _bmSelectedRegionId = _bmAssignedRegions.first['id'] ?? '';
+            }
+          }
+        }
+      });
+
+      if (_bmSelectedRegionId.isNotEmpty && _bmSelectedRegionId != prevSelectedId) {
+        _fetchBMData();
+      }
+    }
+  }
+
+  Future<void> _fetchBMData() async {
+    if (!mounted) return;
+    final headPro = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+    final fmPro = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+
+    DateTime effectiveStartDate = headPro.selectedDate;
+    DateTime? effectiveEndDate = headPro.selectedEndDate;
+
+    DateTime firstDate = DateTime(
+      effectiveStartDate.year,
+      effectiveStartDate.month,
+      effectiveStartDate.day,
+    );
+    DateTime endDate = effectiveEndDate != null
+        ? DateTime(
+            effectiveEndDate.year,
+            effectiveEndDate.month,
+            effectiveEndDate.day,
+            23,
+            59,
+            59,
+            999,
+          )
+        : firstDate.add(
+            const Duration(hours: 23, minutes: 59, seconds: 59, milliseconds: 999),
+          );
+
+    await _showLoadingAndExecute(context, () async {
+      await fmPro.fetchSalesCountAndAmountsByRegion(firstDate, endDate, _bmSelectedRegionId);
+      await headPro.fetchHeadCashierRoutesByRegionForCash(_bmSelectedRegionName);
+      await headPro.fetchExecutiveDetailsByRegionForCash(_bmSelectedRegionName);
+      await headPro.fetchSettlementCountForDateForCash(firstDate, endDate, _bmSelectedRegionId, '');
+    });
+  }
+
+  Future<void> _onBMRegionChanged(Map<String, String> region) async {
+    if (_bmSelectedRegionId == region['id'] && _bmSelectedRegionName == region['name']) {
+      return;
+    }
+    setState(() {
+      _bmSelectedRegionId = region['id'] ?? '';
+      _bmSelectedRegionName = region['name'] ?? '';
+    });
+
+    await _fetchBMData();
+  }
+
+  Widget _buildBMRegionDropdown() {
+    if (_bmAssignedRegions.isEmpty && _bmSelectedRegionName.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    List<DropdownMenuItem<String>> items = [];
+    if (_bmAssignedRegions.isEmpty) {
+      items.add(
+        DropdownMenuItem<String>(
+          value: _bmSelectedRegionId.isNotEmpty ? _bmSelectedRegionId : 'default',
+          child: Text(
+            _bmSelectedRegionName.isNotEmpty ? _bmSelectedRegionName : 'Region',
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black),
+          ),
+        ),
+      );
+    } else {
+      items = _bmAssignedRegions.map((region) {
+        return DropdownMenuItem<String>(
+          value: region['id'] ?? '',
+          child: Text(
+            region['name'] ?? '',
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black),
+          ),
+        );
+      }).toList();
+    }
+
+    String? currentValue = _bmSelectedRegionId;
+    bool valueExists = items.any((item) => item.value == currentValue);
+    if (!valueExists) {
+      currentValue = items.isNotEmpty ? items.first.value : null;
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(right: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      decoration: BoxDecoration(
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.5),
+            spreadRadius: 1,
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+        ],
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: Colors.black, width: 0.7),
+        color: Colors.white,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Image.asset(
+            "assets/images/location.png",
+            color: blue3F9D,
+            height: 16,
+            errorBuilder: (context, error, stackTrace) =>
+                const Icon(Icons.location_on, size: 18, color: blue3F9D),
+          ),
+          const SizedBox(width: 8),
+          DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: currentValue,
+              isDense: true,
+              dropdownColor: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Colors.black,
+              ),
+              icon: const Icon(Icons.arrow_drop_down, color: Colors.black),
+              items: items,
+              onChanged: (newId) {
+                if (newId == null) return;
+                final selectedMap = _bmAssignedRegions.firstWhere(
+                  (r) => r['id'] == newId,
+                  orElse: () => {'name': _bmSelectedRegionName, 'id': newId},
+                );
+                _onBMRegionChanged(selectedMap);
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _showLoadingAndExecute(
       BuildContext context, Future<void> Function() action) async {
+    bool isDialogOpen = true;
     showDialog(
       context: context,
       barrierDismissible: false,
+      useRootNavigator: true,
       builder: (_) {
         return Center(
           child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp'),
         );
       },
-    );
+    ).then((_) {
+      isDialogOpen = false;
+    });
+
+    // Yield control to let dialog mount and paint smoothly before heavy tasks
+    await Future.delayed(const Duration(milliseconds: 100));
+
+    final stopwatch = Stopwatch()..start();
+    print("⏳ [STATS_GRID] Action started in _showLoadingAndExecute...");
     try {
       await action();
-    } catch (e) {
-      print("Error during fetch operation: $e");
+      print("⏱️ [STATS_GRID] Action finished successfully in ${stopwatch.elapsedMilliseconds}ms");
+    } catch (e, stackTrace) {
+      print("❌ [STATS_GRID] Error during fetch operation after ${stopwatch.elapsedMilliseconds}ms: $e");
+      print(stackTrace);
     } finally {
-      if (context.mounted) {
-        Navigator.of(context).pop();
+      if (isDialogOpen && context.mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+        isDialogOpen = false;
       }
     }
   }
@@ -81,9 +380,16 @@ class _StatsGridState extends State<StatsGrid> {
           final headCashierProvider = Provider.of<HeadCashierProvider>(context);
           print("UI Coupon Amount: ${provider.totalCouponBookSaleAmount}");
           print(widget.fromWhere);
-          String selectedRegionId = (provider.selectedRegionId != null && provider.selectedRegionId!.isNotEmpty)
-              ? provider.selectedRegionId!
-              : widget.selectedRegionId;
+          String selectedRegionId = widget.fromWhere == 'BM'
+              ? (_bmSelectedRegionId.isNotEmpty ? _bmSelectedRegionId : widget.selectedRegionId)
+              : ((provider.selectedRegionId != null && provider.selectedRegionId!.isNotEmpty)
+                  ? provider.selectedRegionId!
+                  : widget.selectedRegionId);
+
+          String selectedRegionName = widget.fromWhere == 'BM'
+              ? (_bmSelectedRegionName.isNotEmpty ? _bmSelectedRegionName : widget.selectedRegionName)
+              : widget.selectedRegionName;
+
           double totalReceivedAmount = (provider.totalSalesByCashAmount +
                   provider.totalSalesByCardAmount + provider.totalSalesByOnlineAmount+
                   provider.couponReceivedCash) -
@@ -123,7 +429,8 @@ class _StatsGridState extends State<StatsGrid> {
                 widget.fromWhere == 'BM'
                     ? Row(
                       children: [
-                       const Spacer(),
+                        _buildBMRegionDropdown(),
+                        const Spacer(),
                         InkWell(
                           onTap: () async {
                             // ── Single unified DATE RANGE picker (Calendar / Manual toggle) ──
@@ -269,7 +576,7 @@ class _StatsGridState extends State<StatsGrid> {
                                                     999,
                                                   );
                                                 } else {
-                                                  ScaffoldMessenger.of(dialogCtx).showSnackBar(
+                                                  ScaffoldMessenger.of(dialogCtx).showSnackBar(       
                                                     const SnackBar(
                                                       content: Text("Invalid date format! Use DD/MM/YYYY"),
                                                       backgroundColor: Colors.red,
@@ -308,11 +615,11 @@ class _StatsGridState extends State<StatsGrid> {
                                             // ── Dispatch based on which screen triggered the picker ──
                                             headPro.updateDate(start, endDate: pickedTo);
                                             provider.fetchSalesCountAndAmountsByRegion(
-                                                start, end, widget.selectedRegionId);
-                                            headPro.fetchHeadCashierRoutesByRegionForCash(widget.selectedRegionName);
-                                            headPro.fetchExecutiveDetailsByRegionForCash(widget.selectedRegionName);
+                                                start, end, selectedRegionId);
+                                            headPro.fetchHeadCashierRoutesByRegionForCash(selectedRegionName);
+                                            headPro.fetchExecutiveDetailsByRegionForCash(selectedRegionName);
                                             headPro.fetchSettlementCountForDateForCash(
-                                                start, end, widget.selectedRegionId, '');
+                                                start, end, selectedRegionId, '');
                                           },
                                           child: const Text(
                                             "OK",
@@ -390,11 +697,11 @@ class _StatsGridState extends State<StatsGrid> {
                             firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                             headPro.updateDate(firstDate, endDate: endDate);
                             provider.fetchSalesCountAndAmountsByRegion(
-                                firstDate, endDate, widget.selectedRegionId);
-                            headPro.fetchHeadCashierRoutesByRegionForCash(widget.selectedRegionName);
-                            headPro.fetchExecutiveDetailsByRegionForCash(widget.selectedRegionName);
+                                firstDate, endDate, selectedRegionId);
+                            headPro.fetchHeadCashierRoutesByRegionForCash(selectedRegionName);
+                            headPro.fetchExecutiveDetailsByRegionForCash(selectedRegionName);
                             headPro.fetchSettlementCountForDateForCash(
-                                firstDate, endDate, widget.selectedRegionId, '');
+                                firstDate, endDate, selectedRegionId, '');
 
                           },
                           child: Container(
@@ -618,7 +925,7 @@ class _StatsGridState extends State<StatsGrid> {
                               context);
                         }
                         else {
-                          print("fmm ");
+                          print("fmm msdjvguaehfgbvaejkfb  ");
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider
@@ -697,7 +1004,7 @@ class _StatsGridState extends State<StatsGrid> {
                         }
                         else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
-                            if (selectedRegionId == "All") {
+                            if (selectedRegionId == "All" || selectedRegionId.isEmpty) {
                               await provider.fetchCustomersByPaymentType(
                                   firstDate, endDate, 'CASH');
                             } else {
@@ -711,7 +1018,7 @@ class _StatsGridState extends State<StatsGrid> {
                         }
                         else {
                           await _showLoadingAndExecute(context, () async {
-                            if (selectedRegionId == "All") {
+                            if (selectedRegionId == "All" || selectedRegionId.isEmpty) {
                               await provider.fetchCustomersByPaymentType(
                                   firstDate, endDate, 'CASH');
                             } else {
@@ -1014,7 +1321,8 @@ class _StatsGridState extends State<StatsGrid> {
                                 : DateTime(headProvider.selectedDate.year, headProvider.selectedDate.month, headProvider.selectedDate.day, 0, 0, 0);
                             DateTime endOfDay = headProvider.endCreditHeadDate != null
                                 ? DateTime(headProvider.endCreditHeadDate!.year, headProvider.endCreditHeadDate!.month, headProvider.endCreditHeadDate!.day, 23, 59, 59)
-                                : startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                                : startOfDay.add(const Duration(hours: 23, minutes: 59, 
+                                seconds: 59));
                             await cashierProvider
                                 .fetchCouponReportsByRouteHeadCashier(
                                      startOfDay, endOfDay, '', 'FM');
