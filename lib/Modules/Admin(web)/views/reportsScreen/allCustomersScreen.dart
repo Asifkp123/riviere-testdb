@@ -57,6 +57,8 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
     'Region',
     'Route',
     'Customer Category',
+    'Customer Type',
+    'Customer Price',
     'Customer Name',
     'Customer Code/ID',
     'Phone Number',
@@ -120,7 +122,8 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
     adminPro.fetchCustomersReportFromBigQuery(
       page: page,
       pageSize: rowsPerPage,
-      fromPetBottle: appliedFilters?.customerType == 'Pet Bottle Customer' ||
+      fromPetBottle: (appliedFilters?.customerType != null &&
+                  appliedFilters!.customerType!.toLowerCase().contains('pet')) ||
               appliedFilters?.isPetBottleCustomer == true
           ? "Yes"
           : null,
@@ -180,7 +183,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
           showConsumptionBottle: false,
           showDsrBottles: true,
           showPrice: false,
-          showPetBottleCustomer: false,
+          showPetBottleCustomer: true,
           showPetBottleFoc: true,
           regions: isBranchManager
               ? adminPro.bmRegionNames
@@ -211,8 +214,8 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
             'Shop',
           ],
           customerTypes: const [
+            'One Time',
             'Credit Customer',
-            'One - time Customer',
             'Pet Bottle Customer',
           ],
           statuses: const [
@@ -422,10 +425,9 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                      isLoading: adminPro.isDownloadingExcel,
                                      onTap: () => adminPro
                                          .downloadAllCustomersReportBigQueryAsExcel(
-                                       fromPetBottle: appliedFilters?.customerType ==
-                                                   'Pet Bottle Customer' ||
-                                               appliedFilters?.isPetBottleCustomer ==
-                                                   true
+                                       fromPetBottle: (appliedFilters?.customerType != null &&
+                                                   appliedFilters!.customerType!.toLowerCase().contains('pet')) ||
+                                               appliedFilters?.isPetBottleCustomer == true
                                            ? "Yes"
                                            : null,
                                        fromPetBottleFoc:
@@ -549,6 +551,8 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       120, // Region
       100, // Route
       150, // Customer Category
+      140, // Customer Type
+      120, // Customer Price
       200, // Customer Name
       130, // Customer Code/ID
       130, // Phone Number
@@ -738,6 +742,29 @@ String getCustomerStatusDisplay(CustomerReportModel report) {
   return status;
 }
 
+String getCustomerTypeDisplay(CustomerReportModel report) {
+  List<String> types = [];
+  if (report.oneTimeCustomer.trim().toUpperCase() == 'YES') {
+    types.add('One Time');
+  }
+  if (report.creditCustomer.trim().toUpperCase() == 'YES') {
+    types.add('Credit');
+  }
+  if (report.petBottleCustomer.trim().toUpperCase() == 'YES') {
+    types.add('PET Bottle');
+  }
+  if (types.isNotEmpty) {
+    return types.join(', ');
+  }
+  final cat = report.customerCategory.trim();
+  final catLower = cat.toLowerCase();
+  if (catLower.contains('one time') || catLower.contains('one - time')) return 'One Time';
+  if (catLower.contains('credit')) return 'Credit';
+  if (catLower.contains('pet')) return 'PET Bottle';
+
+  return '-';
+}
+
 List<List<String>> convertCustomerReportToRows(
   List<CustomerReportModel> reports,
 ) {
@@ -749,7 +776,9 @@ List<List<String>> convertCustomerReportToRows(
           : '-',
       report.region,
       report.route,
-      report.customerCategory,
+      report.customerCategory.isNotEmpty ? report.customerCategory : '-',
+      getCustomerTypeDisplay(report),
+      report.customerPrice > 0 ? report.customerPrice.toStringAsFixed(2) : '0',
       report.customerName,
       report.customerCode.trim().isNotEmpty
           ? report.customerCode.trim()

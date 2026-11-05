@@ -282,6 +282,21 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       selectedShiftedRegion = f.shiftedRegion;
       selectedCustomerCategory = f.customerCategory;
       selectedCustomerType = f.customerType;
+      if (selectedCustomerType != null &&
+          widget.customerTypes.isNotEmpty &&
+          !widget.customerTypes.contains(selectedCustomerType)) {
+        final match = widget.customerTypes.where((t) =>
+            t.toLowerCase() == selectedCustomerType!.toLowerCase() ||
+            (t.toLowerCase().contains('pet') &&
+                selectedCustomerType!.toLowerCase().contains('pet')) ||
+            (t.toLowerCase().contains('credit') &&
+                selectedCustomerType!.toLowerCase().contains('credit')) ||
+            (t.toLowerCase().contains('one time') &&
+                selectedCustomerType!.toLowerCase().contains('one time')));
+        if (match.isNotEmpty) {
+          selectedCustomerType = match.first;
+        }
+      }
       selectedStaffType = f.staffType;
       selectedAddedByStaffType = f.addedByStaffType;
       selectedAddedByStaff = f.addedByStaff;
