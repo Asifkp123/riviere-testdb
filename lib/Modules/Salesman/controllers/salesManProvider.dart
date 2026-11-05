@@ -25553,43 +25553,6 @@ class SalesManProvider extends ChangeNotifier {
           debugPrint("Error finalizing COUPONBOOKS on salesman approval: $e");
         }
 
-        // Synchronize STOCKS for salesman so stock shows in current status
-        if (transfer.coupons != null && transfer.coupons is List) {
-          try {
-            for (var c in transfer.coupons!) {
-              if (c is Map) {
-                final String cId = (c['couponId'] ?? c['COUPON_ID'] ?? '').toString().trim();
-                final int qty = (c['quantity'] is num)
-                    ? (c['quantity'] as num).toInt()
-                    : ((c['QUANTITY'] is num)
-                        ? (c['QUANTITY'] as num).toInt()
-                        : ((c['count'] is num) ? (c['count'] as num).toInt() : 1));
-                if (cId.isNotEmpty) {
-                  final prodRef = FirebaseFirestore.instance
-                      .collection('STOCKS')
-                      .doc(currentSalesmanId)
-                      .collection('PRODUCTS')
-                      .doc(cId);
-                  final prodSnap = await prodRef.get();
-                  int existingStock = 0;
-                  if (prodSnap.exists && prodSnap.data()?['STOCK'] is num) {
-                    existingStock = (prodSnap.data()!['STOCK'] as num).toInt();
-                  }
-                  await prodRef.set({
-                    'COUPON_ID': cId,
-                    'NAME': c['couponName'] ?? c['NAME'] ?? '',
-                    'SERIAL_NUMBER': c['seriesName'] ?? c['serialNumber'] ?? '',
-                    'LEAF_COUNT': (c['leafCount'] is num) ? (c['leafCount'] as num).toInt() : 0,
-                    'STOCK': existingStock + qty,
-                    'COUPON_IMAGE': c['image'] ?? c['COUPON_IMAGE'] ?? '',
-                  }, SetOptions(merge: true));
-                }
-              }
-            }
-          } catch (e) {
-            debugPrint("Error updating STOCKS for salesman coupons: $e");
-          }
-        }
 
         Navigator.of(context).pop();
 

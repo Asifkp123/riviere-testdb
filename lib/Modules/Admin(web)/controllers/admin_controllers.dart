@@ -12756,7 +12756,13 @@ class AdminProvider with ChangeNotifier {
       _regionalControllers[regionId]!['waterPrice'] = TextEditingController();
     }
 
-    return _regionalControllers[regionId]!['waterPrice']!;
+    final ctrl = _regionalControllers[regionId]!['waterPrice']!;
+    if (selectedCouponSeries != null &&
+        selectedCouponSeries!.leafCount > 0) {
+      ctrl.text = selectedCouponSeries!.leafCount.toString();
+    }
+
+    return ctrl;
   }
 
   final Map<String, List<TextEditingController>> _depositPriceControllers = {};
@@ -13391,6 +13397,11 @@ class AdminProvider with ChangeNotifier {
       for (var region in _regionsList) {
         final ctrl = getWaterPriceController(region.regionId);
         ctrl.text = series.leafCount.toString();
+      }
+      for (var entry in _regionalControllers.entries) {
+        if (entry.value.containsKey('waterPrice')) {
+          entry.value['waterPrice']!.text = series.leafCount.toString();
+        }
       }
     }
     notifyListeners();
@@ -46408,11 +46419,29 @@ $st
         (coupon['DESCRIPTION'] ?? '').toString();
     couponSeriesController.text = (coupon['SERIAL_NUMBER'] ?? '').toString();
     final seriesName = (coupon['SERIES_NAME'] ?? coupon['SERIAL_NUMBER'] ?? '').toString();
-    if (seriesName.isNotEmpty && _couponSeriesList.isNotEmpty) {
-      selectedCouponSeries = _couponSeriesList.firstWhere(
-        (s) => s.name.toUpperCase() == seriesName.toUpperCase(),
-        orElse: () => CouponSeriesModel(seriesId: seriesName, name: seriesName),
-      );
+    if (seriesName.isNotEmpty) {
+      if (_couponSeriesList.isNotEmpty) {
+        selectedCouponSeries = _couponSeriesList.firstWhere(
+          (s) => s.name.toUpperCase() == seriesName.toUpperCase(),
+          orElse: () => CouponSeriesModel(seriesId: seriesName, name: seriesName, leafCount: 11),
+        );
+      } else {
+        fetchCouponSeries().then((_) {
+          if (_couponSeriesList.isNotEmpty) {
+            selectedCouponSeries = _couponSeriesList.firstWhere(
+              (s) => s.name.toUpperCase() == seriesName.toUpperCase(),
+              orElse: () => CouponSeriesModel(seriesId: seriesName, name: seriesName, leafCount: 11),
+            );
+            if (editingCouponRegionId.isNotEmpty) {
+              final curVal = int.tryParse(getWaterPriceController(editingCouponRegionId).text.trim()) ?? 0;
+              if (curVal <= 0 && selectedCouponSeries != null && selectedCouponSeries!.leafCount > 0) {
+                getWaterPriceController(editingCouponRegionId).text = selectedCouponSeries!.leafCount.toString();
+              }
+            }
+            notifyListeners();
+          }
+        });
+      }
     }
     itemCodeController.text = (coupon['ITEM_CODE'] ?? '').toString();
 
@@ -46430,10 +46459,84 @@ $st
     }
 
     if (editingCouponRegionId.isNotEmpty) {
+      int initialLeaf = (coupon['LEAF_COUNT'] is num)
+          ? (coupon['LEAF_COUNT'] as num).toInt()
+          : (int.tryParse(coupon['LEAF_COUNT']?.toString() ?? '0') ?? 0);
+      if (initialLeaf <= 0 && selectedCouponSeries != null && selectedCouponSeries!.leafCount > 0) {
+        initialLeaf = selectedCouponSeries!.leafCount;
+      }
       getWaterPriceController(editingCouponRegionId).text =
-          (coupon['LEAF_COUNT'] ?? 0).toString();
+          initialLeaf > 0 ? initialLeaf.toString() : (selectedCouponSeries?.leafCount.toString() ?? '11');
       getPriceController(editingCouponRegionId).text =
           (coupon['COUPON_PRICE'] ?? 0).toString();
+    }
+
+    // Load existing bundled products if this is a "Coupon with Product"
+    clearSelectedCouponProducts();
+    final rawCp = coupon['COUPON_PRODUCTS'];
+    if (rawCp != null) {
+      if (rawCp is Map) {
+        rawCp.forEach((key, val) {
+          if (val is Map) {
+            _selectedCouponProducts.add({
+              'NAME': (val['NAME'] ?? val['PRODUCT_NAME'] ?? '').toString(),
+              'CATEGORY': (val['CATEGORY'] ?? val['PRODUCT_CATEGORY_NAME'] ?? '').toString(),
+              'PRICE': (val['PRICE'] is num)
+                  ? (val['PRICE'] as num).toDouble()
+                  : (double.tryParse(val['PRICE']?.toString() ?? '0') ?? 0.0),
+              'PRODUCT_ID': (val['PRODUCT_ID'] ?? key ?? '').toString(),
+              'QUANTITY': (val['QUANTITY'] is num)
+                  ? (val['QUANTITY'] as num).toInt()
+                  : (int.tryParse(val['QUANTITY']?.toString() ?? '1') ?? 1),
+              'RETURN_PRODUCT_ID': (val['RETURN_PRODUCT_ID'] ?? '').toString(),
+            });
+          }
+        });
+      } else if (rawCp is List) {
+        for (var item in rawCp) {
+          if (item is Map) {
+            _selectedCouponProducts.add({
+              'NAME': (item['NAME'] ?? item['PRODUCT_NAME'] ?? '').toString(),
+              'CATEGORY': (item['CATEGORY'] ?? item['PRODUCT_CATEGORY_NAME'] ?? '').toString(),
+              'PRICE': (item['PRICE'] is num)
+                  ? (item['PRICE'] as num).toDouble()
+                  : (double.tryParse(item['PRICE']?.toString() ?? '0') ?? 0.0),
+              'PRODUCT_ID': (item['PRODUCT_ID'] ?? '').toString(),
+              'QUANTITY': (item['QUANTITY'] is num)
+                  ? (item['QUANTITY'] as num).toInt()
+                  : (int.tryParse(item['QUANTITY']?.toString() ?? '1') ?? 1),
+              'RETURN_PRODUCT_ID': (item['RETURN_PRODUCT_ID'] ?? '').toString(),
+            });
+          }
+        }
+      }
+    } else if (editingCouponDocId.isNotEmpty) {
+      db.collection('COUPONS').doc(editingCouponDocId).get().then((docSnap) {
+        if (docSnap.exists && docSnap.data()?['COUPON_PRODUCTS'] != null) {
+          final cpData = docSnap.data()!['COUPON_PRODUCTS'];
+          if (cpData is Map && _selectedCouponProducts.isEmpty) {
+            cpData.forEach((key, val) {
+              if (val is Map) {
+                _selectedCouponProducts.add({
+                  'NAME': (val['NAME'] ?? val['PRODUCT_NAME'] ?? '').toString(),
+                  'CATEGORY': (val['CATEGORY'] ?? val['PRODUCT_CATEGORY_NAME'] ?? '').toString(),
+                  'PRICE': (val['PRICE'] is num)
+                      ? (val['PRICE'] as num).toDouble()
+                      : (double.tryParse(val['PRICE']?.toString() ?? '0') ?? 0.0),
+                  'PRODUCT_ID': (val['PRODUCT_ID'] ?? key ?? '').toString(),
+                  'QUANTITY': (val['QUANTITY'] is num)
+                      ? (val['QUANTITY'] as num).toInt()
+                      : (int.tryParse(val['QUANTITY']?.toString() ?? '1') ?? 1),
+                  'RETURN_PRODUCT_ID': (val['RETURN_PRODUCT_ID'] ?? '').toString(),
+                });
+              }
+            });
+            notifyListeners();
+          }
+        }
+      }).catchError((e) {
+        debugPrint("Error fetching coupon products in edit: $e");
+      });
     }
 
     selectedProductImage = null;
@@ -46447,6 +46550,7 @@ $st
     editingCouponRegionId = '';
     editingCouponRegionName = '';
     editingCouponImageUrl = '';
+    clearSelectedCouponProducts();
     notifyListeners();
   }
 
@@ -46506,6 +46610,21 @@ $st
     notifyListeners();
   }
 
+  void updateSelectedCouponProduct(String productId,
+      {double? price, int? quantity}) {
+    final index =
+        _selectedCouponProducts.indexWhere((p) => p['PRODUCT_ID'] == productId);
+    if (index != -1) {
+      if (price != null) {
+        _selectedCouponProducts[index]['PRICE'] = price;
+      }
+      if (quantity != null) {
+        _selectedCouponProducts[index]['QUANTITY'] = quantity;
+      }
+      notifyListeners();
+    }
+  }
+
   void clearSelectedCouponProducts() {
     _selectedCouponProducts.clear();
     notifyListeners();
@@ -46541,20 +46660,10 @@ $st
         required Map<String, dynamic> couponData,
       }) async {
         try {
-          final allowedTypes = [
-            "Cashier",
-            "Driver",
-            "Sales Executive",
-            "WAREHOUSE",
-            "Salesman"
-          ];
-
-          /// 🔥 GET ALL STOCKS FOR MULTIPLE REGIONS WITH SPECIFIC TYPES
+          /// 🔥 GET ALL STOCKS FOR REGION
           QuerySnapshot stockSnapshot = await db
               .collection("STOCKS")
-              .where("REGION_ID",
-                  isEqualTo: regionIds) // ✅ USE whereIn FOR MULTIPLE IDs
-              .where("TYPE", whereIn: allowedTypes)
+              .where("REGION_ID", isEqualTo: regionIds)
               .get();
           session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
           if (stockSnapshot.docs.isEmpty) {
@@ -46567,12 +46676,15 @@ $st
           int batchOps = 0;
           for (var stockDoc in stockSnapshot.docs) {
             final pRef = stockDoc.reference.collection("PRODUCTS").doc(couponId);
-            batch.set(pRef, {
+            final Map<String, dynamic> stockData = {
               ...couponData, // FULL COPY
               "TYPE": "COUPON",
-              "STOCK": 0,
               "UPDATED_AT": DateTime.now(),
-            }, SetOptions(merge: true));
+            };
+            if (!isCouponEditMode) {
+              stockData["STOCK"] = 0;
+            }
+            batch.set(pRef, stockData, SetOptions(merge: true));
             batchOps++;
             if (batchOps >= 450) {
               await batch.commit();
@@ -46590,6 +46702,29 @@ $st
         }
       }
 
+      final seriesInput = couponSeriesController.text.trim().toUpperCase();
+      if (selectedCouponSeries == null && seriesInput.isNotEmpty) {
+        if (_couponSeriesList.isNotEmpty) {
+          selectedCouponSeries = _couponSeriesList.firstWhere(
+            (s) =>
+                s.name.toUpperCase() == seriesInput ||
+                s.seriesId.toUpperCase() == seriesInput,
+            orElse: () => CouponSeriesModel(
+                seriesId: seriesInput, name: seriesInput, leafCount: 11),
+          );
+        } else {
+          try {
+            final sDoc =
+                await db.collection("COUPON_SERIES").doc(seriesInput).get();
+            if (sDoc.exists) {
+              selectedCouponSeries = CouponSeriesModel.fromFirestore(sDoc);
+            }
+          } catch (e) {
+            debugPrint("Error fetching series on addCoupon: $e");
+          }
+        }
+      }
+
       /// = = = = = = = = = = = = = = = = = EDIT MODE = = = = = = = = = = = = = = = = =
       if (isCouponEditMode) {
         final regionId = editingCouponRegionId;
@@ -46598,8 +46733,28 @@ $st
         final couponPrice =
             double.tryParse(getPriceController(regionId).text) ?? 0.0;
 
-        final leafCount =
-            int.tryParse(getWaterPriceController(regionId).text) ?? 0;
+        int leafCount =
+            int.tryParse(getWaterPriceController(regionId).text.trim()) ?? 0;
+        if (leafCount <= 0 &&
+            selectedCouponSeries != null &&
+            selectedCouponSeries!.leafCount > 0) {
+          leafCount = selectedCouponSeries!.leafCount;
+        }
+        if (leafCount <= 0 && _couponSeriesList.isNotEmpty) {
+          final match = _couponSeriesList.firstWhere(
+            (s) =>
+                s.name.toUpperCase() == seriesInput ||
+                s.seriesId.toUpperCase() == seriesInput,
+            orElse: () =>
+                CouponSeriesModel(seriesId: '', name: '', leafCount: 0),
+          );
+          if (match.leafCount > 0) {
+            leafCount = match.leafCount;
+          }
+        }
+        if (leafCount <= 0) {
+          leafCount = 11;
+        }
 
         final couponData = {
           "BOTTLE_COUNT": 0,
@@ -46617,10 +46772,25 @@ $st
               couponSeriesController.text.trim().toUpperCase(),
           "SERIES_NAME": selectedCouponSeries?.name ??
               couponSeriesController.text.trim().toUpperCase(),
-          "WITH_PRODUCT": selectedCouponSeries?.withProduct ?? false,
+          "WITH_PRODUCT": selectedCouponSeries?.withProduct ?? (_selectedCouponProducts.isNotEmpty),
           "SYMBOL": "AED",
           "UPDATED_TIME": DateTime.now(),
           "ITEM_CODE": itemCodeController.text.trim(),
+          if (_selectedCouponProducts.isNotEmpty)
+            "COUPON_PRODUCTS": {
+              for (var cp in _selectedCouponProducts)
+                cp['PRODUCT_ID']: {
+                  "NAME": cp['NAME'],
+                  "CATEGORY": cp['CATEGORY'],
+                  "PRICE": cp['PRICE'],
+                  "PRODUCT_ID": cp['PRODUCT_ID'],
+                  "QUANTITY": cp['QUANTITY'],
+                  "RETURN_PRODUCT_ID": cp['RETURN_PRODUCT_ID'],
+                  "COUPON_ID": editingCouponId,
+                }
+            }
+          else
+            "COUPON_PRODUCTS": FieldValue.delete(),
         };
 
         print(
@@ -46692,8 +46862,28 @@ $st
           final couponPrice =
               double.tryParse(getPriceController(regionId).text) ?? 0.0;
 
-          final leafCount =
-              int.tryParse(getWaterPriceController(regionId).text) ?? 0;
+          int leafCount =
+              int.tryParse(getWaterPriceController(regionId).text.trim()) ?? 0;
+          if (leafCount <= 0 &&
+              selectedCouponSeries != null &&
+              selectedCouponSeries!.leafCount > 0) {
+            leafCount = selectedCouponSeries!.leafCount;
+          }
+          if (leafCount <= 0 && _couponSeriesList.isNotEmpty) {
+            final match = _couponSeriesList.firstWhere(
+              (s) =>
+                  s.name.toUpperCase() == seriesInput ||
+                  s.seriesId.toUpperCase() == seriesInput,
+              orElse: () =>
+                  CouponSeriesModel(seriesId: '', name: '', leafCount: 0),
+            );
+            if (match.leafCount > 0) {
+              leafCount = match.leafCount;
+            }
+          }
+          if (leafCount <= 0) {
+            leafCount = 11;
+          }
 
           final regionDocId = couponId;
 

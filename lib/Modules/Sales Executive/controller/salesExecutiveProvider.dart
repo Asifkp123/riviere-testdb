@@ -18231,7 +18231,9 @@ class SalesExecutiveProvider with ChangeNotifier {
                 'soldBySalesmanId': userId ?? '',
                 'billId': docId,
               });
-              await bookRef.collection('history').add({
+              final String historyId = DateTime.now().millisecondsSinceEpoch.toString();
+              await bookRef.collection('history').doc(historyId).set({
+                'id': historyId,
                 'transferType': 'SALE_TO_CUSTOMER',
                 'customerId': customerId ?? '',
                 'customerName': customerName ?? '',
@@ -18338,7 +18340,9 @@ class SalesExecutiveProvider with ChangeNotifier {
               'soldBySalesmanId': userId ?? '',
               'billId': docId,
             });
-            await bookRef.collection('history').add({
+            final String historyId = DateTime.now().millisecondsSinceEpoch.toString();
+            await bookRef.collection('history').doc(historyId).set({
+              'id': historyId,
               'transferType': 'SALE_TO_CUSTOMER',
               'customerId': customerId ?? '',
               'customerName': customerName ?? '',
@@ -18578,7 +18582,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         'billId': billId,
       });
 
-      await bookRef.collection('history').add({
+      final String historyId = DateTime.now().millisecondsSinceEpoch.toString();
+      await bookRef.collection('history').doc(historyId).set({
+        'id': historyId,
         'action': 'SOLD_TO_CUSTOMER',
         'customerId': customerId,
         'customerName': customerName,
@@ -18745,14 +18751,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     final String parentBookId = bookDoc.id;
     final bookData = bookDoc.data();
 
-    // Check customer ownership
-    final bookCustomerId = (bookData['customerId'] ?? bookData['customerid'] ?? '').toString().trim();
-    if (expectedCustomerId != null && expectedCustomerId.trim().isNotEmpty) {
-      if (bookCustomerId.isNotEmpty && bookCustomerId != expectedCustomerId.trim()) {
-        final assignedCustName = bookData['customerName'] ?? bookData['customername'] ?? bookCustomerId;
-        throw 'This coupon belongs to customer "$assignedCustName" ($bookCustomerId), not the currently selected customer!';
-      }
-    }
+    // Check customer ownership (Commented out per requirement to allow redemption without customer binding)
+    // final bookCustomerId = (bookData['customerId'] ?? bookData['customerid'] ?? '').toString().trim();
+    // if (expectedCustomerId != null && expectedCustomerId.trim().isNotEmpty) {
+    //   if (bookCustomerId.isNotEmpty && bookCustomerId != expectedCustomerId.trim()) {
+    //     final assignedCustName = bookData['customerName'] ?? bookData['customername'] ?? bookCustomerId;
+    //     throw 'This coupon belongs to customer "$assignedCustName" ($bookCustomerId), not the currently selected customer!';
+    //   }
+    // }
 
     int leafCount = (bookData['totalLeafCount'] ?? bookData['total leaf count'] ?? bookData['totalleafcount'] as num?)?.toInt() ?? 0;
     int leafIndex = 0;

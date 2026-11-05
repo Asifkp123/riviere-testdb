@@ -45,32 +45,43 @@ class PrimaryButtonWithIcon_Widget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return
-      InkWell(
-        child: Container(
-          width: width??118,
-          padding: EdgeInsets.symmetric(horizontal: 13,vertical: 13),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(radius ?? 49),
+        child: Ink(
+          width: width ?? 118,
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
           decoration: BoxDecoration(
-            color: backgroundColor??blue3F9D,
-             borderRadius: BorderRadius.circular(radius??49)
+            color: backgroundColor ?? blue3F9D,
+            borderRadius: BorderRadius.circular(radius ?? 49),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment:  MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(text,style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                    color: textColor??whiteFFFF,
-                    fontWeight: fontweight??wt600,
-                    fontSize: fontSize??14),)
+              Text(
+                text,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: textColor ?? whiteFFFF,
+                    fontWeight: fontweight ?? wt600,
+                    fontSize: fontSize ?? 14,
+                  ),
+                ),
               ),
-             sizedBoxWT3,
-
-             ImageIcon(AssetImage(image??'assets/icons/reverceArrow.png'),color: iconColor??whiteFFFF,size: 13,),
-
+              sizedBoxWT3,
+              ImageIcon(
+                AssetImage(image ?? 'assets/icons/reverceArrow.png'),
+                color: iconColor ?? whiteFFFF,
+                size: 13,
+              ),
             ],
           ),
         ),
+      ),
     );
   }
 }

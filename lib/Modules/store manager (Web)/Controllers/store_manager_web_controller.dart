@@ -11545,9 +11545,11 @@ class StoreManagerWebProvider with ChangeNotifier {
                 'updatedAt': FieldValue.serverTimestamp(),
               }, SetOptions(merge: true));
 
-              final historyRef = bookRef.collection('history').doc();
+              final String historyId = DateTime.now().millisecondsSinceEpoch.toString();
+              final historyRef = bookRef.collection('history').doc(historyId);
               batch.set(historyRef, {
-                'id': historyRef.id,
+                'id': historyId,
+                'transferId': transferId,
                 'action': 'TRANSFER_REQUESTED_WAREHOUSE_TO_WAREHOUSE',
                 'fromHolderType': 'WAREHOUSE',
                 'fromHolderId': currentStaffDetails?.staffRegionId ?? '',
@@ -12685,9 +12687,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                     'lastTransferredAt': FieldValue.serverTimestamp(),
                   });
 
-                  final histRef = bookRef.collection('history').doc();
+                  final String historyId = DateTime.now().millisecondsSinceEpoch.toString();
+                  final histRef = bookRef.collection('history').doc(historyId);
                   cbtBatch.set(histRef, {
-                    'id': histRef.id,
+                    'id': historyId,
                     'action': 'TRANSFER_APPROVED_WAREHOUSE_TO_WAREHOUSE',
                     'toHolderType': 'WAREHOUSE',
                     'toHolderId': toRegionId,
@@ -18229,11 +18232,14 @@ class StoreManagerWebProvider with ChangeNotifier {
                 print("Error fetching coupon item code: $e");
               }
             }
+            final int cLeaf = coupon.leafCount > 0 ? coupon.leafCount : 11;
             couponList.add({
               "couponId": coupon.couponId,
               "couponName": coupon.name,
               "quantity": quantityToTransfer,
               "ITEM_CODE": itemCode,
+              "leafCount": cLeaf,
+              "LEAF_COUNT": cLeaf,
             });
           }
         }
@@ -20998,9 +21004,11 @@ class StoreManagerWebProvider with ChangeNotifier {
             batch.set(bookDocRef, bookModel.toMap());
 
             // History subcollection
-            final historyDocRef = bookDocRef.collection('history').doc();
+            final String historyId = DateTime.now().millisecondsSinceEpoch.toString();
+            final historyDocRef = bookDocRef.collection('history').doc(historyId);
             batch.set(historyDocRef, {
-              'id': historyDocRef.id,
+              'id': historyId,
+              'transferId': transferId,
               'action': 'TRANSFER_REQUESTED_TO_CASHIER',
               'fromHolderType': 'WAREHOUSE',
               'fromHolderId': currentStaffDetails?.staffId ?? '',
