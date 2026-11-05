@@ -2658,6 +2658,20 @@ class SalesExecutiveProvider with ChangeNotifier {
   String mobileNumber = '';
   String whatsappNumber = '';
   bool isSameAsMobile = false;
+  bool isLandline = false;
+
+  void toggleLandline(bool value) {
+    isLandline = value;
+    if (isLandline) {
+      isSameAsMobile = false;
+      if (customerPhoneControllers.isNotEmpty &&
+          customerPhoneControllers[0].text.length > 8) {
+        customerPhoneControllers[0].text =
+            customerPhoneControllers[0].text.substring(0, 8);
+      }
+    }
+    notifyListeners();
+  }
 
   String primaryCountryCode = '+971';
   String primaryCountryCodeISO = 'AE';
@@ -2745,12 +2759,16 @@ class SalesExecutiveProvider with ChangeNotifier {
     map["COUNTRY_CODE"] = primaryCountryCode;
     map["WHATSAPP_COUNTRY_CODE"] = whatsAppCountryCode;
     map["CUSTOMER_PHONE_NUMBERS"] = getPrependedPhoneNumbers();
+    map["IS_LANDLINE"] = isLandline;
   }
 
   void toggleSameAsMobileNumber(bool value) {
+    if (isLandline) return;
     isSameAsMobile = value;
 
-    if (isSameAsMobile && customerPhoneControllers[0].text.isNotEmpty) {
+    if (isSameAsMobile &&
+        customerPhoneControllers.isNotEmpty &&
+        customerPhoneControllers[0].text.isNotEmpty) {
       enquiryCustomerWhatsappCt.text = customerPhoneControllers[0].text;
       whatsAppCountryCode = primaryCountryCode;
       whatsAppCountryCodeISO = primaryCountryCodeISO;
@@ -3620,8 +3638,21 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerPhoneControllers[0].text.trim().isEmpty) {
       isEnquiryLoaderOff();
       ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isLandline
+              ? 'Please enter Landline Number'
+              : 'Please enter Primary Mobile Number'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    if (isLandline && customerPhoneControllers[0].text.trim().length != 8) {
+      isEnquiryLoaderOff();
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter Primary Mobile Number'),
+          content: Text('Landline Phone Number validation Limit to 8'),
           backgroundColor: Colors.red,
           behavior: SnackBarBehavior.floating,
         ),
@@ -5418,8 +5449,21 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerPhoneControllers[0].text.trim().isEmpty) {
       isEnquiryLoaderOff();
       ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isLandline
+              ? 'Please enter Landline Number'
+              : 'Please enter Primary Mobile Number'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    if (isLandline && customerPhoneControllers[0].text.trim().length != 8) {
+      isEnquiryLoaderOff();
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter Primary Mobile Number'),
+          content: Text('Landline Phone Number validation Limit to 8'),
           backgroundColor: Colors.red,
           behavior: SnackBarBehavior.floating,
         ),
@@ -6527,7 +6571,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     paymentTerm = customerDetails.paymentTerm;
     // salesPaymentType = customerDetails.paymentType;
     salesPaymentType = customerDetails.paymentType;
-    isSameAsMobile =
+    isLandline = customerDetails.isLandline;
+    isSameAsMobile = !isLandline &&
+        customerDetails.whatsappNumber.isNotEmpty &&
         customerDetails.whatsappNumber == customerDetails.customerPhone;
     isBachelor = customerDetails.isBachelor == "YES";
     isExistingCustomer = customerDetails.isExistingCustomer == "YES";
@@ -6894,6 +6940,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     paymentTerm = "";
     enquiryDndStatus = false;
     isSameAsMobile = false;
+    isLandline = false;
     salesPaymentType = [];
     selectedCustomerCategory = '';
     for (var element in petBottleList) {
@@ -7021,6 +7068,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     paymentTerm = "";
     enquiryDndStatus = false;
     isSameAsMobile = false;
+    isLandline = false;
     salesPaymentType = [];
     selectedCustomerCategory = '';
     for (var element in petBottleList) {
@@ -27624,7 +27672,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerNameCt.text =
         data['COMPANY_NAME'] ?? data['CUSTOMER_NAME'] ?? '';
 
-    // === Credit & Existing Customer Flags ===
+    // === Landline & Credit & Existing Customer Flags ===
+    isLandline = data['IS_LANDLINE'] == true;
     isCreditCustomer =
         (data['CREDIT_CUSTOMER'] == 'YES' || data['CREDIT_CUSTOMER'] == true);
     isExistingCustomer = (data['EXISTING_CUSTOMER'] == 'YES' ||
@@ -27667,7 +27716,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryCustomerWhatsappCt.clear();
     }
     // Determine if "Same as Primary" should be checked
-    isSameAsMobile = (whatsapp.isNotEmpty &&
+    isSameAsMobile = (!isLandline &&
+        whatsapp.isNotEmpty &&
         phoneNumbers.isNotEmpty &&
         whatsapp == phoneNumbers[0]);
 

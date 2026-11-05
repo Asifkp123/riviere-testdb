@@ -321,8 +321,8 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
 
   ];
   List<List<String>> allRows = [];
-  List<String> get inventoryInColumns => widget.isFromGm
-      ? [
+  List<String> get inventoryInColumns => 
+       [
           'Date',
           'Time',
           'Region',
@@ -330,18 +330,12 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           'Item Code',
           'Products', 
           'Count',
-        ]
-      : [
-          'Date',
-          'Time',
-          'Particulars',
-          'Item Code',
-          'Products', 
-          'Count',
+      
+         
         ];
 
-  List<String> get inventoryOutColumns => widget.isFromGm
-      ? [
+  List<String> get inventoryOutColumns =>
+       [
           'Date',
           'Time',
           'Region',
@@ -349,18 +343,12 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           'Item Code',
           'Products', 
           'Count',
-        ]
-      : [
-          'Date',
-          'Time',
-          'Particulars',
-          'Item Code',
-          'Products', 
-          'Count',
+      
+         
         ];
 
-  List<String> get routeColumns => widget.isFromGm
-      ? [
+  List<String> get routeColumns  =>
+       [
           'Date',
           'Time',
           'Requested Staff Type',
@@ -373,20 +361,12 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           'Loaded',
           'Unloaded',
           // 'Balance'
-        ]
-      : [
-          'Date',
-          'Time',
-          'Routes',
-          'Item Code',
-          'Products',
-          'Loaded',
-          'Unloaded',
-          // 'Balance'
+       
+         
         ];
 
-  List<String> get executiveColumns => widget.isFromGm
-      ? [
+  List<String> get executiveColumns  =>
+      [
           'Date',
           'Time',
           'Requested Staff Type',
@@ -399,20 +379,14 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           'Loaded',
           'Unloaded',
           // 'Balance'
-        ]
-      : [
-          'Date',
-          'Time',
-          'Executive',
-          'Item Code',
-          'Products',
-          'Loaded',
-          'Unloaded',
-          // 'Balance'
-        ];
+      
+      
+        
+      ];
+        
 
-  List<String> get wareHouseColumns => widget.isFromGm
-      ? [
+  List<String> get wareHouseColumns => 
+      [
           'Date',
           'Time',
           'Approved Date & Time',
@@ -423,17 +397,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           'Loaded',
           'Unloaded',
           // 'Balance'
-        ]
-      : [
-          'Date',
-          'Time',
-          'Approved Date & Time',
-          'Particulars',
-          'Item Code',
-          'Products',
-          'Loaded',
-          'Unloaded',
-          // 'Balance'
+        
         ];
 
   Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context, {bool isAllSection = false, String filter = ''}) {

@@ -2442,6 +2442,28 @@ class TaskListItem extends StatelessWidget {
                       fontSize: 13,
                     ),
                   ),
+                   const SizedBox(width: 8),
+                   Icon(Icons.badge_outlined, size: 16, color: Colors.grey[600]),
+                  const SizedBox(width: 4),
+                  Text(
+                    task.customerCode.isNotEmpty ? task.customerCode : "N/A",
+                    style: GoogleFonts.poppins(
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w400,
+                      fontSize: 13,
+                    ),
+                  ),
+                      const SizedBox(width: 8),
+                   Icon(Icons.phone, size: 16, color: Colors.grey[600]),
+                  const SizedBox(width: 4),
+                  Text(
+                    task.customerPhoneNumber.isNotEmpty ? task.customerMainPhoneNumber : "N/A",
+                    style: GoogleFonts.poppins(
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w400,
+                      fontSize: 13,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),

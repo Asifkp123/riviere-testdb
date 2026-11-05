@@ -2515,6 +2515,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isLandline = false;
+  void toggleLandline(bool value) {
+    isLandline = value;
+    notifyListeners();
+  }
+
   String? selectedPaymentMode;
   String? selectedPaymentTerm;
   void setPaymentMode(String mode) {
@@ -3489,6 +3495,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _regionId = '';
     isBachelor = false;
     isPetBottleCustomer = false;
+    isLandline = false;
     isCreditCustomer = false;
     _selectedCustomerType = '';
     _selectedActionIndex = 0;
@@ -4666,6 +4673,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       customerMobileNumbers = [mobileNumberController.text.trim()];
     } else {
       customerMobileNumbers = List.from(numbers);
+      if (customerMobileNumbers.isNotEmpty) {
+        mobileNumberController.text = customerMobileNumbers[0];
+      }
     }
     selectedWhatsAppIndexes = whatsappIndexes;
 
@@ -5566,11 +5576,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       if (whatsappNumbers.isEmpty) {
-        if (isSameAsMobile && customerMobileNumbers.isNotEmpty) {
+        if (!isLandline && isSameAsMobile && customerMobileNumbers.isNotEmpty) {
           whatsappNumbers = [customerMobileNumbers[0]];
         } else if (whatsAppNumberController.text.trim().isNotEmpty) {
           whatsappNumbers = [whatsAppNumberController.text.trim()];
-        } else if (customerMobileNumbers.isNotEmpty) {
+        } else if (!isLandline && customerMobileNumbers.isNotEmpty) {
           whatsappNumbers = [customerMobileNumbers[0]];
         }
       }
@@ -5581,10 +5591,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_PHONE"] =
           customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
+      map["IS_LANDLINE"] = isLandline;
+      if (isLandline) {
+        map["LANDLINE"] = map["CUSTOMER_PHONE"];
+      } else {
+        map["LANDLINE"] = "";
+      }
       map["CUSTOMER_WHATSAP"] =
-          whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
+          whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : (isLandline ? "" : mainNumber);
       map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
-      map["WHATSAPP_NUMBER"] = isSameAsMobile
+      map["WHATSAPP_NUMBER"] = (!isLandline && isSameAsMobile)
           ? (customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "")
           : (whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : "");
       map["EMAIL_ID"] = emailController.text.trim();
@@ -6648,6 +6664,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_PHONE"] =
           customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
+      map["IS_LANDLINE"] = isLandline;
+      if (isLandline) {
+        map["LANDLINE"] = map["CUSTOMER_PHONE"];
+      } else {
+        map["LANDLINE"] = "";
+      }
       map["CUSTOMER_WHATSAP"] =
           whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
       map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
@@ -29562,6 +29584,7 @@ pageSize        : $pageSize
     selectedWhatsAppIndexes = {}; // Create new mutable set instead of clearing
 
     salesProvider.existingAccessoriesList.clear();
+    isLandline = false;
 
     try {
       await fetchJobRolesForNewConnection();
@@ -29685,6 +29708,7 @@ pageSize        : $pageSize
       isBachelor =
           data["CUSTOMER_BACHELOR"] == "YES" || data["BACHELOR"] == "YES";
       isPetBottleCustomer = data["PET_BOTTLE_CUSTOMER"] == "YES";
+      isLandline = data["IS_LANDLINE"] == true;
 
       selectedAgents.clear();
       selectedExecutive.clear();
@@ -30380,8 +30404,17 @@ pageSize        : $pageSize
       map["CUSTOMER_NAME"] = customerNameController.text;
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.toLowerCase();
-      map["CUSTOMER_PHONE"] = mobileNumberController.text;
+      final primaryPhone = customerMobileNumbers.isNotEmpty
+          ? customerMobileNumbers[0]
+          : mobileNumberController.text;
+      map["CUSTOMER_PHONE"] = primaryPhone;
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
+      map["IS_LANDLINE"] = isLandline;
+      if (isLandline) {
+        map["LANDLINE"] = primaryPhone;
+      } else {
+        map["LANDLINE"] = "";
+      }
       map["CUSTOMER_PRICE"] =
           int.tryParse(previousAmountController.text.trim()) ?? 0;
       map["CUSTOMER_WHATSAP"] = whatsAppNumberController.text;
