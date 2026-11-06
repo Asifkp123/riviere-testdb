@@ -18,6 +18,7 @@ class CancelledDsrReportModel {
   final String cancelledType;
   final String cancelledReason;
   final String cancelledStaff;
+  final String cancelledStaffType;
   final String followUpStaff;
   final String followUpRemark;
 
@@ -37,6 +38,7 @@ class CancelledDsrReportModel {
     required this.cancelledType,
     required this.cancelledReason,
     required this.cancelledStaff,
+    this.cancelledStaffType = '-',
     required this.followUpStaff,
     required this.followUpRemark,
     this.serialNo,
@@ -46,6 +48,22 @@ class CancelledDsrReportModel {
     final idStr = _str(map['CUSTOMER_ID']);
     final rawCode = _str(map['CUSTOMER_CODE']);
     final effectiveCode = (rawCode == '-' || rawCode.trim().isEmpty) ? idStr : rawCode;
+
+    final rawCancelledType = _str(map['CANCELLED_TYPE'] ?? map['CANCELLATION_TYPE'] ?? map['cancelledType']);
+    String effectiveCancelledType = rawCancelledType;
+    if (effectiveCancelledType == '-' || effectiveCancelledType.trim().isEmpty) {
+      final reasonLower = _str(map['CANCELLED_REASON']).toLowerCase();
+      const unavailableReasons = [
+        'call is not answered', 'switch off', 'door closed',
+        'gated community', 'building with no access', 'shift location',
+        'not available', 'wrong number', 'bottle loss'
+      ];
+      if (unavailableReasons.any((r) => reasonLower.contains(r))) {
+        effectiveCancelledType = 'Customer Unavailable';
+      } else if (reasonLower.isNotEmpty && reasonLower != '-') {
+        effectiveCancelledType = 'Customer Cancelled';
+      }
+    }
 
     return CancelledDsrReportModel(
       cancelledDate: _date(map['CANCELLED_DATE']),
@@ -60,9 +78,10 @@ class CancelledDsrReportModel {
       buildingNumber: _str(map['BUILDING_NUMBER']),
       room: _str(map['ROOM']),
       serviceDay: _parseList(map['SERVICE_DAY']),
-      cancelledType: _str(map['CANCELLED_TYPE'] ?? map['CANCELLATION_TYPE'] ?? map['cancelledType']),
+      cancelledType: effectiveCancelledType,
       cancelledReason: _str(map['CANCELLED_REASON']),
       cancelledStaff: _str(map['CANCELLED_STAFF']),
+      cancelledStaffType: _str(map['CANCELLED_STAFF_TYPE'] ?? map['CANCELLED_STAFF_ROLE'] ?? map['staffType'] ?? map['staffRole']),
       followUpStaff: _str(map['FOLLOWUP_STAFF']),
       followUpRemark: _str(map['FOLLOWUP_REMARK']),
     );

@@ -23,6 +23,7 @@ class CustomerDetailsModel {
   final String approvedCreditCustomer;
   final String creditCustomerStatus;
   final double customerPrice;
+  final String customerType;
   final String buildingName;
   final String buildingNumber;
   final String buildingId;
@@ -130,6 +131,7 @@ class CustomerDetailsModel {
     this.approvedCreditCustomer = 'NO',
     this.creditCustomerStatus = '',
     this.customerPrice = 0.0,
+    this.customerType = '',
     this.buildingName = '',
     this.buildingNumber = '',
     this.buildingId = '',
@@ -244,6 +246,7 @@ class CustomerDetailsModel {
       landMark: order.landMark,
       requiredBottles: 0,
       customerPrice: 0,
+      customerType: '',
       totalAmount: 0,
       totalVatAmount: 0,
       sameCustomerStatus: "",
@@ -272,6 +275,7 @@ class CustomerDetailsModel {
         approvedCreditCustomer: 'NO',
         creditCustomerStatus: '',
         customerPrice: 15.5,
+        customerType: 'Pet Bottle Customer',
         buildingName: 'Al Fattan Tower',
         buildingNumber: 'B-123',
         buildingId: '123456790',
@@ -391,6 +395,7 @@ class CustomerDetailsModel {
     String? approvedCreditCustomer,
     String? creditCustomerStatus,
     double? customerPrice,
+    String? customerType,
     String? buildingName,
     String? buildingNumber,
     String? buildingId,
@@ -489,6 +494,7 @@ class CustomerDetailsModel {
           approvedCreditCustomer ?? this.approvedCreditCustomer,
       creditCustomerStatus: creditCustomerStatus ?? this.creditCustomerStatus,
       customerPrice: customerPrice ?? this.customerPrice,
+      customerType: customerType ?? this.customerType,
       buildingName: buildingName ?? this.buildingName,
       buildingNumber: buildingNumber ?? this.buildingNumber,
       buildingId: buildingId ?? this.buildingId,
@@ -657,6 +663,7 @@ class CustomerDetailsModel {
       approvedCreditCustomer: approvedCreditCustomer,
       creditCustomerStatus: creditCustomerStatus,
       customerPrice: customerPrice,
+      customerType: customerType,
       buildingName: buildingName,
       buildingNumber: buildingNumber,
       buildingId: buildingId,
@@ -962,6 +969,7 @@ class CustomerDetailsModel {
           : map["CUSTOMER_CATEGORY"] == "shop"
               ? "Shop"
               : map["CUSTOMER_CATEGORY"] ?? 'Residence Customer',
+      customerType: map['CUSTOMER_TYPE']?.toString() ?? '',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
       isPetBottleCustomer: map['PET_BOTTLE_CUSTOMER'] ?? 'NO',
@@ -1190,6 +1198,7 @@ class CustomerDetailsModel {
       'APPROVED_CREDIT_CUSTOMER': approvedCreditCustomer,
       'CREDIT_CUSTOMER_STATUS': creditCustomerStatus,
       'CUSTOMER_PRICE': customerPrice,
+      'CUSTOMER_TYPE': customerType,
       'BUILDING_NAME': buildingName,
       'BUILDING_NUMBER': buildingNumber,
       'BUILDING_ID': buildingId,

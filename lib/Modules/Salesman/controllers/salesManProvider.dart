@@ -1038,6 +1038,18 @@ class SalesManProvider extends ChangeNotifier {
         cancelMapForCustomerCare["CALL_TYPE"] = "PHONEORDER";
         cancelMapForCustomerCare["ACTIVE_LOG_ID"] = activeLogId;
         cancelMapForCustomerCare["PHONE_ORDER_ID"] = phoneOrderId;
+        cancelMapForCustomerCare["CANCELLED_DATE"] = addedDate;
+        cancelMapForCustomerCare["CANCELLED_DATE_MILLIS"] =
+            DateTime.now().microsecondsSinceEpoch;
+        cancelMapForCustomerCare["CANCELLED_BY_NAME"] =
+            userData["userName"] ?? "";
+        cancelMapForCustomerCare["CANCELLED_BY_ID"] = userData["userId"] ?? "";
+        cancelMapForCustomerCare["CANCELLED_BY_PHONE"] =
+            userData["phoneNumber"] ?? "";
+        cancelMapForCustomerCare["CANCELLED_BY_DESIGNATION"] =
+            (userData["job_role"] ?? "").toUpperCase();
+        cancelMapForCustomerCare["CANCELLATION_REASON"] = finalReason;
+        cancelMapForCustomerCare["REASON"] = finalReason;
         String smId = (existingOrderData['REQUESTED_TYPE_ID'] ??
                 existingOrderData['SALES_MANAGER_ID'] ??
                 '')
@@ -1346,21 +1358,29 @@ class SalesManProvider extends ChangeNotifier {
           "${uaeDate.minute.toString().padLeft(2, '0')}:"
           "${uaeDate.second.toString().padLeft(2, '0')}";
 
-      await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({
+      String expDelivery = "";
+      final ordIdx = saleManPhoneOrdersList.indexWhere((e) => e.phoneOrderId == phoneOrderId);
+      if (ordIdx != -1 && saleManPhoneOrdersList[ordIdx].deliveryTime.isNotEmpty) {
+        expDelivery = saleManPhoneOrdersList[ordIdx].deliveryTime;
+      } else if (rescheduledDeliveryTime.isNotEmpty) {
+        expDelivery = rescheduledDeliveryTime;
+      }
+
+      final Map<String, dynamic> ackUpdateData = {
         "ACKNOWLEDGMENT_STATUS": status,
         "ACKNOWLEDGED_AT": ts,
         "ACKNOWLEDGED_BY": userData["userName"] ?? "",
         "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
-      });
+      };
+      if (expDelivery.isNotEmpty) {
+        ackUpdateData["EXPECTED_DELIVERY"] = expDelivery;
+      }
+
+      await db.collection("PHONE_ORDERS").doc(phoneOrderId).update(ackUpdateData);
       session.trackUpdate('PHONE_ORDERS', 'doc');
 
       // Also update in CUSTOMER_CARE_LOGS if it exists there
-      await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).update({
-        "ACKNOWLEDGMENT_STATUS": status,
-        "ACKNOWLEDGED_AT": ts,
-        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
-        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
-      }).catchError((e) {
+      await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).update(ackUpdateData).catchError((e) {
         print("Not in CUSTOMER_CARE_LOGS");
         session.trackUpdate('CUSTOMER_CARE_LOGS', 'doc');
         // ignore: invalid_return_type_for_catch_error
@@ -1368,12 +1388,7 @@ class SalesManProvider extends ChangeNotifier {
       });
 
       // Also update in CUSTOMER_LOGS if it exists there
-      await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).update({
-        "ACKNOWLEDGMENT_STATUS": status,
-        "ACKNOWLEDGED_AT": ts,
-        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
-        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
-      }).catchError((e) {
+      await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).update(ackUpdateData).catchError((e) {
         print("Not in CUSTOMER_LOGS");
         session.trackUpdate('CUSTOMER_LOGS', 'doc');
         // ignore: invalid_return_type_for_catch_error
@@ -6287,16 +6302,32 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     // Update Firestore collections
-    db.collection("PHONE_ORDERS").doc(phoneOrderId).update({
+    final updateData = {
       "DELIVERY_TIME": rescheduledDeliveryTime,
-    });
+      "EXPECTED_DELIVERY": rescheduledDeliveryTime,
+    };
 
-    db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).update({
-      "DELIVERY_TIME": rescheduledDeliveryTime,
-    }).catchError((e) {
+    db.collection("PHONE_ORDERS").doc(phoneOrderId).update(updateData);
+
+    db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).update(updateData).catchError((e) {
       print("Order not in CUSTOMER_CARE_LOGS");
       return Future.value();
     });
+
+    db.collection("CUSTOMER_LOGS").doc(phoneOrderId).update(updateData).catchError((e) {
+      print("Order not in CUSTOMER_LOGS");
+      return Future.value();
+    });
+
+    db.collection("PHONE_ORDERS").doc(phoneOrderId).get().then((doc) {
+      if (doc.exists && doc.data() != null) {
+        final activeLogId = doc.data()!['ACTIVE_LOG_ID']?.toString();
+        if (activeLogId != null && activeLogId.isNotEmpty && activeLogId != phoneOrderId) {
+          db.collection("CUSTOMER_CARE_LOGS").doc(activeLogId).update(updateData).catchError((_) => Future.value());
+          db.collection("CUSTOMER_LOGS").doc(activeLogId).update(updateData).catchError((_) => Future.value());
+        }
+      }
+    }).catchError((_) {});
 
     finish(context);
     notifyListeners();
@@ -10025,6 +10056,7 @@ class SalesManProvider extends ChangeNotifier {
 
         salesMap["DELIVERY_DATE"] = ts;
         salesMap["DELIVERY_TIME"] = addedDate;
+        salesMap["DELIVERED_DATE"] = addedDate;
 
         await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
           "IS_NEW_CUSTOMER_ENQUIRY": "NO",
@@ -10037,6 +10069,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
           "DELIVERY_DATE": ts,
           "DELIVERY_TIME": addedDate,
+          "DELIVERED_DATE": addedDate,
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -10084,6 +10117,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
           "DELIVERY_DATE": ts,
           "DELIVERY_TIME": addedDate,
+          "DELIVERED_DATE": addedDate,
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -10105,6 +10139,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
           "DELIVERY_DATE": ts,
           "DELIVERY_TIME": addedDate,
+          "DELIVERED_DATE": addedDate,
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -11603,6 +11638,7 @@ class SalesManProvider extends ChangeNotifier {
         "${uaeDate.second.toString().padLeft(2, '0')}";
     safeAdd("ADDED_BY_DATE", addedDate);
     safeAdd("ADDED_BY_DATE_MILLIS", DateTime.now().millisecondsSinceEpoch);
+    safeAdd("DELIVERED_DATE", addedDate);
     safeAdd("GRAND_TOTAL", grandTotalAmount);
     safeAdd("TOTAL_BILL_AMOUNT", salesDetailsGrandTotal);
     safeAdd("BILL_TYPE", "SALE");

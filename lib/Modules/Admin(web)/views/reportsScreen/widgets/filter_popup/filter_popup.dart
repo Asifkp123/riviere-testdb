@@ -282,6 +282,21 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       selectedShiftedRegion = f.shiftedRegion;
       selectedCustomerCategory = f.customerCategory;
       selectedCustomerType = f.customerType;
+      if (selectedCustomerType != null &&
+          widget.customerTypes.isNotEmpty &&
+          !widget.customerTypes.contains(selectedCustomerType)) {
+        final match = widget.customerTypes.where((t) =>
+            t.toLowerCase() == selectedCustomerType!.toLowerCase() ||
+            (t.toLowerCase().contains('pet') &&
+                selectedCustomerType!.toLowerCase().contains('pet')) ||
+            (t.toLowerCase().contains('credit') &&
+                selectedCustomerType!.toLowerCase().contains('credit')) ||
+            (t.toLowerCase().contains('one time') &&
+                selectedCustomerType!.toLowerCase().contains('one time')));
+        if (match.isNotEmpty) {
+          selectedCustomerType = match.first;
+        }
+      }
       selectedStaffType = f.staffType;
       selectedAddedByStaffType = f.addedByStaffType;
       selectedAddedByStaff = f.addedByStaff;
@@ -1054,6 +1069,34 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                       const SizedBox(height: 18),
                     ],
 
+                    // CANCEL TYPE (Customer Cancel / Customer Unavailable)
+                    if (widget.showCancelType) ...[
+                      ChipFilterWidget(
+                        heading: 'Cancel Type',
+                        items: const [
+                          'Customer Cancel',
+                          'Customer Unavailable',
+                        ],
+                        selectedValue: (selectedCancelType?.toLowerCase() == 'customer cancel' ||
+                                selectedCancelType?.toLowerCase() == 'customer cancelled')
+                            ? 'Customer Cancel'
+                            : (selectedCancelType?.toLowerCase() == 'customer unavailable' ||
+                                    selectedCancelType?.toLowerCase() == 'unavailable')
+                                ? 'Customer Unavailable'
+                                : null,
+                        onChanged: (value) {
+                          setState(() {
+                            if (value == 'Customer Cancel') {
+                              selectedCancelType = 'Customer Cancelled';
+                            } else {
+                              selectedCancelType = value;
+                            }
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
                     // ADDED BY STAFF TYPE
                     if (widget.showAddedByStaffType) ...[
                       ChipFilterWidget(
@@ -1181,8 +1224,8 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           if (widget.showCancelType)
                             SearchableDropdownFilterWidget(
                               width: 260,
-                              heading: 'Cancel Type',
-                              hintText: 'Select Cancel Type',
+                              heading: 'Cancel Reason',
+                              hintText: 'Select Cancel Reason',
                               items: widget.cancelTypes,
                               selectedValue: selectedCancelType,
                               onChanged: (value) {

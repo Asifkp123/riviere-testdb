@@ -513,6 +513,7 @@ class NavigationRowWidget extends StatelessWidget {
 
           ),
           SizedBox(width: 8),
+          
           Text(
             label,
             style: GoogleFonts.poppins(

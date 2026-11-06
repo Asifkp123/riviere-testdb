@@ -159,6 +159,8 @@ class ActivityModel {
   List<String> assignedExecutiveStaffName = [];
   String statusActionDateTime = "-";
   String stringEffective = "-";
+  dynamic cancelledDate = "-";
+  dynamic deliveredDate = "-";
   String customerCode = "";
   String section = "-";
 
@@ -1746,16 +1748,18 @@ class ActivityModel {
     activity.ticketId = (map["TICKET_ID"] ?? "").toString().trim();
     activity.phoneOrderId = (map["PHONE_ORDER_ID"] ?? map["ORDER_ID"] ?? docId ?? "").toString().trim();
     activity.serviceRequestId = (map["SERVICE_REQUEST_ID"] ?? "").toString().trim();
-    final rawExpected = map["DELIVERY_TIME"] ??
-        map["PHONE_ORDER_DELIVERY_TIME"] ??
-        map["DELIVERY_TIME_SLOT"] ??
-        map["TIME_SLOT"] ??
-        map["DELIVERY_SLOT"] ??
-        map["PREFERED_DELIVERY_TIME"] ??
-        map["PREFERRED_DELIVERY_TIME"] ??
-        map["PREFERED_TIME"] ??
-        map["PREFERRED_TIME"] ??
-        map["SLOT"];
+    activity.cancelledDate = map["CANCELLED_DATE"] ??
+        map["CANCELLED_DATE_MILLIS"] ??
+        map["VACATION_CANCELLED_DATE"] ??
+        map["CANCEL_DATE"] ??
+        map["CANCELLATION_DATE"] ??
+        map["CANCELLED_AT"] ??
+        map["STATUS_ACTION_DATE_TIME"] ??
+        map["cancelledDate"] ??
+        map["cancelled_date"] ??
+        "-";
+    activity.deliveredDate = map["DELIVERED_DATE"] ?? "-";
+    final rawExpected = map["EXPECTED_DELIVERY"];
     if (rawExpected != null &&
         rawExpected.toString().trim().isNotEmpty &&
         rawExpected.toString().trim() != "-" &&
@@ -1763,9 +1767,6 @@ class ActivityModel {
         rawExpected.toString().trim() != "N/A") {
       final rawExpectedStr = rawExpected.toString().trim();
       activity.expectedDelivery = rawExpectedStr;
-      if (isPhoneOrder) {
-        activity.phoneOrderDeliveryTime = rawExpectedStr;
-      }
     }
     final rawCompleted = map["COMPLETED_BY_DATE"] ?? map["TASK_COMPLETED_BY_DATE"];
     if (rawCompleted != null) {

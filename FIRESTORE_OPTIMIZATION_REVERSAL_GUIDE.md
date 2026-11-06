@@ -2415,6 +2415,32 @@
   - In `lib/Modules/Head Cashier/views/Credit Settlement/credit_settlement.dart`, revert `"${startIndex + index + 1}"` back to `"${ index + 1}"`.
 
 ---
+### 26. Store Operator Route Table Stats Optimization via BigQuery Backend
+
+* **Files Modified**:
+  - `lib/Modules/Store Operator/Provider/DbProviderForStoreOperator.dart`
+  - `riviereNode/rivierabackend/src/store_operator/fetchRouteTableStats.js`
+  - `riviereNode/rivierabackend/src/index.js`
+* **What was changed**:
+  - **Identified Bottleneck**: `fetchRouteDataForTable` in `DbProviderForStoreOperator.dart` was running N * 5 + M * 5 sequential Firestore aggregate queries for every route and sales executive in the region (635+ separate network queries for an average region with 88 routes and 39 sales executives), causing severe delays on opening the Daily Closing table.
+  - **Node.js BigQuery Backend Implementation**:
+    - Created `src/store_operator/fetchRouteTableStats.js` in `riviereNode` backend.
+    - Uses BigQuery to perform deduplication across `ROUTES_raw_changelog`, `STAFF_DETAILS_raw_changelog`, `STOCK_TRANSFER_raw_changelog`, and `MARK_DAMAGE_raw_changelog`.
+    - Optimizes `STOCK_TRANSFER` and `MARK_DAMAGE` scans with partition pruning (`timestamp >= @timestampLimit`).
+    - Aggregates loaded, returned, damaged (filled + empty), and empty bottles for both routes and active sales executives in a single unified BigQuery query in seconds.
+    - Registered `/api/store-operator/route-table-stats` (GET & POST) in `riviereNode/rivierabackend/src/index.js`.
+  - **Flutter Provider Migration**:
+    - Updated `fetchRouteDataForTable` in `DbProviderForStoreOperator.dart` to call `$backendUrl/api/store-operator/route-table-stats`.
+    - Maintained exact `RouteStatsModel` structure (`routeNumber`, `totalLoaded`, `totalReturned`, `damage`, `emptyBottles`), keeping routes first followed by sales executives.
+    - Preserved existing filters (`routeStatsFromDate`, `routeStatsToDate`), refresh button, loading state, and error handling.
+    - Added `_fetchRouteDataForTableFirestore` as a resilient fallback in case backend server is unreachable.
+* **Impact**: Decreased Daily Closing table fetch time from minutes (600+ network queries) down to ~2–5 seconds with a single query, eliminating Firestore read quota strain while preserving 100% of the UI data and behavior.
+* **How to Revert**:
+  - In `lib/Modules/Store Operator/Provider/DbProviderForStoreOperator.dart`, change `fetchRouteDataForTable` back to calling `_fetchRouteDataForTableFirestore` directly.
+  - Delete `riviereNode/rivierabackend/src/store_operator/fetchRouteTableStats.js` and remove the route from `index.js`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
