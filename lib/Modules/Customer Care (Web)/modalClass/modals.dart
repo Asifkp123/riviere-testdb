@@ -1090,6 +1090,8 @@ class CustomerConsumptionReportModel {
   String route;
   int totalConsumption;
   String customerType;
+  String customerCategory;
+  String actualCustomerType;
   String customerName;
   String customerID;
   String customerCode;
@@ -1127,6 +1129,8 @@ class CustomerConsumptionReportModel {
     required this.route,
     required this.totalConsumption,
     required this.customerType,
+    this.customerCategory = '',
+    this.actualCustomerType = '',
     required this.customerName,
     required this.customerID,
     this.customerCode = '',
@@ -1154,6 +1158,13 @@ class CustomerConsumptionReportModel {
     this.referralByName = '',
     this.referralByStaffType = '',
   });
+
+  String get displayCustomerCategory => customerCategory.trim().isNotEmpty
+      ? customerCategory.trim()
+      : (customerType.trim().isNotEmpty ? customerType.trim() : '-');
+
+  String get displayCustomerType =>
+      actualCustomerType.trim().isNotEmpty ? actualCustomerType.trim() : '-';
 
   factory CustomerConsumptionReportModel.fromMap(Map<String, dynamic> map) {
     String? getDate(dynamic ts) {
@@ -1230,6 +1241,9 @@ class CustomerConsumptionReportModel {
           Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]));
     }
 
+    final rawCustomerCategory = (map["CUSTOMER_CATEGORY"] ?? map["customerCategory"] ?? '').toString();
+    final rawCustomerType = (map["CUSTOMER_TYPE"] ?? map["customerType"] ?? '').toString();
+
     return CustomerConsumptionReportModel(
       productCategories: map['PRODUCT_CATEGORIES'] is List
           ? List<String>.from(map['PRODUCT_CATEGORIES'])
@@ -1240,7 +1254,9 @@ class CustomerConsumptionReportModel {
           ? (map["ROUTE_NUMBER"] as List).first.toString()
           : map["ROUTE_NUMBER"] ?? '',
       totalConsumption: (map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toInt(),
-      customerType: map["CUSTOMER_CATEGORY"] ?? '',
+      customerType: rawCustomerCategory,
+      customerCategory: rawCustomerCategory,
+      actualCustomerType: rawCustomerType,
       customerName: map["CUSTOMER_NAME"] ?? '',
       customerID: map["CUSTOMER_ID"] ?? '',
       customerCode: map["CUSTOMER_CODE"]?.toString() ?? '',

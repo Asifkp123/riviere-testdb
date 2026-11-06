@@ -723,13 +723,14 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForBranchManager(),
 
 
+
             // home: const SplashScreenForRiviere(),
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),
             // home: SplashScreenForRiviere(),
             // home: LoginScreen(),
-            home: SplashScreenForRiviere(),
             // home: SplashScreenForRiviere(),
+            home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoopScreen(),
 
