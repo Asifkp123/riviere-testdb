@@ -2495,6 +2495,29 @@
   - In `lib/Modules/Head Cashier/views/Credit Settlement/credit_settlement.dart`, revert `"${startIndex + index + 1}"` back to `"${ index + 1}"`.
 
 ---
+
+### 26. Multi-Tier Legacy Sold Coupon Books Import (XLSX & CSV)
+
+* **Files Modified**:
+  - [`admin_controllers.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart) (`importLegacySoldCouponBooksExcel`)
+  - [`salesExecutiveProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart) (`verifyCouponLeafBarcode`)
+* **What was changed**:
+  - **Root Cause**: `package:excel: 2.1.0` fails to parse OpenXML structures from newer Excel 365 files (throwing unhandled null exceptions or returning empty `sheet.rows`), causing file imports to fail with "The selected file is empty or could not be parsed." or "No valid coupon books were imported".
+  - **Resolution**:
+    1. Implemented a 3-tier fallback parser:
+       - Tier 1: `package:excel` decoding with both `sheet.rows` and `sheet.maxRows`/`sheet.row(r)`.
+       - Tier 2: Direct OpenXML extraction from the `.xlsx` ZIP container via `ZipDecoder` and `XmlDocument` to read `xl/worksheets/sheet*.xml` and `xl/sharedStrings.xml` without library bugs.
+       - Tier 3: CSV decoding using `package:csv` (`CsvToListConverter`) and regex line parser.
+    2. Dynamic column detection supporting `bookNumber`, `couponId`, `couponName`, and `leafnumbers` across arbitrary column orders and 0-based or 1-based indexing.
+    3. Supported purely numeric leaf barcodes (e.g. `11033`) by falling back to `COUPONS` master metadata or `couponName` for series name resolution.
+    4. Commented out customer ownership enforcement in `verifyCouponLeafBarcode` so legacy bearer books can be scanned and redeemed seamlessly in field apps.
+* **Impact**:
+  - Sold coupon books exported from client spreadsheets or Microsoft Excel 365 / Google Sheets / CSV are accurately ingested into `COUPONBOOKS` without web-platform errors.
+* **How to Revert**:
+  - In `admin_controllers.dart`, revert `importLegacySoldCouponBooksExcel` back to HEAD.
+  - In `salesExecutiveProvider.dart`, re-enable customer ID verification in `verifyCouponLeafBarcode`.
+
+---
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
