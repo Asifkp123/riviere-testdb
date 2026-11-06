@@ -1241,8 +1241,20 @@ class CustomerConsumptionReportModel {
           Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]));
     }
 
-    final rawCustomerCategory = (map["CUSTOMER_CATEGORY"] ?? map["customerCategory"] ?? '').toString();
-    final rawCustomerType = (map["CUSTOMER_TYPE"] ?? map["customerType"] ?? '').toString();
+    int safeInt(dynamic val) {
+      if (val == null) return 0;
+      if (val is int) return val;
+      if (val is double) return val.toInt();
+      if (val is num) return val.toInt();
+      return int.tryParse(val.toString()) ?? 0;
+    }
+
+    final int normalSold = safeInt(map["FILLED_FIVE_GALLON_BOTTLE"]);
+    final int focSold = safeInt(map["FOC_BOTTLES"]);
+    final int mFocSold = safeInt(map["M_FOC_BOTTLES"]);
+    final int calculatedTotal = map["TOTAL_CONSUMPTION"] != null
+        ? safeInt(map["TOTAL_CONSUMPTION"])
+        : (normalSold + focSold + mFocSold);
 
     return CustomerConsumptionReportModel(
       productCategories: map['PRODUCT_CATEGORIES'] is List
@@ -1253,10 +1265,8 @@ class CustomerConsumptionReportModel {
       route: map["ROUTE_NUMBER"] is List
           ? (map["ROUTE_NUMBER"] as List).first.toString()
           : map["ROUTE_NUMBER"] ?? '',
-      totalConsumption: (map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toInt(),
-      customerType: rawCustomerCategory,
-      customerCategory: rawCustomerCategory,
-      actualCustomerType: rawCustomerType,
+      totalConsumption: calculatedTotal,
+      customerType: map["CUSTOMER_CATEGORY"] ?? '',
       customerName: map["CUSTOMER_NAME"] ?? '',
       customerID: map["CUSTOMER_ID"] ?? '',
       customerCode: map["CUSTOMER_CODE"]?.toString() ?? '',
@@ -1283,8 +1293,8 @@ class CustomerConsumptionReportModel {
           (map["CUSTOMER_JOINED_DATE"]?.toString() ??
               map["JOINED_DATE"]?.toString() ??
               ''),
-      focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
-      mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),
+      focBottles: focSold,
+      mFocBottles: mFocSold,
       productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),
       petBottleFocCount: (map["PET_BOTTLE_FOC_COUNT"] ?? 0).toInt(),
       fiveGallonBottle: fiveGallon,

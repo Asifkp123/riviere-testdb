@@ -772,6 +772,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       'Added By Staff Type',
       'Added By Staff Name',
       'Total Consumption',
+      'FOC Sold Quantity',
+      'MFOC Sold Quantity',
       'Joined Date',
       'Customer Category',
       'Customer Type',
@@ -799,6 +801,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       150, // Added By Staff Type
       160, // Added By Staff Name
       150, // Total Consumption
+      150, // FOC Sold Quantity
+      150, // MFOC Sold Quantity
       150, // Joined Date
       140, // Customer Category
       140, // Customer Type
@@ -949,62 +953,67 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                             _buildCell(
                                 colWidths[9],
                                 9,
-                                Text(model.customerJoinedDate ?? '',
+                                Text(model.focBottles.toString(),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[10],
                                 10,
-                                Text(model.displayCustomerCategory,
+                                Text(model.mFocBottles.toString(),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[11],
                                 11,
-                                Text(model.displayCustomerType,
+                                Text(model.customerJoinedDate ?? '',
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[12],
                                 12,
+                                Text(model.customerType,
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[13],
+                                13,
                                 Text(model.customerName,
                                     style: tableTextStyle)),
-                            _buildCell(colWidths[13], 13,
+                            _buildCell(colWidths[14], 14,
                                 Text(displayCode, style: tableTextStyle)),
-                            _buildCell(
-                                colWidths[14],
-                                14,
-                                Text(model.customerPhone,
-                                    style: tableTextStyle)),
                             _buildCell(
                                 colWidths[15],
                                 15,
-                                Text(formatServiceDay(model.serviceDay),
+                                Text(model.customerPhone,
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[16],
                                 16,
-                                Text(model.customerPrice.toStringAsFixed(2),
+                                Text(formatServiceDay(model.serviceDay),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[17],
                                 17,
-                                Text(model.dsrBottles.toString(),
+                                Text(model.customerPrice.toStringAsFixed(2),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[18],
                                 18,
-                                Text(model.buildingName,
+                                Text(model.dsrBottles.toString(),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[19],
                                 19,
+                                Text(model.buildingName,
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[20],
+                                20,
                                 Text(model.buildingNumber,
                                     style: tableTextStyle)),
-                            _buildCell(colWidths[20], 20,
-                                Text(model.floor, style: tableTextStyle)),
                             _buildCell(colWidths[21], 21,
-                                Text(model.roomNumber, style: tableTextStyle)),
+                                Text(model.floor, style: tableTextStyle)),
                             _buildCell(colWidths[22], 22,
-                                _buildProductsColumn(model, tableTextStyle)),
+                                Text(model.roomNumber, style: tableTextStyle)),
                             _buildCell(colWidths[23], 23,
+                                _buildProductsColumn(model, tableTextStyle)),
+                            _buildCell(colWidths[24], 24,
                                 _buildQuantityColumn(model, tableTextStyle)),
                           ],
                         ),
@@ -1039,12 +1048,15 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
 
   Widget _buildProductsColumn(
       CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
+    final int normalSold =
+        (model.totalConsumption - model.focBottles - model.mFocBottles)
+            .clamp(0, 1 << 31);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if ((model.fiveGallonBottle?.totalCount ?? 0) > 0 ||
-            (model.totalConsumption) > 0) ...[
+            normalSold > 0) ...[
           Text("Five Gallon", style: tableTextStyle.copyWith(height: 1.2)),
           const SizedBox(height: 4),
         ],
@@ -1082,9 +1094,11 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
         Builder(
           builder: (_) {
             final int fiveGallonCount = model.fiveGallonBottle?.totalCount ?? 0;
-            final int totalConsumption = model.totalConsumption;
+            final int normalSold =
+                (model.totalConsumption - model.focBottles - model.mFocBottles)
+                    .clamp(0, 1 << 31);
             final int displayValue =
-                fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+                fiveGallonCount > 0 ? fiveGallonCount : normalSold;
             if (displayValue <= 0) return const SizedBox();
             return Padding(
               padding: const EdgeInsets.only(bottom: 4),

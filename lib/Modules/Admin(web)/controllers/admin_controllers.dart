@@ -54082,10 +54082,13 @@ $st
         final int fiveGallonCount =
             settlement.fiveGallonBottle?.totalCount ?? 0;
 
-        final int totalConsumption = settlement.totalConsumption ?? 0;
+        final int normalSold = (settlement.totalConsumption -
+                settlement.focBottles -
+                settlement.mFocBottles)
+            .clamp(0, 1 << 31);
 
         final int displayValue =
-            fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+            fiveGallonCount > 0 ? fiveGallonCount : normalSold;
 
         if (displayValue > 0) {
           allProductNames.add(
@@ -54123,6 +54126,8 @@ $st
         'Added By Staff Type',
         'Added By Staff Name',
         'Total Consumption',
+        'FOC Sold Quantity',
+        'MFOC Sold Quantity',
         'Joined Date',
         'Customer Type',
         'Customer Name',
@@ -54194,7 +54199,9 @@ $st
           settlement.referralByName.isNotEmpty
               ? settlement.referralByName
               : '-',
-          settlement.totalConsumption.toString() ?? '',
+          settlement.totalConsumption.toString(),
+          settlement.focBottles.toString(),
+          settlement.mFocBottles.toString(),
           settlement.customerJoinedDate ?? '',
           settlement.customerType ?? '',
           settlement.customerName ?? '',
@@ -54231,10 +54238,13 @@ $st
         final int fiveGallonCount =
             settlement.fiveGallonBottle?.totalCount ?? 0;
 
-        final int totalConsumption = settlement.totalConsumption ?? 0;
+        final int normalSold = (settlement.totalConsumption -
+                settlement.focBottles -
+                settlement.mFocBottles)
+            .clamp(0, 1 << 31);
 
         final int displayValue =
-            fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+            fiveGallonCount > 0 ? fiveGallonCount : normalSold;
 
         if (displayValue > 0) {
           productQtyMap["Five Gallon(${settlement.agreementType ?? ''})"] =
