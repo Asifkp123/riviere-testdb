@@ -195,20 +195,28 @@ class PhoneOrderScreen extends StatelessWidget {
 
                               salesHomePro.selectCategoryPhoneOrder(category);
                               // 🟦 Case 1: Regular Sales Executive
+                              // 🟦 Case 1: Regular Sales Executive / Salesman / Driver
                               if (fromWhere != 'BRANCH_MANAGER') {
-                                final String? jobRole =
-                                    prefs.getString('job_role');
-                                final String? routeName =
-                                    prefs.getString('route');
-                                final String? routeId =
-                                    (prefs.getStringList('routeId') ?? [])
-                                            .isNotEmpty
-                                        ? prefs.getStringList('routeId')!.first
-                                        : null;
+                                final String jobRole = userDesignation.isNotEmpty
+                                    ? userDesignation
+                                    : (prefs.getString('job_role') ?? 'Driver');
+                                final bool isExecutive = jobRole == 'Sales Executive' ||
+                                    jobRole == 'SALES_EXECUTIVE' ||
+                                    fromWhere == 'SALES_EXECUTIVE';
 
-                                if (jobRole == null ||
-                                    routeName == null ||
-                                    routeId == null) return;
+                                final String routeName = isExecutive
+                                    ? userRouteNumber
+                                    : (userRouteNumber.isNotEmpty
+                                    ? userRouteNumber
+                                    : (prefs.getString('route') ?? ''));
+
+                                final String? routeId =
+                                (prefs.getStringList('routeId') ?? [])
+                                    .isNotEmpty
+                                    ? prefs.getStringList('routeId')!.first
+                                    : null;
+
+                                if (!isExecutive && (routeName.isEmpty || routeId == null)) return;
 
                                 print("🔹 Selected Category: $categoryUpper");
 
@@ -221,6 +229,32 @@ class PhoneOrderScreen extends StatelessWidget {
                                   endOfDay,
                                 );
                               } else {
+                              // if (fromWhere != 'BRANCH_MANAGER') {
+                              //   final String? jobRole =
+                              //       prefs.getString('job_role');
+                              //   final String? routeName =
+                              //       prefs.getString('route');
+                              //   final String? routeId =
+                              //       (prefs.getStringList('routeId') ?? [])
+                              //               .isNotEmpty
+                              //           ? prefs.getStringList('routeId')!.first
+                              //           : null;
+                              //
+                              //   if (jobRole == null ||
+                              //       routeName == null ||
+                              //       routeId == null) return;
+                              //
+                              //   print("🔹 Selected Category: $categoryUpper");
+                              //
+                              //   await salesmanPro.fetchPhoneOrdersForSalesMan(
+                              //     regionId,
+                              //     jobRole,
+                              //     routeName,
+                              //     categoryUpper,
+                              //     startOfDay,
+                              //     endOfDay,
+                              //   );
+                              // } else {
                                 final String designation =
                                     userDesignation.toUpperCase();
 

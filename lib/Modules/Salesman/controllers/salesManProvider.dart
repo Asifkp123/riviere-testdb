@@ -6526,19 +6526,59 @@ class SalesManProvider extends ChangeNotifier {
             queryDocs = [...results[1].docs, ...results[0].docs];
           }
           break;
+        // case "COMPLETED":
+        //   if (jobRole == "Sales Executive") {
+        //     final snapshot = await db
+        //         .collection("PHONE_ORDERS")
+        //         .where("REGION_ID", isEqualTo: regionId)
+        //         .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+        //         // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+        //         .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+        //         .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+        //         .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate)
+        //         .orderBy("COMPLETED_BY_DATE", descending: true)
+        //         .get();
+        //     queryDocs = snapshot.docs;
+        //   } else {
         case "COMPLETED":
-          if (jobRole == "Sales Executive") {
-            final snapshot = await db
-                .collection("PHONE_ORDERS")
-                .where("REGION_ID", isEqualTo: regionId)
-                .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
-                .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
-                .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-                .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate)
-                .orderBy("COMPLETED_BY_DATE", descending: true)
-                .get();
-            queryDocs = snapshot.docs;
+          if (jobRole == "Sales Executive" || jobRole == "SALES_EXECUTIVE") {
+            final results = await Future.wait([
+
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("REGION_ID", isEqualTo: regionId)
+                  .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+                  .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+                  .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate)
+                  .orderBy("COMPLETED_BY_DATE", descending: true)
+                  .get(),
+
+
+              db
+                  .collection("PHONE_ORDERS")
+                  .where("REGION_ID", isEqualTo: regionId)
+                  .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+                  .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+                  .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+                  .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate)
+                  .orderBy("COMPLETED_BY_DATE", descending: true)
+                  .get(),
+            ]);
+
+            final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>> uniqueDocs = {};
+            for (var doc in [...results[0].docs, ...results[1].docs]) {
+              uniqueDocs[doc.id] = doc;
+            }
+            queryDocs = uniqueDocs.values.toList();
+            queryDocs.sort((a, b) {
+              final dateA = a.data()['COMPLETED_BY_DATE'];
+              final dateB = b.data()['COMPLETED_BY_DATE'];
+              if (dateA is Timestamp && dateB is Timestamp) {
+                return dateB.compareTo(dateA);
+              }
+              return (dateB ?? '').toString().compareTo((dateA ?? '').toString());
+            });
           } else {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
@@ -10057,10 +10097,10 @@ class SalesManProvider extends ChangeNotifier {
         salesMap["DELIVERY_DATE"] = ts;
         salesMap["DELIVERY_TIME"] = addedDate;
         salesMap["DELIVERED_DATE"] = addedDate;
-
         await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
           "IS_NEW_CUSTOMER_ENQUIRY": "NO",
           "PHONE_ORDER_STATUS": "COMPLETED",
+          "STATUS": "COMPLETED",
           "PHONE_ORDER_PAYMENT_STATUS": "COMPLETED",
           "COMPLETED_BY_DATE": DateTime.now(),
           "COMPLETED_BY_DATE_MILLI": DateTime.now().microsecondsSinceEpoch,
@@ -10077,6 +10117,29 @@ class SalesManProvider extends ChangeNotifier {
               ? "CASH"
               : selectedPaymentTypes.join(', '),
         }, SetOptions(merge: true));
+
+
+        saleManPhoneOrdersList.removeWhere((e) => e.phoneOrderId == phoneOrderId);
+        filterSaleManPhoneOrdersList.removeWhere((e) => e.phoneOrderId == phoneOrderId);
+        // await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
+        //   "IS_NEW_CUSTOMER_ENQUIRY": "NO",
+        //   "PHONE_ORDER_STATUS": "COMPLETED",
+        //   "PHONE_ORDER_PAYMENT_STATUS": "COMPLETED",
+        //   "COMPLETED_BY_DATE": DateTime.now(),
+        //   "COMPLETED_BY_DATE_MILLI": DateTime.now().microsecondsSinceEpoch,
+        //   "COMPLETED_BY_ID": userData["userId"] ?? "",
+        //   "COMPLETED_BY_NAME": userData["userName"] ?? "",
+        //   "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
+        //   "DELIVERY_DATE": ts,
+        //   "DELIVERY_TIME": addedDate,
+        //   "DELIVERED_DATE": addedDate,
+        //   "GRAND_TOTAL": grandTotalAmount,
+        //   "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
+        //   "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
+        //   "PAYMENT_TYPE": selectedPaymentTypes.isEmpty
+        //       ? "CASH"
+        //       : selectedPaymentTypes.join(', '),
+        // }, SetOptions(merge: true));
 
         final phoneOrderDoc = await db.collection("PHONE_ORDERS").doc(phoneOrderId).get();
         final Map<String, dynamic> existingPhoneData = (phoneOrderDoc.data() as Map<String, dynamic>?) ?? {};

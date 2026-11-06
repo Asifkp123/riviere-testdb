@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -1441,26 +1442,73 @@ class LostAdjustment extends StatelessWidget {
                           text: 'Get OTP',
                           fontSize: font14,
                           onPressed: salesmanPro.isOtpLoading
-                        ? null :()=>runOnce(() async
+                              ? null :()=>runOnce(() async
                           {
-        
+
                             final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                             final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
                             final authPro = Provider.of<AuthProviderForSalesMan>(context, listen: false);
                             print("canceldfoc"+salesmanPro.cancelledFocBottles.toString());
+
+                            String pOrderId = "";
+                            if (task.docId.startsWith("PHORD")) {
+                              pOrderId = task.docId;
+                            } else if (task.enquiryId.startsWith("PHORD")) {
+                              pOrderId = task.enquiryId;
+                            }
+
+
+                            if (pOrderId.isEmpty) {
+                              try {
+                                final pendingOrderSnap = await FirebaseFirestore.instance
+                                    .collection("PHONE_ORDERS")
+                                    .where("CUSTOMER_ID", isEqualTo: customerData.customerId)
+                                    .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+                                    .get();
+                                if (pendingOrderSnap.docs.isNotEmpty) {
+                                  pOrderId = pendingOrderSnap.docs.first.id;
+                                }
+                              } catch (e) {
+                                debugPrint("Error checking pending phone order: $e");
+                              }
+                            }
+
+                            final fromWhereToPass = pOrderId.isNotEmpty ? "PHONE_ORDER" : "SALES";
+
                             final service = AgreementServiceForLostAdjustment(salesmanPro, authPro, salesExPro,task.agreementId,task);
                             await service.handleAgreementForLostAdjustment(
                               context,
                               category: provider.serviceAgreementCategory,
                               customerData: customerData,
-                              fromWhere: "SALES",
-                              phoneOrderId: "phoneOrderId",
+                              fromWhere: fromWhereToPass,
+                              phoneOrderId: pOrderId,
                               fromShiftLocation: "fromShiftLocation",
                               callNextReplacement: callNextReplacement,
                             );
-        
+
                           }
                           ),
+                        //   onPressed: salesmanPro.isOtpLoading
+                        // ? null :()=>runOnce(() async
+                        //   {
+                        //
+                        //     final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                        //     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+                        //     final authPro = Provider.of<AuthProviderForSalesMan>(context, listen: false);
+                        //     print("canceldfoc"+salesmanPro.cancelledFocBottles.toString());
+                        //     final service = AgreementServiceForLostAdjustment(salesmanPro, authPro, salesExPro,task.agreementId,task);
+                        //     await service.handleAgreementForLostAdjustment(
+                        //       context,
+                        //       category: provider.serviceAgreementCategory,
+                        //       customerData: customerData,
+                        //       fromWhere: "SALES",
+                        //       phoneOrderId: "phoneOrderId",
+                        //       fromShiftLocation: "fromShiftLocation",
+                        //       callNextReplacement: callNextReplacement,
+                        //     );
+                        //
+                        //   }
+                        //   ),
                           child: salesmanPro.isOtpLoading
                               ? const SizedBox(
                             height: 20,
