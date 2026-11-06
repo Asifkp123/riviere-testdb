@@ -36,35 +36,44 @@ class resultContainerWidget extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        children: [
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: customer.customerName ?? 'Unknown',
-                                fontSize: font14,
-                                fontweight: wt500,
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: Tooltip(
+                                message: customer.customerName ?? 'Unknown',
+                                child: Text_Widget(
+                                  text: customer.customerName ?? 'Unknown',
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                  maxLine: 1,
+                                  textOverflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                              sizedBoxWT25  ,
-                              Text_Widget(
-                                text: customer.customer_status ?? 'N/A',
-                                fontSize: font10,
-                                fontweight: wt700,
-                                color:
-                                    (customer.customer_status?.toLowerCase() ==
-                                            'active')
-                                        ? greenCB00
-                                        : Colors.red,
-                              ),sizedBoxWT15,
-                                   Container(
-                            width: width / 12,
-                            decoration: BoxDecoration(
-                              color: blueF3FF,
-                              borderRadius: BorderRadius.circular(18),
                             ),
-                            child: Center(
+                            const SizedBox(width: 12),
+                            Text_Widget(
+                              text: customer.customer_status ?? 'N/A',
+                              fontSize: font10,
+                              fontweight: wt700,
+                              color:
+                                  (customer.customer_status?.toLowerCase() ==
+                                          'active')
+                                      ? greenCB00
+                                      : Colors.red,
+                            ),
+                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(18),
+                              ),
                               child: Text_Widget(
                                 text: customer.customer_category ??
                                     'Residence Customer',
@@ -73,124 +82,117 @@ class resultContainerWidget extends StatelessWidget {
                                 fontweight: wt600,
                               ),
                             ),
-                          ), sizedBoxWT15,
-                          InkWell(
-                            onTap: () {
-                              String custCode = (customer.customerCode != null &&
-                                      customer.customerCode!.trim().isNotEmpty)
-                                  ? customer.customerCode!
-                                  : '-';
-                              String name = (customer.customerName != null &&
-                                      customer.customerName!.trim().isNotEmpty)
-                                  ? customer.customerName!
-                                  : '-';
-                              String number = (customer.customerPhone != null &&
-                                      customer.customerPhone!.trim().isNotEmpty)
-                                  ? customer.customerPhone!
-                                  : '-';
-                              String loc = (customer.location != null &&
-                                      customer.location!.trim().isNotEmpty)
-                                  ? customer.location!
-                                  : '-';
-                              String bldg = (customer.buildingName != null &&
-                                      customer.buildingName!.trim().isNotEmpty)
-                                  ? customer.buildingName!
-                                  : '-';
-                              String bldgNo =
-                                  (customer.building_numbert != null &&
-                                          customer.building_numbert!.trim().isNotEmpty)
-                                      ? customer.building_numbert!
-                                      : '-';
-                              String floor = (customer.floor != null &&
-                                      customer.floor!.trim().isNotEmpty)
-                                  ? customer.floor!
-                                  : '-';
-                              String room = (customer.roomNumber != null &&
-                                      customer.roomNumber!.trim().isNotEmpty)
-                                  ? customer.roomNumber!
-                                  : '-';
-                              String serviceDay = (customer.deliveryDay is List &&
-                                      customer.deliveryDay!.isNotEmpty)
-                                  ? customer.deliveryDay!.join(', ')
-                                  : (customer.deliveryDay != null &&
-                                          customer.deliveryDay.toString().trim().isNotEmpty
-                                      ? customer.deliveryDay.toString()
-                                      : '-');
-                              String custId = customer.id.trim().isNotEmpty
-                                  ? customer.id
-                                  : '-';
-
-                              String text = "\nCustomer Code : $custCode"
-                                  "\nName : $name"
-                                  "\nNumber : $number"
-                                  "\nLocation : $loc"
-                                  "\nBuilding : $bldg"
-                                  "\nBuilding Number : $bldgNo"
-                                  "\nFloor  : $floor"
-                                  "\nRoom   : $room"
-                                  "\nService Day   : $serviceDay"
-                                  "\nCustomer ID   : $custId";
-                              Clipboard.setData(ClipboardData(text: text));
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Details copied')));
-                            },
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.copy, size: 12, color: blue3F9D),
-                                sizedBoxWT5,
-                                Text_Widget(
-                                    text: "Copy profile",
-                                    fontSize: font11,
-                                    color: blue3F9D),
-                              ],
-                            ),
-                          ),
-                         
+                            if (customer.customerPhone != null &&
+                                customer.customerPhone!.trim().isNotEmpty) ...[
+                              const SizedBox(width: 10),
+                              Text_Widget(
+                                text: customer.customerPhone!.trim(),
+                                fontSize: font11,
+                                fontweight: wt500,
+                                color: black1111,
+                              ),
                             ],
-                          ),
-                         
-                        ],
+                            const SizedBox(width: 10),
+                            InkWell(
+                              onTap: () {
+                                String custCode = (customer.customerCode != null &&
+                                        customer.customerCode!.trim().isNotEmpty)
+                                    ? customer.customerCode!
+                                    : '-';
+                                String name = (customer.customerName != null &&
+                                        customer.customerName!.trim().isNotEmpty)
+                                    ? customer.customerName!
+                                    : '-';
+                                String number = (customer.customerPhone != null &&
+                                        customer.customerPhone!.trim().isNotEmpty)
+                                    ? customer.customerPhone!
+                                    : '-';
+                                String loc = (customer.location != null &&
+                                        customer.location!.trim().isNotEmpty)
+                                    ? customer.location!
+                                    : '-';
+                                String bldg = (customer.buildingName != null &&
+                                        customer.buildingName!.trim().isNotEmpty)
+                                    ? customer.buildingName!
+                                    : '-';
+                                String bldgNo =
+                                    (customer.building_numbert != null &&
+                                            customer.building_numbert!.trim().isNotEmpty)
+                                        ? customer.building_numbert!
+                                        : '-';
+                                String floor = (customer.floor != null &&
+                                        customer.floor!.trim().isNotEmpty)
+                                    ? customer.floor!
+                                    : '-';
+                                String room = (customer.roomNumber != null &&
+                                        customer.roomNumber!.trim().isNotEmpty)
+                                    ? customer.roomNumber!
+                                    : '-';
+                                String serviceDay = (customer.deliveryDay is List &&
+                                        customer.deliveryDay!.isNotEmpty)
+                                    ? customer.deliveryDay!.join(', ')
+                                    : (customer.deliveryDay != null &&
+                                            customer.deliveryDay.toString().trim().isNotEmpty
+                                        ? customer.deliveryDay.toString()
+                                        : '-');
+                                String custId = customer.id.trim().isNotEmpty
+                                    ? customer.id
+                                    : '-';
+
+                                String text = "\nCustomer Code : $custCode"
+                                    "\nName : $name"
+                                    "\nNumber : $number"
+                                    "\nLocation : $loc"
+                                    "\nBuilding : $bldg"
+                                    "\nBuilding Number : $bldgNo"
+                                    "\nFloor  : $floor"
+                                    "\nRoom   : $room"
+                                    "\nService Day   : $serviceDay"
+                                    "\nCustomer ID   : $custId";
+                                Clipboard.setData(ClipboardData(text: text));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Details copied')));
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.copy, size: 12, color: blue3F9D),
+                                  sizedBoxWT5,
+                                  Text_Widget(
+                                      text: "Copy profile",
+                                      fontSize: font11,
+                                      color: blue3F9D),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 10),
                       InkWell(
                         onTap: () {
                           custCarePro.toggleCustomerDropdown(customer.id);
                         },
                         child: Padding(
-                          padding: const EdgeInsets.only(right: 10),
+                          padding: const EdgeInsets.only(right: 15),
                           child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              custCarePro.isCustomerExpanded(customer.id)
-                                  ? Row(
-                                      children: [
-                                        Text_Widget(
-                                          text: "View Less",
-                                          fontSize: font11,
-                                          fontweight: wt500,
-                                          color: blue3F9D,
-                                        ),
-                                        const Icon(
-                                          Icons.keyboard_arrow_up,
-                                          color: blue3F9D,
-                                          size: 12,
-                                        ),
-                                      ],
-                                    )
-                                  : Row(
-                                      children: [
-                                        Text_Widget(
-                                          text: "View More",
-                                          fontSize: font11,
-                                          fontweight: wt500,
-                                          color: blue3F9D,
-                                        ),
-                                        const Icon(
-                                          Icons.keyboard_arrow_down,
-                                          color: blue3F9D,
-                                          size: 12,
-                                        ),
-                                      ],
-                                    ),
+                              Text_Widget(
+                                text: custCarePro.isCustomerExpanded(customer.id)
+                                    ? "View Less"
+                                    : "View More",
+                                fontSize: font11,
+                                fontweight: wt500,
+                                color: blue3F9D,
+                              ),
+                              Icon(
+                                custCarePro.isCustomerExpanded(customer.id)
+                                    ? Icons.keyboard_arrow_up
+                                    : Icons.keyboard_arrow_down,
+                                color: blue3F9D,
+                                size: 14,
+                              ),
                             ],
                           ),
                         ),
