@@ -774,6 +774,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       'Total Consumption',
       'Joined Date',
       'Customer Category',
+      'Customer Type',
       'Customer Name',
       'Customer Code',
       'Phone Number',
@@ -800,6 +801,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       150, // Total Consumption
       150, // Joined Date
       140, // Customer Category
+      140, // Customer Type
       180, // Customer Name
       140, // Customer Code
       140, // Phone Number
@@ -952,52 +954,57 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                             _buildCell(
                                 colWidths[10],
                                 10,
-                                Text(model.customerType,
+                                Text(model.displayCustomerCategory,
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[11],
                                 11,
+                                Text(model.displayCustomerType,
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[12],
+                                12,
                                 Text(model.customerName,
                                     style: tableTextStyle)),
-                            _buildCell(colWidths[12], 12,
+                            _buildCell(colWidths[13], 13,
                                 Text(displayCode, style: tableTextStyle)),
-                            _buildCell(
-                                colWidths[13],
-                                13,
-                                Text(model.customerPhone,
-                                    style: tableTextStyle)),
                             _buildCell(
                                 colWidths[14],
                                 14,
-                                Text(formatServiceDay(model.serviceDay),
+                                Text(model.customerPhone,
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[15],
                                 15,
-                                Text(model.customerPrice.toStringAsFixed(2),
+                                Text(formatServiceDay(model.serviceDay),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[16],
                                 16,
-                                Text(model.dsrBottles.toString(),
+                                Text(model.customerPrice.toStringAsFixed(2),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[17],
                                 17,
-                                Text(model.buildingName,
+                                Text(model.dsrBottles.toString(),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[18],
                                 18,
+                                Text(model.buildingName,
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[19],
+                                19,
                                 Text(model.buildingNumber,
                                     style: tableTextStyle)),
-                            _buildCell(colWidths[19], 19,
-                                Text(model.floor, style: tableTextStyle)),
                             _buildCell(colWidths[20], 20,
-                                Text(model.roomNumber, style: tableTextStyle)),
+                                Text(model.floor, style: tableTextStyle)),
                             _buildCell(colWidths[21], 21,
-                                _buildProductsColumn(model, tableTextStyle)),
+                                Text(model.roomNumber, style: tableTextStyle)),
                             _buildCell(colWidths[22], 22,
+                                _buildProductsColumn(model, tableTextStyle)),
+                            _buildCell(colWidths[23], 23,
                                 _buildQuantityColumn(model, tableTextStyle)),
                           ],
                         ),
