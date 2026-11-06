@@ -967,7 +967,7 @@ class TopHeader extends StatelessWidget {
                                                       PickerDateRange(
                                                           pendPro.fromDate,
                                                           pendPro.toDate),
-                                                  maxDate: DateTime.now(),
+                                                  maxDate: DateTime(2100),
                                                 ),
                                         ),
                                         actions: [
@@ -1007,13 +1007,6 @@ class TopHeader extends StatelessWidget {
                                                     end!.isBefore(start!)) {
                                                   setState(() => endError =
                                                       "End date must be after start date");
-                                                  hasError = true;
-                                                }
-                                                if (!hasError &&
-                                                    start!.isAfter(
-                                                        DateTime.now())) {
-                                                  setState(() => startError =
-                                                      "Start date cannot be future date");
                                                   hasError = true;
                                                 }
 
