@@ -10,6 +10,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart' as excelLib;
 import 'package:excel/excel.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:archive/archive.dart' show ZipDecoder, ArchiveFile;
+import 'package:xml/xml.dart';
+import 'package:csv/csv.dart' show CsvToListConverter;
+
 import 'package:firebase_database/firebase_database.dart' show FirebaseDatabase;
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:firebase_storage/firebase_storage.dart';
@@ -47629,142 +47633,457 @@ $st
 
   bool isImportingLegacyBooks = false;
 
-  /// Imports legacy / client-provided sold coupon books from an Excel file (.xlsx) into Firestore COUPONBOOKS collection
+  /// Imports legacy / client-provided sold coupon books from an Excel file (.xlsx, .xls) or CSV file into Firestore COUPONBOOKS collection
   Future<void> importLegacySoldCouponBooksExcel(BuildContext context) async {
     try {
       final FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['xlsx'],
+        allowedExtensions: ['xlsx', 'xls', 'csv', 'XLSX', 'XLS', 'CSV'],
         withData: true,
       );
 
-      if (result == null || result.files.isEmpty || result.files.single.bytes == null) {
+      if (result == null || result.files.isEmpty) {
         debugPrint("No file selected for legacy coupon import.");
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("No file selected."),
+              backgroundColor: Colors.orange,
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+        return;
+      }
+
+      final bytes = result.files.single.bytes;
+      if (bytes == null || bytes.isEmpty) {
+        debugPrint("No bytes read from selected file.");
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Could not read file data. Please re-save as .xlsx or .csv and try again."),
+              backgroundColor: Colors.red,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
         return;
       }
 
       isImportingLegacyBooks = true;
       notifyListeners();
 
-      final bytes = result.files.single.bytes!;
-      final excel = Excel.decodeBytes(bytes);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Processing coupon books file, please wait..."),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+
+      String cleanCell(dynamic val) {
+        if (val == null) return '';
+        String s = val.toString().replaceAll('\uFEFF', '').trim();
+        if (s.endsWith('.0')) {
+          s = s.substring(0, s.length - 2);
+        }
+        return s.trim();
+      }
+
+      // 1. Extract rows: Multi-tier fallback (Excel library -> Direct OpenXML ZIP -> CSV)
+      List<List<dynamic>> rows = [];
+
+      // Tier 1: Try package:excel
+      try {
+        final excel = Excel.decodeBytes(bytes);
+        for (final table in excel.tables.keys) {
+          final sheet = excel.tables[table];
+          if (sheet == null) continue;
+
+          // Try sheet.rows
+          if (sheet.rows.isNotEmpty) {
+            for (final r in sheet.rows) {
+              final rowValues = r.map((c) => c?.value).toList();
+              if (rowValues.any((c) => cleanCell(c).isNotEmpty)) {
+                rows.add(rowValues);
+              }
+            }
+          }
+
+          // If sheet.rows was empty, try sheet.maxRows with sheet.row(r)
+          if (rows.isEmpty && sheet.maxRows > 0) {
+            for (int r = 0; r < sheet.maxRows; r++) {
+              final rowData = sheet.row(r);
+              final rowValues = rowData.map((c) => c?.value).toList();
+              if (rowValues.any((c) => cleanCell(c).isNotEmpty)) {
+                rows.add(rowValues);
+              }
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint("Excel library decode failed: $e");
+      }
+
+      // Tier 2: Direct OpenXML ZIP extraction if package:excel returned no rows (e.g. newer Excel 365 format)
+      if (rows.isEmpty) {
+        try {
+          final archive = ZipDecoder().decodeBytes(bytes);
+
+          // Read shared strings if present
+          final List<String> sharedStrings = [];
+          final sstFile = archive.findFile('xl/sharedStrings.xml');
+          if (sstFile != null) {
+            sstFile.decompress();
+            final sstXml = XmlDocument.parse(utf8.decode(sstFile.content));
+            for (final si in sstXml.findAllElements('si')) {
+              final buffer = StringBuffer();
+              for (final t in si.findAllElements('t')) {
+                buffer.write(t.text);
+              }
+              sharedStrings.add(buffer.toString());
+            }
+          }
+
+          // Find first worksheet (e.g. xl/worksheets/sheet1.xml)
+          ArchiveFile? sheetFile;
+          for (final f in archive.files) {
+            if (f.name.startsWith('xl/worksheets/sheet') && f.name.endsWith('.xml')) {
+              sheetFile = f;
+              break;
+            }
+          }
+
+          if (sheetFile != null) {
+            sheetFile.decompress();
+            final sheetXml = XmlDocument.parse(utf8.decode(sheetFile.content));
+            for (final rowNode in sheetXml.findAllElements('row')) {
+              final Map<int, String> colMap = {};
+              int maxCol = -1;
+              for (final c in rowNode.findAllElements('c')) {
+                final r = c.getAttribute('r') ?? '';
+                final t = c.getAttribute('t') ?? '';
+
+                final colLetters = r.replaceAll(RegExp(r'\d+'), '').toUpperCase();
+                if (colLetters.isEmpty) continue;
+                int colIdx = 0;
+                for (int ci = 0; ci < colLetters.length; ci++) {
+                  colIdx = (colIdx * 26 + (colLetters.codeUnitAt(ci) - 64)).toInt();
+                }
+                colIdx -= 1; // 0-based
+                if (colIdx < 0) continue;
+
+                String val = '';
+                if (t == 's') {
+                  final vNode = c.findElements('v').isNotEmpty ? c.findElements('v').first : null;
+                  if (vNode != null) {
+                    final idx = int.tryParse(vNode.text) ?? -1;
+                    if (idx >= 0 && idx < sharedStrings.length) {
+                      val = sharedStrings[idx];
+                    }
+                  }
+                } else if (t == 'inlineStr') {
+                  final tNode = c.findAllElements('t').isNotEmpty ? c.findAllElements('t').first : null;
+                  val = tNode?.text ?? '';
+                } else {
+                  final vNode = c.findElements('v').isNotEmpty ? c.findElements('v').first : null;
+                  val = vNode?.text ?? '';
+                }
+
+                colMap[colIdx] = val;
+                if (colIdx > maxCol) maxCol = colIdx;
+              }
+
+              if (colMap.isNotEmpty && maxCol >= 0) {
+                final List<String> rowList = List.generate(maxCol + 1, (ci) => colMap[ci] ?? '');
+                if (rowList.any((cell) => cell.trim().isNotEmpty)) {
+                  rows.add(rowList);
+                }
+              }
+            }
+          }
+        } catch (e) {
+          debugPrint("Direct OpenXML extraction failed: $e");
+        }
+      }
+
+      // Tier 3: CSV decode (package:csv CsvToListConverter and line regex fallback)
+      if (rows.isEmpty) {
+        try {
+          final csvStr = utf8.decode(bytes);
+          final csvRows = const CsvToListConverter(shouldParseNumbers: false).convert(csvStr);
+          for (final r in csvRows) {
+            final rowList = r.map((c) => cleanCell(c)).toList();
+            if (rowList.any((c) => c.isNotEmpty)) {
+              rows.add(rowList);
+            }
+          }
+        } catch (_) {}
+
+        if (rows.isEmpty) {
+          try {
+            final csvStr = utf8.decode(bytes);
+            final lines = csvStr.split(RegExp(r'\r?\n')).where((l) => l.trim().isNotEmpty);
+            for (final line in lines) {
+              final List<dynamic> row = [];
+              final regex = RegExp(r'(?:,|^)("(?:(?:"")*[^"]*)*"|[^,]*)');
+              for (final m in regex.allMatches(line)) {
+                String val = m.group(1) ?? '';
+                if (val.startsWith('"') && val.endsWith('"') && val.length >= 2) {
+                  val = val.substring(1, val.length - 1).replaceAll('""', '"');
+                }
+                row.add(cleanCell(val));
+              }
+              if (row.any((c) => cleanCell(c).isNotEmpty)) {
+                rows.add(row);
+              }
+            }
+          } catch (_) {}
+        }
+      }
+
+      if (rows.isEmpty) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("The selected file is empty or could not be parsed. Please verify the file is not corrupted or try saving as CSV."),
+              backgroundColor: Colors.red,
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+        return;
+      }
+
+      // 2. Dynamic header detection: locate which column has bookNumber, couponId, couponName, leafnumbers
+      int bookNumberCol = -1;
+      int couponIdCol = -1;
+      int couponNameCol = -1;
+      int leafNumbersCol = -1;
+      int headerRowIndex = -1;
+
+      for (int i = 0; i < rows.length; i++) {
+        final r = rows[i];
+        final cells = r.map((c) => cleanCell(c).toLowerCase()).toList();
+
+        final bCol = cells.indexWhere((c) => c.contains('book'));
+        int cIdCol = cells.indexWhere((c) => c.contains('coupon') && (c.contains('id') || c.contains('code')));
+        if (cIdCol == -1) {
+          cIdCol = cells.indexWhere((c) => c.contains('coupon') && !c.contains('name'));
+        }
+        final cNameCol = cells.indexWhere((c) => c.contains('name') || c.contains('title'));
+        final lCol = cells.indexWhere((c) => c.contains('leaf') || c.contains('leaves') || c.contains('barcode') || c.contains('number'));
+
+        if (bCol != -1 && (lCol != -1 || cIdCol != -1)) {
+          bookNumberCol = bCol;
+          couponIdCol = cIdCol != -1 ? cIdCol : 1;
+          couponNameCol = cNameCol != -1 ? cNameCol : 2;
+          leafNumbersCol = lCol != -1 ? lCol : 3;
+          headerRowIndex = i;
+          break;
+        }
+      }
+
+      // Fallback column indices if header row was not matched
+      if (bookNumberCol == -1) bookNumberCol = 0;
+      if (couponIdCol == -1) couponIdCol = 1;
+      if (couponNameCol == -1) couponNameCol = 2;
+      if (leafNumbersCol == -1) leafNumbersCol = 3;
+
+      debugPrint("Legacy Coupon Import: ${rows.length} total rows found. Cols: book=$bookNumberCol, couponId=$couponIdCol, name=$couponNameCol, leaf=$leafNumbersCol, headerIdx=$headerRowIndex");
 
       int totalImported = 0;
       WriteBatch batch = db.batch();
       int batchCount = 0;
 
-      // Cache coupon master prices so we don't query Firestore repeatedly
+      // Cache coupon master metadata so we don't query Firestore repeatedly
       final Map<String, Map<String, dynamic>> couponMasterCache = {};
+      String lastCouponId = '';
+      String lastCouponName = '';
+      final List<String> skipReasons = [];
 
-      for (final table in excel.tables.keys) {
-        final sheet = excel.tables[table];
-        if (sheet == null || sheet.rows.isEmpty) continue;
+      for (int i = 0; i < rows.length; i++) {
+        if (i == headerRowIndex) continue;
+        final row = rows[i];
+        if (row.isEmpty) {
+          skipReasons.add("Row $i is empty");
+          continue;
+        }
 
-        // Skip row 0 (Header: bookNumber, couponId, couponName, leafnumbers)
-        for (int i = 1; i < sheet.rows.length; i++) {
-          final row = sheet.rows[i];
-          if (row.isEmpty) continue;
-
-          final bookNumberRaw = row[0]?.value?.toString().trim() ?? '';
-          final couponId = row[1]?.value?.toString().trim() ?? '';
-          final couponName = row[2]?.value?.toString().trim() ?? '';
-          final leafnumbersRaw = row[3]?.value?.toString().trim() ?? '';
-
-          if (bookNumberRaw.isEmpty || couponId.isEmpty || leafnumbersRaw.isEmpty) {
-            continue; // Skip invalid or blank rows
+        String getCol(int idx) {
+          if (idx >= 0 && idx < row.length) {
+            return cleanCell(row[idx]);
           }
+          return '';
+        }
 
-          final int bookNumber = int.tryParse(bookNumberRaw) ?? 0;
+        final bookNumberRaw = getCol(bookNumberCol);
+        String couponId = getCol(couponIdCol);
+        String couponName = getCol(couponNameCol);
+        final leafnumbersRaw = getCol(leafNumbersCol);
 
-          // Parse comma-separated leaf barcodes into List<String>
-          final List<String> leafNumbers = leafnumbersRaw
-              .split(',')
-              .map((e) => e.trim().toUpperCase())
-              .where((e) => e.isNotEmpty)
-              .toList();
+        // Skip stray header rows
+        if (bookNumberRaw.toLowerCase().contains('book') ||
+            leafnumbersRaw.toLowerCase().contains('leaf')) {
+          continue;
+        }
 
-          if (leafNumbers.isEmpty) continue;
+        if (bookNumberRaw.isEmpty || leafnumbersRaw.isEmpty) {
+          skipReasons.add("Row $i: book='$bookNumberRaw', leaves='$leafnumbersRaw'");
+          continue;
+        }
 
-          // Extract series prefix (e.g. "XX" from "XX1")
-          final match = RegExp(r'^([A-Z]+)').firstMatch(leafNumbers.first);
-          final String seriesName = match != null ? match.group(1)! : '';
-          final String bookId = "$seriesName$bookNumber";
-          final String docId = "${couponId}_$bookId";
+        if (couponId.isNotEmpty) {
+          lastCouponId = couponId;
+        } else {
+          couponId = lastCouponId;
+        }
 
-          // Fetch coupon metadata from cache or COUPONS collection
-          if (!couponMasterCache.containsKey(couponId)) {
+        if (couponName.isNotEmpty) {
+          lastCouponName = couponName;
+        } else {
+          couponName = lastCouponName;
+        }
+
+        if (couponId.isEmpty) {
+          skipReasons.add("Row $i: couponId is empty");
+          continue;
+        }
+
+        // Parse book number (extract numeric digits e.g. "1003" or "Book 1003")
+        final digitsMatch = RegExp(r'\d+').firstMatch(bookNumberRaw);
+        final int bookNumber = digitsMatch != null ? (int.tryParse(digitsMatch.group(0)!) ?? 0) : 0;
+        if (bookNumber <= 0) {
+          skipReasons.add("Row $i: invalid bookNumber '$bookNumberRaw'");
+          continue;
+        }
+
+        // Parse comma / semicolon / whitespace / newline separated leaf barcodes into List<String>
+        final List<String> leafNumbers = leafnumbersRaw
+            .split(RegExp(r'[,;\n\r]+'))
+            .map((e) => cleanCell(e).toUpperCase())
+            .where((e) => e.isNotEmpty)
+            .toList();
+
+        if (leafNumbers.isEmpty) {
+          skipReasons.add("Row $i: no valid leaves in '$leafnumbersRaw'");
+          continue;
+        }
+
+        // Check if leaf barcode has letters (e.g. "XX1" or "AA12345")
+        final match = RegExp(r'^([A-Z]+)').firstMatch(leafNumbers.first);
+        String seriesName = match != null ? match.group(1)! : '';
+
+        // Fetch coupon metadata from cache or COUPONS collection
+        if (!couponMasterCache.containsKey(couponId)) {
+          try {
             final couponDoc = await db.collection('COUPONS').doc(couponId).get();
             if (couponDoc.exists) {
               couponMasterCache[couponId] = couponDoc.data() ?? {};
             } else {
               couponMasterCache[couponId] = {};
             }
+          } catch (e) {
+            debugPrint("Could not fetch coupon $couponId metadata: $e");
+            couponMasterCache[couponId] = {};
           }
+        }
 
-          final cData = couponMasterCache[couponId]!;
-          final double couponBookPrice =
-              (cData['COUPON_PRICE'] ?? cData['couponPrice'] ?? 0).toDouble();
-          final double leafPrice = (cData['COUPON_LEAF_CALCULATION_PRICE'] ??
-                  (couponBookPrice / (leafNumbers.isNotEmpty ? leafNumbers.length : 1)))
-              .toDouble();
-          final String regionId =
-              (cData['REGION_ID'] ?? cData['regionId'] ?? '').toString();
-          final String regionName =
-              (cData['REGION'] ?? cData['region'] ?? 'Al Barsha').toString();
+        final cData = couponMasterCache[couponId] ?? {};
 
-          // Prepare COUPONBOOKS document
-          final bookRef = db.collection('COUPONBOOKS').doc(docId);
-          batch.set(bookRef, {
-            'bookId': bookId,
-            'bookNumber': bookNumber,
-            'seriesName': seriesName,
-            'couponId': couponId,
-            'couponName': couponName,
-            'leafnumbers': leafNumbers,
-            'leafNumbers': leafNumbers,
-            'firstLeafNumber': leafNumbers.first,
-            'lastLeafNumber': leafNumbers.last,
-            'totalLeafCount': leafNumbers.length,
-            'pendingCount': leafNumbers.length,
-            'useCount': 0,
-            'useCompleted': false,
-            'salesStatus': true,
-            'status': 'SOLD',
-            'currentHolderType': 'CUSTOMER',
-            'currentHolderId': '',
-            'currentHolderName': 'Legacy Bearer / Client Sold',
-            'regionId': regionId,
-            'regionName': regionName,
-            'couponBookPrice': couponBookPrice,
-            'leafPrice': leafPrice,
-            'pricePerLeaf': leafPrice,
-            'redeemedLeafs': {},
-            'createdAt': FieldValue.serverTimestamp(),
-            'isLegacyImport': true,
-          }, SetOptions(merge: true));
+        // Fallback seriesName if leaf barcodes are purely numeric (e.g. "11033")
+        if (seriesName.isEmpty) {
+          seriesName = (cData['SERIES_NAME'] ??
+                  cData['SERIAL_NUMBER'] ??
+                  cData['seriesName'] ??
+                  '')
+              .toString()
+              .trim()
+              .toUpperCase();
+        }
 
-          // Prepare History subcollection record with epoch millisecond ID
-          final String historyId =
-              DateTime.now().millisecondsSinceEpoch.toString();
-          final historyRef = bookRef.collection('history').doc(historyId);
-          batch.set(historyRef, {
-            'id': historyId,
-            'action': 'LEGACY_CLIENT_SOLD_IMPORT',
-            'timestamp': FieldValue.serverTimestamp(),
-            'fromHolderType': 'CLIENT_HISTORICAL_RECORD',
-            'toHolderType': 'CUSTOMER',
-            'unredeemedLeafCount': leafNumbers.length,
-          });
-
-          totalImported++;
-          batchCount += 2; // 2 write operations per book
-
-          // Commit every ~200 books (400 write ops)
-          if (batchCount >= 400) {
-            await batch.commit();
-            batch = db.batch();
-            batchCount = 0;
+        // Second fallback: Extract from couponName (e.g. "TSAA" from "TSAA COUPON")
+        if (seriesName.isEmpty && couponName.isNotEmpty) {
+          final firstWord =
+              couponName.split(RegExp(r'\s+')).first.trim().toUpperCase();
+          if (firstWord != 'COUPON' && RegExp(r'^[A-Z]+$').hasMatch(firstWord)) {
+            seriesName = firstWord;
           }
+        }
+
+        final String bookId = seriesName.isNotEmpty && !bookNumberRaw.startsWith(seriesName)
+            ? "$seriesName$bookNumber"
+            : "$bookNumber";
+        final String docId = "${couponId}_$bookId";
+
+        final double couponBookPrice =
+            (cData['COUPON_PRICE'] ?? cData['couponPrice'] ?? 0).toDouble();
+        final double leafPrice = (cData['COUPON_LEAF_CALCULATION_PRICE'] ??
+                (couponBookPrice / (leafNumbers.isNotEmpty ? leafNumbers.length : 1)))
+            .toDouble();
+        final String regionId =
+            (cData['REGION_ID'] ?? cData['regionId'] ?? '').toString();
+        final String regionName =
+            (cData['REGION'] ?? cData['region'] ?? 'Al Barsha').toString();
+
+        // Prepare COUPONBOOKS document
+        final bookRef = db.collection('COUPONBOOKS').doc(docId);
+        batch.set(bookRef, {
+          'bookId': bookId,
+          'bookNumber': bookNumber,
+          'seriesName': seriesName,
+          'seriesname': seriesName,
+          'couponId': couponId,
+          'couponName': couponName,
+          'leafnumbers': leafNumbers,
+          'leafNumbers': leafNumbers,
+          'firstLeafNumber': leafNumbers.first,
+          'lastLeafNumber': leafNumbers.last,
+          'totalLeafCount': leafNumbers.length,
+          'pendingCount': leafNumbers.length,
+          'useCount': 0,
+          'useCompleted': false,
+          'salesStatus': true,
+          'salesstatus': true,
+          'status': 'SOLD',
+          'currentHolderType': 'CUSTOMER',
+          'currentHolderId': '',
+          'currentHolderName': 'Legacy Bearer / Client Sold',
+          'customerId': '',
+          'customerName': 'Legacy Bearer / Client Sold',
+          'regionId': regionId,
+          'regionName': regionName,
+          'couponBookPrice': couponBookPrice,
+          'leafPrice': leafPrice,
+          'pricePerLeaf': leafPrice,
+          'redeemedLeafs': {},
+          'createdAt': FieldValue.serverTimestamp(),
+          'isLegacyImport': true,
+        }, SetOptions(merge: true));
+
+        // Prepare History subcollection record with unique epoch millisecond ID
+        final String historyId =
+            "${DateTime.now().millisecondsSinceEpoch}_$totalImported";
+        final historyRef = bookRef.collection('history').doc(historyId);
+        batch.set(historyRef, {
+          'id': historyId,
+          'action': 'LEGACY_CLIENT_SOLD_IMPORT',
+          'timestamp': FieldValue.serverTimestamp(),
+          'fromHolderType': 'CLIENT_HISTORICAL_RECORD',
+          'toHolderType': 'CUSTOMER',
+          'unredeemedLeafCount': leafNumbers.length,
+        });
+
+        totalImported++;
+        batchCount += 2; // 2 write operations per book
+
+        // Commit every ~200 books (400 write ops)
+        if (batchCount >= 400) {
+          await batch.commit();
+          batch = db.batch();
+          batchCount = 0;
         }
       }
 
@@ -47774,14 +48093,26 @@ $st
       }
 
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-                "Successfully imported $totalImported legacy sold coupon books!"),
-            backgroundColor: Colors.green,
-            duration: const Duration(seconds: 4),
-          ),
-        );
+        if (totalImported > 0) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                  "Successfully imported $totalImported legacy sold coupon books!"),
+              backgroundColor: Colors.green,
+              duration: const Duration(seconds: 4),
+            ),
+          );
+        } else {
+          final sampleReason = skipReasons.isNotEmpty ? skipReasons.first : 'No valid data rows found';
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                  "Found ${rows.length} rows, but 0 imported. Details: $sampleReason"),
+              backgroundColor: Colors.orange,
+              duration: const Duration(seconds: 8),
+            ),
+          );
+        }
       }
     } catch (e) {
       debugPrint("Error importing coupon books from Excel: $e");

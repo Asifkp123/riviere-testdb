@@ -18763,16 +18763,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       throw 'Please enter or scan a barcode';
     }
 
-    final match = RegExp(r'^([A-Z]+)(\d+)$').firstMatch(trimmedCode);
-    if (match == null) {
-      throw 'Invalid barcode format. Expected format: AA379523';
-    }
-
-    final series = match.group(1)!;
-    final leafNumber = int.tryParse(match.group(2)!);
-    if (leafNumber == null || leafNumber <= 0) {
-      throw 'Invalid numeric leaf number in barcode';
-    }
+    // Accept either alphanumeric (e.g. AA379523) or purely numeric (e.g. 11033)
+    final match = RegExp(r'^([A-Z]*)(\d+)$').firstMatch(trimmedCode);
+    final String series = match != null ? (match.group(1) ?? '') : '';
 
     if (listToCheck.any((l) => l['leafBarcode'] == trimmedCode)) {
       throw 'Leaf $trimmedCode is already scanned for this order!';
