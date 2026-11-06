@@ -102,15 +102,10 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                                       return SizedBox(
                                         height: 45,
                                         child: TextFormField(
-                                          keyboardType: TextInputType.number,
-                                          inputFormatters: [
-                                            // LengthLimitingTextInputFormatter(10),
-                                            FilteringTextInputFormatter.digitsOnly
-                                          ],
                                           controller: salesManPro.searchPhoneOrderCt,
                                           decoration: InputDecoration(
-                                            hintText: "Search Mobile Number",
-                                            hintStyle: const TextStyle(color: grey5454,fontSize: 14),
+                                            hintText: "Mobile Number or Customer Code",
+                                            hintStyle: const TextStyle(color: grey5454, fontSize: 11.5),
                                             filled: true,
                                             fillColor: whiteFFFF,
                                             contentPadding: const EdgeInsets.symmetric(horizontal: 15.0),
@@ -120,6 +115,25 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                                             ),
                                           ),
                                         ),
+                                        // child: TextFormField(
+                                        //   keyboardType: TextInputType.number,
+                                        //   inputFormatters: [
+                                        //     // LengthLimitingTextInputFormatter(10),
+                                        //     FilteringTextInputFormatter.digitsOnly
+                                        //   ],
+                                        //   controller: salesManPro.searchPhoneOrderCt,
+                                        //   decoration: InputDecoration(
+                                        //     hintText: "Search Mobile Number",
+                                        //     hintStyle: const TextStyle(color: grey5454,fontSize: 14),
+                                        //     filled: true,
+                                        //     fillColor: whiteFFFF,
+                                        //     contentPadding: const EdgeInsets.symmetric(horizontal: 15.0),
+                                        //     border: OutlineInputBorder(
+                                        //       borderRadius: BorderRadius.circular(14.0),
+                                        //       borderSide: BorderSide.none,
+                                        //     ),
+                                        //   ),
+                                        // ),
                                       );
                                     }
                                 ),

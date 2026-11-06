@@ -3090,6 +3090,20 @@ class SalesManProvider extends ChangeNotifier {
     List<CustomerDetailsModel> customerList = [];
 
     try {
+      // var phoneSnapshot;
+      // if (fromWhere != 'SALES_EXECUTIVE') {
+      //   phoneSnapshot = await db
+      //       .collection('CUSTOMERS')
+      //       .where("ROUTE_NUMBER", isEqualTo: route)
+      //       .where('CUSTOMER_PHONE', isEqualTo: query.trim())
+      //       .get();
+      // } else {
+      //   phoneSnapshot = await db
+      //       .collection('CUSTOMERS')
+      //       .where("ROUTE_NUMBER", whereIn: routes)
+      //       .where('CUSTOMER_PHONE', isEqualTo: query.trim())
+      //       .get();
+      // }
       var phoneSnapshot;
       if (fromWhere != 'SALES_EXECUTIVE') {
         phoneSnapshot = await db
@@ -3097,14 +3111,47 @@ class SalesManProvider extends ChangeNotifier {
             .where("ROUTE_NUMBER", isEqualTo: route)
             .where('CUSTOMER_PHONE', isEqualTo: query.trim())
             .get();
+
+
+        if (phoneSnapshot.docs.isEmpty) {
+          phoneSnapshot = await db
+              .collection('CUSTOMERS')
+              .where("ROUTE_NUMBER", isEqualTo: route)
+              .where('CUSTOMER_CODE', isEqualTo: query.trim())
+              .get();
+
+          if (phoneSnapshot.docs.isEmpty && query.trim() != query.trim().toUpperCase()) {
+            phoneSnapshot = await db
+                .collection('CUSTOMERS')
+                .where("ROUTE_NUMBER", isEqualTo: route)
+                .where('CUSTOMER_CODE', isEqualTo: query.trim().toUpperCase())
+                .get();
+          }
+        }
       } else {
         phoneSnapshot = await db
             .collection('CUSTOMERS')
             .where("ROUTE_NUMBER", whereIn: routes)
             .where('CUSTOMER_PHONE', isEqualTo: query.trim())
             .get();
-      }
 
+
+        if (phoneSnapshot.docs.isEmpty) {
+          phoneSnapshot = await db
+              .collection('CUSTOMERS')
+              .where("ROUTE_NUMBER", whereIn: routes)
+              .where('CUSTOMER_CODE', isEqualTo: query.trim())
+              .get();
+
+          if (phoneSnapshot.docs.isEmpty && query.trim() != query.trim().toUpperCase()) {
+            phoneSnapshot = await db
+                .collection('CUSTOMERS')
+                .where("ROUTE_NUMBER", whereIn: routes)
+                .where('CUSTOMER_CODE', isEqualTo: query.trim().toUpperCase())
+                .get();
+          }
+        }
+      }
       for (var doc in phoneSnapshot.docs) {
         try {
           final data = doc.data();

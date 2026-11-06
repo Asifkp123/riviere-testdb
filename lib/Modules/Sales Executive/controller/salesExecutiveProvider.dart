@@ -2648,7 +2648,40 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  Future<CustomerDetailsModel?> checkOneTimeCustomerExists(String phone) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkOneTimeCustomerExists',
+      customTag: phone,
+    );
+    try {
+      final cleanPhone = phone.trim();
+      if (cleanPhone.isEmpty) return null;
 
+
+      final qPhone = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('CUSTOMER_PHONE', isEqualTo: cleanPhone)
+          .where('ONE_TIME_CUSTOMER', isEqualTo: 'YES')
+          .limit(1)
+          .get();
+
+      session.trackRead('CUSTOMERS', 'query-phone-$cleanPhone', qPhone.docs.length);
+
+      if (qPhone.docs.isNotEmpty) {
+        return CustomerDetailsModel.fromMap(
+          qPhone.docs.first.data(),
+          qPhone.docs.first.id,
+        );
+      }
+
+      return null;
+    } catch (e) {
+      print("Error checking one time customer: $e");
+      return null;
+    } finally {
+      session.end();
+    }
+  }
   bool isCreditCustomer = false;
   void creditCustomer(bool value) {
     isCreditCustomer = value;

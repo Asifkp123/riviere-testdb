@@ -44,6 +44,8 @@ import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.da
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 
+import '../../../../../Salesman/views/customerScreen/widgets/customerSalesDetails_screen.dart';
+
 class AddEnquiryResidence_Screen extends StatefulWidget {
   String callType;
   String userId,
@@ -2529,7 +2531,186 @@ class _AddEnquiryResidence_ScreenState
                                       child: SecondaryButton_Widget(
                                           text: 'Save as Enquiry',
                                           onPressed: () {
-                                            void proceed() {
+                                            Future<void> proceed() async {
+
+                                              /// new code........
+                                              // 🟢 ONE TIME CUSTOMER DUPLICATE CHECK & DIRECT SALES FLOW
+                                              print("🔵 [PROCEED] Save as Enquiry clicked. isOneTimeCustomer: ${value3.isOneTimeCustomer}");
+                                              if (value3.isOneTimeCustomer) {
+                                                final custName = value3.enquiryCustomerNameCt.text.trim();
+                                                final phone = value3.customerPhoneControllers[0].text.trim();
+
+                                                print("🔵 [PROCEED] Checking One Time: Name='$custName', Phone='$phone'");
+
+                                                if (custName.isEmpty) {
+                                                  FocusScope.of(context).requestFocus(nameFocusNode);
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    const SnackBar(
+                                                      content: Text('Please enter customer name'),
+                                                      behavior: SnackBarBehavior.floating,
+                                                      backgroundColor: Colors.red,
+                                                    ),
+                                                  );
+                                                  return;
+                                                }
+
+                                                // 1. Show loading gif
+                                                showDialog(
+                                                  context: context,
+                                                  barrierDismissible: false,
+                                                  builder: (context) => Center(
+                                                    child: Image.asset(
+                                                      'assets/loading-ezgif.com-gif-to-webp-converter.webp',
+                                                      scale: 5,
+                                                    ),
+                                                  ),
+                                                );
+
+                                                print("🔵 [PROCEED] Calling checkOneTimeCustomerExists...");
+                                                CustomerDetailsModel? existingCustomer =
+                                                await value3.checkOneTimeCustomerExists(phone);
+
+                                                print("🔵 [PROCEED] existingCustomer Result: ${existingCustomer != null ? existingCustomer.customerId : 'NULL'}");
+
+                                                if (context.mounted) {
+                                                  Navigator.pop(context); // Dismiss loader
+                                                }
+
+                                                // 3. If customer exists, show Alert Dialog
+                                                if (existingCustomer != null) {
+                                                  print("🔵 [PROCEED] Showing Alert Dialog!");
+                                                  if (!context.mounted) return;
+                                                  showDialog(
+                                                    context: context,
+                                                    barrierDismissible: false,
+                                                    builder: (dialogCtx) => AlertDialog(
+                                                      backgroundColor: Colors.white,
+                                                      title: Text(
+                                                        "One Time Customer Exists",
+                                                        style: GoogleFonts.poppins(
+                                                          fontWeight: FontWeight.w600,
+                                                          fontSize: 16,
+                                                        ),
+                                                      ),
+                                                      content: Text(
+                                                        "This one-time customer already exists. Do you want to proceed directly to the Sales page?",
+                                                        style: GoogleFonts.poppins(
+                                                          fontSize: 14,
+                                                        ),
+                                                      ),
+                                                      actions: [
+                                                        TextButton(
+                                                          onPressed: () {
+                                                            Navigator.pop(dialogCtx); // Cancel
+                                                          },
+                                                          child: Text(
+                                                            'Cancel',
+                                                            style: GoogleFonts.poppins(
+                                                              fontSize: 14,
+                                                              color: Colors.grey,
+                                                              fontWeight: FontWeight.w500,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        TextButton(
+                                                          onPressed: () async {
+                                                            Navigator.pop(dialogCtx); // Close alert
+
+                                                            // Show loader while preparing sales data
+                                                            showDialog(
+                                                              context: context,
+                                                              barrierDismissible: false,
+                                                              builder: (context) => Center(
+                                                                child: Image.asset(
+                                                                  'assets/loading-ezgif.com-gif-to-webp-converter.webp',
+                                                                  scale: 5,
+                                                                ),
+                                                              ),
+                                                            );
+
+                                                            salesmanPro.getCustomerCoupons(
+                                                              region,
+                                                              customerId: existingCustomer.customerId,
+                                                            );
+                                                            salesmanPro.getFiveGallonProductId();
+                                                            value3.clearAddEnquiryControllers();
+                                                            value3.setCustomerWaterPrice(
+                                                              existingCustomer.customerPrice,
+                                                            );
+                                                            value3.continueEnquiryOff();
+                                                            // value3.updateIndex(
+                                                            //   existingCustomer.classification,
+                                                            // );
+                                                            value3.updateCustomerVatType(
+                                                              existingCustomer.customerTaxCategory ?? 'EXCLUDING',
+                                                            );
+                                                            for (var element in salesmanPro.couponsDataList) {
+                                                              element.isSelected = false;
+                                                            }
+                                                            if (value3.petBottleList.isEmpty) {
+                                                              await value3.fetchPetBottlesAndAccessories(region);
+                                                            }
+                                                            await value3.fetchPetBottleFocStatus(
+                                                              existingCustomer.customerId,
+                                                            );
+                                                            await value3.fetchPetBottleDiscountByCustomerId(
+                                                              existingCustomer.customerId,
+                                                            );
+
+                                                            if (existingCustomer.products.isNotEmpty) {
+                                                              await value3.preloadProductsSelectionsWithOriginalPrice(
+                                                                existingCustomer.products,
+                                                              );
+                                                            }
+                                                            value3.isPetBottleCustomer =
+                                                                existingCustomer.isPetBottleCustomer.toString().toUpperCase() == 'YES';
+
+                                                            if (context.mounted) {
+                                                              Navigator.pop(context); // Close loader
+                                                              callNext(
+                                                                CustomerSalesDetailsScreen(
+                                                                  docId: existingCustomer.enquiryId.isNotEmpty
+                                                                      ? existingCustomer.enquiryId
+                                                                      : existingCustomer.customerId,
+                                                                  userId: userId,
+                                                                  userName: userName,
+                                                                  userPhone: userPhone,
+                                                                  region: region,
+                                                                  regionId: regionId,
+                                                                  route: existingCustomer.route.isNotEmpty
+                                                                      ? existingCustomer.route
+                                                                      : value3.selectedRoute,
+                                                                  fromWhere: 'NEW',
+                                                                  loginUserType: loginUserType,
+                                                                  customerId: existingCustomer.customerId,
+                                                                  fromAddedEnquiry: '',
+                                                                  customerCategory: existingCustomer.classification,
+                                                                  customerData: existingCustomer,
+                                                                  taskId: '',
+                                                                ),
+                                                                context,
+                                                              );
+                                                            }
+                                                          },
+                                                          child: Text(
+                                                            "OK",
+                                                            style: GoogleFonts.poppins(
+                                                              fontSize: 15,
+                                                              fontWeight: FontWeight.w600,
+                                                              color: blue0DED,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                  return; // Stop here, do not run addEnquiry
+                                                } else {
+                                                  print("🔵 [PROCEED] existingCustomer is NULL, moving to downside code!");
+                                                }
+                                              }
+                                              /// ending..........................................
+
                                               final refCode = value3
                                                   .enquiryCustomerReferralCodeCt.text
                                                   .trim();
@@ -2810,16 +2991,28 @@ class _AddEnquiryResidence_ScreenState
                                                         "Please select route");
                                                   }
                                                 }
-                                                bool isSameCustomer = !value3
-                                                        .roomExists &&
-                                                    !value3
-                                                        .hasAnyPhoneConflict &&
-                                                    !value3
-                                                        .sameCustomerFiveFieldMatch;
-
-                                                if (!isSameCustomer) {
-                                                  showSuccessSnackbar(context,
-                                                      "Same customer request sent successfully.");
+                                                // bool isSameCustomer = !value3
+                                                //         .roomExists &&
+                                                //     !value3
+                                                //         .hasAnyPhoneConflict &&
+                                                //     !value3
+                                                //         .sameCustomerFiveFieldMatch;
+                                                //
+                                                // if (!isSameCustomer) {
+                                                //   showSuccessSnackbar(context,
+                                                //       "Same customer request sent successfully.");
+                                                // }
+                                                if (!value3.isOneTimeCustomer) {
+                                                  bool isSameCustomer = !value3
+                                                      .roomExists &&
+                                                      !value3
+                                                          .hasAnyPhoneConflict &&
+                                                      !value3
+                                                          .sameCustomerFiveFieldMatch;
+                                                  if (!isSameCustomer) {
+                                                    showSuccessSnackbar(context,
+                                                        "Same customer request sent successfully.");
+                                                  }
                                                 }
                                               } else {
                                                 // Show snackbar if any field is invalid
