@@ -54096,14 +54096,6 @@ $st
           );
         }
 
-        if (settlement.focBottles > 0) {
-          allProductNames.add("FOC");
-        }
-
-        if (settlement.mFocBottles > 0) {
-          allProductNames.add("M FOC");
-        }
-
         for (var p in settlement.products) {
           allProductNames.add(p.name.trim());
         }
@@ -54126,8 +54118,6 @@ $st
         'Added By Staff Type',
         'Added By Staff Name',
         'Total Consumption',
-        'FOC Sold Quantity',
-        'MFOC Sold Quantity',
         'Joined Date',
         'Customer Type',
         'Customer Name',
@@ -54140,6 +54130,8 @@ $st
         'Building Number',
         'Floor',
         'Room Number',
+        'MFOC',
+        'FOC',
       ];
 
       /// ---------------- TITLE ----------------
@@ -54200,8 +54192,6 @@ $st
               ? settlement.referralByName
               : '-',
           settlement.totalConsumption.toString(),
-          settlement.focBottles.toString(),
-          settlement.mFocBottles.toString(),
           settlement.customerJoinedDate ?? '',
           settlement.customerType ?? '',
           settlement.customerName ?? '',
@@ -54218,6 +54208,8 @@ $st
           settlement.buildingNumber ?? '',
           settlement.floor ?? '',
           settlement.roomNumber ?? '',
+          settlement.mFocBottles.toString(),
+          settlement.focBottles.toString(),
         ];
 
         /// Fixed columns
@@ -54249,14 +54241,6 @@ $st
         if (displayValue > 0) {
           productQtyMap["Five Gallon(${settlement.agreementType ?? ''})"] =
               displayValue.toString();
-        }
-
-        if (settlement.focBottles > 0) {
-          productQtyMap['FOC'] = settlement.focBottles.toString();
-        }
-
-        if (settlement.mFocBottles > 0) {
-          productQtyMap['M FOC'] = settlement.mFocBottles.toString();
         }
 
         for (var p in settlement.products) {

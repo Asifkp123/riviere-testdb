@@ -772,8 +772,6 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       'Added By Staff Type',
       'Added By Staff Name',
       'Total Consumption',
-      'FOC Sold Quantity',
-      'MFOC Sold Quantity',
       'Joined Date',
       'Customer Category',
       'Customer Type',
@@ -789,6 +787,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       'Room Number',
       'Products',
       'Quantity',
+      'MFOC',
+      'FOC',
     ];
 
     final List<double> colWidths = [
@@ -801,8 +801,6 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       150, // Added By Staff Type
       160, // Added By Staff Name
       150, // Total Consumption
-      150, // FOC Sold Quantity
-      150, // MFOC Sold Quantity
       150, // Joined Date
       140, // Customer Category
       140, // Customer Type
@@ -818,6 +816,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       110, // Room Number
       220, // Products
       140, // Quantity
+      100, // MFOC
+      100, // FOC
     ];
 
     final double totalWidth =
@@ -953,68 +953,68 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                             _buildCell(
                                 colWidths[9],
                                 9,
-                                Text(model.focBottles.toString(),
+                                Text(model.customerJoinedDate ?? '',
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[10],
                                 10,
-                                Text(model.mFocBottles.toString(),
+                                Text(model.customerType,
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[11],
                                 11,
-                                Text(model.customerJoinedDate ?? '',
+                                Text(model.customerName,
                                     style: tableTextStyle)),
-                            _buildCell(
-                                colWidths[12],
-                                12,
-                                Text(model.customerType,
-                                    style: tableTextStyle)),
+                            _buildCell(colWidths[12], 12,
+                                Text(displayCode, style: tableTextStyle)),
                             _buildCell(
                                 colWidths[13],
                                 13,
-                                Text(model.customerName,
+                                Text(model.customerPhone,
                                     style: tableTextStyle)),
-                            _buildCell(colWidths[14], 14,
-                                Text(displayCode, style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[14],
+                                14,
+                                Text(formatServiceDay(model.serviceDay),
+                                    style: tableTextStyle)),
                             _buildCell(
                                 colWidths[15],
                                 15,
-                                Text(model.customerPhone,
+                                Text(model.customerPrice.toStringAsFixed(2),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[16],
                                 16,
-                                Text(formatServiceDay(model.serviceDay),
+                                Text(model.dsrBottles.toString(),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[17],
                                 17,
-                                Text(model.customerPrice.toStringAsFixed(2),
+                                Text(model.buildingName,
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[18],
                                 18,
-                                Text(model.dsrBottles.toString(),
-                                    style: tableTextStyle)),
-                            _buildCell(
-                                colWidths[19],
-                                19,
-                                Text(model.buildingName,
-                                    style: tableTextStyle)),
-                            _buildCell(
-                                colWidths[20],
-                                20,
                                 Text(model.buildingNumber,
                                     style: tableTextStyle)),
-                            _buildCell(colWidths[21], 21,
+                            _buildCell(colWidths[19], 19,
                                 Text(model.floor, style: tableTextStyle)),
-                            _buildCell(colWidths[22], 22,
+                            _buildCell(colWidths[20], 20,
                                 Text(model.roomNumber, style: tableTextStyle)),
-                            _buildCell(colWidths[23], 23,
+                            _buildCell(colWidths[21], 21,
                                 _buildProductsColumn(model, tableTextStyle)),
-                            _buildCell(colWidths[24], 24,
+                            _buildCell(colWidths[22], 22,
                                 _buildQuantityColumn(model, tableTextStyle)),
+                            _buildCell(
+                                colWidths[23],
+                                23,
+                                Text(model.mFocBottles.toString(),
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[24],
+                                24,
+                                Text(model.focBottles.toString(),
+                                    style: tableTextStyle)),
                           ],
                         ),
                       ),
