@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
 
 import '../Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import '../Modules/Sales Executive/controller/serviceAgreementControllerForSE.dart';
@@ -255,6 +256,40 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               enquiryId,
                               context,
                             );
+
+                            String computeCustomerTypeForBill(CustomerDetailsModel customer) {
+                              List<String> types = [];
+                              if (customer.oneTimeCustomer.trim().toUpperCase() == 'YES') {
+                                types.add('One Time');
+                              }
+                              if (customer.isCreditCustomer.trim().toUpperCase() == 'YES' ||
+                                  customer.approvedCreditCustomer.trim().toUpperCase() == 'YES') {
+                                types.add('Credit');
+                              }
+                              if (customer.isPetBottleCustomer.trim().toUpperCase() == 'YES') {
+                                types.add('PET Bottle');
+                              }
+                              if (types.isNotEmpty) {
+                                return types.join(', ');
+                              }
+                              final cat = customer.classification.trim();
+                              final catLower = cat.toLowerCase();
+                              if (catLower.contains('one time') || catLower.contains('one - time')) return 'One Time';
+                              if (catLower.contains('credit')) return 'Credit';
+                              if (catLower.contains('pet')) return 'PET Bottle';
+
+                              if (customer.customerType.trim().isNotEmpty && customer.customerType.trim() != '-') {
+                                return customer.customerType.trim();
+                              }
+
+                              return '-';
+                            }
+
+                            FirebaseFirestore.instance
+                                .collection('BILLS')
+                                .doc("${customerDetailsModel.route}_$billId")
+                                .set({'CUSTOMER_TYPE': computeCustomerTypeForBill(customerDetailsModel)}, SetOptions(merge: true))
+                                .catchError((_) => Future.value());
                             provider.freshCoolerIdInDb();
                             List<Map<String, dynamic>> items = [];
                             List<Map<String, dynamic>> agreementItems = [];

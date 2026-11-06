@@ -8709,6 +8709,71 @@ class SalesExecutiveProvider with ChangeNotifier {
       });
     }
 
+    // Determine CUSTOMER_TYPE same as allCustomersScreen.dart
+    List<String> customerTypes = [];
+    final oneTimeVal = (customerData.oneTimeCustomer.isNotEmpty
+            ? customerData.oneTimeCustomer
+            : (customerDocData != null ? customerDocData["ONE_TIME_CUSTOMER"] ?? "" : ""))
+        .toString()
+        .trim()
+        .toUpperCase();
+    if (oneTimeVal == 'YES') {
+      customerTypes.add('One Time');
+    }
+    final creditVal = (customerData.isCreditCustomer.isNotEmpty
+            ? customerData.isCreditCustomer
+            : (customerDocData != null ? customerDocData["CREDIT_CUSTOMER"] ?? "" : ""))
+        .toString()
+        .trim()
+        .toUpperCase();
+    final approvedCreditVal = (customerData.approvedCreditCustomer.isNotEmpty
+            ? customerData.approvedCreditCustomer
+            : (customerDocData != null ? customerDocData["APPROVED_CREDIT_CUSTOMER"] ?? "" : ""))
+        .toString()
+        .trim()
+        .toUpperCase();
+    if (creditVal == 'YES' || approvedCreditVal == 'YES') {
+      customerTypes.add('Credit');
+    }
+    final petVal = (customerData.isPetBottleCustomer.isNotEmpty
+            ? customerData.isPetBottleCustomer
+            : (customerDocData != null ? customerDocData["PET_BOTTLE_CUSTOMER"] ?? "" : ""))
+        .toString()
+        .trim()
+        .toUpperCase();
+    if (petVal == 'YES') {
+      customerTypes.add('PET Bottle');
+    }
+
+    String customerTypeResolved = '-';
+    if (customerTypes.isNotEmpty) {
+      customerTypeResolved = customerTypes.join(', ');
+    } else {
+      final cat = (customerData.classification.isNotEmpty
+              ? customerData.classification
+              : (customerDocData != null ? customerDocData["CUSTOMER_CATEGORY"] ?? "" : ""))
+          .toString()
+          .trim();
+      final catLower = cat.toLowerCase();
+      if (catLower.contains('one time') || catLower.contains('one - time')) {
+        customerTypeResolved = 'One Time';
+      } else if (catLower.contains('credit')) {
+        customerTypeResolved = 'Credit';
+      } else if (catLower.contains('pet')) {
+        customerTypeResolved = 'PET Bottle';
+      } else if (customerData.customerType.trim().isNotEmpty &&
+          customerData.customerType.trim() != '-') {
+        customerTypeResolved = customerData.customerType.trim();
+      } else if (customerDocData != null &&
+          customerDocData["CUSTOMER_TYPE"] != null &&
+          customerDocData["CUSTOMER_TYPE"].toString().trim().isNotEmpty &&
+          customerDocData["CUSTOMER_TYPE"].toString().trim() != '-') {
+        customerTypeResolved = customerDocData["CUSTOMER_TYPE"].toString().trim();
+      }
+    }
+
+    salesMap["CUSTOMER_TYPE"] = customerTypeResolved;
+
     await db.collection("CUSTOMERS").doc(customerDocId).update(customerUpdates);
     await db
         .collection("BILLS")

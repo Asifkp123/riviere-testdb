@@ -11502,6 +11502,7 @@ class SalesManProvider extends ChangeNotifier {
 
     // Fetch customer JOINED_DATE and referral data from CUSTOMERS collection
     dynamic custJoinedDate;
+    Map<String, dynamic> cData = {};
     String customerDocId = customerData.customerId.trim();
     if (customerDocId.isEmpty && customerData.enquiryId.trim().isNotEmpty) {
       customerDocId = customerData.enquiryId.trim();
@@ -11520,7 +11521,7 @@ class SalesManProvider extends ChangeNotifier {
           }
         }
         if (custDoc.exists && custDoc.data() != null) {
-          final cData = custDoc.data() as Map<String, dynamic>;
+          cData = custDoc.data() as Map<String, dynamic>;
           if (cData["JOINED_DATE"] != null) {
             custJoinedDate = cData["JOINED_DATE"];
           } else if (cData["CUSTOMER_JOINED_DATE"] != null) {
@@ -11610,6 +11611,71 @@ class SalesManProvider extends ChangeNotifier {
     safeAdd("CUSTOMER_CREATED_DATE", custJoinedDate);
     safeAdd("CREDIT_CUSTOMER", customerData.isCreditCustomer);
     safeAdd("APPROVED_CREDIT_CUSTOMER", customerData.approvedCreditCustomer);
+
+    // Determine CUSTOMER_TYPE same as allCustomersScreen.dart
+    List<String> customerTypes = [];
+    final oneTimeVal = (customerData.oneTimeCustomer.isNotEmpty
+            ? customerData.oneTimeCustomer
+            : (cData["ONE_TIME_CUSTOMER"] ?? ""))
+        .toString()
+        .trim()
+        .toUpperCase();
+    if (oneTimeVal == 'YES') {
+      customerTypes.add('One Time');
+    }
+    final creditVal = (customerData.isCreditCustomer.isNotEmpty
+            ? customerData.isCreditCustomer
+            : (cData["CREDIT_CUSTOMER"] ?? ""))
+        .toString()
+        .trim()
+        .toUpperCase();
+    final approvedCreditVal = (customerData.approvedCreditCustomer.isNotEmpty
+            ? customerData.approvedCreditCustomer
+            : (cData["APPROVED_CREDIT_CUSTOMER"] ?? ""))
+        .toString()
+        .trim()
+        .toUpperCase();
+    if (creditVal == 'YES' || approvedCreditVal == 'YES') {
+      customerTypes.add('Credit');
+    }
+    final petVal = (customerData.isPetBottleCustomer.isNotEmpty
+            ? customerData.isPetBottleCustomer
+            : (cData["PET_BOTTLE_CUSTOMER"] ?? ""))
+        .toString()
+        .trim()
+        .toUpperCase();
+    if (petVal == 'YES') {
+      customerTypes.add('PET Bottle');
+    }
+
+    String customerTypeResolved = '-';
+    if (customerTypes.isNotEmpty) {
+      customerTypeResolved = customerTypes.join(', ');
+    } else {
+      final cat = (customerData.classification.isNotEmpty
+              ? customerData.classification
+              : (cData["CUSTOMER_CATEGORY"] ?? ""))
+          .toString()
+          .trim();
+      final catLower = cat.toLowerCase();
+      if (catLower.contains('one time') || catLower.contains('one - time')) {
+        customerTypeResolved = 'One Time';
+      } else if (catLower.contains('credit')) {
+        customerTypeResolved = 'Credit';
+      } else if (catLower.contains('pet')) {
+        customerTypeResolved = 'PET Bottle';
+      } else if (customerData.customerType.trim().isNotEmpty &&
+          customerData.customerType.trim() != '-') {
+        customerTypeResolved = customerData.customerType.trim();
+      } else if (cData["CUSTOMER_TYPE"] != null &&
+          cData["CUSTOMER_TYPE"].toString().trim().isNotEmpty &&
+          cData["CUSTOMER_TYPE"].toString().trim() != '-') {
+        customerTypeResolved = cData["CUSTOMER_TYPE"].toString().trim();
+      }
+    }
+
+    safeAdd("CUSTOMER_TYPE", customerTypeResolved);
+    salesMap["CUSTOMER_TYPE"] = customerTypeResolved;
     Timestamp getUAETimestamp() {
       final now = DateTime.now().toUtc();
       final uaeTime = DateTime(
