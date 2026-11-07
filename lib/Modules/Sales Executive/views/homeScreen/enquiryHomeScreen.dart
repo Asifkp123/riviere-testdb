@@ -166,14 +166,46 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                           ),
                           context,
                         );
+                      // } else {
+                      //   print("ddddddddddddddddddddddd");
+                      //   await  provider.getCouponWiseSaleDetails(customerDetailsModel.customerId, enquiryId: item.enquiryId);
+                      //   provider.getCustomerWiseBottlePrice(item.customerId, 'SALES');
+                      //   provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                      //   provider.fetchPetBottleDiscountByCustomerId(customerDetailsModel.customerId);
+                      //   provider.fetchPetBottleFocStatus(customerDetailsModel.customerId);
+                      //   provider.weeklyAverageConsumption(customerDetailsModel.customerId);
+                      //   provider.isViewAgreement(false);
+                      //   provider.isViewInvoice(false);
+                      //   if (context.mounted) {
+                      //     Navigator.pop(context);
+                      //   }
+                      //
+                      //   callNext(
+                      //     Salesdetailsscreenforhomescreentabsalescustomers(
+                      //       customerData: customerDetailsModel,
+                      //     ),
+                      //     context,
+                      //   );
+                      // }
                       } else {
                         print("ddddddddddddddddddddddd");
-                        await  provider.getCouponWiseSaleDetails(customerDetailsModel.customerId, enquiryId: item.enquiryId);
-                        provider.getCustomerWiseBottlePrice(item.customerId, 'SALES');
-                        provider.fetchFocRequestStatus(customerDetailsModel.customerId);
-                        provider.fetchPetBottleDiscountByCustomerId(customerDetailsModel.customerId);
-                        provider.fetchPetBottleFocStatus(customerDetailsModel.customerId);
-                        provider.weeklyAverageConsumption(customerDetailsModel.customerId);
+
+                        // final String custId = item.customerId.isNotEmpty
+                        //     ? item.customerId
+                        //     : customerDetailsModel.customerId;
+                        final String custId = (item.customerId.isNotEmpty && item.customerId.startsWith("CT"))
+                            ? item.customerId
+                            : "CT${item.enquiryId.replaceFirst('EN', '')}";
+                        final liveCustomerDetails =
+                            await provider.getCustomerDetails(custId) ??
+                                customerDetailsModel;
+
+                        await provider.getCouponWiseSaleDetails(liveCustomerDetails.customerId, enquiryId: item.enquiryId);
+                        provider.getCustomerWiseBottlePrice(custId, 'SALES');
+                        provider.fetchFocRequestStatus(liveCustomerDetails.customerId);
+                        provider.fetchPetBottleDiscountByCustomerId(liveCustomerDetails.customerId);
+                        provider.fetchPetBottleFocStatus(liveCustomerDetails.customerId);
+                        provider.weeklyAverageConsumption(liveCustomerDetails.customerId);
                         provider.isViewAgreement(false);
                         provider.isViewInvoice(false);
                         if (context.mounted) {
@@ -182,7 +214,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
 
                         callNext(
                           Salesdetailsscreenforhomescreentabsalescustomers(
-                            customerData: customerDetailsModel,
+                            customerData: liveCustomerDetails,
                           ),
                           context,
                         );

@@ -24,7 +24,12 @@ import '../../../Salesman/views/homeScreen/widgets/invoiceScreen.dart';
 import '../../controller/salesExecutiveProvider.dart';
 import '../../models/customerDetailsModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import '../../../Salesman/views/homeScreen/widgets/invoiceScreen.dart';
+import '../../controller/salesExecutiveProvider.dart';
+import '../../models/customerDetailsModel.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../Salesman/controllers/salesManProvider.dart';
+import 'view/phoneOrderScreen/view/sales_details_screen.dart';
 class Salesdetailsscreenforhomescreentabsalescustomers extends StatefulWidget {
   final CustomerDetailsModel customerData;
   const Salesdetailsscreenforhomescreentabsalescustomers(
@@ -37,6 +42,47 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatefulWidget {
 
 class _SalesdetailsscreenforhomescreentabsalescustomersState
     extends State<Salesdetailsscreenforhomescreentabsalescustomers> {
+  void showCustomLoader(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (_) => WillPopScope(
+        onWillPop: () async => false,
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(blue3F9D),
+                ),
+                SizedBox(height: 15),
+                Text(
+                  'Please wait...',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black87,
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+  void hideCustomLoader(BuildContext context) {
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    }
+  }
   @override
   void initState() {
     super.initState();
@@ -2266,9 +2312,30 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                         fiveGallonDepositAmount +
                                             accessoriesDepositAmount;
 
-                                    // Base total
-                                    double baseTotal =
-                                        widget.customerData.totalAmount;
+                                    // ★★★ പുതിയ കാൽക്കുലേഷൻ ഇവിടെയാണ് ആഡ് ചെയ്തത് ★★★
+                                    // 1. Water Amount
+                                    final int depositQty = widget.customerData.fiveGallonBottle?.deposit ?? 0;
+                                    final int facilityQty = widget.customerData.fiveGallonBottle?.facility ?? 0;
+                                    final int totalWaterBottles = depositQty + facilityQty;
+                                    double waterAmount = (widget.customerData.customerPrice * totalWaterBottles) -
+                                        (salesExecutivePro.noOfCouponsInBills * widget.customerData.customerPrice);
+                                    if (waterAmount < 0) waterAmount = 0;
+                                    // 2. Accessories & Other Products Amount
+                                    double accessoriesSaleAmount = widget.customerData.products.values
+                                        .where((item) => item.plans != "Deposit" && item.plans != "Facility")
+                                        .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                    // 3. Pet Bottles Amount
+                                    double petBottlesAmount = widget.customerData.petBottleProducts.values
+                                        .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                    // 4. Coupons Amount
+                                    double couponsAmount = widget.customerData.coupons.values
+                                        .fold(0.0, (sum, item) => sum + (double.tryParse(item.price.toString()) ?? 0.0));
+                                    // Base total (എല്ലാ ഐറ്റങ്ങളുടെയും തുക കൂട്ടി എടുക്കുന്നു)
+                                    double baseTotal = waterAmount +
+                                        totalDepositAmount +
+                                        accessoriesSaleAmount +
+                                        petBottlesAmount +
+                                        couponsAmount;
 
                                     // Taxable amount = Total - All deposits
                                     double taxableAmount =
@@ -2484,10 +2551,175 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                       )
                     : const SizedBox.shrink(),
                 sizedBoxHT20,
+                const SizedBox(height: 50),
               ],
             ),
           ),
         ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: Consumer2<SalesManProvider, SalesExecutiveProvider>(
+        builder: (context12, salesmanPro, salesExecutivePro, child) {
+          return Container(
+            height: 45,
+            width: width,
+            margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(25),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  spreadRadius: 1,
+                  blurRadius: 3,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: ElevatedButton(
+              onPressed: () => runOnce(() async {
+                if (salesmanPro.customerDetailsLoading) {
+                  showCustomLoader(context);
+                  return;
+                }
+
+                final BuildContext savedContext = context;
+
+                salesmanPro.customerDetailsLoader(true);
+                showCustomLoader(context);
+
+                try {
+                  salesmanPro.toggleDismiss();
+                  salesmanPro.clearExtraAgreementControllers();
+                  salesmanPro.clearReturnControllers();
+                  salesmanPro.clearLostControllers();
+                  salesmanPro.clearCancelAgreement();
+                  salesmanPro.notifyAgreementPdf(false);
+
+                  var fetchedCustomerDetails =
+                  await salesmanPro.getCustomerDetails(widget.customerData.customerId);
+                  salesmanPro.clearSaleDetailsControllers(fetchedCustomerDetails);
+
+                  if (fetchedCustomerDetails != null) {
+                    final prefs = await SharedPreferences.getInstance();
+                    List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
+                    final String routeId = staffRouteId.isNotEmpty
+                        ? staffRouteId.first
+                        : widget.customerData.route;
+                    final String addedById = prefs.getString('userId') ?? '';
+                    final String addedByName = prefs.getString('userName') ?? '';
+                    final String addedByPhone = prefs.getString('phoneNumber') ??
+                        prefs.getString('commonPhoneNumber') ??
+                        '';
+                    final String userDesignation = prefs.getString('job_role') ?? '';
+
+
+                    final String targetStockId = (userDesignation == "Sales Executive")
+                        ? addedById
+                        : routeId;
+
+                    final totalDsrBottle = await salesmanPro.todayBalanceDsrBottles(
+                      targetStockId,
+                      fetchedCustomerDetails.customerId,
+                    );
+
+                    int balanceDsr = fetchedCustomerDetails.dsrBottles - totalDsrBottle;
+                    balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
+
+                    final totalFocBottle = await salesmanPro.todayBalanceFocBottles(
+                      targetStockId,
+                      fetchedCustomerDetails.customerId,
+                    );
+
+                    final totalMFocBottle = await salesmanPro.todayBalanceMarketingFocBottles(
+                      targetStockId,
+                      fetchedCustomerDetails.customerId,
+                    );
+
+                    int balanceFoc =
+                        fetchedCustomerDetails.approvedFocBottles - totalFocBottle;
+
+                    int balanceMFoc =
+                        (fetchedCustomerDetails.approvedMarketingFocBottles ?? 0) -
+                            totalMFocBottle;
+
+                    balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
+
+                    final updatedCustomerDetails = fetchedCustomerDetails.copyWith(
+                      dsrBottles: balanceDsr,
+                      approvedFocBottles: balanceFoc,
+                      approvedMarketingFocBottles: balanceMFoc,
+                    );
+                    salesExecutivePro.clearQrControllers();
+                    if (routeId.isNotEmpty) {
+                      salesExecutivePro.checkStockAvailable(routeId);
+                    }
+                    salesmanPro.dismissSaleBool();
+                    salesmanPro.showOtherProducts(updatedCustomerDetails);
+
+                    salesmanPro.fetchPetBottlesAndTissue();
+                    salesmanPro.salesDetailsGrandTotalSum(updatedCustomerDetails);
+                    salesmanPro.notifySalesShowCount(updatedCustomerDetails);
+                    salesmanPro.getCustomerCoupons(
+                      updatedCustomerDetails.region,
+                      customerId: updatedCustomerDetails.customerId,
+                    );
+                    salesmanPro.setMFocDetails(
+                        (updatedCustomerDetails.extraRequestedMFOCCount ?? 0));
+                    salesmanPro.setApprovedFocCount(
+                        (updatedCustomerDetails.extraRequestedCount ?? 0));
+                    await salesmanPro.getFiveGallonProductId();
+
+                    hideCustomLoader(context);
+                    await Future.delayed(const Duration(milliseconds: 200));
+
+                    callNext(
+                      SalesDetailsScreen(
+                        customerData: updatedCustomerDetails,
+                        addedByPhone: addedByPhone,
+                        addedById: addedById,
+                        addedByName: addedByName,
+                        fromWhere: 'SALES',
+                        phoneOrderId: '',
+                        userDesignation: userDesignation,
+                        fromShiftLocation: 'No',
+                        newfrom: userDesignation == "Sales Executive" ? 'SALES_EXECUTIVE' : null,
+                      ),
+                      savedContext,
+                    );
+                  } else {
+                    hideCustomLoader(context);
+                    await Future.delayed(const Duration(milliseconds: 200));
+
+                    ScaffoldMessenger.of(savedContext).showSnackBar(
+                      const SnackBar(content: Text('Customer details not found')),
+                    );
+                  }
+                } finally {
+                  salesmanPro.customerDetailsLoader(false);
+                }
+              }),
+              style: ElevatedButton.styleFrom(
+                side: const BorderSide(color: violet3F9D),
+                backgroundColor: Colors.white,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                elevation: 0,
+              ),
+              child: const Text(
+                'Sale Again',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: violet3F9D,
+                  fontFamily: "Poppins",
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
