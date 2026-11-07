@@ -1053,15 +1053,12 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
 
   Widget _buildProductsColumn(
       CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
-    final int normalSold =
-        (model.totalConsumption - model.focBottles - model.mFocBottles)
-            .clamp(0, 1 << 31);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if ((model.fiveGallonBottle?.totalCount ?? 0) > 0 ||
-            normalSold > 0) ...[
+            (model.totalConsumption) > 0) ...[
           Text("Five Gallon", style: tableTextStyle.copyWith(height: 1.2)),
           const SizedBox(height: 4),
         ],
@@ -1099,11 +1096,9 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
         Builder(
           builder: (_) {
             final int fiveGallonCount = model.fiveGallonBottle?.totalCount ?? 0;
-            final int normalSold =
-                (model.totalConsumption - model.focBottles - model.mFocBottles)
-                    .clamp(0, 1 << 31);
+            final int totalConsumption = model.totalConsumption;
             final int displayValue =
-                fiveGallonCount > 0 ? fiveGallonCount : normalSold;
+                fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
             if (displayValue <= 0) return const SizedBox();
             return Padding(
               padding: const EdgeInsets.only(bottom: 4),
