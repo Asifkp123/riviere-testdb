@@ -1266,7 +1266,18 @@ class CustomerConsumptionReportModel {
           ? (map["ROUTE_NUMBER"] as List).first.toString()
           : map["ROUTE_NUMBER"] ?? '',
       totalConsumption: calculatedTotal,
-      customerType: map["CUSTOMER_CATEGORY"] ?? '',
+      customerType: map["CUSTOMER_TYPE"]?.toString() ??
+          map["CUSTOMER_CATEGORY"]?.toString() ??
+          '',
+      customerCategory: map["CUSTOMER_CATEGORY"]?.toString() ?? '',
+      actualCustomerType: map["CUSTOMER_TYPE"]?.toString() ??
+          (map["CREDIT_CUSTOMER"] == "YES"
+              ? "Credit Customer"
+              : (map["ONE_TIME_CUSTOMER"] == "YES"
+                  ? "One-time Customer"
+                  : (map["PET_BOTTLE_CUSTOMER"] == "YES"
+                      ? "Pet Bottle Customer"
+                      : ""))),
       customerName: map["CUSTOMER_NAME"] ?? '',
       customerID: map["CUSTOMER_ID"] ?? '',
       customerCode: map["CUSTOMER_CODE"]?.toString() ?? '',
