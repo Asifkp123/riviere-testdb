@@ -4602,6 +4602,240 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // -------------------------------------------------------------
+  // Store Inventory Stock Availability Monitoring (Phone Order)
+  // -------------------------------------------------------------
+  Map<String, int> _storeInventoryStock = {};
+  Map<String, int> get storeInventoryStock => _storeInventoryStock;
+
+  bool _isLoadingStoreStock = false;
+  bool get isLoadingStoreStock => _isLoadingStoreStock;
+
+  String? _currentStockRegion;
+  String? get currentStockRegion => _currentStockRegion;
+
+  StreamSubscription<QuerySnapshot>? _warehouseDocSubscription;
+  StreamSubscription<QuerySnapshot>? _warehouseProductsSubscription;
+
+  void listenToStoreInventoryStock({
+    required String region,
+    String? regionId,
+    String? customerId,
+    String? routeId,
+  }) {
+    final trimmedRegion = region.trim();
+    if (trimmedRegion.isEmpty && (regionId == null || regionId.trim().isEmpty)) {
+      return;
+    }
+
+    if (_currentStockRegion != null &&
+        _currentStockRegion!.toLowerCase() == trimmedRegion.toLowerCase() &&
+        _warehouseDocSubscription != null) {
+      return;
+    }
+
+    _currentStockRegion = trimmedRegion;
+    _isLoadingStoreStock = true;
+    _storeInventoryStock.clear();
+    notifyListeners();
+
+    _warehouseDocSubscription?.cancel();
+    _warehouseProductsSubscription?.cancel();
+
+    // Query STOCKS collection where TYPE == 'WAREHOUSE'
+    _warehouseDocSubscription = db
+        .collection('STOCKS')
+        .where('TYPE', isEqualTo: 'WAREHOUSE')
+        .snapshots()
+        .listen((warehouseSnapshot) async {
+      if (warehouseSnapshot.docs.isEmpty) {
+        debugPrint('⚠️ [STORE_STOCK] No WAREHOUSE documents found in STOCKS');
+        _storeInventoryStock.clear();
+        _isLoadingStoreStock = false;
+        notifyListeners();
+        return;
+      }
+
+      String targetRegionName = trimmedRegion.toLowerCase();
+      String targetRegionId = (regionId ?? '').trim().toLowerCase();
+
+      // If regionId was not provided, try to find it from regionList or routes
+      if (targetRegionId.isEmpty && regionList.isNotEmpty) {
+        for (var r in regionList) {
+          if (r.regionName.trim().toLowerCase() == targetRegionName) {
+            targetRegionId = r.regionId.trim().toLowerCase();
+            break;
+          }
+        }
+      }
+
+      if (targetRegionId.isEmpty && routeId != null && routeId.isNotEmpty && phoneOrderRoutesList.isNotEmpty) {
+        final match = phoneOrderRoutesList.firstWhere(
+          (r) => r['routeNumber'] == routeId || r['routeId'] == routeId,
+          orElse: () => <String, dynamic>{},
+        );
+        if (match.isNotEmpty && match['regionId'] != null) {
+          targetRegionId = match['regionId'].toString().trim().toLowerCase();
+        }
+      }
+
+      DocumentSnapshot? matchedDoc;
+      for (var doc in warehouseSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>? ?? {};
+        final rName = (data['REGION_NAME'] ?? '').toString().trim().toLowerCase();
+        final rId = (data['REGION_ID'] ?? '').toString().trim().toLowerCase();
+        final typeName = (data['TYPE_NAME'] ?? '').toString().trim().toLowerCase();
+        final typeId = (data['TYPE_ID'] ?? '').toString().trim().toLowerCase();
+
+        bool match = false;
+        if (targetRegionName.isNotEmpty) {
+          if (rName == targetRegionName || rId == targetRegionName || typeName == targetRegionName) {
+            match = true;
+          }
+        }
+        if (!match && targetRegionId.isNotEmpty) {
+          if (rId == targetRegionId || typeId == targetRegionId || rName == targetRegionId) {
+            match = true;
+          }
+        }
+
+        if (match) {
+          matchedDoc = doc;
+          break;
+        }
+      }
+
+      // If still not matched and customerId is available, try customer doc
+      if (matchedDoc == null && customerId != null && customerId.isNotEmpty) {
+        try {
+          final custDoc = await db.collection('CUSTOMERS').doc(customerId).get();
+          if (custDoc.exists) {
+            final custData = custDoc.data() as Map<String, dynamic>? ?? {};
+            final cRegion = (custData['REGION'] ?? custData['REGION_NAME'] ?? '').toString().trim().toLowerCase();
+            final cRegionId = (custData['REGION_ID'] ?? '').toString().trim().toLowerCase();
+            for (var doc in warehouseSnapshot.docs) {
+              final data = doc.data() as Map<String, dynamic>? ?? {};
+              final rName = (data['REGION_NAME'] ?? '').toString().trim().toLowerCase();
+              final rId = (data['REGION_ID'] ?? '').toString().trim().toLowerCase();
+              if ((cRegion.isNotEmpty && (rName == cRegion || rId == cRegion)) ||
+                  (cRegionId.isNotEmpty && (rId == cRegionId || rName == cRegionId))) {
+                matchedDoc = doc;
+                break;
+              }
+            }
+          }
+        } catch (e) {
+          debugPrint('⚠️ [STORE_STOCK] Error resolving customer region: $e');
+        }
+      }
+
+      if (matchedDoc == null) {
+        debugPrint('⚠️ [STORE_STOCK] Warehouse not found for region: $trimmedRegion (id: $regionId)');
+        _storeInventoryStock.clear();
+        _isLoadingStoreStock = false;
+        notifyListeners();
+        return;
+      }
+
+      final warehouseData = matchedDoc.data() as Map<String, dynamic>? ?? {};
+      final filledStock = (warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
+      final emptyStock = (warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
+      final filledBottleId = warehouseData['FILLED_FIVE_GALLON_BOTTLE_ID']?.toString().trim() ?? '';
+      final emptyBottleId = warehouseData['EMPTY_FIVE_GALLON_BOTTLE_ID']?.toString().trim() ?? '';
+
+      debugPrint('📦 [STORE_STOCK] Connected to warehouse: ${matchedDoc.id} for region: $trimmedRegion. Available filled bottle stock: $filledStock');
+
+      // Subscribe to real-time PRODUCTS subcollection
+      await _warehouseProductsSubscription?.cancel();
+      _warehouseProductsSubscription = matchedDoc.reference
+          .collection('PRODUCTS')
+          .snapshots()
+          .listen((productsSnapshot) {
+        final Map<String, int> stockMap = {};
+
+        for (var pDoc in productsSnapshot.docs) {
+          final pData = pDoc.data() as Map<String, dynamic>? ?? {};
+          final productId = (pData['PRODUCT_ID'] ?? pDoc.id).toString().trim();
+          final productName = (pData['NAME'] ?? pData['PRODUCT_NAME'] ?? '').toString().trim();
+          final couponId = (pData['COUPON_ID'] ?? '').toString().trim();
+          final itemStock = (pData['STOCK'] as num?)?.toInt() ?? 0;
+
+          if (productId.isNotEmpty) {
+            stockMap[productId] = itemStock;
+          }
+          if (productName.isNotEmpty) {
+            stockMap[productName.toLowerCase()] = itemStock;
+          }
+          if (couponId.isNotEmpty) {
+            stockMap[couponId] = itemStock;
+          }
+        }
+
+        // Ensure 5 Gallon Bottle stock is mapped
+        final currentFiveGallon = stockMap['filled five gallon bottle'] ?? 0;
+        final effectiveFiveGallon = filledStock > currentFiveGallon ? filledStock : currentFiveGallon;
+        stockMap['filled five gallon bottle'] = effectiveFiveGallon;
+        if (filledBottleId.isNotEmpty) {
+          final idStock = stockMap[filledBottleId] ?? 0;
+          stockMap[filledBottleId] = filledStock > idStock ? filledStock : idStock;
+        }
+
+        stockMap['empty five gallon bottle'] = emptyStock;
+        if (emptyBottleId.isNotEmpty) {
+          stockMap[emptyBottleId] = emptyStock;
+        }
+
+        _storeInventoryStock = stockMap;
+        _isLoadingStoreStock = false;
+        notifyListeners();
+      }, onError: (e) {
+        debugPrint('❌ [STORE_STOCK] Error listening to warehouse products: $e');
+        _isLoadingStoreStock = false;
+        notifyListeners();
+      });
+    }, onError: (e) {
+      debugPrint('❌ [STORE_STOCK] Error listening to STOCKS: $e');
+      _isLoadingStoreStock = false;
+      notifyListeners();
+    });
+  }
+
+  void cancelStoreInventoryStockListener() {
+    _warehouseDocSubscription?.cancel();
+    _warehouseDocSubscription = null;
+    _warehouseProductsSubscription?.cancel();
+    _warehouseProductsSubscription = null;
+    _currentStockRegion = null;
+    _storeInventoryStock.clear();
+    _isLoadingStoreStock = false;
+  }
+
+  int getProductStock(String? productId, String? productName) {
+    if (productId != null && productId.isNotEmpty) {
+      final pIdTrim = productId.trim();
+      if (_storeInventoryStock.containsKey(pIdTrim)) {
+        return _storeInventoryStock[pIdTrim]!;
+      }
+    }
+    if (productName != null && productName.isNotEmpty) {
+      final lowerName = productName.trim().toLowerCase();
+      if (_storeInventoryStock.containsKey(lowerName)) {
+        return _storeInventoryStock[lowerName]!;
+      }
+      if (lowerName.contains('filled five gallon') || lowerName.contains('5 gallon bottle')) {
+        if (_storeInventoryStock.containsKey('filled five gallon bottle')) {
+          return _storeInventoryStock['filled five gallon bottle']!;
+        }
+      }
+    }
+    return 0;
+  }
+
+  bool isProductOutOfStock(String? productId, String? productName) {
+    if (_isLoadingStoreStock) return false;
+    return getProductStock(productId, productName) <= 0;
+  }
+
   void addCustomerForCC() async {
     String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
 
