@@ -10809,17 +10809,42 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updateBankTransferStatus(String phoneOrderId, String status, [String type = '']) async {
+  Future<void> updateBankTransferStatus(
+    String phoneOrderId, 
+    String status, [
+    String type = '',
+    dynamic confirmedImage,
+    String? confirmedReferenceCode,
+    String? confirmedImageUrl,
+  ]) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateBankTransferStatus',
     );
     print("🔥 [HC Telemetry] updateBankTransferStatus started (phoneOrderId=$phoneOrderId, status=$status, type=$type)");
     try {
       final db = FirebaseFirestore.instance;
-      final updateData = {
+      final Map<String, dynamic> updateData = {
         'BANK_TRANSFER_STATUS': status,
         'PAYMENT_LINK_STATUS': status,
       };
+      if (confirmedImage != null) {
+        if (confirmedImage is String) {
+          if (confirmedImage.isNotEmpty) {
+            updateData['CONFIRMED_IMAGE'] = confirmedImage;
+          }
+        } else {
+          updateData['CONFIRMED_IMAGE'] = confirmedImage;
+        }
+      }
+      if (confirmedImageUrl != null && confirmedImageUrl.isNotEmpty) {
+        updateData['CONFIRMED_IMAGE_URL'] = confirmedImageUrl;
+      }
+      if (confirmedReferenceCode != null && confirmedReferenceCode.isNotEmpty) {
+        updateData['CONFIRMED_REFERENCE_CODE'] = confirmedReferenceCode;
+      }
+      if (status == 'APPROVED') {
+        updateData['CONFIRMED_DATE'] = DateTime.now();
+      }
 
       WriteBatch batch = db.batch();
 
@@ -10860,9 +10885,27 @@ class HeadCashierMainProvider with ChangeNotifier {
             } else if (paymentTypeStr.contains('BANK TRANSFER') || paymentTypeStr.contains('BANK_TRANSFER')) {
               targetField = 'BANK_TRANSFER_STATUS';
             }
+            final Map<String, dynamic> billUpdate = {
+              targetField: status,
+            };
+            if (confirmedImage != null) {
+              if (confirmedImage is String) {
+                if (confirmedImage.isNotEmpty) {
+                  billUpdate['CONFIRMED_IMAGE'] = confirmedImage;
+                }
+              } else {
+                billUpdate['CONFIRMED_IMAGE'] = confirmedImage;
+              }
+            }
+            if (confirmedImageUrl != null && confirmedImageUrl.isNotEmpty) {
+              billUpdate['CONFIRMED_IMAGE_URL'] = confirmedImageUrl;
+            }
+            if (confirmedReferenceCode != null && confirmedReferenceCode.isNotEmpty) {
+              billUpdate['CONFIRMED_REFERENCE_CODE'] = confirmedReferenceCode;
+            }
             batch.set(
               doc.reference,
-              {targetField: status},
+              billUpdate,
               SetOptions(merge: true),
             );
           }

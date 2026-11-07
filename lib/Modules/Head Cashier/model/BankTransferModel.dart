@@ -72,6 +72,8 @@ class BankTransferModel {
   String addedByName;
   String assignedRegionId;
   String assignedRegion;
+  String? confirmedReferenceNo;
+  dynamic confirmedImage;
 
   BankTransferModel(
     this.id,
@@ -141,5 +143,7 @@ class BankTransferModel {
     this.addedByName, [
     this.assignedRegionId = '',
     this.assignedRegion = '',
+    this.confirmedReferenceNo = '',
+    this.confirmedImage,
   ]);
 }
