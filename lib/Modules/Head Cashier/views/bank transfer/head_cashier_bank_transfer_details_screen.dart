@@ -129,14 +129,21 @@ class _HeadCashierBankTransferDetailsScreenState
     }
 
     if (imageSrc is String && imageSrc.trim().isNotEmpty) {
-      String url = imageSrc.trim();
-      if (kIsWeb && url.startsWith('http') && !url.contains('cors-anywhere')) {
-        url = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$url';
-      }
+      final String rawUrl = imageSrc.trim();
       return Image.network(
-        url,
+        rawUrl,
         fit: isThumbnail ? BoxFit.cover : null,
-        errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+        errorBuilder: (_, __, ___) {
+          if (kIsWeb && rawUrl.startsWith('http') && !rawUrl.contains('cors-anywhere')) {
+            final proxied = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$rawUrl';
+            return Image.network(
+              proxied,
+              fit: isThumbnail ? BoxFit.cover : null,
+              errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+            );
+          }
+          return const Icon(Icons.broken_image);
+        },
       );
     }
 
@@ -204,7 +211,7 @@ class _HeadCashierBankTransferDetailsScreenState
                       ),
                     ),
 
-                  if (customer.status == 'APPROVED' &&
+                  if ((customer.status ?? '').toString().toUpperCase() == 'APPROVED' &&
                       customer.confirmedImage != null &&
                       customer.confirmedImage.toString().isNotEmpty)
                     Padding(
@@ -253,7 +260,7 @@ class _HeadCashierBankTransferDetailsScreenState
                         label: 'Reference Code',
                         value: customer.referenceNo,
                       ),
-                      if (customer.status == 'APPROVED' &&
+                      if ((customer.status ?? '').toString().toUpperCase() == 'APPROVED' &&
                           customer.confirmedReferenceNo != null &&
                           customer.confirmedReferenceNo!.isNotEmpty) ...[
                         sizedBoxHT10,

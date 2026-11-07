@@ -2470,6 +2470,20 @@
   - In `salesManProvider.dart`, remove `confirmedReferenceCode` property, extraction, and assignment to `salesMap`.
 
 ---
+### 29. Head Cashier Region Sales Report Online Payments Confirmed Reference Code Fix
+
+* **Files Modified**:
+  - `lib/Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart`
+  - `lib/Modules/Head Cashier/views/bank transfer/head_cashier_bank_transfer_details_screen.dart`
+* **What was changed**:
+  - **API Data Mapping & Deduplication**: In `fetchCustomersByPaymentTypeForCashier` and `fetchCustomersByPaymentTypeForHeadCashier`, prioritized `document_id` / `documentId` / `billId` (excluding `id`, which is Customer ID) for bill ID resolution, preventing bills from being incorrectly queried by customer ID.
+  - **Single-Assignment Bill Matching**: In `_enrichOnlinePaymentDetails`, added a `usedBillDocIds` set tracking matched bills so each Firestore bill doc is assigned to at most one online payment item and never duplicated across different payments.
+  - **Image Rendering & Status Visibility**: In `head_cashier_bank_transfer_details_screen.dart`, loaded direct image URLs first (falling back to CORS proxy on web error) to fix broken confirmed images, and ensured confirmed image and confirmed reference code UI elements are strictly hidden when the request status is `REJECTED`.
+* **How to Revert**:
+  - In `HeadCashierMainProvider.dart`, revert mapping of `CONFIRMED_REFERENCE_CODE`, bill ID resolution changes, and the call to `_enrichOnlinePaymentDetails` in `fetchCustomersByPaymentTypeForCashier`.
+  - In `head_cashier_bank_transfer_details_screen.dart`, revert `_buildRenderedImage` and the status check expressions.
+
+---
 
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
