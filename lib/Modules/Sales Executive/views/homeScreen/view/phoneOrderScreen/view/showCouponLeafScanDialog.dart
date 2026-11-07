@@ -25,6 +25,7 @@ class _ShowCouponLeafScanDialogState extends State<ShowCouponLeafScanDialog> {
   final TextEditingController _barcodeController = TextEditingController();
   bool _isProcessing = false;
   bool _showCamera = false;
+  int _lastScanMillis = 0;
 
   @override
   void dispose() {
@@ -35,6 +36,13 @@ class _ShowCouponLeafScanDialogState extends State<ShowCouponLeafScanDialog> {
   Future<void> _processBarcode(String rawCode) async {
     final trimmed = rawCode.trim().toUpperCase();
     if (trimmed.isEmpty || _isProcessing) return;
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now - _lastScanMillis < 2500) {
+      debugPrint("UI Debounce: ignoring rapid barcode scan for $trimmed");
+      return;
+    }
+    _lastScanMillis = now;
 
     setState(() => _isProcessing = true);
 
@@ -62,12 +70,14 @@ class _ShowCouponLeafScanDialogState extends State<ShowCouponLeafScanDialog> {
         );
       }
     } catch (err) {
+      debugPrint("Invalid coupon scan error: $err");
       if (mounted) {
         setState(() => _isProcessing = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(err.toString()),
+          const SnackBar(
+            content: Text('Invalid coupon'),
             backgroundColor: Colors.red,
+            duration: Duration(seconds: 3),
           ),
         );
       }

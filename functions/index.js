@@ -771,11 +771,26 @@ exports.coupon_stocks_fsexportbigquery = createBigQuerySyncTrigger({
   clustering: ["document_id", "timestamp"],
 });
 
+/**
+ * 4. INVALID COUPON LOGS SYNC
+ * Collection  : INVALID_COUPON_LOGS
+ * Target Table: riviere-a1ff4.INVALID_COUPON_LOGS.invalid_coupon_logs_raw_changelog
+ */
+exports.invalid_coupon_logs_fsexportbigquery = createBigQuerySyncTrigger({
+  collectionPath: process.env.INVALID_COUPON_LOGS_COLLECTION_PATH || "INVALID_COUPON_LOGS",
+  datasetId: process.env.INVALID_COUPON_LOGS_DATASET_ID || "INVALID_COUPON_LOGS",
+  tableId: process.env.INVALID_COUPON_LOGS_TABLE_ID || "invalid_coupon_logs",
+  region: "us-west1",
+  partitioning: {granularity: "NONE"},
+  clustering: ["document_id", "timestamp"],
+});
+
 module.exports = {
   createBigQuerySyncTrigger,
   customer_fsexportbigquery: exports.customer_fsexportbigquery,
   staff_fsexportbigquery: exports.staff_fsexportbigquery,
   coupon_stocks_fsexportbigquery: exports.coupon_stocks_fsexportbigquery,
+  invalid_coupon_logs_fsexportbigquery: exports.invalid_coupon_logs_fsexportbigquery,
   phone_order_auto_fix: exports.phone_order_auto_fix,
   care_log_auto_fix: exports.care_log_auto_fix,
   scheduled_phone_order_sweep: exports.scheduled_phone_order_sweep,

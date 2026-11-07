@@ -18642,6 +18642,9 @@ class SalesExecutiveProvider with ChangeNotifier {
   final List<Map<String, dynamic>> _scannedRedeemedLeafs = [];
   List<Map<String, dynamic>> get scannedRedeemedLeafs => _scannedRedeemedLeafs;
 
+  // In-memory debounce cache to prevent duplicate scan logs across rapid attempts / retry loops
+  static final Map<String, int> _recentLoggedScans = {};
+
   void addScannedRedeemedLeaf(Map<String, dynamic> leaf) {
     _scannedRedeemedLeafs.add(leaf);
     notifyListeners();
@@ -18657,6 +18660,103 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Logs invalid / failed coupon leaf scan attempts to Firestore `INVALID_COUPON_LOGS` collection
+  Future<void> logInvalidCouponScan({
+    required String rawCode,
+    required String reason,
+    CustomerDetailsModel? customerData,
+    String? fromWhere,
+    String? bookId,
+    int? bookNumber,
+    String? couponId,
+    String? couponName,
+    String? series,
+  }) async {
+    final cleanCode = rawCode.trim().toUpperCase();
+    final nowMillis = DateTime.now().millisecondsSinceEpoch;
+
+    // Debounce: strictly skip duplicate logs for the same barcode within 4 seconds
+    if (cleanCode.isNotEmpty) {
+      final lastLogged = _recentLoggedScans[cleanCode];
+      if (lastLogged != null && (nowMillis - lastLogged) < 4000) {
+        debugPrint("Debounce: Skipping duplicate invalid coupon log for '$cleanCode' (logged ${nowMillis - lastLogged}ms ago)");
+        return;
+      }
+      _recentLoggedScans[cleanCode] = nowMillis;
+      if (_recentLoggedScans.length > 50) {
+        _recentLoggedScans.removeWhere((k, v) => (nowMillis - v) > 10000);
+      }
+    }
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final staffId = prefs.getString('userId') ?? '';
+      final staffName = prefs.getString('userName') ?? '';
+      String rawRole = (fromWhere != null && fromWhere.trim().isNotEmpty)
+          ? fromWhere.trim().toUpperCase()
+          : (prefs.getString('job_role') ?? prefs.getString('loginType') ?? 'Unknown').toUpperCase();
+      // Normalize role: if 'SALES', map to 'SALESMAN'
+      final staffRole = (rawRole == 'SALES') ? 'SALESMAN' : rawRole;
+      final normalizedFromWhere = (fromWhere != null && fromWhere.trim().toUpperCase() == 'SALES')
+          ? 'SALESMAN'
+          : (fromWhere ?? '');
+      final route = (customerData != null && customerData.route.isNotEmpty)
+          ? customerData.route
+          : (prefs.getString('route') ?? prefs.getString('routeId') ?? prefs.getString('routeNo') ?? '');
+      final region = (customerData != null && customerData.region.isNotEmpty)
+          ? customerData.region
+          : (prefs.getString('region') ?? '');
+      final regionId = (customerData != null && customerData.regionId.isNotEmpty)
+          ? customerData.regionId
+          : (prefs.getString('regionId') ?? '');
+      final customerId = (customerData != null && customerData.customerId.isNotEmpty)
+          ? customerData.customerId
+          : '';
+      final customerName = (customerData != null && customerData.customerName.isNotEmpty)
+          ? customerData.customerName
+          : '';
+
+      final now = DateTime.now();
+      final docId = "${now.millisecondsSinceEpoch}_${staffId.isNotEmpty ? staffId : 'scan'}";
+
+      final digitsMatch = RegExp(r'\d+').firstMatch(rawCode.trim());
+      final serialNumber = digitsMatch != null ? digitsMatch.group(0)! : '';
+      final uaeNow = now.toUtc().add(const Duration(hours: 4));
+
+      final logData = {
+        'id': docId,
+        'scannedBarcode': rawCode.trim().toUpperCase(),
+        'serialNumber': serialNumber,
+        'bookNumber': bookNumber ?? 0,
+        'bookId': bookId ?? '',
+        'couponId': couponId ?? '',
+        'couponName': couponName ?? '',
+        'series': series ?? '',
+        'reason': reason,
+        'whoScanned': staffName.isNotEmpty ? staffName : (staffId.isNotEmpty ? staffId : staffRole),
+        'staffId': staffId,
+        'staffName': staffName,
+        'staffRole': staffRole,
+        'route': route,
+        'routeNumber': route,
+        'region': region,
+        'regionId': regionId,
+        'customerId': customerId,
+        'customerName': customerName,
+        'fromWhere': normalizedFromWhere,
+        'createdAt': FieldValue.serverTimestamp(),
+        'dateMillis': now.millisecondsSinceEpoch,
+        'dateFormatted': DateFormat('dd-MM-yyyy hh:mm a').format(uaeNow),
+        'date': "${uaeNow.year}-${uaeNow.month.toString().padLeft(2, '0')}-${uaeNow.day.toString().padLeft(2, '0')}",
+      };
+
+      await db.collection('INVALID_COUPON_LOGS').doc(docId).set(logData);
+      debugPrint("Invalid coupon scan logged to DB doc $docId: reason='$reason', code='$rawCode'");
+    } catch (e) {
+      debugPrint("Error logging invalid coupon scan: $e");
+    }
+  }
+
   /// Full leaf redemption orchestrator:
   /// 1. Verifies the scanned leaf barcode against couponbooks in Firestore.
   /// 2. Adds or increments the coupon in [salesmanPro.selectedCoupons].
@@ -18669,42 +18769,50 @@ class SalesExecutiveProvider with ChangeNotifier {
     required SalesManProvider salesmanPro,
     required BuildContext context,
   }) async {
-    final leafItem = await verifyCouponLeafBarcode(
-      rawCode: rawCode,
-      alreadyScannedLeafs: _scannedRedeemedLeafs,
-      expectedCustomerId: customerData.customerId,
-    );
-
-    final couponId = leafItem['couponId'] as String;
-    final existingIdx = salesmanPro.selectedCoupons.indexWhere((c) => c.couponId == couponId);
-    final leafPrice = (leafItem['pricePerLeaf'] is num && (leafItem['pricePerLeaf'] as num) > 0)
-        ? (leafItem['pricePerLeaf'] as num).toDouble()
-        : customerData.customerPrice.toDouble();
-
-    if (existingIdx != -1) {
-      salesmanPro.selectedCoupons[existingIdx].redeemedCount++;
-    } else {
-      salesmanPro.selectedCoupons.add(
-        SelectedCouponModel(
-          couponId: couponId,
-          couponName: leafItem['couponName'] as String,
-          leafCount: leafItem['leafCount'] as int,
-          leafPrice: leafPrice,
-          redeemedCount: 1,
-          isCustomerCoupon: true,
-          currentStock: 0,
-          totalLeaf: leafItem['leafCount'] as int,
-        ),
+    try {
+      final leafItem = await verifyCouponLeafBarcode(
+        rawCode: rawCode,
+        alreadyScannedLeafs: _scannedRedeemedLeafs,
+        expectedCustomerId: customerData.customerId,
+        customerData: customerData,
+        fromWhere: fromWhere,
       );
+
+      final couponId = leafItem['couponId'] as String;
+      final existingIdx = salesmanPro.selectedCoupons.indexWhere((c) => c.couponId == couponId);
+      final leafPrice = (leafItem['pricePerLeaf'] is num && (leafItem['pricePerLeaf'] as num) > 0)
+          ? (leafItem['pricePerLeaf'] as num).toDouble()
+          : customerData.customerPrice.toDouble();
+
+      if (existingIdx != -1) {
+        salesmanPro.selectedCoupons[existingIdx].redeemedCount++;
+      } else {
+        salesmanPro.selectedCoupons.add(
+          SelectedCouponModel(
+            couponId: couponId,
+            couponName: leafItem['couponName'] as String,
+            leafCount: leafItem['leafCount'] as int,
+            leafPrice: leafPrice,
+            redeemedCount: 1,
+            isCustomerCoupon: true,
+            currentStock: 0,
+            totalLeaf: leafItem['leafCount'] as int,
+          ),
+        );
+      }
+
+      salesmanPro.salesDetailsGrandTotalSum(customerData);
+      salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
+
+      _scannedRedeemedLeafs.add(leafItem);
+      notifyListeners();
+
+      return leafItem;
+    } catch (err) {
+      // Re-throw so caller can display 'Invalid coupon' to the user.
+      // Note: verifyCouponLeafBarcode already logged to INVALID_COUPON_LOGS with complete metadata.
+      rethrow;
     }
-
-    salesmanPro.salesDetailsGrandTotalSum(customerData);
-    salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
-
-    _scannedRedeemedLeafs.add(leafItem);
-    notifyListeners();
-
-    return leafItem;
   }
 
   /// Removes a scanned leaf from the redemption list and synchronizes selectedCoupons & totals
@@ -18756,10 +18864,19 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String rawCode,
     List<Map<String, dynamic>>? alreadyScannedLeafs,
     String? expectedCustomerId,
+    CustomerDetailsModel? customerData,
+    String? fromWhere,
   }) async {
     final listToCheck = alreadyScannedLeafs ?? _scannedRedeemedLeafs;
     final trimmedCode = rawCode.trim().toUpperCase();
     if (trimmedCode.isEmpty) {
+      const reason = 'Empty barcode scanned or entered';
+      await logInvalidCouponScan(
+        rawCode: rawCode,
+        reason: reason,
+        customerData: customerData,
+        fromWhere: fromWhere,
+      );
       throw 'Please enter or scan a barcode';
     }
 
@@ -18768,7 +18885,15 @@ class SalesExecutiveProvider with ChangeNotifier {
     final String series = match != null ? (match.group(1) ?? '') : '';
 
     if (listToCheck.any((l) => l['leafBarcode'] == trimmedCode)) {
-      throw 'Leaf $trimmedCode is already scanned for this order!';
+      final reason = 'Leaf $trimmedCode is already scanned for this order!';
+      await logInvalidCouponScan(
+        rawCode: trimmedCode,
+        reason: reason,
+        customerData: customerData,
+        fromWhere: fromWhere,
+        series: series,
+      );
+      throw reason;
     }
 
     // Direct indexed lookup in COUPONBOOKS by 'leafnumbers' (the schema field defined in CouponBookModel)
@@ -18779,21 +18904,20 @@ class SalesExecutiveProvider with ChangeNotifier {
         .get();
 
     if (querySnap.docs.isEmpty) {
-      throw 'Coupon Leaf "$trimmedCode" does not belong to any valid Coupon Book in the system!';
+      final reason = 'Coupon Leaf "$trimmedCode" does not belong to any valid Coupon Book in the system!';
+      await logInvalidCouponScan(
+        rawCode: trimmedCode,
+        reason: reason,
+        customerData: customerData,
+        fromWhere: fromWhere,
+        series: series,
+      );
+      throw reason;
     }
 
     final bookDoc = querySnap.docs.first;
     final String parentBookId = bookDoc.id;
     final bookData = bookDoc.data();
-
-    // Check customer ownership (Commented out per requirement to allow redemption without customer binding)
-    // final bookCustomerId = (bookData['customerId'] ?? bookData['customerid'] ?? '').toString().trim();
-    // if (expectedCustomerId != null && expectedCustomerId.trim().isNotEmpty) {
-    //   if (bookCustomerId.isNotEmpty && bookCustomerId != expectedCustomerId.trim()) {
-    //     final assignedCustName = bookData['customerName'] ?? bookData['customername'] ?? bookCustomerId;
-    //     throw 'This coupon belongs to customer "$assignedCustName" ($bookCustomerId), not the currently selected customer!';
-    //   }
-    // }
 
     int leafCount = (bookData['totalLeafCount'] ?? bookData['total leaf count'] ?? bookData['totalleafcount'] as num?)?.toInt() ?? 0;
     int leafIndex = 0;
@@ -18810,11 +18934,40 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     final isSold = (bookData['salesStatus'] == true) || (bookData['salesstatus'] == true) || (bookData['status'] == 'SOLD');
     if (!isSold) {
+      final currentStatus = bookData['status'] ?? 'UNSOLD';
+      final reason = 'Coupon Book "$parentBookId" has not been sold to a customer yet (status: $currentStatus)';
+      await logInvalidCouponScan(
+        rawCode: trimmedCode,
+        reason: reason,
+        customerData: customerData,
+        fromWhere: fromWhere,
+        bookId: parentBookId,
+        bookNumber: (bookData['bookNumber'] as num?)?.toInt(),
+        couponId: (bookData['couponId'] ?? '').toString(),
+        couponName: (bookData['couponName'] ?? '').toString(),
+        series: (bookData['seriesName'] ?? bookData['seriesname'] ?? series).toString(),
+      );
       throw 'Coupon Book "$parentBookId" has not been sold to a customer yet!';
     }
 
     final redeemedLeafs = (bookData['redeemedLeafs'] ?? bookData['redeemedleafs']) as Map<String, dynamic>? ?? {};
     if (redeemedLeafs.containsKey(trimmedCode)) {
+      final prevInfo = redeemedLeafs[trimmedCode];
+      final prevDate = prevInfo is Map ? (prevInfo['date'] ?? prevInfo['redeemedAt'] ?? '') : '';
+      final reason = prevDate.toString().isNotEmpty
+          ? 'Leaf "$trimmedCode" was already redeemed on $prevDate in Book "$parentBookId"'
+          : 'Leaf "$trimmedCode" was already redeemed in Book "$parentBookId"';
+      await logInvalidCouponScan(
+        rawCode: trimmedCode,
+        reason: reason,
+        customerData: customerData,
+        fromWhere: fromWhere,
+        bookId: parentBookId,
+        bookNumber: (bookData['bookNumber'] as num?)?.toInt(),
+        couponId: (bookData['couponId'] ?? '').toString(),
+        couponName: (bookData['couponName'] ?? '').toString(),
+        series: (bookData['seriesName'] ?? bookData['seriesname'] ?? series).toString(),
+      );
       throw 'Leaf "$trimmedCode" was already redeemed! Cannot use again.';
     }
 

@@ -2502,20 +2502,54 @@
   - [`admin_controllers.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart) (`importLegacySoldCouponBooksExcel`)
   - [`salesExecutiveProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart) (`verifyCouponLeafBarcode`)
 * **What was changed**:
-  - **Root Cause**: `package:excel: 2.1.0` fails to parse OpenXML structures from newer Excel 365 files (throwing unhandled null exceptions or returning empty `sheet.rows`), causing file imports to fail with "The selected file is empty or could not be parsed." or "No valid coupon books were imported".
+  - **Root Cause**:
+    1. Calling `ArchiveFile.decompress()` at runtime threw `NoSuchMethodError` because `ArchiveFile` in `package:archive` automatically decompresses on `content` access. This caused Tier 2 to fail and fall through to CSV which failed on binary ZIP bytes, producing `"The selected file is empty or could not be parsed"`.
+    2. Header detection matched `'number'` on `'booknumber'`, causing both `bookNumberCol` and `leafNumbersCol` to point to column 0, resulting in `"Found 7 rows, but no valid coupon books were imported"`.
+    3. `sheet.row(r)` in `package:excel: 2.1.0` generated sparse empty cells with `null` values.
   - **Resolution**:
-    1. Implemented a 3-tier fallback parser:
-       - Tier 1: `package:excel` decoding with both `sheet.rows` and `sheet.maxRows`/`sheet.row(r)`.
-       - Tier 2: Direct OpenXML extraction from the `.xlsx` ZIP container via `ZipDecoder` and `XmlDocument` to read `xl/worksheets/sheet*.xml` and `xl/sharedStrings.xml` without library bugs.
-       - Tier 3: CSV decoding using `package:csv` (`CsvToListConverter`) and regex line parser.
-    2. Dynamic column detection supporting `bookNumber`, `couponId`, `couponName`, and `leafnumbers` across arbitrary column orders and 0-based or 1-based indexing.
-    3. Supported purely numeric leaf barcodes (e.g. `11033`) by falling back to `COUPONS` master metadata or `couponName` for series name resolution.
-    4. Commented out customer ownership enforcement in `verifyCouponLeafBarcode` so legacy bearer books can be scanned and redeemed seamlessly in field apps.
+    1. Safely read decompressed content bytes directly from `f.content` without calling `decompress()`.
+    2. Fixed column matcher to check for `leaf`, `leaves`, `barcode` first, ensuring `bookNumber` column is never confused with `leafnumbers`.
+    3. Added scientific notation number cleaner for large `couponId` numbers (e.g. `1790508342416`).
+    4. Supported purely numeric leaf barcodes (e.g. `11033`) by falling back to `COUPONS` master metadata or `couponName` for series name resolution (e.g. `TSAA`).
+    5. In `verifyCouponLeafBarcode`, relaxed strict customer ID binding so legacy bearer books can be scanned and redeemed seamlessly in field apps.
 * **Impact**:
   - Sold coupon books exported from client spreadsheets or Microsoft Excel 365 / Google Sheets / CSV are accurately ingested into `COUPONBOOKS` without web-platform errors.
 * **How to Revert**:
-  - In `admin_controllers.dart`, revert `importLegacySoldCouponBooksExcel` back to HEAD.
+  - In `admin_controllers.dart`, revert `importLegacySoldCouponBooksExcel` back to previous version.
   - In `salesExecutiveProvider.dart`, re-enable customer ID verification in `verifyCouponLeafBarcode`.
+
+---
+
+### 27. Invalid Coupon Leaf Scan Database Logging & Cashier Screen
+
+* **Files Added / Modified**:
+  - [`salesExecutiveProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart) (`logInvalidCouponScan`, `verifyCouponLeafBarcode`, `scanAndRedeemCouponLeaf`)
+  - [`showCouponLeafScanDialog.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponLeafScanDialog.dart)
+  - [`invalid_coupon_log_model.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/models/invalid_coupon_log_model.dart)
+  - [`functions/index.js`](file:///Users/asifkp/StudioProjects/riviere/functions/index.js) (`invalid_coupon_logs_fsexportbigquery` Cloud Function trigger)
+  - [`admin_controllers.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart) (BigQuery backend API caller with Firestore fallback, pagination, Excel export)
+  - [`invalidCouponLogsScreen.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/invalidCouponLogsScreen.dart) (Admin Report UI format)
+  - [`cashierMainHome_screen.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/cashierMainHome_screen.dart)
+  - [`CashierCouponStockPage.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/CashierCouponStockPage.dart)
+* **What was changed**:
+  - **DB Audit Logging**: Every failed or uncompleted coupon leaf scan by Salesman, Driver, or Sales Executive is now persisted to the `INVALID_COUPON_LOGS` collection in Firestore with reason, date/timestamp, `whoScanned`, `staffId`, `staffName`, `staffRole`, `scannedBarcode`, `serialNumber`, `bookNumber`, `bookId`, `route`, `region`, and customer metadata. Uses single-point logging in `verifyCouponLeafBarcode` and an in-memory 4-second debounce in `logInvalidCouponScan` to prevent duplicate documents per scan.
+  - **BigQuery Real-Time Sync**: In `functions/index.js`, added `invalid_coupon_logs_fsexportbigquery` trigger streaming all changes to `riviere-a1ff4.INVALID_COUPON_LOGS.invalid_coupon_logs_raw_changelog`.
+  - **Exclusive BigQuery Backend Fetch (No Firestore Fallback)**: In `admin_controllers.dart`, `fetchInvalidCouponLogsPage` and `downloadInvalidCouponLogsExcel` query `$backendUrl/api/cashier/invalid-coupon-logs-bigquery` exclusively. In `rivierabackend-new/src/admin/fetchInvalidCouponLogsBigQuery.js`, fallback to Firestore has been completely removed; all data fetching and pagination are serviced strictly by BigQuery (`riviere-a1ff4.INVALID_COUPON_LOGS.invalid_coupon_logs_raw_changelog`).
+  - **User-Facing UI Protection**: In mobile scan dialogs (`ShowCouponLeafScanDialog`), technical internal error strings are hidden from field staff and replaced with a clean, unified `"Invalid coupon"` SnackBar.
+  - **Cashier Report UI**: Placed strictly in Cashier Web ([`invalidCouponLogsScreen.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/invalidCouponLogsScreen.dart)) matching the exact styling of Admin Reports.
+    - Search field (`CustomSearchFieldForReports`)
+    - Dynamic filter popup dialog (`ReportFilterDialog`) strictly showing: Date Range, Region, Route, and Staff Role (`SALESMAN`, `SALES EXECUTIVE`, `DRIVER`, `CASHIER`). All irrelevant filter sections (Staff, Service Day, Products, Building Details, Others) are disabled.
+    - Active filter chip badges (`ReportAppliedFiltersWidget`)
+    - Refresh and Excel Export buttons (`ExcelDownloadButton`) with unmodifiable sheet protection
+    - Alternating row styling with horizontal scroll, distinct red reason text, and soft blue barcode badge
+    - Standard bottom pagination using `FirestorePaginationWidget` (centered)
+    - UAE Timezone display (UTC+4) without seconds in 12-hour AM/PM format: `06-11-2026 04:45 PM` (`dd-MM-yyyy hh:mm a`)
+    - Initial screen load is unconstrained (fetches all logs across all regions initially without pre-filtering)
+    - BigQuery Table Lifecycle: Table `riviere-a1ff4.INVALID_COUPON_LOGS.invalid_coupon_logs_raw_changelog` is deduplicated via `QUALIFY ROW_NUMBER() = 1` and filtered via `WHERE operation != 'DELETE'`. Truncated clean using `TRUNCATE TABLE`.
+* **How to Revert**:
+  - Remove `logInvalidCouponScan` calls in `salesExecutiveProvider.dart`.
+  - Revert SnackBar message in `showCouponLeafScanDialog.dart`.
+  - Remove navigation buttons in `cashierMainHome_screen.dart` and `CashierCouponStockPage.dart`.
 
 ---
 ## ⚡ Emergency Reversal Command / Prompt for AI

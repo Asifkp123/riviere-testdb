@@ -58,6 +58,7 @@ import '../models/adminModels.dart';
 import '../models/bennersModelClass.dart';
 import '../models/bulk_customers_model.dart';
 import '../models/composition_model.dart';
+import '../models/invalid_coupon_log_model.dart';
 import '../models/coupon_redemption_model.dart';
 import '../models/coupon_series_model.dart';
 import '../models/daily_sales_report_model.dart';
@@ -47685,11 +47686,34 @@ $st
 
       String cleanCell(dynamic val) {
         if (val == null) return '';
+        if (val is num) {
+          if (val is int) return val.toString();
+          if (val == val.toInt()) return val.toInt().toString();
+          return val.toStringAsFixed(0);
+        }
         String s = val.toString().replaceAll('\uFEFF', '').trim();
         if (s.endsWith('.0')) {
           s = s.substring(0, s.length - 2);
         }
+        if (RegExp(r'^\d+(\.\d+)?[eE]\+?\d+$').hasMatch(s)) {
+          final d = double.tryParse(s);
+          if (d != null) {
+            s = BigInt.from(d).toString();
+          }
+        }
         return s.trim();
+      }
+
+      // Helper to safely get decompressed content bytes from ArchiveFile
+      List<int> getArchiveFileBytes(ArchiveFile f) {
+        final dynamic content = f.content;
+        if (content is List<int>) return content;
+        if (content is dynamic && content != null) {
+          try {
+            return (content as dynamic).toList().cast<int>();
+          } catch (_) {}
+        }
+        return const <int>[];
       }
 
       // 1. Extract rows: Multi-tier fallback (Excel library -> Direct OpenXML ZIP -> CSV)
@@ -47702,22 +47726,10 @@ $st
           final sheet = excel.tables[table];
           if (sheet == null) continue;
 
-          // Try sheet.rows
           if (sheet.rows.isNotEmpty) {
             for (final r in sheet.rows) {
-              final rowValues = r.map((c) => c?.value).toList();
-              if (rowValues.any((c) => cleanCell(c).isNotEmpty)) {
-                rows.add(rowValues);
-              }
-            }
-          }
-
-          // If sheet.rows was empty, try sheet.maxRows with sheet.row(r)
-          if (rows.isEmpty && sheet.maxRows > 0) {
-            for (int r = 0; r < sheet.maxRows; r++) {
-              final rowData = sheet.row(r);
-              final rowValues = rowData.map((c) => c?.value).toList();
-              if (rowValues.any((c) => cleanCell(c).isNotEmpty)) {
+              final rowValues = r.map((c) => cleanCell(c?.value)).toList();
+              if (rowValues.any((c) => c.isNotEmpty)) {
                 rows.add(rowValues);
               }
             }
@@ -47736,60 +47748,71 @@ $st
           final List<String> sharedStrings = [];
           final sstFile = archive.findFile('xl/sharedStrings.xml');
           if (sstFile != null) {
-            sstFile.decompress();
-            final sstXml = XmlDocument.parse(utf8.decode(sstFile.content));
-            for (final si in sstXml.findAllElements('si')) {
-              final buffer = StringBuffer();
-              for (final t in si.findAllElements('t')) {
-                buffer.write(t.text);
+            final sstBytes = getArchiveFileBytes(sstFile);
+            if (sstBytes.isNotEmpty) {
+              final sstXml = XmlDocument.parse(utf8.decode(sstBytes, allowMalformed: true));
+              for (final si in sstXml.findAllElements('si')) {
+                final buffer = StringBuffer();
+                for (final t in si.findAllElements('t')) {
+                  buffer.write(t.innerText);
+                }
+                sharedStrings.add(buffer.toString());
               }
-              sharedStrings.add(buffer.toString());
             }
           }
 
-          // Find first worksheet (e.g. xl/worksheets/sheet1.xml)
-          ArchiveFile? sheetFile;
-          for (final f in archive.files) {
-            if (f.name.startsWith('xl/worksheets/sheet') && f.name.endsWith('.xml')) {
-              sheetFile = f;
-              break;
-            }
-          }
+          // Scan all worksheets (e.g. xl/worksheets/sheet1.xml)
+          final sheetFiles = archive.files.where((f) =>
+              f.name.toLowerCase().contains('worksheets/sheet') &&
+              f.name.toLowerCase().endsWith('.xml')).toList();
 
-          if (sheetFile != null) {
-            sheetFile.decompress();
-            final sheetXml = XmlDocument.parse(utf8.decode(sheetFile.content));
+          for (final sheetFile in sheetFiles) {
+            final sheetBytes = getArchiveFileBytes(sheetFile);
+            if (sheetBytes.isEmpty) continue;
+            final sheetXml = XmlDocument.parse(utf8.decode(sheetBytes, allowMalformed: true));
+
             for (final rowNode in sheetXml.findAllElements('row')) {
               final Map<int, String> colMap = {};
               int maxCol = -1;
+              int autoColIdx = 0;
+
               for (final c in rowNode.findAllElements('c')) {
                 final r = c.getAttribute('r') ?? '';
                 final t = c.getAttribute('t') ?? '';
 
+                int colIdx = -1;
                 final colLetters = r.replaceAll(RegExp(r'\d+'), '').toUpperCase();
-                if (colLetters.isEmpty) continue;
-                int colIdx = 0;
-                for (int ci = 0; ci < colLetters.length; ci++) {
-                  colIdx = (colIdx * 26 + (colLetters.codeUnitAt(ci) - 64)).toInt();
+                if (colLetters.isNotEmpty) {
+                  int idx = 0;
+                  for (int ci = 0; ci < colLetters.length; ci++) {
+                    idx = (idx * 26 + (colLetters.codeUnitAt(ci) - 64)).toInt();
+                  }
+                  colIdx = idx - 1; // 0-based
                 }
-                colIdx -= 1; // 0-based
-                if (colIdx < 0) continue;
+                if (colIdx < 0) {
+                  colIdx = autoColIdx;
+                }
+                autoColIdx = colIdx + 1;
 
                 String val = '';
                 if (t == 's') {
                   final vNode = c.findElements('v').isNotEmpty ? c.findElements('v').first : null;
                   if (vNode != null) {
-                    final idx = int.tryParse(vNode.text) ?? -1;
+                    final idx = int.tryParse(vNode.innerText.trim()) ?? -1;
                     if (idx >= 0 && idx < sharedStrings.length) {
                       val = sharedStrings[idx];
                     }
                   }
                 } else if (t == 'inlineStr') {
                   final tNode = c.findAllElements('t').isNotEmpty ? c.findAllElements('t').first : null;
-                  val = tNode?.text ?? '';
+                  val = tNode?.innerText ?? '';
                 } else {
                   final vNode = c.findElements('v').isNotEmpty ? c.findElements('v').first : null;
-                  val = vNode?.text ?? '';
+                  val = vNode?.innerText ?? '';
+                  if (val.isEmpty) {
+                    final tNode = c.findAllElements('t').isNotEmpty ? c.findAllElements('t').first : null;
+                    val = tNode?.innerText ?? '';
+                  }
                 }
 
                 colMap[colIdx] = val;
@@ -47874,7 +47897,12 @@ $st
           cIdCol = cells.indexWhere((c) => c.contains('coupon') && !c.contains('name'));
         }
         final cNameCol = cells.indexWhere((c) => c.contains('name') || c.contains('title'));
-        final lCol = cells.indexWhere((c) => c.contains('leaf') || c.contains('leaves') || c.contains('barcode') || c.contains('number'));
+        
+        // Match leaf numbers: Look for leaf/leaves/barcode FIRST. Only check 'number' if not 'book'
+        int lCol = cells.indexWhere((c) => c.contains('leaf') || c.contains('leaves') || c.contains('barcode'));
+        if (lCol == -1) {
+          lCol = cells.indexWhere((c) => !c.contains('book') && (c.contains('serial') || c.contains('number')));
+        }
 
         if (bCol != -1 && (lCol != -1 || cIdCol != -1)) {
           bookNumberCol = bCol;
@@ -48127,6 +48155,261 @@ $st
       }
     } finally {
       isImportingLegacyBooks = false;
+      notifyListeners();
+    }
+  }
+
+  // =========================================================================
+  // INVALID COUPON SCAN LOGS (Failed scans by Salesman, Driver, Sales Exec)
+  // =========================================================================
+  bool isLoadingInvalidCouponLogs = false;
+  List<InvalidCouponLogModel> invalidCouponLogsList = [];
+  int invalidCouponLogsTotalCount = 0;
+  int invalidCouponLogsCurrentPage = 0;
+  int invalidCouponLogsPageSize = 15;
+  List<DocumentSnapshot> invalidCouponLogsPageCursors = [];
+
+  DateTime? invalidCouponStartDate;
+  DateTime? invalidCouponEndDate;
+  String? selectedInvalidCouponRegion;
+  String? selectedInvalidCouponRoute;
+  String? selectedInvalidCouponRole;
+  final TextEditingController searchInvalidCouponController = TextEditingController();
+
+  void setInvalidCouponDateRange(DateTime? start, DateTime? end) {
+    invalidCouponStartDate = start;
+    invalidCouponEndDate = end;
+    notifyListeners();
+    fetchInitialInvalidCouponLogs();
+  }
+
+  void setInvalidCouponRegion(String? region) {
+    selectedInvalidCouponRegion = (region == 'All' || region == null) ? null : region;
+    notifyListeners();
+    fetchInitialInvalidCouponLogs();
+  }
+
+  void setInvalidCouponRoute(String? route) {
+    selectedInvalidCouponRoute = (route == 'All' || route == null) ? null : route;
+    notifyListeners();
+    fetchInitialInvalidCouponLogs();
+  }
+
+  void setInvalidCouponRole(String? role) {
+    selectedInvalidCouponRole = (role == 'All' || role == null) ? null : role;
+    notifyListeners();
+    fetchInitialInvalidCouponLogs();
+  }
+
+  void onInvalidCouponSearch(String q) {
+    notifyListeners();
+    fetchInitialInvalidCouponLogs();
+  }
+
+  void clearInvalidCouponFilters() {
+    invalidCouponStartDate = null;
+    invalidCouponEndDate = null;
+    selectedInvalidCouponRegion = null;
+    selectedInvalidCouponRoute = null;
+    selectedInvalidCouponRole = null;
+    searchInvalidCouponController.clear();
+    notifyListeners();
+    fetchInitialInvalidCouponLogs();
+  }
+
+  Future<void> fetchInitialInvalidCouponLogs() async {
+    await fetchInvalidCouponLogsPage(0);
+  }
+
+  Future<void> fetchInvalidCouponLogsPage(int targetPage) async {
+    isLoadingInvalidCouponLogs = true;
+    invalidCouponLogsCurrentPage = targetPage;
+    notifyListeners();
+
+    try {
+      // Fetch exclusively from BigQuery via Backend API (No Firestore fallback)
+      final Map<String, String> queryParams = {
+        'page': targetPage.toString(),
+        'pageSize': invalidCouponLogsPageSize.toString(),
+      };
+      if (selectedInvalidCouponRegion != null &&
+          selectedInvalidCouponRegion!.isNotEmpty &&
+          selectedInvalidCouponRegion != 'Region' &&
+          selectedInvalidCouponRegion != 'All') {
+        queryParams['region'] = selectedInvalidCouponRegion!;
+      }
+      if (selectedInvalidCouponRoute != null &&
+          selectedInvalidCouponRoute!.isNotEmpty &&
+          selectedInvalidCouponRoute != 'Route' &&
+          selectedInvalidCouponRoute != 'All') {
+        queryParams['route'] = selectedInvalidCouponRoute!;
+      }
+      if (selectedInvalidCouponRole != null &&
+          selectedInvalidCouponRole!.isNotEmpty &&
+          selectedInvalidCouponRole != 'Staff Role' &&
+          selectedInvalidCouponRole != 'All') {
+        queryParams['staffRole'] = selectedInvalidCouponRole!;
+      }
+      if (invalidCouponStartDate != null && invalidCouponEndDate != null) {
+        queryParams['startDate'] = DateFormat('yyyy-MM-dd').format(invalidCouponStartDate!);
+        queryParams['endDate'] = DateFormat('yyyy-MM-dd').format(invalidCouponEndDate!);
+      }
+      final searchTxt = searchInvalidCouponController.text.trim();
+      if (searchTxt.isNotEmpty) {
+        queryParams['queryText'] = searchTxt;
+      }
+
+      final uri = Uri.parse('$backendUrl/api/cashier/invalid-coupon-logs-bigquery')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri).timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map && decoded['success'] == true) {
+          final List<dynamic> listData = decoded['data'] ?? [];
+          invalidCouponLogsList = listData.asMap().entries.map((entry) {
+            final model = InvalidCouponLogModel.fromMap(Map<String, dynamic>.from(entry.value));
+            model.slNo = (targetPage * invalidCouponLogsPageSize) + entry.key + 1;
+            return model;
+          }).toList();
+
+          invalidCouponLogsTotalCount = decoded['totalCount'] is int
+              ? decoded['totalCount']
+              : int.tryParse(decoded['totalCount']?.toString() ?? '') ?? invalidCouponLogsList.length;
+          return;
+        }
+      }
+      debugPrint("BigQuery backend returned status ${response.statusCode}: ${response.body}");
+      invalidCouponLogsList = [];
+      invalidCouponLogsTotalCount = 0;
+    } catch (e) {
+      debugPrint("BigQuery fetch error: $e");
+      invalidCouponLogsList = [];
+      invalidCouponLogsTotalCount = 0;
+    } finally {
+      isLoadingInvalidCouponLogs = false;
+      notifyListeners();
+    }
+  }
+
+  bool isDownloadingInvalidCouponLogs = false;
+
+  Future<void> downloadInvalidCouponLogsExcel() async {
+    isDownloadingInvalidCouponLogs = true;
+    notifyListeners();
+    try {
+      final Map<String, String> queryParams = {
+        'page': '0',
+        'pageSize': '5000',
+      };
+      if (selectedInvalidCouponRegion != null &&
+          selectedInvalidCouponRegion!.isNotEmpty &&
+          selectedInvalidCouponRegion != 'Region' &&
+          selectedInvalidCouponRegion != 'All') {
+        queryParams['region'] = selectedInvalidCouponRegion!;
+      }
+      if (selectedInvalidCouponRoute != null &&
+          selectedInvalidCouponRoute!.isNotEmpty &&
+          selectedInvalidCouponRoute != 'Route' &&
+          selectedInvalidCouponRoute != 'All') {
+        queryParams['route'] = selectedInvalidCouponRoute!;
+      }
+      if (selectedInvalidCouponRole != null &&
+          selectedInvalidCouponRole!.isNotEmpty &&
+          selectedInvalidCouponRole != 'Staff Role' &&
+          selectedInvalidCouponRole != 'All') {
+        queryParams['staffRole'] = selectedInvalidCouponRole!;
+      }
+      if (invalidCouponStartDate != null && invalidCouponEndDate != null) {
+        queryParams['startDate'] = DateFormat('yyyy-MM-dd').format(invalidCouponStartDate!);
+        queryParams['endDate'] = DateFormat('yyyy-MM-dd').format(invalidCouponEndDate!);
+      }
+      final searchTxt = searchInvalidCouponController.text.trim();
+      if (searchTxt.isNotEmpty) {
+        queryParams['queryText'] = searchTxt;
+      }
+
+      final uri = Uri.parse('$backendUrl/api/cashier/invalid-coupon-logs-bigquery')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri).timeout(const Duration(seconds: 30));
+      List<InvalidCouponLogModel> filteredDocs = [];
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map && decoded['success'] == true) {
+          final List<dynamic> listData = decoded['data'] ?? [];
+          filteredDocs = listData.map((m) => InvalidCouponLogModel.fromMap(Map<String, dynamic>.from(m))).toList();
+        }
+      } else {
+        debugPrint("Failed to fetch BigQuery invalid coupon logs for Excel: ${response.statusCode}");
+      }
+
+      final excel = excelLib.Excel.createExcel();
+      final defaultSheet = excel.getDefaultSheet() ?? 'Sheet1';
+      final sheet = excel[defaultSheet];
+
+      final headers = [
+        'Sl',
+        'Date & Time',
+        'Scanned Barcode',
+        'Reason',
+        'Staff Name',
+        'Staff Role',
+        'Route',
+        'Region',
+        'Book Number',
+        'Book ID',
+        'Coupon Name',
+        'Customer Name',
+      ];
+
+      for (int col = 0; col < headers.length; col++) {
+        var cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: 0));
+        cell.value = headers[col];
+        cell.cellStyle = CellStyle(bold: true);
+      }
+
+      for (int i = 0; i < filteredDocs.length; i++) {
+        final d = filteredDocs[i];
+        final rowData = [
+          (i + 1).toString(),
+          d.dateFormatted.isNotEmpty ? d.dateFormatted : d.date,
+          d.scannedBarcode,
+          d.reason,
+          d.staffName.isNotEmpty ? d.staffName : d.whoScanned,
+          d.staffRole,
+          d.route,
+          d.region,
+          d.bookNumber > 0 ? d.bookNumber.toString() : d.bookId,
+          d.bookId,
+          d.couponName,
+          d.customerName,
+        ];
+
+        for (int col = 0; col < rowData.length; col++) {
+          var cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: i + 1));
+          cell.value = rowData[col];
+        }
+      }
+
+      if (kIsWeb) {
+        final bytes = excel.encode();
+        if (bytes != null) {
+          final blob = html.Blob([Uint8List.fromList(bytes)],
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+          final url = html.Url.createObjectUrlFromBlob(blob);
+          final fileName = 'invalid_coupon_logs_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx';
+          final anchor = html.AnchorElement(href: url)
+            ..setAttribute('download', fileName)
+            ..click();
+          html.Url.revokeObjectUrl(url);
+        }
+      }
+    } catch (e) {
+      debugPrint("Error downloading invalid coupon logs excel: $e");
+    } finally {
+      isDownloadingInvalidCouponLogs = false;
       notifyListeners();
     }
   }

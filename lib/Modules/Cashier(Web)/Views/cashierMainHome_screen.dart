@@ -30,6 +30,7 @@ import 'LoginScreen/loginScreenForCashier.dart';
 import 'cashier_homescreen.dart';
 import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
+import 'invalidCouponLogsScreen.dart';
 import 'profile/cashier_profile_screen.dart';
 import 'notifications.dart';
 
@@ -601,6 +602,49 @@ class CashierMainHomeScreen extends StatelessWidget {
                             ),
                           );
                         },
+                      ),
+                      const SizedBox(width: 40),
+                      InkWell(
+                        onTap: () {
+                          callNext(
+                            InvalidCouponLogsScreen(
+                              initialRegionName: regionName,
+                              initialRegionId: regionId,
+                            ),
+                            context,
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(9),
+                            image: const DecorationImage(
+                              image: AssetImage(
+                                  "assets/web/images/settlebg.png"),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.warning_amber_rounded,
+                                color: whiteFFFF,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                "Invalid Coupon Logs",
+                                style: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14,
+                                  color: whiteFFFF,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ),
