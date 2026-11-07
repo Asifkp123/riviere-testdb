@@ -2440,6 +2440,36 @@
   - Delete `riviereNode/rivierabackend/src/store_operator/fetchRouteTableStats.js` and remove the route from `index.js`.
 
 ---
+### 27. Cashier Online Payments Confirmed Reference Code in Table and Excel
+
+* **Files Modified**:
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+  - `lib/Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart`
+  - `lib/Modules/Cashier(Web)/Services/cashier_sales_excel_helper.dart`
+* **What was changed**:
+  - **Data Mapping**: In `fetchCustomerListByPaymentType` and `fetchCustomerListByPaymentTypeSeOrRoute` (`casher_controller.dart`), added extraction and mapping of `CONFIRMED_REFERENCE_CODE` into `customersByPaymentTypeList`.
+  - **UI Table**: In `sales_by_card_for_cashier.dart` (`_buildTableHeader` and `_buildPaymentRow`), added a new column "Confirmed Reference Code" right after "Reference Code" with responsive flex mapping and fallback resolution.
+  - **Excel Export**: In `cashier_sales_excel_helper.dart` (`exportSalesByOnlineExcel`), added "Confirmed Reference Code" header at column index 11 and shifted subsequent columns (`Payment Status` to 12, `Time` to 13).
+* **How to Revert**:
+  - In `casher_controller.dart`, remove `'CONFIRMED_REFERENCE_CODE'` mapping from `customersByPaymentTypeList.add({...})`.
+  - In `sales_by_card_for_cashier.dart`, remove `'Confirmed Reference Code'` from `headers`, `flexMap`, and `_buildPaymentRow`.
+  - In `cashier_sales_excel_helper.dart`, remove `'Confirmed Reference Code'` from headers and restore column indexes.
+
+---
+### 28. Phone Order Confirmed Reference Code Written to Bills
+
+* **Files Modified**:
+  - `lib/Modules/Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart`
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart`
+* **What was changed**:
+  - **Provider Extraction**: Added `confirmedReferenceCode` property in `SalesManProvider`. Populated it in `fetchPhoneOrderProducts` and from `PHONE_ORDERS` during `addDailySales`.
+  - **Bills Persistence**: In `addDailySales`, mapped `CONFIRMED_REFERENCE_CODE` into `salesMap` when present.
+  - **Screen Handling**: In `sales_details_screen.dart` (`handleSale`), ensured `confirmedReferenceCode` is retrieved from `PHONE_ORDERS` if not already in memory, and merged `CONFIRMED_REFERENCE_CODE` directly into `BILLS` upon order completion.
+* **How to Revert**:
+  - In `sales_details_screen.dart`, remove `CONFIRMED_REFERENCE_CODE` checks and updates from `handleSale`.
+  - In `salesManProvider.dart`, remove `confirmedReferenceCode` property, extraction, and assignment to `salesMap`.
+
+---
 
 ## ⚡ Emergency Reversal Command / Prompt for AI
 

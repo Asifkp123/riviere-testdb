@@ -12207,6 +12207,14 @@ class CashierProvider with ChangeNotifier {
                 "")
             .toString()
             .trim(),
+        'CONFIRMED_REFERENCE_CODE': (data["CONFIRMED_REFERENCE_CODE"] ??
+                data["confirmed_reference_code"] ??
+                data["confirmedReferenceCode"] ??
+                data["CONFIRMED_REF_CODE"] ??
+                data["CONFIRMED_REFERENCE_NO"] ??
+                "")
+            .toString()
+            .trim(),
         'PAYMENT_LINK_STATUS': (data["PAYMENT_LINK_STATUS"] ?? "").toString().trim(),
         'BANK_TRANSFER_STATUS': (data["BANK_TRANSFER_STATUS"] ?? "").toString().trim(),
         'paymentStatus': (data["PAYMENT_LINK_STATUS"] ??
@@ -12936,6 +12944,14 @@ class CashierProvider with ChangeNotifier {
                 data["PAYMENT_REFERENCE"] ??
                 data["REFERENCE_NO"] ??
                 data["REF_CODE"] ??
+                "")
+            .toString()
+            .trim(),
+        'CONFIRMED_REFERENCE_CODE': (data["CONFIRMED_REFERENCE_CODE"] ??
+                data["confirmed_reference_code"] ??
+                data["confirmedReferenceCode"] ??
+                data["CONFIRMED_REF_CODE"] ??
+                data["CONFIRMED_REFERENCE_NO"] ??
                 "")
             .toString()
             .trim(),

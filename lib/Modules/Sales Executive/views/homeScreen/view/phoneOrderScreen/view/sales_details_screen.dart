@@ -7041,6 +7041,31 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         "${uaeTime.second.toString().padLeft(2, '0')}";
 
     try {
+      if (widget.phoneOrderId != null &&
+          widget.phoneOrderId.isNotEmpty &&
+          salesmanPro.confirmedReferenceCode.isEmpty) {
+        try {
+          final poDoc = await FirebaseFirestore.instance
+              .collection('PHONE_ORDERS')
+              .doc(widget.phoneOrderId)
+              .get();
+          if (poDoc.exists) {
+            final poData = poDoc.data() ?? {};
+            final cRef = (poData['CONFIRMED_REFERENCE_CODE'] ??
+                    poData['confirmed_reference_code'] ??
+                    poData['confirmedReferenceCode'] ??
+                    '')
+                .toString()
+                .trim();
+            if (cRef.isNotEmpty) {
+              salesmanPro.confirmedReferenceCode = cRef;
+            }
+          }
+        } catch (e) {
+          print("DEBUG: Error fetching phone order confirmed reference code: $e");
+        }
+      }
+
       await salesmanPro.addDailySales(
         context,
         widget.customerData,
@@ -7074,10 +7099,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     }
 
     final String customerTypeForBill = getCustomerTypeForBill(widget.customerData);
+    final String confirmedRefCode = salesmanPro.confirmedReferenceCode.trim();
     FirebaseFirestore.instance
         .collection('BILLS')
         .doc("${billRoute}_$key")
-        .set({'CUSTOMER_TYPE': customerTypeForBill}, SetOptions(merge: true))
+        .set({
+          'CUSTOMER_TYPE': customerTypeForBill,
+          if (confirmedRefCode.isNotEmpty) 'CONFIRMED_REFERENCE_CODE': confirmedRefCode,
+        }, SetOptions(merge: true))
         .catchError((e) {
       print("DEBUG: Error updating CUSTOMER_TYPE in BILLS: $e");
     });
@@ -7126,6 +7155,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         final Map<String, dynamic> billUpdateData = {
           'REFERENCE_CODE': refCode,
           'CUSTOMER_TYPE': customerTypeForBill,
+          if (confirmedRefCode.isNotEmpty) 'CONFIRMED_REFERENCE_CODE': confirmedRefCode,
         };
 
         if (isPaymentLink) {

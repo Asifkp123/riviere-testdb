@@ -439,6 +439,7 @@ class CashierSalesExcelHelper {
         'Amount (AED)',
         'Payment Method',
         'Reference Code',
+        'Confirmed Reference Code',
         'Payment Status',
         'Time'
       ];
@@ -481,6 +482,27 @@ class CashierSalesExcelHelper {
         checkAndSetRef(row['REFERENCE_NO']);
         checkAndSetRef(row['REF_CODE']);
         checkAndSetRef(row['ref_code']);
+
+        String confirmedReferenceCode = '';
+        void checkAndSetConfirmedRef(dynamic val) {
+          if (confirmedReferenceCode.isNotEmpty) return;
+          if (val == null) return;
+          final s = val.toString().trim();
+          if (s.isNotEmpty &&
+              s.toLowerCase() != 'null' &&
+              s.toLowerCase() != 'unknown' &&
+              s != '-') {
+            confirmedReferenceCode = s;
+          }
+        }
+
+        checkAndSetConfirmedRef(row['CONFIRMED_REFERENCE_CODE']);
+        checkAndSetConfirmedRef(row['confirmed_reference_code']);
+        checkAndSetConfirmedRef(row['confirmedReferenceCode']);
+        checkAndSetConfirmedRef(row['CONFIRMED_REF_CODE']);
+        checkAndSetConfirmedRef(row['confirmed_ref_code']);
+        checkAndSetConfirmedRef(row['CONFIRMED_REFERENCE_NO']);
+        checkAndSetConfirmedRef(row['confirmed_reference_no']);
 
         String paymentStatus = '';
         void checkAndSetStatus(dynamic val) {
@@ -542,6 +564,11 @@ class CashierSalesExcelHelper {
               i == 0 ? (row['paymentMethod'] ?? '').toString() : '';
           final String refCodeStr =
               i == 0 ? (referenceCode.isNotEmpty ? referenceCode : '-') : '';
+          final String confirmedRefCodeStr = i == 0
+              ? (confirmedReferenceCode.isNotEmpty
+                  ? confirmedReferenceCode
+                  : '-')
+              : '';
           final String statusStr =
               i == 0 ? (paymentStatus.isNotEmpty ? paymentStatus : '-') : '';
 
@@ -610,9 +637,12 @@ class CashierSalesExcelHelper {
               .value = refCodeStr;
           sheet.cell(CellIndex.indexByColumnRow(
                   columnIndex: 11, rowIndex: rowIndex))
-              .value = statusStr;
+              .value = confirmedRefCodeStr;
           sheet.cell(CellIndex.indexByColumnRow(
                   columnIndex: 12, rowIndex: rowIndex))
+              .value = statusStr;
+          sheet.cell(CellIndex.indexByColumnRow(
+                  columnIndex: 13, rowIndex: rowIndex))
               .value = timeStr;
 
           rowIndex++;
