@@ -343,18 +343,18 @@ class _PhoneOrderPageCustomerCareWebState
                                                       .spaceBetween,
                                               children: [
                                                 Flexible(
-                                                  child: Row(
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment.start,
                                                     mainAxisSize:
                                                         MainAxisSize.min,
                                                     children: [
-                                                      Flexible(
-                                                        child: Text_Widget(
-                                                          text: product
-                                                              .productName!,
-                                                          fontSize: 14,
-                                                          fontweight: wt500,
-                                                          color: blue3F9D,
-                                                        ),
+                                                      Text_Widget(
+                                                        text: product
+                                                            .productName!,
+                                                        fontSize: 14,
+                                                        fontweight: wt500,
+                                                        color: blue3F9D,
                                                       ),
                                                       if (value
                                                           .isProductOutOfStock(
@@ -362,7 +362,7 @@ class _PhoneOrderPageCustomerCareWebState
                                                               product
                                                                   .productName)) ...[
                                                         const SizedBox(
-                                                            width: 8),
+                                                            height: 2),
                                                         Text_Widget(
                                                           text: "Out of Stock",
                                                           fontSize: 11,

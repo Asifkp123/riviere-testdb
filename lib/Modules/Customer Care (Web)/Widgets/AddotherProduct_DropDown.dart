@@ -285,9 +285,9 @@ class AddOtherProductDropDown extends StatelessWidget {
                     provider.toggleDropdown();
                   },
                   child: Container(
-                    height: 50,
+                    constraints: const BoxConstraints(minHeight: 50),
                     width: 270,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color:
                           isSelected ? const Color(0xFFE9F6FF) : Colors.white,
@@ -321,19 +321,21 @@ class AddOtherProductDropDown extends StatelessWidget {
                                 height: 30)),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Flexible(
-                                child: Text_Widget(
-                                  text: item.productName,
-                                  fontSize: font12,
-                                  fontweight: wt500,
-                                  color: black1111,
-                                ),
+                              Text_Widget(
+                                text: item.productName,
+                                fontSize: font12,
+                                fontweight: wt500,
+                                color: black1111,
+                                maxLine: 2,
+                                textOverflow: TextOverflow.ellipsis,
                               ),
                               if (provider.isProductOutOfStock(
                                   item.productId, item.productName)) ...[
-                                const SizedBox(width: 6),
+                                const SizedBox(height: 2),
                                 Text_Widget(
                                   text: "Out of Stock",
                                   fontSize: 10,
@@ -344,6 +346,7 @@ class AddOtherProductDropDown extends StatelessWidget {
                             ],
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text_Widget(
                           text: '${price % 1 == 0 ? price.toStringAsFixed(0) : price.toStringAsFixed(2)} AED',
                           fontSize: font12,
@@ -407,9 +410,9 @@ class AddOtherProductDropDown extends StatelessWidget {
                     provider.toggleDropdown();
                   },
                   child: Container(
-                    height: 50,
+                    constraints: const BoxConstraints(minHeight: 50),
                     width: 270,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color:
                           isSelected ? const Color(0xFFE9F6FF) : Colors.white,
@@ -443,19 +446,21 @@ class AddOtherProductDropDown extends StatelessWidget {
                                 height: 30)),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Flexible(
-                                child: Text_Widget(
-                                  text: item.name,
-                                  fontSize: font12,
-                                  fontweight: wt500,
-                                  color: black1111,
-                                ),
+                              Text_Widget(
+                                text: item.name,
+                                fontSize: font12,
+                                fontweight: wt500,
+                                color: black1111,
+                                maxLine: 2,
+                                textOverflow: TextOverflow.ellipsis,
                               ),
                               if (provider.isProductOutOfStock(
                                   item.couponId, item.name)) ...[
-                                const SizedBox(width: 6),
+                                const SizedBox(height: 2),
                                 Text_Widget(
                                   text: "Out of Stock",
                                   fontSize: 10,
@@ -466,6 +471,7 @@ class AddOtherProductDropDown extends StatelessWidget {
                             ],
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text_Widget(
                           text: '${item.couponPrice % 1 == 0 ? item.couponPrice.toStringAsFixed(0) : item.couponPrice.toStringAsFixed(2)} AED',
                           fontSize: font12,
