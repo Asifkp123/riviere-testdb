@@ -54082,23 +54082,18 @@ $st
         final int fiveGallonCount =
             settlement.fiveGallonBottle?.totalCount ?? 0;
 
-        final int totalConsumption = settlement.totalConsumption ?? 0;
+        final int normalSold = (settlement.totalConsumption -
+                settlement.focBottles -
+                settlement.mFocBottles)
+            .clamp(0, 1 << 31);
 
         final int displayValue =
-            fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+            fiveGallonCount > 0 ? fiveGallonCount : normalSold;
 
         if (displayValue > 0) {
           allProductNames.add(
             "Five Gallon(${settlement.agreementType ?? ''})",
           );
-        }
-
-        if (settlement.focBottles > 0) {
-          allProductNames.add("FOC");
-        }
-
-        if (settlement.mFocBottles > 0) {
-          allProductNames.add("M FOC");
         }
 
         for (var p in settlement.products) {
@@ -54135,6 +54130,8 @@ $st
         'Building Number',
         'Floor',
         'Room Number',
+        'MFOC',
+        'FOC',
       ];
 
       /// ---------------- TITLE ----------------
@@ -54194,7 +54191,7 @@ $st
           settlement.referralByName.isNotEmpty
               ? settlement.referralByName
               : '-',
-          settlement.totalConsumption.toString() ?? '',
+          settlement.totalConsumption.toString(),
           settlement.customerJoinedDate ?? '',
           settlement.customerType ?? '',
           settlement.customerName ?? '',
@@ -54211,6 +54208,8 @@ $st
           settlement.buildingNumber ?? '',
           settlement.floor ?? '',
           settlement.roomNumber ?? '',
+          settlement.mFocBottles.toString(),
+          settlement.focBottles.toString(),
         ];
 
         /// Fixed columns
@@ -54231,22 +54230,17 @@ $st
         final int fiveGallonCount =
             settlement.fiveGallonBottle?.totalCount ?? 0;
 
-        final int totalConsumption = settlement.totalConsumption ?? 0;
+        final int normalSold = (settlement.totalConsumption -
+                settlement.focBottles -
+                settlement.mFocBottles)
+            .clamp(0, 1 << 31);
 
         final int displayValue =
-            fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+            fiveGallonCount > 0 ? fiveGallonCount : normalSold;
 
         if (displayValue > 0) {
           productQtyMap["Five Gallon(${settlement.agreementType ?? ''})"] =
               displayValue.toString();
-        }
-
-        if (settlement.focBottles > 0) {
-          productQtyMap['FOC'] = settlement.focBottles.toString();
-        }
-
-        if (settlement.mFocBottles > 0) {
-          productQtyMap['M FOC'] = settlement.mFocBottles.toString();
         }
 
         for (var p in settlement.products) {

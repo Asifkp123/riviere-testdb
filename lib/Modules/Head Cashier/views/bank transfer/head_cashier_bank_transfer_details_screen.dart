@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +13,8 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controll
 import 'package:riviere/Modules/Head%20Cashier/model/BankTransferModel.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/payment_history.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
@@ -113,6 +116,40 @@ class _HeadCashierBankTransferDetailsScreenState
     return null;
   }
 
+  Widget _buildRenderedImage(dynamic imageSrc, {bool isThumbnail = true}) {
+    if (imageSrc == null) return const Icon(Icons.broken_image);
+
+    final imageBytes = _getImageBytes(imageSrc);
+    if (imageBytes != null && imageBytes.isNotEmpty) {
+      return Image.memory(
+        imageBytes,
+        fit: isThumbnail ? BoxFit.cover : null,
+        errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+      );
+    }
+
+    if (imageSrc is String && imageSrc.trim().isNotEmpty) {
+      final String rawUrl = imageSrc.trim();
+      return Image.network(
+        rawUrl,
+        fit: isThumbnail ? BoxFit.cover : null,
+        errorBuilder: (_, __, ___) {
+          if (kIsWeb && rawUrl.startsWith('http') && !rawUrl.contains('cors-anywhere')) {
+            final proxied = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$rawUrl';
+            return Image.network(
+              proxied,
+              fit: isThumbnail ? BoxFit.cover : null,
+              errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+            );
+          }
+          return const Icon(Icons.broken_image);
+        },
+      );
+    }
+
+    return const Icon(Icons.broken_image);
+  }
+
   Widget _buildCustomerDetailsCard(
       BuildContext context, BankTransferModel customer) {
     return Padding(
@@ -138,60 +175,80 @@ class _HeadCashierBankTransferDetailsScreenState
                   if (customer.transactionImage != null && customer.transactionImage.toString().isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(right: 20),
-                      child: GestureDetector(
-                        onTap: () {
-                          showDialog(
-                            context: context,
-                            builder: (_) => Dialog(
-                              child: Builder(
-                                builder: (context) {
-                                  if (customer.transactionImage is String) {
-                                    return Image.network(
-                                      customer.transactionImage as String,
-                                      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
-                                    );
-                                  }
-                                  final imageBytes = _getImageBytes(customer.transactionImage);
-                                  if (imageBytes != null && imageBytes.isNotEmpty) {
-                                    return Image.memory(
-                                      imageBytes,
-                                      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
-                                    );
-                                  }
-                                  return const Icon(Icons.broken_image);
-                                },
-                              ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Transaction Image",
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.grey.shade600,
                             ),
-                          );
-                        },
-                        child: Container(
-                          width: 250,
-                          height: 150,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade300),
-                            borderRadius: BorderRadius.circular(8),
                           ),
-                          clipBehavior: Clip.hardEdge,
-                          child: Builder(
-                            builder: (context) {
-                              if (customer.transactionImage is String) {
-                                return Image.network(
-                                  customer.transactionImage as String,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
-                                );
-                              }
-                              final imageBytes = _getImageBytes(customer.transactionImage);
-                              return imageBytes != null && imageBytes.isNotEmpty
-                                  ? Image.memory(
-                                      imageBytes,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
-                                    )
-                                  : const Icon(Icons.broken_image);
+                          const SizedBox(height: 4),
+                          GestureDetector(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (_) => Dialog(
+                                  child: _buildRenderedImage(customer.transactionImage, isThumbnail: false),
+                                ),
+                              );
                             },
+                            child: Container(
+                              width: 250,
+                              height: 150,
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Colors.grey.shade300),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              clipBehavior: Clip.hardEdge,
+                              child: _buildRenderedImage(customer.transactionImage, isThumbnail: true),
+                            ),
                           ),
-                        ),
+                        ],
+                      ),
+                    ),
+
+                  if ((customer.status ?? '').toString().toUpperCase() == 'APPROVED' &&
+                      customer.confirmedImage != null &&
+                      customer.confirmedImage.toString().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Confirmed Image",
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.green,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          GestureDetector(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (_) => Dialog(
+                                  child: _buildRenderedImage(customer.confirmedImage, isThumbnail: false),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              width: 250,
+                              height: 150,
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Colors.green.shade200),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              clipBehavior: Clip.hardEdge,
+                              child: _buildRenderedImage(customer.confirmedImage, isThumbnail: true),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
 
@@ -203,6 +260,15 @@ class _HeadCashierBankTransferDetailsScreenState
                         label: 'Reference Code',
                         value: customer.referenceNo,
                       ),
+                      if ((customer.status ?? '').toString().toUpperCase() == 'APPROVED' &&
+                          customer.confirmedReferenceNo != null &&
+                          customer.confirmedReferenceNo!.isNotEmpty) ...[
+                        sizedBoxHT10,
+                        _buildInfoItem(
+                          label: 'Confirmed Reference Code',
+                          value: customer.confirmedReferenceNo!,
+                        ),
+                      ],
                       sizedBoxHT10,
                       if (customer.status == 'PENDING' && Provider.of<AdminProvider>(context).canEdit(widget.moduleKey))
                         Wrap(
@@ -215,44 +281,8 @@ class _HeadCashierBankTransferDetailsScreenState
                               text: "Approve",
                               backgroundColor: Colors.green,
                               showLoader: isApproving,
-                              onPressed: () async {
-                                if (isApproving || isRejecting) return;
-                                setState(() {
-                                  isApproving = true;
-                                });
-                                try {
-                                  final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
-                                  await pro.updateBankTransferStatus(customer.id, 'APPROVED', widget.moduleKey);
-                                  final hcPro = Provider.of<HeadCashierProvider>(context, listen: false);
-                                  hcPro.updateBankTransferStatusInList(customer.customerId, 'APPROVED');
-                                  hcPro.updatePaymentLinkStatusInList(customer.customerId, 'APPROVED');
-                                  if (mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Approved successfully'),
-                                        backgroundColor: Colors.green,
-                                        duration: Duration(seconds: 2),
-                                      ),
-                                    );
-                                    Navigator.pop(context);
-                                  }
-                                } catch (e) {
-                                  if (mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('Error: $e'),
-                                        backgroundColor: Colors.red,
-                                        duration: const Duration(seconds: 2),
-                                      ),
-                                    );
-                                  }
-                                } finally {
-                                  if (mounted) {
-                                    setState(() {
-                                      isApproving = false;
-                                    });
-                                  }
-                                }
+                              onPressed: () {
+                                _showApproveConfirmationDialog(context, customer);
                               },
                             ),
                             PrimaryButton_Widget(
@@ -261,44 +291,8 @@ class _HeadCashierBankTransferDetailsScreenState
                               text: "Reject",
                               backgroundColor: Colors.red,
                               showLoader: isRejecting,
-                              onPressed: () async {
-                                if (isApproving || isRejecting) return;
-                                setState(() {
-                                  isRejecting = true;
-                                });
-                                try {
-                                  final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
-                                  await pro.updateBankTransferStatus(customer.id, 'REJECTED', widget.moduleKey);
-                                  final hcPro = Provider.of<HeadCashierProvider>(context, listen: false);
-                                  hcPro.updateBankTransferStatusInList(customer.customerId, 'REJECTED');
-                                  hcPro.updatePaymentLinkStatusInList(customer.customerId, 'REJECTED');
-                                  if (mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Rejected successfully'),
-                                        backgroundColor: Colors.red,
-                                        duration: Duration(seconds: 2),
-                                      ),
-                                    );
-                                    Navigator.pop(context);
-                                  }
-                                } catch (e) {
-                                  if (mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('Error: $e'),
-                                        backgroundColor: Colors.red,
-                                        duration: const Duration(seconds: 2),
-                                      ),
-                                    );
-                                  }
-                                } finally {
-                                  if (mounted) {
-                                    setState(() {
-                                      isRejecting = false;
-                                    });
-                                  }
-                                }
+                              onPressed: () {
+                                _showRejectConfirmationDialog(context, customer);
                               },
                             ),
                           ],
@@ -666,7 +660,757 @@ class _HeadCashierBankTransferDetailsScreenState
     );
   }
 
+  void _showApproveConfirmationDialog(
+      BuildContext context, BankTransferModel customer) {
+    final TextEditingController confirmedRefCtrl = TextEditingController();
+    Uint8List? selectedImageBytes;
+    String? selectedImageName;
+    bool isDialogSubmitting = false;
+    String? refError;
+    String? imageError;
 
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return Dialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Container(
+                width: 480,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Header Row
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.green.withValues(alpha: 0.12),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.check_circle_outline,
+                              color: Colors.green,
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              widget.moduleKey == 'payment_link'
+                                  ? "Approve Payment Link"
+                                  : "Approve Bank Transfer",
+                              style: GoogleFonts.poppins(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                          if (!isDialogSubmitting)
+                            IconButton(
+                              icon: const Icon(Icons.close, color: Colors.grey),
+                              onPressed: () => Navigator.pop(dialogCtx),
+                            ),
+                        ],
+                      ),
+                      const Divider(height: 24),
+
+                      // Customer & Amount summary
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2C4BA6).withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: const Color(0xFF2C4BA6).withValues(alpha: 0.15),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    customer.customerName,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black87,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  if (customer.referenceNo.isNotEmpty)
+                                    Text(
+                                      "Submitted Ref: ${customer.referenceNo}",
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 11,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              "AED ${customer.amount.toStringAsFixed(2)}",
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF2C4BA6),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // 1. Confirmed Reference Code Field
+                      Text(
+                        "confirmed reference code",
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: confirmedRefCtrl,
+                        textCapitalization: TextCapitalization.characters,
+                        enabled: !isDialogSubmitting,
+                        decoration: InputDecoration(
+                          hintText: "Enter confirmed reference code",
+                          hintStyle: GoogleFonts.poppins(
+                              fontSize: 12, color: Colors.grey.shade400),
+                          errorText: refError,
+                          prefixIcon: const Icon(Icons.tag,
+                              size: 18, color: Colors.grey),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 12),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide:
+                                BorderSide(color: Colors.grey.shade300),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide:
+                                BorderSide(color: Colors.grey.shade300),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(
+                                color: Color(0xFF2C4BA6), width: 1.5),
+                          ),
+                        ),
+                        onChanged: (val) {
+                          if (refError != null) {
+                            setDialogState(() {
+                              refError = null;
+                            });
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 16),
+
+                      // 2. Confirmed Image Upload Option
+                      Text(
+                        "confirmed image",
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      if (selectedImageBytes == null)
+                        InkWell(
+                          onTap: isDialogSubmitting
+                              ? null
+                              : () async {
+                                  try {
+                                    FilePickerResult? result =
+                                        await FilePicker.platform.pickFiles(
+                                      type: FileType.custom,
+                                      allowedExtensions: [
+                                        'jpg',
+                                        'jpeg',
+                                        'png'
+                                      ],
+                                      allowMultiple: false,
+                                    );
+                                    if (result != null &&
+                                        result.files.first.bytes != null) {
+                                      setDialogState(() {
+                                        selectedImageBytes =
+                                            result.files.first.bytes;
+                                        selectedImageName =
+                                            result.files.first.name;
+                                        imageError = null;
+                                      });
+                                    }
+                                  } catch (e) {
+                                    print("Error picking image: $e");
+                                  }
+                                },
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 20, horizontal: 16),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade50,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: imageError != null
+                                    ? Colors.red
+                                    : Colors.grey.shade300,
+                                style: BorderStyle.solid,
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.cloud_upload_outlined,
+                                  size: 36,
+                                  color: Color(0xFF2C4BA6),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  "Click to upload confirmed image",
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: const Color(0xFF2C4BA6),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  "Supports JPG, JPEG, PNG",
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 10,
+                                    color: Colors.grey.shade500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      else
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade50,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          child: Row(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(6),
+                                child: Image.memory(
+                                  selectedImageBytes!,
+                                  width: 70,
+                                  height: 70,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      selectedImageName ??
+                                          "confirmed_image.jpg",
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      "${(selectedImageBytes!.lengthInBytes / 1024).toStringAsFixed(1)} KB",
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 11,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    InkWell(
+                                      onTap: isDialogSubmitting
+                                          ? null
+                                          : () async {
+                                              try {
+                                                FilePickerResult? result =
+                                                    await FilePicker
+                                                        .platform
+                                                        .pickFiles(
+                                                  type: FileType.custom,
+                                                  allowedExtensions: [
+                                                    'jpg',
+                                                    'jpeg',
+                                                    'png'
+                                                  ],
+                                                  allowMultiple: false,
+                                                );
+                                                if (result != null &&
+                                                    result.files.first
+                                                            .bytes !=
+                                                        null) {
+                                                  setDialogState(() {
+                                                    selectedImageBytes =
+                                                        result.files
+                                                            .first.bytes;
+                                                    selectedImageName =
+                                                        result.files
+                                                            .first.name;
+                                                    imageError = null;
+                                                  });
+                                                }
+                                              } catch (e) {
+                                                print(
+                                                    "Error picking image: $e");
+                                              }
+                                            },
+                                      child: Text(
+                                        "Change image",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 11,
+                                          color: const Color(0xFF2C4BA6),
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (!isDialogSubmitting)
+                                IconButton(
+                                  icon: const Icon(Icons.delete_outline,
+                                      color: Colors.red, size: 20),
+                                  onPressed: () {
+                                    setDialogState(() {
+                                      selectedImageBytes = null;
+                                      selectedImageName = null;
+                                    });
+                                  },
+                                ),
+                            ],
+                          ),
+                        ),
+                      if (imageError != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          imageError!,
+                          style: const TextStyle(
+                              color: Colors.red, fontSize: 12),
+                        ),
+                      ],
+
+                      const SizedBox(height: 24),
+
+                      // Action Buttons
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            onPressed: isDialogSubmitting
+                                ? null
+                                : () => Navigator.pop(dialogCtx),
+                            child: Text(
+                              "Cancel",
+                              style: GoogleFonts.poppins(
+                                color: Colors.grey.shade700,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 24, vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            onPressed: isDialogSubmitting
+                                ? null
+                                : () async {
+                                    final refCode = confirmedRefCtrl.text
+                                        .trim()
+                                        .toUpperCase();
+
+                                    // Validate reference code
+                                    if (refCode.isEmpty) {
+                                      setDialogState(() {
+                                        refError =
+                                            "Please enter confirmed reference code";
+                                      });
+                                      return;
+                                    }
+
+                                    // Validate image
+                                    if (selectedImageBytes == null) {
+                                      setDialogState(() {
+                                        imageError =
+                                            "Please upload confirmed image";
+                                      });
+                                      return;
+                                    }
+
+                                    setDialogState(() {
+                                      isDialogSubmitting = true;
+                                      refError = null;
+                                      imageError = null;
+                                    });
+
+                                    try {
+                                      // 1. Check if confirmed reference code is already used (only check CONFIRMED_REFERENCE_CODE)
+                                      final qPhoneOrders = await FirebaseFirestore
+                                          .instance
+                                          .collection('PHONE_ORDERS')
+                                          .where('CONFIRMED_REFERENCE_CODE',
+                                              isEqualTo: refCode)
+                                          .get();
+
+                                      final qCustomerCareLogs = await FirebaseFirestore
+                                          .instance
+                                          .collection('CUSTOMER_CARE_LOGS')
+                                          .where('CONFIRMED_REFERENCE_CODE',
+                                              isEqualTo: refCode)
+                                          .get();
+
+                                      final qBills = await FirebaseFirestore
+                                          .instance
+                                          .collection('BILLS')
+                                          .where('CONFIRMED_REFERENCE_CODE',
+                                              isEqualTo: refCode)
+                                          .get();
+
+                                      final bool isDuplicate = qPhoneOrders.docs.any(
+                                              (d) => d.id != customer.id) ||
+                                          qCustomerCareLogs.docs.any(
+                                              (d) => d.id != customer.id) ||
+                                          qBills.docs.any((d) =>
+                                              (d.data()['PHONE_ORDER_ID']?.toString().trim() ?? '') != customer.id.trim() &&
+                                              d.id != customer.id);
+
+                                      if (isDuplicate) {
+                                        setDialogState(() {
+                                          isDialogSubmitting = false;
+                                          refError =
+                                              "This reference code has already been used!";
+                                        });
+                                        return;
+                                      }
+
+                                      // 2. Upload image to Firebase Storage
+                                      final ext = selectedImageName
+                                              ?.split('.')
+                                              .last
+                                              .toLowerCase() ??
+                                          'jpg';
+                                      final storageRef = FirebaseStorage
+                                          .instance
+                                          .ref()
+                                          .child(
+                                              'confirmed_transfer_images')
+                                          .child(
+                                              '${customer.id}_${DateTime.now().millisecondsSinceEpoch}.$ext');
+
+                                      final uploadTask = storageRef.putData(
+                                        selectedImageBytes!,
+                                        SettableMetadata(
+                                            contentType: 'image/$ext'),
+                                      );
+                                      final snapshot = await uploadTask;
+                                      final imageUrl = await snapshot.ref
+                                          .getDownloadURL();
+
+                                      // 3. Update Firestore status
+                                      final dynamic confirmedImageToSave =
+                                          (selectedImageBytes != null &&
+                                                  selectedImageBytes!
+                                                          .lengthInBytes <
+                                                      950000)
+                                              ? Blob(selectedImageBytes!)
+                                              : imageUrl;
+
+                                      final pro = Provider.of<
+                                              HeadCashierMainProvider>(
+                                          context,
+                                          listen: false);
+                                      await pro.updateBankTransferStatus(
+                                        customer.id,
+                                        'APPROVED',
+                                        widget.moduleKey,
+                                        confirmedImageToSave,
+                                        refCode,
+                                        imageUrl,
+                                      );
+
+                                      final hcPro = Provider.of<
+                                              HeadCashierProvider>(context,
+                                          listen: false);
+                                      hcPro.updateBankTransferStatusInList(
+                                          customer.customerId, 'APPROVED');
+                                      hcPro.updatePaymentLinkStatusInList(
+                                          customer.customerId, 'APPROVED');
+
+                                      if (mounted) {
+                                        setState(() {
+                                          customer.status = 'APPROVED';
+                                          customer.confirmedReferenceNo =
+                                              refCode;
+                                          customer.confirmedImage =
+                                              confirmedImageToSave;
+                                        });
+                                        Navigator.pop(dialogCtx); // close dialog
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                                'Approved successfully'),
+                                            backgroundColor: Colors.green,
+                                            duration: Duration(seconds: 2),
+                                          ),
+                                        );
+                                        Navigator.pop(context); // pop details screen
+                                      }
+                                    } catch (e) {
+                                      setDialogState(() {
+                                        isDialogSubmitting = false;
+                                      });
+                                      if (mounted) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text('Error: $e'),
+                                            backgroundColor: Colors.red,
+                                            duration:
+                                                const Duration(seconds: 2),
+                                          ),
+                                        );
+                                      }
+                                    }
+                                  },
+                            child: isDialogSubmitting
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(
+                                    "Confirm",
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showRejectConfirmationDialog(
+      BuildContext context, BankTransferModel customer) {
+    bool isDialogSubmitting = false;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.cancel_outlined,
+                      color: Colors.red,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    widget.moduleKey == 'payment_link'
+                        ? "Reject Payment Link"
+                        : "Reject Bank Transfer",
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Are you sure you want to reject this ${widget.moduleKey == 'payment_link' ? 'payment link' : 'bank transfer'} for ${customer.customerName} (AED ${customer.amount.toStringAsFixed(2)})?",
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.grey.shade700,
+                    ),
+                  ),
+                ],
+              ),
+              actionsPadding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              actions: [
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  onPressed: isDialogSubmitting
+                      ? null
+                      : () => Navigator.pop(dialogCtx),
+                  child: Text(
+                    "Cancel",
+                    style: GoogleFonts.poppins(
+                      color: Colors.grey.shade700,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  onPressed: isDialogSubmitting
+                      ? null
+                      : () async {
+                          setDialogState(() {
+                            isDialogSubmitting = true;
+                          });
+                          try {
+                            final pro = Provider.of<HeadCashierMainProvider>(
+                                context,
+                                listen: false);
+                            await pro.updateBankTransferStatus(
+                                customer.id, 'REJECTED', widget.moduleKey);
+                            final hcPro = Provider.of<HeadCashierProvider>(
+                                context,
+                                listen: false);
+                            hcPro.updateBankTransferStatusInList(
+                                customer.customerId, 'REJECTED');
+                            hcPro.updatePaymentLinkStatusInList(
+                                customer.customerId, 'REJECTED');
+
+                            if (mounted) {
+                              setState(() {
+                                customer.status = 'REJECTED';
+                              });
+                              Navigator.pop(dialogCtx); // close dialog
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Rejected successfully'),
+                                  backgroundColor: Colors.red,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                              Navigator.pop(context); // pop details screen
+                            }
+                          } catch (e) {
+                            setDialogState(() {
+                              isDialogSubmitting = false;
+                            });
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Error: $e'),
+                                  backgroundColor: Colors.red,
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          }
+                        },
+                  child: isDialogSubmitting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Text(
+                          "Confirm",
+                          style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
 
 }
 

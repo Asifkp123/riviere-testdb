@@ -9035,6 +9035,17 @@ class HeadCashierMainProvider with ChangeNotifier {
             mapItem['REFERENCE_CODE'] = refCode;
             mapItem['reference_code'] = refCode;
             mapItem['referenceCode'] = refCode;
+            final confRef = (mapItem['CONFIRMED_REFERENCE_CODE'] ??
+                    mapItem['confirmed_reference_code'] ??
+                    mapItem['confirmedReferenceCode'] ??
+                    mapItem['CONFIRMED_REF_CODE'] ??
+                    mapItem['CONFIRMED_REFERENCE_NO'] ??
+                    '')
+                .toString()
+                .trim();
+            mapItem['CONFIRMED_REFERENCE_CODE'] = confRef;
+            mapItem['confirmed_reference_code'] = confRef;
+            mapItem['confirmedReferenceCode'] = confRef;
             mapItem['PAYMENT_LINK_STATUS'] = (mapItem['PAYMENT_LINK_STATUS'] ?? mapItem['paymentLinkStatus'] ?? '').toString().trim();
             mapItem['BANK_TRANSFER_STATUS'] = (mapItem['BANK_TRANSFER_STATUS'] ?? mapItem['bankTransferStatus'] ?? '').toString().trim();
             mapItem['paymentStatus'] = pStatus;
@@ -9044,7 +9055,14 @@ class HeadCashierMainProvider with ChangeNotifier {
             mapItem['cardType'] = cardTypeVal;
             mapItem['card_type'] = cardTypeVal;
 
-            String bId = (mapItem['billId'] ?? mapItem['BILL_ID'] ?? mapItem['id'] ?? mapItem['docId'] ?? '').toString().trim();
+            String bId = (mapItem['document_id'] ??
+                    mapItem['documentId'] ??
+                    mapItem['billId'] ??
+                    mapItem['BILL_ID'] ??
+                    mapItem['docId'] ??
+                    '')
+                .toString()
+                .trim();
             if (bId.isEmpty && mapItem['products'] is List) {
               for (var p in (mapItem['products'] as List)) {
                 if (p is Map && (p['billId'] ?? '').toString().trim().isNotEmpty) {
@@ -9054,6 +9072,7 @@ class HeadCashierMainProvider with ChangeNotifier {
               }
             }
             mapItem['billId'] = bId;
+            mapItem['document_id'] = bId;
 
             return mapItem;
           }).toList();
@@ -9189,7 +9208,35 @@ class HeadCashierMainProvider with ChangeNotifier {
                       '')
                   .toString();
 
+              String bId = (rawCustomer['document_id'] ??
+                      rawCustomer['documentId'] ??
+                      rawCustomer['billId'] ??
+                      rawCustomer['BILL_ID'] ??
+                      rawCustomer['docId'] ??
+                      '')
+                  .toString()
+                  .trim();
+              if (bId.isEmpty && productsList.isNotEmpty) {
+                for (var p in productsList) {
+                  if ((p['billId'] ?? '').toString().trim().isNotEmpty) {
+                    bId = p['billId'].toString().trim();
+                    break;
+                  }
+                }
+              }
+
+              final confRefCode = (rawCustomer['CONFIRMED_REFERENCE_CODE'] ??
+                      rawCustomer['confirmed_reference_code'] ??
+                      rawCustomer['confirmedReferenceCode'] ??
+                      rawCustomer['CONFIRMED_REF_CODE'] ??
+                      rawCustomer['CONFIRMED_REFERENCE_NO'] ??
+                      '')
+                  .toString()
+                  .trim();
+
               mappedList.add({
+                'billId': bId,
+                'document_id': bId,
                 'customer name': rawCustomer['customer name'] ?? rawCustomer['CUSTOMER_NAME'] ?? '',
                 'route': rawCustomer['route'] ?? rawCustomer['ROUTE_NUMBER'] ?? '',
                 'customer phone': rawCustomer['customer phone'] ?? rawCustomer['CUSTOMER_PHONE'] ?? '',
@@ -9232,6 +9279,9 @@ class HeadCashierMainProvider with ChangeNotifier {
                         '')
                     .toString()
                     .trim(),
+                'CONFIRMED_REFERENCE_CODE': confRefCode,
+                'confirmed_reference_code': confRefCode,
+                'confirmedReferenceCode': confRefCode,
                 'PAYMENT_LINK_STATUS': (rawCustomer['PAYMENT_LINK_STATUS'] ?? '').toString().trim(),
                 'BANK_TRANSFER_STATUS': (rawCustomer['BANK_TRANSFER_STATUS'] ?? '').toString().trim(),
                 'paymentStatus': (rawCustomer['PAYMENT_LINK_STATUS'] ??
@@ -9251,6 +9301,16 @@ class HeadCashierMainProvider with ChangeNotifier {
 
           customersByPaymentTypeList = mappedList;
           await _enrichCustomerCodes(customersByPaymentTypeList);
+          if (fromWhere == 'ONLINE') {
+            await _enrichOnlinePaymentDetails(
+              customersByPaymentTypeList,
+              regionId,
+              startDate,
+              endDate,
+              routeNumber: routeNumber,
+              staffId: staffId,
+            );
+          }
           if (fromWhere == 'CARD') {
             totalCountByCard = mappedList.length;
             totalSalesByCardAmount = mappedList.fold(
@@ -9372,20 +9432,23 @@ class HeadCashierMainProvider with ChangeNotifier {
     final itemsNeedingEnrichment = list.where((item) {
       final ref = (item['REFERENCE_CODE'] ?? '').toString().trim();
       final status = (item['paymentStatus'] ?? '').toString().trim();
-      return ref.isEmpty || status.isEmpty;
+      final confRef = (item['CONFIRMED_REFERENCE_CODE'] ?? '').toString().trim();
+      return ref.isEmpty || status.isEmpty || confRef.isEmpty;
     }).toList();
 
     if (itemsNeedingEnrichment.isEmpty) return;
 
     final billsToFetch = <String>{};
     for (var item in itemsNeedingEnrichment) {
-      final bId = (item['billId'] ?? item['BILL_ID'] ?? item['id'] ?? '').toString().trim();
+      final bId = (item['billId'] ?? item['document_id'] ?? item['BILL_ID'] ?? item['docId'] ?? '').toString().trim();
       if (bId.isNotEmpty) {
         billsToFetch.add(bId);
       }
     }
 
     final Map<String, Map<String, dynamic>> billDataMap = {};
+    final Set<String> usedBillDocIds = {};
+
     if (billsToFetch.isNotEmpty) {
       final idList = billsToFetch.toList();
       for (var i = 0; i < idList.length; i += 20) {
@@ -9411,17 +9474,23 @@ class HeadCashierMainProvider with ChangeNotifier {
       }
 
       for (var item in itemsNeedingEnrichment) {
-        final bId = (item['billId'] ?? item['BILL_ID'] ?? item['id'] ?? '').toString().trim();
-        if (billDataMap.containsKey(bId)) {
+        final bId = (item['billId'] ?? item['document_id'] ?? item['BILL_ID'] ?? item['docId'] ?? '').toString().trim();
+        if (bId.isNotEmpty && billDataMap.containsKey(bId)) {
           _applyBillDataToItem(item, billDataMap[bId]!);
+          usedBillDocIds.add(bId);
         }
       }
     }
 
     final stillNeeding = itemsNeedingEnrichment.where((item) {
+      final bId = (item['billId'] ?? item['document_id'] ?? item['BILL_ID'] ?? item['docId'] ?? '').toString().trim();
+      if (bId.isNotEmpty && usedBillDocIds.contains(bId)) {
+        return false;
+      }
       final ref = (item['REFERENCE_CODE'] ?? '').toString().trim();
       final status = (item['paymentStatus'] ?? '').toString().trim();
-      return ref.isEmpty || status.isEmpty;
+      final confRef = (item['CONFIRMED_REFERENCE_CODE'] ?? '').toString().trim();
+      return ref.isEmpty || status.isEmpty || confRef.isEmpty;
     }).toList();
 
     if (stillNeeding.isNotEmpty) {
@@ -9449,18 +9518,30 @@ class HeadCashierMainProvider with ChangeNotifier {
         }
 
         for (var item in stillNeeding) {
-          final bId = (item['billId'] ?? item['BILL_ID'] ?? item['id'] ?? '').toString().trim();
-          if (billDataMap.containsKey(bId)) {
-            _applyBillDataToItem(item, billDataMap[bId]!);
+          final bId = (item['billId'] ?? item['document_id'] ?? item['BILL_ID'] ?? item['docId'] ?? '').toString().trim();
+          if (bId.isNotEmpty && billDataMap.containsKey(bId)) {
+            if (!usedBillDocIds.contains(bId)) {
+              _applyBillDataToItem(item, billDataMap[bId]!);
+              usedBillDocIds.add(bId);
+            }
             continue;
           }
+
           final custId = (item['customer id'] ?? item['CUSTOMER_ID'] ?? '').toString().trim();
           final amount = (item['totalAmount'] ?? 0.0) as num;
-          for (var bill in billDataMap.values) {
+          if (custId.isEmpty || amount <= 0) continue;
+
+          for (var entry in billDataMap.entries) {
+            final billDocId = entry.key;
+            if (usedBillDocIds.contains(billDocId)) continue;
+
+            final bill = entry.value;
             final bCustId = (bill['CUSTOMER_ID'] ?? bill['customer id'] ?? '').toString().trim();
             final bAmount = (bill['BANK_AMOUNT'] ?? bill['TOTAL_BILL_AMOUNT'] ?? 0.0) as num;
-            if (custId.isNotEmpty && bCustId == custId && (amount - bAmount).abs() < 0.01) {
+
+            if (bCustId == custId && (amount - bAmount).abs() < 0.01) {
               _applyBillDataToItem(item, bill);
+              usedBillDocIds.add(billDocId);
               break;
             }
           }
@@ -9493,6 +9574,30 @@ class HeadCashierMainProvider with ChangeNotifier {
         item['REFERENCE_CODE'] = refCode;
         item['reference_code'] = refCode;
         item['referenceCode'] = refCode;
+      }
+    }
+
+    if ((item['CONFIRMED_REFERENCE_CODE'] ?? '').toString().trim().isEmpty) {
+      String confRef = '';
+      void checkAndSetConfRef(dynamic val) {
+        if (confRef.isNotEmpty) return;
+        if (val == null) return;
+        final s = val.toString().trim();
+        if (s.isNotEmpty && s.toLowerCase() != 'null' && s.toLowerCase() != 'unknown' && s != '-') {
+          confRef = s;
+        }
+      }
+      checkAndSetConfRef(data['CONFIRMED_REFERENCE_CODE']);
+      checkAndSetConfRef(data['confirmed_reference_code']);
+      checkAndSetConfRef(data['confirmedReferenceCode']);
+      checkAndSetConfRef(data['CONFIRMED_REF_CODE']);
+      checkAndSetConfRef(data['confirmed_ref_code']);
+      checkAndSetConfRef(data['CONFIRMED_REFERENCE_NO']);
+      checkAndSetConfRef(data['confirmed_reference_no']);
+      if (confRef.isNotEmpty) {
+        item['CONFIRMED_REFERENCE_CODE'] = confRef;
+        item['confirmed_reference_code'] = confRef;
+        item['confirmedReferenceCode'] = confRef;
       }
     }
 
@@ -10809,17 +10914,42 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updateBankTransferStatus(String phoneOrderId, String status, [String type = '']) async {
+  Future<void> updateBankTransferStatus(
+    String phoneOrderId, 
+    String status, [
+    String type = '',
+    dynamic confirmedImage,
+    String? confirmedReferenceCode,
+    String? confirmedImageUrl,
+  ]) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateBankTransferStatus',
     );
     print("🔥 [HC Telemetry] updateBankTransferStatus started (phoneOrderId=$phoneOrderId, status=$status, type=$type)");
     try {
       final db = FirebaseFirestore.instance;
-      final updateData = {
+      final Map<String, dynamic> updateData = {
         'BANK_TRANSFER_STATUS': status,
         'PAYMENT_LINK_STATUS': status,
       };
+      if (confirmedImage != null) {
+        if (confirmedImage is String) {
+          if (confirmedImage.isNotEmpty) {
+            updateData['CONFIRMED_IMAGE'] = confirmedImage;
+          }
+        } else {
+          updateData['CONFIRMED_IMAGE'] = confirmedImage;
+        }
+      }
+      if (confirmedImageUrl != null && confirmedImageUrl.isNotEmpty) {
+        updateData['CONFIRMED_IMAGE_URL'] = confirmedImageUrl;
+      }
+      if (confirmedReferenceCode != null && confirmedReferenceCode.isNotEmpty) {
+        updateData['CONFIRMED_REFERENCE_CODE'] = confirmedReferenceCode;
+      }
+      if (status == 'APPROVED') {
+        updateData['CONFIRMED_DATE'] = DateTime.now();
+      }
 
       WriteBatch batch = db.batch();
 
@@ -10860,9 +10990,27 @@ class HeadCashierMainProvider with ChangeNotifier {
             } else if (paymentTypeStr.contains('BANK TRANSFER') || paymentTypeStr.contains('BANK_TRANSFER')) {
               targetField = 'BANK_TRANSFER_STATUS';
             }
+            final Map<String, dynamic> billUpdate = {
+              targetField: status,
+            };
+            if (confirmedImage != null) {
+              if (confirmedImage is String) {
+                if (confirmedImage.isNotEmpty) {
+                  billUpdate['CONFIRMED_IMAGE'] = confirmedImage;
+                }
+              } else {
+                billUpdate['CONFIRMED_IMAGE'] = confirmedImage;
+              }
+            }
+            if (confirmedImageUrl != null && confirmedImageUrl.isNotEmpty) {
+              billUpdate['CONFIRMED_IMAGE_URL'] = confirmedImageUrl;
+            }
+            if (confirmedReferenceCode != null && confirmedReferenceCode.isNotEmpty) {
+              billUpdate['CONFIRMED_REFERENCE_CODE'] = confirmedReferenceCode;
+            }
             batch.set(
               doc.reference,
-              {targetField: status},
+              billUpdate,
               SetOptions(merge: true),
             );
           }

@@ -2921,6 +2921,10 @@ print(" task.selectedChannel");
   }
 
   String _formatTaskDateOnly(ActivityModel task) {
+    if (task.effectiveDate.year > 1970) {
+      return DateFormat('dd MMMM yyyy').format(task.effectiveDate);
+    }
+
     if (task.callType.trim().toUpperCase() == 'NEW CUSTOMER' ||
         task.callType.trim().toUpperCase() == 'NEW_CUSTOMER' ||
         task.callType.trim().toUpperCase() == 'NEW CONNECTION' ||
@@ -3095,6 +3099,9 @@ print(" task.selectedChannel");
     }
 
     if (rawDate == null || rawDate.isEmpty || rawDate == '-' || rawDate == 'null') {
+      if (task.effectiveDate.year > 1970) {
+        return DateFormat('dd MMMM yyyy').format(task.effectiveDate);
+      }
       return 'Not specified';
     }
 

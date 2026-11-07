@@ -2440,6 +2440,50 @@
   - Delete `riviereNode/rivierabackend/src/store_operator/fetchRouteTableStats.js` and remove the route from `index.js`.
 
 ---
+### 27. Cashier Online Payments Confirmed Reference Code in Table and Excel
+
+* **Files Modified**:
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+  - `lib/Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart`
+  - `lib/Modules/Cashier(Web)/Services/cashier_sales_excel_helper.dart`
+* **What was changed**:
+  - **Data Mapping**: In `fetchCustomerListByPaymentType` and `fetchCustomerListByPaymentTypeSeOrRoute` (`casher_controller.dart`), added extraction and mapping of `CONFIRMED_REFERENCE_CODE` into `customersByPaymentTypeList`.
+  - **UI Table**: In `sales_by_card_for_cashier.dart` (`_buildTableHeader` and `_buildPaymentRow`), added a new column "Confirmed Reference Code" right after "Reference Code" with responsive flex mapping and fallback resolution.
+  - **Excel Export**: In `cashier_sales_excel_helper.dart` (`exportSalesByOnlineExcel`), added "Confirmed Reference Code" header at column index 11 and shifted subsequent columns (`Payment Status` to 12, `Time` to 13).
+* **How to Revert**:
+  - In `casher_controller.dart`, remove `'CONFIRMED_REFERENCE_CODE'` mapping from `customersByPaymentTypeList.add({...})`.
+  - In `sales_by_card_for_cashier.dart`, remove `'Confirmed Reference Code'` from `headers`, `flexMap`, and `_buildPaymentRow`.
+  - In `cashier_sales_excel_helper.dart`, remove `'Confirmed Reference Code'` from headers and restore column indexes.
+
+---
+### 28. Phone Order Confirmed Reference Code Written to Bills
+
+* **Files Modified**:
+  - `lib/Modules/Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart`
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart`
+* **What was changed**:
+  - **Provider Extraction**: Added `confirmedReferenceCode` property in `SalesManProvider`. Populated it in `fetchPhoneOrderProducts` and from `PHONE_ORDERS` during `addDailySales`.
+  - **Bills Persistence**: In `addDailySales`, mapped `CONFIRMED_REFERENCE_CODE` into `salesMap` when present.
+  - **Screen Handling**: In `sales_details_screen.dart` (`handleSale`), ensured `confirmedReferenceCode` is retrieved from `PHONE_ORDERS` if not already in memory, and merged `CONFIRMED_REFERENCE_CODE` directly into `BILLS` upon order completion.
+* **How to Revert**:
+  - In `sales_details_screen.dart`, remove `CONFIRMED_REFERENCE_CODE` checks and updates from `handleSale`.
+  - In `salesManProvider.dart`, remove `confirmedReferenceCode` property, extraction, and assignment to `salesMap`.
+
+---
+### 29. Head Cashier Region Sales Report Online Payments Confirmed Reference Code Fix
+
+* **Files Modified**:
+  - `lib/Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart`
+  - `lib/Modules/Head Cashier/views/bank transfer/head_cashier_bank_transfer_details_screen.dart`
+* **What was changed**:
+  - **API Data Mapping & Deduplication**: In `fetchCustomersByPaymentTypeForCashier` and `fetchCustomersByPaymentTypeForHeadCashier`, prioritized `document_id` / `documentId` / `billId` (excluding `id`, which is Customer ID) for bill ID resolution, preventing bills from being incorrectly queried by customer ID.
+  - **Single-Assignment Bill Matching**: In `_enrichOnlinePaymentDetails`, added a `usedBillDocIds` set tracking matched bills so each Firestore bill doc is assigned to at most one online payment item and never duplicated across different payments.
+  - **Image Rendering & Status Visibility**: In `head_cashier_bank_transfer_details_screen.dart`, loaded direct image URLs first (falling back to CORS proxy on web error) to fix broken confirmed images, and ensured confirmed image and confirmed reference code UI elements are strictly hidden when the request status is `REJECTED`.
+* **How to Revert**:
+  - In `HeadCashierMainProvider.dart`, revert mapping of `CONFIRMED_REFERENCE_CODE`, bill ID resolution changes, and the call to `_enrichOnlinePaymentDetails` in `fetchCustomersByPaymentTypeForCashier`.
+  - In `head_cashier_bank_transfer_details_screen.dart`, revert `_buildRenderedImage` and the status check expressions.
+
+---
 
 ## ⚡ Emergency Reversal Command / Prompt for AI
 

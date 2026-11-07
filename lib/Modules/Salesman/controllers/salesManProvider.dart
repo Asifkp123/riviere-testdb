@@ -5074,6 +5074,7 @@ class SalesManProvider extends ChangeNotifier {
   String phoneOrderPaymentStatus = '';
   double bankTransferAmount = 0;
   String referenceCode = '';
+  String confirmedReferenceCode = '';
   String paymentLinkStatus = '';
   String bankTransferStatus = '';
   String transactionType = '';
@@ -5091,6 +5092,7 @@ class SalesManProvider extends ChangeNotifier {
       orderedFiveGallonBottles = 0;
       bankTransferAmount = 0;
       referenceCode = '';
+      confirmedReferenceCode = '';
       transactionType = '';
       _phoneOrderProductsLoading = true;
       notifyListeners();
@@ -5107,6 +5109,12 @@ class SalesManProvider extends ChangeNotifier {
         bankTransferAmount = (data["PAYMENT_LINK_AMOUNT"] ?? data["BANK_TRANSFER_AMOUNT"] ?? 0).toDouble();
         transactionType = data["PAYMENT_TYPE"] ?? "";
         referenceCode = (data["REFERENCE_CODE"] ?? data["REF_CODE"] ?? data["referenceCode"] ?? "").toString();
+        confirmedReferenceCode = (data["CONFIRMED_REFERENCE_CODE"] ??
+                data["confirmed_reference_code"] ??
+                data["confirmedReferenceCode"] ??
+                "")
+            .toString()
+            .trim();
         paymentLinkStatus = (data["PAYMENT_LINK_STATUS"] ?? data["PAYMENT_STATUS"] ?? "").toString();
         bankTransferStatus = (data["BANK_TRANSFER_STATUS"] ?? data["PAYMENT_STATUS"] ?? "").toString();
         phoneOrderPaymentStatus = data["PHONE_ORDER_PAYMENT_STATUS"] ?? "";
@@ -10150,6 +10158,14 @@ class SalesManProvider extends ChangeNotifier {
                   '')
               .toString();
         }
+        if (confirmedReferenceCode.isEmpty) {
+          confirmedReferenceCode = (existingPhoneData['CONFIRMED_REFERENCE_CODE'] ??
+                  existingPhoneData['confirmed_reference_code'] ??
+                  existingPhoneData['confirmedReferenceCode'] ??
+                  '')
+              .toString()
+              .trim();
+        }
         if (paymentLinkStatus.isEmpty && existingPhoneData['PAYMENT_LINK_STATUS'] != null) {
           paymentLinkStatus = existingPhoneData['PAYMENT_LINK_STATUS'].toString().trim();
         }
@@ -10495,6 +10511,9 @@ class SalesManProvider extends ChangeNotifier {
 
       if (isOnlinePayment) {
         salesMap["REFERENCE_CODE"] = referenceCode;
+        if (confirmedReferenceCode.isNotEmpty) {
+          salesMap["CONFIRMED_REFERENCE_CODE"] = confirmedReferenceCode;
+        }
 
         final String typeCombined = [
           bankTransferTypeNew,
@@ -10531,6 +10550,9 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
       salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
+      if (confirmedReferenceCode.isNotEmpty) {
+        salesMap["CONFIRMED_REFERENCE_CODE"] = confirmedReferenceCode;
+      }
 
       if (fromWhere == "SALES" || fromWhere == "DRIVER") {
         salesMap["ADDED_TYPE"] = 'DSR';

@@ -321,11 +321,27 @@ class AddOtherProductDropDown extends StatelessWidget {
                                 height: 30)),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text_Widget(
-                            text: item.productName,
-                            fontSize: font12,
-                            fontweight: wt500,
-                            color: black1111,
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text_Widget(
+                                  text: item.productName,
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                  color: black1111,
+                                ),
+                              ),
+                              if (provider.isProductOutOfStock(
+                                  item.productId, item.productName)) ...[
+                                const SizedBox(width: 6),
+                                Text_Widget(
+                                  text: "Out of Stock",
+                                  fontSize: 10,
+                                  fontweight: wt600,
+                                  color: Colors.red,
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                         Text_Widget(
@@ -427,11 +443,27 @@ class AddOtherProductDropDown extends StatelessWidget {
                                 height: 30)),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text_Widget(
-                            text: item.name,
-                            fontSize: font12,
-                            fontweight: wt500,
-                            color: black1111,
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text_Widget(
+                                  text: item.name,
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                  color: black1111,
+                                ),
+                              ),
+                              if (provider.isProductOutOfStock(
+                                  item.couponId, item.name)) ...[
+                                const SizedBox(width: 6),
+                                Text_Widget(
+                                  text: "Out of Stock",
+                                  fontSize: 10,
+                                  fontweight: wt600,
+                                  color: Colors.red,
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                         Text_Widget(

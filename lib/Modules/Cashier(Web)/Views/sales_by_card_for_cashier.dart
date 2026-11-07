@@ -1603,6 +1603,7 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
       'Amount',
       'Payment Method',
       'Reference Code',
+      'Confirmed Reference Code',
       'Payment Status',
       'Time'
     ];
@@ -1619,6 +1620,7 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
       'Amount': 1.2,
       'Payment Method': 1.5,
       'Reference Code': 1.5,
+      'Confirmed Reference Code': 1.5,
       'Payment Status': 1.4,
       'Time': 1.2,
     };
@@ -1677,6 +1679,24 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
     checkAndSetRef(row['REFERENCE_NO']);
     checkAndSetRef(row['REF_CODE']);
     checkAndSetRef(row['ref_code']);
+
+    String confirmedReferenceCode = '';
+    void checkAndSetConfirmedRef(dynamic val) {
+      if (confirmedReferenceCode.isNotEmpty) return;
+      if (val == null) return;
+      final s = val.toString().trim();
+      if (s.isNotEmpty && s.toLowerCase() != 'null' && s.toLowerCase() != 'unknown' && s != '-') {
+        confirmedReferenceCode = s;
+      }
+    }
+
+    checkAndSetConfirmedRef(row['CONFIRMED_REFERENCE_CODE']);
+    checkAndSetConfirmedRef(row['confirmed_reference_code']);
+    checkAndSetConfirmedRef(row['confirmedReferenceCode']);
+    checkAndSetConfirmedRef(row['CONFIRMED_REF_CODE']);
+    checkAndSetConfirmedRef(row['confirmed_ref_code']);
+    checkAndSetConfirmedRef(row['CONFIRMED_REFERENCE_NO']);
+    checkAndSetConfirmedRef(row['confirmed_reference_no']);
 
     String paymentStatus = '';
     void checkAndSetStatus(dynamic val) {
@@ -1787,6 +1807,13 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
               // Reference Code
               _buildCell(
                 i == 0 ? (referenceCode.isNotEmpty ? referenceCode : '-') : '',
+                flex: 1.5,
+                center: true,
+              ),
+
+              // Confirmed Reference Code
+              _buildCell(
+                i == 0 ? (confirmedReferenceCode.isNotEmpty ? confirmedReferenceCode : '-') : '',
                 flex: 1.5,
                 center: true,
               ),

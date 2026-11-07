@@ -787,6 +787,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       'Room Number',
       'Products',
       'Quantity',
+      'MFOC',
+      'FOC',
     ];
 
     final List<double> colWidths = [
@@ -814,6 +816,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       110, // Room Number
       220, // Products
       140, // Quantity
+      100, // MFOC
+      100, // FOC
     ];
 
     final double totalWidth =
@@ -1006,6 +1010,16 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                 _buildProductsColumn(model, tableTextStyle)),
                             _buildCell(colWidths[23], 23,
                                 _buildQuantityColumn(model, tableTextStyle)),
+                            _buildCell(
+                                colWidths[24],
+                                24,
+                                Text(model.mFocBottles.toString(),
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[25],
+                                25,
+                                Text(model.focBottles.toString(),
+                                    style: tableTextStyle)),
                           ],
                         ),
                       ),

@@ -63,6 +63,11 @@ class _PhoneOrderPageCustomerCareWebState
       careProvider.routeController.clear();
       careProvider.ensureFilledFiveGallonSelected(region: widget.region);
       careProvider.resetAddOtherProducts();
+      careProvider.listenToStoreInventoryStock(
+        region: widget.region,
+        customerId: widget.cusID,
+        routeId: widget.routeId,
+      );
     });
     // Small delay to ensure provider data is ready
     if (widget.isEdit) {
@@ -77,6 +82,12 @@ class _PhoneOrderPageCustomerCareWebState
   }
 
   @override
+  void dispose() {
+    context.read<CustomerCareWebMainProvider>().cancelStoreInventoryStockListener();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -88,6 +99,21 @@ class _PhoneOrderPageCustomerCareWebState
       },
       child: Consumer<CustomerCareWebMainProvider>(
         builder: (context1, value, child) {
+          final effectiveRegion = (value.selectedPhoneOrderRegionName != null &&
+                  value.selectedPhoneOrderRegionName!.isNotEmpty)
+              ? value.selectedPhoneOrderRegionName!
+              : widget.region;
+          if (value.currentStockRegion != null &&
+              value.currentStockRegion!.toLowerCase() != effectiveRegion.toLowerCase()) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              value.listenToStoreInventoryStock(
+                region: effectiveRegion,
+                regionId: value.selectedPhoneOrderRegionId,
+                customerId: widget.cusID,
+                routeId: widget.routeId,
+              );
+            });
+          }
           return Scaffold(
             backgroundColor: whiteF7F7,
             body: SingleChildScrollView(
@@ -317,11 +343,34 @@ class _PhoneOrderPageCustomerCareWebState
                                                       .spaceBetween,
                                               children: [
                                                 Flexible(
-                                                  child: Text_Widget(
-                                                    text: product.productName!,
-                                                    fontSize: 14,
-                                                    fontweight: wt500,
-                                                    color: blue3F9D,
+                                                  child: Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Flexible(
+                                                        child: Text_Widget(
+                                                          text: product
+                                                              .productName!,
+                                                          fontSize: 14,
+                                                          fontweight: wt500,
+                                                          color: blue3F9D,
+                                                        ),
+                                                      ),
+                                                      if (value
+                                                          .isProductOutOfStock(
+                                                              product.productID,
+                                                              product
+                                                                  .productName)) ...[
+                                                        const SizedBox(
+                                                            width: 8),
+                                                        Text_Widget(
+                                                          text: "Out of Stock",
+                                                          fontSize: 11,
+                                                          fontweight: wt600,
+                                                          color: Colors.red,
+                                                        ),
+                                                      ],
+                                                    ],
                                                   ),
                                                 ),
                                                 Row(
