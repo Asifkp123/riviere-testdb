@@ -125,6 +125,17 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
             child:
                 Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
               builder: (context, rValue, salesProvider, child) {
+                if (_selectedRegion.isNotEmpty &&
+                    (rValue.currentStockRegion == null ||
+                        rValue.currentStockRegion!.toLowerCase() !=
+                            _selectedRegion.toLowerCase())) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    rValue.listenToStoreInventoryStock(
+                      region: _selectedRegion,
+                      regionId: rValue.regionId,
+                    );
+                  });
+                }
                 return ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: rValue.regionList.length,
@@ -138,6 +149,10 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                       onTap: () async {
                         rValue.setSectionNo("");
                         rValue.toggleRegion(region.regionName, region.regionId);
+                        rValue.listenToStoreInventoryStock(
+                          region: region.regionName,
+                          regionId: region.regionId,
+                        );
 
                         final routesFuture = rValue.getRoutesByRegionCCForRoute(
                             context, region.regionName);
@@ -2538,12 +2553,41 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                       MainAxisAlignment
                                                           .spaceBetween,
                                                   children: [
-                                                    Text_Widget(
-                                                      text:
-                                                          product.productName!,
-                                                      fontSize: font14,
-                                                      fontweight: wt500,
-                                                      color: blue3F9D,
+                                                    Flexible(
+                                                      child: Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        children: [
+                                                          Text_Widget(
+                                                            text: product
+                                                                .productName!,
+                                                            fontSize: font14,
+                                                            fontweight: wt500,
+                                                            color: blue3F9D,
+                                                          ),
+                                                          if (value
+                                                              .isProductOutOfStock(
+                                                                  product
+                                                                      .productID,
+                                                                  product
+                                                                      .productName)) ...[
+                                                            const SizedBox(
+                                                                height: 2),
+                                                            Text_Widget(
+                                                              text:
+                                                                  "Out of Stock",
+                                                              fontSize: 10,
+                                                              fontweight:
+                                                                  wt600,
+                                                              color:
+                                                                  Colors.red,
+                                                            ),
+                                                          ],
+                                                        ],
+                                                      ),
                                                     ),
                                                     Text_Widget(
                                                       text:

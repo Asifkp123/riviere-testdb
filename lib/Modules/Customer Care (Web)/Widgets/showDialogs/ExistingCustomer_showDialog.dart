@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../Controllers/CustomerCareWebMainProvider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -25,6 +27,18 @@ class _ExistingCustomer_showDialogState
   //for radio button
   int _paymentType = 1;
   //for toggle button
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.region.isNotEmpty) {
+        context
+            .read<CustomerCareWebMainProvider>()
+            .listenToStoreInventoryStock(region: widget.region);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1103,7 +1117,7 @@ class _ExistingCustomer_showDialogState
                 ),
                 sizedBoxHT10,
 
-                AddOtherProductDropDown(region: widget.region, from: '',),
+                AddOtherProductDropDown(region: widget.region, from: 'existing customer',),
 
                 //add other product
                 sizedBoxHT10,

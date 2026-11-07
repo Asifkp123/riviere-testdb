@@ -30,7 +30,10 @@ class AddOtherProductDropDown extends StatelessWidget {
           return from == "phoneorder" ||
                   from == "new connection" ||
                   from == "shift location" ||
-                  from == "edit customer"
+                  from == "edit customer" ||
+                  from == "existing customer" ||
+                  from == "new customer" ||
+                  from == ""
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

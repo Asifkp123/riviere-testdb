@@ -198,6 +198,17 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
             child:
                 Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
               builder: (context, rValue, salesProvider, child) {
+                if (rValue.regionName.isNotEmpty &&
+                    (rValue.currentStockRegion == null ||
+                        rValue.currentStockRegion!.toLowerCase() !=
+                            rValue.regionName.toLowerCase())) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    rValue.listenToStoreInventoryStock(
+                      region: rValue.regionName,
+                      regionId: rValue.regionId,
+                    );
+                  });
+                }
                 return ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: rValue.regionList.length,
@@ -210,6 +221,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                     return InkWell(
                       onTap: () async {
                         rValue.toggleRegion(region.regionName, region.regionId);
+                        rValue.listenToStoreInventoryStock(
+                          region: region.regionName,
+                          regionId: region.regionId,
+                        );
                         _customerFormData.locationController.clear();
                         _customerFormData.buildingNameController.clear();
                         _customerFormData.buildingNumberController.clear();
@@ -3344,12 +3359,33 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                                 .spaceBetween,
                                                         children: [
                                                           Flexible(
-                                                            child: Text_Widget(
-                                                              text: product
-                                                                  .productName,
-                                                              fontSize: font12,
-                                                              fontweight: wt600,
-                                                              color: blue51C2,
+                                                            child: Column(
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment
+                                                                      .start,
+                                                              mainAxisSize:
+                                                                  MainAxisSize
+                                                                      .min,
+                                                              children: [
+                                                                Text_Widget(
+                                                                  text: product
+                                                                      .productName,
+                                                                  fontSize: font12,
+                                                                  fontweight: wt600,
+                                                                  color: blue51C2,
+                                                                ),
+                                                                if (value.isProductOutOfStock(
+                                                                    product.productID,
+                                                                    product.productName)) ...[
+                                                                  const SizedBox(height: 2),
+                                                                  Text_Widget(
+                                                                    text: "Out of Stock",
+                                                                    fontSize: 10,
+                                                                    fontweight: wt600,
+                                                                    color: Colors.red,
+                                                                  ),
+                                                                ],
+                                                              ],
                                                             ),
                                                           ),
                                                           Row(
@@ -5338,9 +5374,9 @@ Widget _buildCategory(
                   );
                 },
                 child: Container(
-                  height: 50,
+                  constraints: const BoxConstraints(minHeight: 50),
                   width: 270,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     color: isSelected ? const Color(0xFFE9F6FF) : Colors.white,
                     border: Border.all(
@@ -5373,13 +5409,32 @@ Widget _buildCategory(
                               height: 30)),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text_Widget(
-                          text: item.productName,
-                          fontSize: font14,
-                          fontweight: wt500,
-                          color: black1111,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text_Widget(
+                              text: item.productName,
+                              fontSize: font14,
+                              fontweight: wt500,
+                              color: black1111,
+                              maxLine: 2,
+                              textOverflow: TextOverflow.ellipsis,
+                            ),
+                            if (provider.isProductOutOfStock(
+                                item.productId, item.productName)) ...[
+                              const SizedBox(height: 2),
+                              Text_Widget(
+                                text: "Out of Stock",
+                                fontSize: 10,
+                                fontweight: wt600,
+                                color: Colors.red,
+                              ),
+                            ],
+                          ],
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text_Widget(
                         text: isFiveGallon
                             ? '${price.toStringAsFixed(2)} AED'
@@ -5442,9 +5497,9 @@ Widget _buildCategoryForCoupon(
                   );
                 },
                 child: Container(
-                  height: 50,
+                  constraints: const BoxConstraints(minHeight: 50),
                   width: 270,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     color: isSelected ? const Color(0xFFE9F6FF) : Colors.white,
                     border: Border.all(
@@ -5477,13 +5532,32 @@ Widget _buildCategoryForCoupon(
                               height: 30)),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text_Widget(
-                          text: item.name,
-                          fontSize: font12,
-                          fontweight: wt500,
-                          color: black1111,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text_Widget(
+                              text: item.name,
+                              fontSize: font12,
+                              fontweight: wt500,
+                              color: black1111,
+                              maxLine: 2,
+                              textOverflow: TextOverflow.ellipsis,
+                            ),
+                            if (provider.isProductOutOfStock(
+                                item.couponId, item.name)) ...[
+                              const SizedBox(height: 2),
+                              Text_Widget(
+                                text: "Out of Stock",
+                                fontSize: 10,
+                                fontweight: wt600,
+                                color: Colors.red,
+                              ),
+                            ],
+                          ],
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text_Widget(
                         text: '${item.couponPrice.toStringAsFixed(0)} AED',
                         fontSize: font12,
