@@ -2309,7 +2309,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
 
                                   return Container(
                                     width: 500,
-                                    height: 120,
+                                    constraints: const BoxConstraints(
+                                        minHeight: 120),
                                     padding: const EdgeInsets.symmetric(
                                         vertical: 4, horizontal: 4),
                                     decoration: BoxDecoration(
