@@ -356,7 +356,7 @@ class _InvalidCouponLogsScreenState extends State<InvalidCouponLogsScreen> {
                               colWidths[3] + 20,
                               3,
                               SelectableText(
-                                model.reason,
+                                _cleanReason(model.reason),
                                 style: GoogleFonts.poppins(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
@@ -463,6 +463,23 @@ class _InvalidCouponLogsScreenState extends State<InvalidCouponLogsScreen> {
         ),
       ),
     );
+  }
+
+  String _cleanReason(String raw) {
+    final lower = raw.toLowerCase();
+    if (lower.contains('already redeemed')) {
+      return 'Leaf already redeemed';
+    }
+    if (lower.contains('does not belong') || lower.contains('not found')) {
+      return 'Coupon leaf not found in system';
+    }
+    if (lower.contains('not been sold') || lower.contains('not sold')) {
+      return 'Coupon book not sold to customer';
+    }
+    if (lower.contains('already scanned')) {
+      return 'Already scanned for this order';
+    }
+    return raw;
   }
 
   Widget _buildCellContainer(double width, int index, Widget child) {

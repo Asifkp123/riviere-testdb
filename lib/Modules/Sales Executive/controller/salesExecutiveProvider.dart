@@ -18871,7 +18871,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     final String series = match != null ? (match.group(1) ?? '') : '';
 
     if (listToCheck.any((l) => l['leafBarcode'] == trimmedCode)) {
-      final reason = 'Leaf $trimmedCode is already scanned for this order!';
+      const reason = 'Already scanned for this order';
       await logInvalidCouponScan(
         rawCode: trimmedCode,
         reason: reason,
@@ -18879,7 +18879,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         fromWhere: fromWhere,
         series: series,
       );
-      throw reason;
+      throw 'Leaf $trimmedCode is already scanned for this order!';
     }
 
     // Direct indexed lookup in COUPONBOOKS by 'leafnumbers' (the schema field defined in CouponBookModel)
@@ -18890,7 +18890,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         .get();
 
     if (querySnap.docs.isEmpty) {
-      final reason = 'Coupon Leaf "$trimmedCode" does not belong to any valid Coupon Book in the system!';
+      const reason = 'Coupon leaf not found in system';
       await logInvalidCouponScan(
         rawCode: trimmedCode,
         reason: reason,
@@ -18898,7 +18898,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         fromWhere: fromWhere,
         series: series,
       );
-      throw reason;
+      throw 'Coupon Leaf "$trimmedCode" does not belong to any valid Coupon Book in the system!';
     }
 
     final bookDoc = querySnap.docs.first;
@@ -18929,8 +18929,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     final isSold = (bookData['salesStatus'] == true) || (bookData['salesstatus'] == true) || (bookData['status'] == 'SOLD');
     if (!isSold) {
-      final currentStatus = bookData['status'] ?? 'UNSOLD';
-      final reason = 'Coupon Book "$parentBookId" has not been sold to a customer yet (status: $currentStatus)';
+      const reason = 'Coupon book not sold to customer';
       await logInvalidCouponScan(
         rawCode: trimmedCode,
         reason: reason,
@@ -18947,11 +18946,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     final redeemedLeafs = (bookData['redeemedLeafs'] ?? bookData['redeemedleafs']) as Map<String, dynamic>? ?? {};
     if (redeemedLeafs.containsKey(trimmedCode)) {
-      final prevInfo = redeemedLeafs[trimmedCode];
-      final prevDate = prevInfo is Map ? (prevInfo['date'] ?? prevInfo['redeemedAt'] ?? '') : '';
-      final reason = prevDate.toString().isNotEmpty
-          ? 'Leaf "$trimmedCode" was already redeemed on $prevDate in Book "$parentBookId"'
-          : 'Leaf "$trimmedCode" was already redeemed in Book "$parentBookId"';
+      const reason = 'Leaf already redeemed';
       await logInvalidCouponScan(
         rawCode: trimmedCode,
         reason: reason,
