@@ -18919,6 +18919,15 @@ class SalesExecutiveProvider with ChangeNotifier {
     final String parentBookId = bookDoc.id;
     final bookData = bookDoc.data();
 
+    // Check customer ownership (Commented out per requirement to allow redemption without customer binding)
+    // final bookCustomerId = (bookData['customerId'] ?? bookData['customerid'] ?? '').toString().trim();
+    // if (expectedCustomerId != null && expectedCustomerId.trim().isNotEmpty) {
+    //   if (bookCustomerId.isNotEmpty && bookCustomerId != expectedCustomerId.trim()) {
+    //     final assignedCustName = bookData['customerName'] ?? bookData['customername'] ?? bookCustomerId;
+    //     throw 'This coupon belongs to customer "$assignedCustName" ($bookCustomerId), not the currently selected customer!';
+    //   }
+    // }
+
     int leafCount = (bookData['totalLeafCount'] ?? bookData['total leaf count'] ?? bookData['totalleafcount'] as num?)?.toInt() ?? 0;
     int leafIndex = 0;
     final leafList = (bookData['leafNumbers'] ?? bookData['leafnumbers']) as List<dynamic>?;

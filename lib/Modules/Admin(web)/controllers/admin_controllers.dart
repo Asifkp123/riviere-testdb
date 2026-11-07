@@ -47897,7 +47897,7 @@ $st
           cIdCol = cells.indexWhere((c) => c.contains('coupon') && !c.contains('name'));
         }
         final cNameCol = cells.indexWhere((c) => c.contains('name') || c.contains('title'));
-        
+
         // Match leaf numbers: Look for leaf/leaves/barcode FIRST. Only check 'number' if not 'book'
         int lCol = cells.indexWhere((c) => c.contains('leaf') || c.contains('leaves') || c.contains('barcode'));
         if (lCol == -1) {
