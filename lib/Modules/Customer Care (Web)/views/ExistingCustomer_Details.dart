@@ -1823,11 +1823,19 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                                                           value.selectedAgents
                                                               .clear();
+                                                          value.selectedExecutive
+                                                              .clear();
                                                           value
                                                               .remarkForCallOtherCT
                                                               .clear();
                                                           value.selectedAll =
                                                               false;
+                                                          value.selectSalesExecutiveAll =
+                                                              false;
+                                                          value.selectedPhoneOrderRouteId =
+                                                              null;
+                                                          value.selectedPhoneOrderRegionName =
+                                                              '';
                                                           value.selectedOtherCallImage =
                                                               null;
                                                           value

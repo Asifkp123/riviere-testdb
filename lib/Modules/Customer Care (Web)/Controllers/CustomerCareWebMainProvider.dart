@@ -2068,7 +2068,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     isBranchManagerSelected = false;
     isCallCenterSelected = false;
     selectedAgents.clear();
+    selectedExecutive.clear();
     selectedAll = false;
+    selectSalesExecutiveAll = false;
+    selectedPhoneOrderRouteId = null;
+    selectedPhoneOrderRegionId = '';
+    selectedPhoneOrderRegionName = '';
 
     // Reset the editing flag
     _isEditingPhoneOrder = false;
@@ -4213,7 +4218,41 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void clearSelectedStaffIDs() {
     selectedExecutive.clear();
     selectedAgents.clear();
+    selectedAll = false;
+    selectSalesExecutiveAll = false;
+    selectedPhoneOrderRouteId = null;
+    selectedPhoneOrderRegionId = '';
+    selectedPhoneOrderRegionName = '';
 
+    notifyListeners();
+  }
+
+  void clearStaffAssignment() {
+    selectedExecutive.clear();
+    selectedAgents.clear();
+    selectedAll = false;
+    selectSalesExecutiveAll = false;
+    selectedPhoneOrderRouteId = null;
+    selectedPhoneOrderRegionId = '';
+    selectedPhoneOrderRegionName = '';
+    for (var r in jobRollsList) {
+      r.isJobRollSelected = false;
+    }
+    for (var r in fetchOtherCallJobRolesList) {
+      r.isJobRollSelected = false;
+    }
+    for (var r in fetchRaiseTicketJobRolesList) {
+      r.isJobRollSelected = false;
+    }
+    for (var r in fetchPhoneOrderJobRolesList) {
+      r.isJobRollSelected = false;
+    }
+    for (var r in fetchShiftLocationJobRolesList) {
+      r.isJobRollSelected = false;
+    }
+    for (var r in fetchReturnJobRolesList) {
+      r.isJobRollSelected = false;
+    }
     notifyListeners();
   }
 
@@ -7683,6 +7722,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Reset delivery date to current date or default date
     _selectedDeliveryDate = DateTime.now();
+
+    selectedAgents.clear();
+    selectedExecutive.clear();
+    selectedAll = false;
+    selectSalesExecutiveAll = false;
+    selectedPhoneOrderRouteId = null;
+    selectedPhoneOrderRegionId = '';
+    selectedPhoneOrderRegionName = '';
+    for (var r in jobRollsList) {
+      r.isJobRollSelected = false;
+    }
 
     // Update UI
     notifyListeners();
@@ -17443,6 +17493,10 @@ pageSize        : $pageSize
     selectedPhoneOrderRouteId = null;
     selectedPhoneOrderRegionId = '';
     selectedPhoneOrderRegionName = '';
+    selectedAgents.clear();
+    selectedExecutive.clear();
+    selectedAll = false;
+    selectSalesExecutiveAll = false;
 
     print("Form data cleared");
     notifyListeners();
@@ -25920,8 +25974,9 @@ pageSize        : $pageSize
 
   void toggleAgentSelection(Callbackmodel agent) {
     print("this workds agent selectecton");
-    if (selectedAgents.contains(agent)) {
-      selectedAgents.remove(agent);
+    final existingIndex = selectedAgents.indexWhere((a) => a.agentID == agent.agentID);
+    if (existingIndex != -1) {
+      selectedAgents.removeAt(existingIndex);
     } else {
       selectedAgents.add(agent);
     }
@@ -25932,8 +25987,9 @@ pageSize        : $pageSize
   List<Callbackmodel> selectedExecutive = [];
 
   void toggleSalesExecutiveSelection(Callbackmodel agent) {
-    if (selectedExecutive.contains(agent)) {
-      selectedExecutive.remove(agent);
+    final existingIndex = selectedExecutive.indexWhere((a) => a.agentID == agent.agentID);
+    if (existingIndex != -1) {
+      selectedExecutive.removeAt(existingIndex);
     } else {
       selectedExecutive.add(agent);
     }
@@ -26112,11 +26168,13 @@ pageSize        : $pageSize
       if (cacheKey.isNotEmpty && _cachedSalesManagerByRegionMap.containsKey(cacheKey)) {
         print("⚡ [CACHE HIT] Serving Sales Manager from cache for region: '$cacheKey'");
         salesAgentList = List.from(_cachedSalesManagerByRegionMap[cacheKey]!);
+        isLoadingAgents = false;
         notifyListeners();
         return;
       } else if (cacheKey.isEmpty && _cachedAllSalesManagers.isNotEmpty) {
         print("⚡ [CACHE HIT] Serving Sales Manager from cache (All regions)");
         salesAgentList = List.from(_cachedAllSalesManagers);
+        isLoadingAgents = false;
         notifyListeners();
         return;
       }
@@ -32537,6 +32595,7 @@ pageSize        : $pageSize
       salesExecutiveList = List.from(_cachedSalesExecutiveListMap[cacheKey]!);
       recommendedExecutiveList = List.from(_cachedRecommendedExecutiveListMap[cacheKey] ?? salesExecutiveList);
       allSalesExecutiveList = List.from(_cachedAllSalesExecutiveListMap[cacheKey] ?? salesExecutiveList);
+      isLoadingExecutive = false;
       notifyListeners();
       return;
     }

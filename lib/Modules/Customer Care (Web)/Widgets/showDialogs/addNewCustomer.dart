@@ -113,6 +113,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     // Clear all providers, selections, and form fields immediately before fetching remote data
     carePro.changeTab(0);
     carePro.cleardata();
+    carePro.clearStaffAssignment();
     carePro.toggleLandline(false);
     _isLandline = false;
     carePro.clearCustomerSearchData();

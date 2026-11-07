@@ -53,4 +53,14 @@ class Callbackmodel {
   String toString() {
     return 'Callbackmodel(agentName: $agentName, agentID: $agentID, agentPhone: $agentPhone, staffRegion: $staffRegion, staffRegionId: $staffRegionId)';
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Callbackmodel &&
+          runtimeType == other.runtimeType &&
+          agentID == other.agentID;
+
+  @override
+  int get hashCode => agentID.hashCode;
 }

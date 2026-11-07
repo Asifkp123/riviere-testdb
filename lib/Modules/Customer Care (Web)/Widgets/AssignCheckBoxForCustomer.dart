@@ -16,11 +16,11 @@ import '../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 class Assigncheckboxforcustomer extends StatelessWidget {
   String from;
 
-   Assigncheckboxforcustomer({required this.from,super.key});
+  Assigncheckboxforcustomer({required this.from, super.key});
 
   @override
   Widget build(BuildContext context) {
-    print(from+"kfmglnmflnmlf nblfgm");
+    print(from + "kfmglnmflnmlf nblfgm");
 
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider, child) {
@@ -51,9 +51,13 @@ class Assigncheckboxforcustomer extends StatelessWidget {
             for (int i = 0; i < displayIndices.length; i += 4)
               Row(
                 children: [
-                  for (int j = 0; j < 4 && (i + j) < displayIndices.length; j++) ...[
-                    _buildCheckbox(context, provider, displayIndices[i + j], from),
-                    if (j < 4 && (i + j + 1) < displayIndices.length) sizedBoxWT25,
+                  for (int j = 0;
+                      j < 4 && (i + j) < displayIndices.length;
+                      j++) ...[
+                    _buildCheckbox(
+                        context, provider, displayIndices[i + j], from),
+                    if (j < 4 && (i + j + 1) < displayIndices.length)
+                      sizedBoxWT25,
                   ],
                 ],
               ),
@@ -63,21 +67,33 @@ class Assigncheckboxforcustomer extends StatelessWidget {
     );
   }
 
-  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index,String from) {
-    print(from+"mhhltmlnmtlnm");
+  Widget _buildCheckbox(BuildContext context,
+      CustomerCareWebMainProvider provider, int index, String from) {
+    print(from + "mhhltmlnmtlnm");
     return Row(
       children: [
         Transform.scale(
           scale: 0.99,
-
-          child: Consumer<ActivityLogsProvider>(
-            builder: (context,value,child) {
-              print( provider.jobRollsList.map((e) => e.jobRollName,));
-              print( "provider.jobRollsList.map((e) => e.jobRollName,)");
-              return Checkbox(
+          child:
+              Consumer<ActivityLogsProvider>(builder: (context, value, child) {
+            print(provider.jobRollsList.map(
+              (e) => e.jobRollName,
+            ));
+            print("provider.jobRollsList.map((e) => e.jobRollName,)");
+            return Checkbox(
                 value: provider.jobRollsList[index].isJobRollSelected,
                 activeColor: blue8ED0,
                 onChanged: (bool? newValue) async {
+                  if (newValue == false) {
+                    provider.selectedAgents.clear();
+                    provider.selectedExecutive.clear();
+                    provider.selectedPhoneOrderRouteId = null;
+                    provider.selectedAll = false;
+                    provider.selectSalesExecutiveAll = false;
+                    provider.jobRollsList[index].isJobRollSelected = false;
+                    provider.notifyListeners();
+                    return;
+                  }
                   if (newValue == true &&
                       provider.jobRollsList[index].jobRollName == 'Route' &&
                       from == 'newcustomer' &&
@@ -95,27 +111,37 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                     provider.selectedExecutive.clear();
                     provider.selectedPhoneOrderRouteId = null;
                     provider.selectedAll = false;
+                    provider.selectSalesExecutiveAll = false;
                     provider.notifyListeners();
                     provider.selectSingleRole(index);
                     showLoaderDialog(context);
                     loaderShown = true;
 
-                    final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
-                        ? provider.selectedPhoneOrderRegionName!
-                        : (from == 'newcustomer'
-                            ? provider.regionName
-                            : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName));
+                    final targetRegion = (from == 'newcustomer')
+                        ? provider.regionName
+                        : (provider.selectedPhoneOrderRegionName != null &&
+                                provider
+                                    .selectedPhoneOrderRegionName!.isNotEmpty)
+                            ? provider.selectedPhoneOrderRegionName!
+                            : (value.selectedCustomerRegion.isNotEmpty
+                                ? value.selectedCustomerRegion
+                                : provider.regionName);
 
-                    if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
-                      await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId, region: targetRegion);
+                    if (provider.jobRollsList[index].jobRollName ==
+                        'Sales Manager') {
+                      await provider.fetchSalesMangerData(
+                          '', context, value.selectedCustomerRouteId,
+                          region: targetRegion);
                       hideLoader(context);
                       loaderShown = false;
-                      selectStaffList(context,'', jobRolesList: provider.jobRollsList);
-                    }
-
-                    else if(provider.jobRollsList[index].jobRollName=='Route'){
-                      if (from == 'newcustomer' && provider.routeController.text.trim().isNotEmpty) {
-                        provider.selectedPhoneOrderRouteId = provider.routeController.text.trim();
+                      selectStaffList(context, '',
+                          jobRolesList: provider.jobRollsList);
+                    } else if (provider.jobRollsList[index].jobRollName ==
+                        'Route') {
+                      if (from == 'newcustomer' &&
+                          provider.routeController.text.trim().isNotEmpty) {
+                        provider.selectedPhoneOrderRouteId =
+                            provider.routeController.text.trim();
                       } else if (from != 'newcustomer') {
                         provider.routeController.clear();
                       }
@@ -124,57 +150,74 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                       loaderShown = false;
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (context.mounted) {
-                          showRouteSelectionAlert(context, provider, customerRegion: targetRegion, jobRolesList: provider.jobRollsList);
+                          showRouteSelectionAlert(context, provider,
+                              customerRegion: targetRegion,
+                              jobRolesList: provider.jobRollsList);
                         }
                       });
-                    }
-
-                    else if(provider.jobRollsList[index].jobRollName=='Sales Executive'){
-                      print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
+                    } else if (provider.jobRollsList[index].jobRollName ==
+                        'Sales Executive') {
+                      print(
+                          "provider.fetchShiftLocationJobRolesList[index].jobRollName");
                       print("${value.selectedCustomerRouteName}dhdkfkhdfjk");
-                      print("${value.selectedCustomerRouteNO}7465783468t3u4ygu");
-                      print("${value.selectedCustomerRouteId}635gfjwefjwevfjewvfjh");
-                      if(from=="newcustomer")
-                        {
-                          await provider.fetchSalesExecitiveAddCustomer('', context, region: targetRegion);
-                        }
-                      else
-                        {
-                          String selectedRouteNo = (provider.selectedPhoneOrderRouteId != null &&
-                                  provider.selectedPhoneOrderRouteId!.isNotEmpty)
-                              ? provider.selectedPhoneOrderRouteId!
-                              : value.selectedCustomerRouteName;
+                      print(
+                          "${value.selectedCustomerRouteNO}7465783468t3u4ygu");
+                      print(
+                          "${value.selectedCustomerRouteId}635gfjwefjwevfjewvfjh");
+                      if (from == "newcustomer") {
+                        await provider.fetchSalesExecitiveAddCustomer(
+                            '', context,
+                            region: targetRegion);
+                      } else {
+                        String selectedRouteNo =
+                            (provider.selectedPhoneOrderRouteId != null &&
+                                    provider
+                                        .selectedPhoneOrderRouteId!.isNotEmpty)
+                                ? provider.selectedPhoneOrderRouteId!
+                                : value.selectedCustomerRouteName;
 
-                          String selectedRouteId = value.selectedCustomerRouteId;
-                          if (provider.selectedPhoneOrderRouteId != null &&
-                              provider.selectedPhoneOrderRouteId!.isNotEmpty) {
-                            final matchedRoute = provider.phoneOrderRoutesList.firstWhere(
-                              (r) => r['routeNumber'] == provider.selectedPhoneOrderRouteId,
-                              orElse: () => <String, dynamic>{},
-                            );
-                            if (matchedRoute.isNotEmpty && matchedRoute['routeId'] != null) {
-                              selectedRouteId = matchedRoute['routeId']!.toString();
-                            }
-                          }
-
-                          final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
-                              ? provider.selectedPhoneOrderRegionName!
-                              : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName);
-
-                          await provider.fetchSalesExecitiveData(
-                            '',
-                            context,
-                            selectedRouteId,
-                            selectedRouteNo,
-                            region: targetRegion,
+                        String selectedRouteId = value.selectedCustomerRouteId;
+                        if (provider.selectedPhoneOrderRouteId != null &&
+                            provider.selectedPhoneOrderRouteId!.isNotEmpty) {
+                          final matchedRoute =
+                              provider.phoneOrderRoutesList.firstWhere(
+                            (r) =>
+                                r['routeNumber'] ==
+                                provider.selectedPhoneOrderRouteId,
+                            orElse: () => <String, dynamic>{},
                           );
+                          if (matchedRoute.isNotEmpty &&
+                              matchedRoute['routeId'] != null) {
+                            selectedRouteId =
+                                matchedRoute['routeId']!.toString();
+                          }
                         }
+
+                        final targetRegion = (from == 'newcustomer')
+                            ? provider.regionName
+                            : (value.selectedCustomerRegion.isNotEmpty
+                                ? value.selectedCustomerRegion
+                                : (provider.selectedPhoneOrderRegionName !=
+                                            null &&
+                                        provider.selectedPhoneOrderRegionName!
+                                            .isNotEmpty
+                                    ? provider.selectedPhoneOrderRegionName!
+                                    : provider.regionName));
+
+                        await provider.fetchSalesExecitiveData(
+                          '',
+                          context,
+                          selectedRouteId,
+                          selectedRouteNo,
+                          region: targetRegion,
+                        );
+                      }
 
                       hideLoader(context);
                       loaderShown = false;
-                      selectStaffListShiftLocationSalesExecutive(context,'', jobRolesList: provider.jobRollsList);
-                    }
-                    else{
+                      selectStaffListShiftLocationSalesExecutive(context, '',
+                          jobRolesList: provider.jobRollsList);
+                    } else {
                       hideLoader(context);
                       loaderShown = false;
                     }
@@ -184,10 +227,8 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                       hideLoader(context);
                     }
                   }
-                }
-              );
-            }
-          ),
+                });
+          }),
         ),
         Text_Widget(
           text: provider.jobRollsList[index].jobRollName,
@@ -201,17 +242,21 @@ class Assigncheckboxforcustomer extends StatelessWidget {
 }
 
 class AssignCheckBoxForOtherCall extends StatelessWidget {
-  String from;String routeId,routeNo;
+  String from;
+  String routeId, routeNo;
 
-  AssignCheckBoxForOtherCall({required this.from,required this.routeId,required this.routeNo,super.key});
+  AssignCheckBoxForOtherCall(
+      {required this.from,
+      required this.routeId,
+      required this.routeNo,
+      super.key});
 
   @override
   Widget build(BuildContext context) {
-    print(from+"kfmglnmflnmlf nblfgm");
+    print(from + "kfmglnmflnmlf nblfgm");
 
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context123, provider, child) {
-
         if (provider.isLoadingJobRoles) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -224,13 +269,27 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
 
         return Column(
           children: [
-            for (int i = 0; i < provider.fetchOtherCallJobRolesList.length; i += 4)
+            for (int i = 0;
+                i < provider.fetchOtherCallJobRolesList.length;
+                i += 4)
               Row(
                 children: [
-          !provider.showRouteDropdown? const SizedBox():routeSelectionDropdown(context, provider, customerRegion: context.read<ActivityLogsProvider>().selectedCustomerRegion),
-                  for (int j = 0; j < 4 && (i + j) < provider.fetchOtherCallJobRolesList.length; j++) ...[
-                    _buildCheckbox(context, provider, i + j,from,routeId,routeNo),
-                    if (j < 4 && (i + j + 1) < provider.fetchOtherCallJobRolesList.length) sizedBoxWT25,
+                  !provider.showRouteDropdown
+                      ? const SizedBox()
+                      : routeSelectionDropdown(context, provider,
+                          customerRegion: context
+                              .read<ActivityLogsProvider>()
+                              .selectedCustomerRegion),
+                  for (int j = 0;
+                      j < 4 &&
+                          (i + j) < provider.fetchOtherCallJobRolesList.length;
+                      j++) ...[
+                    _buildCheckbox(
+                        context, provider, i + j, from, routeId, routeNo),
+                    if (j < 4 &&
+                        (i + j + 1) <
+                            provider.fetchOtherCallJobRolesList.length)
+                      sizedBoxWT25,
                   ],
                 ],
               ),
@@ -240,124 +299,166 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
     );
   }
 
-  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index,String from,String routeId,String routeNo) {
-    print(from+"mhhltmlnmtlnm");
+  Widget _buildCheckbox(
+      BuildContext context,
+      CustomerCareWebMainProvider provider,
+      int index,
+      String from,
+      String routeId,
+      String routeNo) {
+    print(from + "mhhltmlnmtlnm");
     return Row(
       children: [
         Transform.scale(
           scale: 0.99,
-
           child: Consumer<ActivityLogsProvider>(
-              builder: (context23,value,child) {
-                print( provider.fetchOtherCallJobRolesList.map((e) => e.jobRollName,));
-                print( "provider.jobRollsList.map((e) => e.jobRollName,)");
-                return Checkbox(
-                    value: provider.fetchOtherCallJobRolesList[index].isJobRollSelected,
-                    activeColor: blue8ED0,
-                    onChanged: (bool? newValue) async {
-                      // if (newValue == true) {
+              builder: (context23, value, child) {
+            print(provider.fetchOtherCallJobRolesList.map(
+              (e) => e.jobRollName,
+            ));
+            print("provider.jobRollsList.map((e) => e.jobRollName,)");
+            return Checkbox(
+                value: provider
+                    .fetchOtherCallJobRolesList[index].isJobRollSelected,
+                activeColor: blue8ED0,
+                onChanged: (bool? newValue) async {
+                  if (newValue == false) {
+                    provider.selectedAgents.clear();
+                    provider.selectedExecutive.clear();
+                    provider.selectedPhoneOrderRouteId = null;
+                    provider.selectedAll = false;
+                    provider.selectSalesExecutiveAll = false;
+                    provider.fetchOtherCallJobRolesList[index]
+                        .isJobRollSelected = false;
+                    provider.notifyListeners();
+                    return;
+                  }
 
-                      provider.selectedAgents.clear();
-                      provider. selectedAll = false;
-                      provider.notifyListeners();
-                      provider.selectOtherCallSingleRole(index);
-                      showLoaderDialog(context);
+                  provider.selectedAgents.clear();
+                  provider.selectedExecutive.clear();
+                  provider.selectedAll = false;
+                  provider.selectSalesExecutiveAll = false;
+                  provider.notifyListeners();
+                  provider.selectOtherCallSingleRole(index);
+                  showLoaderDialog(context);
 
-                      print("dddddddddd");
-                      print(provider.fetchOtherCallJobRolesList[index].jobRollName);
+                  print("dddddddddd");
+                  print(provider.fetchOtherCallJobRolesList[index].jobRollName);
 
+                  if (provider.fetchOtherCallJobRolesList[index].jobRollName ==
+                      'Sales Manager') {
+                    final targetRegion = (from == 'newcustomer')
+                        ? provider.regionName
+                        : (value.selectedCustomerRegion.isNotEmpty
+                            ? value.selectedCustomerRegion
+                            : (provider.selectedPhoneOrderRegionName != null &&
+                                    provider.selectedPhoneOrderRegionName!
+                                        .isNotEmpty
+                                ? provider.selectedPhoneOrderRegionName!
+                                : provider.regionName));
+                    await provider.fetchSalesMangerData(
+                        '', context, value.selectedCustomerRouteId,
+                        region: targetRegion);
+                    hideLoader(context);
 
-                        if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Sales Manager'){
-                        final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
-                            ? provider.selectedPhoneOrderRegionName!
-                            : (from == 'newcustomer'
-                                ? provider.regionName
-                                : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName));
-                        await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId, region: targetRegion);
-                        hideLoader(context);
+                    selectStaffList(context, '',
+                        jobRolesList: provider.fetchOtherCallJobRolesList);
+                  } else if (provider
+                          .fetchOtherCallJobRolesList[index].jobRollName ==
+                      'Route') {
+                    print("efffffffffff");
+                    provider.routeController.clear();
+                    await provider.fetchRoutesData(context);
 
-                        selectStaffList(context,'', jobRolesList: provider.fetchOtherCallJobRolesList);
-                      }
-                        else  if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Route'  ) {
-                        print("efffffffffff");
-                        provider.routeController.clear();
-                        await provider.fetchRoutesData(context);
+                    print("efffffffffff");
 
-                        print("efffffffffff");
+                    hideLoader(context);
+                    print("vvvvvvvvvvv");
 
-                        hideLoader(context);
-                        print("vvvvvvvvvvv");
+                    // WidgetsBinding.instance.addPostFrameCallback((_) {
+                    //   if (context.mounted) {
+                    // selectStaffList(context,'');
+                    // await provider.fetchRoutesData(context);
 
-                        // WidgetsBinding.instance.addPostFrameCallback((_) {
-                        //   if (context.mounted) {
-                        // selectStaffList(context,'');
-                        // await provider.fetchRoutesData(context);
+                    print("ssssssssssss");
 
-                        print("ssssssssssss");
-
-                        showRouteSelectionAlert(context23, provider, customerRegion: value.selectedCustomerRegion, jobRolesList: provider.fetchOtherCallJobRolesList);
-                        // }
-                        // });
-                      }
-                      else if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Sales Executive'){
-                        print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
-                        print(value.selectedCustomerRouteName+"dhdkfkhdfjk");
-                        print(value.selectedCustomerRouteNO+"7465783468t3u4ygu");
-                        print(value.selectedCustomerRouteId+"635gfjwefjwevfjewvfjh");
-                        if(from=="newcustomer") {
-                          print("fghekgjhghehgiehgi");
-                          await provider.fetchSalesExecitiveAddCustomer('', context, region: provider.regionName);
-                        }
-                        else {
-                          String selectedRouteNo = (provider.selectedPhoneOrderRouteId != null &&
-                                  provider.selectedPhoneOrderRouteId!.isNotEmpty)
+                    showRouteSelectionAlert(context23, provider,
+                        customerRegion: value.selectedCustomerRegion,
+                        jobRolesList: provider.fetchOtherCallJobRolesList);
+                    // }
+                    // });
+                  } else if (provider
+                          .fetchOtherCallJobRolesList[index].jobRollName ==
+                      'Sales Executive') {
+                    print(
+                        "provider.fetchShiftLocationJobRolesList[index].jobRollName");
+                    print(value.selectedCustomerRouteName + "dhdkfkhdfjk");
+                    print(value.selectedCustomerRouteNO + "7465783468t3u4ygu");
+                    print(value.selectedCustomerRouteId +
+                        "635gfjwefjwevfjewvfjh");
+                    if (from == "newcustomer") {
+                      print("fghekgjhghehgiehgi");
+                      await provider.fetchSalesExecitiveAddCustomer('', context,
+                          region: provider.regionName);
+                    } else {
+                      String selectedRouteNo =
+                          (provider.selectedPhoneOrderRouteId != null &&
+                                  provider
+                                      .selectedPhoneOrderRouteId!.isNotEmpty)
                               ? provider.selectedPhoneOrderRouteId!
                               : value.selectedCustomerRouteName;
 
-                          String selectedRouteId = value.selectedCustomerRouteId;
-                          if (provider.selectedPhoneOrderRouteId != null &&
-                              provider.selectedPhoneOrderRouteId!.isNotEmpty) {
-                            final matchedRoute = provider.phoneOrderRoutesList.firstWhere(
-                              (r) => r['routeNumber'] == provider.selectedPhoneOrderRouteId,
-                              orElse: () => <String, dynamic>{},
-                            );
-                            if (matchedRoute.isNotEmpty && matchedRoute['routeId'] != null) {
-                              selectedRouteId = matchedRoute['routeId']!.toString();
-                            }
-                          }
-
-                          final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
-                              ? provider.selectedPhoneOrderRegionName!
-                              : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName);
-
-                          await provider.fetchSalesExecitiveData(
-                            '',
-                            context,
-                            selectedRouteId,
-                            selectedRouteNo,
-                            region: targetRegion,
-                          );
+                      String selectedRouteId = value.selectedCustomerRouteId;
+                      if (provider.selectedPhoneOrderRouteId != null &&
+                          provider.selectedPhoneOrderRouteId!.isNotEmpty) {
+                        final matchedRoute =
+                            provider.phoneOrderRoutesList.firstWhere(
+                          (r) =>
+                              r['routeNumber'] ==
+                              provider.selectedPhoneOrderRouteId,
+                          orElse: () => <String, dynamic>{},
+                        );
+                        if (matchedRoute.isNotEmpty &&
+                            matchedRoute['routeId'] != null) {
+                          selectedRouteId = matchedRoute['routeId']!.toString();
                         }
+                      }
 
+                      final targetRegion = (from == 'newcustomer')
+                          ? provider.regionName
+                          : (value.selectedCustomerRegion.isNotEmpty
+                              ? value.selectedCustomerRegion
+                              : (provider.selectedPhoneOrderRegionName !=
+                                          null &&
+                                      provider.selectedPhoneOrderRegionName!
+                                          .isNotEmpty
+                                  ? provider.selectedPhoneOrderRegionName!
+                                  : provider.regionName));
 
-                        print("im seletceddddddd1111111111 ");
-                        hideLoader(context);
-
-                        selectStaffListShiftLocationSalesExecutive(context,'', jobRolesList: provider.fetchOtherCallJobRolesList);
-                      }   else{
-                          hideLoader(context);
-                        }
-
-
-
-
-
-                      print("vmbjdd ${provider.jobRollsList[index].jobRollID}");// Call method to select only this role
+                      await provider.fetchSalesExecitiveData(
+                        '',
+                        context,
+                        selectedRouteId,
+                        selectedRouteNo,
+                        region: targetRegion,
+                      );
                     }
-                  // },
+
+                    print("im seletceddddddd1111111111 ");
+                    hideLoader(context);
+
+                    selectStaffListShiftLocationSalesExecutive(context, '',
+                        jobRolesList: provider.fetchOtherCallJobRolesList);
+                  } else {
+                    hideLoader(context);
+                  }
+
+                  print(
+                      "vmbjdd ${provider.jobRollsList[index].jobRollID}"); // Call method to select only this role
+                }
+                // },
                 );
-              }
-          ),
+          }),
         ),
         Text_Widget(
           text: provider.fetchOtherCallJobRolesList[index].jobRollName,
@@ -369,28 +470,33 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
     );
   }
 }
+
 Widget routeSelectionDropdown(
-    BuildContext context,
-    CustomerCareWebMainProvider provider, {
-    String? customerRegion,
+  BuildContext context,
+  CustomerCareWebMainProvider provider, {
+  String? customerRegion,
 }) {
   String searchQuery = '';
 
   return StatefulBuilder(
     builder: (context, setState) {
-      final targetRegion = (customerRegion != null && customerRegion.trim().isNotEmpty)
-          ? customerRegion.trim().toLowerCase()
-          : (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.trim().isNotEmpty)
-              ? provider.selectedPhoneOrderRegionName!.trim().toLowerCase()
-              : provider.regionName.trim().isNotEmpty
-                  ? provider.regionName.trim().toLowerCase()
-                  : provider.regionId.trim().toLowerCase();
+      final targetRegion =
+          (customerRegion != null && customerRegion.trim().isNotEmpty)
+              ? customerRegion.trim().toLowerCase()
+              : (provider.selectedPhoneOrderRegionName != null &&
+                      provider.selectedPhoneOrderRegionName!.trim().isNotEmpty)
+                  ? provider.selectedPhoneOrderRegionName!.trim().toLowerCase()
+                  : provider.regionName.trim().isNotEmpty
+                      ? provider.regionName.trim().toLowerCase()
+                      : provider.regionId.trim().toLowerCase();
 
       final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
         final routeNumber =
             route['routeNumber']?.toString().toLowerCase() ?? '';
-        final routeRegionId = route['regionId']?.toString().trim().toLowerCase() ?? '';
-        final routeRegionName = route['regionName']?.toString().trim().toLowerCase() ?? '';
+        final routeRegionId =
+            route['regionId']?.toString().trim().toLowerCase() ?? '';
+        final routeRegionName =
+            route['regionName']?.toString().trim().toLowerCase() ?? '';
 
         bool matchesRegion = true;
         if (targetRegion.isNotEmpty) {
@@ -420,7 +526,6 @@ Widget routeSelectionDropdown(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-
             // 🔍 SEARCH
             TextField(
               decoration: const InputDecoration(
@@ -435,49 +540,46 @@ Widget routeSelectionDropdown(
             provider.routesLoader
                 ? const CircularProgressIndicator()
                 : SizedBox(
-              height: 200,
-              child: ListView.builder(
-                itemCount: filteredRoutes.length,
-                itemBuilder: (context, index) {
-                  final route = filteredRoutes[index];
-                  final routeNo =
-                  route['routeNumber'].toString();
+                    height: 200,
+                    child: ListView.builder(
+                      itemCount: filteredRoutes.length,
+                      itemBuilder: (context, index) {
+                        final route = filteredRoutes[index];
+                        final routeNo = route['routeNumber'].toString();
 
-                  final isSelected =
-                      provider.selectedPhoneOrderRouteId == routeNo;
+                        final isSelected =
+                            provider.selectedPhoneOrderRouteId == routeNo;
 
-                  return InkWell(
-                    onTap: () {
-                      provider.selectedPhoneOrderRouteId = routeNo;
-                      provider.selectedPhoneOrderRegionId =
-                          route['regionId'] ?? '';
-                      provider.selectedPhoneOrderRegionName =
-                          route['regionName'] ?? '';
+                        return InkWell(
+                          onTap: () {
+                            provider.selectedPhoneOrderRouteId = routeNo;
+                            provider.selectedPhoneOrderRegionId =
+                                route['regionId'] ?? '';
+                            provider.selectedPhoneOrderRegionName =
+                                route['regionName'] ?? '';
 
-                      provider.toggleRouteDropdown(false);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      margin: const EdgeInsets.symmetric(vertical: 3),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? Colors.blue.shade50
-                            : null,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        "Route : $routeNo",
-                        style: TextStyle(
-                          fontWeight: isSelected
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                        ),
-                      ),
+                            provider.toggleRouteDropdown(false);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            margin: const EdgeInsets.symmetric(vertical: 3),
+                            decoration: BoxDecoration(
+                              color: isSelected ? Colors.blue.shade50 : null,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              "Route : $routeNo",
+                              style: TextStyle(
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
-            ),
+                  ),
           ],
         ),
       );
@@ -485,19 +587,20 @@ Widget routeSelectionDropdown(
   );
 }
 
-
 class AssignCheckBoxForRaiseTicket extends StatelessWidget {
   String from;
   String? selectedComplaint;
   // String routeId,routeNo;
 
-  AssignCheckBoxForRaiseTicket({required this.from,required this.selectedComplaint,
-    // required this.routeId,required this.routeNo,
-    super.key});
+  AssignCheckBoxForRaiseTicket(
+      {required this.from,
+      required this.selectedComplaint,
+      // required this.routeId,required this.routeNo,
+      super.key});
 
   @override
   Widget build(BuildContext context) {
-    print(from+"kfmglnmflnmlf nblfgm");
+    print(from + "kfmglnmflnmlf nblfgm");
 
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider, child) {
@@ -511,15 +614,24 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
           return const Center(child: Text('No job roles available'));
         }
 
-
         return Column(
           children: [
-            for (int i = 0; i < provider.fetchRaiseTicketJobRolesList.length; i += 4)
+            for (int i = 0;
+                i < provider.fetchRaiseTicketJobRolesList.length;
+                i += 4)
               Row(
                 children: [
-                  for (int j = 0; j < 4 && (i + j) < provider.fetchRaiseTicketJobRolesList.length; j++) ...[
-                      _buildCheckbox(context, provider, i + j,from,provider.chosenComplaint),//,routeId,routeNo),
-                    if (j < 4 && (i + j + 1) < provider.fetchRaiseTicketJobRolesList.length) sizedBoxWT25,
+                  for (int j = 0;
+                      j < 4 &&
+                          (i + j) <
+                              provider.fetchRaiseTicketJobRolesList.length;
+                      j++) ...[
+                    _buildCheckbox(context, provider, i + j, from,
+                        provider.chosenComplaint), //,routeId,routeNo),
+                    if (j < 4 &&
+                        (i + j + 1) <
+                            provider.fetchRaiseTicketJobRolesList.length)
+                      sizedBoxWT25,
                   ],
                 ],
               ),
@@ -530,13 +642,14 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
   }
 
   RenderObjectWidget _buildCheckbox(
-      BuildContext context,
-      CustomerCareWebMainProvider provider,
-      int index,
-      String from,
-      String? selectedComplaint,
-      )  {
-    print("$from mhhltmlnmtlnm provider.chosenComplaint ${provider.chosenComplaint}");
+    BuildContext context,
+    CustomerCareWebMainProvider provider,
+    int index,
+    String from,
+    String? selectedComplaint,
+  ) {
+    print(
+        "$from mhhltmlnmtlnm provider.chosenComplaint ${provider.chosenComplaint}");
 
     final bool isRouteAllowed = provider.chosenComplaint == 'Other' ||
         provider.chosenComplaint == 'Replacement';
@@ -548,8 +661,10 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
       }
     }
 
-    if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Sales Executive') {
-      if (provider.chosenComplaint == null || !(provider.chosenComplaint == 'Other')) {
+    if (provider.fetchRaiseTicketJobRolesList[index].jobRollName ==
+        'Sales Executive') {
+      if (provider.chosenComplaint == null ||
+          !(provider.chosenComplaint == 'Other')) {
         return SizedBox.shrink();
       }
     }
@@ -561,17 +676,34 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
           child: Consumer<ActivityLogsProvider>(
             builder: (context, value, child) {
               return Checkbox(
-                value: provider.fetchRaiseTicketJobRolesList[index].isJobRollSelected,
+                value: provider
+                    .fetchRaiseTicketJobRolesList[index].isJobRollSelected,
                 activeColor: blue8ED0,
                 onChanged: (bool? newValue) async {
+                  if (newValue == false) {
+                    provider.selectedAgents.clear();
+                    provider.selectedExecutive.clear();
+                    provider.selectedPhoneOrderRouteId = null;
+                    provider.selectedAll = false;
+                    provider.selectSalesExecutiveAll = false;
+                    provider.fetchRaiseTicketJobRolesList[index]
+                        .isJobRollSelected = false;
+                    provider.notifyListeners();
+                    return;
+                  }
+
                   provider.selectedAgents.clear();
+                  provider.selectedExecutive.clear();
                   provider.selectedAll = false;
+                  provider.selectSalesExecutiveAll = false;
                   provider.notifyListeners();
 
                   provider.selectRaiseTicketSingleRole(index);
 
                   // 🔵 Show route selection alert only when Route checkbox is checked
-                  if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Route' && 
+                  if (provider.fetchRaiseTicketJobRolesList[index]
+                              .jobRollName ==
+                          'Route' &&
                       newValue == true &&
                       isRouteAllowed) {
                     provider.routeController.clear();
@@ -579,44 +711,72 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
                     // Show route selection alert only once when checkbox is checked
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (context.mounted) {
-                        showRouteSelectionAlert(context, provider, customerRegion: value.selectedCustomerRegion, jobRolesList: provider.fetchRaiseTicketJobRolesList);
+                        showRouteSelectionAlert(context, provider,
+                            customerRegion: value.selectedCustomerRegion,
+                            jobRolesList:
+                                provider.fetchRaiseTicketJobRolesList);
                       }
                     });
                   }
 
-                  final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
-                      ? provider.selectedPhoneOrderRegionName!
-                      : (from == 'newcustomer'
-                          ? provider.regionName
-                          : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName));
+                  final targetRegion = (from == 'newcustomer')
+                      ? provider.regionName
+                      : (value.selectedCustomerRegion.isNotEmpty
+                          ? value.selectedCustomerRegion
+                          : (provider.selectedPhoneOrderRegionName != null &&
+                                  provider
+                                      .selectedPhoneOrderRegionName!.isNotEmpty
+                              ? provider.selectedPhoneOrderRegionName!
+                              : provider.regionName));
 
-                  if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Sales Manager') {
-                    await provider.fetchSalesMangerData('', context, value.selectedCustomerRouteId, region: targetRegion);
-                    selectStaffList(context, '', jobRolesList: provider.fetchRaiseTicketJobRolesList);
-                  } else if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Sales Executive') {
+                  if (provider
+                          .fetchRaiseTicketJobRolesList[index].jobRollName ==
+                      'Sales Manager') {
+                    await provider.fetchSalesMangerData(
+                        '', context, value.selectedCustomerRouteId,
+                        region: targetRegion);
+                    selectStaffList(context, '',
+                        jobRolesList: provider.fetchRaiseTicketJobRolesList);
+                  } else if (provider
+                          .fetchRaiseTicketJobRolesList[index].jobRollName ==
+                      'Sales Executive') {
                     if (from == "newcustomer") {
-                      await provider.fetchSalesExecitiveAddCustomer('', context, region: targetRegion);
+                      await provider.fetchSalesExecitiveAddCustomer('', context,
+                          region: targetRegion);
                     } else {
-                      String selectedRouteNo = (provider.selectedPhoneOrderRouteId != null &&
-                              provider.selectedPhoneOrderRouteId!.isNotEmpty)
-                          ? provider.selectedPhoneOrderRouteId!
-                          : value.selectedCustomerRouteName;
+                      String selectedRouteNo =
+                          (provider.selectedPhoneOrderRouteId != null &&
+                                  provider
+                                      .selectedPhoneOrderRouteId!.isNotEmpty)
+                              ? provider.selectedPhoneOrderRouteId!
+                              : value.selectedCustomerRouteName;
 
                       String selectedRouteId = value.selectedCustomerRouteId;
                       if (provider.selectedPhoneOrderRouteId != null &&
                           provider.selectedPhoneOrderRouteId!.isNotEmpty) {
-                        final matchedRoute = provider.phoneOrderRoutesList.firstWhere(
-                          (r) => r['routeNumber'] == provider.selectedPhoneOrderRouteId,
+                        final matchedRoute =
+                            provider.phoneOrderRoutesList.firstWhere(
+                          (r) =>
+                              r['routeNumber'] ==
+                              provider.selectedPhoneOrderRouteId,
                           orElse: () => <String, dynamic>{},
                         );
-                        if (matchedRoute.isNotEmpty && matchedRoute['routeId'] != null) {
+                        if (matchedRoute.isNotEmpty &&
+                            matchedRoute['routeId'] != null) {
                           selectedRouteId = matchedRoute['routeId']!.toString();
                         }
                       }
 
-                      final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
-                          ? provider.selectedPhoneOrderRegionName!
-                          : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName);
+                      final targetRegion = (from == 'newcustomer')
+                          ? provider.regionName
+                          : (value.selectedCustomerRegion.isNotEmpty
+                              ? value.selectedCustomerRegion
+                              : (provider.selectedPhoneOrderRegionName !=
+                                          null &&
+                                      provider.selectedPhoneOrderRegionName!
+                                          .isNotEmpty
+                                  ? provider.selectedPhoneOrderRegionName!
+                                  : provider.regionName));
 
                       await provider.fetchSalesExecitiveData(
                         '',
@@ -626,10 +786,12 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
                         region: targetRegion,
                       );
                     }
-                    selectStaffListRaiseTicketSalesExecutive(context, '', jobRolesList: provider.fetchRaiseTicketJobRolesList);
+                    selectStaffListRaiseTicketSalesExecutive(context, '',
+                        jobRolesList: provider.fetchRaiseTicketJobRolesList);
                   }
 
-                  print("Selected JobRoleID: ${provider.fetchRaiseTicketJobRolesList[index].jobRollID}");
+                  print(
+                      "Selected JobRoleID: ${provider.fetchRaiseTicketJobRolesList[index].jobRollID}");
                 },
               );
             },
@@ -644,10 +806,10 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
       ],
     );
   }
-
 }
 
-void selectStaffList(BuildContext context, String customer, {List<JobRolls>? jobRolesList}) {
+void selectStaffList(BuildContext context, String customer,
+    {List<JobRolls>? jobRolesList}) {
   var height = MediaQuery.of(context).size.height;
 
   showDialog(
@@ -663,7 +825,9 @@ void selectStaffList(BuildContext context, String customer, {List<JobRolls>? job
               builder: (context1, provider, child) {
                 // Filter the salesAgentList based on searchQuery
                 final filteredAgents = provider.salesAgentList.where((agent) {
-                  return agent.agentName.toLowerCase().contains(searchQuery.toLowerCase());
+                  return agent.agentName
+                      .toLowerCase()
+                      .contains(searchQuery.toLowerCase());
                 }).toList();
 
                 return Container(
@@ -690,11 +854,14 @@ void selectStaffList(BuildContext context, String customer, {List<JobRolls>? job
                           ),
                           GestureDetector(
                             onTap: () {
-                              final activeList = jobRolesList ?? provider.jobRollsList;
+                              final activeList =
+                                  jobRolesList ?? provider.jobRollsList;
                               if (activeList.isNotEmpty) {
-                                final managerRoleIndex = activeList.indexWhere((r) => r.jobRollName == 'Sales Manager');
+                                final managerRoleIndex = activeList.indexWhere(
+                                    (r) => r.jobRollName == 'Sales Manager');
                                 if (managerRoleIndex != -1) {
-                                  activeList[managerRoleIndex].isJobRollSelected = false;
+                                  activeList[managerRoleIndex]
+                                      .isJobRollSelected = false;
                                 }
 
                                 provider.selectedAgents.clear();
@@ -702,7 +869,7 @@ void selectStaffList(BuildContext context, String customer, {List<JobRolls>? job
                                 provider.notifyListeners();
                               }
                               Navigator.pop(context);
-                            } ,
+                            },
                             child: const Icon(Icons.close, size: 20),
                           ),
                         ],
@@ -727,109 +894,147 @@ void selectStaffList(BuildContext context, String customer, {List<JobRolls>? job
                       ),
                       const SizedBox(height: 10),
                       provider.isLoadingAgents
-                        ? const Center(child: CircularProgressIndicator(color: Colors.blue))
-                        : Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: SizedBox(
-                        height: 250,
-                        child: filteredAgents.isEmpty
-                            ? const Center(child: Text('No Sales Managers found'))
-                            : ListView.builder(
-                          shrinkWrap: true,
-                          physics: const ScrollPhysics(),
-                          itemCount: filteredAgents.length + (searchQuery.isEmpty ? 1 : 0), // +1 for "All" only when not searching
-                          itemBuilder: (context, index) {
-                            if (searchQuery.isEmpty && index == 0) {
-                              // All Option
-                              final isSelected = provider.selectedAll;
-                              return GestureDetector(
-                                onTap: () {
-                                  provider.selectAllAgents();
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: const Text(
-                                    "All Sales Managers",
-                                    style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                  ),
-                                ),
-                              );
-                            } else {
-                              final agent = filteredAgents[index - (searchQuery.isEmpty ? 1 : 0)];
-                              final isSelected = provider.isAgentSelected(agent);
+                          ? const Center(
+                              child:
+                                  CircularProgressIndicator(color: Colors.blue))
+                          : Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: SizedBox(
+                                height: 250,
+                                child: filteredAgents.isEmpty
+                                    ? const Center(
+                                        child: Text('No Sales Managers found'))
+                                    : ListView.builder(
+                                        shrinkWrap: true,
+                                        physics: const ScrollPhysics(),
+                                        itemCount: filteredAgents.length +
+                                            (searchQuery.isEmpty
+                                                ? 1
+                                                : 0), // +1 for "All" only when not searching
+                                        itemBuilder: (context, index) {
+                                          if (searchQuery.isEmpty &&
+                                              index == 0) {
+                                            // All Option
+                                            final isSelected =
+                                                provider.selectedAll;
+                                            return GestureDetector(
+                                              onTap: () {
+                                                provider.selectAllAgents();
+                                              },
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 12,
+                                                        horizontal: 10),
+                                                decoration: BoxDecoration(
+                                                  color: isSelected
+                                                      ? const Color(0xffDBF3FF)
+                                                      : Colors.transparent,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                ),
+                                                child: const Text(
+                                                  "All Sales Managers",
+                                                  style: TextStyle(
+                                                      color: Color(0xff545454),
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                      fontSize: 14),
+                                                ),
+                                              ),
+                                            );
+                                          } else {
+                                            final agent = filteredAgents[index -
+                                                (searchQuery.isEmpty ? 1 : 0)];
+                                            final isSelected =
+                                                provider.isAgentSelected(agent);
 
-                              return GestureDetector(
-                                onTap: () {
-                                  print(agent.agentID);
-                                  print("dsfdsdgffsg");
-                                  provider.toggleAgentSelection(agent);
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    agent.agentName,
-                                    style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                  ),
-                                ),
-                              );
-                            }
-                          },
-                        ),
-                      ),
-                    ),
+                                            return GestureDetector(
+                                              onTap: () {
+                                                print(agent.agentID);
+                                                print("dsfdsdgffsg");
+                                                provider.toggleAgentSelection(
+                                                    agent);
+                                              },
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 12,
+                                                        horizontal: 10),
+                                                decoration: BoxDecoration(
+                                                  color: isSelected
+                                                      ? const Color(0xffDBF3FF)
+                                                      : Colors.transparent,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                ),
+                                                child: Text(
+                                                  agent.agentName,
+                                                  style: const TextStyle(
+                                                      color: Color(0xff545454),
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                      fontSize: 14),
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        },
+                                      ),
+                              ),
+                            ),
                       const SizedBox(height: 16),
                       Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            height: 45,
-                            decoration: BoxDecoration(
-                              color: Colors.grey[200],
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              provider.selectedAll
-                                  ? "All Sales Managers"
-                                  : provider.selectedAgents.map((a) => a.agentName).join(', '),
-                              style: const TextStyle(color: Color(0xff545454), fontSize: 12, fontWeight: FontWeight.w400),
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              height: 45,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[200],
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                provider.selectedAll
+                                    ? "All Sales Managers"
+                                    : provider.selectedAgents
+                                        .map((a) => a.agentName)
+                                        .join(', '),
+                                style: const TextStyle(
+                                    color: Color(0xff545454),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400),
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        GestureDetector(
-                          onTap: () {
-                            if (provider.selectedAgents.isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Please assign to at least one staff"),
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
-                            } else {
-                              Navigator.pop(context); // close the dialog
-                              // Proceed with assignment logic here
-                            }
+                          const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: () {
+                              if (provider.selectedAgents.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                        "Please assign to at least one staff"),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              } else {
+                                Navigator.pop(context); // close the dialog
+                                // Proceed with assignment logic here
+                              }
 
-                            // Send selected agents logic
-                          },
-                          child: const CircleAvatar(
-                            backgroundColor: Colors.indigo,
-                            radius: 22,
-                            child: Icon(Icons.send, color: Colors.white),
+                              // Send selected agents logic
+                            },
+                            child: const CircleAvatar(
+                              backgroundColor: Colors.indigo,
+                              radius: 22,
+                              child: Icon(Icons.send, color: Colors.white),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                       const SizedBox(height: 16),
                     ],
                   ),
@@ -843,65 +1048,64 @@ void selectStaffList(BuildContext context, String customer, {List<JobRolls>? job
   );
 }
 
+/// Buttons
+// Row(
+//   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//   children: [
+//     /// To All
+//     Expanded(
+//       child: ElevatedButton(
+//         onPressed: () {
+//           provider.addCustomerMessageToFirestore(
+//             customerId: customer,
+//             context: context,
+//             from: "ToAll",
+//           );
+//         },
+//         style: ElevatedButton.styleFrom(
+//           backgroundColor: Colors.blue,
+//           foregroundColor: Colors.white,
+//           shape: RoundedRectangleBorder(
+//             borderRadius: BorderRadius.circular(30),
+//           ),
+//           padding: const EdgeInsets.symmetric(vertical: 12),
+//         ),
+//         child: const Text("To All"),
+//       ),
+//     ),
+//
+//     const SizedBox(width: 12),
+//
+//     /// Submit
+//     Expanded(
+//       child: ElevatedButton(
+//         onPressed: provider.selectedAgent == null
+//             ? null
+//             : () {
+//           provider.addCustomerMessageToFirestore(
+//             customerId: customer,
+//             context: context,
+//             from: "ToOne",
+//             selectedAgentID: provider.selectedAgent!.agentID,
+//           );
+//         },
+//         style: ElevatedButton.styleFrom(
+//           backgroundColor: provider.selectedAgent == null
+//               ? Colors.grey[300]
+//               : Colors.grey[600],
+//           foregroundColor: Colors.white,
+//           shape: RoundedRectangleBorder(
+//             borderRadius: BorderRadius.circular(30),
+//           ),
+//           padding: const EdgeInsets.symmetric(vertical: 12),
+//         ),
+//         child: const Text("Submit"),
+//       ),
+//     ),
+//   ],
+// ),
 
-  /// Buttons
-  // Row(
-  //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //   children: [
-  //     /// To All
-  //     Expanded(
-  //       child: ElevatedButton(
-  //         onPressed: () {
-  //           provider.addCustomerMessageToFirestore(
-  //             customerId: customer,
-  //             context: context,
-  //             from: "ToAll",
-  //           );
-  //         },
-  //         style: ElevatedButton.styleFrom(
-  //           backgroundColor: Colors.blue,
-  //           foregroundColor: Colors.white,
-  //           shape: RoundedRectangleBorder(
-  //             borderRadius: BorderRadius.circular(30),
-  //           ),
-  //           padding: const EdgeInsets.symmetric(vertical: 12),
-  //         ),
-  //         child: const Text("To All"),
-  //       ),
-  //     ),
-  //
-  //     const SizedBox(width: 12),
-  //
-  //     /// Submit
-  //     Expanded(
-  //       child: ElevatedButton(
-  //         onPressed: provider.selectedAgent == null
-  //             ? null
-  //             : () {
-  //           provider.addCustomerMessageToFirestore(
-  //             customerId: customer,
-  //             context: context,
-  //             from: "ToOne",
-  //             selectedAgentID: provider.selectedAgent!.agentID,
-  //           );
-  //         },
-  //         style: ElevatedButton.styleFrom(
-  //           backgroundColor: provider.selectedAgent == null
-  //               ? Colors.grey[300]
-  //               : Colors.grey[600],
-  //           foregroundColor: Colors.white,
-  //           shape: RoundedRectangleBorder(
-  //             borderRadius: BorderRadius.circular(30),
-  //           ),
-  //           padding: const EdgeInsets.symmetric(vertical: 12),
-  //         ),
-  //         child: const Text("Submit"),
-  //       ),
-  //     ),
-  //   ],
-  // ),
-
-  //         Consumer<CustomerCareWebMainProvider>(
+//         Consumer<CustomerCareWebMainProvider>(
 //           builder: (context1, value100, child) {
 //             return SizedBox(
 //               width: 300,
@@ -945,9 +1149,9 @@ void selectStaffList(BuildContext context, String customer, {List<JobRolls>? job
 //           },
 //         ),
 
-
-
-void selectStaffListShiftLocationSalesExecutive(BuildContext context, String customer, {List<JobRolls>? jobRolesList}) {
+void selectStaffListShiftLocationSalesExecutive(
+    BuildContext context, String customer,
+    {List<JobRolls>? jobRolesList}) {
   print("asfdsacxzasdzxzxc");
   var height = MediaQuery.of(context).size.height;
 
@@ -998,11 +1202,14 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                           ),
                           GestureDetector(
                             onTap: () {
-                              final activeList = jobRolesList ?? provider.jobRollsList;
+                              final activeList =
+                                  jobRolesList ?? provider.jobRollsList;
                               if (activeList.isNotEmpty) {
-                                final execRoleIndex = activeList.indexWhere((r) => r.jobRollName == 'Sales Executive');
+                                final execRoleIndex = activeList.indexWhere(
+                                    (r) => r.jobRollName == 'Sales Executive');
                                 if (execRoleIndex != -1) {
-                                  activeList[execRoleIndex].isJobRollSelected = false;
+                                  activeList[execRoleIndex].isJobRollSelected =
+                                      false;
                                 }
                                 provider.selectedAgents.clear();
                                 provider.selectedAll = false;
@@ -1011,7 +1218,7 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                                 provider.notifyListeners();
                               }
                               Navigator.pop(context);
-                            } ,
+                            },
                             child: const Icon(Icons.close, size: 20),
                           ),
                         ],
@@ -1036,95 +1243,146 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                       ),
                       const SizedBox(height: 10),
                       provider.isLoadingExecutive
-                          ? const Center(child: CircularProgressIndicator(color: Colors.blue))
+                          ? const Center(
+                              child:
+                                  CircularProgressIndicator(color: Colors.blue))
                           : Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: SizedBox(
-                          height: 250,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (!isSearching && provider.recommendedExecutiveList.isNotEmpty)
-                                const Padding(
-                                  padding: EdgeInsets.only(bottom: 6, left: 4),
-                                  child: Text(
-                                    "Recommended Executives",
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xff3F9DFF),
-                                    ),
-                                  ),
-                                ),
-                              Expanded(
-                                child: filteredExecutives.isEmpty
-                                    ? Center(
+                              padding: const EdgeInsets.all(8.0),
+                              child: SizedBox(
+                                height: 250,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (!isSearching &&
+                                        provider.recommendedExecutiveList
+                                            .isNotEmpty)
+                                      const Padding(
+                                        padding:
+                                            EdgeInsets.only(bottom: 6, left: 4),
                                         child: Text(
-                                          isSearching
-                                              ? 'No Sales Executives found'
-                                              : 'No recommended Sales Executives for this route.\nSearch above to find any Sales Executive.',
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
-                                        ),
-                                      )
-                                    : ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const ScrollPhysics(),
-                                  itemCount: filteredExecutives.length + (searchQuery.isEmpty ? 1 : 0), // +1 for "All" only when not searching
-                                  itemBuilder: (context, index) {
-                                    if (searchQuery.isEmpty && index == 0) {
-                                      // All Option
-                                      final isSelected = provider.selectSalesExecutiveAll;
-                                      return GestureDetector(
-                                        onTap: () {
-                                          provider.selectAllExecutive();
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                          decoration: BoxDecoration(
-                                            color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                            borderRadius: BorderRadius.circular(10),
-                                          ),
-                                          child: const Text(
-                                            "All Sales Executives",
-                                            style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                          "Recommended Executives",
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: Color(0xff3F9DFF),
                                           ),
                                         ),
-                                      );
-                                    } else {
-                                      final agent = filteredExecutives[index - (searchQuery.isEmpty ? 1 : 0)];
-                                      final isSelected = provider.isSalesExecutiveSelectedFun(agent);
+                                      ),
+                                    Expanded(
+                                      child: filteredExecutives.isEmpty
+                                          ? Center(
+                                              child: Text(
+                                                isSearching
+                                                    ? 'No Sales Executives found'
+                                                    : 'No recommended Sales Executives for this route.\nSearch above to find any Sales Executive.',
+                                                textAlign: TextAlign.center,
+                                                style: const TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.grey),
+                                              ),
+                                            )
+                                          : ListView.builder(
+                                              shrinkWrap: true,
+                                              physics: const ScrollPhysics(),
+                                              itemCount: filteredExecutives
+                                                      .length +
+                                                  (searchQuery.isEmpty
+                                                      ? 1
+                                                      : 0), // +1 for "All" only when not searching
+                                              itemBuilder: (context, index) {
+                                                if (searchQuery.isEmpty &&
+                                                    index == 0) {
+                                                  // All Option
+                                                  final isSelected = provider
+                                                      .selectSalesExecutiveAll;
+                                                  return GestureDetector(
+                                                    onTap: () {
+                                                      provider
+                                                          .selectAllExecutive();
+                                                    },
+                                                    child: Container(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          vertical: 12,
+                                                          horizontal: 10),
+                                                      decoration: BoxDecoration(
+                                                        color: isSelected
+                                                            ? const Color(
+                                                                0xffDBF3FF)
+                                                            : Colors
+                                                                .transparent,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(10),
+                                                      ),
+                                                      child: const Text(
+                                                        "All Sales Executives",
+                                                        style: TextStyle(
+                                                            color: Color(
+                                                                0xff545454),
+                                                            fontWeight:
+                                                                FontWeight.w400,
+                                                            fontSize: 14),
+                                                      ),
+                                                    ),
+                                                  );
+                                                } else {
+                                                  final agent =
+                                                      filteredExecutives[index -
+                                                          (searchQuery.isEmpty
+                                                              ? 1
+                                                              : 0)];
+                                                  final isSelected = provider
+                                                      .isSalesExecutiveSelectedFun(
+                                                          agent);
 
-                                      return GestureDetector(
-                                        onTap: () {
-                                          provider.toggleSalesExecutiveSelection(agent);
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                          decoration: BoxDecoration(
-                                            color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                            borderRadius: BorderRadius.circular(10),
-                                          ),
-                                          child: Text(
-                                            agent.agentName,
-                                            style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  },
+                                                  return GestureDetector(
+                                                    onTap: () {
+                                                      provider
+                                                          .toggleSalesExecutiveSelection(
+                                                              agent);
+                                                    },
+                                                    child: Container(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          vertical: 12,
+                                                          horizontal: 10),
+                                                      decoration: BoxDecoration(
+                                                        color: isSelected
+                                                            ? const Color(
+                                                                0xffDBF3FF)
+                                                            : Colors
+                                                                .transparent,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(10),
+                                                      ),
+                                                      child: Text(
+                                                        agent.agentName,
+                                                        style: const TextStyle(
+                                                            color: Color(
+                                                                0xff545454),
+                                                            fontWeight:
+                                                                FontWeight.w400,
+                                                            fontSize: 14),
+                                                      ),
+                                                    ),
+                                                  );
+                                                }
+                                              },
+                                            ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                      ),
+                            ),
                       const SizedBox(height: 16),
                       Row(
                         children: [
                           Expanded(
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
                               height: 45,
                               decoration: BoxDecoration(
                                 color: Colors.grey[200],
@@ -1134,8 +1392,13 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                               child: Text(
                                 provider.selectSalesExecutiveAll
                                     ? "All Sales Executives"
-                                    : provider.selectedExecutive.map((a) => a.agentName).join(', '),
-                                style: const TextStyle(color: Color(0xff545454), fontSize: 12, fontWeight: FontWeight.w400),
+                                    : provider.selectedExecutive
+                                        .map((a) => a.agentName)
+                                        .join(', '),
+                                style: const TextStyle(
+                                    color: Color(0xff545454),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400),
                               ),
                             ),
                           ),
@@ -1145,7 +1408,8 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                               if (provider.selectedExecutive.isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text("Please assign to at least one staff"),
+                                    content: Text(
+                                        "Please assign to at least one staff"),
                                     backgroundColor: Colors.red,
                                   ),
                                 );
@@ -1159,7 +1423,8 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                             child: CircleAvatar(
                               backgroundColor: Colors.indigo,
                               radius: 22,
-                              child: const Icon(Icons.send, color: Colors.white),
+                              child:
+                                  const Icon(Icons.send, color: Colors.white),
                             ),
                           ),
                         ],
@@ -1177,7 +1442,9 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
   );
 }
 
-void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String customer, {List<JobRolls>? jobRolesList}) {
+void selectStaffListRaiseTicketSalesExecutive(
+    BuildContext context, String customer,
+    {List<JobRolls>? jobRolesList}) {
   print("asfdsacxzasdzxzxc");
   var height = MediaQuery.of(context).size.height;
 
@@ -1228,11 +1495,14 @@ void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String custo
                           ),
                           GestureDetector(
                             onTap: () {
-                              final activeList = jobRolesList ?? provider.fetchRaiseTicketJobRolesList;
+                              final activeList = jobRolesList ??
+                                  provider.fetchRaiseTicketJobRolesList;
                               if (activeList.isNotEmpty) {
-                                final execRoleIndex = activeList.indexWhere((r) => r.jobRollName == 'Sales Executive');
+                                final execRoleIndex = activeList.indexWhere(
+                                    (r) => r.jobRollName == 'Sales Executive');
                                 if (execRoleIndex != -1) {
-                                  activeList[execRoleIndex].isJobRollSelected = false;
+                                  activeList[execRoleIndex].isJobRollSelected =
+                                      false;
                                 }
                                 provider.selectedAgents.clear();
                                 provider.selectedAll = false;
@@ -1241,7 +1511,7 @@ void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String custo
                                 provider.notifyListeners();
                               }
                               Navigator.pop(context);
-                            } ,
+                            },
                             child: const Icon(Icons.close, size: 20),
                           ),
                         ],
@@ -1266,95 +1536,146 @@ void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String custo
                       ),
                       const SizedBox(height: 10),
                       provider.isLoadingExecutive
-                          ? const Center(child: CircularProgressIndicator(color: Colors.blue))
+                          ? const Center(
+                              child:
+                                  CircularProgressIndicator(color: Colors.blue))
                           : Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: SizedBox(
-                          height: 250,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (!isSearching && provider.recommendedExecutiveList.isNotEmpty)
-                                const Padding(
-                                  padding: EdgeInsets.only(bottom: 6, left: 4),
-                                  child: Text(
-                                    "Recommended Executives",
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xff3F9DFF),
-                                    ),
-                                  ),
-                                ),
-                              Expanded(
-                                child: filteredExecutives.isEmpty
-                                    ? Center(
+                              padding: const EdgeInsets.all(8.0),
+                              child: SizedBox(
+                                height: 250,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (!isSearching &&
+                                        provider.recommendedExecutiveList
+                                            .isNotEmpty)
+                                      const Padding(
+                                        padding:
+                                            EdgeInsets.only(bottom: 6, left: 4),
                                         child: Text(
-                                          isSearching
-                                              ? 'No Sales Executives found'
-                                              : 'No recommended Sales Executives for this route.\nSearch above to find any Sales Executive.',
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
-                                        ),
-                                      )
-                                    : ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const ScrollPhysics(),
-                                  itemCount: filteredExecutives.length + (searchQuery.isEmpty ? 1 : 0), // +1 for "All" only when not searching
-                                  itemBuilder: (context, index) {
-                                    if (searchQuery.isEmpty && index == 0) {
-                                      // All Option
-                                      final isSelected = provider.selectSalesExecutiveAll;
-                                      return GestureDetector(
-                                        onTap: () {
-                                          provider.selectAllExecutive();
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                          decoration: BoxDecoration(
-                                            color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                            borderRadius: BorderRadius.circular(10),
-                                          ),
-                                          child: const Text(
-                                            "All Sales Executives",
-                                            style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                          "Recommended Executives",
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: Color(0xff3F9DFF),
                                           ),
                                         ),
-                                      );
-                                    } else {
-                                      final agent = filteredExecutives[index - (searchQuery.isEmpty ? 1 : 0)];
-                                      final isSelected = provider.isSalesExecutiveSelectedFun(agent);
+                                      ),
+                                    Expanded(
+                                      child: filteredExecutives.isEmpty
+                                          ? Center(
+                                              child: Text(
+                                                isSearching
+                                                    ? 'No Sales Executives found'
+                                                    : 'No recommended Sales Executives for this route.\nSearch above to find any Sales Executive.',
+                                                textAlign: TextAlign.center,
+                                                style: const TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.grey),
+                                              ),
+                                            )
+                                          : ListView.builder(
+                                              shrinkWrap: true,
+                                              physics: const ScrollPhysics(),
+                                              itemCount: filteredExecutives
+                                                      .length +
+                                                  (searchQuery.isEmpty
+                                                      ? 1
+                                                      : 0), // +1 for "All" only when not searching
+                                              itemBuilder: (context, index) {
+                                                if (searchQuery.isEmpty &&
+                                                    index == 0) {
+                                                  // All Option
+                                                  final isSelected = provider
+                                                      .selectSalesExecutiveAll;
+                                                  return GestureDetector(
+                                                    onTap: () {
+                                                      provider
+                                                          .selectAllExecutive();
+                                                    },
+                                                    child: Container(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          vertical: 12,
+                                                          horizontal: 10),
+                                                      decoration: BoxDecoration(
+                                                        color: isSelected
+                                                            ? const Color(
+                                                                0xffDBF3FF)
+                                                            : Colors
+                                                                .transparent,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(10),
+                                                      ),
+                                                      child: const Text(
+                                                        "All Sales Executives",
+                                                        style: TextStyle(
+                                                            color: Color(
+                                                                0xff545454),
+                                                            fontWeight:
+                                                                FontWeight.w400,
+                                                            fontSize: 14),
+                                                      ),
+                                                    ),
+                                                  );
+                                                } else {
+                                                  final agent =
+                                                      filteredExecutives[index -
+                                                          (searchQuery.isEmpty
+                                                              ? 1
+                                                              : 0)];
+                                                  final isSelected = provider
+                                                      .isSalesExecutiveSelectedFun(
+                                                          agent);
 
-                                      return GestureDetector(
-                                        onTap: () {
-                                          provider.toggleSalesExecutiveSelection(agent);
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                          decoration: BoxDecoration(
-                                            color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                            borderRadius: BorderRadius.circular(10),
-                                          ),
-                                          child: Text(
-                                            agent.agentName,
-                                            style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  },
+                                                  return GestureDetector(
+                                                    onTap: () {
+                                                      provider
+                                                          .toggleSalesExecutiveSelection(
+                                                              agent);
+                                                    },
+                                                    child: Container(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          vertical: 12,
+                                                          horizontal: 10),
+                                                      decoration: BoxDecoration(
+                                                        color: isSelected
+                                                            ? const Color(
+                                                                0xffDBF3FF)
+                                                            : Colors
+                                                                .transparent,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(10),
+                                                      ),
+                                                      child: Text(
+                                                        agent.agentName,
+                                                        style: const TextStyle(
+                                                            color: Color(
+                                                                0xff545454),
+                                                            fontWeight:
+                                                                FontWeight.w400,
+                                                            fontSize: 14),
+                                                      ),
+                                                    ),
+                                                  );
+                                                }
+                                              },
+                                            ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                      ),
+                            ),
                       const SizedBox(height: 16),
                       Row(
                         children: [
                           Expanded(
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
                               height: 45,
                               decoration: BoxDecoration(
                                 color: Colors.grey[200],
@@ -1364,8 +1685,13 @@ void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String custo
                               child: Text(
                                 provider.selectSalesExecutiveAll
                                     ? "All Sales Executives"
-                                    : provider.selectedExecutive.map((a) => a.agentName).join(', '),
-                                style: const TextStyle(color: Color(0xff545454), fontSize: 12, fontWeight: FontWeight.w400),
+                                    : provider.selectedExecutive
+                                        .map((a) => a.agentName)
+                                        .join(', '),
+                                style: const TextStyle(
+                                    color: Color(0xff545454),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400),
                               ),
                             ),
                           ),
@@ -1375,7 +1701,8 @@ void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String custo
                               if (provider.selectedExecutive.isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text("Please assign to at least one staff"),
+                                    content: Text(
+                                        "Please assign to at least one staff"),
                                     backgroundColor: Colors.red,
                                   ),
                                 );
@@ -1389,7 +1716,8 @@ void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String custo
                             child: CircleAvatar(
                               backgroundColor: Colors.indigo,
                               radius: 22,
-                              child: const Icon(Icons.send, color: Colors.white),
+                              child:
+                                  const Icon(Icons.send, color: Colors.white),
                             ),
                           ),
                         ],
@@ -1407,7 +1735,9 @@ void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String custo
   );
 }
 
-void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String customer, {List<JobRolls>? jobRolesList}) {
+void selectStaffListPhoneOrderSalesExecutive(
+    BuildContext context, String customer,
+    {List<JobRolls>? jobRolesList}) {
   print("asfdsacxzasdzxzxc");
   var height = MediaQuery.of(context).size.height;
 
@@ -1458,18 +1788,21 @@ void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String custom
                           ),
                           GestureDetector(
                             onTap: () {
-                              final activeList = jobRolesList ?? provider.fetchPhoneOrderJobRolesList;
+                              final activeList = jobRolesList ??
+                                  provider.fetchPhoneOrderJobRolesList;
                               if (activeList.isNotEmpty) {
-                                final execRoleIndex = activeList.indexWhere((r) => r.jobRollName == 'Sales Executive');
+                                final execRoleIndex = activeList.indexWhere(
+                                    (r) => r.jobRollName == 'Sales Executive');
                                 if (execRoleIndex != -1) {
-                                  activeList[execRoleIndex].isJobRollSelected = false;
+                                  activeList[execRoleIndex].isJobRollSelected =
+                                      false;
                                 }
                               }
                               provider.selectedExecutive.clear();
                               provider.selectSalesExecutiveAll = false;
                               provider.notifyListeners();
                               Navigator.pop(context);
-                            } ,
+                            },
                             child: const Icon(Icons.close, size: 20),
                           ),
                         ],
@@ -1494,95 +1827,146 @@ void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String custom
                       ),
                       const SizedBox(height: 10),
                       provider.isLoadingExecutive
-                          ? const Center(child: CircularProgressIndicator(color: Colors.blue))
+                          ? const Center(
+                              child:
+                                  CircularProgressIndicator(color: Colors.blue))
                           : Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: SizedBox(
-                          height: 250,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (!isSearching && provider.recommendedExecutiveList.isNotEmpty)
-                                const Padding(
-                                  padding: EdgeInsets.only(bottom: 6, left: 4),
-                                  child: Text(
-                                    "Recommended Executives",
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xff3F9DFF),
-                                    ),
-                                  ),
-                                ),
-                              Expanded(
-                                child: filteredExecutives.isEmpty
-                                    ? Center(
+                              padding: const EdgeInsets.all(8.0),
+                              child: SizedBox(
+                                height: 250,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (!isSearching &&
+                                        provider.recommendedExecutiveList
+                                            .isNotEmpty)
+                                      const Padding(
+                                        padding:
+                                            EdgeInsets.only(bottom: 6, left: 4),
                                         child: Text(
-                                          isSearching
-                                              ? 'No Sales Executives found'
-                                              : 'No recommended Sales Executives for this route.\nSearch above to find any Sales Executive.',
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(fontSize: 12, color: Colors.grey),
-                                        ),
-                                      )
-                                    : ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const ScrollPhysics(),
-                                  itemCount: filteredExecutives.length + (searchQuery.isEmpty ? 1 : 0), // +1 for "All" only when not searching
-                                  itemBuilder: (context, index) {
-                                    if (searchQuery.isEmpty && index == 0) {
-                                      // All Option
-                                      final isSelected = provider.selectSalesExecutiveAll;
-                                      return GestureDetector(
-                                        onTap: () {
-                                          provider.selectAllExecutive();
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                          decoration: BoxDecoration(
-                                            color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                            borderRadius: BorderRadius.circular(10),
-                                          ),
-                                          child: const Text(
-                                            "All Sales Executives",
-                                            style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                          "Recommended Executives",
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: Color(0xff3F9DFF),
                                           ),
                                         ),
-                                      );
-                                    } else {
-                                      final agent = filteredExecutives[index - (searchQuery.isEmpty ? 1 : 0)];
-                                      final isSelected = provider.isSalesExecutiveSelectedFun(agent);
+                                      ),
+                                    Expanded(
+                                      child: filteredExecutives.isEmpty
+                                          ? Center(
+                                              child: Text(
+                                                isSearching
+                                                    ? 'No Sales Executives found'
+                                                    : 'No recommended Sales Executives for this route.\nSearch above to find any Sales Executive.',
+                                                textAlign: TextAlign.center,
+                                                style: const TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.grey),
+                                              ),
+                                            )
+                                          : ListView.builder(
+                                              shrinkWrap: true,
+                                              physics: const ScrollPhysics(),
+                                              itemCount: filteredExecutives
+                                                      .length +
+                                                  (searchQuery.isEmpty
+                                                      ? 1
+                                                      : 0), // +1 for "All" only when not searching
+                                              itemBuilder: (context, index) {
+                                                if (searchQuery.isEmpty &&
+                                                    index == 0) {
+                                                  // All Option
+                                                  final isSelected = provider
+                                                      .selectSalesExecutiveAll;
+                                                  return GestureDetector(
+                                                    onTap: () {
+                                                      provider
+                                                          .selectAllExecutive();
+                                                    },
+                                                    child: Container(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          vertical: 12,
+                                                          horizontal: 10),
+                                                      decoration: BoxDecoration(
+                                                        color: isSelected
+                                                            ? const Color(
+                                                                0xffDBF3FF)
+                                                            : Colors
+                                                                .transparent,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(10),
+                                                      ),
+                                                      child: const Text(
+                                                        "All Sales Executives",
+                                                        style: TextStyle(
+                                                            color: Color(
+                                                                0xff545454),
+                                                            fontWeight:
+                                                                FontWeight.w400,
+                                                            fontSize: 14),
+                                                      ),
+                                                    ),
+                                                  );
+                                                } else {
+                                                  final agent =
+                                                      filteredExecutives[index -
+                                                          (searchQuery.isEmpty
+                                                              ? 1
+                                                              : 0)];
+                                                  final isSelected = provider
+                                                      .isSalesExecutiveSelectedFun(
+                                                          agent);
 
-                                      return GestureDetector(
-                                        onTap: () {
-                                          provider.toggleSalesExecutiveSelection(agent);
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                          decoration: BoxDecoration(
-                                            color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                            borderRadius: BorderRadius.circular(10),
-                                          ),
-                                          child: Text(
-                                            agent.agentName,
-                                            style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  },
+                                                  return GestureDetector(
+                                                    onTap: () {
+                                                      provider
+                                                          .toggleSalesExecutiveSelection(
+                                                              agent);
+                                                    },
+                                                    child: Container(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          vertical: 12,
+                                                          horizontal: 10),
+                                                      decoration: BoxDecoration(
+                                                        color: isSelected
+                                                            ? const Color(
+                                                                0xffDBF3FF)
+                                                            : Colors
+                                                                .transparent,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(10),
+                                                      ),
+                                                      child: Text(
+                                                        agent.agentName,
+                                                        style: const TextStyle(
+                                                            color: Color(
+                                                                0xff545454),
+                                                            fontWeight:
+                                                                FontWeight.w400,
+                                                            fontSize: 14),
+                                                      ),
+                                                    ),
+                                                  );
+                                                }
+                                              },
+                                            ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                      ),
+                            ),
                       const SizedBox(height: 16),
                       Row(
                         children: [
                           Expanded(
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
                               height: 45,
                               decoration: BoxDecoration(
                                 color: Colors.grey[200],
@@ -1592,8 +1976,13 @@ void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String custom
                               child: Text(
                                 provider.selectSalesExecutiveAll
                                     ? "All Sales Executives"
-                                    : provider.selectedExecutive.map((a) => a.agentName).join(', '),
-                                style: const TextStyle(color: Color(0xff545454), fontSize: 12, fontWeight: FontWeight.w400),
+                                    : provider.selectedExecutive
+                                        .map((a) => a.agentName)
+                                        .join(', '),
+                                style: const TextStyle(
+                                    color: Color(0xff545454),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400),
                               ),
                             ),
                           ),
@@ -1603,7 +1992,8 @@ void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String custom
                               if (provider.selectedExecutive.isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text("Please assign to at least one staff"),
+                                    content: Text(
+                                        "Please assign to at least one staff"),
                                     backgroundColor: Colors.red,
                                   ),
                                 );
