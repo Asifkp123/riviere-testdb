@@ -1109,6 +1109,7 @@ class CustomerConsumptionReportModel {
 
   int focBottles;
   int mFocBottles;
+  int filledFiveGallonBottle;
 
   // ✅ New fields
   List<String> productCategories;
@@ -1147,6 +1148,7 @@ class CustomerConsumptionReportModel {
     this.customerJoinedDate = '',
     required this.focBottles,
     required this.mFocBottles,
+    this.filledFiveGallonBottle = 0,
     required this.productCategories, // ✅
     required this.productCount, // ✅
     required this.petBottleFocCount, // ✅
@@ -1306,6 +1308,7 @@ class CustomerConsumptionReportModel {
               ''),
       focBottles: focSold,
       mFocBottles: mFocSold,
+      filledFiveGallonBottle: normalSold,
       productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),
       petBottleFocCount: (map["PET_BOTTLE_FOC_COUNT"] ?? 0).toInt(),
       fiveGallonBottle: fiveGallon,

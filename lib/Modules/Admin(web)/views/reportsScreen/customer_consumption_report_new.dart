@@ -1057,8 +1057,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if ((model.fiveGallonBottle?.totalCount ?? 0) > 0 ||
-            (model.totalConsumption) > 0) ...[
+        if (model.filledFiveGallonBottle > 0) ...[
           Text("Five Gallon", style: tableTextStyle.copyWith(height: 1.2)),
           const SizedBox(height: 4),
         ],
@@ -1093,20 +1092,13 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Builder(
-          builder: (_) {
-            final int fiveGallonCount = model.fiveGallonBottle?.totalCount ?? 0;
-            final int totalConsumption = model.totalConsumption;
-            final int displayValue =
-                fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
-            if (displayValue <= 0) return const SizedBox();
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(displayValue.toString(),
-                  style: tableTextStyle.copyWith(height: 1.2)),
-            );
-          },
-        ),
+        if (model.filledFiveGallonBottle > 0) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(model.filledFiveGallonBottle.toString(),
+                style: tableTextStyle.copyWith(height: 1.2)),
+          ),
+        ],
         if (model.focBottles > 0) ...[
           Text(model.focBottles.toString(),
               style: tableTextStyle.copyWith(height: 1.2)),
