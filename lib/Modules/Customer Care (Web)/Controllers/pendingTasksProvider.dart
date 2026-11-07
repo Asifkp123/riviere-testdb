@@ -111,9 +111,11 @@ class PendingTasksProvider with ChangeNotifier {
 
   // In-memory cache for pending tasks by callType
   final Map<String, List<DocumentSnapshot>> _cachedPendingTasksMap = {};
+  final Map<String, int> _cachedPendingTasksCountMap = {};
 
   void clearPendingTasksCache() {
     _cachedPendingTasksMap.clear();
+    _cachedPendingTasksCountMap.clear();
     log("⚡ [CACHE CLEARED] Customer Care Pending Tasks cache cleared");
   }
 
@@ -257,7 +259,7 @@ class PendingTasksProvider with ChangeNotifier {
   // Firestore instance
   void setActivityAllDate(dynamic args) {
     fromDate = args.value.startDate;
-    toDate = args.value.endDate;
+    toDate = args.value.endDate ?? args.value.startDate;
     notifyListeners();
   }
 
@@ -314,7 +316,7 @@ class PendingTasksProvider with ChangeNotifier {
       context: context,
       initialDate: fromDate ?? DateTime.now(),
       firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      lastDate: DateTime(2100),
     );
     if (picked != null) {
       setFromDate(picked);
@@ -326,7 +328,7 @@ class PendingTasksProvider with ChangeNotifier {
       context: context,
       initialDate: toDate ?? DateTime.now(),
       firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      lastDate: DateTime(2100),
     );
     if (picked != null) {
       setToDate(picked);
@@ -407,19 +409,16 @@ class PendingTasksProvider with ChangeNotifier {
     List<String> monthOptions = [];
     List<Map<String, DateTime>> monthRanges = [];
 
-    // Generate month options up to the current month
+    // Generate month options
     for (int i = 0; i < months.length; i++) {
       DateTime monthStart = DateTime(year, i + 1, 1);
       DateTime monthEnd = DateTime(year, i + 2, 0); // Last day of the month
 
-      // Only include months up to the current month
-      if (monthStart.isBefore(now) || monthStart.month == now.month) {
-        monthOptions.add("${months[i]} $year");
-        monthRanges.add({
-          'start': monthStart,
-          'end': monthEnd,
-        });
-      }
+      monthOptions.add("${months[i]} $year");
+      monthRanges.add({
+        'start': monthStart,
+        'end': monthEnd,
+      });
     }
 
     // Show dialog with dropdown
@@ -1553,6 +1552,11 @@ class PendingTasksProvider with ChangeNotifier {
           int sec = (mapVal['_seconds'] as num).toInt();
           int nanosec = (mapVal['_nanoseconds'] as num?)?.toInt() ?? 0;
           result[key] = Timestamp(sec, nanosec);
+        } else if (mapVal.containsKey('value') && mapVal['value'] is String) {
+          DateTime? dt = DateTime.tryParse(mapVal['value']);
+          if (dt != null) {
+            result[key] = Timestamp.fromDate(dt);
+          }
         }
       }
     });
@@ -1583,11 +1587,17 @@ class PendingTasksProvider with ChangeNotifier {
       String? startDateStr;
       String? endDateStr;
       if (fromDate != null) {
-        startDateStr = fromDate!.toUtc().toIso8601String();
+        DateTime startOfDay = DateTime(
+            fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0, 0);
+        startDateStr = startOfDay.toUtc().toIso8601String();
       }
       if (toDate != null) {
         DateTime endOfDay = DateTime(
             toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+        endDateStr = endOfDay.toUtc().toIso8601String();
+      } else if (fromDate != null) {
+        DateTime endOfDay = DateTime(
+            fromDate!.year, fromDate!.month, fromDate!.day, 23, 59, 59, 999);
         endDateStr = endOfDay.toUtc().toIso8601String();
       }
 
@@ -1678,11 +1688,11 @@ class PendingTasksProvider with ChangeNotifier {
       log("⚡ [CACHE HIT] Returning cached active pending tasks for callType: $callType");
       final cachedDocs = _cachedPendingTasksMap[callType]!;
       pendingTaskPages = [cachedDocs];
-      pendingTaskCurrentPageIndex = 1;
+      pendingTaskCurrentPageIndex = 0;
       if (cachedDocs.isNotEmpty) {
         pendingTaskLastDocument = cachedDocs.last;
       }
-      pendingTaskDocCount = cachedDocs.length;
+      pendingTaskDocCount = _cachedPendingTasksCountMap[callType] ?? cachedDocs.length;
       processFetchedActivities(cachedDocs);
       isLoadingFetchpendingTask = false;
       notifyListeners();
@@ -1733,6 +1743,7 @@ class PendingTasksProvider with ChangeNotifier {
         pendingTaskLastDocument = pendingTaskPages[0].last;
         if (!isPendingTskFilterActive) {
           _cachedPendingTasksMap[callType] = pendingTaskPages[0];
+          _cachedPendingTasksCountMap[callType] = pendingTaskDocCount;
         }
         processFetchedActivities(pendingTaskPages[0]);
       } else {
@@ -1921,13 +1932,15 @@ class PendingTasksProvider with ChangeNotifier {
 
       // Apply date range filters
       if (fromDate != null) {
-        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        query = query.where("EFFECTIVE_DATE",
+            isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
         print("Applied fromDate filter: $fromDate");
       }
       if (toDate != null) {
         DateTime endOfDay =
             DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        query = query.where("EFFECTIVE_DATE",
+            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
         print("Applied toDate filter: $endOfDay");
       }
 
@@ -1973,7 +1986,7 @@ class PendingTasksProvider with ChangeNotifier {
 
       // Final query with ordering and pagination
       query = query
-          .orderBy("CREATED_AT", descending: true)
+          .orderBy("EFFECTIVE_DATE", descending: false)
           .limit(pendingTaskPageSize);
 
       // Execute initial query
@@ -1997,15 +2010,15 @@ class PendingTasksProvider with ChangeNotifier {
 
         // Apply date range filters
         if (fromDate != null) {
-          fallbackQuery = fallbackQuery.where("CREATED_AT",
-              isGreaterThanOrEqualTo: fromDate);
+          fallbackQuery = fallbackQuery.where("EFFECTIVE_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
           print("Applied fromDate filter on retry: $fromDate");
         }
         if (toDate != null) {
           DateTime endOfDay =
               DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-          fallbackQuery =
-              fallbackQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          fallbackQuery = fallbackQuery.where("EFFECTIVE_DATE",
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
           print("Applied toDate filter on retry: $endOfDay");
         }
 
@@ -2030,7 +2043,7 @@ class PendingTasksProvider with ChangeNotifier {
         }
 
         fallbackQuery = fallbackQuery
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: false)
             .limit(pendingTaskPageSize);
 
         final valueFallback = await fallbackQuery.get();
@@ -2227,13 +2240,15 @@ class PendingTasksProvider with ChangeNotifier {
       }
 
       if (fromDate != null) {
-        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        query = query.where("EFFECTIVE_DATE",
+            isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
         print("Applied fromDate filter: $fromDate");
       }
       if (toDate != null) {
         DateTime endOfDay =
             DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        query = query.where("EFFECTIVE_DATE",
+            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
         print("Applied toDate filter: $endOfDay");
       }
 
@@ -2253,7 +2268,7 @@ class PendingTasksProvider with ChangeNotifier {
       }
 
       query = query
-          .orderBy("CREATED_AT", descending: true)
+          .orderBy("EFFECTIVE_DATE", descending: false)
           .startAfterDocument(pendingTaskLastDocument!)
           .limit(pendingTaskPageSize);
 
@@ -2268,7 +2283,7 @@ class PendingTasksProvider with ChangeNotifier {
       if (callType == "CALL_BACK" && matchedDocs.isEmpty) {
         print("Retrying query without SPECIFIED_ASSIGNED_ID filter");
         var fallbackQuery = baseQuery
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: false)
             .startAfterDocument(pendingTaskLastDocument!)
             .limit(pendingTaskPageSize);
 
@@ -2280,15 +2295,15 @@ class PendingTasksProvider with ChangeNotifier {
         }
 
         if (fromDate != null) {
-          fallbackQuery = fallbackQuery.where("CREATED_AT",
-              isGreaterThanOrEqualTo: fromDate);
+          fallbackQuery = fallbackQuery.where("EFFECTIVE_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
           print("Applied fromDate filter on retry: $fromDate");
         }
         if (toDate != null) {
           DateTime endOfDay =
               DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-          fallbackQuery =
-              fallbackQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          fallbackQuery = fallbackQuery.where("EFFECTIVE_DATE",
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
           print("Applied toDate filter on retry: $endOfDay");
         }
 

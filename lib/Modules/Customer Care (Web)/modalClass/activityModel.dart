@@ -678,12 +678,10 @@ class ActivityModel {
     }
 
     DateTime effectiveDate = parseDateTime(map["EFFECTIVE_DATE"]);
+    if (effectiveDate.year == 1970) {
+      effectiveDate = createdAtDateTime;
+    }
     String newDate = DateFormat('dd MMMM yyyy  hh:mm a').format(effectiveDate);
-    print(newDate);
-    print("newDate");
-    // if (effectiveDate.year == 1970) {
-    //   effectiveDate = createdAtDateTime;
-    // }
 
     // Handle VACATION_FROM
     String formattedVacationFromDate = "-";
@@ -1557,7 +1555,7 @@ class ActivityModel {
       map["ROUTE_NUMBER"]?.toString() ?? "-",
       formattedDate,
       map["FORWARDED_BY_ID"]?.toString() ?? "-",
-      (map["AGENT_NAME"] ?? map["ADDED_BY_NAME"])?.toString() ?? "-",
+      map["ORDER_BY_NAME"]?.toString() ?? "-",
       map["ISSUE"]?.toString() ?? "-",
       map["ROLE"]?.toString() ?? "-",
       formattedTime,

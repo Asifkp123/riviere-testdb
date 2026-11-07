@@ -1757,18 +1757,15 @@ class _ChangeNewScreenState extends State<ChangeNewScreen> {
   }
 
   // ============================================================
-  // Building Helpers (Combined "Name - Number" formatting & separate assignment)
+  // Building Helpers (Display Building Name only without Building Number)
   // ============================================================
   List<String> _getBuildingDisplayList(
-      List<String> names, List<String> numbers) {
+      List<String> names, [List<String>? numbers]) {
     List<String> items = [];
     for (int i = 0; i < names.length; i++) {
       final name = names[i].trim();
       if (name.isEmpty || name == 'Building Name') continue;
-      final num = i < numbers.length ? numbers[i].trim() : '';
-      if (num.isNotEmpty && num != 'Building Number') {
-        items.add("$name - $num");
-      } else {
+      if (!items.contains(name)) {
         items.add(name);
       }
     }
@@ -1777,46 +1774,11 @@ class _ChangeNewScreenState extends State<ChangeNewScreen> {
 
   void _onBuildingSelected(String selected,
       {required bool isTo, required AdminProvider provider}) {
-    String name = selected;
-    String number = '';
-
-    final names = isTo
-        ? (provider.selectedRouteTo.isNotEmpty &&
-                provider.selectedRouteTo != 'Route' &&
-                provider.buildingListTo.isNotEmpty
-            ? provider.buildingListTo
-            : provider.buildingList)
-        : provider.buildingList;
-    final numbers = isTo
-        ? (provider.selectedRouteTo.isNotEmpty &&
-                provider.selectedRouteTo != 'Route' &&
-                provider.buildingNumberListTo.isNotEmpty
-            ? provider.buildingNumberListTo
-            : provider.buildingNumberList)
-        : provider.buildingNumberList;
-
-    for (int i = 0; i < names.length; i++) {
-      final n = names[i].trim();
-      final num = i < numbers.length ? numbers[i].trim() : '';
-      final combined =
-          num.isNotEmpty && num != 'Building Number' ? "$n - $num" : n;
-      if (selected == combined || selected == n) {
-        name = n;
-        number = (num != 'Building Number') ? num : '';
-        break;
-      }
-    }
-
+    final name = selected.trim();
     if (isTo) {
       provider.selectValue('buildingTo', name);
-      if (number.isNotEmpty) {
-        provider.selectValue('buildingNumberTo', number);
-      }
     } else {
       provider.selectValue('buildingFrom', name);
-      if (number.isNotEmpty) {
-        provider.selectValue('buildingNumberFrom', number);
-      }
     }
   }
 

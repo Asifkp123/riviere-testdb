@@ -8709,6 +8709,71 @@ class SalesExecutiveProvider with ChangeNotifier {
       });
     }
 
+    // Determine CUSTOMER_TYPE same as allCustomersScreen.dart
+    List<String> customerTypes = [];
+    final oneTimeVal = (customerData.oneTimeCustomer.isNotEmpty
+            ? customerData.oneTimeCustomer
+            : (customerDocData != null ? customerDocData["ONE_TIME_CUSTOMER"] ?? "" : ""))
+        .toString()
+        .trim()
+        .toUpperCase();
+    if (oneTimeVal == 'YES') {
+      customerTypes.add('One Time');
+    }
+    final creditVal = (customerData.isCreditCustomer.isNotEmpty
+            ? customerData.isCreditCustomer
+            : (customerDocData != null ? customerDocData["CREDIT_CUSTOMER"] ?? "" : ""))
+        .toString()
+        .trim()
+        .toUpperCase();
+    final approvedCreditVal = (customerData.approvedCreditCustomer.isNotEmpty
+            ? customerData.approvedCreditCustomer
+            : (customerDocData != null ? customerDocData["APPROVED_CREDIT_CUSTOMER"] ?? "" : ""))
+        .toString()
+        .trim()
+        .toUpperCase();
+    if (creditVal == 'YES' || approvedCreditVal == 'YES') {
+      customerTypes.add('Credit');
+    }
+    final petVal = (customerData.isPetBottleCustomer.isNotEmpty
+            ? customerData.isPetBottleCustomer
+            : (customerDocData != null ? customerDocData["PET_BOTTLE_CUSTOMER"] ?? "" : ""))
+        .toString()
+        .trim()
+        .toUpperCase();
+    if (petVal == 'YES') {
+      customerTypes.add('PET Bottle');
+    }
+
+    String customerTypeResolved = '-';
+    if (customerTypes.isNotEmpty) {
+      customerTypeResolved = customerTypes.join(', ');
+    } else {
+      final cat = (customerData.classification.isNotEmpty
+              ? customerData.classification
+              : (customerDocData != null ? customerDocData["CUSTOMER_CATEGORY"] ?? "" : ""))
+          .toString()
+          .trim();
+      final catLower = cat.toLowerCase();
+      if (catLower.contains('one time') || catLower.contains('one - time')) {
+        customerTypeResolved = 'One Time';
+      } else if (catLower.contains('credit')) {
+        customerTypeResolved = 'Credit';
+      } else if (catLower.contains('pet')) {
+        customerTypeResolved = 'PET Bottle';
+      } else if (customerData.customerType.trim().isNotEmpty &&
+          customerData.customerType.trim() != '-') {
+        customerTypeResolved = customerData.customerType.trim();
+      } else if (customerDocData != null &&
+          customerDocData["CUSTOMER_TYPE"] != null &&
+          customerDocData["CUSTOMER_TYPE"].toString().trim().isNotEmpty &&
+          customerDocData["CUSTOMER_TYPE"].toString().trim() != '-') {
+        customerTypeResolved = customerDocData["CUSTOMER_TYPE"].toString().trim();
+      }
+    }
+
+    salesMap["CUSTOMER_TYPE"] = customerTypeResolved;
+
     await db.collection("CUSTOMERS").doc(customerDocId).update(customerUpdates);
     await db
         .collection("BILLS")
@@ -12912,86 +12977,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> repairCustomerDatesInBatches() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'repairCustomerDatesInBatches',
-    );
-    try {
-      print("🚀 Starting Batch Cleanup...");
 
-      // 1. Get all documents from the CUSTOMERS collection
-      QuerySnapshot snapshot =
-          await FirebaseFirestore.instance.collection("CUSTOMERS").get();
-      session.trackRead('CUSTOMERS', 'all', snapshot.docs.length);
-
-      WriteBatch batch = FirebaseFirestore.instance.batch();
-      int operationCount = 0; // Tracks operations in current batch (Max 500)
-      int totalFixed = 0; // Tracks total docs changed
-      int totalProcessed = 0; // Tracks progress through the list
-
-      for (var doc in snapshot.docs) {
-        totalProcessed++;
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        bool needsFix = false;
-
-        // --- LOGIC: Identify if this document needs a fix ---
-        if (data.containsKey("INACTIVE_DATE")) {
-          var rawValue = data["INACTIVE_DATE"];
-
-          if (rawValue == "") {
-            print(
-                "Batch Progress: $totalProcessed/${snapshot.docs.length} | ID: ${doc.id} | Action: DELETE EMPTY STRING");
-            batch.update(doc.reference, {"INACTIVE_DATE": FieldValue.delete()});
-            needsFix = true;
-          } else if (rawValue is String) {
-            DateTime? parsed = DateTime.tryParse(rawValue);
-            if (parsed != null) {
-              print(
-                  "Batch Progress: $totalProcessed/${snapshot.docs.length} | ID: ${doc.id} | Action: CONVERT STRING TO TIMESTAMP");
-              batch.update(
-                  doc.reference, {"INACTIVE_DATE": Timestamp.fromDate(parsed)});
-              needsFix = true;
-            } else {
-              // If it's a weird string like "N/A" or "unknown", we delete it to keep data clean
-              print(
-                  "Batch Progress: $totalProcessed/${snapshot.docs.length} | ID: ${doc.id} | Action: DELETE INVALID STRING ('$rawValue')");
-              batch.update(
-                  doc.reference, {"INACTIVE_DATE": FieldValue.delete()});
-              needsFix = true;
-            }
-          }
-        }
-
-        // --- BATCH MANAGEMENT ---
-        if (needsFix) {
-          operationCount++;
-          totalFixed++;
-
-          // Firestore limit is 500 operations per batch
-          if (operationCount >= 490) {
-            print("💾 Committing batch of 500 operations...");
-            await batch.commit();
-            batch = FirebaseFirestore.instance.batch(); // Start a new batch
-            operationCount = 0;
-          }
-        }
-      }
-
-      // Commit any remaining operations in the last batch
-      if (operationCount > 0) {
-        print("💾 Committing final batch...");
-        await batch.commit();
-      }
-
-      print("✅ Done! Processed $totalProcessed docs. Fixed $totalFixed docs.");
-      session.trackWrite('CUSTOMERS', 'batch-fix-$totalFixed');
-    } catch (e) {
-      session.trackError(e.toString());
-      print("❌ Critical Error during batch cleanup: $e");
-    } finally {
-      session.end();
-    }
-  }
 
   fetchCustomers(
     dynamic startDate,
@@ -13056,7 +13042,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         for (var element in querySnapshot.docs) {
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
-          // Helper to convert Timestamps to DateTime safely
+          // Helper to convert Timestamps to DateTime safelyyy
           DateTime getDateTime(String key) {
             if (map[key] != null && map[key] is Timestamp) {
               return (map[key] as Timestamp).toDate();
@@ -24189,7 +24175,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     final Set<String> phones = {};
 
     String normalize(String v) =>
-        v.replaceAll(RegExp(r'\D'), ''); // 🔥 accept ALL lengths
+        v.replaceAll(RegExp(r'\D'), ''); //
 
     // Primary + alternate numbers
     for (final controller in customerPhoneControllers) {
@@ -24252,8 +24238,102 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
 
+  // String normalizePhone(String phone) {
+  //   return phone.replaceAll(RegExp(r'\D'), '');
+  // }
+  //
+  // Future<bool> checkPhoneExistsAnywhere(String phone) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'checkPhoneExistsAnywhere',
+  //     customTag: phone,
+  //   );
+  //   try {
+  //     final firestore = FirebaseFirestore.instance;
+  //     final normalizedPhone = normalizePhone(phone);
+  //
+  //     /// 🔹 String fields
+  //     final stringFields = [
+  //       'WHATSAPP_NUMBER',
+  //       'CUSTOMER_PHONE',
+  //       'STAFF_PHONE',
+  //     ];
+  //
+  //     // 1️⃣ Check STRING fields
+  //     for (final field in stringFields) {
+  //       final q = await firestore
+  //           .collection('CUSTOMERS')
+  //           .where(field, isEqualTo: normalizedPhone)
+  //           .get();
+  //       session.trackRead(
+  //           'CUSTOMERS', 'query-$field-$normalizedPhone', q.docs.length);
+  //
+  //       if (q.docs.isNotEmpty) {
+  //         for (final doc in q.docs) {
+  //           final data = doc.data() as Map<String, dynamic>?;
+  //           final status = data?['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+  //           if (status != 'ACTIVE' && status != 'INACTIVE') {
+  //             continue; // Only consider ACTIVE or INACTIVE customers
+  //           }
+  //
+  //           final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+  //           final docCustomerId = data?['CUSTOMER_ID'] ?? doc.id;
+  //           if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+  //             if (docEnquiryId != currentEnquiryId && docCustomerId != currentEnquiryId && doc.id != currentEnquiryId) {
+  //               matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
+  //               return true; // 🔥 FOUND on another document
+  //             }
+  //           } else {
+  //             matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
+  //             return true; // 🔥 FOUND
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     // 2️⃣ Check ARRAY field
+  //     final arrayQuery = await firestore
+  //         .collection('CUSTOMERS')
+  //         .where(
+  //           'CUSTOMER_PHONE_NUMBERS',
+  //           arrayContains: normalizedPhone,
+  //         )
+  //         .get();
+  //     session.trackRead(
+  //         'CUSTOMERS', 'query-array-$normalizedPhone', arrayQuery.docs.length);
+  //
+  //     if (arrayQuery.docs.isNotEmpty) {
+  //       for (final doc in arrayQuery.docs) {
+  //         final data = doc.data() as Map<String, dynamic>?;
+  //         final status = data?['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+  //         if (status != 'ACTIVE' && status != 'INACTIVE') {
+  //           continue; // Only consider ACTIVE or INACTIVE customers
+  //         }
+  //
+  //         final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+  //         final docCustomerId = data?['CUSTOMER_ID'] ?? doc.id;
+  //         if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+  //           if (docEnquiryId != currentEnquiryId && docCustomerId != currentEnquiryId && doc.id != currentEnquiryId) {
+  //             matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
+  //             return true; // 🔥 FOUND on another document
+  //           }
+  //         } else {
+  //           matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
+  //           return true; // 🔥 FOUND
+  //         }
+  //       }
+  //     }
+  //
+  //     return false; // ❌ NOT FOUND
+  //   } catch (e) {
+  //     session.trackError(e.toString());
+  //     rethrow;
+  //   } finally {
+  //     session.end();
+  //   }
+  // }
   String normalizePhone(String phone) {
-    return phone.replaceAll(RegExp(r'\D'), '');
+
+    return phone.replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^0+'), '');
   }
 
   Future<bool> checkPhoneExistsAnywhere(String phone) async {
@@ -24263,7 +24343,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
     try {
       final firestore = FirebaseFirestore.instance;
-      final normalizedPhone = normalizePhone(phone);
+      final cleanPhone = normalizePhone(phone);
+      if (cleanPhone.isEmpty) return false;
+
+
+      final phoneVariants = [cleanPhone, '0$cleanPhone'];
 
       /// 🔹 String fields
       final stringFields = [
@@ -24272,21 +24356,21 @@ class SalesExecutiveProvider with ChangeNotifier {
         'STAFF_PHONE',
       ];
 
-      // 1️⃣ Check STRING fields
+
       for (final field in stringFields) {
         final q = await firestore
             .collection('CUSTOMERS')
-            .where(field, isEqualTo: normalizedPhone)
+            .where(field, whereIn: phoneVariants)
             .get();
         session.trackRead(
-            'CUSTOMERS', 'query-$field-$normalizedPhone', q.docs.length);
+            'CUSTOMERS', 'query-$field-$cleanPhone', q.docs.length);
 
         if (q.docs.isNotEmpty) {
           for (final doc in q.docs) {
             final data = doc.data() as Map<String, dynamic>?;
             final status = data?['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
             if (status != 'ACTIVE' && status != 'INACTIVE') {
-              continue; // Only consider ACTIVE or INACTIVE customers
+              continue; // Only consider ACTIVE or INACTIVE customersX
             }
 
             final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
@@ -24304,16 +24388,16 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
 
-      // 2️⃣ Check ARRAY field
+
       final arrayQuery = await firestore
           .collection('CUSTOMERS')
           .where(
-            'CUSTOMER_PHONE_NUMBERS',
-            arrayContains: normalizedPhone,
-          )
+        'CUSTOMER_PHONE_NUMBERS',
+        arrayContainsAny: phoneVariants,
+      )
           .get();
       session.trackRead(
-          'CUSTOMERS', 'query-array-$normalizedPhone', arrayQuery.docs.length);
+          'CUSTOMERS', 'query-array-$cleanPhone', arrayQuery.docs.length);
 
       if (arrayQuery.docs.isNotEmpty) {
         for (final doc in arrayQuery.docs) {
@@ -24345,7 +24429,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.end();
     }
   }
-
   /// shortage and excess, mark damage...............
 
   List<Map<String, dynamic>> shortageItems = [];

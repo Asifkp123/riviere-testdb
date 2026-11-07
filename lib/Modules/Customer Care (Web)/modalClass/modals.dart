@@ -1090,6 +1090,8 @@ class CustomerConsumptionReportModel {
   String route;
   int totalConsumption;
   String customerType;
+  String customerCategory;
+  String actualCustomerType;
   String customerName;
   String customerID;
   String customerCode;
@@ -1127,6 +1129,8 @@ class CustomerConsumptionReportModel {
     required this.route,
     required this.totalConsumption,
     required this.customerType,
+    this.customerCategory = '',
+    this.actualCustomerType = '',
     required this.customerName,
     required this.customerID,
     this.customerCode = '',
@@ -1154,6 +1158,13 @@ class CustomerConsumptionReportModel {
     this.referralByName = '',
     this.referralByStaffType = '',
   });
+
+  String get displayCustomerCategory => customerCategory.trim().isNotEmpty
+      ? customerCategory.trim()
+      : (customerType.trim().isNotEmpty ? customerType.trim() : '-');
+
+  String get displayCustomerType =>
+      actualCustomerType.trim().isNotEmpty ? actualCustomerType.trim() : '-';
 
   factory CustomerConsumptionReportModel.fromMap(Map<String, dynamic> map) {
     String? getDate(dynamic ts) {
@@ -1230,6 +1241,21 @@ class CustomerConsumptionReportModel {
           Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]));
     }
 
+    int safeInt(dynamic val) {
+      if (val == null) return 0;
+      if (val is int) return val;
+      if (val is double) return val.toInt();
+      if (val is num) return val.toInt();
+      return int.tryParse(val.toString()) ?? 0;
+    }
+
+    final int normalSold = safeInt(map["FILLED_FIVE_GALLON_BOTTLE"]);
+    final int focSold = safeInt(map["FOC_BOTTLES"]);
+    final int mFocSold = safeInt(map["M_FOC_BOTTLES"]);
+    final int calculatedTotal = map["TOTAL_CONSUMPTION"] != null
+        ? safeInt(map["TOTAL_CONSUMPTION"])
+        : (normalSold + focSold + mFocSold);
+
     return CustomerConsumptionReportModel(
       productCategories: map['PRODUCT_CATEGORIES'] is List
           ? List<String>.from(map['PRODUCT_CATEGORIES'])
@@ -1239,8 +1265,19 @@ class CustomerConsumptionReportModel {
       route: map["ROUTE_NUMBER"] is List
           ? (map["ROUTE_NUMBER"] as List).first.toString()
           : map["ROUTE_NUMBER"] ?? '',
-      totalConsumption: (map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toInt(),
-      customerType: map["CUSTOMER_CATEGORY"] ?? '',
+      totalConsumption: calculatedTotal,
+      customerType: map["CUSTOMER_TYPE"]?.toString() ??
+          map["CUSTOMER_CATEGORY"]?.toString() ??
+          '',
+      customerCategory: map["CUSTOMER_CATEGORY"]?.toString() ?? '',
+      actualCustomerType: map["CUSTOMER_TYPE"]?.toString() ??
+          (map["CREDIT_CUSTOMER"] == "YES"
+              ? "Credit Customer"
+              : (map["ONE_TIME_CUSTOMER"] == "YES"
+                  ? "One-time Customer"
+                  : (map["PET_BOTTLE_CUSTOMER"] == "YES"
+                      ? "Pet Bottle Customer"
+                      : ""))),
       customerName: map["CUSTOMER_NAME"] ?? '',
       customerID: map["CUSTOMER_ID"] ?? '',
       customerCode: map["CUSTOMER_CODE"]?.toString() ?? '',
@@ -1267,8 +1304,8 @@ class CustomerConsumptionReportModel {
           (map["CUSTOMER_JOINED_DATE"]?.toString() ??
               map["JOINED_DATE"]?.toString() ??
               ''),
-      focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
-      mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),
+      focBottles: focSold,
+      mFocBottles: mFocSold,
       productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),
       petBottleFocCount: (map["PET_BOTTLE_FOC_COUNT"] ?? 0).toInt(),
       fiveGallonBottle: fiveGallon,

@@ -1643,6 +1643,8 @@ class HeadCashierProvider with ChangeNotifier {
       data['ADDED_BY_NAME']?.toString() ?? data['STAFF_NAME']?.toString() ?? '',
       data['ASSIGNED_REGION_ID']?.toString() ?? data['REGION_ID']?.toString() ?? '',
       data['ASSIGNED_REGION']?.toString() ?? data['REGION']?.toString() ?? '',
+      data['CONFIRMED_REFERENCE_CODE']?.toString() ?? '',
+      data['CONFIRMED_IMAGE'] ?? data['CONFIRMED_IMAGE_URL'],
     );
   }
 

@@ -7476,7 +7476,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         updateData['SALES_MANAGER_REMARK'] = remark.trim();
         updateData['REMARKS'] = remark.trim();
       }
-
+      if (taskItem.addedAdminType.toUpperCase().trim() == "SALES EXECUTIVE" &&
+          taskItem.addedById != null &&
+          taskItem.addedById!.isNotEmpty) {
+        updateData['ASSIGNED_EXECUTIVE_STAFF_ID'] = [taskItem.addedById!];
+      }
       for (String id in docIdsToUpdate) {
         String complaintId = "Complaint$id";
         await db

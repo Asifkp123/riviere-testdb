@@ -7743,6 +7743,23 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       return;
     }
 
+    String billRoute = widget.customerData.route.trim();
+    if (widget.fromWhere == "PHONE_ORDER") {
+      final loggedRoute = (route ?? "").trim();
+      if (loggedRoute.isNotEmpty && loggedRoute != billRoute) {
+        billRoute = loggedRoute;
+      }
+    }
+
+    final String customerTypeForBill = getCustomerTypeForBill(widget.customerData);
+    FirebaseFirestore.instance
+        .collection('BILLS')
+        .doc("${billRoute}_$key")
+        .set({'CUSTOMER_TYPE': customerTypeForBill}, SetOptions(merge: true))
+        .catchError((e) {
+      print("DEBUG: Error updating CUSTOMER_TYPE in BILLS: $e");
+    });
+
     final bool isOnlinePayment = salesmanPro.selectedPaymentTypes
             .contains("Online") ||
         salesmanPro.transactionType.toUpperCase().contains("ONLINE") ||
@@ -7755,13 +7772,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
             .any((p) => p.toString().toUpperCase().contains("ONLINE"));
 
     if (isOnlinePayment) {
-      String billRoute = widget.customerData.route.trim();
-      if (widget.fromWhere == "PHONE_ORDER") {
-        final loggedRoute = (route ?? "").trim();
-        if (loggedRoute.isNotEmpty && loggedRoute != billRoute) {
-          billRoute = loggedRoute;
-        }
-      }
       try {
         String refCode = salesmanPro.referenceCode;
         String paymentLinkStatus = salesmanPro.paymentLinkStatus;
@@ -7797,6 +7807,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
         final Map<String, dynamic> billUpdateData = {
           'REFERENCE_CODE': refCode,
+          'CUSTOMER_TYPE': customerTypeForBill,
         };
 
         if (isPaymentLink) {
@@ -7988,6 +7999,34 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     });
 
     salesmanPro.isResendOtpLoader(false);
+  }
+
+  String getCustomerTypeForBill(CustomerDetailsModel customer) {
+    List<String> types = [];
+    if (customer.oneTimeCustomer.trim().toUpperCase() == 'YES') {
+      types.add('One Time');
+    }
+    if (customer.isCreditCustomer.trim().toUpperCase() == 'YES' ||
+        customer.approvedCreditCustomer.trim().toUpperCase() == 'YES') {
+      types.add('Credit');
+    }
+    if (customer.isPetBottleCustomer.trim().toUpperCase() == 'YES') {
+      types.add('PET Bottle');
+    }
+    if (types.isNotEmpty) {
+      return types.join(', ');
+    }
+    final cat = customer.classification.trim();
+    final catLower = cat.toLowerCase();
+    if (catLower.contains('one time') || catLower.contains('one - time')) return 'One Time';
+    if (catLower.contains('credit')) return 'Credit';
+    if (catLower.contains('pet')) return 'PET Bottle';
+
+    if (customer.customerType.trim().isNotEmpty && customer.customerType.trim() != '-') {
+      return customer.customerType.trim();
+    }
+
+    return '-';
   }
 
   Widget buildPaymentCheckbox(
