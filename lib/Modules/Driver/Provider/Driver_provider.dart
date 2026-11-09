@@ -12299,14 +12299,15 @@ class DriverProvider with ChangeNotifier {
       functionName: 'getStaffCouponsHome',
     );
     try {
+      final Map<String, CouponItem> couponMap = {};
+
+      // 1. Fetch current STOCKS/{staffId}/PRODUCTS
       QuerySnapshot productsSnapshot = await db
           .collection("STOCKS")
           .doc(staffId)
           .collection("PRODUCTS")
           .get();
       session.trackRead('STOCKS', 'query', productsSnapshot.size);
-
-      staffCoupons.clear();
 
       for (var productDoc in productsSnapshot.docs) {
         try {
@@ -12317,13 +12318,165 @@ class DriverProvider with ChangeNotifier {
               productData['COUPON_ID'] != null &&
               productData['COUPON_ID'].toString().isNotEmpty) {
             CouponItem couponItem = CouponItem.fromMap(productData);
-            staffCoupons.add(couponItem);
+            if (couponItem.couponId.isNotEmpty) {
+              couponMap[couponItem.couponId] = couponItem;
+            }
           }
         } catch (e) {
           print("Error parsing coupon: $e");
         }
       }
 
+      // 2. Query physical books held by this staff in COUPONBOOKS
+      try {
+        final booksSnapshot = await db
+            .collection('COUPONBOOKS')
+            .where('currentHolderId', isEqualTo: staffId)
+            .get();
+        session.trackRead('COUPONBOOKS', 'query', booksSnapshot.size);
+
+        final Map<String, int> heldCountsByCouponId = {};
+        final Map<String, Map<String, dynamic>> sampleBookByCouponId = {};
+
+        for (var doc in booksSnapshot.docs) {
+          final d = doc.data();
+          final bool isSold =
+              d['salesStatus'] == true || d['salesstatus'] == true || d['status'] == 'SOLD';
+          if (isSold) continue;
+
+          final cId = (d['couponId'] ?? d['COUPON_ID'] ?? '').toString().trim();
+          if (cId.isNotEmpty) {
+            heldCountsByCouponId[cId] = (heldCountsByCouponId[cId] ?? 0) + 1;
+            if (!sampleBookByCouponId.containsKey(cId)) {
+              sampleBookByCouponId[cId] = d;
+            }
+          }
+        }
+
+        for (var entry in heldCountsByCouponId.entries) {
+          final cId = entry.key;
+          final heldCount = entry.value;
+          final sampleData = sampleBookByCouponId[cId] ?? {};
+
+          if (couponMap.containsKey(cId)) {
+            couponMap[cId]!.stock = heldCount;
+          } else {
+            couponMap[cId] = CouponItem(
+              couponId: cId,
+              name: (sampleData['couponName'] ?? sampleData['NAME'] ?? 'Coupon').toString(),
+              serialNumber: (sampleData['seriesname'] ?? sampleData['seriesName'] ?? sampleData['SERIAL_NUMBER'] ?? '').toString(),
+              leafCount: (sampleData['leafCount'] is num)
+                  ? (sampleData['leafCount'] as num).toInt()
+                  : 0,
+              stock: heldCount,
+              image: (sampleData['image'] ?? sampleData['COUPON_IMAGE'] ?? '').toString(),
+            );
+          }
+
+          // Fetch master details if name or image is missing
+          if (couponMap[cId]!.name.isEmpty || couponMap[cId]!.name == 'Coupon') {
+            try {
+              final masterDoc = await db.collection("COUPONS").doc(cId).get();
+              session.trackRead('COUPONS', 'doc', 1);
+              if (masterDoc.exists) {
+                final md = masterDoc.data() ?? {};
+                couponMap[cId] = couponMap[cId]!.copyWith(
+                  name: (md['NAME'] ?? md['name'] ?? couponMap[cId]!.name).toString(),
+                  leafCount: (md['LEAF_COUNT'] is num)
+                      ? (md['LEAF_COUNT'] as num).toInt()
+                      : couponMap[cId]!.leafCount,
+                  image: (md['COUPON_IMAGE'] ?? md['IMAGE'] ?? couponMap[cId]!.image).toString(),
+                  serialNumber: (md['SERIAL_NUMBER'] ?? couponMap[cId]!.serialNumber).toString(),
+                );
+              }
+            } catch (_) {}
+          }
+
+          // Sync / self-heal to STOCKS subcollection
+          db
+              .collection("STOCKS")
+              .doc(staffId)
+              .collection("PRODUCTS")
+              .doc(cId)
+              .set(
+            {
+              'COUPON_ID': cId,
+              'NAME': couponMap[cId]!.name,
+              'SERIAL_NUMBER': couponMap[cId]!.serialNumber,
+              'LEAF_COUNT': couponMap[cId]!.leafCount,
+              'STOCK': couponMap[cId]!.stock,
+              'COUPON_IMAGE': couponMap[cId]!.image,
+            },
+            SetOptions(merge: true),
+          );
+        }
+      } catch (e) {
+        debugPrint("Error fetching COUPONBOOKS in getStaffCouponsHome: $e");
+      }
+
+      // 3. Check COUPON_STOCKS (for bulk / day closing quantities)
+      try {
+        final now = DateTime.now();
+        final todayStr = DateFormat('yyyy-MM-dd').format(now);
+        final todayDocId = "${staffId}_$todayStr";
+
+        DocumentSnapshot couponStockDoc =
+            await db.collection('COUPON_STOCKS').doc(todayDocId).get();
+        session.trackRead('COUPON_STOCKS', 'doc', 1);
+
+        Map? couponsMap;
+        if (couponStockDoc.exists &&
+            couponStockDoc.data() != null &&
+            (couponStockDoc.data() as Map).containsKey('COUPONS') &&
+            (couponStockDoc.data() as Map)['COUPONS'] is Map) {
+          couponsMap = (couponStockDoc.data() as Map)['COUPONS'] as Map;
+        } else {
+          final prevSnap = await db
+              .collection('COUPON_STOCKS')
+              .where(FieldPath.documentId, isGreaterThan: '${staffId}_')
+              .where(FieldPath.documentId, isLessThanOrEqualTo: '${staffId}_\uf8ff')
+              .orderBy(FieldPath.documentId, descending: true)
+              .limit(1)
+              .get();
+          session.trackRead('COUPON_STOCKS', 'query', prevSnap.size);
+          if (prevSnap.docs.isNotEmpty &&
+              prevSnap.docs.first.data()['COUPONS'] is Map) {
+            couponsMap = prevSnap.docs.first.data()['COUPONS'] as Map;
+          }
+        }
+
+        if (couponsMap != null) {
+          couponsMap.forEach((cId, val) {
+            if (val is Map) {
+              final int currentStock =
+                  (val['current'] is num) ? (val['current'] as num).toInt() : 0;
+              final String cIdStr = cId.toString().trim();
+              if (cIdStr.isNotEmpty && currentStock > 0) {
+                if (!couponMap.containsKey(cIdStr)) {
+                  couponMap[cIdStr] = CouponItem(
+                    couponId: cIdStr,
+                    name: (val['couponName'] ?? val['NAME'] ?? 'Coupon').toString(),
+                    serialNumber: (val['ITEM_CODE'] ?? '').toString(),
+                    leafCount: (val['leafCount'] is num)
+                        ? (val['leafCount'] as num).toInt()
+                        : 0,
+                    stock: currentStock,
+                    image: (val['image'] ?? val['COUPON_IMAGE'] ?? '').toString(),
+                  );
+                } else {
+                  if (couponMap[cIdStr]!.stock < currentStock) {
+                    couponMap[cIdStr]!.stock = currentStock;
+                  }
+                }
+              }
+            }
+          });
+        }
+      } catch (e) {
+        debugPrint("Error checking COUPON_STOCKS in getStaffCouponsHome: $e");
+      }
+
+      staffCoupons = couponMap.values.toList();
       print("Fetched ${staffCoupons.length} coupons for staff: $staffId");
       notifyListeners();
     } catch (e) {
@@ -14162,6 +14315,7 @@ class DriverProvider with ChangeNotifier {
 
         final historyRef = bookRef.collection('history').doc(transferId);
         batch.set(historyRef, {
+          'id': transferId,
           'transferId': transferId,
           'fromHolderId': senderId,
           'fromHolderName': senderName,

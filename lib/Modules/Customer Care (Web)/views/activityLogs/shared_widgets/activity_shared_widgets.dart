@@ -327,7 +327,10 @@ Widget buildActivityStatusDisplay(ActivityModel task) {
 
   switch (getActivityType(task.callType)) {
     case 'Phone Orders':
-      status = task.phoneOrderDeliveryStatus;
+      status = (task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED' ||
+              task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'CANCELLED')
+          ? 'CANCELLED'
+          : task.phoneOrderDeliveryStatus;
       break;
     case 'Tickets Raised':
       status = task.customerStatus;

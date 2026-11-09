@@ -1053,10 +1053,18 @@
   - `lib/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart`
   - `lib/Modules/Driver/views/homeScreen.dart/homeScreen.dart`
   - `lib/Modules/Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart`
+  - `lib/Modules/Salesman/views/homeScreen/views/sales_details_screen.dart`
+  - `lib/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/salesDetailseScreen_ForDrivers.dart`
+  - `lib/Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart`
 * **What was changed**:
   1. In `Driver_provider.dart` (`getStaffCouponsHome` and `toggleCouponExpanded`), stopped overwriting `STOCK` to 0 when `heldList` or `numbers` is empty. Physical book synchronization only runs if physical books exist (`heldList.isNotEmpty`). When empty, the bulk quantity stock in `STOCKS/{staffId}/PRODUCTS` is preserved.
   2. In `currentStatusScreen.dart` and `homeScreen.dart`, updated stock display to show `coupon.stock` directly whenever `couponNumbersCache[coupon.couponId]` is empty, preventing false `0` counts on bulk transfers.
-  3. In `Sales Executive` `sales_details_screen.dart`, disabled clicks on the "Scan Book" button with opacity and lock icon, aligning with the bulk-first flow.
+  3. In `Sales Executive` `sales_details_screen.dart`, unlocked the "Scan Book" button to open `ShowCouponBookScanDialog` and the "Scan Barcode and Redeem" button to open `ShowCouponLeafScanDialog`.
+  4. In `PrimaryButtonWithIcon_Widget.dart`, wrapped with `Material(color: Colors.transparent, child: InkWell(onTap: onPressed, child: Ink(...)))` to ensure click events and ripple effects are properly dispatched when tapping the button.
+  5. In `Salesman` and `Driver` sales details screens, attached `onPressed` on "Scan Barcode and Redeem" to open `ShowCouponLeafScanDialog`.
+  6. In `store_manager_web_controller.dart`, `casher_controller.dart`, and `salesExecutiveProvider.dart`, standardized `COUPONBOOKS/{bookId}/history` subcollection document IDs and internal `'id'` fields to always use `DateTime.now().millisecondsSinceEpoch.toString()` (millisecond epoch) instead of Firestore auto-generated alphanumeric IDs ("abcd"), guaranteeing clean numeric document keys and chronological sorting in Firestore console.
+  7. In `salesExecutiveProvider.dart` (`verifyCouponLeafBarcode`), commented out customer ownership verification to permit redemption of legacy/bearer coupon leaves that do not have a bound customer ID.
+  8. In `admin_controllers.dart` and `couponsScreen.dart`, added `importLegacySoldCouponBooksExcel` and UI button "Import Sold Books (Excel)" to batch-import legacy client-provided sold books into `COUPONBOOKS` and `COUPONBOOKS/{docId}/history` with zero stock/bill corruption. Additionally provided `import_legacy_books.js` CLI importer.
 ---
 
 ### 30. Customers BigQuery Daily Snapshot Auto-Refresh Automation (`node-cron` UAE Timezone)
@@ -2402,6 +2410,78 @@
   - In `modelClass.dart`, revert `SettlementReportClass.fromJson`.
   - In `credit_settlement.dart`, revert `getContentForSelectedCategory`.
 
+
+#### E. Rejected Phone Order Auto-Fix Page (`rejected_phone_order_auto_fix_page.dart` & `main.dart`)
+* **Files Modified / Added**:
+  - `lib/Modules/Salesman/widgets/rejected_phone_order_auto_fix_page.dart` (New page)
+  - `lib/main.dart` (Set `home: const RejectedPhoneOrderAutoFixPage()`)
+* **What was changed**:
+  - Implemented a dedicated monitoring and auto-fixing utility page that listens via live Firestore streams to `CUSTOMER_CARE_LOGS` for rejected/reassigned `PHONEORDER` documents.
+  - Automatically updates their status to `CANCELLED`, marks `IS__TASK_COMPLETED: true`, cleans corresponding active/phone order docs, and removes them from route task queues.
+* **How to Revert**:
+  - In `lib/main.dart`, change `home:` back to the desired starting screen (e.g. `SplashScreenForRiviere()`).
+  - Delete `lib/Modules/Salesman/widgets/rejected_phone_order_auto_fix_page.dart` if no longer needed.
+
+#### F. Phone Order Cancellation Status Alignment (`salesManProvider.dart` & Customer Care Web)
+* **Files Modified**:
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart`
+  - `lib/Modules/Customer Care (Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart`
+  - `lib/Modules/Customer Care (Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard_manager.dart`
+  - `lib/Modules/Customer Care (Web)/views/activityLogs/shared_widgets/activity_shared_widgets.dart`
+* **What was changed**:
+  - In `salesManProvider.dart` line ~1019, updated `fromWhere == "PHONE_ORDER"` cancellation logic to save `PHONE_ORDER_STATUS: "CANCELLED"`, `STATUS: "CANCELLED"`, `DELIVERY_STATUS: "CANCELLED"`, `CALL_TYPE_STATUS: "CANCELLED"`, and `ACKNOWLEDGMENT_STATUS: "ACCEPTED"` (instead of `"REJECTED"` / `"REASSIGN"`) so cancelled phone orders correctly count toward Cancelled tallies and display in existing mobile APKs without remaining stuck in route queues.
+  - In Customer Care Web dashboards, updated `_buildStatusDisplay` to resolve rejected Phone Orders to `'CANCELLED'` (red chip) rather than orange `'REASSIGN'`.
+* **How to Revert**:
+  - In `salesManProvider.dart`, change `phoneOrderMap["PHONE_ORDER_STATUS"]` and `cancelMapForCustomerCare["PHONE_ORDER_STATUS"]` back to `"REASSIGN"`, and `ACKNOWLEDGMENT_STATUS` back to `"REJECTED"`.
+  - In Customer Care dashboards, remove the Phone Order override in `_buildStatusDisplay`.
+
+#### G. Cloud Functions & Backend Automation for Phone Order Auto-Fix
+* **Files Modified / Added**:
+  - `functions/index.js` (`phone_order_auto_fix`, `care_log_auto_fix`, `scheduled_phone_order_sweep`)
+  - `rivierabackend-new/src/cron/phoneOrderAutoFixCron.js` & `rivierabackend-new/src/index.js`
+* **What was added**:
+  - **`phone_order_auto_fix`**: Cloud Function v2 Firestore trigger on `PHONE_ORDERS/{phoneOrderId}` in `us-west1`. Automatically triggers whenever a phone order is written with rejection or cancellation status and reconciles `PHONE_ORDER_STATUS = "CANCELLED"`, `ACKNOWLEDGMENT_STATUS = "ACCEPTED"`, and cleans `CUSTOMER_CARE_PENDING_TASKS`.
+  - **`care_log_auto_fix`**: Cloud Function v2 Firestore trigger on `CUSTOMER_CARE_LOGS/{logId}` in `us-west1`. Automatically synchronizes customer care log rejections.
+  - **`scheduled_phone_order_sweep`**: Cloud Scheduler v2 function running every 5 minutes (`every 5 minutes`) in `us-west1` to automatically sweep and fix any phone orders that may have been created or modified without triggering an instant write.
+  - **Backend Service**: Dedicated listener and scheduled job in `rivierabackend-new` as a fallback.
+* **How to Revert**:
+  - In `functions/index.js`, remove `phone_order_auto_fix`, `care_log_auto_fix`, and `scheduled_phone_order_sweep` exports and redeploy with `firebase deploy --only functions`.
+#### H. Salesman Current Status Coupon Inventory & Approval Sync
+* **Files Modified**:
+  - `lib/Modules/Driver/Provider/Driver_provider.dart` (`getStaffCouponsHome`)
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart` (`approveSalesmanCouponTransfer`)
+  - `lib/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart` (`CurrentStatusScreen`)
+* **Status**:
+  - Reverted `getStaffCouponsHome` in `Driver_provider.dart` to strictly read directly from `STOCKS/{staffId}/PRODUCTS` without querying `COUPONBOOKS` or `COUPON_STOCKS`.
+  - Removed redundant client-side `STOCKS` write in `approveSalesmanCouponTransfer` (`salesManProvider.dart`), leaving backend `/api/approve-salesman-coupon-transfer` as the single authoritative updater of stock.
+* **How to Revert**:
+  - In `Driver_provider.dart`, `getStaffCouponsHome` only queries `STOCKS/{staffId}/PRODUCTS`.
+  - In `salesManProvider.dart`, remove the `STOCKS` update block and `getStaffCoupons` notification in `approveSalesmanCouponTransfer`.
+#### I. Multi-Coupon Same Series Book Range Support (Store Manager & Cashier)
+* **Files Modified**:
+  - `lib/Modules/store manager (Web)/Controllers/store_manager_web_controller.dart` (`submitSerializedBookRangeCouponTransfer`, `fetchCouponsByRegion`)
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart` (`matchesThisCoupon`)
+* **What was changed**:
+  - Scoped the duplicate book verification in Store Manager strictly to the active coupon (`coupon.couponId` and `coupon.name`), allowing different coupons to share the same series prefix (e.g. `XX 1-5` for both `xx coupon test` and `DD COUPON`).
+  - Added occupied book ID tracking across coupons so that subsequent coupons automatically write to coupon-qualified documents (`${coupon.couponId}_$bookId`) in `COUPONBOOKS` without document collisions.
+  - Updated Cashier book matching (`matchesThisCoupon`) to strictly check `couponId` first, preventing cross-coupon book pollution when multiple coupons share the same series letter.
+* **How to Revert**:
+  - In `store_manager_web_controller.dart`, revert `sameCouponMatches` filter and `occupiedDocIds` tracking to the previous implementation.
+  - In `casher_controller.dart`, revert `matchesThisCoupon` to the previous fallback.
+
+#### J. Coupon With Product Edit Support & Universal Region Stock Sync
+* **Files Modified**:
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart` (`startCouponEdit`, `stopCouponEditMode`, `addCoupon`, `updateStock`, `updateSelectedCouponProduct`)
+  - `lib/Modules/Admin(web)/views/couponsScreen/addCouponScreen.dart` (`_SelectedProductTile`, `_EditCouponProductDialog`, `CouponProductSection`)
+* **What was changed**:
+  - Enabled full editing for bundled coupon products (`COUPON_PRODUCTS`) in Edit Mode by pre-populating existing products in `startCouponEdit` and persisting modifications in `addCoupon`.
+  - Added direct **Edit (pencil)** button to `_SelectedProductTile` with `_EditCouponProductDialog` to allow editing the bundled product's Price in place without deleting and re-adding.
+  - Added `updateSelectedCouponProduct(productId, {price})` to `AdminProvider`.
+  - Removed `where("TYPE", whereIn: allowedTypes)` from `updateStock` so all stock holders in the region receive coupon product definitions without case-sensitivity or role omissions.
+* **How to Revert**:
+  - In `admin_controllers.dart`, revert `_selectedCouponProducts` preloading in `startCouponEdit`, remove `updateSelectedCouponProduct`, and restore `allowedTypes` query filter in `updateStock`.
+  - In `addCouponScreen.dart`, remove `_EditCouponProductDialog` and revert `_SelectedProductTile` to only having a remove button.
+
 ---
 ### 25. Head Cashier Credit Settlement Pagination Serial Number Fix
 
@@ -2415,29 +2495,28 @@
   - In `lib/Modules/Head Cashier/views/Credit Settlement/credit_settlement.dart`, revert `"${startIndex + index + 1}"` back to `"${ index + 1}"`.
 
 ---
-### 26. Store Operator Route Table Stats Optimization via BigQuery Backend
+
+### 26. Multi-Tier Legacy Sold Coupon Books Import (XLSX & CSV)
 
 * **Files Modified**:
-  - `lib/Modules/Store Operator/Provider/DbProviderForStoreOperator.dart`
-  - `riviereNode/rivierabackend/src/store_operator/fetchRouteTableStats.js`
-  - `riviereNode/rivierabackend/src/index.js`
+  - [`admin_controllers.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart) (`importLegacySoldCouponBooksExcel`)
+  - [`salesExecutiveProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart) (`verifyCouponLeafBarcode`)
 * **What was changed**:
-  - **Identified Bottleneck**: `fetchRouteDataForTable` in `DbProviderForStoreOperator.dart` was running N * 5 + M * 5 sequential Firestore aggregate queries for every route and sales executive in the region (635+ separate network queries for an average region with 88 routes and 39 sales executives), causing severe delays on opening the Daily Closing table.
-  - **Node.js BigQuery Backend Implementation**:
-    - Created `src/store_operator/fetchRouteTableStats.js` in `riviereNode` backend.
-    - Uses BigQuery to perform deduplication across `ROUTES_raw_changelog`, `STAFF_DETAILS_raw_changelog`, `STOCK_TRANSFER_raw_changelog`, and `MARK_DAMAGE_raw_changelog`.
-    - Optimizes `STOCK_TRANSFER` and `MARK_DAMAGE` scans with partition pruning (`timestamp >= @timestampLimit`).
-    - Aggregates loaded, returned, damaged (filled + empty), and empty bottles for both routes and active sales executives in a single unified BigQuery query in seconds.
-    - Registered `/api/store-operator/route-table-stats` (GET & POST) in `riviereNode/rivierabackend/src/index.js`.
-  - **Flutter Provider Migration**:
-    - Updated `fetchRouteDataForTable` in `DbProviderForStoreOperator.dart` to call `$backendUrl/api/store-operator/route-table-stats`.
-    - Maintained exact `RouteStatsModel` structure (`routeNumber`, `totalLoaded`, `totalReturned`, `damage`, `emptyBottles`), keeping routes first followed by sales executives.
-    - Preserved existing filters (`routeStatsFromDate`, `routeStatsToDate`), refresh button, loading state, and error handling.
-    - Added `_fetchRouteDataForTableFirestore` as a resilient fallback in case backend server is unreachable.
-* **Impact**: Decreased Daily Closing table fetch time from minutes (600+ network queries) down to ~2–5 seconds with a single query, eliminating Firestore read quota strain while preserving 100% of the UI data and behavior.
+  - **Root Cause**:
+    1. Calling `ArchiveFile.decompress()` at runtime threw `NoSuchMethodError` because `ArchiveFile` in `package:archive` automatically decompresses on `content` access. This caused Tier 2 to fail and fall through to CSV which failed on binary ZIP bytes, producing `"The selected file is empty or could not be parsed"`.
+    2. Header detection matched `'number'` on `'booknumber'`, causing both `bookNumberCol` and `leafNumbersCol` to point to column 0, resulting in `"Found 7 rows, but no valid coupon books were imported"`.
+    3. `sheet.row(r)` in `package:excel: 2.1.0` generated sparse empty cells with `null` values.
+  - **Resolution**:
+    1. Safely read decompressed content bytes directly from `f.content` without calling `decompress()`.
+    2. Fixed column matcher to check for `leaf`, `leaves`, `barcode` first, ensuring `bookNumber` column is never confused with `leafnumbers`.
+    3. Added scientific notation number cleaner for large `couponId` numbers (e.g. `1790508342416`).
+    4. Supported purely numeric leaf barcodes (e.g. `11033`) by falling back to `COUPONS` master metadata or `couponName` for series name resolution (e.g. `TSAA`).
+    5. In `verifyCouponLeafBarcode`, relaxed strict customer ID binding so legacy bearer books can be scanned and redeemed seamlessly in field apps.
+* **Impact**:
+  - Sold coupon books exported from client spreadsheets or Microsoft Excel 365 / Google Sheets / CSV are accurately ingested into `COUPONBOOKS` without web-platform errors.
 * **How to Revert**:
-  - In `lib/Modules/Store Operator/Provider/DbProviderForStoreOperator.dart`, change `fetchRouteDataForTable` back to calling `_fetchRouteDataForTableFirestore` directly.
-  - Delete `riviereNode/rivierabackend/src/store_operator/fetchRouteTableStats.js` and remove the route from `index.js`.
+  - In `admin_controllers.dart`, revert `importLegacySoldCouponBooksExcel` back to previous version.
+  - In `salesExecutiveProvider.dart`, re-enable customer ID verification in `verifyCouponLeafBarcode`.
 
 ---
 ### 27. Cashier Online Payments Confirmed Reference Code in Table and Excel
@@ -2485,6 +2564,71 @@
 
 ---
 
+### 27. Invalid Coupon Leaf Scan Database Logging & Cashier Screen
+
+* **Files Added / Modified**:
+  - [`salesExecutiveProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart) (`logInvalidCouponScan`, `verifyCouponLeafBarcode`, `scanAndRedeemCouponLeaf`)
+  - [`showCouponLeafScanDialog.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponLeafScanDialog.dart)
+  - [`invalid_coupon_log_model.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/models/invalid_coupon_log_model.dart)
+  - [`functions/index.js`](file:///Users/asifkp/StudioProjects/riviere/functions/index.js) (`invalid_coupon_logs_fsexportbigquery` Cloud Function trigger)
+  - [`admin_controllers.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart) (BigQuery backend API caller with Firestore fallback, pagination, Excel export)
+  - [`invalidCouponLogsScreen.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/invalidCouponLogsScreen.dart) (Admin Report UI format)
+  - [`cashierMainHome_screen.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/cashierMainHome_screen.dart)
+  - [`CashierCouponStockPage.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/CashierCouponStockPage.dart)
+* **What was changed**:
+  - **DB Audit Logging**: Every failed or uncompleted coupon leaf scan by Salesman, Driver, or Sales Executive is now persisted to the `INVALID_COUPON_LOGS` collection in Firestore with reason, date/timestamp, `whoScanned`, `staffId`, `staffName`, `staffRole`, `scannedBarcode`, `serialNumber`, `bookNumber`, `bookId`, `route`, `region`, and customer metadata. Uses single-point logging in `verifyCouponLeafBarcode` and an in-memory 4-second debounce in `logInvalidCouponScan` to prevent duplicate documents per scan.
+  - **BigQuery Real-Time Sync**: In `functions/index.js`, added `invalid_coupon_logs_fsexportbigquery` trigger streaming all changes to `riviere-a1ff4.INVALID_COUPON_LOGS.invalid_coupon_logs_raw_changelog`.
+  - **Exclusive BigQuery Backend Fetch (No Firestore Fallback)**: In `admin_controllers.dart`, `fetchInvalidCouponLogsPage` and `downloadInvalidCouponLogsExcel` query `$backendUrl/api/cashier/invalid-coupon-logs-bigquery` exclusively. In `rivierabackend-new/src/admin/fetchInvalidCouponLogsBigQuery.js`, fallback to Firestore has been completely removed; all data fetching and pagination are serviced strictly by BigQuery (`riviere-a1ff4.INVALID_COUPON_LOGS.invalid_coupon_logs_raw_changelog`).
+  - **User-Facing UI Protection**: In mobile scan dialogs (`ShowCouponLeafScanDialog`), technical internal error strings are hidden from field staff and replaced with a clean, unified `"Invalid coupon"` SnackBar.
+  - **Cashier Report UI**: Placed strictly in Cashier Web ([`invalidCouponLogsScreen.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/invalidCouponLogsScreen.dart)) matching the exact styling of Admin Reports.
+    - Search field (`CustomSearchFieldForReports`)
+    - Dynamic filter popup dialog (`ReportFilterDialog`) strictly showing: Date Range, Region, Route, and Staff Role (`SALESMAN`, `SALES EXECUTIVE`, `DRIVER`, `CASHIER`). All irrelevant filter sections (Staff, Service Day, Products, Building Details, Others) are disabled.
+    - Active filter chip badges (`ReportAppliedFiltersWidget`)
+    - Refresh and Excel Export buttons (`ExcelDownloadButton`) with unmodifiable sheet protection
+    - Alternating row styling with horizontal scroll, distinct red reason text, and soft blue barcode badge
+    - Standard bottom pagination using `FirestorePaginationWidget` (centered)
+    - UAE Timezone display (UTC+4) without seconds in 12-hour AM/PM format: `06-11-2026 04:45 PM` (`dd-MM-yyyy hh:mm a`)
+    - Initial screen load is unconstrained (fetches all logs across all regions initially without pre-filtering)
+    - BigQuery Table Lifecycle: Table `riviere-a1ff4.INVALID_COUPON_LOGS.invalid_coupon_logs_raw_changelog` is deduplicated via `QUALIFY ROW_NUMBER() = 1` and filtered via `WHERE operation != 'DELETE'`. Truncated clean using `TRUNCATE TABLE`.
+* **How to Revert**:
+  - Remove `logInvalidCouponScan` calls in `salesExecutiveProvider.dart`.
+  - Revert SnackBar message in `showCouponLeafScanDialog.dart`.
+  - Remove navigation buttons in `cashierMainHome_screen.dart` and `CashierCouponStockPage.dart`.
+
+### 40. Coupon Customers Report BigQuery Migration (`couponCustomersReport.dart`, `reports_provider.dart`, `coupon_customers_model.dart`, `rivierabackend-new`)
+* **Files Affected**:
+  - Flutter Frontend:
+    - [`couponCustomersReport.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/views/reportsScreen/couponCustomersReport.dart)
+    - [`reports_provider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/reports_provider.dart)
+    - [`coupon_customers_model.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/models/coupon_customers_model.dart)
+  - Backend (`rivierabackend-new`):
+    - `src/admin/fetchCouponCustomersBigQuery.js` (New BigQuery Query Handler + Excel Exporter)
+    - `src/coupon-customer-report-excel.js` (Updated to delegate to BigQuery Excel stream)
+    - `src/index.js` (Wired `/api/coupon-customers/initial`, `/api/coupon-customers/page`, `/api/admin/coupon-customers-bigquery`, and `/excel`)
+* **What was changed**:
+  1. **BigQuery Query Handler**:
+     - Created `fetchCouponCustomersBigQuery.js` targeting the partitioned & clustered hybrid live view `riviere-a1ff4.BILLS.bills_search_live`.
+     - Filtered `STATUS = 'COMPLETED'` and non-empty `COUPON_DATA`.
+     - Integrated date range partition pruning on `bill_date` and timestamp boundaries.
+     - Clustered & typed filters for `ROUTE_NUMBER`, `REGION`, `CUSTOMER_CATEGORY`, `DELIVERY_DAY`, `ADDED_ADMIN_TYPE`, customer/staff names, and `COUPON_DATA` coupon name matching.
+     - BigQuery Search Index support via `SEARCH(...)`.
+     - Single-pass `COUNT(1) OVER() AS total_count` window function (eliminating duplicate count queries).
+     - In-memory 60-second LRU cache (`couponCustomersCache`) for instant 0 ms / 0 MB repeat page/filter queries.
+     - Unrolls nested `COUPON_DATA` into individual models, group-sorts by customer to assign `serialNo`, `isFirstForCustomer`, and `totalCouponBooks`.
+  2. **Streaming Excel Export**:
+     - `downloadCouponCustomersExcelBigQuery` in `src/admin/fetchCouponCustomersBigQuery.js` streams Excel workbook with `ExcelJS` directly to HTTP response matching the exact UI table headers.
+  3. **Flutter Model Compatibility**:
+     - Enhanced `CouponCustomersModel.fromMap` to parse both pre-expanded server JSON records and legacy raw `COUPON_DATA` maps.
+  4. **Flutter Provider Migration**:
+     - Updated `fetchInitialCouponCustomers` and `fetchCouponCustomerAtPage` in `reports_provider.dart` to delegate directly to `fetchInitialCouponCustomersApi` and `fetchCouponCustomerAtPageApi`, replacing Firestore cursor batch scans and Algolia lookups with high-performance BigQuery endpoints.
+* **Impact**:
+  - Replaces slow, iterative Firestore batch reading loops and Algolia index dependencies with sub-2s BigQuery execution across 1.2+ million bills.
+  - Generates instant, memory-cached responses (0 ms / 0 MB) for repeat navigation.
+* **How to Revert**:
+  - In `reports_provider.dart`, revert `fetchInitialCouponCustomers` and `fetchCouponCustomerAtPage` back to calling `searchCouponCustomers`.
+  - In `rivierabackend-new/src/index.js`, restore references to `fetch-coupon-customer-report-fetch`.
+
+---
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

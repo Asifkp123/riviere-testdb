@@ -31,6 +31,7 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<AdminProvider>(context, listen: false);
+      provider.getRegion();
       provider.fetchCouponSeries();
       if (!provider.isCouponEditMode) {
         provider.clearSelectedRegionsForProduct();
@@ -504,18 +505,26 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
                                     children: [
                                       Text('Leaf Count', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
                                       TextFormField(
-                                        enabled: !functionProvider.isCouponEditMode,
+                                        readOnly: true,
                                         controller: functionProvider.getWaterPriceController(region.regionId),
                                         keyboardType: TextInputType.number,
                                         decoration: InputDecoration(
                                           contentPadding: EdgeInsets.only(left: 0),
-                                          hintText: "58",hintStyle: TextStyle(color: Colors.grey),
+                                          hintText: functionProvider.selectedCouponSeries != null
+                                              ? functionProvider.selectedCouponSeries!.leafCount.toString()
+                                              : "-",
+                                          hintStyle: TextStyle(color: Colors.grey),
                                           border: OutlineInputBorder(borderSide: BorderSide.none),
                                         ),
-                                        style: TextStyle(fontSize: 16),
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                         validator: (value) {
-                                          if (value == null || value.trim().isEmpty) {
-                                            return 'Please enter leaf count';
+                                          if (functionProvider.selectedCouponSeries == null &&
+                                              (value == null || value.trim().isEmpty || value.trim() == '0')) {
+                                            return 'Select a series';
                                           }
                                           return null;
                                         },
@@ -872,6 +881,7 @@ class CouponProductSection extends StatelessWidget {
             children: [
               ...selected.map((product) => _SelectedProductTile(
                 product: product,
+                onEdit: () => _showEditProductDialog(context, provider, product),
                 onRemove: () => provider.removeSelectedCouponProduct(
                     product['PRODUCT_ID']),
               )),
@@ -914,14 +924,27 @@ class CouponProductSection extends StatelessWidget {
       builder: (_) => const _CouponProductDialog(),
     );
   }
+
+  void _showEditProductDialog(
+      BuildContext context, AdminProvider provider, Map<String, dynamic> product) {
+    showDialog(
+      context: context,
+      builder: (_) => _EditCouponProductDialog(product: product),
+    );
+  }
 }
 
 // ─── Selected Product Tile ───
 class _SelectedProductTile extends StatelessWidget {
   final Map<String, dynamic> product;
+  final VoidCallback onEdit;
   final VoidCallback onRemove;
 
-  const _SelectedProductTile({required this.product, required this.onRemove});
+  const _SelectedProductTile({
+    required this.product,
+    required this.onEdit,
+    required this.onRemove,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -948,16 +971,168 @@ class _SelectedProductTile extends StatelessWidget {
                 Text(
                   'AED ${product['PRICE']}',
                   style:
-                  const TextStyle(fontSize: 12, color: Color(0xff545454)),
+                      const TextStyle(fontSize: 12, color: Color(0xff545454)),
                 ),
               ],
             ),
           ),
           GestureDetector(
+            onTap: onEdit,
+            child: const Tooltip(
+              message: 'Edit Price',
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4),
+                child: Icon(Icons.edit, size: 16, color: Color(0xff5B5EFC)),
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+          GestureDetector(
             onTap: onRemove,
-            child: const Icon(Icons.close, size: 18, color: Colors.red),
+            child: const Tooltip(
+              message: 'Remove Product',
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4),
+                child: Icon(Icons.close, size: 18, color: Colors.red),
+              ),
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ─── Edit Coupon Product Dialog ───
+class _EditCouponProductDialog extends StatefulWidget {
+  final Map<String, dynamic> product;
+
+  const _EditCouponProductDialog({required this.product});
+
+  @override
+  State<_EditCouponProductDialog> createState() =>
+      _EditCouponProductDialogState();
+}
+
+class _EditCouponProductDialogState extends State<_EditCouponProductDialog> {
+  late TextEditingController _priceController;
+
+  @override
+  void initState() {
+    super.initState();
+    _priceController = TextEditingController(
+      text: (widget.product['PRICE'] ?? '').toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _priceController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Container(
+        width: 350,
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Edit Product Price',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: const Icon(Icons.close, size: 20),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              widget.product['NAME'] ?? '',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Color(0xff1A1A1A),
+              ),
+            ),
+            if ((widget.product['CATEGORY'] ?? '').toString().isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                widget.product['CATEGORY'].toString(),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xff888888),
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            const Text(
+              'Price (AED)',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+            ),
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xffF4F4F4),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: TextField(
+                controller: _priceController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                  hintText: 'Enter Price (AED)',
+                  border: InputBorder.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child:
+                      const Text('Cancel', style: TextStyle(color: Colors.grey)),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xff5B5EFC),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 12),
+                  ),
+                  onPressed: () {
+                    final price =
+                        double.tryParse(_priceController.text.trim()) ?? 0.0;
+                    if (price < 0) return;
+                    context.read<AdminProvider>().updateSelectedCouponProduct(
+                          widget.product['PRODUCT_ID'],
+                          price: price,
+                        );
+                    Navigator.pop(context);
+                  },
+                  child: const Text(
+                    'Save',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -17,7 +17,9 @@ import '../../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../../Widgets/coupenRedeemedContainer_widget.dart';
 import '../../../../../../../Widgets/textWidget/TextLine_widget.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
+import '../../../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponLeafScanDialog.dart';
 import '../../../../../Dialogs/showAddOtherProductsDialog.dart';
 import '../../../../../Widgets/SalesDeatilsWithoutViewmore.dart';
 import '../../../../../orderCancellation.dart';
@@ -532,7 +534,15 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                   fontSize: font12,
                   fontweight: wt400,
                   width: width / 1.1,
-                  onPressed: () {}),
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (_) => ShowCouponLeafScanDialog(
+                        customerData: CustomerDetailsModel.dummy(),
+                        fromWhere: 'DRIVER',
+                      ),
+                    );
+                  }),
               sizedBoxHT20,
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),

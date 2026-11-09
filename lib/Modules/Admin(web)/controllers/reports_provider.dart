@@ -1798,51 +1798,17 @@ print('${endOfDay.millisecondsSinceEpoch}');
     String? staffType,
     String? customerName,
   }) async {
-    isLoadingCouponCustomer = true;
-    notifyListeners();
-
-    try {
-      final hasFilters = hasCouponCustomerActiveFilters(
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        customerCategoryQuery: customerCategoryQuery,
-        serviceDayQuery: serviceDayQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        staffType: staffType,
-        customerName: customerName,
-      );
-
-      if (!hasFilters) {
-        isUsingCouponCustomerAlgolia = false;
-        filterCouponCustomerList.clear();
-        couponCustomerCurrentPageIndex = 0;
-        couponCustomerTotalPages = 0;
-        couponCustomerDocCount = 0;
-      } else {
-        isUsingCouponCustomerAlgolia = true;
-        couponCustomerCurrentPageIndex = 0;
-
-        final results = await searchCouponCustomers(
-          page: 0,
-          queryText: queryText,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          customerCategoryQuery: customerCategoryQuery,
-          serviceDayQuery: serviceDayQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          staffType: staffType,
-          customerName: customerName,
-        );
-
-        filterCouponCustomerList = results;
-      }
-    } finally {
-      isLoadingCouponCustomer = false;
-      notifyListeners();
-    }
+    await fetchInitialCouponCustomersApi(
+      queryText: queryText,
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategoryQuery: customerCategoryQuery,
+      serviceDayQuery: serviceDayQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+    );
   }
   Future<void> fetchCouponCustomerAtPageApi(
       int pageIndex, {
@@ -1856,8 +1822,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
         String? staffType,
         String? customerName,
       }) async {
-    if (!isUsingCouponCustomerAlgolia) return;
-    if (pageIndex < 0 || pageIndex >= couponCustomerTotalPages) return;
+    if (pageIndex < 0 || (couponCustomerTotalPages > 0 && pageIndex >= couponCustomerTotalPages)) return;
 
     isLoadingCouponCustomer = true;
     notifyListeners();
@@ -1927,32 +1892,18 @@ print('${endOfDay.millisecondsSinceEpoch}');
     String? staffType,
     String? customerName,
   }) async {
-    if (!isUsingCouponCustomerAlgolia) return;
-    if (pageIndex < 0 || pageIndex >= couponCustomerTotalPages) return;
-
-    isLoadingCouponCustomer = true;
-    notifyListeners();
-
-    try {
-      final results = await searchCouponCustomers(
-        page: pageIndex,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        customerCategoryQuery: customerCategoryQuery,
-        serviceDayQuery: serviceDayQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        staffType: staffType,
-        customerName: customerName,
-      );
-
-      couponCustomerCurrentPageIndex = pageIndex;
-      filterCouponCustomerList = results;
-    } finally {
-      isLoadingCouponCustomer = false;
-      notifyListeners();
-    }
+    await fetchCouponCustomerAtPageApi(
+      pageIndex,
+      queryText: queryText,
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategoryQuery: customerCategoryQuery,
+      serviceDayQuery: serviceDayQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+    );
   }
 
   void refreshCouponCustomerReport(AdminProvider adminPro) {
