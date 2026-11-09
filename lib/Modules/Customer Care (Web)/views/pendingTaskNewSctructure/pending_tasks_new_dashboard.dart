@@ -2147,9 +2147,11 @@ class TasksListPanel extends StatelessWidget {
                       ? task.location
                       : (task.customerRegion.isNotEmpty && task.customerRegion != "-"
                       ? task.customerRegion
+                      : (task.shiftedLocation.isNotEmpty && task.shiftedLocation != "-"
+                      ? task.shiftedLocation
                       : (task.shiftingLocation.isNotEmpty && task.shiftingLocation != "No Location selected"
                       ? task.shiftingLocation
-                      : "-"));
+                      : "-")));
 
                   String buildingStr = "";
                   if (task.customerBuildingName.isNotEmpty && task.customerBuildingName != "-") {
@@ -2239,217 +2241,260 @@ class TasksListPanel extends StatelessWidget {
 
                                   const SizedBox(height: 8),
 
-                                  LayoutBuilder(
-                                    builder: (context, constraints) {
-                                      final totalWidth = constraints.maxWidth;
+                                  // Task Details Row
+                                  SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    child: Row(
+                                      children: [
+                                        // Task ID
+                                        Text(
+                                          "#${task.sl}",
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.grey[600],
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 24),
 
-                                      final idWidth = totalWidth * 0.08;
-                                      final callTypeWidth = totalWidth * 0.15;
-                                      final channelWidth = totalWidth/45;
-                                      final agentWidth = totalWidth * 0.35;
-
-                                      return Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            "#${task.sl}",
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.grey[600],
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 13,
+                                        // Call Type Icon
+                                        if (taskProvider
+                                            .getDisplayCallTypeIcons(task.callType)
+                                            .isNotEmpty) ...[
+                                          Tooltip(
+                                            message: taskProvider
+                                                .getDisplayCallType(task.callType),
+                                            child: Image.asset(
+                                              taskProvider
+                                                  .getDisplayCallTypeIcons(task.callType),
+                                              width: 16,
+                                              height: 16,
+                                              color: Colors.red,
+                                              errorBuilder:
+                                                  (context, error, stackTrace) {
+                                                return const Icon(
+                                                  Icons.help_outline,
+                                                  size: 16,
+                                                  color: Colors.red,
+                                                );
+                                              },
                                             ),
                                           ),
-                                          const SizedBox(width: 5),
-                                           Icon(Icons.inventory_2_outlined,size: 13,color: Colors.grey[600],),
-                                          const SizedBox(width:5),
-                                          SizedBox(
-                                            width: idWidth,
-                                            child: Text(
-                                              "${task.orderNumber}",
-                                              style: GoogleFonts.poppins(
-                                                color: Colors.grey[600],
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 16),
-                                          // SizedBox(
-                                          //   width: callTypeWidth,
-                                          //   child: Text(
-                                          //     taskProvider.getDisplayCallType(
-                                          //         task.callType),
-                                          //     style: GoogleFonts.poppins(
-                                          //       color: Colors.grey[600],
-                                          //       fontWeight: FontWeight.w400,
-                                          //       fontSize: 13,
-                                          //     ),
-                                          //   ),
-                                          // ),
-                                          SizedBox(
-                                            // width: callTypeWidth,
-                                            child: ColorFiltered(
-                                              colorFilter: ColorFilter.mode(
-                                                Colors.grey[600]!,
-                                                BlendMode.srcIn,
-                                              ),
-                                              child: SizedBox(
-                                                // width: 21,
-                                                // height: 21,
-                                                child: Image.asset(
-                                                  taskProvider.getDisplayCallTypeIcons(task.callType),
-                                                  width: 16,
-                                                  height: 16,
-                                                  color: Colors.grey[600],
-                                                  // width: 24,
-                                                  // height: 24,
-                                                  errorBuilder: (context, error, stackTrace) {
-                                                    // Fallback to text if image fails to load
-                                                    return SizedBox(
-                                                      width: callTypeWidth,
-                                                      child: Text(
-                                                        taskProvider.getDisplayCallType(task.callType),
-                                                        style: GoogleFonts.poppins(
-                                                          color: Colors.grey[600],
-                                                          fontWeight: FontWeight.w400,
-                                                          fontSize: 12,
-                                                        ),
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 16),
-                                          Container(
-                                            alignment: Alignment.centerLeft,
-                                            width: channelWidth,
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.start,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.center,
-                                              children: [
-                                                Image.asset(
-                                                  _getChannelIcon(
-                                                      task.selectedChannel),
-                                                  width: 16,
-                                                  height: 16,
-                                                  color: Colors.grey[600],
-                                                ),
-                                                // const SizedBox(width: 4),
-                                                // Flexible(
-                                                //   child: Text(
-                                                //     task.selectedChannel
-                                                //             .isNotEmpty
-                                                //         ? task.selectedChannel
-                                                //                     .trim() ==
-                                                //                 "WhatsApp"
-                                                //             ? "Wati"
-                                                //             : task
-                                                //                 .selectedChannel
-                                                //         : "Call",
-                                                //     style: GoogleFonts.poppins(
-                                                //       color: Colors.grey[600],
-                                                //       fontWeight:
-                                                //           FontWeight.w400,
-                                                //       fontSize: 13,
-                                                //     ),
-                                                //   ),
-                                                // ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(width: 16),
-                                          Container(
-                                            alignment: Alignment.centerLeft,
-                                            width: agentWidth,
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.start,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Icon(Icons.person_outline,
-                                                    size: 16,
-                                                    color: Colors.grey[600]),
-                                                const SizedBox(width: 4),
-                                                Flexible(
-                                                  child: Text(
-                                                    (task.customerName
-                                                                ?.isNotEmpty ==
-                                                            true)
-                                                        ? task.customerName!
-                                                        : "N/A",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.grey[600],
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                      fontSize: 13,
-                                                    ),
-                                                  ),
-                                                ),sizedBoxWT8,
-                                                  Icon(Icons.badge_outlined,
-                                                    size: 16,
-                                                    color: Colors.grey[600]),
-                                                const SizedBox(width: 4),
-                                                Flexible(
-                                                  child: Text(
-                                                  task.customerCode.isNotEmpty ? task.customerCode : "N/A",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.grey[600],
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                      fontSize: 13,
-                                                    ),
-                                                  ),
-                                                ),
-                                                sizedBoxWT8,
-                                                  Icon(Icons.phone,
-                                                    size: 16,
-                                                    color: Colors.grey[600]),
-                                                const SizedBox(width: 4),
-                                                Flexible(
-                                                  child: Text(
-                                                    (task.customerPhoneNumber
-                                                                ?.isNotEmpty ==
-                                                            true)
-                                                        ? task.customerMainPhoneNumber!
-                                                        : "N/A",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.grey[600],
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                      fontSize: 13,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
+                                          const SizedBox(width: 24),
                                         ],
-                                      );
-                                    },
+
+                                        // Channel Icon
+                                        Image.asset(
+                                          _getChannelIcon(task.selectedChannel),
+                                          width: 16,
+                                          height: 16,
+                                          color: Colors.grey[600],
+                                        ),
+                                        const SizedBox(width: 24),
+
+                                        // Customer Name
+                                        Icon(Icons.person,
+                                            size: 16, color: Colors.grey[600]),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          (task.customerName?.isNotEmpty == true)
+                                              ? task.customerName!
+                                              : "N/A",
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.grey[600],
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+
+                                        // Customer Code
+                                        Icon(Icons.badge_outlined,
+                                            size: 16, color: Colors.grey[600]),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          task.customerCode.isNotEmpty
+                                              ? task.customerCode
+                                              : "N/A",
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.grey[600],
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+
+                                        // Customer Phone
+                                        Icon(Icons.phone,
+                                            size: 16, color: Colors.grey[600]),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          (task.customerPhoneNumber?.isNotEmpty ==
+                                                  true)
+                                              ? task.customerMainPhoneNumber!
+                                              : "N/A",
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.grey[600],
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
+
                                   const SizedBox(height: 8),
+
+                                  // Additional Info Wrap
                                   Wrap(
                                     spacing: 16,
                                     runSpacing: 4,
                                     children: [
-                                      // _buildInfoField(Icons.receipt_long_outlined, "Order No", task.orderNumber),
-                                      _buildInfoField(Icons.alt_route, "Route", routeStr),
-                                      _buildInfoField(Icons.location_on_outlined, "Location", locationStr),
-                                      _buildInfoField(Icons.apartment, "Building", buildingStr),
-                                      _buildInfoField(Icons.layers_outlined, "Floor", task.customerFloorNo),
-                                      _buildInfoField(Icons.meeting_room_outlined, "Room", task.customerRoomNo),
-                                      if ((task.callType.toUpperCase() == 'PHONEORDER' ||
+                                      _buildInfoField(
+                                          Icons.receipt_long_outlined,
+                                          "Order No",
+                                          task.orderNumber),
+                                      _buildInfoField(
+                                          Icons.alt_route, "Route", routeStr),
+                                      _buildInfoField(
+                                          Icons.location_on_outlined,
+                                          "Location",
+                                          locationStr),
+                                      _buildInfoField(
+                                          Icons.apartment, "Building", buildingStr),
+                                      _buildInfoField(
+                                          Icons.layers_outlined,
+                                          "Floor",
+                                          task.customerFloorNo),
+                                      _buildInfoField(
+                                          Icons.meeting_room_outlined,
+                                          "Room",
+                                          task.customerRoomNo),
+                                      _buildInfoField(
+                                        Icons.person_add_outlined,
+                                        "Agent",
+                                        task.addedAdminType.toLowerCase() !=
+                                                'customer care'
+                                            ? task.addedAdminType
+                                            : task.agentName,
+                                        iconColor: Colors.red,
+                                      ),
+                                      if ((task.callType.toUpperCase() ==
+                                                  'PHONEORDER' ||
                                               task.callType == 'Phone Orders' ||
-                                              taskProvider.selectedCategory == 'Phone Orders') &&
-                                          (task.paymentType.trim().toUpperCase() == 'BANK TRANSFER' || task.paymentType.trim().toUpperCase() == 'PAYMENT LINK') &&
+                                              taskProvider.selectedCategory ==
+                                                  'Phone Orders') &&
+                                          (task.paymentType
+                                                      .trim()
+                                                      .toUpperCase() ==
+                                                  'BANK TRANSFER' ||
+                                              task.paymentType
+                                                      .trim()
+                                                      .toUpperCase() ==
+                                                  'BANKTRANSFER' ||
+                                              task.paymentType
+                                                      .trim()
+                                                      .toUpperCase() ==
+                                                  'PAYMENT LINK' ||
+                                              task.paymentType
+                                                      .trim()
+                                                      .toUpperCase() ==
+                                                  'PAYMENTLINK') &&
                                           task.referenceCode.isNotEmpty)
-                                        _buildInfoField(Icons.pin_outlined, "Ref Code", task.referenceCode),
+                                        _buildInfoField(Icons.pin_outlined,
+                                            "Ref Code", task.referenceCode),
+
+                                      // Rescheduled Details
+                                      if (task.rescheduledReason.isNotEmpty &&
+                                          task.rescheduledReason != "-" &&
+                                          task.rescheduledReason != "null")
+                                        _buildInfoField(
+                                          Icons.edit_calendar_outlined,
+                                          "Rescheduled Reason",
+                                          task.rescheduledReason,
+                                          iconColor: Colors.orange[800],
+                                        ),
+                                      if (task.rescheduledByName.isNotEmpty &&
+                                          task.rescheduledByName != "-" &&
+                                          task.rescheduledByName != "null")
+                                        _buildInfoField(
+                                          Icons.person_pin_outlined,
+                                          "Rescheduled By",
+                                          task.rescheduledByName,
+                                          iconColor: Colors.orange[800],
+                                        ),
+
+                                      // Cancelled Details
+                                      if (task.cancellationReason.isNotEmpty &&
+                                          task.cancellationReason != "-" &&
+                                          task.cancellationReason != "null")
+                                        _buildInfoField(
+                                          Icons.cancel_outlined,
+                                          "Cancellation Reason",
+                                          task.cancellationReason,
+                                          iconColor: Colors.red[700],
+                                        ),
+                                      if (task.cancelledByName.isNotEmpty &&
+                                          task.cancelledByName != "-" &&
+                                          task.cancelledByName != "null")
+                                        _buildInfoField(
+                                          Icons.person_off_outlined,
+                                          "Cancelled By",
+                                          task.cancelledByName,
+                                          iconColor: Colors.red[700],
+                                        ),
+                                      if ((taskProvider.selectedCategory
+                                                      .trim()
+                                                      .toUpperCase() ==
+                                                  'CANCELLED ORDERS' ||
+                                              taskProvider.selectedCategory
+                                                      .trim()
+                                                      .toUpperCase() ==
+                                                  'CANCELLED') ||
+                                          task.callType
+                                                  .trim()
+                                                  .toUpperCase() ==
+                                              'CANCELLED' ||
+                                          task.callType
+                                                  .trim()
+                                                  .toUpperCase() ==
+                                              'CANCELLED_ORDER' ||
+                                          task.callType
+                                                  .trim()
+                                                  .toUpperCase() ==
+                                              'CANCELLED ORDERS' ||
+                                          task.phoneOrderDeliveryStatus
+                                                  .trim()
+                                                  .toUpperCase() ==
+                                              'CANCELLED' ||
+                                          task.calledStatus
+                                                  .trim()
+                                                  .toUpperCase() ==
+                                              'CANCELLED' ||
+                                          task.cancelledOrderStatus
+                                                  .trim()
+                                                  .toUpperCase() ==
+                                              'CANCELLED') ...[
+                                        Builder(
+                                          builder: (_) {
+                                            final cancelTimeStr =
+                                                getCancelledDisplayTime(
+                                                    task,
+                                                    taskProvider
+                                                        .selectedCategory);
+                                            if (cancelTimeStr.isNotEmpty &&
+                                                cancelTimeStr != "-") {
+                                              return _buildInfoField(
+                                                Icons.access_time_outlined,
+                                                "Cancelled Time",
+                                                cancelTimeStr,
+                                                iconColor: Colors.red[700],
+                                              );
+                                            }
+                                            return const SizedBox.shrink();
+                                          },
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ],
@@ -2661,14 +2706,14 @@ String _getChannelIcon(String channel) {
   }
 }
 
-Widget _buildInfoField(IconData icon, String label, String value) {
+Widget _buildInfoField(IconData icon, String label, String value, {Color? iconColor}) {
   if (value.isEmpty || value == "-") {
     return const SizedBox.shrink();
   }
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, size: 14, color: Colors.grey[500]),
+      Icon(icon, size: 14, color: iconColor ?? Colors.grey[500]),
       const SizedBox(width: 4),
       // Text(
       //   "$label: ",
