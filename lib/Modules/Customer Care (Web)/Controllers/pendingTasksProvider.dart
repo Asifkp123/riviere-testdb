@@ -5367,8 +5367,9 @@ class PendingTasksProvider with ChangeNotifier {
     pro.setStatusFilter(null);
     // Reset date filters
     if (resetDate) {
-      fromDate = null;
-      toDate = null;
+      final now = DateTime.now();
+      fromDate = DateTime(now.year, now.month, now.day);
+      toDate = DateTime(now.year, now.month, now.day);
       selectedWeek = "Select Week";
       selectedMonth = "Select Month";
     }

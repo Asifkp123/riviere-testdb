@@ -63,10 +63,21 @@ class _PendingTasksDashboardState extends State<PendingTasksDashboard> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Reset date filter to today when opening from home screen
+      if (!mounted) return;
+      // Set today's date as default date filter when opening for all call types
       final pendPro =
           Provider.of<PendingTasksProvider>(context, listen: false);
-      pendPro.setActivityAllDateClear();
+      final pendProNew =
+          Provider.of<PendingTaskProviderNew>(context, listen: false);
+
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      pendPro.setActivityAllDate(
+        DateRangePickerSelectionChangedArgs(
+          PickerDateRange(today, today),
+        ),
+      );
+      pendPro.fetchInitalPendingTasks(pendProNew.selectedCategory, context);
     });
   }
 
@@ -1602,6 +1613,13 @@ class TopHeader extends StatelessWidget {
                         shape: const CircleBorder()),
                     onPressed: () {
                       try {
+                        final now = DateTime.now();
+                        final today = DateTime(now.year, now.month, now.day);
+                        care2.setActivityAllDate(
+                          DateRangePickerSelectionChangedArgs(
+                            PickerDateRange(today, today),
+                          ),
+                        );
                         care2.resetAndFetchPendingTaskProvider(
                             proNew.selectedCategory, context,
                             resetDate: true);
