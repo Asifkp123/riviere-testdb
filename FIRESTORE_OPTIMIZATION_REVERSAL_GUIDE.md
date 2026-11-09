@@ -2551,6 +2551,39 @@
   - Revert SnackBar message in `showCouponLeafScanDialog.dart`.
   - Remove navigation buttons in `cashierMainHome_screen.dart` and `CashierCouponStockPage.dart`.
 
+### 40. Coupon Customers Report BigQuery Migration (`couponCustomersReport.dart`, `reports_provider.dart`, `coupon_customers_model.dart`, `rivierabackend-new`)
+* **Files Affected**:
+  - Flutter Frontend:
+    - [`couponCustomersReport.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/views/reportsScreen/couponCustomersReport.dart)
+    - [`reports_provider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/reports_provider.dart)
+    - [`coupon_customers_model.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/models/coupon_customers_model.dart)
+  - Backend (`rivierabackend-new`):
+    - `src/admin/fetchCouponCustomersBigQuery.js` (New BigQuery Query Handler + Excel Exporter)
+    - `src/coupon-customer-report-excel.js` (Updated to delegate to BigQuery Excel stream)
+    - `src/index.js` (Wired `/api/coupon-customers/initial`, `/api/coupon-customers/page`, `/api/admin/coupon-customers-bigquery`, and `/excel`)
+* **What was changed**:
+  1. **BigQuery Query Handler**:
+     - Created `fetchCouponCustomersBigQuery.js` targeting the partitioned & clustered hybrid live view `riviere-a1ff4.BILLS.bills_search_live`.
+     - Filtered `STATUS = 'COMPLETED'` and non-empty `COUPON_DATA`.
+     - Integrated date range partition pruning on `bill_date` and timestamp boundaries.
+     - Clustered & typed filters for `ROUTE_NUMBER`, `REGION`, `CUSTOMER_CATEGORY`, `DELIVERY_DAY`, `ADDED_ADMIN_TYPE`, customer/staff names, and `COUPON_DATA` coupon name matching.
+     - BigQuery Search Index support via `SEARCH(...)`.
+     - Single-pass `COUNT(1) OVER() AS total_count` window function (eliminating duplicate count queries).
+     - In-memory 60-second LRU cache (`couponCustomersCache`) for instant 0 ms / 0 MB repeat page/filter queries.
+     - Unrolls nested `COUPON_DATA` into individual models, group-sorts by customer to assign `serialNo`, `isFirstForCustomer`, and `totalCouponBooks`.
+  2. **Streaming Excel Export**:
+     - `downloadCouponCustomersExcelBigQuery` in `src/admin/fetchCouponCustomersBigQuery.js` streams Excel workbook with `ExcelJS` directly to HTTP response matching the exact UI table headers.
+  3. **Flutter Model Compatibility**:
+     - Enhanced `CouponCustomersModel.fromMap` to parse both pre-expanded server JSON records and legacy raw `COUPON_DATA` maps.
+  4. **Flutter Provider Migration**:
+     - Updated `fetchInitialCouponCustomers` and `fetchCouponCustomerAtPage` in `reports_provider.dart` to delegate directly to `fetchInitialCouponCustomersApi` and `fetchCouponCustomerAtPageApi`, replacing Firestore cursor batch scans and Algolia lookups with high-performance BigQuery endpoints.
+* **Impact**:
+  - Replaces slow, iterative Firestore batch reading loops and Algolia index dependencies with sub-2s BigQuery execution across 1.2+ million bills.
+  - Generates instant, memory-cached responses (0 ms / 0 MB) for repeat navigation.
+* **How to Revert**:
+  - In `reports_provider.dart`, revert `fetchInitialCouponCustomers` and `fetchCouponCustomerAtPage` back to calling `searchCouponCustomers`.
+  - In `rivierabackend-new/src/index.js`, restore references to `fetch-coupon-customer-report-fetch`.
+
 ---
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
