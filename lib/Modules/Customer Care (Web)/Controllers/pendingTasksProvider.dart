@@ -2825,17 +2825,31 @@ class PendingTasksProvider with ChangeNotifier {
           .add(ActivityModel.fromMap(map, sl: serialNumber, docId: doc.id));
     }
 
-    const Map<String, int> statusOrder = {
-      'Pending': 0,
-      'Attending': 1,
-      'Completed': 2,
-    };
-    pendingTaskList.sort((a, b) {
-      final aOrder = statusOrder[a.calledStatus] ?? 3;
-      final bOrder = statusOrder[b.calledStatus] ?? 3;
-      return aOrder.compareTo(bOrder);
-    });
+    final currentCallType = selectedCallTypeNotifier.value?.trim().toUpperCase() ?? "";
+    final isCancelledOrRescheduled = currentCallType == "CANCELLED" ||
+        currentCallType == "CANCELLED_ORDER" ||
+        currentCallType == "CANCELLED ORDERS" ||
+        currentCallType == "RESCHEDULED" ||
+        currentCallType == "RESCHEDULED ORDERS";
 
+    // Only sort by status for standard pending calls, not for Cancelled/Rescheduled orders
+    if (!isCancelledOrRescheduled) {
+      const Map<String, int> statusOrder = {
+        'Pending': 0,
+        'Attending': 1,
+        'Completed': 2,
+      };
+      pendingTaskList.sort((a, b) {
+        final aOrder = statusOrder[a.calledStatus] ?? 3;
+        final bOrder = statusOrder[b.calledStatus] ?? 3;
+        return aOrder.compareTo(bOrder);
+      });
+    }
+
+    // Always re-assign sequential serial numbers so list numbers start from 1 and are contiguous
+    for (int i = 0; i < pendingTaskList.length; i++) {
+      pendingTaskList[i].sl = startSerialNumber + i;
+    }
     filterpendingTaskList = List.from(pendingTaskList);
     notifyListeners();
   }
