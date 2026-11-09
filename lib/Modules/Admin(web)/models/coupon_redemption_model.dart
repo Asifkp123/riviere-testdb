@@ -67,12 +67,9 @@ class CouponRedemptionReportModel {
     /// Extract COUPON_DETAILS
     List<CouponRedemptionDetailModel> couponList = [];
 
-    if (map["COUPON_DETAILS"] != null) {
-
-      List list = map["COUPON_DETAILS"];
-
-      for (var item in list) {
-
+    final dynamic rawCoupons = map["COUPON_DETAILS"] ?? map["coupons"];
+    if (rawCoupons is List) {
+      for (var item in rawCoupons) {
         couponList.add(
           CouponRedemptionDetailModel.fromMap(
             Map<String, dynamic>.from(item),
@@ -90,27 +87,19 @@ class CouponRedemptionReportModel {
     }
 
     return CouponRedemptionReportModel(
-
-      billId: map["BILL_ID"] ?? "",
-
-      region: map["REGION"] ?? "",
-
+      serialNumber: map["serialNumber"] != null ? (map["serialNumber"] as num).toInt() : null,
+      billId: map["BILL_ID"] ?? map["billId"] ?? "",
+      region: map["REGION"] ?? map["region"] ?? "",
       route: map["ROUTE_NUMBER"] is List
           ? (map["ROUTE_NUMBER"] as List).join(", ")
-          : map["ROUTE_NUMBER"] ?? "",
-
-      customerName: map["CUSTOMER_NAME"] ?? "",
-      customerId: map["CUSTOMER_ID"] ?? "",
-      customerCategory: map["CUSTOMER_CATEGORY"] ?? "",
-
-      customerPhone: map["CUSTOMER_PHONE"] ?? "",
-
-      saleDate: getDate(map["ADDED_BY_DATE"]),
-
-      totalCouponCount: totalQty,
-
-      totalCouponAmount: totalAmount,
-
+          : (map["ROUTE_NUMBER"] ?? map["route"] ?? ""),
+      customerName: map["CUSTOMER_NAME"] ?? map["customerName"] ?? "",
+      customerId: map["CUSTOMER_ID"] ?? map["customerId"] ?? "",
+      customerCategory: map["CUSTOMER_CATEGORY"] ?? map["customerCategory"] ?? "",
+      customerPhone: map["CUSTOMER_PHONE"] ?? map["customerPhone"] ?? "",
+      saleDate: getDate(map["ADDED_BY_DATE"] ?? map["saleDate"] ?? map["ADDED_BY_DATE_MILLIS"]),
+      totalCouponCount: (map["totalCouponCount"] as num?)?.toInt() ?? totalQty,
+      totalCouponAmount: (map["totalCouponAmount"] as num?)?.toDouble() ?? totalAmount,
       coupons: couponList,
     );
   }
@@ -135,16 +124,11 @@ class CouponRedemptionDetailModel {
   factory CouponRedemptionDetailModel.fromMap(Map<String, dynamic> map) {
 
     return CouponRedemptionDetailModel(
-
-      couponId: map["coupon_id"] ?? "",
-
-      couponName: map["coupon_name"] ?? "",
-
-      redeemedCount: (map["redeemed_count"] ?? 0).toInt(),
-
-      unitPrice: (map["leaf_price"] ?? 0).toDouble(),
-
-      totalAmount: (map["total_amount"] ?? 0).toDouble(),
+      couponId: map["coupon_id"] ?? map["couponId"] ?? "",
+      couponName: map["coupon_name"] ?? map["couponName"] ?? "",
+      redeemedCount: (map["redeemed_count"] ?? map["redeemedCount"] ?? 0).toInt(),
+      unitPrice: (map["leaf_price"] ?? map["unitPrice"] ?? 0).toDouble(),
+      totalAmount: (map["total_amount"] ?? map["totalAmount"] ?? 0).toDouble(),
     );
   }
 }

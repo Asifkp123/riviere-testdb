@@ -5076,7 +5076,7 @@ return [];
         (customerName != null && customerName.isNotEmpty);
   }
 
-  Future<void> fetchInitialCouponRedemptionReport({
+  Future<void> fetchInitialCouponRedemptionReportApi({
     String? queryText,
     String? customerCategory,
     String? regionQuery,
@@ -5090,30 +5090,78 @@ return [];
     notifyListeners();
 
     try {
-      resetCouponRedemptionReportPaginationCursors();
-      couponRedemptionReportCurrentPageIndex = 0;
+      final uri = Uri.parse('$backendUrl/api/coupon-redemptions/initial');
 
-      final results = await searchCouponRedemptionReport(
-        queryText: queryText,
-        customerCategory: customerCategory,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        staffType: staffType,
-        customerName: customerName,
-        page: 0,
+      final body = {
+        'queryText': queryText,
+        'regionQuery': regionQuery,
+        'routeQuery': routeQuery,
+        'customerCategory': customerCategory,
+        'fromDate': fromDate?.toIso8601String(),
+        'toDate': toDate?.toIso8601String(),
+        'staffType': staffType,
+        'customerName': customerName,
+        'pageSize': couponRedemptionReportPageSize,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
       );
 
-      assignSerialNumbersCouponRedemptionReport(results, start: 1);
+      if (response.statusCode != 200) {
+        debugPrint('fetchInitialCouponRedemptionReportApi failed: ${response.statusCode} ${response.body}');
+        return;
+      }
 
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (decoded['success'] != true) {
+        debugPrint('fetchInitialCouponRedemptionReportApi error: ${decoded['error']}');
+        return;
+      }
+
+      isUsingAlgoliaForCouponRedemptionReport = false;
+      couponRedemptionReportCurrentPageIndex = decoded['currentPage'] ?? 0;
+      couponRedemptionReportTotalPages = decoded['totalPages'] ?? 0;
+      couponRedemptionReportDocCount = decoded['docCount'] ?? 0;
+
+      final List<dynamic> rawList = decoded['list'] ?? [];
+      final results = rawList
+          .map((e) => CouponRedemptionReportModel.fromMap(Map<String, dynamic>.from(e)))
+          .toList();
+
+      assignSerialNumbersCouponRedemptionReport(results, start: 1);
       _processFetchedDataForCouponRedemptionReport(results);
     } catch (e, st) {
-      print("Error in fetchInitialCouponRedemptionReport: $e\n$st");
+      debugPrint('fetchInitialCouponRedemptionReportApi exception: $e\n$st');
     } finally {
       isLoadingCouponRedemptionReport = false;
       notifyListeners();
     }
+  }
+
+  Future<void> fetchInitialCouponRedemptionReport({
+    String? queryText,
+    String? customerCategory,
+    String? regionQuery,
+    String? routeQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+  }) async {
+    await fetchInitialCouponRedemptionReportApi(
+      queryText: queryText,
+      customerCategory: customerCategory,
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+    );
   }
 
   String getCouponShortName(String couponName) {
@@ -5470,7 +5518,7 @@ return [];
     }
   }
 
-  Future<void> fetchCouponRedemptionReportAtPage(
+  Future<void> fetchCouponRedemptionReportAtPageApi(
     int pageIndex, {
     String? queryText,
     String? customerCategory,
@@ -5489,32 +5537,85 @@ return [];
     notifyListeners();
 
     try {
-      final results = await searchCouponRedemptionReport(
-        page: pageIndex,
-        queryText: queryText,
-        customerCategory: customerCategory,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        staffType: staffType,
-        customerName: customerName,
+      final uri = Uri.parse('$backendUrl/api/coupon-redemptions/page');
+
+      final body = {
+        'pageIndex': pageIndex,
+        'queryText': queryText,
+        'regionQuery': regionQuery,
+        'routeQuery': routeQuery,
+        'customerCategory': customerCategory,
+        'fromDate': fromDate?.toIso8601String(),
+        'toDate': toDate?.toIso8601String(),
+        'staffType': staffType,
+        'customerName': customerName,
+        'pageSize': couponRedemptionReportPageSize,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
       );
+
+      if (response.statusCode != 200) {
+        debugPrint('fetchCouponRedemptionReportAtPageApi failed: ${response.statusCode} ${response.body}');
+        return;
+      }
+
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (decoded['success'] != true) {
+        debugPrint('fetchCouponRedemptionReportAtPageApi error: ${decoded['error']}');
+        return;
+      }
+
+      isUsingAlgoliaForCouponRedemptionReport = false;
+      couponRedemptionReportCurrentPageIndex = decoded['currentPage'] ?? pageIndex;
+      couponRedemptionReportTotalPages = decoded['totalPages'] ?? couponRedemptionReportTotalPages;
+      couponRedemptionReportDocCount = decoded['docCount'] ?? couponRedemptionReportDocCount;
+
+      final List<dynamic> rawList = decoded['list'] ?? [];
+      final results = rawList
+          .map((e) => CouponRedemptionReportModel.fromMap(Map<String, dynamic>.from(e)))
+          .toList();
 
       assignSerialNumbersCouponRedemptionReport(
         results,
         start: pageIndex * couponRedemptionReportPageSize + 1,
       );
 
-      couponRedemptionReportCurrentPageIndex = pageIndex;
-
       _processFetchedDataForCouponRedemptionReport(results);
-    } catch (e) {
-      print("Error fetching Coupon Redemption report page $pageIndex: $e");
+    } catch (e, st) {
+      debugPrint('fetchCouponRedemptionReportAtPageApi exception: $e\n$st');
     } finally {
       isLoadingCouponRedemptionReport = false;
       notifyListeners();
     }
+  }
+
+  Future<void> fetchCouponRedemptionReportAtPage(
+    int pageIndex, {
+    String? queryText,
+    String? customerCategory,
+    String? regionQuery,
+    String? routeQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+  }) async {
+    await fetchCouponRedemptionReportAtPageApi(
+      pageIndex,
+      queryText: queryText,
+      customerCategory: customerCategory,
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+    );
   }
 
   static final SearchClient _customerConsumptionReport = SearchClient(

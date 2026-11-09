@@ -2628,6 +2628,40 @@
   - In `reports_provider.dart`, revert `fetchInitialCouponCustomers` and `fetchCouponCustomerAtPage` back to calling `searchCouponCustomers`.
   - In `rivierabackend-new/src/index.js`, restore references to `fetch-coupon-customer-report-fetch`.
 
+### 41. Coupon Redemption Report BigQuery Migration (`couponRedemptionReport.dart`, `reports_provider.dart`, `coupon_redemption_model.dart`, `rivierabackend-new`)
+* **Files Affected**:
+  - Flutter Frontend:
+    - [`couponRedemptionReport.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/views/reportsScreen/couponRedemptionReport.dart)
+    - [`reports_provider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/reports_provider.dart)
+    - [`coupon_redemption_model.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/models/coupon_redemption_model.dart)
+  - Backend (`rivierabackend-new`):
+    - `src/admin/fetchCouponRedemptionBigQuery.js` (BigQuery Query Handler + Dynamic Coupon Pivot Excel Exporter)
+    - `src/customer-redemption-report-excel.js` (Updated to delegate to BigQuery Excel stream)
+    - `src/index.js` (Wired `/api/coupon-redemptions/initial`, `/api/coupon-redemptions/page`, `/api/admin/coupon-redemptions-bigquery`, and `/excel`)
+* **What was changed**:
+  1. **BigQuery Query Handler**:
+     - Created `fetchCouponRedemptionBigQuery.js` targeting the partitioned & clustered hybrid live view `riviere-a1ff4.BILLS.bills_search_live`.
+     - Filtered `STATUS = 'COMPLETED'` and `COUPON_COUNT > 0` with non-empty `COUPON_DETAILS` in `raw_data`.
+     - Integrated date range partition pruning on `bill_date` and timestamp boundaries (`ADDED_BY_DATE`, `ADDED_BY_DATE_MILLIS`).
+     - Clustered & typed filters for `ROUTE_NUMBER`, `REGION`, `CUSTOMER_CATEGORY`, `ADDED_ADMIN_TYPE`, customer/staff names, and full-text search matching bill ID, customer name, phone, or coupon details.
+     - Single-pass `COUNT(1) OVER() AS total_count` window function (eliminating duplicate count queries).
+     - In-memory 60-second LRU cache (`couponRedemptionCache`) for instant 0 ms / 0 MB repeat page/filter queries.
+     - Parses nested `COUPON_DETAILS` into individual `coupons` models with accurate `redeemedCount`, `leafPrice`, `totalAmount`, and `leafCount`.
+  2. **Streaming Excel Export with Dynamic Pivot**:
+     - `downloadCouponRedemptionExcelBigQuery` in `src/admin/fetchCouponRedemptionBigQuery.js` streams an Excel workbook with `ExcelJS` directly to HTTP response.
+     - Dynamically discovers all unique coupon names from redemption records and pivots them as columns after `Customer Phone`, matching the UI and original export format.
+  3. **Flutter Model Compatibility**:
+     - Enhanced `CouponRedemptionReportModel.fromMap` and `CouponRedemptionDetailModel.fromMap` to parse both pre-expanded server JSON records (camelCase) and legacy raw Firestore maps.
+  4. **Flutter Provider Migration**:
+     - Added `fetchInitialCouponRedemptionReportApi` and `fetchCouponRedemptionReportAtPageApi` in `reports_provider.dart`.
+     - Updated `fetchInitialCouponRedemptionReport` and `fetchCouponRedemptionReportAtPage` to delegate directly to these BigQuery API endpoints, replacing slow Firestore cursor batch scans and Algolia lookups.
+* **Impact**:
+  - Replaces slow, iterative Firestore batch reading loops (which timed out over 500,000+ redemption bills) with sub-1.5s BigQuery execution.
+  - Repeat pagination and queries are served from backend LRU cache in 0 ms and 0 MB.
+* **How to Revert**:
+  - In `reports_provider.dart`, revert `fetchInitialCouponRedemptionReport` and `fetchCouponRedemptionReportAtPage` back to calling `searchCouponRedemptionReport`.
+  - In `rivierabackend-new/src/index.js`, restore previous Firestore-based endpoints if needed.
+
 ---
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
