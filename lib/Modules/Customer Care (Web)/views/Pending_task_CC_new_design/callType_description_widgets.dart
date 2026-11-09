@@ -1632,9 +1632,9 @@ print(" task.selectedChannel");
           width: double.infinity,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xffFFEBEE),
+         
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xffFFCDD2)),
+            border: Border.all(color: const Color(0xffFFEBEE),),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -2503,41 +2503,50 @@ class TasksListPanel extends StatelessWidget {
                             const SizedBox(width: 16),
                             Builder(
                               builder: (context) {
+                                final bool isCancelled = (taskProvider.selectedCategory.trim().toUpperCase() == 'CANCELLED ORDERS' ||
+                                        taskProvider.selectedCategory.trim().toUpperCase() == 'CANCELLED') ||
+                                    task.callType.trim().toUpperCase() == 'CANCELLED' ||
+                                    task.callType.trim().toUpperCase() == 'CANCELLED_ORDER' ||
+                                    task.callType.trim().toUpperCase() == 'CANCELLED ORDERS' ||
+                                    task.callType.trim().toUpperCase() == 'CANCELLED_ORDERS' ||
+                                    task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'CANCELLED' ||
+                                    task.calledStatus.trim().toUpperCase() == 'CANCELLED' ||
+                                    task.cancelledOrderStatus.trim().toUpperCase() == 'CANCELLED';
+
+                                final bool isRescheduled = (taskProvider.selectedCategory.trim().toUpperCase() == 'RESCHEDULED ORDERS' ||
+                                        taskProvider.selectedCategory.trim().toUpperCase() == 'RESCHEDULED') ||
+                                    task.callType.trim().toUpperCase() == 'RESCHEDULED' ||
+                                    task.callType.trim().toUpperCase() == 'RESCHEDULED ORDERS' ||
+                                    task.callType.trim().toUpperCase() == 'RESCHEDULED_ORDERS' ||
+                                    task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'RESCHEDULED' ||
+                                    task.calledStatus.trim().toUpperCase() == 'RESCHEDULED';
+
                                 String? targetDateStr;
                                 bool isRescheduledDate = false;
 
-                                final hasRescheduled = task.rescheduledDate != '-' &&
-                                    task.rescheduledDate.trim().isNotEmpty;
-                                if (task.phoneOrderDeliveryStatus == "Rescheduled" && hasRescheduled) {
-                                  DateTime? reschedDt;
-                                  try {
-                                    reschedDt = DateTime.tryParse(task.rescheduledDate);
-                                  } catch (_) {}
-                                  if (reschedDt == null) {
-                                    try {
-                                      reschedDt = DateFormat('dd-MM-yyyy').parse(task.rescheduledDate);
-                                    } catch (_) {}
+                                final rawResched = (task.phoneOrderRescheduledDate.isNotEmpty && task.phoneOrderRescheduledDate != '-')
+                                    ? task.phoneOrderRescheduledDate
+                                    : task.rescheduledDate;
+                                final hasRescheduled = rawResched.isNotEmpty && rawResched != '-' && rawResched != 'null';
+
+                                if (isRescheduled || (task.phoneOrderDeliveryStatus == "Rescheduled" && hasRescheduled) || hasRescheduled) {
+                                  final formatted = formatToCompleteMonthDate(rawResched);
+                                  if (formatted.isNotEmpty) {
+                                    targetDateStr = formatted;
+                                    isRescheduledDate = true;
                                   }
-                                  if (reschedDt != null) {
-                                    targetDateStr = DateFormat('dd MMM yyyy').format(reschedDt);
-                                  } else {
-                                    targetDateStr = task.rescheduledDate;
-                                  }
-                                  isRescheduledDate = true;
-                                } else if (task.deliveryDate.isNotEmpty && task.deliveryDate != '-') {
-                                  DateTime? delDt;
-                                  try {
-                                    delDt = DateTime.tryParse(task.deliveryDate);
-                                  } catch (_) {}
-                                  if (delDt == null) {
-                                    try {
-                                      delDt = DateFormat('dd-MM-yyyy').parse(task.deliveryDate);
-                                    } catch (_) {}
-                                  }
-                                  if (delDt != null) {
-                                    targetDateStr = DateFormat('dd MMM yyyy').format(delDt);
-                                  } else {
-                                    targetDateStr = task.deliveryDate;
+                                }
+
+                                if (targetDateStr == null) {
+                                  if (task.deliveryDate.isNotEmpty && task.deliveryDate != '-' && task.deliveryDate != 'null') {
+                                    targetDateStr = formatToCompleteMonthDate(task.deliveryDate);
+                                  } else if (isCancelled) {
+                                    if (task.cancelledDate != null &&
+                                        task.cancelledDate != '-' &&
+                                        task.cancelledDate.toString().trim().isNotEmpty &&
+                                        task.cancelledDate.toString().trim() != 'null') {
+                                      targetDateStr = formatToCompleteMonthDate(task.cancelledDate);
+                                    }
                                   }
                                 }
 
@@ -2547,6 +2556,9 @@ class TasksListPanel extends StatelessWidget {
                                         task.expectedDelivery != "N/A")
                                     ? task.expectedDelivery.trim()
                                     : "";
+
+                                final hasAssignee = task.attentingBy != null && task.attentingBy!.trim().isNotEmpty;
+                                final showStatusDialog = !isCancelled && !isRescheduled;
 
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -2573,22 +2585,34 @@ class TasksListPanel extends StatelessWidget {
                                     ),
 
                                     // 2. Operational Date (Target / Rescheduled Delivery)
-                                    if (targetDateStr != null) ...[
+                                    if (targetDateStr != null && targetDateStr.isNotEmpty) ...[
                                       const SizedBox(height: 3),
                                       Row(
                                         mainAxisSize: MainAxisSize.min,
                                         crossAxisAlignment: CrossAxisAlignment.center,
                                         children: [
                                           Icon(
-                                            isRescheduledDate ? Icons.update_outlined : Icons.event_outlined,
+                                            isRescheduledDate
+                                                ? Icons.update_outlined
+                                                : (isCancelled && (task.deliveryDate.isEmpty || task.deliveryDate == '-'))
+                                                    ? Icons.cancel_outlined
+                                                    : Icons.event_outlined,
                                             size: 13.5,
-                                            color: isRescheduledDate ? Colors.orange[800] : const Color(0xFF334155),
+                                            color: isRescheduledDate
+                                                ? Colors.orange[800]
+                                                : (isCancelled ? Colors.red[700] : const Color(0xFF334155)),
                                           ),
                                           const SizedBox(width: 4),
                                           Text(
-                                            isRescheduledDate ? 'Rescheduled: $targetDateStr' : 'Delivery: $targetDateStr',
+                                            isRescheduledDate
+                                                ? 'Rescheduled: $targetDateStr'
+                                                : (isCancelled && (task.deliveryDate.isEmpty || task.deliveryDate == '-'))
+                                                    ? 'Cancelled: $targetDateStr'
+                                                    : 'Delivery: $targetDateStr',
                                             style: GoogleFonts.poppins(
-                                              color: isRescheduledDate ? Colors.orange[900] : const Color(0xFF1E293B),
+                                              color: isRescheduledDate
+                                                  ? Colors.orange[900]
+                                                  : (isCancelled ? Colors.red[800] : const Color(0xFF1E293B)),
                                               fontWeight: FontWeight.w600,
                                               fontSize: 12.5,
                                             ),
@@ -2623,43 +2647,44 @@ class TasksListPanel extends StatelessWidget {
                                       ),
                                     ],
 
-                                    // 3. Action Buttons & Status Dialog
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        if (task.attentingBy!.isNotEmpty) ...[
-                                          taskProvider.buildAssigneeChip(
-                                              (task.attentingBy?.isNotEmpty == true)
-                                                  ? task.attentingBy!
-                                                  : ""),
-                                          const SizedBox(width: 5),
+                                    // 3. Action Buttons & Status Dialog (removed for Cancelled and Rescheduled)
+                                    if (hasAssignee || showStatusDialog) ...[
+                                      const SizedBox(height: 6),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          if (hasAssignee) ...[
+                                            taskProvider.buildAssigneeChip(task.attentingBy!),
+                                            if (showStatusDialog) const SizedBox(width: 5),
+                                          ],
+                                          if (showStatusDialog) ...[
+                                            GestureDetector(
+                                              onTap: () {},
+                                              child: taskProvider.buildStatusChangeDialog(
+                                                  task.calledStatus,
+                                                  task.id,
+                                                  task.callType,
+                                                  context,
+                                                  task),
+                                            ),
+                                            if (task.calledStatus != "Completed" &&
+                                                task.phoneOrderDeliveryStatus != "Rescheduled" &&
+                                                task.phoneOrderDeliveryStatus != "CANCELLED") ...[
+                                              const SizedBox(width: 12),
+                                              GestureDetector(
+                                                onTap: () {},
+                                                child: taskProvider.buildEditButton(
+                                                    task, false, context),
+                                              ),
+                                            ],
+                                          ],
                                         ],
-                                        GestureDetector(
-                                          onTap: () {},
-                                          child: taskProvider.buildStatusChangeDialog(
-                                              task.calledStatus,
-                                              task.id,
-                                              task.callType,
-                                              context,
-                                              task),
-                                        ),
-                                        if (task.calledStatus != "Completed" &&
-                                            task.phoneOrderDeliveryStatus != "Rescheduled" &&
-                                            task.phoneOrderDeliveryStatus != "CANCELLED") ...[
-                                          const SizedBox(width: 12),
-                                          GestureDetector(
-                                            onTap: () {},
-                                            child: taskProvider.buildEditButton(
-                                                task, false, context),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ],
                                 );
                               },
-                            ),
+                            )
                           ],
                         ),
                       ),
@@ -2735,6 +2760,56 @@ Widget _buildInfoField(IconData icon, String label, String value, {Color? iconCo
   );
 }
 
+String formatToCompleteMonthDate(dynamic rawVal) {
+  if (rawVal == null) return '';
+  final str = rawVal.toString().trim();
+  if (str.isEmpty || str == '-' || str.toLowerCase() == 'null' || str == 'n/a') {
+    return '';
+  }
+
+  // 1. Try numeric epoch timestamp (seconds or milliseconds)
+  final numVal = int.tryParse(str);
+  if (numVal != null && numVal > 0) {
+    final dt = str.length == 10
+        ? DateTime.fromMillisecondsSinceEpoch(numVal * 1000)
+        : DateTime.fromMillisecondsSinceEpoch(numVal);
+    final uaeDt = dt.toUtc().add(const Duration(hours: 4));
+    return DateFormat('dd MMMM yyyy').format(uaeDt);
+  }
+
+  // 2. Try DateTime.tryParse (ISO formats like 2026-11-10 or 2026-11-10T12:00:00)
+  DateTime? parsed = DateTime.tryParse(str);
+  if (parsed != null) {
+    return DateFormat('dd MMMM yyyy').format(parsed);
+  }
+
+  // 3. Try standard date patterns
+  final formats = [
+    'dd-MM-yyyy',
+    'dd/MM/yyyy',
+    'yyyy-MM-dd',
+    'dd MMM yyyy',
+    'd MMM yyyy',
+    'dd MMMM yyyy',
+    'd MMMM yyyy',
+    'yyyy/MM/dd',
+    'MM/dd/yyyy',
+    'dd-MM-yyyy HH:mm:ss',
+    'dd-MM-yyyy hh:mm a',
+    'dd/MM/yyyy HH:mm:ss',
+    'dd/MM/yyyy hh:mm a',
+  ];
+
+  for (final fmt in formats) {
+    try {
+      parsed = DateFormat(fmt).parse(str);
+      return DateFormat('dd MMMM yyyy').format(parsed);
+    } catch (_) {}
+  }
+
+  return str;
+}
+
 String getBookingDateTime(ActivityModel task) {
   try {
     // 1. Try integer epoch timestamps (seconds or milliseconds)
@@ -2767,27 +2842,16 @@ String getBookingDateTime(ActivityModel task) {
       }
     }
 
-    // 3. Format Date portion
+    // 3. Format Date portion (complete month name)
     String datePart = task.date.toString().trim();
     if (datePart.isNotEmpty && datePart != '-' && datePart.toLowerCase() != 'null') {
-      DateTime? parsedDate = DateTime.tryParse(datePart);
-      if (parsedDate == null) {
-        try {
-          parsedDate = DateFormat('dd-MM-yyyy').parse(datePart);
-        } catch (_) {}
-      }
-      if (parsedDate == null) {
-        try {
-          parsedDate = DateFormat('dd/MM/yyyy').parse(datePart);
-        } catch (_) {}
-      }
-      if (parsedDate != null) {
-        datePart = DateFormat('dd MMMM yyyy').format(parsedDate);
+      final formatted = formatToCompleteMonthDate(datePart);
+      if (formatted.isNotEmpty) {
+        datePart = formatted;
       }
     } else {
       datePart = '';
     }
-
     // 4. Format Time portion (convert HH:mm:ss, HH:mm, or hh:mm a to clean hh:mm a)
     String timePart = task.time.toString().trim();
     if (timePart.isNotEmpty && timePart != '-' && timePart.toLowerCase() != 'null') {
