@@ -304,6 +304,23 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
                             reportsPro.couponCustomerSearchController,
                         width: 235,
                         onChanged: (value) {},
+                        onSubmitted: (value) async {
+                          await reportsPro.fetchInitialCouponCustomers(
+                            queryText: value.trim(),
+                            fromDate: adminPro.fromCustomerReportDate,
+                            toDate: adminPro.toCustomerReportDate,
+                            customerCategoryQuery:
+                                reportsPro.selectedCouponCustomerReport,
+                            regionQuery:
+                                adminPro.selectedRegionForCustomerReport,
+                            routeQuery:
+                                reportsPro.selectedRouteNoForReport,
+                            serviceDayQuery: reportsPro
+                                .selectedCouponCustomerForReport,
+                            staffType: adminPro.selectedStaffTypeReport,
+                            customerName: adminPro.selectedValueforreport,
+                          );
+                        },
                       ),
                       const SizedBox(width: 10),
                       ReportFilterButton(
