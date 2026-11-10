@@ -2665,40 +2665,45 @@ class TasksListPanel extends StatelessWidget {
                                       ),
                                     ],
 
-                                    // 3. Action Buttons & Status Dialog (removed for Cancelled and Rescheduled)
-                                    if (hasAssignee || showStatusDialog) ...[
-                                      const SizedBox(height: 6),
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          if (hasAssignee) ...[
-                                            taskProvider.buildAssigneeChip(task.attentingBy!),
-                                            if (showStatusDialog) const SizedBox(width: 5),
-                                          ],
-                                          if (showStatusDialog) ...[
+                                    // 3. Action Buttons & Status Dialog / Static Status Container
+                                    const SizedBox(height: 6),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (hasAssignee) ...[
+                                          taskProvider.buildAssigneeChip(task.attentingBy!),
+                                          const SizedBox(width: 5),
+                                        ],
+                                        if (showStatusDialog) ...[
+                                          GestureDetector(
+                                            onTap: () {},
+                                            child: taskProvider.buildStatusChangeDialog(
+                                                task.calledStatus,
+                                                task.id,
+                                                task.callType,
+                                                context,
+                                                task),
+                                          ),
+                                          if (task.calledStatus != "Completed" &&
+                                              task.phoneOrderDeliveryStatus != "Rescheduled" &&
+                                              task.phoneOrderDeliveryStatus != "CANCELLED") ...[
+                                            const SizedBox(width: 12),
                                             GestureDetector(
                                               onTap: () {},
-                                              child: taskProvider.buildStatusChangeDialog(
-                                                  task.calledStatus,
-                                                  task.id,
-                                                  task.callType,
-                                                  context,
-                                                  task),
+                                              child: taskProvider.buildEditButton(
+                                                  task, false, context),
                                             ),
-                                            if (task.calledStatus != "Completed" &&
-                                                task.phoneOrderDeliveryStatus != "Rescheduled" &&
-                                                task.phoneOrderDeliveryStatus != "CANCELLED") ...[
-                                              const SizedBox(width: 12),
-                                              GestureDetector(
-                                                onTap: () {},
-                                                child: taskProvider.buildEditButton(
-                                                    task, false, context),
-                                              ),
-                                            ],
                                           ],
+                                        ] else ...[
+                                          taskProvider.buildStatusChip(
+                                            task.calledStatus.isNotEmpty
+                                                ? task.calledStatus
+                                                : (isCancelled ? "Cancelled" : "Rescheduled"),
+                                            showDropdown: false,
+                                          ),
                                         ],
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ],
                                 );
                               },
