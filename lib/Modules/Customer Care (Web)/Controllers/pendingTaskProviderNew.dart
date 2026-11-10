@@ -198,6 +198,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     // Execute fetch action for the selected category
 
     pendingTaskPro.resetAndFetchPendingTaskProvider(_selectedCategory, context);
+    pendingTaskPro.fetchStatusCountsForCategory(_selectedCategory);
     // executeFetchAction(category, context);
     // Only notify listeners for ChangeNotifier properties, not ValueNotifier
   }

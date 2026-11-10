@@ -78,6 +78,7 @@ class _PendingTasksDashboardState extends State<PendingTasksDashboard> {
         ),
       );
       pendPro.fetchInitalPendingTasks(pendProNew.selectedCategory, context);
+      pendPro.fetchAllStatusCounts();
     });
   }
 
@@ -1007,6 +1008,7 @@ class TopHeader extends StatelessWidget {
                                           TextButton(
                                             onPressed: () {
                                               pendPro.setActivityAllDateClear();
+                                              pendPro.fetchAllStatusCounts();
                                               Navigator.pop(context);
                                             },
                                             child: const Text("Clear",
@@ -1051,6 +1053,7 @@ class TopHeader extends StatelessWidget {
                                                   ),
                                                 );
                                               }
+                                              pendPro.fetchAllStatusCounts();
                                               Navigator.pop(context);
                                             },
                                             child: const Text("OK",
@@ -1576,6 +1579,7 @@ class TopHeader extends StatelessWidget {
                     onPressed: () {
                       care2.fetchInitalPendingTasks(
                           proNew.selectedCategory, context);
+                      care2.fetchAllStatusCounts();
                     },
                     child: Container(
                       width: 100,
@@ -1623,6 +1627,7 @@ class TopHeader extends StatelessWidget {
                         care2.resetAndFetchPendingTaskProvider(
                             proNew.selectedCategory, context,
                             resetDate: true);
+                        care2.fetchAllStatusCounts();
                       } catch (e, stack) {
                         print('Error in resetPendingFilters: $e\n$stack');
                       }
@@ -1683,6 +1688,7 @@ class TopHeader extends StatelessWidget {
       pendPro.setActivityAllDate(DateRangePickerSelectionChangedArgs(
         PickerDateRange(pickedRange.start, pickedRange.end),
       ));
+      pendPro.fetchAllStatusCounts();
     }
   }
 }
@@ -1933,22 +1939,38 @@ class StatusSummaryBar extends StatelessWidget {
         };
 
       case 'Location Shifted':
+        int locationTotal = provider.pendingTaskDocCount > 0
+            ? provider.pendingTaskDocCount
+            : (provider.locationShifted_VerifiedCount +
+                provider.locationShifted_AttentingCount +
+                provider.locationShifted_PendingCount);
+        int locationPending = provider.currentCategoryPendingCount > 0 || provider.pendingTaskDocCount > 0
+            ? (provider.currentCategoryPendingCount > 0
+                ? provider.currentCategoryPendingCount
+                : (locationTotal - provider.locationShifted_AttentingCount - provider.locationShifted_VerifiedCount).clamp(0, locationTotal))
+            : provider.locationShifted_PendingCount;
         return {
           'completed': provider.locationShifted_VerifiedCount,
           'attending': provider.locationShifted_AttentingCount,
-          'pending': provider.locationShifted_PendingCount,
-          'total': provider.locationShifted_VerifiedCount +
-              provider.locationShifted_AttentingCount +
-              provider.locationShifted_PendingCount,
+          'pending': locationPending,
+          'total': locationTotal,
         };
 
       case 'Return Product':
+        int returnTotal = provider.pendingTaskDocCount > 0
+            ? provider.pendingTaskDocCount
+            : (provider.returnProduct_AttentingCount +
+                provider.returnProduct_PendingCount);
+        int returnPending = provider.currentCategoryPendingCount > 0 || provider.pendingTaskDocCount > 0
+            ? (provider.currentCategoryPendingCount > 0
+                ? provider.currentCategoryPendingCount
+                : (returnTotal - provider.returnProduct_AttentingCount).clamp(0, returnTotal))
+            : provider.returnProduct_PendingCount;
         return {
           'completed': 0, // No completed status for Return Product
           'attending': provider.returnProduct_AttentingCount,
-          'pending': provider.returnProduct_PendingCount,
-          'total': provider.returnProduct_AttentingCount +
-              provider.returnProduct_PendingCount,
+          'pending': returnPending,
+          'total': returnTotal,
         };
 
       case 'Service Request':
@@ -2027,64 +2049,76 @@ class StatusSummaryBar extends StatelessWidget {
         };
 
       case 'All':
-        // For 'All', show totals across all call types (excluding Phone Orders and Return Product completed)
+        int sumTotal = (provider.ticketRaised_ResolvedCount +
+                provider.callBack_ResolvedCount +
+                provider.newCustomer_ActiveCount +
+                provider.existingCustomer_ActiveCount +
+                provider.locationShifted_VerifiedCount +
+                provider.serviceRequest_ResolvedCount) +
+            provider.otherCall_CompletedCount +
+            (provider.ticketRaised_AttendingCount +
+                provider.callBack_AttendinglCount +
+                provider.phoneOrders_AttendingCount +
+                provider.locationShifted_AttentingCount +
+                provider.newCustomer_AttendingCount +
+                provider.existingCustomer_AttendingCount +
+                provider.serviceRequest_AttendingCount +
+                provider.otherCall_AttentingCount +
+                provider.returnProduct_AttentingCount +
+                provider.newConnection_AttentingCount) +
+            (provider.ticketRaised_PendingCount +
+                provider.callBack_PendingCount +
+                provider.phoneOrders_PendingCount +
+                provider.locationShifted_PendingCount +
+                provider.newCustomer_PendingCount +
+                provider.existingCustomer_PendingCount +
+                provider.serviceRequest_PendingCount +
+                provider.otherCall_PendingCount +
+                provider.returnProduct_PendingCount +
+                provider.newConnection_PendingCount);
+        int allTotal = provider.pendingTaskDocCount > 0
+            ? provider.pendingTaskDocCount
+            : (provider.totalallCount > 0 ? provider.totalallCount : sumTotal);
+        int allAttending = provider.currentCategoryAttendingCount > 0
+            ? provider.currentCategoryAttendingCount
+            : (provider.ticketRaised_AttendingCount +
+                provider.callBack_AttendinglCount +
+                provider.phoneOrders_AttendingCount +
+                provider.locationShifted_AttentingCount +
+                provider.newCustomer_AttendingCount +
+                provider.existingCustomer_AttendingCount +
+                provider.serviceRequest_AttendingCount +
+                provider.otherCall_AttentingCount +
+                provider.returnProduct_AttentingCount +
+                provider.newConnection_AttentingCount);
+        int allCompleted = provider.currentCategoryCompletedCount > 0
+            ? provider.currentCategoryCompletedCount
+            : (provider.ticketRaised_ResolvedCount +
+                provider.callBack_ResolvedCount +
+                provider.newCustomer_ActiveCount +
+                provider.existingCustomer_ActiveCount +
+                provider.locationShifted_VerifiedCount +
+                provider.serviceRequest_ResolvedCount +
+                provider.otherCall_CompletedCount);
+        int allPending = provider.currentCategoryPendingCount > 0 || provider.pendingTaskDocCount > 0
+            ? (provider.currentCategoryPendingCount > 0
+                ? provider.currentCategoryPendingCount
+                : (allTotal - allAttending - allCompleted).clamp(0, allTotal))
+            : (provider.ticketRaised_PendingCount +
+                provider.callBack_PendingCount +
+                provider.phoneOrders_PendingCount +
+                provider.locationShifted_PendingCount +
+                provider.newCustomer_PendingCount +
+                provider.existingCustomer_PendingCount +
+                provider.serviceRequest_PendingCount +
+                provider.otherCall_PendingCount +
+                provider.returnProduct_PendingCount +
+                provider.newConnection_PendingCount);
         return {
-          'total': (provider.ticketRaised_ResolvedCount +
-                  provider.callBack_ResolvedCount +
-                  provider.newCustomer_ActiveCount +
-                  provider.existingCustomer_ActiveCount +
-                  provider.locationShifted_VerifiedCount +
-                  provider.serviceRequest_ResolvedCount) +
-              provider.otherCall_CompletedCount +
-              (provider.ticketRaised_AttendingCount +
-                  provider.callBack_AttendinglCount +
-                  provider.phoneOrders_AttendingCount +
-                  provider.locationShifted_AttentingCount +
-                  provider.newCustomer_AttendingCount +
-                  provider.existingCustomer_AttendingCount +
-                  provider.serviceRequest_AttendingCount +
-                  provider.otherCall_AttentingCount +
-                  provider.returnProduct_AttentingCount +
-                  provider.newConnection_AttentingCount) +
-              (provider.ticketRaised_PendingCount +
-                  provider.callBack_PendingCount +
-                  provider.phoneOrders_PendingCount +
-                  provider.locationShifted_PendingCount +
-                  provider.newCustomer_PendingCount +
-                  provider.existingCustomer_PendingCount +
-                  provider.serviceRequest_PendingCount +
-                  provider.otherCall_PendingCount +
-                  provider.returnProduct_PendingCount +
-                  provider.newConnection_PendingCount),
-
-          'completed': provider.ticketRaised_ResolvedCount +
-              provider.callBack_ResolvedCount +
-              provider.newCustomer_ActiveCount +
-              provider.existingCustomer_ActiveCount +
-              provider.locationShifted_VerifiedCount +
-              provider.serviceRequest_ResolvedCount +
-              provider.otherCall_CompletedCount,
-          // Removed returnProduct_CompletedCount - Return Product has no completed status
-          'attending': provider.ticketRaised_AttendingCount +
-              provider.callBack_AttendinglCount +
-              provider.phoneOrders_AttendingCount +
-              provider.locationShifted_AttentingCount +
-              provider.newCustomer_AttendingCount +
-              provider.existingCustomer_AttendingCount +
-              provider.serviceRequest_AttendingCount +
-              provider.otherCall_AttentingCount +
-              provider.returnProduct_AttentingCount +
-              provider.newConnection_AttentingCount,
-          'pending': provider.ticketRaised_PendingCount +
-              provider.callBack_PendingCount +
-              provider.phoneOrders_PendingCount +
-              provider.locationShifted_PendingCount +
-              provider.newCustomer_PendingCount +
-              provider.existingCustomer_PendingCount +
-              provider.serviceRequest_PendingCount +
-              provider.otherCall_PendingCount +
-              provider.returnProduct_PendingCount +
-              provider.newConnection_PendingCount,
+          'total': allTotal,
+          'completed': allCompleted,
+          'attending': allAttending,
+          'pending': allPending,
         };
 
       default:
@@ -2157,6 +2191,12 @@ class TasksListPanel extends StatelessWidget {
                 itemCount: pendingTasksProvider.pendingTaskList.length,
                 itemBuilder: (context, index) {
                   final task = pendingTasksProvider.pendingTaskList[index];
+                  final int pageIdx = pendingTasksProvider.pendingTaskCurrentPageIndex < 0
+                      ? 0
+                      : pendingTasksProvider.pendingTaskCurrentPageIndex;
+                  final int serialNumber =
+                      (pageIdx * pendingTasksProvider.pendingTaskPageSize) + index + 1;
+                  task.sl = serialNumber;
                   String routeStr = task.customerRoute.isNotEmpty && task.customerRoute != "-"
                       ? task.customerRoute
                       : task.assignedRoute;
@@ -2266,7 +2306,7 @@ class TasksListPanel extends StatelessWidget {
                                       children: [
                                         // Task ID
                                         Text(
-                                          "#${task.sl}",
+                                          "#$serialNumber",
                                           style: GoogleFonts.poppins(
                                             color: Colors.grey[600],
                                             fontWeight: FontWeight.w500,
