@@ -18,6 +18,7 @@ class CouponRedemptionReportModel {
   int totalCouponCount;
   double totalCouponAmount;
 
+  String redeemedLeafNumber;
   List<CouponRedemptionDetailModel> coupons;
 
   CouponRedemptionReportModel({
@@ -32,6 +33,7 @@ class CouponRedemptionReportModel {
     required this.saleDate,
     required this.totalCouponCount,
     required this.totalCouponAmount,
+    this.redeemedLeafNumber = '',
     required this.coupons,
   });
 
@@ -86,6 +88,26 @@ class CouponRedemptionReportModel {
       totalAmount += c.totalAmount;
     }
 
+    String extractLeafNumber(dynamic raw) {
+      if (raw == null) return '';
+      if (raw is List) {
+        final filtered = raw
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty && e != '-')
+            .toList();
+        return filtered.join(', ');
+      }
+      final s = raw.toString().trim();
+      return s == '-' ? '' : s;
+    }
+
+    final billLeafNumber = extractLeafNumber(
+      map["redeemedLeafNumber"] ??
+          map["REDEEMED_LEAF_NUMBER"] ??
+          map["REDEEMED_LEAF_NUMBERS"] ??
+          map["LEAF_NUMBERS"],
+    );
+
     return CouponRedemptionReportModel(
       serialNumber: map["serialNumber"] != null ? (map["serialNumber"] as num).toInt() : null,
       billId: map["BILL_ID"] ?? map["billId"] ?? "",
@@ -100,6 +122,7 @@ class CouponRedemptionReportModel {
       saleDate: getDate(map["ADDED_BY_DATE"] ?? map["saleDate"] ?? map["ADDED_BY_DATE_MILLIS"]),
       totalCouponCount: (map["totalCouponCount"] as num?)?.toInt() ?? totalQty,
       totalCouponAmount: (map["totalCouponAmount"] as num?)?.toDouble() ?? totalAmount,
+      redeemedLeafNumber: billLeafNumber,
       coupons: couponList,
     );
   }
@@ -112,6 +135,7 @@ class CouponRedemptionDetailModel {
   int redeemedCount;
   double unitPrice;
   double totalAmount;
+  String redeemedLeafNumber;
 
   CouponRedemptionDetailModel({
     required this.couponId,
@@ -119,9 +143,33 @@ class CouponRedemptionDetailModel {
     required this.redeemedCount,
     required this.unitPrice,
     required this.totalAmount,
+    this.redeemedLeafNumber = '',
   });
 
   factory CouponRedemptionDetailModel.fromMap(Map<String, dynamic> map) {
+    String extractLeaf(dynamic val) {
+      if (val == null) return '';
+      if (val is List) {
+        final filtered = val
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty && e != '-')
+            .toList();
+        return filtered.join(', ');
+      }
+      final s = val.toString().trim();
+      return s == '-' ? '' : s;
+    }
+
+    final leafStr = extractLeaf(
+      map["redeemedLeafNumber"] ??
+          map["redeemed_leaf_number"] ??
+          map["leaf_number"] ??
+          map["leafNumber"] ??
+          map["leaf_barcode"] ??
+          map["leafBarcode"] ??
+          map["leaf_numbers"] ??
+          map["leafNumbers"],
+    );
 
     return CouponRedemptionDetailModel(
       couponId: map["coupon_id"] ?? map["couponId"] ?? "",
@@ -129,6 +177,7 @@ class CouponRedemptionDetailModel {
       redeemedCount: (map["redeemed_count"] ?? map["redeemedCount"] ?? 0).toInt(),
       unitPrice: (map["leaf_price"] ?? map["unitPrice"] ?? 0).toDouble(),
       totalAmount: (map["total_amount"] ?? map["totalAmount"] ?? 0).toDouble(),
+      redeemedLeafNumber: leafStr,
     );
   }
 }

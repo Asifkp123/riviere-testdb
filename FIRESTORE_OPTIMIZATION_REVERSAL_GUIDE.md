@@ -2564,11 +2564,13 @@
 
 ---
 
-### 27. Invalid Coupon Leaf Scan Database Logging & Cashier Screen
+### 27. Invalid Coupon Scan (Leaf & Book) Database Logging & Cashier Screen
 
 * **Files Added / Modified**:
-  - [`salesExecutiveProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart) (`logInvalidCouponScan`, `verifyCouponLeafBarcode`, `scanAndRedeemCouponLeaf`)
+  - [`salesExecutiveProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart) (`logInvalidCouponScan`, `verifyCouponLeafBarcode`, `scanAndRedeemCouponLeaf`, `scanAndAddCouponBookForSale`)
+  - [`Driver_provider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Driver/Provider/Driver_provider.dart) (`verifyAndAddTransferBook`, `_logInvalidTransferBookScan`)
   - [`showCouponLeafScanDialog.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponLeafScanDialog.dart)
+  - [`showCouponBookScanDialog.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponBookScanDialog.dart)
   - [`invalid_coupon_log_model.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/models/invalid_coupon_log_model.dart)
   - [`functions/index.js`](file:///Users/asifkp/StudioProjects/riviere/functions/index.js) (`invalid_coupon_logs_fsexportbigquery` Cloud Function trigger)
   - [`admin_controllers.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart) (BigQuery backend API caller with Firestore fallback, pagination, Excel export)
@@ -2576,7 +2578,7 @@
   - [`cashierMainHome_screen.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/cashierMainHome_screen.dart)
   - [`CashierCouponStockPage.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Cashier(Web)/Views/CashierCouponStockPage.dart)
 * **What was changed**:
-  - **DB Audit Logging**: Every failed or uncompleted coupon leaf scan by Salesman, Driver, or Sales Executive is now persisted to the `INVALID_COUPON_LOGS` collection in Firestore with reason, date/timestamp, `whoScanned`, `staffId`, `staffName`, `staffRole`, `scannedBarcode`, `serialNumber`, `bookNumber`, `bookId`, `route`, `region`, and customer metadata. Uses single-point logging in `verifyCouponLeafBarcode` and an in-memory 4-second debounce in `logInvalidCouponScan` to prevent duplicate documents per scan.
+  - **DB Audit Logging (Leaf & Book)**: Every failed or uncompleted coupon leaf scan (redemption) AND coupon book scan (sale in `scanAndAddCouponBookForSale`, or transfer in `verifyAndAddTransferBook`) by Salesman, Driver, or Sales Executive is persisted to the `INVALID_COUPON_LOGS` collection in Firestore with reason (`Empty coupon book barcode...`, `Coupon book already scanned...`, `Coupon book not found in system`, `Coupon book already sold`, `Coupon book assigned to another staff`), date/timestamp, `whoScanned`, `staffId`, `staffName`, `staffRole`, `scannedBarcode`, `serialNumber`, `bookNumber`, `bookId`, `route`, `region`, and customer metadata. Uses single-point logging and an in-memory 4-second debounce in `logInvalidCouponScan` to prevent duplicate documents per scan.
   - **BigQuery Real-Time Sync**: In `functions/index.js`, added `invalid_coupon_logs_fsexportbigquery` trigger streaming all changes to `riviere-a1ff4.INVALID_COUPON_LOGS.invalid_coupon_logs_raw_changelog`.
   - **Exclusive BigQuery Backend Fetch (No Firestore Fallback)**: In `admin_controllers.dart`, `fetchInvalidCouponLogsPage` and `downloadInvalidCouponLogsExcel` query `$backendUrl/api/cashier/invalid-coupon-logs-bigquery` exclusively. In `rivierabackend-new/src/admin/fetchInvalidCouponLogsBigQuery.js`, fallback to Firestore has been completely removed; all data fetching and pagination are serviced strictly by BigQuery (`riviere-a1ff4.INVALID_COUPON_LOGS.invalid_coupon_logs_raw_changelog`).
   - **User-Facing UI Protection**: In mobile scan dialogs (`ShowCouponLeafScanDialog`), technical internal error strings are hidden from field staff and replaced with a clean, unified `"Invalid coupon"` SnackBar.
@@ -2591,7 +2593,7 @@
     - Initial screen load is unconstrained (fetches all logs across all regions initially without pre-filtering)
     - BigQuery Table Lifecycle: Table `riviere-a1ff4.INVALID_COUPON_LOGS.invalid_coupon_logs_raw_changelog` is deduplicated via `QUALIFY ROW_NUMBER() = 1` and filtered via `WHERE operation != 'DELETE'`. Truncated clean using `TRUNCATE TABLE`.
 * **How to Revert**:
-  - Remove `logInvalidCouponScan` calls in `salesExecutiveProvider.dart`.
+  - Remove `logInvalidCouponScan` calls in `salesExecutiveProvider.dart` and `Driver_provider.dart`.
   - Revert SnackBar message in `showCouponLeafScanDialog.dart`.
   - Remove navigation buttons in `cashierMainHome_screen.dart` and `CashierCouponStockPage.dart`.
 
@@ -2627,40 +2629,6 @@
 * **How to Revert**:
   - In `reports_provider.dart`, revert `fetchInitialCouponCustomers` and `fetchCouponCustomerAtPage` back to calling `searchCouponCustomers`.
   - In `rivierabackend-new/src/index.js`, restore references to `fetch-coupon-customer-report-fetch`.
-
-### 41. Coupon Redemption Report BigQuery Migration (`couponRedemptionReport.dart`, `reports_provider.dart`, `coupon_redemption_model.dart`, `rivierabackend-new`)
-* **Files Affected**:
-  - Flutter Frontend:
-    - [`couponRedemptionReport.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/views/reportsScreen/couponRedemptionReport.dart)
-    - [`reports_provider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/reports_provider.dart)
-    - [`coupon_redemption_model.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Admin(web)/models/coupon_redemption_model.dart)
-  - Backend (`rivierabackend-new`):
-    - `src/admin/fetchCouponRedemptionBigQuery.js` (BigQuery Query Handler + Dynamic Coupon Pivot Excel Exporter)
-    - `src/customer-redemption-report-excel.js` (Updated to delegate to BigQuery Excel stream)
-    - `src/index.js` (Wired `/api/coupon-redemptions/initial`, `/api/coupon-redemptions/page`, `/api/admin/coupon-redemptions-bigquery`, and `/excel`)
-* **What was changed**:
-  1. **BigQuery Query Handler**:
-     - Created `fetchCouponRedemptionBigQuery.js` targeting the partitioned & clustered hybrid live view `riviere-a1ff4.BILLS.bills_search_live`.
-     - Filtered `STATUS = 'COMPLETED'` and `COUPON_COUNT > 0` with non-empty `COUPON_DETAILS` in `raw_data`.
-     - Integrated date range partition pruning on `bill_date` and timestamp boundaries (`ADDED_BY_DATE`, `ADDED_BY_DATE_MILLIS`).
-     - Clustered & typed filters for `ROUTE_NUMBER`, `REGION`, `CUSTOMER_CATEGORY`, `ADDED_ADMIN_TYPE`, customer/staff names, and full-text search matching bill ID, customer name, phone, or coupon details.
-     - Single-pass `COUNT(1) OVER() AS total_count` window function (eliminating duplicate count queries).
-     - In-memory 60-second LRU cache (`couponRedemptionCache`) for instant 0 ms / 0 MB repeat page/filter queries.
-     - Parses nested `COUPON_DETAILS` into individual `coupons` models with accurate `redeemedCount`, `leafPrice`, `totalAmount`, and `leafCount`.
-  2. **Streaming Excel Export with Dynamic Pivot**:
-     - `downloadCouponRedemptionExcelBigQuery` in `src/admin/fetchCouponRedemptionBigQuery.js` streams an Excel workbook with `ExcelJS` directly to HTTP response.
-     - Dynamically discovers all unique coupon names from redemption records and pivots them as columns after `Customer Phone`, matching the UI and original export format.
-  3. **Flutter Model Compatibility**:
-     - Enhanced `CouponRedemptionReportModel.fromMap` and `CouponRedemptionDetailModel.fromMap` to parse both pre-expanded server JSON records (camelCase) and legacy raw Firestore maps.
-  4. **Flutter Provider Migration**:
-     - Added `fetchInitialCouponRedemptionReportApi` and `fetchCouponRedemptionReportAtPageApi` in `reports_provider.dart`.
-     - Updated `fetchInitialCouponRedemptionReport` and `fetchCouponRedemptionReportAtPage` to delegate directly to these BigQuery API endpoints, replacing slow Firestore cursor batch scans and Algolia lookups.
-* **Impact**:
-  - Replaces slow, iterative Firestore batch reading loops (which timed out over 500,000+ redemption bills) with sub-1.5s BigQuery execution.
-  - Repeat pagination and queries are served from backend LRU cache in 0 ms and 0 MB.
-* **How to Revert**:
-  - In `reports_provider.dart`, revert `fetchInitialCouponRedemptionReport` and `fetchCouponRedemptionReportAtPage` back to calling `searchCouponRedemptionReport`.
-  - In `rivierabackend-new/src/index.js`, restore previous Firestore-based endpoints if needed.
 
 ---
 ## ⚡ Emergency Reversal Command / Prompt for AI

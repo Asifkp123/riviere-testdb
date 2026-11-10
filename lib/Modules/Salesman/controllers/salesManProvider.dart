@@ -10615,19 +10615,87 @@ class SalesManProvider extends ChangeNotifier {
         // await fetchCoolerCouponDetails(couponsDataList);
       }
 
-      // NEW MULTI–COUPON DATA SAVING
-      // salesMap["COUPON_AMOUNT"] = couponDiscount;
-      salesMap["COUPON_DETAILS"] = selectedCoupons.map((c) {
-        return {
+      // NEW MULTI–COUPON DATA SAVING with LEAF NUMBER RESOLUTION
+      final List<String> allRedeemedLeafsForBill = [];
+      final List<Map<String, dynamic>> resolvedCouponDetails = [];
+
+      for (final c in selectedCoupons) {
+        List<String> assignedLeafs = [];
+
+        // 1. If scanned leaf barcodes were attached from the QR dialog
+        if (c.leafNumbers.isNotEmpty) {
+          assignedLeafs = List<String>.from(c.leafNumbers);
+        } else if (c.isCustomerCoupon) {
+          // 2. Auto-resolve next unredeemed leaf numbers from customer's COUPONBOOKS
+          try {
+            final bookQuery = await db
+                .collection('COUPONBOOKS')
+                .where('customerId', isEqualTo: customerData.customerId)
+                .where('couponId', isEqualTo: c.couponId)
+                .get();
+
+            int needed = c.redeemedCount;
+            for (final bookDoc in bookQuery.docs) {
+              if (needed <= 0) break;
+              final bData = bookDoc.data();
+              final allLeaves = List<String>.from(
+                (bData['leafnumbers'] as List? ?? []).map((e) => e.toString()),
+              );
+              final redeemedMap = Map<String, dynamic>.from(
+                bData['redeemedLeafs'] as Map? ?? {},
+              );
+
+              final available = allLeaves
+                  .where((l) => !redeemedMap.containsKey(l))
+                  .toList();
+              final toTake = available.take(needed).toList();
+              assignedLeafs.addAll(toTake);
+              needed -= toTake.length;
+
+              if (toTake.isNotEmpty) {
+                final Map<String, dynamic> bookUpdates = {
+                  'usedLeafCount': FieldValue.increment(toTake.length),
+                  'totalLeavesRedeemed': FieldValue.increment(toTake.length),
+                };
+                for (final leafCode in toTake) {
+                  bookUpdates['redeemedLeafs.$leafCode'] = {
+                    'billId': "${billRoute}_$key",
+                    'customerId': customerData.customerId,
+                    'customerName': customerData.customerName,
+                    'leafIndex': allLeaves.indexOf(leafCode) + 1,
+                    'redeemedAt': FieldValue.serverTimestamp(),
+                    'salesmanId': userData["userId"] ?? '',
+                  };
+                }
+                await bookDoc.reference.update(bookUpdates).catchError((e) {
+                  debugPrint("Error updating COUPONBOOKS redeemedLeafs: $e");
+                });
+              }
+            }
+          } catch (e) {
+            debugPrint(
+                "Error auto-resolving customer leaf numbers from COUPONBOOKS: $e");
+          }
+        }
+
+        allRedeemedLeafsForBill.addAll(assignedLeafs);
+
+        resolvedCouponDetails.add({
           "coupon_id": c.couponId,
           "coupon_name": c.couponName,
           "leaf_count": c.leafCount,
           "leaf_price": c.leafPrice,
           "redeemed_count": c.redeemedCount,
           "total_amount": c.redeemedCount * c.leafPrice,
-          'isCustomerCoupon': c.isCustomerCoupon
-        };
-      }).toList();
+          'isCustomerCoupon': c.isCustomerCoupon,
+          if (assignedLeafs.isNotEmpty) 'leaf_numbers': assignedLeafs,
+        });
+      }
+
+      salesMap["COUPON_DETAILS"] = resolvedCouponDetails;
+      if (allRedeemedLeafsForBill.isNotEmpty) {
+        salesMap["REDEEMED_LEAF_NUMBERS"] = allRedeemedLeafsForBill;
+      }
 
       int totalRedeemedQty = selectedCoupons.fold(
         0,
@@ -12802,8 +12870,10 @@ class SalesManProvider extends ChangeNotifier {
     String taxCategory,
   ) {
     int quantity = 1;
+    String serialNumber = '';
     if (item is CouponDetailsModel) {
       quantity = item.selectedQuantity;
+      serialNumber = item.serialNumber;
     }
     return {
       'BILL_ID': "${route}_$key",
@@ -12818,6 +12888,10 @@ class SalesManProvider extends ChangeNotifier {
       'SYMBOL': item.symbol,
       'NUMBER_OF_BOTTLES': item.numberOfBottles,
       'OFFER': item.couponOfferPrice,
+      if (serialNumber.isNotEmpty) 'BOOK_ID': serialNumber,
+      if (serialNumber.isNotEmpty) 'BOOK_NUMBER': serialNumber,
+      if (serialNumber.isNotEmpty) 'COUPON_NUMBER': serialNumber,
+      if (serialNumber.isNotEmpty) 'SERIAL_NUMBER': serialNumber,
       'COUPON_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING"
           ? (item.couponPrice * quantity)
           : (item.couponPrice * quantity) * 1.05,

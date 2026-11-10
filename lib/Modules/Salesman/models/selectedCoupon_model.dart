@@ -7,6 +7,7 @@ class SelectedCouponModel {
   bool isCustomerCoupon;
   int currentStock;
   int totalLeaf;
+  List<String> leafNumbers;
 
   SelectedCouponModel({
     required this.couponId,
@@ -17,6 +18,7 @@ class SelectedCouponModel {
     this.isCustomerCoupon = false,
     required this.currentStock,
     required this.totalLeaf,
+    this.leafNumbers = const [],
   });
 
   Map<String, dynamic> toMap() => {

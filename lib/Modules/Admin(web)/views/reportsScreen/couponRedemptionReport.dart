@@ -162,6 +162,7 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
     'Customer Phone',
     'Coupon Name',
     'Redeemed Leaf Count',
+    'Redeemed Leaf Number',
   ];
 
   void _openFilterDialog(
@@ -286,9 +287,12 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
         colWidths.add(60);
       else if (col == 'Customer Name')
         colWidths.add(200);
+      else if (col == 'Redeemed Leaf Number')
+        colWidths.add(180);
       else if (col == 'Customer Type' ||
           col == 'Customer Phone' ||
           col == 'Coupon Name' ||
+          col == 'Redeemed Leaf Count' ||
           col == 'Redeemed Coupons')
         colWidths.add(160);
       else
@@ -433,6 +437,30 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
                                           vertical: 4),
                                       child: SelectableText(
                                         c.redeemedCount.toString(),
+                                        style: tableTextStyle,
+                                      ),
+                                    );
+                                  }).toList(),
+                                )),
+                            _buildCellContainer(
+                                colWidths[10] + 20,
+                                10,
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: model.coupons.map((c) {
+                                    final cLeaf = c.redeemedLeafNumber.trim();
+                                    final mLeaf = model.redeemedLeafNumber.trim();
+                                    final leafDisplay = (cLeaf.isNotEmpty && cLeaf != '-')
+                                        ? cLeaf
+                                        : ((mLeaf.isNotEmpty && mLeaf != '-')
+                                            ? mLeaf
+                                            : '-');
+                                    return Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 4),
+                                      child: SelectableText(
+                                        leafDisplay,
                                         style: tableTextStyle,
                                       ),
                                     );

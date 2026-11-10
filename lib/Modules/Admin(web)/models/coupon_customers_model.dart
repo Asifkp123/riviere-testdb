@@ -17,6 +17,7 @@ class CouponCustomersModel {
   int totalCouponBooks;
   String couponId;
   String couponName;
+  String couponNumber;
 
   // Display helpers
   int serialNo = 0;
@@ -37,6 +38,7 @@ class CouponCustomersModel {
     required this.totalCouponBooks,
     required this.couponId,
     required this.couponName,
+    this.couponNumber = '-',
   });
 
   /// Convert Firestore/Algolia map into multiple CouponCustomersModel objects
@@ -89,6 +91,16 @@ class CouponCustomersModel {
       if (map.containsKey('couponName') || map.containsKey('COUPON_NAME')) {
         final couponId = _parseString(map['couponId'] ?? map['COUPON_ID']);
         final couponName = _parseString(map['couponName'] ?? map['COUPON_NAME']);
+        final couponNumber = _parseString(
+          map['couponNumber'] ??
+              map['COUPON_NUMBER'] ??
+              map['bookNumber'] ??
+              map['BOOK_NUMBER'] ??
+              map['serialNumber'] ??
+              map['SERIAL_NUMBER'] ??
+              map['bookId'] ??
+              map['BOOK_ID'],
+        );
         final totalCouponBooks = _parseInt(map['totalCouponBooks'] ?? map['TOTAL_COUPON_BOOKS']);
         final serialNo = _parseInt(map['serialNo'] ?? map['SERIAL_NO']);
         final isFirstForCustomer = (map['isFirstForCustomer'] ?? map['IS_FIRST_FOR_CUSTOMER']) is bool
@@ -110,6 +122,7 @@ class CouponCustomersModel {
           totalCouponBooks: totalCouponBooks,
           couponId: couponId,
           couponName: couponName,
+          couponNumber: couponNumber,
         );
         model.serialNo = serialNo;
         model.isFirstForCustomer = isFirstForCustomer;
@@ -120,6 +133,18 @@ class CouponCustomersModel {
       if (couponData is Map && couponData.isNotEmpty) {
         couponData.forEach((key, value) {
           if (value is Map<String, dynamic>) {
+            final couponNumber = _parseString(
+              value['COUPON_NUMBER'] ??
+                  value['couponNumber'] ??
+                  value['BOOK_NUMBER'] ??
+                  value['bookNumber'] ??
+                  value['SERIAL_NUMBER'] ??
+                  value['serialNumber'] ??
+                  value['BOOK_ID'] ??
+                  value['bookId'] ??
+                  map['COUPON_NUMBER'] ??
+                  map['SERIAL_NUMBER'],
+            );
             couponList.add(
               CouponCustomersModel(
                 billId: billId,
@@ -137,6 +162,7 @@ class CouponCustomersModel {
                 // totalCouponBooks: couponData.length,
                 couponId: _parseString(value['COUPON_ID']),
                 couponName: _parseString(value['NAME']),
+                couponNumber: couponNumber,
               ),
             );
           }

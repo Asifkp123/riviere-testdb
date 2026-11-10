@@ -107,6 +107,7 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
     'Region',
     'Route',
     'Coupon Name',
+    'Coupon Number',
     'Total Coupon Books',
     'Customer Type',
     'Customer Name',
@@ -488,6 +489,7 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
       120,
       200,
       140,
+      140,
       150,
       200,
       120,
@@ -560,6 +562,7 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
                       model.isFirstForCustomer ? model.regionName : '',
                       model.isFirstForCustomer ? model.route : '',
                       model.couponName,
+                      model.couponNumber,
                       model.isFirstForCustomer
                           ? model.totalCouponBooks.toString()
                           : '',
